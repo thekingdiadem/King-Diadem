@@ -1772,19 +1772,55 @@ var Cosmos = (function(){
       put.push(best); n.sx = best[0]; n.sy = best[1]; n.vis = true;
     });
   }
+  /* ดาวเกิดแบบเดินทาง: ดาวดวงใหม่ที่ยังไม่เคยเห็นในหน้าจักรวาล — แสงทองเส้นเดียวลากจากดาวดวงก่อน (หรือกลางฟ้า)
+     ผ่าน 7 จุดตามขั้นที่ระบบทำจริง แล้วดาวค่อยสว่างที่ปลายทาง · เล่นครั้งเดียวต่อดาว · กล้องนิ่ง · ลดการเคลื่อนไหว = ข้าม */
+  var JR = null, SEEN_KEY = 'kd-star-seen';
+  function seenTs(){ try{ return +localStorage.getItem(SEEN_KEY) || 0; }catch(_){ return 0; } }
+  function markSeen(ts){ try{ localStorage.setItem(SEEN_KEY, String(ts)); }catch(_){} }
+  function journey(now){
+    var n = stars[stars.length - 1];
+    if(!JR){
+      if(!n || !n.ts || n.ts <= seenTs()) return null;
+      if(REDUCED){ markSeen(n.ts); return null; }
+      var pv = stars[stars.length - 2], A = myArea();
+      JR = { n: n, at: now, x0: pv ? pv.sx : (A.l + A.r) / 2, y0: pv ? pv.sy : (A.t + A.b) / 2 };
+    }
+    var k = (now - JR.at) / 2600;
+    if(k >= 1.25){ markSeen(JR.n.ts); JR = null; return null; }
+    var x1 = JR.n.sx, y1 = JR.n.sy, x0 = JR.x0, y0 = JR.y0, mx = (x0 + x1) / 2 + (y1 - y0) * .18, my = (y0 + y1) / 2 - (x1 - x0) * .18;
+    function pt(t){ var u = 1 - t; return [u * u * x0 + 2 * u * t * mx + t * t * x1, u * u * y0 + 2 * u * t * my + t * t * y1]; }
+    var e = Math.min(1, k), ee = 1 - Math.pow(1 - e, 3);
+    ctx.save(); ctx.lineCap = 'round'; ctx.globalCompositeOperation = 'lighter';
+    var fade = k > 1 ? 1 - (k - 1) / .25 : 1;
+    ctx.strokeStyle = 'rgba(243,207,126,' + .55 * fade + ')'; ctx.lineWidth = 1.2; ctx.beginPath();
+    for(var i = 0; i <= 40 * ee; i++){ var q = pt(i / 40); if(i) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); } ctx.stroke();
+    for(var s2 = 1; s2 <= 7; s2++){                     /* 7 ขั้นจริงของระบบ: จุดติดตามที่แสงผ่าน */
+      var t2 = s2 / 8, q2 = pt(t2), on = ee >= t2;
+      ctx.fillStyle = on ? 'rgba(255,228,170,' + .9 * fade + ')' : 'rgba(243,207,126,' + .18 * fade + ')';
+      ctx.beginPath(); ctx.arc(q2[0], q2[1], on ? 1.8 : 1.2, 0, TAU); ctx.fill();
+    }
+    var h = pt(ee); ctx.globalAlpha = fade; ctx.drawImage(glow('#f3cf7e'), h[0] - 9, h[1] - 9, 18, 18);
+    ctx.restore();
+    return k < 1 ? JR.n : null;                         /* ระหว่างแสงยังเดินทาง ดาวปลายทางยังไม่เกิด */
+  }
   function drawMySky(now){
     layoutMine();
+    var hide = journey(now);
+    if(JR) kick();
     var tsec = (now - t0) / 1000, last = stars.length - 1, from = Math.max(1, stars.length - 60);
     /* เส้นทางของเรา: ต่อดาวตามลำดับเวลา (60 ดวงล่าสุด) · เส้นใหม่สว่างกว่าเส้นเก่า */
     ctx.save(); ctx.lineCap = 'round';
     for(var i = from; i < stars.length; i++){
       var a = stars[i - 1], b = stars[i], age = (stars.length - i) / 60;
+      if(JR && JR.n === b) continue;          /* เส้นทางใหม่วาดโดยแสงที่กำลังเดินทาง */
       ctx.globalAlpha = .12 + .3 * (1 - age); ctx.strokeStyle = THEME.dark ? '#c9d4ff' : '#5b6aa8'; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.stroke();
     }
     ctx.restore();
     for(var k = 0; k < stars.length; k++){
       var n = stars[k], risk = n.m && n.m.tr ? n.m.tr.risk || 0 : 0, r = 3.2 + Math.min(4, risk / 25), flash = 0;
+      if(n === hide) continue;
+      if(JR && JR.n === n){ var ja = Math.min(1, ((now - JR.at) / 2600 - 1) / .25); r *= .3 + .7 * ja; flash = 1 - ja; }
       for(var j = 0; j < births.length; j++){
         var bb = births[j]; if(bb.ts !== n.ts) continue;
         var e = Math.min(1, (now - bb.at) / 1600); r *= .25 + .75 * (1 - Math.pow(1 - e, 3)) + (REDUCED ? 0 : 1.2 * (1 - e) * (1 - e)); flash = 1 - e;
@@ -2534,6 +2570,10 @@ function crisisCard(){
   return '<div class="crisis-card"><b>' + _t('ถ้ากำลังอยู่ในอันตราย หรือคิดทำร้ายตัวเอง') + '</b> ' + _t('โทรหาคนที่ช่วยได้ทันที') + '<br>' +
     '<a href="tel:1323">1323</a>' + _t('สายด่วนสุขภาพจิต 24 ชม.') + '<br><a href="tel:1669">1669</a>' + _t('เจ็บป่วยฉุกเฉิน') + ' <a href="tel:191">191</a>' + _t('ตำรวจ') + '</div>';
 }
+/* แถบโทรฉุกเฉิน: ปิดเองได้ แต่จะกลับมาเมื่อมีคำตอบฉุกเฉินใหม่ */
+function showSos(){ setTimeout(function(){ var b = document.getElementById('sos-bar'); if(b && !b.dataset.closed){ b.classList.remove('hide'); document.documentElement.style.setProperty('--sos-h', b.offsetHeight + 'px'); } }, 0); }   // หดหน้าแชทขึ้นเท่าความสูงแถบ ช่องพิมพ์จึงไม่ถูกบัง
+// ฟังที่ document — app.js โหลดก่อนแถบ SOS ใน index.html เดิมหา #sos-x ไม่เจอ ปุ่มปิดจึงกดไม่ติดมาตลอด
+(function(){ document.addEventListener('click', function(e){ if(!e.target.closest || !e.target.closest('#sos-x')) return; var b = document.getElementById('sos-bar'); b.classList.add('hide'); b.dataset.closed = '1'; document.documentElement.style.removeProperty('--sos-h'); setTimeout(function(){ delete b.dataset.closed; }, 60000); }); })();
 /* สภา 6 เสียง: ชื่อแต่ละเสียงเป็นตัวหนา อ่านง่ายบนมือถือ */
 function councilFmt(t){
   return fmt(t).replace(/(^|<br>)(LYLA ◈|VEGA ◆|PATICCA ☸|TITAN ▲|COSMOS ✦|CIVIL ⬡|มติสภา[^:<]{0,24}:)/g, '$1<strong class="cm">$2</strong>');
@@ -2879,6 +2919,8 @@ async function send(textArg){
       var reply = String(d.ai_response || d.pause_reason || d.message || '').replace(/\s*[—–-]+\s*(LYLA\s*[◈✦✧]?|VEGA\s*[◆◇]?|HALT\s*[⬡]?|สภา\s*KING\s*DIADEM\s*✦?)\s*$/gi, '').trim();
       born = { r:'a', t: reply || '(ไม่มีข้อความตอบกลับ)', p: d.persona || (mode==='vega' ? 'VEGA' : mode==='council' ? 'COUNCIL' : 'LYLA'), tr: traceOf(d, mode, sentState ? state : null), l: d.help_links, q: d.quakes, hz: d.hazards, c: d.companion, s: d.survival, ts:Date.now() };
       target.msgs.push(born);
+      // แถบโทรเต็มจอเฉพาะคำตอบใหม่ที่เซิร์ฟเวอร์ตัดสินว่าฉุกเฉิน — ไม่ใช่แค่คำตอบที่มีเบอร์ 1323/1669 หรือประวัติเก่าที่เปิดซ้ำ
+      if(born.tr && born.tr.mode === 'crisis') showSos();
       try{ window.dispatchEvent(new CustomEvent('KD:reply', { detail:{ t: born.t, p: born.p } })); }catch(_){}
     }
     Chat.persist(); refreshMe();
@@ -2914,10 +2956,23 @@ var Live = {
     /* ถามทุก 0.7 วินาที และหยุดเองหลัง 60 วินาที — เซิร์ฟเวอร์มี worker เดียวที่รีสตาร์ตตามจำนวนคำขอ (render.yaml) ถามถี่เกินทำให้เว็บสะดุด */
     var tag = th.querySelector('.tag'), sub = document.createElement('p'), on = true, seen = '', timer = 0, t0 = Date.now();
     sub.className = 'live-sub mono'; sub.setAttribute('aria-hidden', 'true'); th.appendChild(sub);
+    /* เส้นทางแสงสด: 7 จุดตามขั้นจริงของเซิร์ฟเวอร์ · เส้นทองเติมถึงขั้นล่าสุดที่ทำจริง
+       กล้องไม่ขยับ ไม่หมุน ไม่ซูม — มีแค่เส้นค่อยๆ ยาวขึ้น (ลดการเคลื่อนไหว = ไม่มีทรานซิชัน) */
+    var KEYS = ['receive', 'risk', 'numbers', 'people', 'options', 'ai', 'safety'];
+    var path = document.createElement('div'); path.className = 'live-path'; path.setAttribute('aria-hidden', 'true');
+    path.innerHTML = '<i class="lp-fill"></i>' + KEYS.map(function(k, i){ return '<b data-k="' + k + '" style="left:' + (i / (KEYS.length - 1) * 100) + '%"></b>'; }).join('');
+    th.appendChild(path);
+    function light(st){
+      var done = {}; st.forEach(function(x){ done[x.stage] = 1; });
+      var far = -1; KEYS.forEach(function(k, i){ if(done[k]) far = i; });
+      path.querySelector('.lp-fill').style.width = (far < 0 ? 0 : far / (KEYS.length - 1) * 100) + '%';
+      Array.prototype.forEach.call(path.querySelectorAll('b'), function(b, i){ b.classList.toggle('on', !!done[KEYS[i]]); b.classList.toggle('head', i === far); });
+    }
     function tick(){
       if(!on) return;
       fetch('/api/progress/' + rid, { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(j){
         var st = (j.stages || []), last = st.length ? st[st.length - 1].stage : '';
+        if(on) light(st);
         if(on && last && last !== seen && Live.STEP[last]){
           seen = last;
           if(tag) tag.textContent = _t(Live.STEP[last][0]) + '…';
@@ -3088,6 +3143,7 @@ async function sendMode(text, mode){
     if(mode === 'dz'){
       var d = await readJson(await fetchRetry('/api/driftzero', { method:'POST', credentials:'same-origin', headers:{'Content-Type':'application/json'}, body: JSON.stringify(dzBody(text, prevDz)) }, 3));
       target().msgs.push({ r:'a', p:'DRIFTZERO', t: L2(d.audit.lyla || d.audit.summary), dz: d.audit, ts: Date.now() });
+      if(d.audit.verdict === 'urgent' || d.audit.emergency) showSos();   // ด่าน DriftZero เจอเรื่องฉุกเฉินจริงตอนนี้
     }else{
       var g = await readJson(await fetch('/api/image/generate', { method:'POST', credentials:'same-origin', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ prompt:text }) }));
       var ts = Date.now(); IMGS[ts] = g.image;
