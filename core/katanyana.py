@@ -59,9 +59,9 @@ def checkin(user_email: str, user_input: str, get, save, enabled: bool, is_greet
         return None
     save(user_email, KEY_ASKED, _today(), "general", importance=1)
     if _TH.search(user_input or ""):
-        return ("ครั้งก่อนเราแยกเรื่องที่หนักใจออกมาดูด้วยกัน แล้วชวนลองทำสิ่งเล็กๆ หนึ่งอย่าง — "
+        return ("ครั้งก่อนเราคุยกันเรื่องที่หนักใจอยู่ แล้วนึกถึงสิ่งเล็กๆ ที่พอทำได้ — "
                 "ตอนนี้เป็นยังไงบ้าง ได้ลองไหม ไม่ต้องเล่าก็ได้นะ")
-    return ("Last time we sorted out what was weighing on you and picked one small thing to try — "
+    return ("Last time we talked about what was weighing on you, and a small thing you might do — "
             "how did it go? You don't have to say.")
 
 

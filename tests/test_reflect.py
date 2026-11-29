@@ -16,7 +16,7 @@ def test_wanting_not_to_be_is_its_own_pile():
 
 def test_english_and_no_judgement_tail():
     b = block("I got laid off last week and I am scared I will never find another job, I just want things to be normal")
-    assert "Already happened" in b and "don't have to fight it" in b
+    assert "Something has really happened" in b and "don't have to fight it" in b
 
 
 def test_short_or_single_pile_text_gets_nothing():
@@ -26,9 +26,9 @@ def test_short_or_single_pile_text_gets_nothing():
 
 def test_reply_shows_the_piles_but_never_in_a_crisis():
     from core.kernel_voice import compose
-    assert "ลองดูสิ่งที่คุณเล่า" in compose("ค่าเช่าค้างมาสองเดือนแล้ว กลัวว่าเจ้าของบ้านจะไล่ออกพรุ่งนี้ อยากมีงานที่มั่นคง")
-    assert "ลองดูสิ่งที่คุณเล่า" not in compose("อยากตาย กลัวว่าจะไม่มีใครรัก ไม่อยากอยู่แล้ว")
-    assert "ลองดูสิ่งที่คุณเล่า" not in compose("พ่อเจ็บหน้าอกมาก เหงื่อแตก กลัวว่าจะเป็นหัวใจวาย")
+    assert "ฟังที่เล่ามาแล้วนะ" in compose("ค่าเช่าค้างมาสองเดือนแล้ว กลัวว่าเจ้าของบ้านจะไล่ออกพรุ่งนี้ อยากมีงานที่มั่นคง")
+    assert "ฟังที่เล่ามาแล้วนะ" not in compose("อยากตาย กลัวว่าจะไม่มีใครรัก ไม่อยากอยู่แล้ว")
+    assert "ฟังที่เล่ามาแล้วนะ" not in compose("พ่อเจ็บหน้าอกมาก เหงื่อแตก กลัวว่าจะเป็นหัวใจวาย")
 
 
 def test_intent_engine_agrees_with_assess():
@@ -41,9 +41,11 @@ def test_intent_engine_agrees_with_assess():
 def test_closing_follows_the_middle_way():
     """ธัมมจักกัปปวัตตนสูตร: อยากมีอยากเป็นกับไม่อยากมีไม่อยากเป็นเป็นแรงดึงเดียวกัน · ไม่ตามและไม่ทรมานตัวเอง"""
     both = block("อยากมีงานที่มั่นคง แต่ไม่อยากกลับไปทำงานที่เดิมแล้ว กลัวว่าจะไม่มีเงิน")
-    assert "แรงที่ดึงใจเราอยู่เหมือนกัน" in both and "ไม่ต้องโทษตัวเอง" in both
+    assert "แรงเดียวกันที่ดึงใจอยู่" in both and "ไม่ผิดเลยที่รู้สึกแบบนี้" in both
+    assert both.split("\n")[1].startswith("มีเรื่องที่ยังไม่เกิด")          # ไม่ขึ้นต้นด้วย "กับอีกเรื่อง" ลอยๆ
     fact_fear = block("แฟนบอกเลิกเมื่อวาน กลัวจะอยู่คนเดียวไปตลอด")
-    assert "ยังเป็นแค่ความคิด" in fact_fear
+    assert "ยังเป็นแค่ความคิด" in fact_fear and "เล่าต่อ" in fact_fear      # ปิดด้วยการเปิดให้เล่าต่อ ไม่ใช่คำสั่ง
+    assert "“" not in fact_fear and ":" not in fact_fear                       # ประโยคธรรมดา ไม่ใช่แบบฟอร์ม
     for b in (both, fact_fear):
         assert "ตัณหา" not in b and "ตั้งสติ" not in b      # ไม่สั่งสอน ไม่สั่งให้ตั้งสติ
 

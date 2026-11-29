@@ -73,23 +73,31 @@ def applies(text: str, piles: dict | None = None) -> bool:
     return len(filled) >= 2 and any(k in filled for k in ("fear", "want_be", "want_not"))
 
 
-_LABELS = {
-    "th": {"head": "ลองดูสิ่งที่คุณเล่า แยกเป็นกองๆ นะ",
-           "fact": "เกิดขึ้นแล้ว", "fear": "ยังไม่เกิด — เป็นสิ่งที่กลัว", "want_be": "อยากมี อยากเป็น", "want_not": "ไม่อยากมี ไม่อยากเป็น",
-           "tail_both": "อยากให้มี กับไม่อยากให้เป็น ดูเหมือนอยู่คนละฝั่ง แต่ทั้งสองคือแรงที่ดึงใจเราอยู่เหมือนกัน "
-                        "ไม่ต้องตามมันไป และไม่ต้องโทษตัวเองที่รู้สึกแบบนี้ — ลองดูแค่กองแรก ว่าวันนี้มีอะไรหนึ่งอย่างที่ทำได้จริง",
-           "tail_want": "ความรู้สึกนี้ไม่ผิด มันเป็นแค่แรงที่ดึงใจอยู่ — ไม่ต้องตามมันไป และไม่ต้องสู้กับมัน "
-                        "ทางที่เลือกวันนี้จะเป็นเหตุของวันพรุ่งนี้ ลองเริ่มจากกองแรกหนึ่งอย่างที่ทำได้จริง",
-           "tail": "กองแรกคือสิ่งที่เกิดขึ้นจริงและจับต้องได้ ส่วนกองที่สองยังเป็นแค่ความคิด — "
-                   "ลองเริ่มจากกองแรกหนึ่งอย่างที่ทำได้วันนี้"},
-    "en": {"head": "Here's what you wrote, sorted into piles",
-           "fact": "Already happened", "fear": "Hasn't happened — it's a fear", "want_be": "Wanting to have / to be", "want_not": "Not wanting to have / to be",
-           "tail_both": "Wanting it to be, and wanting it not to be, look like opposites — but both are the same pull on the mind. "
-                        "You don't have to follow it, and you don't have to blame yourself for feeling it. Look only at the first pile: what's one thing you can actually do today?",
-           "tail_want": "This feeling isn't wrong — it's a pull on the mind. You don't have to follow it, and you don't have to fight it. "
-                        "Whatever you choose today becomes a cause for tomorrow; start with one real thing from the first pile.",
-           "tail": "The first pile is what actually happened and can be worked with; the second is still only a thought. "
-                   "Start with one thing from the first pile you can do today."},
+# เจ้าของโปรเจกต์: "อยากให้ระบบพูดคำธรรมดา แต่คนฟังรู้สึกเหมือนมีคนพูดธรรมะให้ฟัง โดยไม่มีศัพท์ธรรมะเลย"
+# และสิ่งที่ทำให้คนเปิดใจไม่ใช่การจัดเรื่องให้เป็นระเบียบ แต่คือได้ยินเรื่องของตัวเองกลับมาโดยไม่ถูกตัดสิน
+# เดิมเป็นหัวข้อ "เกิดขึ้นแล้ว: “…”" แบบแบบฟอร์ม — อ่านแล้วเหมือนถูกวิเคราะห์ ตอนนี้เป็นประโยคที่สะท้อนกลับ แล้วปิดด้วยการเปิดให้เล่าต่อ
+_HEAD = {"th": "ฟังที่เล่ามาแล้วนะ", "en": "I hear you."}
+_LEAD = re.compile(r"^(?:แต่|และ|แล้วก็|ส่วน|ก็|but|and|so)\s*", re.I)
+
+_SAY = {
+    "th": {"fact": "มีเรื่องที่เกิดขึ้นแล้วจริงๆ คือ{p}",
+           "fear": "กับอีกเรื่องที่ยังไม่เกิด แต่ใจไปถึงก่อนแล้ว — {p}",
+           "fear_first": "มีเรื่องที่ยังไม่เกิด แต่ใจไปถึงก่อนแล้ว — {p}",
+           "want_be": "ใจหนึ่ง{p}", "want_not": "อีกใจหนึ่ง{p}",
+           "both": "สองใจนี้ดูเหมือนดึงไปคนละทาง แต่จริงๆ เป็นแรงเดียวกันที่ดึงใจอยู่ — ไม่ต้องรีบเลือกข้าง และไม่ผิดเลยที่รู้สึกแบบนี้",
+           "want": "รู้สึกแบบนี้ไม่ผิดเลย ไม่ต้องรีบทำตามมัน และไม่ต้องไปสู้กับมันด้วย",
+           "fear_only": "เรื่องที่ยังไม่เกิด ยังเป็นแค่ความคิดอยู่ — วันนี้ไม่ต้องแบกมันไว้ก็ได้",
+           "ask_fact": "ถ้าวางเรื่องที่ยังไม่เกิดไว้ข้างๆ สักครู่ กับเรื่องที่เกิดขึ้นแล้ว วันนี้มีอะไรเล็กๆ ที่ทำได้ไหม — หรือจะเล่าต่อก็ได้นะ",
+           "ask": "อยากเล่าต่อก็เล่าได้นะ ไม่มีอะไรต้องรีบ"},
+    "en": {"fact": "Something has really happened: {p}",
+           "fear": "And something that hasn't happened yet, but your mind has already gone there: {p}",
+           "fear_first": "Something hasn't happened yet, but your mind has already gone there: {p}",
+           "want_be": "There's a wish in there too: “{p}”", "want_not": "And something you don't want anymore: “{p}”",
+           "both": "These two seem to pull in opposite directions, but it's the same pull on the heart — you don't have to pick a side yet, and there's nothing wrong with feeling this.",
+           "want": "There's nothing wrong with feeling this. You don't have to act on it, and you don't have to fight it either.",
+           "fear_only": "What hasn't happened is still only a thought — you don't have to carry it today.",
+           "ask_fact": "If you set the not-yet aside for a moment — with what has actually happened, is there one small thing you could do today? Or just keep talking, if you'd like.",
+           "ask": "Keep talking if you'd like. There's no rush."},
 }
 
 
@@ -99,15 +107,17 @@ def block(text: str) -> str | None:
     if not applies(text, piles):
         return None
     lg = "th" if _TH.search(text) else "en"
-    L = _LABELS[lg]
-    lines = [L["head"]]
+    S = _SAY[lg]
+    lines = [_HEAD[lg]]
     for k in ("fact", "fear", "want_be", "want_not"):
-        for p in piles[k][:2]:
-            lines.append(f"· {L[k]}: “{p}”")
+        for p in piles[k][:1]:
+            key = "fear_first" if k == "fear" and not piles["fact"] else k      # ไม่ขึ้นต้นด้วย "กับอีกเรื่อง" ลอยๆ
+            lines.append(S[key].format(p=_LEAD.sub("", p)))
     if piles["want_be"] and piles["want_not"]:
-        lines.append(L["tail_both"])
+        lines.append(S["both"])
     elif piles["want_be"] or piles["want_not"]:
-        lines.append(L["tail_want"])
-    else:
-        lines.append(L["tail"])
+        lines.append(S["want"])
+    elif piles["fear"]:
+        lines.append(S["fear_only"])
+    lines.append(S["ask_fact"] if piles["fact"] else S["ask"])
     return "\n".join(lines)
