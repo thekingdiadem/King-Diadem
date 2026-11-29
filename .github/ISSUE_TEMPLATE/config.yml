@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: "🆘 ถ้าตอนนี้ไม่ปลอดภัย · If you are in danger right now"
+    url: https://king-diadem.onrender.com/safe
+    about: "อย่าแจ้งเรื่องฉุกเฉินที่นี่ — โทร 1669 (เจ็บป่วยฉุกเฉิน) · 1323 (สุขภาพจิต) · 191 (เหตุร้าย) · Don't report emergencies here."
+  - name: "💬 ลองคุยกับ LYLA · Try LYLA"
+    url: https://king-diadem.onrender.com
+    about: "ลองพิมพ์ข้อความจริงแบบที่พูดจริงๆ · Write it the way you'd really say it."

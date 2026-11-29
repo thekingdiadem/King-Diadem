@@ -1,0 +1,16 @@
+name: "✨ ไอเดีย / ฟีเจอร์ · Idea or feature"
+description: "อยากให้ LYLA ช่วยเรื่องไหนเพิ่ม"
+title: "[idea] "
+labels: ["idea"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: "ปัญหาหรือสถานการณ์ · The situation"
+      description: "ใครกำลังลำบากเรื่องอะไร"
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: "อยากให้ช่วยแบบไหน · What would help"
