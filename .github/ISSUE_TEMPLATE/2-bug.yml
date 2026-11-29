@@ -1,0 +1,31 @@
+name: "🐞 บั๊กหน้าเว็บ / แอป · Bug report"
+description: "หน้าเว็บพัง โหลดช้า ปุ่มกดไม่ได้ ภาพผิด"
+title: "[bug] "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: "เกิดอะไรขึ้น · What happened"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: "ทำอะไรก่อนเจอ · Steps to reproduce"
+      placeholder: "1. เปิดหน้า...\n2. กด...\n3. เห็น..."
+  - type: input
+    id: page
+    attributes:
+      label: "หน้าไหน · Page / URL"
+      placeholder: "เช่น /universe"
+  - type: input
+    id: device
+    attributes:
+      label: "เครื่องและเบราว์เซอร์ · Device & browser"
+      placeholder: "เช่น Android · Chrome"
+  - type: textarea
+    id: shots
+    attributes:
+      label: "ภาพหน้าจอ · Screenshots"
+      description: "ลากภาพมาวางได้ — ปิดข้อมูลส่วนตัวก่อนนะครับ"

@@ -53,7 +53,7 @@ def test_key_visual_and_linkedin_cover():
     """ภาพหลักของแบรนด์ (ลึกลับ + มีอำนาจ) และปก LinkedIn — ขนาดตามที่แพลตฟอร์มกำหนด ไฟล์ไม่หนัก"""
     import os
     from PIL import Image
-    assert Image.open("static/brand/key-visual.jpg").size == (2400, 1350)
+    assert Image.open("static/brand/key-visual.jpg").size == (1280, 640)   # ใช้เป็นภาพตัวอย่างโซเชียลของ GitHub ได้พอดี
     assert Image.open("static/brand/linkedin-cover.jpg").size == (1584, 396)
     for f in ("static/brand/key-visual.jpg", "static/brand/linkedin-cover.jpg", "static/og.jpg"):
         assert os.path.getsize(f) < 400_000, f

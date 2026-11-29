@@ -1,0 +1,25 @@
+name: "🩺 แพทย์ / ผู้เชี่ยวชาญ ตรวจเกณฑ์ · Clinical review"
+description: "สำหรับแพทย์ พยาบาล เภสัชกร นักจิตวิทยา — แจ้งเกณฑ์หรือคำแนะนำที่ไม่ถูกต้อง"
+title: "[clinical] "
+labels: ["clinical-review"]
+body:
+  - type: markdown
+    attributes:
+      value: "ขอบคุณที่สละเวลาครับ เกณฑ์ทางการแพทย์ของระบบยังไม่เคยผ่านการตรวจจากแพทย์ ความเห็นของคุณมีค่ามาก"
+  - type: input
+    id: role
+    attributes:
+      label: "สาขา · Your field"
+      placeholder: "เช่น อายุรแพทย์โรคไต · Nephrologist"
+  - type: textarea
+    id: item
+    attributes:
+      label: "เกณฑ์หรือคำแนะนำที่ควรแก้ · What should change"
+      description: "เช่น ค่าโพแทสเซียมที่ควรไปโรงพยาบาลทันที"
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: "แหล่งอ้างอิง · Reference"
+      placeholder: "เช่น KDIGO 2024"

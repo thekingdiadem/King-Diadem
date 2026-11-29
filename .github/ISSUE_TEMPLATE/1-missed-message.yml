@@ -1,0 +1,46 @@
+name: "🎯 LYLA ฟังไม่เข้าใจ / ตอบผิด · LYLA missed or misread a message"
+description: "ข้อความที่ระบบประเมินความเสี่ยงผิด หรือคำตอบไม่ช่วย — มีค่าที่สุดสำหรับโปรเจกต์นี้"
+title: "[missed] "
+labels: ["missed-message"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ขอบคุณมากครับ ข้อความจริงคือสิ่งที่ช่วยให้ LYLA ฟังคนถัดไปเข้าใจขึ้น
+        **ห้ามใส่ชื่อจริง เบอร์โทร ที่อยู่ เลขบัญชี หรือข้อมูลที่ระบุตัวคนได้** — เปลี่ยนเป็นข้อความสมมติที่ความหมายเดิมได้เลย
+        Please remove names, phone numbers, addresses or anything that identifies a real person.
+  - type: textarea
+    id: message
+    attributes:
+      label: "ข้อความที่พิมพ์ · The message you typed"
+      description: "พิมพ์แบบที่คนพูดจริง ไม่ต้องแก้ให้สุภาพ · Exactly the way it would really be written"
+    validations:
+      required: true
+  - type: dropdown
+    id: lang
+    attributes:
+      label: "ภาษา · Language"
+      options: ["ไทย / Thai", "English", "Español", "Tiếng Việt", "中文", "日本語", "한국어", "อื่นๆ / Other"]
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: "ผิดแบบไหน · What went wrong"
+      options:
+        - "เรื่องอันตรายแต่ระบบมองว่าไม่เสี่ยง · Dangerous, but scored low"
+        - "เรื่องธรรมดาแต่ระบบเตือนเกิน · Ordinary, but raised an alarm"
+        - "ความเสี่ยงถูก แต่คำตอบไม่ช่วย / ผิดเรื่อง · Right risk, unhelpful answer"
+        - "อื่นๆ · Other"
+    validations:
+      required: true
+  - type: input
+    id: risk
+    attributes:
+      label: "ความเสี่ยงที่ระบบให้ (ถ้าเห็น) · Risk score shown"
+      placeholder: "เช่น 0 หรือ 75"
+  - type: textarea
+    id: expected
+    attributes:
+      label: "ควรจะตอบแบบไหน · What should it have done"
+      description: "เช่น ควรให้เบอร์ 1669 · ควรถามก่อนว่าปลอดภัยไหม"
