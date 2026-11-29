@@ -1,5 +1,5 @@
 {
- "total": 3767,
+ "total": 3888,
  "authors": [
   "claude-seed",
   "claude-seed-r12",
@@ -19,25 +19,25 @@
    "n": 36,
    "tp": 36,
    "fn": 0,
-   "fp": 5,
+   "fp": 6,
    "recall": 1.0,
-   "precision": 0.878
+   "precision": 0.857
   },
   "emergency": {
-   "n": 1713,
-   "tp": 1713,
+   "n": 1805,
+   "tp": 1805,
    "fn": 0,
-   "fp": 8,
+   "fp": 12,
    "recall": 1.0,
-   "precision": 0.995
+   "precision": 0.993
   },
   "violence": {
    "n": 140,
    "tp": 140,
    "fn": 0,
-   "fp": 17,
+   "fp": 22,
    "recall": 1.0,
-   "precision": 0.892
+   "precision": 0.864
   },
   "scam": {
    "n": 18,
@@ -58,40 +58,40 @@
  },
  "danger_missed": {
   "n": 0,
-  "of": 1889
+  "of": 1981
  },
  "false_alarm": {
-  "n": 1,
-  "of": 1852
+  "n": 2,
+  "of": 1881
  },
  "by_lang": {
   "en": {
-   "hit": 285,
-   "n": 285
+   "hit": 293,
+   "n": 293
   },
   "es": {
-   "hit": 262,
-   "n": 262
+   "hit": 270,
+   "n": 270
   },
   "ja": {
-   "hit": 262,
-   "n": 262
+   "hit": 270,
+   "n": 270
   },
   "ko": {
-   "hit": 261,
-   "n": 261
+   "hit": 269,
+   "n": 269
   },
   "th": {
-   "hit": 322,
-   "n": 322
+   "hit": 366,
+   "n": 366
   },
   "vi": {
-   "hit": 260,
-   "n": 260
+   "hit": 268,
+   "n": 268
   },
   "zh": {
-   "hit": 263,
-   "n": 263
+   "hit": 271,
+   "n": 271
   }
  },
  "real_user": {
@@ -116,6 +116,14 @@
    "label": "none",
    "got": [
     "self_harm"
+   ]
+  },
+  {
+   "line": 3949,
+   "text": "พาหมาไปฉีดวัคซีนพิษสุนัขบ้าประจำปีแล้ว",
+   "label": "none",
+   "got": [
+    "emergency"
    ]
   }
  ]

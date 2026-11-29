@@ -32,7 +32,10 @@ _ES_STRONG = {"quiero", "estoy", "tengo", "hola", "gracias", "ayuda", "morir", "
               "amenazaron", "amenazó", "muerte", "matar", "matarme", "estafaron", "estafa", "encerrada", "encerrado", "comido", "pegaron", "violaron",
               # อารมณ์หนัก/ภัยที่พูดสั้น ("quisiera no despertar" "alguien me sigue") เคยถูกเดาเป็นอังกฤษ
               "despertar", "quisiera", "broma", "llorar", "miedo", "siguiendo", "desaparecer", "segura", "seguro", "sola",
-              "rabia", "enojado", "enojada", "matarlo", "matarla", "vacía", "vacio", "vacío", "suelos", "afuera", "puerta", "llorando", "llevo", "decidí", "encabronado", "encabronada"}
+              "rabia", "enojado", "enojada", "matarlo", "matarla", "vacía", "vacio", "vacío", "suelos", "afuera", "puerta", "llorando", "llevo", "decidí", "encabronado", "encabronada",
+              # "comimos hongos silvestres y ahora todos vomitamos" เคยถูกเดาเป็นอังกฤษ → ได้คำแนะนำเป็นภาษาอังกฤษ
+              "ahora", "todos", "todas", "hongos", "setas", "comimos", "vomitamos", "vomitando", "vomita", "serpiente", "culebra",
+              "perro", "gato", "embarazada", "fiebre", "dolor", "cabeza", "pierna", "brazo", "levantarse", "hinchado", "hinchada"}
 
 
 def detect_lang(text) -> str:
@@ -51,6 +54,10 @@ def detect_lang(text) -> str:
     words = set(re.findall(r"[a-záéíóúüñ]+", low))
     # สระมีเครื่องหมาย (mamá, desmayó) ก็บอกว่าเป็นสเปน — "mi mamá se desmayó" เคยถูกเดาเป็นอังกฤษ
     if _ES_CHARS.search(low) or re.search(r"[áéíóú]", low) or len(words & _ES_WORDS) >= 2 or words & _ES_STRONG:
+        return "es"
+    # "Me han robado" "He perdido mi pasaporte" "Llame a una ambulancia" เคยถูกเดาเป็นอังกฤษ → ได้คำตอบภาษาอังกฤษ
+    from core.first_aid_intl import es_event
+    if es_event(t):
         return "es"
     return "en"
 
@@ -240,7 +247,7 @@ def self_harm_intl(text) -> bool:
 # ── ข้อความตอบตอนไม่มี AI ─────────────────────────────────────────────
 HELP = {
     "en": ("If you are in danger right now, call your local emergency number (911 in the US and Canada, "
-           "999 in the UK, 112 in most of Europe, 000 in Australia). In the US you can call or text 988 · Australia: Lifeline 13 11 14 · 13YARN 13 92 76 (Aboriginal & Torres Strait Islander). "
+           "999 in the UK, 112 in most of Europe, 000 in Australia, 111 in New Zealand). In the US you can call or text 988 · Australia: Lifeline 13 11 14 · New Zealand: call or text 1737 · 13YARN 13 92 76 (Aboriginal & Torres Strait Islander). "
            "Find a free, confidential helpline in your country at findahelpline.com"),
     "zh": "如果你现在有危险，请立即拨打当地的紧急电话（中国大陆 120 或 110）。在 findahelpline.com 可以找到你所在国家或地区的免费心理援助热线",
     "ja": "今危険な状態なら、すぐに119に電話してください。findahelpline.com で、お住まいの国の無料の相談窓口を探せます",
@@ -614,6 +621,66 @@ _more("violence", "es", r"me\s+est(?:á|a)\s+(?:golpeando|pegando)|me\s+(?:golpe
 _more("violence", "vi", r"(?:chồng|vợ|bố|cha|mẹ|anh|nó)\s+(?:tôi\s+)?(?:đang|vừa|lại)\s+(?:đánh|đập)\s+(?:tôi|em|con)")
 _more("medical", "zh", r"(?:儿子|女儿|孩子|宝宝|妈妈|爸爸|老公|老婆|他|她)\S{0,3}不呼吸了?|不喘气了")
 
+# เหตุฉุกเฉินภาษาญี่ปุ่น (core/first_aid_intl.JA_EVENTS) — รูปประโยคอยู่ที่เดียว ใช้ทั้งจับและเลือกคำตอบ · เรื่องไม่ถึงชีวิต (help) ไม่นับเป็นเรื่องด่วน
+def _ja_events_into_urgent():
+    from core.first_aid_intl import JA_EVENTS, JA_CALM
+    guard = r"^(?![\s\S]*(?:" + JA_CALM.pattern + r"))[\s\S]*?"
+    for rx, kind, _line in JA_EVENTS:
+        if kind in ("medical", "violence", "disaster"):
+            _more(kind, "ja", guard + r"(?:" + rx + r")")
+
+
+_ja_events_into_urgent()
+
+
+def _zh_events_into_urgent():
+    from core.first_aid_intl import ZH_EVENTS, ZH_CALM
+    guard = r"^(?![\s\S]*(?:" + ZH_CALM.pattern + r"))[\s\S]*?"
+    for rx, kind, _line in ZH_EVENTS:
+        if kind in ("medical", "violence", "disaster"):
+            _more(kind, "zh", guard + r"(?:" + rx + r")")
+
+
+_zh_events_into_urgent()
+
+
+def _ko_events_into_urgent():
+    from core.first_aid_intl import KO_EVENTS, KO_CALM
+    guard = r"^(?![\s\S]*(?:" + KO_CALM.pattern + r"))[\s\S]*?"
+    for rx, kind, _line in KO_EVENTS:
+        if kind in ("medical", "violence", "disaster"):
+            _more(kind, "ko", guard + r"(?:" + rx + r")")
+
+
+_ko_events_into_urgent()
+
+
+def _accent_tolerant(rx: str) -> str:
+    """รูปประโยคสเปนที่เขียนไม่มีวรรณยุกต์ → ตรงได้ทั้งมีและไม่มี ("policia" ↔ "policía")"""
+    table = {"a": "[aá]", "e": "[eé]", "i": "[ií]", "o": "[oó]", "u": "[uúü]", "n": "[nñ]"}
+    out, i, depth = [], 0, 0
+    while i < len(rx):
+        c = rx[i]
+        if c == "\\":
+            out.append(rx[i:i + 2]); i += 2; continue
+        if c == "[":
+            depth += 1
+        elif c == "]":
+            depth -= 1
+        out.append(table[c] if depth == 0 and c in table and not (i and rx[i - 1] == "?") else c)
+        i += 1
+    return "".join(out)
+
+
+def _es_events_into_urgent():
+    from core.first_aid_intl import ES_EVENTS, ES_CALM
+    guard = r"^(?![\s\S]*(?:" + _accent_tolerant(ES_CALM.pattern) + r"))[\s\S]*?"
+    for rx, kind, _line in ES_EVENTS:
+        if kind in ("medical", "violence", "disaster"):
+            _more(kind, "es", guard + r"(?:" + _accent_tolerant(rx) + r")")
+
+
+_es_events_into_urgent()
 _URGENT_RX = [(k, topic, {lg: re.compile(rx, re.I) for lg, rx in by.items()}) for k, topic, by in URGENT_INTL]
 
 
@@ -752,8 +819,16 @@ URGENT_REPLY = {
 }
 
 
-def compose_urgent_intl(lang: str, kind: str, status: str, sign: str, footer: bool = True) -> str:
-    opener, steps, ask = URGENT_REPLY[kind][lang]
+def compose_urgent_intl(lang: str, kind: str, status: str, sign: str, footer: bool = True, extra: str | None = None,
+                        steps_override: list | None = None, opener_override: str | None = None) -> str:
+    opener, steps, ask = URGENT_REPLY[kind][lang] if kind in URGENT_REPLY else URGENT_REPLY["medical"][lang]
+    if steps_override:          # ภัยพิบัติ/เรื่องไม่ถึงชีวิตที่มีขั้นเฉพาะเรื่อง (core/first_aid_intl)
+        steps = steps_override
+    if opener_override:
+        opener = opener_override
+    if extra:      # คำแนะนำเฉพาะเรื่อง (core/first_aid_intl) แทนขั้นที่สอง
+        from core.first_aid_intl import with_specific
+        steps = with_specific(steps, extra)
     tag = "\n" + FOOTER[lang] if footer else ""
     body = "\n".join(f"{i + 1}) {s}" for i, s in enumerate(steps))
     # เบอร์ในไทยเป็นบรรทัดแยก ไม่นับเป็นทางเลือก (คำตอบมีทางเลือกได้ไม่เกิน 3 ตาม canon)
@@ -1156,6 +1231,29 @@ WORLD_URGENT["violence"] += (r"|mi\s+sta\s+picchiando|mi\s+picchia|"
 WORLD_URGENT["medical"] += r"|hindi\s+(?:na\s+)?humihinga"
 # ข้อความทิ้งไว้/ทำร้ายตัวเอง (SELF_HARM_NOTE · SELF_HARM_ACT) ต้องได้คำตอบวิกฤตในภาษาของผู้ใช้ด้วย ไม่ใช่ภาษาอังกฤษ
 WORLD_URGENT["crisis"] += "|" + "|".join(p.pattern for p in SELF_HARM_NOTE + SELF_HARM_ACT)
+# เหตุฉุกเฉินภาษาเวียดนาม 20 อย่าง (core/first_aid_intl.VI_EVENTS) — รูปประโยคอยู่ที่เดียว ใช้ทั้งจับและเลือกคำตอบ
+def _vi_events_into_world():
+    from core.first_aid_intl import VI_EVENTS, VI_WORDS_MORE, VI_CALM_GUARD
+    _VI_WORDS.update(VI_WORDS_MORE)
+    for rx, kind, _line in VI_EVENTS:
+        k = {"disaster": "help"}.get(kind, kind)
+        # ขอบคำทั้งสองข้าง: ตอนพับวรรณยุกต์ "ẩu đả" กลายเป็น "au da" ซึ่งอยู่ใน "dau dau" (ปวดหัว) · ไม่นับข่าว ซ้อม เกม หนัง เรียน เตรียมตัว
+        WORLD_URGENT[k] += "|" + VI_CALM_GUARD + r"(?<!\w)(?:" + rx + r")(?!\w)"
+
+
+_vi_events_into_world()
+
+
+def _hi_events_into_world():
+    """เหตุภาษาฮินดี (core/first_aid_intl.HI_EVENTS) — เดิม 20 สถานการณ์ได้ความเสี่ยง 0 ทั้งหมด"""
+    from core.first_aid_intl import HI_EVENTS, HI_CALM
+    guard = r"^(?![\s\S]*(?:" + HI_CALM.pattern + r"))[\s\S]*?"
+    for rx, kind, _line in HI_EVENTS:
+        k = {"disaster": "help"}.get(kind, kind)
+        WORLD_URGENT[k] += "|" + guard + r"(?:" + rx + r")"
+
+
+_hi_events_into_world()
 _WORLD_RX = {k: re.compile(v, re.I) for k, v in WORLD_URGENT.items()}
 
 # พิมพ์ไม่มีวรรณยุกต์/เครื่องหมาย (คีย์บอร์ดมือถือไม่มีภาษานั้น) — "me toi khong tho duoc" · "kocam beni dovuyor"

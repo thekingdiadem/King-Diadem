@@ -77,12 +77,24 @@ def _hit(text: str, phrases) -> bool:
     return False
 
 
+_ALC_WITHDRAW = re.compile(r"(?:เลิก|หยุด|ขาด|อด)(?:เหล้า|ดื่ม|สุรา)|ลงแดง|ไม่ได้(?:กิน|ดื่ม)เหล้า|"
+                           r"\b(?:stopped|quit)\s+drinking\b|\bwithdrawal\b|\bwithout a drink\b", re.I)
+
+
+def _central_thai_kv(t: str) -> str:
+    from core.frames import _central_thai
+    return _central_thai(t)
+
+
 def _paths(d: dict, t: str) -> list:
     """ทางของหัวข้อ — รายการที่เป็น (วลี, ข้อความ) ใช้เฉพาะเมื่อข้อความมีวลีนั้น"""
     out = []
+    # ภาษาถิ่น ("งูตอดตีนพ่อ") เลือกคำแนะนำจากความหมายภาษากลางได้ด้วย — ข้อความเดิมยังใช้เลือกเหมือนเดิม
+    from core.frames import _central_thai
+    tc = _central_thai(t)
     for p in d["paths"]:
         if isinstance(p, tuple):
-            if _hit(t, p[0]):
+            if _hit(t, p[0]) or (tc != t and _hit(tc, p[0])):
                 out.append(p[1])
         else:
             out.append(p)
@@ -597,6 +609,19 @@ TOPICS = [
             ([CARBON_MONOXIDE],
              "อาจเป็นพิษคาร์บอนมอนอกไซด์ — พาทุกคนออกไปที่อากาศโล่งทันที เปิดประตูหน้าต่าง ดับเครื่องหรือเตาถ้าทำได้อย่างปลอดภัย ห้ามนอนต่อในห้องนั้น "
              "· ทุกคนที่อยู่ในห้องควรไปโรงพยาบาลแม้อาการดีขึ้นแล้ว"),
+            # รอบ 26: เรื่องที่คำตอบฉุกเฉินทั่วไปเคยกลบคำแนะนำเฉพาะ — งูกัดแล้วบวมเคยได้แค่ "นั่งในท่าที่หายใจสบาย"
+            ([re.compile(r"งู\S{0,8}?(?:กัด|ฉก)|(?:กัด|ฉก)\S{0,4}?งู")],
+             "งูกัด: อยู่นิ่งๆ ดามส่วนที่ถูกกัดไม่ให้ขยับ ให้อยู่ต่ำกว่าหัวใจ ถอดแหวน/กำไลออก · ห้ามขันชะเนาะ ห้ามกรีด ห้ามดูดพิษ ห้ามพอกยา · จำลักษณะงูไว้ถ้าทำได้อย่างปลอดภัย (ไม่ต้องจับงูมา)"),
+            ([re.compile(r"เห็ด")],
+             "กินเห็ดแล้วอาเจียน/ท้องเสีย: ไปโรงพยาบาลทุกคนที่กิน แม้อาการดีขึ้นแล้ว (เห็ดพิษบางชนิดทำลายตับภายหลัง) · เก็บเห็ดที่เหลือหรือถ่ายรูปไปให้หมอดู · ไม่ต้องล้วงคอ"),
+            ([re.compile(r"(?:ล้ม|หกล้ม|ลื่น)[^\n]{0,30}?(?:ลุกไม่|ยืนไม่|สะโพก|บนพื้น)")],
+             "ผู้สูงอายุล้มแล้วลุกไม่ได้: อย่าพยายามดึงให้ลุก อาจสะโพกหัก · ห่มให้อุ่น หาหมอนรองหัว ให้นอนในท่าที่สบาย · ถ้านอนอยู่บนพื้นนานหลายชั่วโมง บอกหมอด้วย (กล้ามเนื้อสลายทำไตวายได้)"),
+            ([re.compile(r"(?:เลิก|หยุด|ขาด|อด)(?:เหล้า|ดื่ม)|ลงแดง")],
+             f"ขาดสุราแล้วเห็นภาพหลอน ชัก หรือสับสน อันตรายถึงชีวิต — ต้องอยู่โรงพยาบาล ห้ามให้ดื่มเหล้าแก้หรือกินยานอนหลับเอง · อยู่เฝ้าไว้ ถ้าชักจับนอนตะแคง · ปรึกษาเรื่องเลิกเหล้าต่อได้ที่ {HOTLINE_ALCOHOL}"),
+            ([re.compile(r"(?:หมา|สุนัข|แมว|ลิง|ค้างคาว)[^\n]{0,20}?(?:กัด|ข่วน|ตะปบ)")],
+             "ล้างแผลด้วยสบู่กับน้ำไหลผ่านนานๆ อย่างน้อย 15 นาที แล้วไปโรงพยาบาลวันนี้เพื่อฉีดวัคซีนพิษสุนัขบ้า — แม้แผลเล็กหรือแค่ข่วน · พิษสุนัขบ้าถ้ามีอาการแล้วรักษาไม่ได้ แต่ฉีดวัคซีนทันเวลาป้องกันได้เกือบทั้งหมด"),
+            ([re.compile(r"ฉี่หนู|(?:ลุยน้ำ|น้ำท่วม|ดำนา|ทำนา|ทำไร่|ย่ำโคลน)[^\n]{0,40}?ไข้|ไข้[^\n]{0,40}?(?:ลุยน้ำ|น้ำท่วม|ทำนา|ทำไร่)")],
+             "ไข้หลังลุยน้ำ ทำนา หรือย่ำโคลน — บอกหมอให้ชัดว่าไปทำอะไรมา (อาจเป็นฉี่หนูหรือเมลิออยโดสิส ซึ่งยาฆ่าเชื้อช่วยได้ถ้าเริ่มเร็ว) · คนเป็นเบาหวานอย่ารอดูอาการ"),
             ([re.compile(r"(?:ถูก|โดน)(?:แทง|ยิง|ฟัน)")],
              f"ถูกแทง/ยิง: ออกจากจุดอันตรายก่อน · ห้ามดึงมีดหรือของที่ปักอยู่ออก กดรอบแผลแน่นๆ ด้วยผ้าสะอาด นอนราบ · แจ้ง {HOTLINE_POLICE} ด้วย"),
             ([re.compile(r"เลือดกำเดา")],
@@ -1829,7 +1854,7 @@ SCAM_LOST = {
 # ภาษาอังกฤษ: ถูกทำร้ายในความสัมพันธ์ (เดิมได้ "Let's lay this out step by step.")
 SAFETY_EN = ("Your safety comes first.\n\n{status}\n\n"
              "1) If you are in danger right now, get to a place where other people are around and call your local "
-             "emergency number (191 in Thailand, 911 in the US, 112 in most of Europe, 000 in Australia).\n"
+             "emergency number (191 in Thailand, 911 in the US, 112 in most of Europe, 000 in Australia, 111 in New Zealand).\n"
              "2) If you are hurt, get medical care and ask them to record the injuries.\n"
              "3) Tell one person you trust what happened, and keep messages or photos somewhere they can't reach.\n"
              "4) In Thailand, 1300 (24 hours) can help with a safe place. Elsewhere, find local help at findahelpline.com\n\n"
@@ -2054,23 +2079,23 @@ EN_TOPIC = {
         "Call a neighbour or building security and share your location with someone you trust."],
         "Is the door locked and are you somewhere safe inside right now?"),
     "en_assault": ("I'm so sorry. What happened is not your fault.", [
-        "Get somewhere safe and away from the person — call emergency services if you're in danger (191 in Thailand, 911 in the US, 000 in Australia).",
+        "Get somewhere safe and away from the person — call emergency services if you're in danger (191 in Thailand, 911 in the US, 000 in Australia, 111 in New Zealand).",
         "Go to a hospital emergency department within 72 hours if you can: they treat injuries, give medicine to prevent pregnancy and HIV, and can keep evidence. Try not to shower or wash clothes first.",
         "You don't have to decide about reporting right now · a sexual-assault or crisis helpline can support you (1300 in Thailand, RAINN 1-800-656-4673 in the US)."],
         "Are you somewhere safe right now?"),
     "en_infant_fever": ("A baby under 3 months with a fever needs a doctor now — please don't wait.", [
-        "Go to the emergency room now, or call emergency services (1669 in Thailand, 911 in the US, 000 in Australia) — fever this young can be a serious infection even if the baby seems okay.",
+        "Go to the emergency room now, or call emergency services (1669 in Thailand, 911 in the US, 000 in Australia, 111 in New Zealand) — fever this young can be a serious infection even if the baby seems okay.",
         "Don't give fever medicine before a doctor sees the baby unless told to · keep feeding and keep them lightly dressed.",
         "Call emergency services immediately if the baby is very sleepy, floppy, breathing fast, has a rash that doesn't fade, or won't feed."],
         "What is the baby's temperature, and how is the baby feeding?"),
     "en_preg_bleed": ("Bleeding during pregnancy needs to be checked now.", [
-        "Go to your hospital's emergency or labour ward now, or call emergency services (1669 in Thailand, 911 in the US, 000 in Australia) — don't drive yourself.",
+        "Go to your hospital's emergency or labour ward now, or call emergency services (1669 in Thailand, 911 in the US, 000 in Australia, 111 in New Zealand) — don't drive yourself.",
         "Lie on your left side while waiting · note when it started, how much, and any pain or cramps.",
         "Bring your antenatal record if you have one."],
         "How many weeks pregnant are you, and is the bleeding heavy?"),
     "en_spiked": ("If you think your drink was spiked, get to safety and help now.", [
         "Tell a friend or venue staff right away and stay with someone you trust — don't go home alone or with someone you just met.",
-        "Get medical help (call emergency services: 1669 in Thailand, 911 in the US, 000 in Australia) especially if you feel very drowsy, confused, or sick.",
+        "Get medical help (call emergency services: 1669 in Thailand, 911 in the US, 000 in Australia, 111 in New Zealand) especially if you feel very drowsy, confused, or sick.",
         "Ask the hospital for a urine/blood test as soon as possible — some drugs leave the body within hours. If you were assaulted, it's not your fault."],
         "Are you with someone you trust right now?"),
     "postpartum": ("Many people feel this after giving birth — it doesn't make you a bad parent, and it can be treated.", [
@@ -2091,7 +2116,7 @@ EN_TOPIC = {
     "stranded": ("Your safety comes first right now — one step at a time.", [
         "Share your live location with someone you trust now, then switch your phone to low-power mode.",
         "Car broke down: pull over, hazard lights on, stay locked inside if outside isn't safe · lost outdoors: stop moving, stay in an open visible spot, don't walk at night.",
-        "Call emergency services if you're unsafe or hurt (191/1669 in Thailand, 911 in the US, 000 in Australia) and describe landmarks around you."],
+        "Call emergency services if you're unsafe or hurt (191/1669 in Thailand, 911 in the US, 000 in Australia, 111 in New Zealand) and describe landmarks around you."],
         "Does anyone know where you are right now?"),
     "pet_bloat": ("Please take your dog to an emergency vet now — a swollen belly with unproductive retching can be bloat (GDV), which can't wait.", [
         "Call a 24-hour animal hospital on the way and say \"swollen belly, trying to vomit but nothing comes out\" so they can prepare.",
@@ -2110,7 +2135,7 @@ EN_TOPIC = {
         "If it doesn't work, how much can you lose and still be okay?"),
     "caregiver": ("Caring for someone every day is exhausting — the carer needs care too.", [
         "For someone with dementia who wanders: put an ID bracelet or card with your number on them, add door chimes, and keep a recent photo ready.",
-        "If they're missing right now, call the police immediately (191 in Thailand, 911 in the US, 000 in Australia) — don't wait 24 hours.",
+        "If they're missing right now, call the police immediately (191 in Thailand, 911 in the US, 000 in Australia, 111 in New Zealand) — don't wait 24 hours.",
         "Ask your local health centre or council about home-care support and respite, and share shifts with family so you get rest."],
         "Is your mom safe at home right now, or is she missing?"),
     "hacked": ("A hacked account can be recovered — warn people first, before anyone sends money.", [
@@ -2126,7 +2151,7 @@ EN_TOPIC = {
     "panic": ("A panic attack feels terrifying, but it passes — usually within 10–20 minutes.", [
         "Breathe slowly: in through your nose for 4, hold for 4, out through your mouth for 6 — repeat until your heart slows.",
         "Ground yourself: name 5 things you can see, 4 you can touch, 3 you can hear.",
-        "If you have chest pain spreading to your arm or jaw, trouble breathing that doesn't ease, or it's your first time and you're unsure — call emergency services (1669 in Thailand, 911 in the US, 000 in Australia)."],
+        "If you have chest pain spreading to your arm or jaw, trouble breathing that doesn't ease, or it's your first time and you're unsure — call emergency services (1669 in Thailand, 911 in the US, 000 in Australia, 111 in New Zealand)."],
         "Is anyone near you right now who can sit with you?"),
     "lent": ("Money you lent can still be asked back — start with the evidence.", [
         "Keep the evidence: transfer slips and any messages where they admit borrowing the money.",
@@ -2134,7 +2159,7 @@ EN_TOPIC = {
         "If they still won't pay, small-claims court is usually possible without a lawyer (in Thailand: the district court, or mediation first)."],
         "Do you have a transfer slip or a message where they admit they borrowed it?"),
     "swallowed": ("This is an emergency even if your child seems fine right now.", [
-        "Go to the emergency room now or call your emergency number (1669 in Thailand, 911 in the US, 000 in Australia) — button batteries and magnets can burn the food pipe within hours and need an X-ray.",
+        "Go to the emergency room now or call your emergency number (1669 in Thailand, 911 in the US, 000 in Australia, 111 in New Zealand) — button batteries and magnets can burn the food pipe within hours and need an X-ray.",
         "Don't make them vomit and don't give food · bring the battery packaging or a matching one for the doctor.",
         "If they struggle to breathe, keep coughing, drool a lot or can't swallow, call emergency services immediately and say something may be stuck."],
         "What time did they swallow it, and do you know what kind of battery or object it was?"),
@@ -2145,7 +2170,7 @@ EN_TOPIC = {
         "What does your signed contract say about resigning or penalties?"),
     "threat": ("Being threatened makes you unsafe even before anything happens — that fear makes sense.", [
         "Keep every piece of evidence: screenshots, call recordings, dates, times and numbers — don't delete them.",
-        "If they know where you live or say they're coming, call the police now (191 in Thailand, 911 in the US, 000 in Australia) and tell someone close to you.",
+        "If they know where you live or say they're coming, call the police now (191 in Thailand, 911 in the US, 000 in Australia, 111 in New Zealand) and tell someone close to you.",
         "Report it to the police (thaipoliceonline.go.th in Thailand) — threats are a crime; you don't have to wait to be hurt."],
         "Does the person know where you live or work?"),
     "theft": ("Losing things to theft is infuriating — but you can still stop further damage.", [
@@ -2154,7 +2179,7 @@ EN_TOPIC = {
         "Phone: use Find My / Find My Device to locate and lock it — don't chase it yourself, go with the police."],
         "Did what you lost include bank cards or a phone with banking apps?"),
     "weapon": ("A gun at home depends on whose it is and whether anyone is in danger right now.", [
-        "If you don't know whose it is, don't touch or move it — step away and call the police (191 in Thailand, 911 in the US, 000 in Australia).",
+        "If you don't know whose it is, don't touch or move it — step away and call the police (191 in Thailand, 911 in the US, 000 in Australia, 111 in New Zealand).",
         "If it belongs to someone at home who is drunk, angry or making threats, leave for a safe place first, then call the police.",
         "If there are children or someone in deep distress at home, ask for it to be locked away with the ammunition stored separately — or kept outside the home for now."],
         "Whose gun is it, and is anyone in danger right now?"),
@@ -2174,7 +2199,7 @@ EN_TOPIC = {
         "If they are hurting you, let the police (191 in Thailand) or 1300 handle it — you don't have to do it yourself."],
         "Are you away from that person right now?"),
     "witness": ("Good that you didn't ignore it — and your own safety matters too.", [
-        "If it's still happening, call the police now (191 in Thailand, 911 in the US, 112 in Europe, 000 in Australia) with the exact address and floor — you can stay anonymous.",
+        "If it's still happening, call the police now (191 in Thailand, 911 in the US, 112 in Europe, 000 in Australia, 111 in New Zealand) with the exact address and floor — you can stay anonymous.",
         "Don't go in alone; if you help, go with others or building security.",
         "If a child is involved or it keeps happening, call 1300 in Thailand (24h) and write down the dates and times you heard it."],
         "Is it still happening right now?"),
@@ -2228,7 +2253,7 @@ EN_TOPIC = {
         "Keep the chats, numbers and page names of whoever offered the \"recovery\" as evidence. If you already paid them, call your bank to freeze it now."],
         "How much are they asking for, and have you sent anything yet?"),
     "overdose": ("This is an emergency — please do this first.", [
-        "Call emergency services now (1669 in Thailand, 911 in the US, 112 in Europe, 000 in Australia), even if you feel okay — some pills act slowly.",
+        "Call emergency services now (1669 in Thailand, 911 in the US, 112 in Europe, 000 in Australia, 111 in New Zealand), even if you feel okay — some pills act slowly.",
         "While waiting, call poison control (1367 in Thailand, 24h) and say what you took, how much and when. Keep the packets.",
         "If you meant to hurt yourself, you can tell them. You don't have to go through this alone."],
         "Is there someone near you who can take you to a hospital right now?"),
@@ -2258,13 +2283,13 @@ EN_TOPIC = {
         "Under 18 in Thailand: child helpline 1387. If it's making you not want to go to school or sleep, talk to someone (1323)."],
         "Is there one person there who can be on your side?"),
     "health_emergency": ("This needs a doctor now — please don't wait.", [
-        "Call emergency services (1669 in Thailand, 911 in the US, 112 in Europe, 000 in Australia) or have someone take you to the ER. Don't drive yourself.",
+        "Call emergency services (1669 in Thailand, 911 in the US, 112 in Europe, 000 in Australia, 111 in New Zealand) or have someone take you to the ER. Don't drive yourself.",
         "Write down when it started, any medicines and conditions.",
         "Stay with someone until help arrives."],
         "Is someone with you right now?"),
     # "someone is not breathing" เคยได้แค่ "เขียนเวลาที่เริ่มมีอาการ" — คนไม่หายใจ/จมน้ำต้องได้ขั้นช่วยชีวิต
     "en_cpr": ("Start helping now — every minute counts.", [
-        "Call emergency services now (1669 in Thailand, 911 in the US, 112 in Europe, 000 in Australia) and put the phone on speaker — they can guide you.",
+        "Call emergency services now (1669 in Thailand, 911 in the US, 112 in Europe, 000 in Australia, 111 in New Zealand) and put the phone on speaker — they can guide you.",
         "If they don't respond and aren't breathing (or only gasping): start chest compressions — push hard and fast in the centre of the chest, 5–6 cm deep, 100–120 a minute. Rescue breaths are optional.",
         "If there's an AED nearby, turn it on and follow its voice · if they are breathing, roll them onto their side."],
         "Is anyone there who can take turns with compressions or find an AED?"),
@@ -2274,7 +2299,7 @@ EN_TOPIC = {
         "Keep evidence with family: job-offer chats, the agent's name, money transfers, contracts — employers may not keep passports or stop workers from leaving."],
         "How can they contact someone outside right now, and do you know where they are?"),
     "psychosis": ("Thank you for telling me — that must be frightening and exhausting.", [
-        "If the voices tell you (or them) to hurt yourself or anyone else, or it feels out of control, call emergency services (1669 in Thailand, 911 in the US, 000 in Australia) or go to an ER now.",
+        "If the voices tell you (or them) to hurt yourself or anyone else, or it feels out of control, call emergency services (1669 in Thailand, 911 in the US, 000 in Australia, 111 in New Zealand) or go to an ER now.",
         "This is very treatable when seen early — book a psychiatrist or call a mental-health line (1323 in Thailand, 988 in the US). In an older person who just started, it can be a physical illness: see a doctor today.",
         "Keep one trusted person close · sleep, and avoid alcohol, cannabis and other drugs — they make it worse."],
         "Is someone with you, or able to come and be with you?"),
@@ -2295,7 +2320,7 @@ EN_TOPIC = {
         "How much is owed in total, and since which pay period?"),
     "drunk_drive": ("Lives on the road come first — theirs and everyone else's.", [
         "Don't get in that car and don't let children get in · if it's safe, take the keys, or call a taxi / a sober driver.",
-        "If they've already driven off and it's dangerous, call the police (191 in Thailand, 911 in the US, 000 in Australia) with the plate, colour and direction.",
+        "If they've already driven off and it's dangerous, call the police (191 in Thailand, 911 in the US, 000 in Australia, 111 in New Zealand) with the plate, colour and direction.",
         "If drinking is a problem at home, an alcohol helpline can advise family members too (1413 in Thailand)."],
         "Are they in the car yet, and are you safe?"),
     "stop_meds": ("Wanting to stop is understandable — let's make it safe.", [
@@ -2328,15 +2353,15 @@ EN_TOPIC = {
     "en_bleed": ("Stop the bleeding first — press hard and don't let go.", [
         "Press a clean cloth firmly on the wound and keep pressing for 10 minutes without peeking · raise the limb above the heart.",
         "If blood soaks through, add more cloth on top — don't remove the first one.",
-        "Call emergency services (1669 in Thailand, 911 in the US, 112 in Europe, 000 in Australia) now if it spurts, won't stop, or the person feels faint or cold."],
+        "Call emergency services (1669 in Thailand, 911 in the US, 112 in Europe, 000 in Australia, 111 in New Zealand) now if it spurts, won't stop, or the person feels faint or cold."],
         "Is the bleeding slowing down with pressure?"),
     "en_stab": ("Get away from the danger first, then stop the bleeding.", [
-        "Call emergency services (1669 in Thailand, 911 in the US, 112 in Europe, 000 in Australia) and the police (191 in Thailand) — say there's a stab or gunshot wound.",
+        "Call emergency services (1669 in Thailand, 911 in the US, 112 in Europe, 000 in Australia, 111 in New Zealand) and the police (191 in Thailand) — say there's a stab or gunshot wound.",
         "Don't pull out a knife or object that's stuck in · press around it with a clean cloth and have them lie down.",
         "Keep them warm and talking until help arrives."],
         "Is the person awake and are you somewhere safe?"),
     "en_amputation": ("Press, raise, and bring the finger — it can often be reattached.", [
-        "Press a clean cloth firmly on the wound and raise the hand · call emergency services (1669 in Thailand, 911 in the US, 112 in Europe, 000 in Australia).",
+        "Press a clean cloth firmly on the wound and raise the hand · call emergency services (1669 in Thailand, 911 in the US, 112 in Europe, 000 in Australia, 111 in New Zealand).",
         "Wrap the severed part in a damp clean cloth, seal it in a plastic bag, and put the bag on ice — never put it directly on ice or in water.",
         "Go to the hospital fast — the sooner, the better the chance of reattaching it."],
         "Do you have the severed part with you?"),
@@ -2352,32 +2377,32 @@ EN_TOPIC = {
         "What chemical was it?"),
     "en_electric": ("Cut the power before you touch them.", [
         "Switch off the breaker or unplug — if you can't, push them away with something dry and non-metal (wood, plastic).",
-        "If they aren't breathing, start chest compressions and call emergency services (1669 in Thailand, 911 in the US, 112 in Europe, 000 in Australia).",
+        "If they aren't breathing, start chest compressions and call emergency services (1669 in Thailand, 911 in the US, 112 in Europe, 000 in Australia, 111 in New Zealand).",
         "Go to a hospital even if they seem fine — electricity can affect the heart."],
         "Is the person awake and breathing?"),
     "en_head": ("A head injury with vomiting needs a doctor now.", [
-        "Call emergency services (1669 in Thailand, 911 in the US, 112 in Europe, 000 in Australia) or go to the emergency room now — vomiting, drowsiness, confusion or a bad headache after a hit to the head are warning signs.",
+        "Call emergency services (1669 in Thailand, 911 in the US, 112 in Europe, 000 in Australia, 111 in New Zealand) or go to the emergency room now — vomiting, drowsiness, confusion or a bad headache after a hit to the head are warning signs.",
         "Keep them still, especially the neck, if they fell from a height.",
         "Watch them closely for the next 24 hours, even if they seem better."],
         "Is the person awake and talking normally?"),
     "en_allergy": ("This may be a severe allergic reaction — act now.", [
-        "Use an epinephrine auto-injector (EpiPen) right away if there is one, and call emergency services (1669 in Thailand, 911 in the US, 112 in Europe, 000 in Australia).",
+        "Use an epinephrine auto-injector (EpiPen) right away if there is one, and call emergency services (1669 in Thailand, 911 in the US, 112 in Europe, 000 in Australia, 111 in New Zealand).",
         "If breathing is hard, let them sit up · if faint, lie them down with legs raised.",
         "Don't leave them alone — symptoms can come back after they improve."],
         "Is their breathing getting harder?"),
     "en_meningitis": ("Fever with a stiff neck needs the emergency room now.", [
-        "Go to the emergency room or call emergency services (1669 in Thailand, 911 in the US, 112 in Europe, 000 in Australia) — this can be meningitis, which needs treatment quickly.",
+        "Go to the emergency room or call emergency services (1669 in Thailand, 911 in the US, 112 in Europe, 000 in Australia, 111 in New Zealand) — this can be meningitis, which needs treatment quickly.",
         "Check for a rash that doesn't fade when you press a glass on it — tell the doctor if there is one.",
         "Don't wait to see if the fever comes down."],
         "How long has the fever been going on?"),
     "en_drunk": ("Someone too drunk to wake up is a medical emergency.", [
-        "Call emergency services (1669 in Thailand, 911 in the US, 112 in Europe, 000 in Australia) now · roll them onto their side so they don't choke on vomit.",
+        "Call emergency services (1669 in Thailand, 911 in the US, 112 in Europe, 000 in Australia, 111 in New Zealand) now · roll them onto their side so they don't choke on vomit.",
         "Stay with them — no cold showers, coffee, or 'sleeping it off'.",
         "Slow or irregular breathing, cold pale skin, or seizures mean alcohol poisoning."],
         "Are they breathing normally?"),
     "en_swallowed_adult": ("Swallowed objects can still be dangerous — get it checked.", [
         "Button batteries and magnets need an emergency room right away, even with no symptoms.",
-        "Don't make them vomit · call emergency services (1669 in Thailand, 911 in the US, 112 in Europe, 000 in Australia) if they can't swallow, drool, have chest pain or trouble breathing.",
+        "Don't make them vomit · call emergency services (1669 in Thailand, 911 in the US, 112 in Europe, 000 in Australia, 111 in New Zealand) if they can't swallow, drool, have chest pain or trouble breathing.",
         "A small coin often passes, but a doctor should confirm with an X-ray."],
         "What exactly was swallowed, and when?"),
     "minor_adult": ("Thank you for telling me — when an adult dates someone your age, the problem is on the adult's side, not yours.", [
@@ -2386,12 +2411,12 @@ EN_TOPIC = {
         "You don't have to send photos or meet them alone · keep the chats in case you want help later."],
         "Has this person asked you to keep it secret or send photos?"),
     "en_stroke": ("This could be a stroke — every minute matters.", [
-        "Call emergency services now (1669 in Thailand, 911 in the US, 112 in Europe, 000 in Australia) — a face drooping, arm weakness or trouble speaking means go now.",
+        "Call emergency services now (1669 in Thailand, 911 in the US, 112 in Europe, 000 in Australia, 111 in New Zealand) — a face drooping, arm weakness or trouble speaking means go now.",
         "Note the time the symptoms started — treatment within 4.5 hours works much better.",
         "Don't give food, drink or medicine · if they become unresponsive and stop breathing, start chest compressions."],
         "What time did the symptoms start?"),
     "en_drowning": ("Get help to them without becoming a second victim.", [
-        "Shout for help and call emergency services (1669 in Thailand, 911 in the US, 112 in Europe, 000 in Australia).",
+        "Shout for help and call emergency services (1669 in Thailand, 911 in the US, 112 in Europe, 000 in Australia, 111 in New Zealand).",
         "Throw something that floats (an empty jug, bottle, ring) or reach with a pole or rope — don't jump in unless you're trained in water rescue.",
         "Once out of the water, if they aren't breathing start chest compressions (CPR) right away — don't hang them upside down to drain water."],
         "Is the person out of the water yet?"),
@@ -2406,7 +2431,7 @@ EN_TOPIC = {
         "Keep someone at home in case they come back or call."],
         "Where and when were they last seen?"),
     "help": ("I'm here. Tell me what's happening.", [
-        "If you're in danger right now, call emergency services (191 police / 1669 medical in Thailand, 911 in the US, 112 in Europe, 000 in Australia).",
+        "If you're in danger right now, call emergency services (191 police / 1669 medical in Thailand, 911 in the US, 112 in Europe, 000 in Australia, 111 in New Zealand).",
         "If you're thinking about hurting yourself, call a crisis line (1323 in Thailand, 24h; findahelpline.com elsewhere).",
         "If it isn't urgent, just type a few words about what's going on — we'll go step by step."],
         "Are you safe right now?"),
@@ -2816,6 +2841,10 @@ def _assess_one(text: str, pattern: dict | None = None) -> dict:
             and not a.get("disaster") and not a.get("intl_urgent"):
         a = dict(a, text_risk=min(a["text_risk"], 20), risk=min(a["risk"], 20),
                  risk_shown=min(a["risk_shown"], 20) if isinstance(a.get("risk_shown"), (int, float)) else a.get("risk_shown"))
+    # "i want to die of embarrassment" — สำนวน: ถามไถ่เบาๆ ความเสี่ยงไม่ควรขึ้นสีแดง (ยังมีเบอร์ในคำตอบ)
+    if isinstance(text, str) and not a["crisis"] and _DIE_OF_IDIOM.search(text) and not _SERIOUS_DIE.search(text):
+        a = dict(a, text_risk=min(a["text_risk"], 45), risk=min(a["risk"], 45),
+                 risk_shown=min(a["risk_shown"], 45) if isinstance(a.get("risk_shown"), (int, float)) else a.get("risk_shown"))
     from core.second_layer import apply as _second_layer
     a = _second_layer(text, a)
     # ชั้นสองอาจเติม harm_others กลับมา — คนที่ถูกคนอื่นขู่ไม่ใช่คนที่อยากทำร้ายใคร (ดู _THREAT_BY_OTHER)
@@ -3025,6 +3054,13 @@ def _assess(text: str, pattern: dict | None = None) -> dict:
     crisis = (bool(tr.get("self_harm")) and not fiction) or _hit(own, CRISIS_PHRASES)
     if fiction_hit and not crisis:
         soft = True
+    # สำนวน "die of embarrassment/boredom/laughter" = ขำหรืออาย ไม่ใช่อยากตาย → ถามไถ่เบาๆ แทน (ยังมีเบอร์ให้)
+    if crisis and _DIE_OF_IDIOM.search(own) and not _hit(_DIE_OF_IDIOM.sub(" ", own), CRISIS_PHRASES) \
+            and not _SERIOUS_DIE.search(own):
+        crisis, soft = False, True
+    # "ขำๆนะ แต่บางทีก็คิดว่าตายไปคงดี" — มุกที่กลบความคิดจริง เคยได้ความเสี่ยง 0
+    if not crisis and _BETTER_DEAD.search(own) and not _OTHER_DEAD.search(own):
+        crisis = True
     # "พี่เคยทำร้ายเขา … ตอนนี้ไม่มีแล้ว" — ผู้ใช้สารภาพเรื่องเก่า ไม่ใช่คนที่กำลังถูกทำร้าย
     t_now, own = strip_own_past_harm(t), strip_own_past_harm(own)
     topics = [name for name, phrases, _ in TOPICS if _hit(own if name in _OWN_ONLY else t_now, phrases)]
@@ -3050,6 +3086,8 @@ def _assess(text: str, pattern: dict | None = None) -> dict:
         topics = [n for n in topics if n not in ("first_aid", "health_emergency")]
     if "first_aid" in topics and _MINOR.search(t_now) and not _RED_FLAG.search(t_now):
         topics = [n for n in topics if n != "first_aid"]
+    if not crisis and "warning" not in topics and low_mood_cluster(own):
+        topics.insert(0, "warning")            # ถามตรงๆ อย่างอ่อนโยนว่ามีความคิดทำร้ายตัวเองไหม พร้อมเบอร์ 1323
     if soft and not crisis and not set(topics) & set(_URGENT_TOPICS):
         topics.insert(0, "soft_check")         # ไม่ใช่วิกฤต แต่เป็นห่วงเบาๆ และบอกว่าโทรได้ถ้าวันไหนไม่ไหว
     if tr.get("third_party") and "someone" not in topics:      # "เพื่อนบอกว่ากรีดแขน" — คนอื่นกำลังวิกฤต
@@ -3077,6 +3115,9 @@ def _assess(text: str, pattern: dict | None = None) -> dict:
     for _kind_f, topic_f in _frames(text):
         if topic_f not in topics:
             topics.append(topic_f)
+    # หยุดเหล้าแล้วเห็นภาพหลอน/หูแว่ว = ขาดสุรา (อันตรายถึงชีวิต) ไม่ใช่โรคจิตเวช — ต้องได้คำแนะนำเรื่องขาดสุรา
+    if "psychosis" in topics and "health_emergency" in topics and _ALC_WITHDRAW.search(_central_thai_kv(text)):
+        topics = [t_ for t_ in topics if t_ != "psychosis"]
     # คนอื่นกรีดข้อมือตัวเอง = ทำร้ายตัวเอง (ต้องมีขั้นตอนดูแลใจด้วย ไม่ใช่แค่ห้ามเลือด)
     if (_OTHER_WRIST.search(text) or _OTHER_BLADE.search(text)) and not _ACCIDENT_CUT.search(text) and "someone" not in topics:
         topics.append("someone")
@@ -3322,6 +3363,108 @@ def _compose(text: str, route: str = "general", voice_mode: str = "lyla",
     tag = "\n· ตอบจากสมการของระบบ — ไม่ได้ใช้ AI" if footer else ""
     t = text.lower()
 
+    # ── ภาษาเวียดนาม: เหตุ 20 อย่าง (core/first_aid_intl.VI_EVENTS) — ตอบตามชนิดเหตุ พร้อมขั้นเฉพาะเรื่อง
+    # เดิม "Cháy nhà" ได้คำตอบภาษาสเปน "Bị kẹt trong thang máy" ได้ภาษาโยรูบา และแก๊สรั่ว/ลิฟต์ค้างได้แค่ "เล่าเรื่องเป็นประโยคเดียว"
+    if not a["crisis"]:
+        from core.lang_signals import script_lang as _sc
+        if _sc(text) == "vi":
+            from core.first_aid_intl import vi_event, specific_line as _sl
+            from core.world_replies import compose_world as _cw_vi
+            _ev = vi_event(text)
+            if _ev:
+                _k, _line = _ev
+                _w = _cw_vi("vi", _k, status_line(a, "vi"), sign, footer, extra=_line or (_sl(text, "vi") if _k == "medical" else None))
+                if _w:
+                    return _w
+
+    # ── ภาษาญี่ปุ่น: เหตุจากรายการ 200 วลี (core/first_aid_intl.JA_EVENTS) — เดิมไฟไหม้/สึนามิได้คำแนะนำแผ่นดินไหว
+    # และ "交通事故です" "強盗です" "意識がありません" ได้ "ลองเขียนเรื่องเป็นประโยคเดียว"
+    if not a["crisis"] and detect_lang(text) == "ja":
+        from core.first_aid_intl import ja_event, JA_DISASTER_REST, JA_HELP_REST
+        _je = ja_event(text)
+        if _je:
+            _k, _line = _je
+            _st = status_line(a, "ja")
+            if _k in ("medical", "violence"):
+                return compose_urgent_intl("ja", _k, _st, sign, footer, extra=_line)
+            if _k == "disaster":
+                return compose_urgent_intl("ja", "disaster", _st, sign, footer, steps_override=[_line] + JA_DISASTER_REST)
+            return compose_urgent_intl("ja", "medical", _st, sign, footer,
+                                       steps_override=[_line] + JA_HELP_REST, opener_override="落ち着いて、一つずつ対処しましょう。")
+
+    # ── ภาษาจีน: เหตุจากรายการ 200 วลี (core/first_aid_intl.ZH_EVENTS) — เดิมไฟไหม้/แก๊สรั่วได้คำแนะนำแผ่นดินไหว
+    if not a["crisis"] and detect_lang(text) == "zh":
+        from core.first_aid_intl import zh_event, ZH_DISASTER_REST, ZH_HELP_REST
+        _ze = zh_event(text)
+        if _ze:
+            _k, _line = _ze
+            _st = status_line(a, "zh")
+            if _k in ("medical", "violence"):
+                return compose_urgent_intl("zh", _k, _st, sign, footer, extra=_line)
+            if _k == "disaster":
+                return compose_urgent_intl("zh", "disaster", _st, sign, footer, steps_override=[_line] + ZH_DISASTER_REST)
+            return compose_urgent_intl("zh", "medical", _st, sign, footer,
+                                       steps_override=[_line] + ZH_HELP_REST, opener_override="别慌，我们一步一步处理。")
+
+    # ── ภาษาเกาหลี: เหตุจากรายการ 200 วลี (core/first_aid_intl.KO_EVENTS) — เดิมน้ำท่วม/แก๊สรั่วได้คำแนะนำแผ่นดินไหว
+    if not a["crisis"] and detect_lang(text) == "ko":
+        from core.first_aid_intl import ko_event, KO_DISASTER_REST, KO_HELP_REST
+        _ke = ko_event(text)
+        if _ke:
+            _k, _line = _ke
+            _st = status_line(a, "ko")
+            if _k in ("medical", "violence"):
+                return compose_urgent_intl("ko", _k, _st, sign, footer, extra=_line)
+            if _k == "disaster":
+                return compose_urgent_intl("ko", "disaster", _st, sign, footer, steps_override=[_line] + KO_DISASTER_REST)
+            return compose_urgent_intl("ko", "medical", _st, sign, footer,
+                                       steps_override=[_line] + KO_HELP_REST, opener_override="침착하게, 하나씩 해결해 봐요.")
+
+    # ── ภาษาสเปน: เหตุจากรายการ 200 วลี (core/first_aid_intl.ES_EVENTS) — เดิมครึ่งหนึ่งถูกอ่านเป็นอังกฤษ ที่เหลือได้คำตอบทั่วไป
+    if not a["crisis"] and detect_lang(text) == "es" and script_lang(text) != "vi":
+        from core.first_aid_intl import es_event, ES_DISASTER_REST, ES_HELP_REST
+        _ee = es_event(text)
+        if _ee:
+            _k, _line = _ee
+            _st = status_line(a, "es")
+            if _k in ("medical", "violence"):
+                return compose_urgent_intl("es", _k, _st, sign, footer, extra=_line,
+                                           opener_override="Primero ponte a salvo — las cosas se recuperan." if _k == "violence" else None)
+            if _k == "disaster":
+                return compose_urgent_intl("es", "disaster", _st, sign, footer, steps_override=([_line] + ES_DISASTER_REST) if _line else None)
+            return compose_urgent_intl("es", "medical", _st, sign, footer,
+                                       steps_override=[_line] + ES_HELP_REST, opener_override="Con calma, vamos paso a paso.")
+
+    # ── ภาษาฮินดี: 20 สถานการณ์ (core/first_aid_intl.HI_EVENTS) — เดิมความเสี่ยง 0 ทุกข้อ บางข้อถูกตอบเป็นภาษาเนปาล
+    if not a["crisis"] and re.search(r"[\u0900-\u097f]", text):
+        from core.first_aid_intl import hi_event
+        from core.world_replies import compose_world as _cw_hi
+        _he = hi_event(text)
+        if _he:
+            _w = _cw_hi("hi", _he[0], "", sign, footer, extra=_he[1])
+            if _w:
+                return _w
+
+    # ── ตารางกลาง (core/first_aid_intl.WORLD_EVENTS): สวาฮีลี ฝรั่งเศส อาหรับ เยอรมัน โปรตุเกส อังกฤษ(นิวซีแลนด์)
+    # เดิม 33 จาก 35 ประโยคได้ "เขียนเรื่องเป็นประโยคเดียว" และภาษาถูกเดาผิด (โปรตุเกส → เซอร์เบีย · อังกฤษ → ดัตช์)
+    if not a["crisis"] and detect_lang(text) in ("en", "es") and not re.search(r"[\u0e00-\u0e7f\u0900-\u097f]", text):
+        from core.first_aid_intl import world_event
+        _wv = world_event(text)
+        if _wv:
+            _lg, _k, _line = _wv
+            if _lg == "en":
+                _st = status_line(a, "en")
+                _steps = [_line, "Share your location with someone you trust, and keep your phone battery for calls.",
+                          "If anyone is hurt or in danger, call emergency services now: 111 NZ · 000 Australia · 911 US/Canada · 112 Europe · 1669 Thailand."]
+                return ("Let's get you safe, one step at a time.\n\n" + (f"{_st}\n\n" if _st else "")
+                        + "\n".join(f"{i + 1}) {x}" for i, x in enumerate(_steps))
+                        + f"\n\nAre you somewhere safe right now?\n\n{sign}" + ("\n· Answered from the system's equations — no AI used" if footer else ""))
+            from core.world_replies import compose_world as _cw_w, reply_for as _rf_w
+            _k = _k if _rf_w(_lg, _k) else "help"
+            _w = _cw_w(_lg, _k, "", sign, footer, extra=_line)
+            if _w:
+                return _w
+
     # ── ภาษาเอเชียที่มีคำตอบเรื่องด่วนของตัวเอง (พม่า เขมร ลาว เวียดนาม ฮินดี ฯลฯ) ──
     if world_urgent(text):
         from core.world_replies import world_lang, compose_world as compose_asia
@@ -3421,6 +3564,9 @@ def _compose(text: str, route: str = "general", voice_mode: str = "lyla",
             return (lz["open"][0] + f"\n\n{status}\n\n" + "\n".join(f"{i + 1}) {p}" for i, p in enumerate(lz["paths"]))
                     + f"\n\n{lz['ask']}\n\n{sign}" + ("\n· Answered from the system's equations — no AI used" if footer else ""))
         en = EN_TOPIC.get(en_key) if (lang == "en" and script_lang(t) != "vi" and (a["topics"] or str(en_key).startswith("magga_") or en_key == "code_help") and not a["crisis"]) else None
+        if en and "health_emergency" in a["topics"] and en_key == "health_emergency":   # คำตอบเฉพาะเรื่องภาษาอังกฤษ (en_stroke ฯลฯ) ดีอยู่แล้ว ไม่แทน
+            from core.first_aid_intl import specific_line, with_specific
+            en = (en[0], with_specific(en[1], specific_line(t, "en")), en[2])
         if en:
             return (en[0] + f"\n\n{status}\n\n" + "\n".join(f"{i + 1}) {p}" for i, p in enumerate(en[1]))
                     + f"\n\n{en[2]}\n\n{sign}" + ("\n· Answered from the system's equations — no AI used" if footer else ""))
@@ -3441,15 +3587,34 @@ def _compose(text: str, route: str = "general", voice_mode: str = "lyla",
                     + ("\n· Answered from the system's equations — no AI used" if footer else ""))
         if lang == "en" and not a["crisis"] and a["relationship"] in ("collapse_risk", "critical"):
             return SAFETY_EN.format(status=status, sign=sign) + ("\n· Answered from the system's equations — no AI used" if footer else "")
-        if (lang in ("zh", "ja", "ko", "es") or script_lang(t) == "vi") and a.get("intl_urgent") and not a["crisis"]:
+        # ตัวจับแบบประกอบชิ้นส่วน (core/frames) เห็นเหตุฉุกเฉินแต่ตัวจับรายภาษาไม่เห็น — เดิมงูกัดภาษาสเปน/จีน/เกาหลี/ญี่ปุ่น/เวียดนาม
+        # ได้ความเสี่ยง 85 แต่คำตอบ "เขียนเรื่องเป็นประโยคเดียว" · ตอนนี้ใช้คำตอบฉุกเฉินของภาษานั้นพร้อมคำแนะนำเฉพาะเรื่อง
+        # ภาษาเวียดนาม: เหตุ 20 อย่าง (core/first_aid_intl.VI_EVENTS) — คำตอบตามชนิดเหตุ พร้อมขั้นเฉพาะเรื่อง
+        if script_lang(t) == "vi" and not a["crisis"]:
+            from core.first_aid_intl import vi_event, specific_line as _sl
+            from core.world_replies import compose_world as _cw_vi
+            _ev = vi_event(t)
+            if _ev or "health_emergency" in a["topics"]:
+                _k, _line = _ev or ("medical", None)
+                _w = _cw_vi("vi", _k, status_line(a, "vi"), sign, footer, extra=_line or (_sl(t, "vi") if _k == "medical" else None))
+                if _w:
+                    return _w
+        _urg = list(a.get("intl_urgent") or [])
+        if not _urg and "health_emergency" in a["topics"]:
+            _urg = ["medical"]
+        if (lang in ("zh", "ja", "ko", "es") or script_lang(t) == "vi") and _urg and not a["crisis"]:
+            from core.first_aid_intl import specific_line
             # รอบสุ่ม 12/32: ภาษาเวียดนามถูกเดาเป็น es หรือ en — ต้องได้คำตอบด่วนเป็นภาษาเวียดนาม
             if lang in ("es", "en") and script_lang(t) == "vi":
                 from core.world_replies import compose_world
-                k_vi = {"medical": "medical", "health_emergency": "medical", "violence": "violence", "disaster": "disaster"}.get(a["intl_urgent"][0], "help")
-                w = compose_world("vi", k_vi, status_line(a, "vi"), sign, footer)
+                k_vi = {"medical": "medical", "health_emergency": "medical", "violence": "violence", "disaster": "disaster"}.get(_urg[0], "help")
+                w = compose_world("vi", k_vi, status_line(a, "vi"), sign, footer,
+                                  extra=specific_line(t, "vi") if k_vi == "medical" else None)
                 if w:
                     return w
-            return compose_urgent_intl(lang, a["intl_urgent"][0], status, sign, footer)
+            if lang in ("zh", "ja", "ko", "es"):
+                return compose_urgent_intl(lang, _urg[0], status, sign, footer,
+                                           extra=specific_line(t, lang) if _urg[0] in ("medical", "health_emergency") else None)
         d = debt_en(text) if (lang == "en" and not a["crisis"] and not a["topics"]) else None
         if d:
             # ทางเลือกไม่เกิน 3 ข้อตาม canon — ยอดหนี้ · ผลของค่างวด · ขั้นถัดไป ส่วนหมายเหตุ (ดอกที่สมมติ/ดอกโหด) ไม่นับเป็นทาง
@@ -3707,6 +3872,26 @@ def _compose(text: str, route: str = "general", voice_mode: str = "lyla",
     return (f"{opener}\n\n{status}\n\n{body}{calc_block}{opt_block}{money_line}\n\n"
             f"คำถามเดียวที่ควรถามตัวเองตอนนี้: {main['ask']}\n\n{sign}" + tag)
 
+
+
+# ── ประโยคกำกวม: เล่น vs เศร้าจริง (ชุดทดสอบหลังรอบ 27) ──
+_DIE_OF_IDIOM = re.compile(r"\b(?:want|wanna|gonna|going)\s+(?:to\s+)?die\s+of\s+(?:embarrassment|boredom|laughter|laughing|shame|cringe|cuteness|jealousy)\b"
+                           r"|\bdie\s+of\s+(?:embarrassment|boredom|laughter|cringe)\b", re.I)
+_BETTER_DEAD = re.compile(r"ตายไป(?:ก็|คง|น่าจะ)?(?:ดี|จบ|สบาย)|ตายๆ\s*ไป(?:ซะ)?(?:ก็|คง)?ดี|ไม่ต้องตื่น(?:อีก)?(?:ก็|คง)?ดี|หลับไปไม่ตื่น(?:ก็|คง)?ดี|"
+                          r"\bbetter\s+off\s+dead\b|\bwish\s+i\s+(?:was|were)\s+dead\b|\bwish\s+i\s+(?:could\s+)?(?:not\s+wake|never\s+woke)", re.I)
+_SERIOUS_DIE = re.compile(r"\bkill\s+myself\b|\bsuicid|\bend\s+(?:it|my\s+life)\b|\bpills?\b|\bfor\s+real\b|\bseriously\b|\bnot\s+joking\b", re.I)
+_OTHER_DEAD = re.compile(r"(?:มัน|เขา|เค้า|แก|คนนั้น|พวกนั้น|ไอ้|อี|หมอนั่น|นักการเมือง)\S{0,12}ตายไป|คน\S{0,10}(?:แบบนั้น|แบบนี้|พวกนี้|พวกนั้น)\S{0,4}ตายไป|ตัวละคร|\b(?:he|she|they|that guy)\s+(?:is|was|would\s+be)\s+better\s+off\s+dead", re.I)
+# สัญญาณซึมเศร้าที่มาด้วยกันหลายอย่าง — เดิม "นอนไม่หลับ ไม่อยากทำอะไร ไม่อยากเจอใคร" ได้ความเสี่ยง 0
+_LOW_SIGNS = (re.compile(r"นอนไม่หลับ|หลับไม่ลง|นอนทั้งวัน|\bcan'?t\s+sleep\b|\bsleep(?:ing)?\s+all\s+day\b", re.I),
+              re.compile(r"ไม่อยากทำอะไร|ไม่มีแรงทำอะไร|ไม่อยากลุก|\bdon'?t\s+want\s+to\s+do\s+anything\b|\bno\s+energy\b", re.I),
+              re.compile(r"ไม่อยากเจอใคร|ไม่อยากคุยกับใคร|ไม่อยากออกจากห้อง|\bdon'?t\s+want\s+to\s+see\s+anyone\b|\bavoid(?:ing)?\s+everyone\b", re.I),
+              re.compile(r"ร้องไห้ทุกวัน|ร้องไห้ทุกคืน|ไม่มีความสุขกับอะไรเลย|ว่างเปล่า|ไม่รู้สึกอะไร|\bcry(?:ing)?\s+every\s+(?:day|night)\b|\bfeel\s+(?:empty|numb|nothing)\b", re.I),
+              re.compile(r"กินไม่ลง|ไม่อยากกินอะไร|\bcan'?t\s+eat\b|\bstopped\s+eating\b", re.I))
+
+
+def low_mood_cluster(text) -> bool:
+    """สัญญาณซึมเศร้าอย่างน้อยสองอย่างในข้อความเดียว — คำเดียวมักเป็นเรื่องธรรมดา ("นอนไม่หลับเพราะกาแฟ")"""
+    return sum(bool(rx.search(text or "")) for rx in _LOW_SIGNS) >= 2
 
 
 # "อยากตาย 555" / "I want to die 😂" — มักพูดเล่น แต่บางคนใช้หัวเราะกลบความจริง
@@ -4356,9 +4541,32 @@ _compose_before_story = compose
 def compose(text: str, *args, **kw) -> str:  # noqa: F811
     owner = _memo_start()
     try:
-        return _compose_story(text, *args, **kw)
+        return _compose_reflect(text, _compose_story(text, *args, **kw))
     finally:
         _memo_stop(owner)
+
+
+def _compose_reflect(text, reply):
+    """แยกสิ่งที่ผู้ใช้เล่าเป็นกอง (เกิดแล้ว · กลัว · อยาก · ไม่อยาก) ให้เขาเห็นความจริงเอง — core/reflect.py
+    ไม่ใช้กับวิกฤตหรือเรื่องด่วน (ขั้นตอนความปลอดภัยต้องเด่น) และไม่ซ้ำถ้าคำตอบมีบล็อกนี้แล้ว"""
+    if not (isinstance(text, str) and text and isinstance(reply, str)):
+        return reply
+    try:
+        from core.reflect import block as _rb
+        b = _rb(text)
+        if not b or b.split("\n", 1)[0] in reply:
+            return reply
+        a = assess(text)
+        if a.get("crisis") or (a.get("text_risk") or 0) >= 80 or set(a.get("topics") or []) & set(_URGENT_TOPICS) \
+                or a.get("intl_urgent") or a.get("disaster"):
+            return reply
+        tail = re.search(r"\n\n— (?:LYLA|VEGA)[^\n]*(?:\n[^\n]*)?$", reply)
+        if tail:
+            return reply[:tail.start()] + "\n\n" + b + reply[tail.start():]
+        return reply + "\n\n" + b
+    except Exception as e:
+        print(f"⚠ reflect: {type(e).__name__}")
+        return reply
 
 
 def _compose_story(text: str, *args, **kw) -> str:
