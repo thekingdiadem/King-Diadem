@@ -1559,7 +1559,10 @@ def set_my_memory(request: Request, data: dict):
         return JSONResponse({"error": "เข้าสู่ระบบก่อนนะคะ"}, status_code=401)
     action = str((data or {}).get("action") or "")
     try:
-        from DATABASE.db import clear_memory, set_memory_enabled, memory_enabled
+        from DATABASE.db import clear_memory, set_memory_enabled, memory_enabled, _mem_value
+        # กตญาณ: ถูกถามวันนี้แล้วปิด/ล้างความจำวันเดียวกัน = สัญญาณว่าคำถามทำให้อึดอัด (ตัวเลขรวมเท่านั้น)
+        if action in ("clear", "off") and (_mem_value(email, "next_step_asked") or "") == _today():
+            _metric("katanyana:memory_off_after_ask")
         if action == "clear":
             clear_memory(email)
         elif action in ("on", "off"):
@@ -3516,8 +3519,19 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
             from core.katanyana import checkin as _kt_checkin, acknowledge as _kt_ack
             from core.intent import is_bare_greeting as _kt_bare
             _on = memory_enabled(email)
-            _kt = (_kt_ack(email, user_input, _mem_value, save_memory) if _on else None) or \
-                _kt_checkin(email, user_input, _mem_value, save_memory, _on, _kt_bare(user_input))
+            _asked_before = _on and (_mem_value(email, "next_step_asked") or "") == _today()
+            _ack = _kt_ack(email, user_input, _mem_value, save_memory) if _on else None
+            _ask = None if _ack else _kt_checkin(email, user_input, _mem_value, save_memory, _on, _kt_bare(user_input))
+            # หลักฐานว่าคนรู้สึกอย่างไรกับคำถามนี้ — ตัวเลขรวมรายวันเท่านั้น ไม่มีอีเมล/ข้อความ (/api/admin/metrics)
+            #   asked = ถามไปกี่ครั้ง · done = ตอบว่าทำแล้ว · replied = ถามแล้วยังคุยต่อ (นับคนไม่ซ้ำ)
+            #   memory_off_after_ask (ที่ /api/memory) = ถามแล้วผู้ใช้ปิดความจำวันเดียวกัน — สัญญาณว่าอึดอัด
+            if _ack:
+                _metric("katanyana:done")
+            elif _ask:
+                _metric("katanyana:asked")
+            elif _asked_before:
+                _metric("katanyana:replied", key=email)
+            _kt = _ack or _ask
             if _kt:
                 result["ai_response"] = _kt + "\n\n" + result["ai_response"]
         except Exception as _kte:

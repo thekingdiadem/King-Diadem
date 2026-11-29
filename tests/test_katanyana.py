@@ -58,3 +58,31 @@ def test_step_is_never_sent_to_the_ai_prompt(user):
     from DATABASE.db import build_memory_context
     user.post("/run", json={"input": STORY})
     assert "ค่าเช่าค้าง" not in build_memory_context(user.email)
+
+
+def _counts(name):
+    from DATABASE.db import metric_report
+    return sum(d.get(name, 0) + d.get("u:" + name, 0) for d in metric_report("2000-01-01").values())
+
+
+def test_evidence_counters_without_personal_data(user):
+    """หลักฐานว่าคนรู้สึกอย่างไร: ถามกี่ครั้ง · คุยต่อ · ตอบว่าทำแล้ว · ปิดความจำหลังถูกถาม — ตัวเลขรวมเท่านั้น"""
+    before = {n: _counts(n) for n in ("katanyana:asked", "katanyana:replied", "katanyana:memory_off_after_ask")}
+    user.post("/run", json={"input": STORY})
+    _yesterday(user.email)
+    user.post("/run", json={"input": "สวัสดี"})
+    user.post("/run", json={"input": "ยังไม่ได้ทำเลย เหนื่อยมาก"})
+    user.post("/api/memory", json={"action": "off"})
+    assert _counts("katanyana:asked") == before["katanyana:asked"] + 1
+    assert _counts("katanyana:replied") == before["katanyana:replied"] + 1
+    assert _counts("katanyana:memory_off_after_ask") == before["katanyana:memory_off_after_ask"] + 1
+
+
+def test_not_yet_done_is_not_praised_as_done(user):
+    """"ยังไม่ได้ทำเลย" เคยได้ "ก้าวนั้นทำเสร็จแล้วจริงๆ" เพราะมีคำว่า "ได้ทำ" อยู่ข้างใน"""
+    user.post("/run", json={"input": STORY})
+    _yesterday(user.email)
+    user.post("/run", json={"input": "สวัสดี"})
+    out = user.post("/run", json={"input": "ยังไม่ได้ทำเลย เหนื่อยมาก"}).json()["ai_response"]
+    assert "ก้าวนั้นทำเสร็จแล้วจริงๆ" not in out
+    assert _mem_value(user.email, "next_step")          # ยังไม่ลืม — แต่ก็ไม่ถามซ้ำ

@@ -21,6 +21,8 @@ KEY_ASKED = "next_step_asked"     # "YYYY-MM-DD" วันที่ถามไ�
 
 _DONE = re.compile(r"ทำแล้ว|ได้ทำ|ลองแล้ว|ลองทำแล้ว|เรียบร้อย|เสร็จแล้ว|โอเคขึ้น|ดีขึ้นแล้ว|"
                    r"\b(?:did\s+it|done|i\s+tried|i\s+did|went\s+(?:well|ok)|better\s+now)\b", re.I)
+# "ยังไม่ได้ทำเลย" มีคำว่า "ได้ทำ" อยู่ข้างใน — เคยถูกนับว่าทำแล้ว แล้วได้คำว่า "ก้าวนั้นทำเสร็จแล้วจริงๆ" (เจอจากตัวนับหลักฐาน)
+_NOT_DONE = re.compile(r"ยังไม่|ไม่ได้|ไม่ทัน|ไม่ไหว|\b(?:not\s+yet|didn'?t|haven'?t|did\s+not|have\s+not|couldn'?t)\b", re.I)
 _TH = re.compile(r"[฀-๿]")
 
 
@@ -65,7 +67,7 @@ def checkin(user_email: str, user_input: str, get, save, enabled: bool, is_greet
 
 def acknowledge(user_email: str, user_input: str, get, save) -> str | None:
     """วันเดียวกับที่ถามไป ผู้ใช้บอกว่าทำแล้ว → รับรู้ว่าก้าวนั้นเสร็จแล้ว (กตญาณ) แล้วลืมเรื่องนั้น"""
-    if (get(user_email, KEY_ASKED) or "") != _today() or not _DONE.search(user_input or ""):
+    if (get(user_email, KEY_ASKED) or "") != _today() or not _DONE.search(user_input or "") or _NOT_DONE.search(user_input or ""):
         return None
     if not _parse(get(user_email, KEY_STEP))[0]:
         return None
