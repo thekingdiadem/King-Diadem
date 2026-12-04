@@ -195,7 +195,7 @@ def test_ship_can_fly_over_thailand_and_shows_stars():
 
 def test_decision_planets_are_tappable():
     """กลุ่มดาวแห่งการตัดสินใจ: แตะดาวแล้วส่งคำถามของดาวนั้นเข้าเครื่องจำลอง (แบบหน้า FATE แต่ใช้ชื่อของเรา)"""
-    cards = re.findall(r'<button type="button" class="planet-card" data-try="([^"]+)">', PAGE)
+    cards = re.findall(r'<button type="button" class="planet-card"(?: data-c="\w+")? data-try="([^"]+)">', PAGE)
     assert len(cards) == 6 and "เลือกไม่ถูกว่าจะเรียนต่อหรือทำงานดี" in cards
     assert "var t = e.target.closest('[data-try]'); if(t) tryText(t.dataset.try);" in PAGE
 

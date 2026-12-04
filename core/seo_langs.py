@@ -27,7 +27,17 @@ META = {
     "vi": ("KING DIADEM — Hệ thống ra quyết định mà câu trả lời nào cũng để lại lối đi",
            "Lõi ra quyết định có thể kiểm chứng, vận hành bằng phương trình chứ không phỏng đoán: mỗi câu trả lời đều để lại ít nhất một lối đi (O ≥ 1) · DriftZero kiểm tra kế hoạch trước khi hành động · nhìn vấn đề qua Tứ Diệu Đế và hội đồng sáu tiếng nói · LYLA lắng nghe và trả lời bằng sự quan tâm · Miễn phí, không cần đăng ký.", "vi_VN"),
 }
+FULL = list(META)                       # 7 ภาษาที่หน้าเว็บแปลครบ
+
+# อีก 47 ภาษาที่แชทตอบได้ (เมนูยังเป็นอังกฤษ) — มีชื่อเรื่อง/คำอธิบายของตัวเองให้เครื่องมือค้นหา (core/seo_langs_world.py)
+from core.seo_langs_world import WORLD as _WORLD, HREFLANG as _HREFLANG  # noqa: E402
+
+META = {**META, **{k: v for k, v in _WORLD.items() if k not in META}}
 LANGS = list(META)
+
+
+def _hreflangs(lg: str):
+    return _HREFLANG.get(lg, (lg,))
 
 
 def lang_of(request_lang) -> str:
@@ -51,15 +61,16 @@ def head_for(page: str, lg: str, base: str) -> str:
         out = re.sub(rf'(<meta (?:property|name)="{prop}" content=")[^"]*(">)', lambda m: m.group(1) + desc + m.group(2), out, count=1)
     out = re.sub(r'(<meta property="og:url" content=")[^"]*(">)', rf"\g<1>{url}\g<2>", out, count=1)
     out = re.sub(r'(<link rel="canonical" href=")[^"]*(">)', rf"\g<1>{url}\g<2>", out, count=1)
-    alts = "\n".join(f'<link rel="alternate" hreflang="{x}" href="{_url(base, x)}">' for x in LANGS)
+    alts = "\n".join(f'<link rel="alternate" hreflang="{h}" href="{_url(base, x)}">' for x in LANGS for h in _hreflangs(x))
     alts += f'\n<link rel="alternate" hreflang="x-default" href="{_url(base, "en")}">'
-    alts += "".join(f'\n<meta property="og:locale:alternate" content="{META[x][2]}">' for x in LANGS if x != lg)
+    # og:locale:alternate (การ์ดตอนแชร์) เฉพาะภาษาที่หน้าเว็บแปลครบ — ไม่ให้ส่วนหัวยาวเกินจำเป็น
+    alts += "".join(f'\n<meta property="og:locale:alternate" content="{META[x][2]}">' for x in FULL if x != lg)
     out = re.sub(r'(<meta property="og:locale" content=")[^"]*(">)', rf"\g<1>{locale}\g<2>\n{alts}", out, count=1)
     return out
 
 
 def sitemap_home(base: str) -> str:
     """รายการหน้าแรกทุกภาษาใน sitemap พร้อม xhtml:link บอกว่าเป็นหน้าเดียวกันคนละภาษา"""
-    links = "".join(f'<xhtml:link rel="alternate" hreflang="{x}" href="{html.escape(_url(base, x))}"/>' for x in LANGS)
+    links = "".join(f'<xhtml:link rel="alternate" hreflang="{h}" href="{html.escape(_url(base, x))}"/>' for x in LANGS for h in _hreflangs(x))
     links += f'<xhtml:link rel="alternate" hreflang="x-default" href="{html.escape(_url(base, "en"))}"/>'
     return "".join(f"<url><loc>{html.escape(_url(base, x))}</loc>{links}<changefreq>daily</changefreq><priority>1.0</priority></url>" for x in LANGS)

@@ -416,10 +416,11 @@ def _friendly_error(err: str) -> str:
 # ══════════════════════════════════════════════════════════════════
 # REQUEST HELPERS
 # ══════════════════════════════════════════════════════════════════
-_PUBLIC_BASE_URL = os.getenv("PUBLIC_BASE_URL", "https://king-diadem.onrender.com").rstrip("/")
-
-def _public_url(path: str) -> str:
-    return _PUBLIC_BASE_URL + path
+# ── ที่อยู่สาธารณะของเว็บ + robots/sitemap/หน้ากฎหมาย/TWA → core/site_pages.py ──
+from core.site_pages import (  # noqa: E402
+    router as _site_pages_router, _PUBLIC_BASE_URL, _public_url,
+    SITEMAP_PAGES, _ROBOTS_BLOCK, SUPPORT_EMAIL, OPERATOR_NAME, OPERATOR_NAME_EN, _legal_page,
+)
 
 # จำนวน proxy ที่เชื่อถือได้หน้าแอป (Render = 1) — proxy จะ "ต่อท้าย" IP จริงใน X-Forwarded-For
 _TRUSTED_PROXY_HOPS = max(0, int(os.getenv("TRUSTED_PROXY_HOPS", "1")))
@@ -865,16 +866,6 @@ def root(request: Request):
     page = _index_html() if _GSV else open("static/index.html", encoding="utf-8").read()
     return HTMLResponse(_seo.head_for(page, lg, _public_url("").rstrip("/")))
 
-# ── ให้ Google เจอหน้าเว็บ (SEO) ─────────────────────────────────────────
-# robots.txt บอกว่าหน้าไหนให้เก็บ · หน้าส่วนตัว (API บัญชี รายงานที่แชร์) ห้ามเก็บ
-# sitemap.xml บอก Google ว่ามีหน้าสาธารณะอะไรบ้าง — เดิมไม่มีทั้งสองไฟล์
-SITEMAP_PAGES = [("/", "1.0", "daily"), ("/safe", "0.9", "monthly"), ("/guide", "0.8", "weekly"), ("/learn", "0.8", "weekly"), ("/survival", "0.9", "weekly"), ("/ask", "0.7", "weekly"),
-                 ("/sky", "0.9", "daily"), ("/pregnancy", "0.8", "monthly"), ("/universe", "0.8", "weekly"), ("/equations", "0.8", "monthly"),
-                 ("/architecture", "0.6", "weekly"), ("/circuit", "0.6", "weekly"), ("/give", "0.5", "monthly"), ("/letter", "0.6", "monthly"), ("/support", "0.5", "monthly"),
-                 ("/privacy", "0.3", "yearly"), ("/terms", "0.3", "yearly"), ("/refund", "0.3", "yearly")]
-_ROBOTS_BLOCK = ["/api/", "/report/", "/auth/", "/login", "/me", "/dashboard", "/wallet", "/credits", "/static/login.html",
-                 "/static/register.html", "/static/report.html"]
-
 _MP_KEYS = ("checked", "upside", "constraint")
 _MP_DAYS = 30
 _mp_cache = {"at": 0.0, "v": None}
@@ -917,26 +908,8 @@ def _middle_path_stats():
     return v
 
 
-@app.get("/robots.txt")
-def robots_txt():
-    lines = ["User-agent: *", "Allow: /"] + [f"Disallow: {p}" for p in _ROBOTS_BLOCK] + ["", f"Sitemap: {_public_url('/sitemap.xml')}", ""]
-    return PlainTextResponse("\n".join(lines))
-
-@app.get("/sitemap.xml")
-def sitemap_xml():
-    from core import seo_langs as _seo
-    urls = _seo.sitemap_home(_public_url("").rstrip("/"))      # หน้าแรกทุกภาษา + hreflang
-    urls += "".join(f"<url><loc>{_public_url(p)}</loc><changefreq>{f}</changefreq><priority>{pr}</priority></url>"
-                    for p, pr, f in SITEMAP_PAGES if p not in ("/", "/survival"))
-    # คู่มือเอาชีวิตรอดมีฉบับไทยและอังกฤษจริง (core/survival_page.py) — บอกทั้งสองภาษา
-    surv = "".join(f'<xhtml:link rel="alternate" hreflang="{lg}" href="{_public_url(u)}"/>'
-                   for lg, u in (("th", "/survival"), ("en", "/survival?lang=en"), ("x-default", "/survival?lang=en")))
-    urls += "".join(f"<url><loc>{_public_url(u)}</loc>{surv}<changefreq>weekly</changefreq><priority>0.9</priority></url>"
-                    for u in ("/survival", "/survival?lang=en"))
-    xml = ('<?xml version="1.0" encoding="UTF-8"?>'
-           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">'
-           f'{urls}</urlset>')
-    return Response(xml, media_type="application/xml")
+# robots.txt · sitemap.xml · /privacy /terms /refund /support · /.well-known/assetlinks.json (core/site_pages.py)
+app.include_router(_site_pages_router)
 
 # service worker ต้องเสิร์ฟจากรากเว็บถึงจะดูแลทั้งแอปได้ (อยู่ใต้ /static/ = ดูแลได้แค่ /static/)
 # no-cache: เบราว์เซอร์เช็กเวอร์ชันใหม่ทุกครั้ง — deploy แล้วผู้ใช้ไม่ค้างตัวเก่า
@@ -970,48 +943,6 @@ async def architecture_page():
 @app.get("/circuit")
 async def circuit_page():
     return FileResponse("static/circuit.html")
-
-# ── นโยบายความเป็นส่วนตัว / ข้อกำหนดการใช้งาน (PDPA · Play Store ต้องมี) ─────────────
-# อีเมลติดต่อตั้งใน Render ได้ (SUPPORT_EMAIL) — เปลี่ยนเป็น support@โดเมน ทีหลังได้โดยไม่ต้องแก้โค้ด
-SUPPORT_EMAIL = os.getenv("SUPPORT_EMAIL", "thekingdiadem@gmail.com").strip()
-OPERATOR_NAME = os.getenv("OPERATOR_NAME", "นิธิกร บุญสร้าง").strip()
-OPERATOR_NAME_EN = os.getenv("OPERATOR_NAME_EN", "").strip() or OPERATOR_NAME
-
-def _legal_page(name: str) -> HTMLResponse:
-    from html import escape
-    html = open(f"static/{name}.html", encoding="utf-8").read()
-    for k, v in (("{{SUPPORT_EMAIL}}", SUPPORT_EMAIL), ("{{OPERATOR_EN}}", OPERATOR_NAME_EN), ("{{OPERATOR}}", OPERATOR_NAME)):
-        html = html.replace(k, escape(v))
-    return HTMLResponse(html)
-
-@app.get("/privacy")
-async def privacy_page():
-    return _legal_page("privacy")
-
-@app.get("/terms")
-async def terms_page():
-    return _legal_page("terms")
-
-@app.get("/refund")
-async def refund_page():
-    return _legal_page("refund")
-
-@app.get("/support")
-async def support_page():
-    return _legal_page("support")
-
-# ── แอป Android แบบ TWA (Trusted Web Activity) ─────────────────────────────────
-# Play Store ห่อเว็บนี้เป็นแอปได้ ถ้าโดเมนยืนยันว่าแอปนั้นเป็นของเรา (Digital Asset Links)
-# ตั้งใน Render: TWA_PACKAGE (เช่น com.kingdiadem.app) + TWA_SHA256 (ลายนิ้วมือใบรับรองเซ็นแอป คั่นหลายอันด้วย ,)
-# ไม่ได้ตั้ง = รายการว่าง (ยังไม่ผูกแอปไหน) — ลายนิ้วมือเป็นข้อมูลสาธารณะ ไม่ใช่ความลับ
-@app.get("/.well-known/assetlinks.json")
-async def asset_links():
-    pkg = os.getenv("TWA_PACKAGE", "").strip()
-    fps = [f.strip().upper() for f in os.getenv("TWA_SHA256", "").split(",") if f.strip()]
-    if not pkg or not fps:
-        return JSONResponse([])
-    return JSONResponse([{"relation": ["delegate_permission/common.handle_all_urls"],
-                          "target": {"namespace": "android_app", "package_name": pkg, "sha256_cert_fingerprints": fps}}])
 
 @app.get("/letter")
 async def letter_page():
@@ -2429,6 +2360,23 @@ def run_kernel(request: Request, data: dict):
                 "ai_response": _last(str(raw)[:2000]), "risk_score": 0, "persona": "LYLA"}
 
 
+_RISK_TOPIC = {"debt": "หนี้", "health": "สุขภาพ", "work": "งาน", "family": "ครอบครัว", "love": "ความรัก", "money": "เงิน"}
+
+
+def _risk_note(a: dict) -> str:
+    """สรุปผลตรวจเรื่องด่วนเป็นคำสั้นๆ ให้สถานะใต้แชท — มาจากผลประเมิน ไม่ใช่ข้อความของผู้ใช้"""
+    a = a or {}
+    if a.get("crisis"):
+        return "พบสัญญาณด่วน · เตรียมเบอร์ช่วยเหลือ"
+    if a.get("scam"):
+        return "พบลักษณะมิจฉาชีพ"
+    if a.get("disaster"):
+        return "พบเรื่องภัยพิบัติ"
+    topics = [_RISK_TOPIC.get(t, "") for t in (a.get("topics") or [])]
+    topics = [t for t in topics if t]
+    return "ไม่พบเรื่องด่วน" + (" · เรื่อง" + "/".join(topics[:2]) if topics else "")
+
+
 def _run_kernel(request: Request, data: dict):
     # sync handler → FastAPI รันใน threadpool: การรอ Gemini (และ time.sleep ตอน retry)
     # จะไม่บล็อก event loop ของ worker เดียวที่ทุกคนใช้ร่วมกัน
@@ -2575,6 +2523,7 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
         try:
             _progress.mark("risk")
             k_assess = kernel_assess(user_input, human_state if _has_user_state(data.get("context")) else None) or {}
+            _progress.note("risk", _risk_note(k_assess))
         except Exception as e:
             print(f"⚠ kernel_assess: {type(e).__name__}")
     # [Risk: LOW] จากสถานะร่างกาย ขัดกับข้อความที่เสี่ยงชัด → บอก LLM ระดับจากข้อความแทน
@@ -2889,6 +2838,7 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
         if dis.get("kind") == "quake":
             try:
                 from core import quakes as _quakes
+                _progress.mark("quakes", "USGS · JMA")
                 quake_info = _quakes.recent(jma=True)
                 dis_ctx += " " + _quakes.llm_note(quake_info)
             except Exception as e:
@@ -2898,6 +2848,7 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
     if _hk or _HAZARD_ASK.search(user_input):
         try:
             from core import hazards as _hazards
+            _progress.mark("hazards", "GDACS")
             hazard_info = _hazards.recent(_hk)
             dis_ctx += " " + _hazards.llm_note(hazard_info)
         except Exception as e:
@@ -3006,6 +2957,7 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
         try:
             _progress.mark("numbers")
             calc_ctx = bridge_analyze(user_input).get("llm_ctx", "")
+            _progress.note("numbers", "engine_bridge · " + ("คิดจากตัวเลขในเรื่อง" if calc_ctx else "ไม่มีตัวเลขให้คิด"))
         except Exception as e:
             print(f"⚠ engine_bridge: {type(e).__name__}")
     extra_ctx = " ".join(p for p in [
@@ -3049,6 +3001,7 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
             from core.story_check import check as _st_check, llm_hint as _st_hint
             _sth = _st_hint(_st_check(user_input))
             if _sth:
+                _progress.mark("story", "story_check · เจอจุดที่เล่าไม่ตรงกัน")
                 effective += "\n\n" + _sth
         except Exception as e:
             print(f"⚠ story_check: {type(e).__name__}")
@@ -3056,6 +3009,8 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
             _progress.mark("people")
             from core.person_reading import read as _p_read, llm_hint as _p_hint
             _ph = _p_hint(_p_read(user_input))
+            if _ph:
+                _progress.note("people", "person_reading · อ่านท่าทีคนในเรื่องแล้ว")
             if _ph:
                 effective += "\n\n" + _ph
         except Exception:
@@ -3074,6 +3029,9 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
             _lh = _lab_hint(user_input)
             if _lh:
                 effective += "\n\n" + _lh
+            _hn = [n for n, h in (("ร่างกาย", _bh), ("ยาที่ใช้ร่วมกัน", _dh), ("ค่าแล็บ", _lh)) if h]
+            if _hn:
+                _progress.mark("health", "ตรวจ" + " · ".join(_hn))
             from core.human_needs import llm_hint as _n_hint
             _nh = _n_hint(user_input)
             if _nh:
@@ -3125,7 +3083,7 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
     if fast_path:
         result = {"route": route, "fast_path": True}
     elif full_run_decision:
-        _progress.mark("options")
+        _progress.mark("options", "decision engine")
         result = full_run_decision(payload)
     elif engine:
         _progress.mark("options")
@@ -3134,7 +3092,7 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
         reply = ""
         if llm:
             try:
-                _progress.mark("ai")
+                _progress.mark("ai", "Gemini")
                 reply = llm.generate_with_governance(
                     prompt=effective,
                     additional_context=(
@@ -3204,16 +3162,19 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
                                  vega_gates, g_lang),
             "answer_source": "kernel",
         })
+        _progress.note("options", "decision engine · ตอบจากสมการ ไม่ใช้ AI")
         result.setdefault("pattern", human_state)
         result.setdefault("risk_score", human_state.get("risk_score", 0))
         result.setdefault("bodhipakkhiya", core_result.get("bodhi_verdict", ""))
     else:
         result.setdefault("answer_source", "llm")
+        if result.get("answer_source") == "llm":
+            _progress.note("options", "decision engine · AI ช่วยเรียบเรียง")
         # ด่านสุดท้าย: ข้อความมีความเสี่ยงแต่ AI ไม่ได้ให้เบอร์ช่วยเหลือ → เติมบรรทัดเบอร์ (core/kernel_voice.ensure_safety_line)
         try:
             from core.kernel_voice import ensure_safety_line
             if isinstance(result.get("ai_response"), str):
-                _progress.mark("safety")
+                _progress.mark("safety", "ตรวจว่ามีเบอร์ช่วยเหลือครบ")
                 result["ai_response"] = ensure_safety_line(user_input, result["ai_response"], k_assess or None)
         except Exception as e:
             print(f"⚠ safety line: {type(e).__name__}")
@@ -4089,8 +4050,6 @@ async def learn_page():
     return FileResponse("static/learn.html")
 
 
-# ── คู่มือเอาชีวิตรอดฉบับเต็ม (core/survival_guide.py) — HTML จากเซิร์ฟเวอร์ ไม่มีสคริปต์ เปิดได้แม้เน็ตช้า
-_SURVIVAL_HTML: dict = {}
 
 
 @app.get("/safe")
@@ -4125,57 +4084,9 @@ async def universe_page():
     return FileResponse("static/king_diadem_universe.html")
 
 
-@app.get("/survival")
-async def survival_page(lang: str = "th"):
-    from fastapi.responses import HTMLResponse
-    from core.survival_page import render
-    lang = "en" if lang == "en" else "th"
-    if lang not in _SURVIVAL_HTML:
-        _SURVIVAL_HTML[lang] = render(lang)
-    return HTMLResponse(_SURVIVAL_HTML[lang], headers={"Cache-Control": "public, max-age=3600"})
-
-
-_PREGNANCY_HTML: dict = {}
-
-
-@app.get("/pregnancy")
-async def pregnancy_page():
-    """คู่มือคุณแม่ตั้งครรภ์ (core/pregnancy_page.py) — HTML ล้วน ไม่มีสคริปต์ เปิดได้แม้เน็ตช้า"""
-    from fastapi.responses import HTMLResponse
-    from core.pregnancy_page import render
-    if "th" not in _PREGNANCY_HTML:
-        _PREGNANCY_HTML["th"] = render()
-    return HTMLResponse(_PREGNANCY_HTML["th"], headers={"Cache-Control": "public, max-age=3600"})
-
-
-@app.get("/api/survival")
-async def survival_api(lang: str = "th"):
-    from core.survival_guide import public
-    return public("en" if lang == "en" else "th")
-
-
-# ── แผ่นดินไหวล่าสุด (USGS) — สาธารณะ แคช 5 นาที ใช้กับลูกโลก/การ์ดในแชทได้
-@app.get("/api/hazards")
-async def hazards_recent():
-    """พายุ น้ำท่วม ภูเขาไฟ ภัยแล้ง ไฟป่า ทั่วโลก (GDACS) — สาธารณะ แคช 10 นาที"""
-    from core import hazards
-    return await run_in_threadpool(hazards.recent)
-
-
-@app.get("/api/quakes")
-async def quakes_recent(scope: str = ""):
-    """scope=map → จุดบนลูกโลก 7 วัน (ใกล้ไทย M3.5+ · ทั่วโลก M5.5+) · ค่าเริ่ม = สรุป 24 ชม. แบบที่แชทใช้"""
-    from core import quakes
-    if scope == "map":
-        return await run_in_threadpool(quakes.map_points)
-    return await run_in_threadpool(quakes.recent)
-
-
-@app.get("/api/choice-lab")
-async def choice_lab_api(on: str = ""):
-    """ลองกดทางออกแล้วดู R = (D × E × T) / C ขยับ (หน้า Universe) — คำนวณด้วยสมการจริง ไม่ใช้ AI ไม่เก็บข้อมูล"""
-    from AI.freedom_signal import choice_lab
-    return choice_lab([x for x in on.split(",")[:8] if x])
+# ── คู่มือเอาชีวิตรอด · คู่มือคุณแม่ · ภัยพิบัติ/แผ่นดินไหวทั่วโลก · ห้องลองทางเลือก → core/guides_world.py ──
+from core.guides_world import router as _guides_world_router  # noqa: E402
+app.include_router(_guides_world_router)
 
 
 # ── โหมด DriftZero: ตรวจการตัดสินใจขององค์กร/โครงการตามเฟรมเวิร์ค DriftZero (ENGINE/driftzero.py)

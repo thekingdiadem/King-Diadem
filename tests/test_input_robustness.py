@@ -62,7 +62,8 @@ def test_every_post_route_survives_odd_bodies(client, app_module):
     """กวาดทุกเส้นทาง POST — เส้นทางใหม่ที่ลืมตรวจชนิดของ body จะถูกจับที่นี่ (503 = ระบบย่อยปิดอยู่ ไม่ใช่พัง)"""
     from fastapi.testclient import TestClient
     c = TestClient(app_module.app, raise_server_exceptions=False)
-    paths = sorted({r.path for r in app_module.app.routes if "POST" in getattr(r, "methods", set())
+    from tests._routes import all_routes          # รวมเส้นทางใน router ย่อย (include_router) ด้วย
+    paths = sorted({r.path for r in all_routes(app_module.app) if "POST" in getattr(r, "methods", set())
                     and "{" not in r.path and "webhook" not in r.path})
     assert len(paths) > 20
     broken = []

@@ -536,6 +536,48 @@ html.kd-calm #hero .hero-title .ch{animation-play-state:paused}
 /* กระโดดหน้าผา: ระหว่างกล้องพุ่ง ซ่อนหัวเรื่อง แล้วค่อยๆ ลอยขึ้นมาตอนกล้องเริ่มช้า */
 #hero>div:not(.earth-ctl){transition:opacity 1.8s ease,transform 2.4s cubic-bezier(.2,.7,.2,1)}
 html.kd-dive #hero>div:not(.earth-ctl){opacity:0;transform:translateY(18px)}
+
+/* ════════════════════════════════════════════════════════════════
+   ทุกดวงมีแสงของตัวเอง — เจ้าของโปรเจกต์: "แต่ละดวงดาว แต่ละปุ่ม มีสีของตัวเอง ไม่แย่งใคร แต่ทุกคนล้วนโดดเด่น"
+   ทุกสีสว่างและอิ่มพอๆ กัน ต่างกันที่เฉด → กลมกลืนแต่แยกตัวตนชัด · ทองเป็นของ KING DIADEM คนเดียว
+   ════════════════════════════════════════════════════════════════ */
+:root{--tx-hi:#eef2fb;--tx:#c3cce0;--tx-mid:#9aa6c4;--tx-lo:#6f7b9a}
+[data-c="king"]{--c:#edcc62}[data-c="lyla"]{--c:#f5a3c7}[data-c="vega"]{--c:#94c6ff}
+[data-c="general"]{--c:#dfe6f6}[data-c="risk"]{--c:#f6b26b}[data-c="survival"]{--c:#6fdcc0}
+[data-c="collapse"]{--c:#f28b95}[data-c="civil"]{--c:#b9a6f7}[data-c="probe"]{--c:#c9b2ef}[data-c="alien"]{--c:#c3e88d}
+.planet-card[data-c] .planet-name,.card[data-c] .card-title{color:var(--c)}
+.planet-card[data-c] .planet-emoji,.card[data-c] .card-icon{color:var(--c);text-shadow:0 0 16px color-mix(in srgb,var(--c) 60%,transparent)}
+.planet-card[data-c]::before,.card[data-c]::before{background:linear-gradient(135deg,color-mix(in srgb,var(--c) 58%,transparent),rgba(255,255,255,.06) 40%,rgba(255,255,255,.03) 62%,color-mix(in srgb,var(--c) 20%,transparent))}
+.planet-card[data-c]:hover,.card[data-c]:hover{background:linear-gradient(180deg,color-mix(in srgb,var(--c) 9%,rgba(14,17,38,.92)),rgba(6,8,20,.94));box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 30px 70px -24px rgba(0,0,0,.85),0 0 44px -14px color-mix(in srgb,var(--c) 55%,transparent)}
+.planet-card:focus-visible{outline-color:var(--c,var(--gold-hi))}
+.card[data-c="probe"] .card-title{background:linear-gradient(90deg,#f5a3c7,#94c6ff);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.card-body{color:var(--tx)}.card-body em{color:var(--tx-mid)}
+.planet-desc{font-size:12px;color:var(--tx-mid)}.planet-q{color:#dde4f5}
+.stat[data-c]{border-color:color-mix(in srgb,var(--c) 26%,transparent)}
+.stat[data-c] b{color:var(--c);text-shadow:0 0 24px color-mix(in srgb,var(--c) 35%,transparent)}
+/* ป้ายไทยตัวเล็ก: DM Mono ไม่มีตัวไทย เบราว์เซอร์เลยเปลี่ยนฟอนต์กลางคำ — ใช้ฟอนต์ไทยตรงๆ */
+.stat span,.sim-note,.intent-label,.sim-sub{font-family:var(--f-body);letter-spacing:.01em}
+.stat span{font-size:12px;color:var(--tx-mid)}
+.sim-note{font-size:12px;color:#f4b3ba;border-color:rgba(242,139,149,.22);background:rgba(242,139,149,.06)}
+.sim-sub,.intent-label{font-size:12.5px;color:var(--tx-mid)}
+.intent-input::placeholder{color:rgba(190,200,230,.45)}
+.wl-label,.wl-val{color:var(--tx-mid)}
+.wl-fill.entropy{background:linear-gradient(90deg,#f28b95,#f6b26b);box-shadow:0 0 10px rgba(242,139,149,.35)}
+.wl-fill.stability{background:linear-gradient(90deg,#94c6ff,#b9a6f7);box-shadow:0 0 10px rgba(148,198,255,.35)}
+/* ชื่อเรื่องบนสุด: แสงจักรวาล (ขาวนวล → ทอง → ฟ้าน้ำแข็ง) แทนรุ้งพาสเทลที่ตีกับขอบฟ้าสีเขียวของโลก */
+.hero-title{background:linear-gradient(100deg,#fff8e7 0%,#f3d58a 38%,#dfe6f6 64%,#94c6ff 100%);-webkit-background-clip:text;background-clip:text}
+/* ── ลื่นตอนเลื่อน: ฟ้าข้างหลังขยับทุกเฟรม backdrop-filter จึงต้องเบลอใหม่ทุกเฟรม (มือถือเฟรมร่วง) ──
+   การ์ดใช้พื้นทึบขึ้นแทนการเบลอ · ไม่เบลอตอนค่อยๆ ปรากฏ · เม็ดฟิล์มไม่ผสมสีกับทั้งจอ */
+.card,.axiom-item,.planet-card,.sim-box,.cl-box{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.card,.axiom-item,.planet-card,.result-metric,.path-item{background:linear-gradient(180deg,rgba(14,17,38,.9),rgba(6,8,20,.94))}
+.sim-box{background:linear-gradient(180deg,rgba(14,17,38,.95),rgba(6,8,20,.97))}
+.cl-box{background:rgba(8,10,24,.86)}
+.stat{background:rgba(8,11,24,.92)}
+.section,.reveal{filter:none!important;transition:opacity 1s var(--ease),transform 1s var(--ease)}
+body::after{mix-blend-mode:normal;opacity:.035}
+/* เข็มทิศ: จางลงเมื่อเลื่อนเข้าเนื้อหา ไม่ลอยทับหัวข้อ */
+.hud,.hud-deg{transition:opacity .6s ease}
+html.kd-deep .hud,html.kd-deep .hud-deg{opacity:.18}
 </style>
 </head>
 <body>
@@ -710,12 +752,12 @@ html.kd-dive #hero>div:not(.earth-ctl){opacity:0;transform:translateY(18px)}
     <h2 class="sec-title">กลุ่มดาวแห่งการตัดสินใจ</h2>
     <div class="sec-body"><p>แต่ละดาวคือ domain ของการตัดสินใจ — ไม่ใช่ category แต่คือ <strong>ทิศทางที่มนุษย์กำลังเผชิญ</strong></p><p class="planet-hint">แตะดาวเพื่อส่งคำถามของดาวนั้นเข้าเครื่องจำลองด้านล่าง — ตอบจากสมองจริงของระบบ ไม่ใช้ AI</p></div>
     <div class="planet-map">
-      <button type="button" class="planet-card" data-try="เลือกไม่ถูกว่าจะเรียนต่อหรือทำงานดี"><div class="planet-emoji">☿</div><div class="planet-name">GENERAL</div><div class="planet-desc">ชีวิตทั่วไป ตัดสินใจรายวัน ทิศทางที่ไม่แน่ชัด</div><div class="planet-q">“เลือกไม่ถูกว่าจะเรียนต่อหรือทำงานดี”</div></button>
-      <button type="button" class="planet-card" data-try="จะลงทุนเปิดร้านกาแฟดีไหม เงินเก็บมีแค่แสนเดียว"><div class="planet-emoji">♀</div><div class="planet-name">RISK</div><div class="planet-desc">ประเมินความเสี่ยง ผลกระทบ ต้นทุน-โอกาส</div><div class="planet-q">“จะลงทุนเปิดร้านกาแฟดีไหม เงินเก็บมีแค่แสนเดียว”</div></button>
-      <button type="button" class="planet-card" data-try="เงินหมด ไม่มีข้าวกินพรุ่งนี้"><div class="planet-emoji">♁</div><div class="planet-name">SURVIVAL</div><div class="planet-desc">ความอยู่รอดพื้นฐาน อาหาร ที่พัก ความปลอดภัย</div><div class="planet-q">“เงินหมด ไม่มีข้าวกินพรุ่งนี้”</div></button>
-      <button type="button" class="planet-card" data-try="หนี้ท่วม ทุกอย่างพังพร้อมกัน ไม่รู้จะเริ่มแก้ตรงไหน"><div class="planet-emoji">♂</div><div class="planet-name">COLLAPSE</div><div class="planet-desc">วิกฤต ลูกโซ่ความเสียหาย แรงกดดันสะสม</div><div class="planet-q">“หนี้ท่วม ทุกอย่างพังพร้อมกัน ไม่รู้จะเริ่มแก้ตรงไหน”</div></button>
-      <button type="button" class="planet-card" data-try="โดนนายจ้างไม่จ่ายเงินเดือนสองเดือน"><div class="planet-emoji">♃</div><div class="planet-name">CIVIL</div><div class="planet-desc">สังคม งาน พลเมือง ความรับผิดชอบร่วม</div><div class="planet-q">“โดนนายจ้างไม่จ่ายเงินเดือนสองเดือน”</div></button>
-      <button type="button" class="planet-card" data-try="วางแผนชีวิต 5 ปีข้างหน้ายังไงดี"><div class="planet-emoji">◆</div><div class="planet-name">VEGA</div><div class="planet-desc">strategic analysis ระยะยาว logic mirror deterministic</div><div class="planet-q">“วางแผนชีวิต 5 ปีข้างหน้ายังไงดี”</div></button>
+      <button type="button" class="planet-card" data-c="general" data-try="เลือกไม่ถูกว่าจะเรียนต่อหรือทำงานดี"><div class="planet-emoji">☿</div><div class="planet-name">GENERAL</div><div class="planet-desc">ชีวิตทั่วไป ตัดสินใจรายวัน ทิศทางที่ไม่แน่ชัด</div><div class="planet-q">“เลือกไม่ถูกว่าจะเรียนต่อหรือทำงานดี”</div></button>
+      <button type="button" class="planet-card" data-c="risk" data-try="จะลงทุนเปิดร้านกาแฟดีไหม เงินเก็บมีแค่แสนเดียว"><div class="planet-emoji">♀</div><div class="planet-name">RISK</div><div class="planet-desc">ประเมินความเสี่ยง ผลกระทบ ต้นทุน-โอกาส</div><div class="planet-q">“จะลงทุนเปิดร้านกาแฟดีไหม เงินเก็บมีแค่แสนเดียว”</div></button>
+      <button type="button" class="planet-card" data-c="survival" data-try="เงินหมด ไม่มีข้าวกินพรุ่งนี้"><div class="planet-emoji">♁</div><div class="planet-name">SURVIVAL</div><div class="planet-desc">ความอยู่รอดพื้นฐาน อาหาร ที่พัก ความปลอดภัย</div><div class="planet-q">“เงินหมด ไม่มีข้าวกินพรุ่งนี้”</div></button>
+      <button type="button" class="planet-card" data-c="collapse" data-try="หนี้ท่วม ทุกอย่างพังพร้อมกัน ไม่รู้จะเริ่มแก้ตรงไหน"><div class="planet-emoji">♂</div><div class="planet-name">COLLAPSE</div><div class="planet-desc">วิกฤต ลูกโซ่ความเสียหาย แรงกดดันสะสม</div><div class="planet-q">“หนี้ท่วม ทุกอย่างพังพร้อมกัน ไม่รู้จะเริ่มแก้ตรงไหน”</div></button>
+      <button type="button" class="planet-card" data-c="civil" data-try="โดนนายจ้างไม่จ่ายเงินเดือนสองเดือน"><div class="planet-emoji">♃</div><div class="planet-name">CIVIL</div><div class="planet-desc">สังคม งาน พลเมือง ความรับผิดชอบร่วม</div><div class="planet-q">“โดนนายจ้างไม่จ่ายเงินเดือนสองเดือน”</div></button>
+      <button type="button" class="planet-card" data-c="vega" data-try="วางแผนชีวิต 5 ปีข้างหน้ายังไงดี"><div class="planet-emoji">◆</div><div class="planet-name">VEGA</div><div class="planet-desc">strategic analysis ระยะยาว logic mirror deterministic</div><div class="planet-q">“วางแผนชีวิต 5 ปีข้างหน้ายังไงดี”</div></button>
     </div>
   </div>
 
@@ -724,12 +766,12 @@ html.kd-dive #hero>div:not(.earth-ctl){opacity:0;transform:translateY(18px)}
     <div class="sec-eyebrow">Kernel</div>
     <h2 class="sec-title">สองเสียง หนึ่งตรรกะ</h2>
     <div class="card-grid">
-      <div class="card">
+      <div class="card" data-c="lyla">
         <div class="card-icon">◈</div>
         <div class="card-title">LYLA — The Heart</div>
         <div class="card-body">เสียงที่อบอุ่น เข้าใจมนุษย์ สำรวจความเป็นไปได้ไปกว้าง อดทนต่อความวุ่นวาย รักษาความมั่นคงผ่านการอยู่รอด<br><br><em>หนีความเจ็บปวด + สร้างชุมชน</em></div>
       </div>
-      <div class="card">
+      <div class="card" data-c="vega">
         <div class="card-icon">◆</div>
         <div class="card-title">VEGA — The Mirror</div>
         <div class="card-body">เสียงที่แม่นยำ ตรรกะ วิเคราะห์ความเสี่ยงก่อน เคลื่อนไหวระมัดระวัง sensitive ต่อ entropy รักษาความมั่นคงผ่านการถอยตัว<br><br><em>ลดความเสี่ยงก่อน Path C+A</em></div>
@@ -766,17 +808,17 @@ html.kd-dive #hero>div:not(.earth-ctl){opacity:0;transform:translateY(18px)}
     <div class="sec-eyebrow">Fleet</div>
     <h2 class="sec-title">กองยานในระบบ</h2>
     <div class="card-grid">
-      <div class="card">
+      <div class="card" data-c="king">
         <div class="card-icon"><svg class="kd-i" width="1.15em" height="1.15em" aria-hidden="true"><use href="/static/icons/kd.svg#saucer"/></svg></div>
         <div class="card-title">KD-1 King Station</div>
         <div class="card-body">สถานีอวกาศที่โคจรรอบโลก มีลูกเรือ ศูนย์กลางของการ governance ในวงโคจรต่ำ</div>
       </div>
-      <div class="card">
+      <div class="card" data-c="probe">
         <div class="card-icon"><svg class="kd-i" width="1.15em" height="1.15em" aria-hidden="true"><use href="/static/icons/kd.svg#rocket"/></svg></div>
         <div class="card-title">LYLA-P / VEGA-P</div>
         <div class="card-body">ยานสำรวจ 2 ลำ โคจรคนละวงทิศทาง LYLA scan wide, VEGA verify deep</div>
       </div>
-      <div class="card">
+      <div class="card" data-c="alien">
         <div class="card-icon">∞</div>
         <div class="card-title">Alien Vessel ∞</div>
         <div class="card-body">ยานนอกระบบ เคลื่อนช้า geometric สันติเสมอ ถ้าต้องคุยกับมนุษย์ต่างดาว คำตอบมีแค่สันติ</div>
@@ -859,10 +901,10 @@ html.kd-dive #hero>div:not(.earth-ctl){opacity:0;transform:translateY(18px)}
     <div class="sec-body"><p>เรื่องด่วน — แม่ไม่หายใจ ถูกทำร้าย อยากตาย ถูกหลอกโอนเงิน — LYLA ตอบเป็น<strong>ภาษาของคนพิมพ์</strong>
       พร้อมเบอร์ในไทย (1669 · 191 · 1323 · 1300) และเบอร์ของประเทศบ้านเกิด แม้ไม่มี AI ก็ยังตอบได้ทันที</p></div>
     <div class="stat-grid">
-      <div class="stat"><b id="sc-lang-n">54</b><span>ภาษา</span></div>
-      <div class="stat"><b id="sc-msg-n">61,262</b><span>ข้อความทดสอบ</span></div>
-      <div class="stat"><b id="sc-slip-n">0</b><span>หลุด</span></div>
-      <div class="stat"><b id="sc-suite-n">13</b><span>ชุดกวาด</span></div>
+      <div class="stat" data-c="civil"><b id="sc-lang-n">54</b><span>ภาษา</span></div>
+      <div class="stat" data-c="vega"><b id="sc-msg-n">61,262</b><span>ข้อความทดสอบ</span></div>
+      <div class="stat" data-c="survival"><b id="sc-slip-n">0</b><span>หลุด</span></div>
+      <div class="stat" data-c="king"><b id="sc-suite-n">13</b><span>ชุดกวาด</span></div>
     </div>
     <details class="lang-more"><summary>ดูรายชื่อภาษาทั้งหมด</summary><div id="sc-langs" class="lang-wrap"></div></details>
     <details class="suites"><summary>ดูผลทีละชุด</summary><div id="sc-suites"></div></details>
@@ -932,6 +974,7 @@ html.kd-dive #hero>div:not(.earth-ctl){opacity:0;transform:translateY(18px)}
 <script src="/static/city_map.js" defer></script>
 <script src="/static/ship_orbit.js" defer></script>
 <script src="/static/cockpit_earth.js" defer></script>
+<script src="/static/anniversary.js" defer></script>
 
 <!-- INTENT SIMULATOR LOGIC -->
 <script>

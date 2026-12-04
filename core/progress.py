@@ -16,7 +16,10 @@ import re
 import threading
 import time
 
-STAGES = ("receive", "risk", "numbers", "people", "options", "ai", "safety")
+STAGES = ("receive", "risk", "numbers", "people", "options", "ai", "safety")     # 7 ขั้นหลัก (วงแหวน /saturn · ดาวเดินทาง)
+EXTRA = ("quakes", "hazards", "story", "health")   # เครื่องมือที่ใช้เฉพาะบางข้อความ — ขึ้นใต้แชทเมื่อใช้จริงเท่านั้น
+KNOWN = STAGES + EXTRA
+NOTE_MAX = 80                                      # หมายเหตุสั้นๆ ที่ระบบเขียนเอง (ไม่ใช่ข้อความของผู้ใช้)
 KEEP_SECONDS = 120
 MAX_REQUESTS = 2000
 _RID = re.compile(r"^[a-z0-9]{8,32}$")
@@ -50,14 +53,36 @@ def begin(rid) -> None:
     mark("receive")
 
 
-def mark(stage: str) -> None:
+def mark(stage: str, note: str = "") -> None:
+    """ขั้นที่ทำจริง — note = สิ่งที่เจอ/เครื่องมือที่ใช้ (ระบบเขียนเอง ห้ามใส่ข้อความของผู้ใช้)"""
     rid = getattr(_local, "rid", None)
-    if not rid or stage not in STAGES:
+    if not rid or stage not in KNOWN:
+        return
+    note = str(note or "")[:NOTE_MAX]
+    with _lock:
+        r = _runs.get(rid)
+        if not r:
+            return
+        if r["stages"] and r["stages"][-1][0] == stage:
+            if note:
+                r["stages"][-1] = (stage, r["stages"][-1][1], note)
+            return
+        r["stages"].append((stage, round(time.time() - r["t0"], 2), note))
+
+
+def note(stage: str, text: str) -> None:
+    """เติมผลให้ขั้นที่ผ่านไปแล้ว (เช่น หลังประเมินเสร็จจึงรู้ว่าเจออะไร)"""
+    rid = getattr(_local, "rid", None)
+    if not rid or not text:
         return
     with _lock:
         r = _runs.get(rid)
-        if r and (not r["stages"] or r["stages"][-1][0] != stage):
-            r["stages"].append((stage, round(time.time() - r["t0"], 2)))
+        if not r:
+            return
+        for i in range(len(r["stages"]) - 1, -1, -1):
+            if r["stages"][i][0] == stage:
+                r["stages"][i] = (stage, r["stages"][i][1], str(text)[:NOTE_MAX])
+                return
 
 
 def end() -> None:
@@ -78,4 +103,4 @@ def read(rid) -> dict:
         r = _runs.get(rid)
         if not r:
             return {"stages": [], "done": False}
-        return {"stages": [{"stage": s, "at": t} for s, t in r["stages"]], "done": r["done"]}
+        return {"stages": [{"stage": s, "at": t, "note": n} for s, t, n in r["stages"]], "done": r["done"]}

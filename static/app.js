@@ -397,7 +397,7 @@ function normalize(s){
   var items = s.items.slice(0, 200).map(function(it){
     it = it || {};
     var msgs = Array.isArray(it.msgs) ? it.msgs.filter(function(m){ return m && typeof m.t === 'string'; }).map(function(m){
-      return { r: (m.r==='u' || m.r==='e') ? m.r : 'a', t: m.t, p: typeof m.p === 'string' ? m.p : '', tr: cleanTrace(m.tr), l: Array.isArray(m.l) ? cleanTrace(m.l.slice(0, 3)) : undefined, v: (m.v === 'up' || m.v === 'down') ? m.v : undefined, rp: m.rp ? 1 : undefined, s: (typeof m.s === 'string' && /^[a-z]{2,12}$/.test(m.s)) ? m.s : undefined, c: (m.c && typeof m.c.th === 'string') ? { th: m.c.th.slice(0, 400), en: String(m.c.en || '').slice(0, 400) } : undefined, ts: num(m.ts, 0) };
+      return { r: (m.r==='u' || m.r==='e') ? m.r : 'a', t: m.t, p: typeof m.p === 'string' ? m.p : '', tr: cleanTrace(m.tr), l: Array.isArray(m.l) ? cleanTrace(m.l.slice(0, 3)) : undefined, v: (m.v === 'up' || m.v === 'down') ? m.v : undefined, rp: m.rp ? 1 : undefined, s: (typeof m.s === 'string' && /^[a-z]{2,12}$/.test(m.s)) ? m.s : undefined, c: (m.c && typeof m.c.th === 'string') ? { th: m.c.th.slice(0, 400), en: String(m.c.en || '').slice(0, 400) } : undefined, u: (m.u && Array.isArray(m.u.st)) ? { st: liveClean(m.u.st), end: Math.max(0, Math.min(600, +m.u.end || 0)) } : undefined, ts: num(m.ts, 0) };
     }) : htmlToMsgs(it.html);
     return { id: String(it.id || newId()), title: String(it.title || 'แชท').slice(0, 60), msgs: msgs.slice(-400) };
   });
@@ -479,6 +479,12 @@ var Limit = {
     $('#upgrade-pill').textContent = Auth.freeLeft > 0 ? _t('▲ ฟรีเหลือ {n}', {n: Auth.freeLeft}) : _t('▲ เติม/อัปเกรด');
   }
 };
+/* จำไว้ว่าไปล็อกอินเพื่อทำอะไร (30 นาที) — กลับมาที่หน้าแรกแล้วพาไปต่อ ไม่ต้องหาปุ่มเดิมใหม่ */
+function afterLogin(what){ try{ localStorage.setItem('kd-after-login', JSON.stringify({ w: what, t: Date.now() })); }catch(_){} }
+function takeAfterLogin(){
+  try{ var o = JSON.parse(localStorage.getItem('kd-after-login') || 'null'); localStorage.removeItem('kd-after-login');
+    return o && Date.now() - o.t < 1800000 && /^(upgrade|wallet)$/.test(o.w) ? o.w : ''; }catch(_){ return ''; }
+}
 function openUpgrade(){ var d = $('#dlg-up'); if(!d.open) d.showModal(); }
 $('#upgrade-pill').addEventListener('click', openUpgrade);
 $('#upgrade-pill').addEventListener('keydown', function(e){ if(e.key==='Enter' || e.key===' '){ e.preventDefault(); openUpgrade(); } });
@@ -497,7 +503,11 @@ $('#up-go').addEventListener('click', async function(){
   try{
     var d = await readJson(await fetch('/create-subscription', {method:'POST', credentials:'same-origin', headers:{'Content-Type':'application/json'}, body:'{}'}));
     if(d.url) location.href = d.url; else toast(d.error || 'เชื่อมต่อ Stripe ไม่ได้', true);
-  }catch(e){ toast(e.message, true); }
+  }catch(e){
+    /* ยังไม่ล็อกอิน: เดิมขึ้นแค่ข้อความแล้วจบ ไม่มีทางไปต่อ — พาไปล็อกอิน แล้วเปิดหน้าสมัครให้อีกทีเมื่อกลับมา (ล็อกอินด้วย Google ก็ได้) */
+    if(e.status === 401){ afterLogin('upgrade'); toast(_t('เข้าสู่ระบบก่อนนะคะ แล้วจะพากลับมาหน้าสมัครให้'), false, 2500); setTimeout(function(){ location.href = '/static/login.html'; }, 900); }
+    else toast(e.message, true);
+  }
   finally{ b.disabled = false; }
 });
 
@@ -2640,7 +2650,7 @@ function msgEl(m){
   el.innerHTML = '<div class="who">' + star + '<span class="' + pn[1] + '">' + _t(pn[0]) + '</span><span class="tag">' + esc(tags.join(' · ')) + '</span></div>' +
     '<div class="bubble">' + telify(key === 'COUNCIL' ? councilFmt(m.t) : fmtReply(m.t)) + '</div>' + (m.dz ? dzCard(m.dz) : '') + (m.img ? imgCard(m) : '') + (m.q ? quakeCard(m.q) : '') + (m.hz ? hazardCard(m.hz) : '') + (crisis ? crisisCard() : '') + twCard(t) + helpCard(m.l) + survivalCard(m.s) + companionCard(m.c) +
     (m.tr && eqStrip(t) ? '<button type="button" class="eqs">' + eqStrip(t) + '</button>' : '') +
-    (m.tr ? voteRow(m) : '');
+    Live.card(m.u) + (m.tr ? voteRow(m) : '');
   var eb = el.querySelector('.eqs'); if(eb) eb.addEventListener('click', function(){ showEq(m); });
   var gi = el.querySelector('.gen-img img'), ga = el.querySelector('.gen-img a');
   if(gi && IMGS[m.ts]){ gi.src = IMGS[m.ts]; ga.href = IMGS[m.ts]; ga.setAttribute('download', 'king-diadem-' + m.ts + '.png'); }
@@ -2908,6 +2918,7 @@ async function send(textArg){
   var body = { input:text, route:Route, voice_mode:mode, persona_ui:Persona, voice_hint:voiceHint(mode), history:history, rid:rid,
     context: Object.assign({ client_voice:mode, tone_notes:voiceHint(mode), route_ui:Route }, state) };
   var stopLive = Live.watch(rid, th);
+  var liveT0 = Date.now();
   var born = null;
   try{
     var d = await readJson(await fetchRetry('/run', { method:'POST', credentials:'same-origin', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) }, 3));
@@ -2939,51 +2950,68 @@ async function send(textArg){
     window.dispatchEvent(new CustomEvent('KD:thinking', { detail:{ on:false } }));
     if(window.KD_galaxy) KD_galaxy.refocus();
     if(born) Cosmos.birth(born.ts);
+    if(born) Live.final(rid, Date.now() - liveT0).then(function(u){ if(u && born){ born.u = u; Chat.persist(); renderAll(); } });
   }
 }
 /* ── สถานะเบื้องหลังจริงระหว่างรอ (core/progress · GET /api/progress/<rid>) ────────────────────────
-   เจ้าของโปรเจกต์: อยากเห็นว่าระบบกำลังทำอะไรจริงแบบ "Percolating…" แต่ในแชทไม่มีศัพท์ยาก
-   → คำง่ายๆ แทนป้าย "กำลังคิด…" ในฟองรอ + ชื่อส่วนที่ทำงานตัวเล็กข้างใต้ · ฟองหายเมื่อคำตอบมา
-   ขึ้นเฉพาะขั้นที่ server ทำจริง (ไม่วนข้อความหลอก) · ถามไม่ได้ก็เงียบ คำตอบยังมาตามปกติ */
+   เจ้าของโปรเจกต์: "ทัก 10-20 รอบก็ขึ้นสถานะเดิม จำเจ — อยากได้ของจริงว่าใช้เครื่องมืออะไรบ้าง แบบ Claude / ChatGPT"
+   → แต่ละข้อความขึ้นเฉพาะขั้นที่เซิร์ฟเวอร์ทำจริง พร้อมสิ่งที่เจอ (note ที่ระบบเขียนเอง ไม่มีข้อความของผู้ใช้) และเวลาที่ใช้
+   คำตอบมาแล้ว ยังเปิดดูย้อนหลังได้ใต้คำตอบ ("ใช้ 5 ขั้น · 2.4 วิ") · ถามไม่ได้ก็เงียบ คำตอบยังมาตามปกติ */
+/* ประกาศแบบ function เพื่อให้ใช้ได้ตั้งแต่ตอนโหลดแชทเก่าจากเครื่อง (ก่อนบรรทัดของ Live จะทำงาน) */
+function liveClean(st){
+  var K = /^(receive|risk|quakes|hazards|numbers|story|people|health|options|ai|safety)$/;
+  return (Array.isArray(st) ? st : []).filter(function(x){ return x && K.test(x.stage || x.k); }).slice(0, 16).map(function(x){
+    return { k: x.stage || x.k, n: String(x.note || x.n || '').slice(0, 80), at: Math.max(0, Math.min(600, +(x.at) || 0)) };
+  });
+}
 var Live = {
-  STEP: { receive: ['รับเรื่องแล้ว', 'input guard'], risk: ['ดูว่ามีอะไรด่วนไหม', 'kernel_voice · frames'],
-          numbers: ['คิดตัวเลขให้', 'engine_bridge'], people: ['อ่านคนในเรื่อง', 'person_reading'],
-          options: ['ไล่ทางเลือกที่ยังเหลือ', 'decision engine'], ai: ['เรียบเรียงคำตอบ', 'gemini'],
-          safety: ['เช็กความปลอดภัยก่อนส่ง', 'safety line'] },
+  STEP: { receive: ['รับเรื่องแล้ว', 'input guard'], risk: ['ดูว่ามีอะไรด่วนไหม', 'kernel_voice'],
+          quakes: ['เช็กแผ่นดินไหวล่าสุด', 'quakes'], hazards: ['เช็กภัยพิบัติทั่วโลก', 'hazards'],
+          numbers: ['คิดตัวเลขให้', 'engine_bridge'], story: ['ทวนเรื่องที่เล่า', 'story_check'], people: ['อ่านคนในเรื่อง', 'person_reading'],
+          health: ['ตรวจเรื่องสุขภาพ', 'bio · drug · lab'], options: ['ไล่ทางเลือกที่ยังเหลือ', 'decision engine'],
+          ai: ['เรียบเรียงคำตอบ', 'gemini'], safety: ['เช็กความปลอดภัยก่อนส่ง', 'safety line'] },
   id: function(){
     var a = new Uint8Array(12); (window.crypto || window.msCrypto).getRandomValues(a);
     return Array.prototype.map.call(a, function(x){ return (x % 36).toString(36); }).join('');
   },
+  /* ขั้นจากเซิร์ฟเวอร์ → [{k, n, at}] เฉพาะขั้นที่รู้จัก (กันข้อมูลแปลกจากที่เก็บในเครื่อง) */
+  clean: liveClean,
+  rows: function(steps, until, liveHead){
+    return steps.map(function(x, i){
+      var nx = i + 1 < steps.length ? steps[i + 1].at : until, dur = nx != null ? Math.max(0, nx - x.at) : null, head = liveHead && i === steps.length - 1;
+      return '<li class="' + (head ? 'now' : 'ok') + '"><b>' + esc(_t(Live.STEP[x.k][0])) + '</b>' +
+        (x.n ? '<span class="ln">' + esc(x.n) + '</span>' : '<span class="ln mono">' + esc(Live.STEP[x.k][1]) + '</span>') +
+        (dur != null && !head ? '<i class="mono">' + dur.toFixed(1) + 's</i>' : '') + '</li>';
+    }).join('');
+  },
   watch: function(rid, th){
-    /* ถามทุก 0.7 วินาที และหยุดเองหลัง 60 วินาที — เซิร์ฟเวอร์มี worker เดียวที่รีสตาร์ตตามจำนวนคำขอ (render.yaml) ถามถี่เกินทำให้เว็บสะดุด */
-    var tag = th.querySelector('.tag'), sub = document.createElement('p'), on = true, seen = '', timer = 0, t0 = Date.now();
-    sub.className = 'live-sub mono'; sub.setAttribute('aria-hidden', 'true'); th.appendChild(sub);
-    /* เส้นทางแสงสด: 7 จุดตามขั้นจริงของเซิร์ฟเวอร์ · เส้นทองเติมถึงขั้นล่าสุดที่ทำจริง
-       กล้องไม่ขยับ ไม่หมุน ไม่ซูม — มีแค่เส้นค่อยๆ ยาวขึ้น (ลดการเคลื่อนไหว = ไม่มีทรานซิชัน) */
-    var KEYS = ['receive', 'risk', 'numbers', 'people', 'options', 'ai', 'safety'];
-    var path = document.createElement('div'); path.className = 'live-path'; path.setAttribute('aria-hidden', 'true');
-    path.innerHTML = '<i class="lp-fill"></i>' + KEYS.map(function(k, i){ return '<b data-k="' + k + '" style="left:' + (i / (KEYS.length - 1) * 100) + '%"></b>'; }).join('');
-    th.appendChild(path);
-    function light(st){
-      var done = {}; st.forEach(function(x){ done[x.stage] = 1; });
-      var far = -1; KEYS.forEach(function(k, i){ if(done[k]) far = i; });
-      path.querySelector('.lp-fill').style.width = (far < 0 ? 0 : far / (KEYS.length - 1) * 100) + '%';
-      Array.prototype.forEach.call(path.querySelectorAll('b'), function(b, i){ b.classList.toggle('on', !!done[KEYS[i]]); b.classList.toggle('head', i === far); });
-    }
+    /* ถามทุก 0.7 วินาที และหยุดเองหลัง 60 วินาที — เซิร์ฟเวอร์มี worker เดียว ถามถี่เกินทำให้เว็บสะดุด */
+    var tag = th.querySelector('.tag'), ul = document.createElement('ol'), on = true, sig = '', timer = 0, t0 = Date.now();
+    ul.className = 'live-steps'; ul.setAttribute('aria-hidden', 'true'); th.appendChild(ul);
     function tick(){
       if(!on) return;
       fetch('/api/progress/' + rid, { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(j){
-        var st = (j.stages || []), last = st.length ? st[st.length - 1].stage : '';
-        if(on) light(st);
-        if(on && last && last !== seen && Live.STEP[last]){
-          seen = last;
-          if(tag) tag.textContent = _t(Live.STEP[last][0]) + '…';
-          sub.textContent = st.map(function(x){ return (Live.STEP[x.stage] || [0, x.stage])[1]; }).join(' → ');
+        var st = Live.clean(j.stages), now = st.map(function(x){ return x.k + x.n; }).join('|');
+        if(on && st.length && now !== sig){
+          sig = now; ul.innerHTML = Live.rows(st, null, true);
+          if(tag) tag.textContent = _t(Live.STEP[st[st.length - 1].k][0]) + '…';
+          scrollBottom();
         }
       }).catch(function(){}).then(function(){ if(on && Date.now() - t0 < 60000) timer = setTimeout(tick, 700); });
     }
     timer = setTimeout(tick, 250);
     return function(){ on = false; clearTimeout(timer); };
+  },
+  /* หลังได้คำตอบ: ขอขั้นทั้งหมดครั้งสุดท้าย (ขั้นท้ายๆ มักเสร็จระหว่างรอบถาม) → เก็บไว้ใต้คำตอบ */
+  final: function(rid, ms){
+    return fetch('/api/progress/' + rid, { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(j){
+      var st = Live.clean(j.stages); return st.length ? { st: st, end: Math.round(ms / 100) / 10 } : null;
+    }).catch(function(){ return null; });
+  },
+  card: function(u){
+    if(!u || !u.st || !u.st.length) return '';
+    return '<details class="live-used"><summary>' + _t('ใช้') + ' ' + u.st.length + ' ' + _t('ขั้น') + ' · ' + u.end.toFixed(1) + ' ' + _t('วิ') + '</summary>' +
+      '<ol class="live-steps">' + Live.rows(u.st, u.end, false) + '</ol></details>';
   }
 };
 
@@ -3515,6 +3543,7 @@ addEventListener('keydown', function(e){ if(e.key === 'Escape') closeDrawer(); }
   document.addEventListener('visibilitychange', function(){ if(!document.hidden && Date.now() - Health.at > 60000) checkHealth(); });
   var changed = await refreshMe();
   if(changed){ Chat.load(); renderAll(); }
+  if(Auth.loggedIn){ var next = takeAfterLogin(); if(next === 'upgrade' && !Auth.premium) openUpgrade(); else if(next === 'wallet') location.href = '/static/wallet.html'; }
   await Cloud.pull();
   if(qs.get('new') === '1') Chat.create();
 })();

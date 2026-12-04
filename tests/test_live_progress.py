@@ -14,7 +14,7 @@ def test_real_stages_are_recorded_in_order(client):
     stages = [s["stage"] for s in j["stages"]]
     assert stages[0] == "receive" and "risk" in stages and j["done"] is True
     assert stages.index("risk") > stages.index("receive")
-    assert all(s in progress.STAGES for s in stages)
+    assert all(s in progress.KNOWN for s in stages)
 
 
 def test_progress_never_contains_the_message(client):

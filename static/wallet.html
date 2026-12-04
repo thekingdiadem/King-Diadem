@@ -306,7 +306,11 @@ try{ if(sessionStorage.getItem('kd-in-app') === '1'){ location.replace('/'); } }
       if(res.status === 401){
         $('wallet-account').innerHTML = _t('ยังไม่ได้เข้าสู่ระบบ — <a href="/static/login.html" style="color:var(--gold-hi)">เข้าสู่ระบบ</a> เพื่อเติมเครดิต');
         $('balance-sub').textContent = 'ฟรีวันละ 20 ข้อความโดยไม่ต้องเติม';
-        $('topup-btn').disabled = true; return null;
+        $('topup-btn').disabled = true;
+        /* ล็อกอินเสร็จแล้วพากลับมาหน้าเติมเครดิต (เดิมกลับไปหน้าแรก ต้องหาทางมาเองอีกรอบ) */
+        var la = $('wallet-account').querySelector('a');
+        if(la) la.addEventListener('click', function(){ try{ localStorage.setItem('kd-after-login', JSON.stringify({ w: 'wallet', t: Date.now() })); }catch(_){} });
+        return null;
       }
       var d = await res.json();
       W.min = d.topup_min || W.min; W.max = d.topup_max || W.max; W.rate = d.thb_per_credit || W.rate;

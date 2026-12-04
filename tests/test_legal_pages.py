@@ -13,8 +13,9 @@ def test_pages_show_operator_and_contact(client, app_module, path, title):
 
 
 def test_contact_can_change_without_code(client, app_module, monkeypatch):
-    monkeypatch.setattr(app_module, "SUPPORT_EMAIL", "support@example.com")
-    monkeypatch.setattr(app_module, "OPERATOR_NAME", "<b>x</b>")
+    from core import site_pages   # หน้ากฎหมายย้ายไป core/site_pages.py — ค่าถูกอ่านจากที่นั่น
+    monkeypatch.setattr(site_pages, "SUPPORT_EMAIL", "support@example.com")
+    monkeypatch.setattr(site_pages, "OPERATOR_NAME", "<b>x</b>")
     t = client.get("/privacy").text
     assert "support@example.com" in t and "<b>x</b>" not in t and "&lt;b&gt;x&lt;/b&gt;" in t
 
