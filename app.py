@@ -363,129 +363,11 @@ except Exception as e:  # pragma: no cover — ไม่มีตัววัด
     get_survival_stats = None
 
 
-# ── ขนาดคำขอ + security headers ───────────────────────────────────
-# เดิมไม่จำกัดขนาด body: JSON ก้อนเดียว ~20MB กินหน่วยความจำ ~700MB (parse ทั้งก้อนก่อนถึงโค้ดเรา)
-# เซิร์ฟเวอร์มี worker เดียว → คำขอเดียวทำทุกคนล่ม · ตัดตั้งแต่ Content-Length และนับไบต์ที่สตรีมเข้ามาจริง
-_BODY_LIMIT_DEFAULT = 256 * 1024
-_BODY_LIMITS = {
-    "/analyze-image":   11 * 1024 * 1024,   # รูปสูงสุด 10MB + ส่วนหัว multipart
-    "/api/chat-state":   3 * 1024 * 1024,   # สถานะแชตจำกัด 2MB หลัง serialize
-    "/webhook/stripe":   1024 * 1024,
-}
-# ── CSP: hash ของสคริปต์ในไฟล์ HTML ────────────────────────────────
-# เดิม script-src มี 'unsafe-inline' — ถ้ามีจุดไหนหลุดให้ข้อความกลายเป็น <script> หรือ onerror="..."
-# เบราว์เซอร์จะรันทันที · ตอนนี้คำนวณ sha256 ของสคริปต์ทุกตัวที่เราเขียนไว้ในไฟล์ตอนเปิดเซิร์ฟเวอร์
-# แก้ไฟล์แล้ว deploy ใหม่ hash ก็คำนวณใหม่เอง (ไม่ต้องแก้มือ) · <script type="application/json"> ไม่ใช่โค้ด ไม่ต้องใส่
-_INLINE_SCRIPT = re.compile(r"<script\b(?![^>]*\bsrc\s*=)([^>]*)>(.*?)</script\s*>", re.S | re.I)
-_JS_TYPES = ("", "text/javascript", "application/javascript", "module")
-
-def _inline_script_hashes(root: str = os.path.dirname(os.path.abspath(__file__))) -> list:
-    import base64, glob, hashlib
-    out = set()
-    for path in sorted(set(glob.glob(os.path.join(root, "*.html")) + glob.glob(os.path.join(root, "static", "**", "*.html"), recursive=True))):
-        try:
-            text = open(path, encoding="utf-8").read()
-        except OSError:
-            continue
-        for m in _INLINE_SCRIPT.finditer(text):
-            t = re.search(r"\btype\s*=\s*[\"']?([^\"'\s>]+)", m.group(1), re.I)
-            if (t.group(1).lower() if t else "") not in _JS_TYPES:
-                continue
-            digest = hashlib.sha256(m.group(2).encode("utf-8")).digest()
-            out.add("'sha256-" + base64.b64encode(digest).decode() + "'")
-    return sorted(out)
-
-_CSP_SCRIPT = ("script-src 'self' " + " ".join(_inline_script_hashes())).strip().encode()
-
-_SECURITY_HEADERS = [
-    (b"x-content-type-options", b"nosniff"),
-    (b"referrer-policy", b"strict-origin-when-cross-origin"),
-    (b"x-frame-options", b"DENY"),          # ไม่มีหน้าไหนต้องถูกฝังใน iframe — กัน clickjacking
-    # บังคับ HTTPS หนึ่งปี — กันคนในเครือข่ายเดียวกัน (Wi-Fi สาธารณะ) ดักคุกกี้ตอนพิมพ์ http://
-    (b"strict-transport-security", b"max-age=31536000; includeSubDomains"),
-    # ไม่มีหน้าไหนใช้กล้อง ไมค์ หรือการชำระเงินในเบราว์เซอร์ (Stripe เปิดหน้าของ Stripe เอง)
-    # ตำแหน่ง: อนุญาตเฉพาะหน้าของเราเอง (self) — หน้าฉุกเฉิน /safe ต้องส่งตำแหน่งให้คนที่ไว้ใจ และ /sky ใช้หาฟ้าตรงที่ยืน
-    # (เดิม geolocation=() บล็อกทุกหน้า ปุ่มตำแหน่งของ /sky จึงใช้ไม่ได้มาตลอด) · เบราว์เซอร์ยังถามผู้ใช้ก่อนทุกครั้ง
-    (b"permissions-policy", b"camera=(), microphone=(self), geolocation=(self), payment=(), usb=()"),
-    # สคริปต์/การเชื่อมต่อได้เฉพาะจากเว็บเราเอง — ถ้ามีข้อความแปลกหลุดเข้าหน้าเว็บ ก็ส่งข้อมูลผู้ใช้ออกไปเว็บอื่นไม่ได้
-    # สคริปต์ในไฟล์ HTML ทำงานได้เฉพาะตัวที่ hash ตรง (_CSP_SCRIPT) — ไม่มี 'unsafe-inline' แล้ว
-    # สคริปต์ที่ถูกแทรกเข้ามาทีหลัง (XSS) และ handler ที่เขียนในแท็ก จึงไม่ทำงาน · ฟอนต์จาก Google Fonts เท่านั้น
-    # tiles.openfreemap.org: ข้อมูลแผนที่เมืองตอนซูมลงลึกในหน้า Universe — อ่านอย่างเดียว ไม่ส่งข้อมูลผู้ใช้ออกไป
-    # gibs.earthdata.nasa.gov: ภาพถ่ายดาวเทียม NASA Blue Marble (สาธารณสมบัติ) เป็นพื้นแผนที่ตอนมองไกล — อ่านอย่างเดียว
-    # tiles.maps.eox.at: ภาพดาวเทียม Sentinel-2 cloudless ปี 2016 (CC BY 4.0) ตอนซูมถึงระดับเมือง — อ่านอย่างเดียว
-    # s3.amazonaws.com: ข้อมูลความสูงภูมิประเทศ (AWS Terrain Tiles · ข้อมูลเปิด) ของแผนที่เดียวกัน — อ่านอย่างเดียว
-    (b"content-security-policy",
-     b"default-src 'self'; " + _CSP_SCRIPT + b"; "
-     b"style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; "
-     b"img-src 'self' data: blob: https://s3.amazonaws.com; connect-src 'self' https://tiles.openfreemap.org https://s3.amazonaws.com https://gibs.earthdata.nasa.gov https://tiles.maps.eox.at; "
-     b"worker-src 'self'; manifest-src 'self'; "
-     b"object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"),
-]
-
-
-def _body_limit(path: str) -> int:
-    return _BODY_LIMITS.get(path.rstrip("/") or "/", _BODY_LIMIT_DEFAULT)
-
-
-class BodyLimitMiddleware:
-    """ASGI ล้วน (ไม่ห่อ body ทั้งก้อน) — เกินขนาด = 413 ก่อนอ่าน/parse · เติม security headers ทุกคำตอบ"""
-
-    def __init__(self, app):
-        self.app = app
-
-    async def __call__(self, scope, receive, send):
-        if scope["type"] != "http":
-            return await self.app(scope, receive, send)
-        started = False
-
-        async def send_with_headers(message):
-            nonlocal started
-            if message["type"] == "http.response.start":
-                started = True
-                have = {k.lower() for k, _ in message.get("headers", [])}
-                extra = [(k, v) for k, v in _SECURITY_HEADERS if k not in have]
-                # หน้าแรกแยกเป็น index.html + app.css + app.js — ให้เบราว์เซอร์เช็กเวอร์ชันทุกครั้ง (ได้ 304 ถ้าไม่เปลี่ยน)
-                # กัน deploy ใหม่แล้วได้ index.html ใหม่คู่ app.js เก่าที่ค้างในแคช
-                path = scope.get("path", "")
-                if path.startswith("/static/") and path.endswith((".js", ".css", ".html")) and b"cache-control" not in have:
-                    extra.append((b"cache-control", b"no-cache"))
-                message = {**message, "headers": list(message.get("headers", [])) + extra}
-            await send(message)
-
-        limit = _body_limit(scope.get("path", ""))
-        cl = next((v for k, v in scope.get("headers", []) if k == b"content-length"), None)
-        if cl is not None and (not cl.isdigit() or int(cl) > limit):
-            return await _too_large(send_with_headers)
-
-        seen = 0
-
-        async def limited_receive():
-            nonlocal seen
-            message = await receive()
-            if message["type"] == "http.request":
-                seen += len(message.get("body", b""))
-                if seen > limit:
-                    raise _BodyTooLarge()
-            return message
-
-        try:
-            await self.app(scope, limited_receive, send_with_headers)
-        except _BodyTooLarge:
-            if not started:
-                await _too_large(send_with_headers)
-
-
-class _BodyTooLarge(_StarletteHTTPException):
-    def __init__(self):
-        super().__init__(status_code=413, detail="request body too large")
-
-
-async def _too_large(send):
-    body = json.dumps({"error": "ข้อมูลที่ส่งมาใหญ่เกินไปค่ะ"}, ensure_ascii=False).encode()
-    await send({"type": "http.response.start", "status": 413,
-                "headers": [(b"content-type", b"application/json; charset=utf-8"),
-                            (b"content-length", str(len(body)).encode())]})
-    await send({"type": "http.response.body", "body": body})
+# ── ขนาดคำขอ + security headers + CSP → core/http_guard.py (แยกออกจากไฟล์นี้ให้อ่านง่ายขึ้น) ──
+from core.http_guard import (  # noqa: E402
+    _BODY_LIMIT_DEFAULT, _BODY_LIMITS, _INLINE_SCRIPT, _JS_TYPES, _inline_script_hashes, _CSP_SCRIPT,
+    _SECURITY_HEADERS, _body_limit, BodyLimitMiddleware, _BodyTooLarge, _too_large,
+)
 
 
 # บีบอัดข้อความก่อนส่ง (JSON/HTML/JS) — ข้อมูลเมืองทั่วโลกของหน้า Universe 1.4 MB เหลือราว 0.7 MB
@@ -2569,13 +2451,18 @@ def _run_kernel(request: Request, data: dict):
 
     email = _session_email(request, "anonymous")
     _identity = email if email != "anonymous" else _client_ip(request)
+    urgent_unmetered = too_long_urgent
     if not _rate_check(_identity):
-        return JSONResponse(
-            {"error": f"ส่งถี่ไปนิดนึงค่ะ (ได้ {_RATE_LIMIT_N} ครั้งต่อ {_RATE_LIMIT_WINDOW} วินาที) พักสักครู่แล้วส่งใหม่ได้เลยนะคะ"},
-            status_code=429
-        )
+        # คนที่กำลังร้อนรนมักกดส่งรัวๆ — เดิมเรื่องฉุกเฉินก็ได้แค่ 429 "ส่งถี่ไป" ไม่มีเบอร์สายด่วน
+        # ตอนนี้ยังตอบจากสมการ (ไม่ใช้ AI ไม่มีต้นทุน) จึงไม่เปิดช่องให้ยิงถี่เพื่อใช้ AI ฟรี
+        if not _urgent_text(user_input):
+            return JSONResponse(
+                {"error": f"ส่งถี่ไปนิดนึงค่ะ (ได้ {_RATE_LIMIT_N} ครั้งต่อ {_RATE_LIMIT_WINDOW} วินาที) พักสักครู่แล้วส่งใหม่ได้เลยนะคะ"},
+                status_code=429
+            )
+        urgent_unmetered = True
 
-    if too_long_urgent:
+    if urgent_unmetered:
         ticket, denied = {"mode": "unmetered"}, None
     else:
         ticket, denied = _charge(email, request, "run")
