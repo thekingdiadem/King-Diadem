@@ -1,5 +1,7 @@
 # Governance_CORE — DECISION CORE (Minimum Economy Integrated)
 
+> อ่านคำศัพท์ยากแบบภาษาคน: [`GLOSSARY.md`](GLOSSARY.md) — หนึ่งคำ หนึ่งความหมาย ทุกภาษา
+
 > กฎว่าระบบควรเข้าไปยุ่งกับชีวิตคน **เมื่อไหร่** และต้องถอยออก **เมื่อไหร่**
 > หลักเดียว: คนยังมีชีวิตในความหมายของระบบ ตราบใดที่มีทางเลือกที่ปลอดภัย ≥ 1 และมีปัจจัยพื้นฐานขั้นต่ำ
 > โค้ดที่ทำงานจริง: `core/emptiness_guard.py` — `titan_zero_choice_condition` · `titan_minimal_intervention` (TITAN Section 3–4)

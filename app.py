@@ -1892,7 +1892,7 @@ async def admin_metrics(request: Request, days: int = 30):
     today = date.fromisoformat(_today())
     since = (today - timedelta(days=days - 1)).isoformat()
     rows = await run_in_threadpool(metric_report, since, (today - timedelta(days=90)).isoformat())
-    keys = ("visit", "u:visitor", "chat", "u:chatter", "u:signup", "u:paywalled", "checkout", "u:purchase", "baht:purchase", "u:renewal", "baht:renewal")
+    keys = ("visit", "u:visitor", "chat", "u:chatter", "u:signup", "u:paywalled", "upgrade_open:card", "upgrade_open:pill", "upgrade_open:paywall", "upgrade_open:after_login", "checkout", "u:purchase", "baht:purchase", "u:renewal", "baht:renewal")
     series = [{"day": (today - timedelta(days=i)).isoformat(), **{k: rows.get((today - timedelta(days=i)).isoformat(), {}).get(k, 0) for k in keys}}
               for i in range(days)]
     total = {k: sum(d[k] for d in series) for k in keys}
@@ -3632,6 +3632,20 @@ async def create_checkout(request: Request, data: dict):
         # ข้อความ error ของ Stripe อาจมีบางส่วนของ key/request id — log ฝั่ง server เท่านั้น
         print(f"⚠ stripe checkout error: {type(e).__name__}: {e}")
         return JSONResponse({"error": "ระบบชำระเงินขัดข้องชั่วคราวค่ะ ยังไม่มีการตัดเงิน ลองใหม่อีกครั้งนะคะ"}, status_code=502)
+
+
+# ── ใครเปิดหน้าสมัคร Premium จากตรงไหน — นับรวมรายวันเท่านั้น ไม่มีอีเมล/ IP ในตัวเลข
+# ใช้คู่กับ "checkout" และ "purchase" ดูว่าการ์ดในเมนูข้างช่วยให้คนรู้จัก Premium จริงไหม
+_UPGRADE_SOURCES = ("card", "pill", "after_login", "paywall")
+
+@app.post("/api/upgrade-open")
+async def upgrade_open(request: Request, data: dict):
+    if not _rate_check("upopen|" + _client_ip(request)):
+        return {"ok": False}
+    src = str((data or {}).get("from") or "")
+    if src in _UPGRADE_SOURCES:
+        _metric("upgrade_open:" + src)
+    return {"ok": True}
 
 
 @app.post("/create-subscription")
