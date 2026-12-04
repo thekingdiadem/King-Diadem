@@ -67,8 +67,10 @@
     ' }',
     ' float za=1.-smoothstep(0.,.45,G), lit=1.+3.5*(ring(d,uRip)+ring(d,uRip2));',
     ' col+=(gal(d,34.,.8,.03,.085)*.22+gal(d,13.,.93,.05,.11)*.4)*(.25+.75*za)*uGal*lit;',
-    ' vec3 st=pts(d,230.,.035+.4*G*(1.-.6*smoothstep(.3,.62,dn)*G),55.)*.55+pts(d,62.,.06,140.)*.9;',
-    ' col+=st*lit*(.85+.15*sin(t*1.3+h(floor(d.xy*60.))*30.));',
+    /* ดาวสามชั้น: ฝุ่นดาวไกลนับล้าน · ดาวกลาง · ดาวใกล้มีแฉก — แต่ละดวงกะพริบตามจังหวะของตัวเอง ไม่พร้อมกัน */
+    ' float dz=.035+.4*G*(1.-.6*smoothstep(.3,.62,dn)*G);',
+    ' vec3 st=pts(d,520.,dz*1.6,80.)*.3+pts(d,230.,dz,55.)*.68+pts(d,62.,.07,140.)*1.15;',
+    ' col+=st*lit*(.8+.2*sin(t*1.6+h(floor(d.xy*90.)+floor(d.z*90.))*40.));',
     ' col+=vec3(1.,.86,.66)*(ring(d,uRip)+ring(d,uRip2))*.035;',
     ' col=(1.-exp(-col*1.25))*uDim;',
     ' col+=(h(p+fract(t))-.5)*.006;',
@@ -190,6 +192,13 @@
     };
     if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 2500 }); else setTimeout(go, 1200);
   }
+  var GLOW = {};
+  function glow(c) {
+    if (GLOW[c]) return GLOW[c];
+    var g = document.createElement('canvas'); g.width = g.height = 64; var x = g.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, 'rgba(' + c + ',.6)'); gr.addColorStop(.22, 'rgba(' + c + ',.2)'); gr.addColorStop(1, 'rgba(' + c + ',0)');
+    x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return (GLOW[c] = g);
+  }
   function drawRealSky(yaw, pitch, f) {
     if (!RS.cx) return;
     var dpr = Math.min(2, window.devicePixelRatio || 1), cx2 = RS.cx;
@@ -207,9 +216,8 @@
       if (x < -20 || x > W + 20 || y < -20 || y > H + 20) continue;
       var m = o.mag, rad = Math.max(.9, 3.1 - m * .62) * (o.planet ? 1.2 : 1), c = o.rgb, a = Math.min(1, .55 + (3.6 - m) * .22) * day;
       if (m < 2.3) {                                           // ดาวสว่าง: แสงฟุ้ง + แฉกบางๆ แบบเลนส์กล้อง
-        var gr = cx2.createRadialGradient(x, y, 0, x, y, rad * 8);
-        gr.addColorStop(0, 'rgba(' + c + ',' + (.6 * a).toFixed(3) + ')'); gr.addColorStop(.22, 'rgba(' + c + ',' + (.2 * a).toFixed(3) + ')'); gr.addColorStop(1, 'rgba(' + c + ',0)');
-        cx2.fillStyle = gr; cx2.fillRect(x - rad * 8, y - rad * 8, rad * 16, rad * 16);
+        // แสงฟุ้งวาดครั้งเดียวต่อสีแล้วเก็บไว้ (เดิมสร้าง gradient ใหม่ทุกดวงทุกเฟรม — ตอนเลื่อนจอเฟรมร่วง)
+        cx2.globalAlpha = a; cx2.drawImage(glow(c), x - rad * 8, y - rad * 8, rad * 16, rad * 16); cx2.globalAlpha = 1;
         if (!o.planet) {
           cx2.strokeStyle = 'rgba(' + c + ',' + (.22 * a).toFixed(3) + ')'; cx2.lineWidth = .8;
           cx2.beginPath(); cx2.moveTo(x - rad * 7, y); cx2.lineTo(x + rad * 7, y); cx2.moveTo(x, y - rad * 7); cx2.lineTo(x, y + rad * 7); cx2.stroke();
@@ -287,6 +295,7 @@
     gl.uniform4f(U.uRip, rips[0].x || 0, rips[0].y || 0, rips[0].z || -1, rips[0].w); gl.uniform4f(U.uRip2, rips[1].x || 0, rips[1].y || 0, rips[1].z || -1, rips[1].w);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     drawRealSky(cam.yaw, pitch, f);
+    document.documentElement.classList.toggle('kd-deep', scrollY > H * .6);   // เข็มทิศจางเมื่อเข้าเนื้อหา
     if (hud) { var deg = ((cam.yaw * 180 / Math.PI) % 360 + 360) % 360; hud.style.transform = 'translateX(' + (-deg * 2 - 120) + 'px)'; if (hudDeg) hudDeg.textContent = Math.round(deg) + '°'; }
     var moving = !calm || Math.abs(yaw - cam.yaw) > 1e-4 || dolly >= 0 || rips[0].w >= 0 || rips[1].w >= 0 || Math.abs(look.tx - look.x) > 1e-3;
     if (moving) kick();
