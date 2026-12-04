@@ -33,4 +33,4 @@ def test_everyday_and_crisis_untouched():
 def test_wired_after_safety_line_and_in_health():
     src = Path("app.py").read_text(encoding="utf-8")
     assert src.index("ensure_safety_line(user_input") < src.index("_mp_balance(user_input")
-    assert '"middle_path": _middle_path_stats()' in src
+    assert "_middle_path_stats" in src[src.index("async def health"):src.index("def _health_compute")]

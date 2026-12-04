@@ -14,7 +14,7 @@ core/reflect.py ทำสองรอบแรก — แยกให้เห�
 from __future__ import annotations
 
 import re
-from datetime import date
+from datetime import datetime, timedelta, timezone
 
 KEY_STEP = "next_step"            # "YYYY-MM-DD|ท่อนที่เกิดขึ้นแล้ว"
 KEY_ASKED = "next_step_asked"     # "YYYY-MM-DD" วันที่ถามไปแล้ว
@@ -27,7 +27,8 @@ _TH = re.compile(r"[฀-๿]")
 
 
 def _today() -> str:
-    return date.today().isoformat()
+    # วันตามเวลาไทย ให้ตรงกับ app._today() — เดิมใช้เวลาเครื่อง (UTC) ช่วงเที่ยงคืนถึงตีเจ็ดวันจึงไม่ตรงกัน
+    return datetime.now(timezone(timedelta(hours=7))).strftime("%Y-%m-%d")
 
 
 def remember(user_email: str, user_input: str, save, sensitive: bool = False) -> bool:
