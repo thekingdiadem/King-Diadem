@@ -63,3 +63,26 @@ def test_chat_when_hospitals_are_full(text):
 def test_ordinary_sentences_do_not_trigger(text):
     from core.kernel_voice import everyday_key
     assert everyday_key(text) != "hospital_full"
+
+
+# ── จากเอกสาร Exponential Outbreak Survival Matrix (คุยกับ LYLA) — ตรวจข้อเท็จจริงก่อนใช้ ─────────────
+def test_home_care_uses_safe_official_thresholds():
+    from ENGINE.outbreak_pattern import DANGER_SIGNS, HOME_CARE
+    text = " ".join(HOME_CARE + DANGER_SIGNS)
+    assert "94%" in text and "95%" not in text                       # เกณฑ์ CDC/กรมการแพทย์
+    assert "ห้ามผสมน้ำยาฟอกขาว" in text and "พ่น" not in text           # ไม่แนะนำพ่นสารเคมี
+    assert "แพทย์หรือคู่มือทางการ" in text                              # ท่านอนคว่ำมีเงื่อนไขเสมอ
+
+
+def test_phase_brings_watch_signals_and_home_care_only_when_needed():
+    surge, calm = assess(1000, 3, 500, 0.05), assess(1000, 30, 500, 0.05)
+    assert surge["watch"] and surge["home_care"] and "ประมาทช่วงต้น" in surge["arc"]
+    assert calm["watch"] and calm["home_care"] == []
+
+
+def test_handoff_message_is_short_complete_and_flags_low_oxygen():
+    from ENGINE.outbreak_pattern import handoff_message
+    m = handoff_message({"name": "สมศรี", "age": 72, "conditions": "เบาหวาน", "spo2": "91", "location": "บ้านเลขที่ 5", "phone": "081"})
+    assert m.splitlines()[0] == "ผู้ป่วยต้องการความช่วยเหลือ" and "91% (ต่ำ — อันตราย)" in m and "อาการ: ไม่ทราบ" in m
+    assert "ไม่ทราบ" in handoff_message({"spo2": "abc"}) and handoff_message(None).count("ไม่ทราบ") == 7
+    assert len(handoff_message({"name": "x" * 5000})) < 400
