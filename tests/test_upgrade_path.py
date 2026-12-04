@@ -36,3 +36,19 @@ def test_upgrade_dialog_says_what_you_get_and_crisis_stays_free():
 def test_subscription_requires_login(client):
     r = client.post("/create-subscription", json={})
     assert r.status_code == 401
+
+
+def test_premium_card_always_in_menu_but_respectful():
+    """เดิมปุ่มอัปเกรดขึ้นเฉพาะตอนฟรีเหลือ ≤5 คนส่วนใหญ่ไม่รู้ว่ามี Premium — ตอนนี้อยู่ในเมนูข้างเสมอ
+    แต่ซ่อนเมื่อเป็น Premium แล้ว · ในแอป Android (data-buy) · ตอนคุยเรื่องหนัก"""
+    html = (ROOT / "static/index.html").read_text(encoding="utf-8")
+    css = (ROOT / "static/app.css").read_text(encoding="utf-8")
+    js = front_page()
+    assert 'id="up-card" data-buy' in html
+    assert "uc.classList.toggle('hide', !!Auth.premium)" in js and "$('#up-card').addEventListener('click', openUpgrade);" in js
+    assert "body.kd-gentle .up-card{display:none!important}" in css
+
+
+def test_health_reports_whether_a_price_is_set_without_leaking_it(client):
+    j = client.get("/health").json()
+    assert "stripe_price" in j and isinstance(j["stripe_price"], bool)

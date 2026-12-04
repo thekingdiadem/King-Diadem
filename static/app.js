@@ -476,6 +476,7 @@ var Limit = {
     var low = Auth.freeLeft != null && Auth.freeLeft <= 5 && !(Auth.credits > 5);
     $('#upgrade-pill').classList.toggle('hide', Auth.premium || !low);
     var uf = $('#up-free'); if(uf && Auth.freeLimit != null) uf.textContent = Auth.freeLimit;
+    var uc = $('#up-card'); if(uc) uc.classList.toggle('hide', !!Auth.premium);
     $('#upgrade-pill').textContent = Auth.freeLeft > 0 ? _t('▲ ฟรีเหลือ {n}', {n: Auth.freeLeft}) : _t('▲ เติม/อัปเกรด');
   }
 };
@@ -487,6 +488,7 @@ function takeAfterLogin(){
 }
 function openUpgrade(){ var d = $('#dlg-up'); if(!d.open) d.showModal(); }
 $('#upgrade-pill').addEventListener('click', openUpgrade);
+$('#up-card').addEventListener('click', openUpgrade);
 $('#upgrade-pill').addEventListener('keydown', function(e){ if(e.key==='Enter' || e.key===' '){ e.preventDefault(); openUpgrade(); } });
 $('#up-close').addEventListener('click', function(){ $('#dlg-up').close(); });
 $('#eq-close').addEventListener('click', function(){ $('#dlg-eq').close(); });
@@ -496,7 +498,9 @@ $('#dlg-axis').addEventListener('click', function(e){ if(e.target === this) this
 /* ราคาจริงจาก Stripe บนปุ่ม Premium (เดิมเขียน ฿279 ตายตัว) */
 fetch('/pricing').then(function(r){ return r.json(); }).then(function(d){
   var p = d && d.premium; if(!p || !p.amount) return;
-  var b = $('#up-go'); if(b) b.textContent = 'Premium ' + (p.currency === 'THB' ? '฿' : p.currency + ' ') + Math.round(p.amount).toLocaleString('en-US') + (p.interval === 'month' ? _t(' / เดือน') : '');
+  var cur = (p.currency === 'THB' ? '฿' : p.currency + ' ') + Math.round(p.amount).toLocaleString('en-US');
+  var b = $('#up-go'); if(b) b.textContent = 'Premium ' + cur + (p.interval === 'month' ? _t(' / เดือน') : '');
+  var ucp = $('#uc-price'); if(ucp) ucp.textContent = cur;
 }).catch(function(){});
 $('#up-go').addEventListener('click', async function(){
   var b = this; b.disabled = true;

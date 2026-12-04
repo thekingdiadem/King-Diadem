@@ -4,6 +4,8 @@
 "คุยต่อได้ไม่ต้องรอพรุ่งนี้": "Trò chuyện tiếp, không cần đợi đến mai",
 "ฟรีวันละ 20 ข้อความทุกวัน · เกินจากนั้นใช้เครดิตข้อความละ 1 หรือสมัคร Premium คุยได้ไม่จำกัด — เรื่องด่วนตอบฟรีเสมอ ไม่ต้องจ่าย": "Miễn phí 20 tin mỗi ngày · sau đó 1 tín dụng mỗi tin, hoặc Premium không giới hạn — chuyện khẩn cấp luôn được trả lời miễn phí",
 "เข้าสู่ระบบก่อนนะคะ แล้วจะพากลับมาหน้าสมัครให้": "Vui lòng đăng nhập trước — sau đó sẽ đưa bạn quay lại trang đăng ký",
+"คุยได้ไม่จำกัด": "Trò chuyện không giới hạn",
+"Premium — คุยได้ไม่จำกัด": "Premium — không giới hạn",
 "ขั้น": "bước",
 "วิ": "giây",
 "ถ้าเป็นเรื่องด่วน โทรได้เลยไม่ต้องรอ: 1669 เจ็บป่วยฉุกเฉิน · 191 ตำรวจ · 1323 สุขภาพจิต": "Nếu việc gấp, hãy gọi ngay, đừng chờ: Thái Lan 1669 cấp cứu · 191 cảnh sát · 1323 sức khỏe tâm thần ／ Việt Nam 115 · 113",

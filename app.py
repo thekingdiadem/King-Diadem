@@ -1050,6 +1050,7 @@ def _health_compute():
         "galaxy_api":         True,
         "stripe_loaded":      bool(os.getenv("STRIPE_SECRET_KEY")),
         "stripe_webhook":     bool(os.getenv("STRIPE_WEBHOOK_SECRET")),
+        "stripe_price":       bool(os.getenv("STRIPE_PREMIUM_PRICE_ID") or os.getenv("STRIPE_PRICE_ID")),   # ตั้งแพ็กเกจไว้หรือยัง (ไม่โชว์ไอดี)
         "freedom_score":      freedom_index() if freedom_index else 0,
         "db_initialized":     init_db is not None,
         "db_cloud":           _db_cloud(),          # True = ข้อมูลอยู่บน Turso ไม่หายตอน deploy/เซิร์ฟเวอร์หลับ
