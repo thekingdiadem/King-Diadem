@@ -1021,9 +1021,19 @@ async def health():
                 _HEALTH["busy"] = False
         asyncio.get_running_loop().create_task(_refresh())
     # ภาระตอนนี้ (นับในหน่วยความจำ ถูกมาก) ต้องสดเสมอ — ส่วนที่แพง (ฐานข้อมูล ไฟล์สำรอง) มาจากผลที่เก็บไว้
-    live = {"load": get_survival_stats() if get_survival_stats else None, "shield": _SHIELD.stats() if _SHIELD else None,
-            "reply_ms": _reply_ms(), "model_ms": _model_ms(), "middle_path": _middle_path_stats()}           # เวลาตอบ (นับในหน่วยความจำ) ต้องสดเหมือนกัน
+    live = {"load": _safe(get_survival_stats) if get_survival_stats else None, "shield": _safe(_SHIELD.stats) if _SHIELD else None,
+            "reply_ms": _safe(_reply_ms), "model_ms": _safe(_model_ms), "middle_path": _safe(_middle_path_stats)}           # เวลาตอบ (นับในหน่วยความจำ) ต้องสดเหมือนกัน
     return {**_HEALTH["v"], **live}
+
+
+def _safe(fn, *a):
+    """ส่วนหนึ่งของ /health พัง (ฐานข้อมูลสะดุดหลัง deploy ฯลฯ) ต้องไม่ทำให้ทั้งหน้าตอบ 500
+    — UptimeRobot / Render จะคิดว่าเว็บล่มทั้งที่แชทยังใช้ได้ · บอกชื่อปัญหาแทน (ไม่มีรายละเอียดภายใน)"""
+    try:
+        return fn(*a)
+    except Exception as e:
+        print(f"⚠ health part {getattr(fn, '__name__', fn)}: {type(e).__name__}: {e}")
+        return {"error": type(e).__name__}
 
 
 def _health_compute():
@@ -1031,11 +1041,11 @@ def _health_compute():
         "status":             "alive 👑",
         "version":            "5.0",
         "llm_loaded":         llm is not None,
-        "self_heal":          _self_heal.status() if _self_heal else None,   # ส่วนไหนถูกพักไว้ · ตรวจรอบล่าสุดเมื่อไร (core/self_heal)
+        "self_heal":          _safe(_self_heal.status) if _self_heal else None,   # ส่วนไหนถูกพักไว้ · ตรวจรอบล่าสุดเมื่อไร (core/self_heal)
         "crisis_canary":      _CANARY,              # ข้อความวิกฤต 7 ภาษายังได้เบอร์ไหม (ตรวจตอนเปิดเซิร์ฟเวอร์ · core/last_resort)
-        "reply_ms":           _reply_ms(),
-        "model_ms":           _model_ms(),          # เวลาเรียก AI แยกตามรุ่น (200 ครั้งล่าสุดต่อรุ่น)          # เวลาตอบของแชท 500 ข้อความล่าสุด: p50 / p95 / p99 (มิลลิวินาที)
-        "ai":                 _ai_health(),         # ใช้ AI ได้จริงไหม · ถ้าไม่ได้ เพราะอะไร (quota/auth/errors/daily_cap/no_api_key)
+        "reply_ms":           _safe(_reply_ms),
+        "model_ms":           _safe(_model_ms),          # เวลาเรียก AI แยกตามรุ่น (200 ครั้งล่าสุดต่อรุ่น)          # เวลาตอบของแชท 500 ข้อความล่าสุด: p50 / p95 / p99 (มิลลิวินาที)
+        "ai":                 _safe(_ai_health),         # ใช้ AI ได้จริงไหม · ถ้าไม่ได้ เพราะอะไร (quota/auth/errors/daily_cap/no_api_key)
         "engine_loaded":      engine is not None,
         "lyla_loaded":        lyla is not None,
         "universal_engine":   _universal_run is not None,
@@ -1045,19 +1055,19 @@ def _health_compute():
         "risk_engine":        assess_risk is not None,
         "survivor_engine":    survivor_analyze is not None,
         "belief_core":        belief_audit is not None,
-        "king_diadem_core":   core_status(),        # ← v4.9
+        "king_diadem_core":   _safe(core_status),        # ← v4.9
         "cosmic_latte_canon": _CANON_OK,            # ← v4.9
         "galaxy_api":         True,
         "stripe_loaded":      bool(os.getenv("STRIPE_SECRET_KEY")),
         "stripe_webhook":     bool(os.getenv("STRIPE_WEBHOOK_SECRET")),
         "stripe_price":       bool(os.getenv("STRIPE_PREMIUM_PRICE_ID") or os.getenv("STRIPE_PRICE_ID")),   # ตั้งแพ็กเกจไว้หรือยัง (ไม่โชว์ไอดี)
-        "freedom_score":      freedom_index() if freedom_index else 0,
+        "freedom_score":      _safe(freedom_index) if freedom_index else 0,
         "db_initialized":     init_db is not None,
         "db_cloud":           _db_cloud(),          # True = ข้อมูลอยู่บน Turso ไม่หายตอน deploy/เซิร์ฟเวอร์หลับ
         "db_backup_hours":    _backup_hours(),     # ชั่วโมงนับจากสำรองล่าสุด (None = ยังไม่เคย) — เกิน ~24 แปลว่ามีปัญหา
-        "feedback":           feedback_loop.stats() if feedback_loop else None,
-        "load":               get_survival_stats() if get_survival_stats else None,
-        "shield":             _SHIELD.stats() if _SHIELD else None,
+        "feedback":           _safe(feedback_loop.stats) if feedback_loop else None,
+        "load":               _safe(get_survival_stats) if get_survival_stats else None,
+        "shield":             _safe(_SHIELD.stats) if _SHIELD else None,
     }
 
 
@@ -4061,43 +4071,9 @@ async def practice_step(request: Request):
     return {"scenario": public(sid), "result": run(sid, choices[:10])}
 
 
-@app.get("/learn")
-async def learn_page():
-    return FileResponse("static/learn.html")
-
-
-
-
-@app.get("/safe")
-async def safe_page():
-    """หน้าฉุกเฉินแตะเดียว (static/safe.html): โทร 191/1669/1300 · ส่งตำแหน่งให้คนที่ไว้ใจ · ที่ที่มีคนใกล้ตัว
-    ตำแหน่งอยู่ในเครื่องผู้ใช้ ไปถึงแค่แอปแผนที่หรือคนที่ผู้ใช้เลือกส่ง — เซิร์ฟเวอร์ไม่รู้"""
-    return FileResponse("static/safe.html")
-
-
-@app.get("/sky")
-async def sky_page():
-    """ท้องฟ้าจริง ณ ตำแหน่งและเวลาของผู้ใช้ (static/sky.html · static/sky_view.js) — คำนวณในเครื่องผู้ใช้ทั้งหมด
-    เสิร์ฟตรงที่ /sky (เดิม redirect ไป /static/sky.html) — Google เก็บ URL สั้นเป็นหน้าหลักได้"""
-    return FileResponse("static/sky.html")
-
-
-@app.get("/equations")
-async def equations_page():
-    """สองสมการหลักเป็น HTML ล้วน — ให้ Google ค้น "Choice(t) >= 1" หรือ "Risk = Drift × Exposure" แล้วเจอเว็บเรา"""
-    return FileResponse("static/equations.html")
-
-
-@app.get("/saturn")
-async def black_saturn_page():
-    """Black Saturn — ผู้ใช้อยู่ตรงกลาง วงแหวนเครื่องยนต์สว่างตามขั้นที่ระบบทำจริง ยุบเมื่อทางเลือกหมด"""
-    return FileResponse("static/black_saturn.html")
-
-
-@app.get("/universe")
-async def universe_page():
-    """หน้า The Universe (ลูกโลก ภัยพิบัติจริง ดาวจริง) ที่ URL สั้น — ลิงก์เดิม /static/king_diadem_universe.html ยังใช้ได้"""
-    return FileResponse("static/king_diadem_universe.html")
+# ── หน้าที่แค่ส่งไฟล์ HTML (/learn · /safe · /sky · /equations · /saturn · /universe) → core/simple_pages.py ──
+from core.simple_pages import router as _simple_pages_router  # noqa: E402
+app.include_router(_simple_pages_router)
 
 
 # ── คู่มือเอาชีวิตรอด · คู่มือคุณแม่ · ภัยพิบัติ/แผ่นดินไหวทั่วโลก · ห้องลองทางเลือก → core/guides_world.py ──
