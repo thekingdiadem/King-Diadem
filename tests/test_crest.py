@@ -26,7 +26,9 @@ def test_crest_has_the_focal_light_drop_and_blue_gold_halo():
 
 
 def test_crest_heads_tools_and_system_without_inline_handlers():
-    assert PAGE.count('<div class="crest" aria-hidden="true"><img src="/static/brand/crest.svg" alt=""') == 2
+    # เจ้าของโปรเจกต์เปลี่ยนโลโก้เป็นตรา K (static/brand/k-logo.png) — หน้าแรกไม่ใช้ตรีศูลเก่าแล้ว
+    assert PAGE.count('<div class="crest" aria-hidden="true"><img src="/static/brand/k-logo.png" alt=""') == 2
+    assert "/static/brand/crest.svg" not in PAGE
     assert ".crest{" in PAGE and ".crest::after{" in PAGE
     i = PAGE.index(".crest{")
     assert "animation" not in PAGE[i:PAGE.index("ปุ่มหลัก: ขอบแสงบาง", i)]

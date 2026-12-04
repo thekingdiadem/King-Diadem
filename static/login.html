@@ -41,7 +41,7 @@
       <div class="logo-wrap">
         <img src="/static/logo.png" class="logo-img" alt="King Diadem">
         <h1 class="logo-name">KING DIADEM</h1>
-        <div class="logo-sub">DriftZero · Governance OS</div>
+        <div class="logo-sub">The Universe that Restores Choice</div>
       </div>
 
       <!-- divider -->
@@ -52,10 +52,14 @@
       </div>
 
       <!-- tagline -->
-      <p class="tagline">
-        ระบบที่ทำให้ <strong>ทางเลือกของมนุษย์</strong> ไม่หายไป<br>
-        ยืนยันตัวตนเพื่อเข้าสู่ระนาบการตัดสินใจ
-      </p>
+      <!-- บอกตรงๆ ว่าได้อะไร ฟรีแค่ไหน จ่ายเท่าไร — ตัวเลขจริงดึงจาก /me (FREE_DAILY_RUNS · RUN_COST × THB_PER_CREDIT) -->
+      <p class="tagline">เล่าเรื่องที่หนักใจ <strong>แล้วดูว่ายังเหลือทางไหน</strong></p>
+      <ul class="value">
+        <li><span class="v-ic v-path" aria-hidden="true"></span><span><b>ได้ทางที่ทำได้จริง</b> ไม่ใช่แค่คำปลอบ</span></li>
+        <li><span class="v-ic v-free" aria-hidden="true"></span><span><b>ฟรี <span id="v-free">20</span> ข้อความต่อวัน</b> อยากคุยต่อ ข้อความละ ฿<span id="v-price">1</span></span></li>
+        <li><span class="v-ic v-sos" aria-hidden="true"></span><span><b>เรื่องฉุกเฉินตอบฟรีเสมอ</b> แม้เครดิตหมด</span></li>
+      </ul>
+      <p class="why-login">เข้าสู่ระบบเพื่อเก็บประวัติที่คุยไว้ และเติมเครดิตได้เมื่ออยากคุยต่อ</p>
 
       <!-- auth buttons -->
       <a href="/login/google" class="google-btn">
@@ -102,6 +106,11 @@
 <script>
 /* แปลข้อความ (static/i18n.js) — ไม่มีคำแปลก็คืนภาษาไทย */
 function _t(s){ return window.KD_I18N && s ? KD_I18N.t(s) : s; }
+/* ตัวเลขในการ์ด "สิ่งที่ได้" มาจากเซิร์ฟเวอร์ — ตั้งค่าเปลี่ยน หน้าก็เปลี่ยนตาม ไม่โฆษณาเกินจริง */
+fetch('/me', { credentials: 'same-origin' }).then(function(r){ return r.json(); }).then(function(d){
+  if(d && d.free_limit != null) document.getElementById('v-free').textContent = d.free_limit;
+  if(d && d.price_per_message != null) document.getElementById('v-price').textContent = d.price_per_message;
+}).catch(function(){});
 /* ── Email + password login (POST /login) ── */
 (function(){
   var form = document.getElementById('email'), msg = document.getElementById('login-msg');

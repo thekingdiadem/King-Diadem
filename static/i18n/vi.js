@@ -1,6 +1,16 @@
 /* KING DIADEM — ภาษาเวียดนาม ของหน้าเว็บ (Tiếng Việt) · โหลดเฉพาะตอนผู้ใช้เลือกภาษานี้ (static/i18n.js)
  * คำแปลเรียบเรียงจากคอลัมน์ภาษาอังกฤษใน i18n.js — ควรให้เจ้าของภาษาตรวจอีกรอบ */
 (window.KD_I18N_PACKS = window.KD_I18N_PACKS || {})["vi"] = {
+"เล่าเรื่องที่หนักใจ": "Kể điều đang đè nặng bạn",
+"แล้วดูว่ายังเหลือทางไหน": "và xem những lối nào vẫn còn mở",
+"ได้ทางที่ทำได้จริง": "Những bước làm được thật",
+"ไม่ใช่แค่คำปลอบ": "không chỉ là lời an ủi",
+"ฟรี": "Miễn phí",
+"ข้อความต่อวัน": "tin nhắn mỗi ngày",
+"อยากคุยต่อ ข้อความละ ฿": "sau đó mỗi tin nhắn ฿",
+"เรื่องฉุกเฉินตอบฟรีเสมอ": "Trường hợp khẩn cấp luôn được trả lời miễn phí",
+"แม้เครดิตหมด": "kể cả khi hết tín dụng",
+"เข้าสู่ระบบเพื่อเก็บประวัติที่คุยไว้ และเติมเครดิตได้เมื่ออยากคุยต่อ": "Đăng nhập để lưu lịch sử và nạp thêm khi muốn trò chuyện tiếp",
 "คุยต่อได้ไม่ต้องรอพรุ่งนี้": "Trò chuyện tiếp, không cần đợi đến mai",
 "ฟรีวันละ 20 ข้อความทุกวัน · เกินจากนั้นใช้เครดิตข้อความละ 1 หรือสมัคร Premium คุยได้ไม่จำกัด — เรื่องด่วนตอบฟรีเสมอ ไม่ต้องจ่าย": "Miễn phí 20 tin mỗi ngày · sau đó 1 tín dụng mỗi tin, hoặc Premium không giới hạn — chuyện khẩn cấp luôn được trả lời miễn phí",
 "เข้าสู่ระบบก่อนนะคะ แล้วจะพากลับมาหน้าสมัครให้": "Vui lòng đăng nhập trước — sau đó sẽ đưa bạn quay lại trang đăng ký",
