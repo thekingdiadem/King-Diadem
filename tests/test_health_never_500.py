@@ -20,3 +20,14 @@ def test_health_survives_a_broken_part(client, app_module, monkeypatch):
 def test_katanyana_day_matches_app_day(app_module):
     from core import katanyana
     assert katanyana._today() == app_module._today() == datetime.now(timezone(timedelta(hours=7))).strftime("%Y-%m-%d")
+
+
+def test_sensitive_checkin_date_is_thai_day(monkeypatch):
+    """บันทึก "เคยเล่าเรื่องหนัก (เมื่อ ...)" ต้องเป็นวันตามเวลาไทย — เดิมใช้วันของเครื่อง (UTC) เที่ยงคืน–ตีเจ็ดเลยเป็นเมื่อวาน"""
+    from DATABASE import db
+    saved = {}
+    monkeypatch.setattr(db, "save_memory", lambda e, k, v, *a, **kw: saved.setdefault(k, v))
+    monkeypatch.setattr("core.kernel_voice.assess", lambda t: {"crisis": True, "topics": []})
+    db.auto_extract_memory("a@b.co", "ไม่ไหวแล้ว", "crisis")
+    day = datetime.now(timezone(timedelta(hours=7))).strftime("%Y-%m-%d")
+    assert f"(เมื่อ {day})" in saved["sensitive_checkin"]

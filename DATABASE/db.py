@@ -1011,9 +1011,10 @@ def auto_extract_memory(user_email: str, user_input: str,
     except Exception:
         pass
     if sensitive:
-        from datetime import date
+        from datetime import datetime, timedelta, timezone
+        _day = datetime.now(timezone(timedelta(hours=7))).strftime("%Y-%m-%d")   # วันตามเวลาไทย (เครื่องเป็น UTC)
         save_memory(user_email, "sensitive_checkin",
-                    f"เคยเล่าเรื่องที่หนักมาก (เมื่อ {date.today().isoformat()}) — ถามไถ่อย่างอ่อนโยนว่าตอนนี้เป็นอย่างไร "
+                    f"เคยเล่าเรื่องที่หนักมาก (เมื่อ {_day}) — ถามไถ่อย่างอ่อนโยนว่าตอนนี้เป็นอย่างไร "
                     "ไม่ต้องลงรายละเอียดเรื่องเดิม", route, importance=5)
         save_memory(user_email, "last_route", route, route, importance=1)
         return
