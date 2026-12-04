@@ -88,7 +88,9 @@ def test_only_hotlines_we_are_sure_of():
 
 def test_page_renders_without_scripts_in_both_languages(client):
     th = client.get("/survival")
-    assert th.status_code == 200 and "<script" not in th.text and 'lang="th"' in th.text
+    # สคริปต์ที่รันได้ห้ามมี — มีได้แค่ข้อมูลโครงสร้าง JSON-LD ให้เครื่องมือค้นหา (เบราว์เซอร์ไม่รัน)
+    scripts = re.findall(r"<script[^>]*>", th.text)
+    assert th.status_code == 200 and scripts == ['<script type="application/ld+json">'] and 'lang="th"' in th.text
     for k in sg.ORDER:
         assert f'id="{k}"' in th.text
     assert 'href="tel:1669"' in th.text and "หมอบ ป้อง เกาะ" in th.text
@@ -134,3 +136,46 @@ def test_ordinary_sentences_are_not_mistaken_for_disasters(text):
     from core.kernel_voice import compose
     out = compose(text)
     assert "ขึ้นที่สูง" not in out and "คาร์บอนมอนอกไซด์" not in out and "ขวางทิศดินไหล" not in out
+
+
+# ── ภัยที่มาช้าแต่กว้าง: เอลนีโญ/ลานีญา · โรคระบาด · สงคราม ────────────────────────────────────────
+@pytest.mark.parametrize("key,th,en", [
+    ("enso", ["0.5°C", "ร้อนและแล้ง", "น้ำท่วม", "เพิ่มหรือลดโอกาส"], ["0.5°C", "hotter and drier", "floods", "shifts the odds"]),
+    ("pandemic", ["1669", "20 วินาที", "2 สัปดาห์", "ยาปฏิชีวนะ", "ห้ามกินหรือดื่ม"], ["1669", "20 seconds", "2 weeks", "antibiotics", "never swallow"]),
+    ("conflict", ["ชั้นล่างสุด", "ห่างหน้าต่าง", "24 ชั่วโมง", "ห้ามแตะ", "Restoring Family Links"],
+     ["lowest floor", "away from windows", "get inside, stay inside, stay tuned", "Never touch", "Restoring Family Links"]),
+])
+def test_slow_wide_crises_keep_their_life_saving_facts(key, th, en):
+    for w in th:
+        assert w in _all(key, 0), (key, w)
+    for w in en:
+        assert w in _all(key, 1), (key, w)
+
+
+def test_pandemic_and_war_start_with_the_step_that_saves_a_life():
+    assert "1669" in sg.HAZARDS["pandemic"]["during"][0][0]
+    assert "เข้าอาคาร" in sg.HAZARDS["conflict"]["during"][0][0]
+
+
+def test_sources_are_real_links_that_show_their_domain(client):
+    from core.survival_page import _url
+    assert _url("WHO · who.int (Flooding)") == "https://who.int"
+    assert _url("British Red Cross / IFRC (burns first aid)") is None          # ไม่มีโดเมน → ข้อความธรรมดา
+    assert _url("x · javascript:alert(1)") is None
+    for h in sg.HAZARDS.values():
+        assert any(_url(s) for s in h["sources"])                            # ทุกภัยมีอย่างน้อยหนึ่งลิงก์จริง
+    page = client.get("/survival").text
+    assert '<a href="https://familylinks.icrc.org" rel="noopener" target="_blank">' in page
+
+
+def test_search_engines_see_what_the_page_covers_and_cites(client):
+    import json
+    for url, lang in (("/survival", "th"), ("/survival?lang=en", "en")):
+        page = client.get(url).text
+        m = re.search(r'<script type="application/ld\+json">(.*?)</script>', page, re.S)
+        data = json.loads(m.group(1))
+        assert data["inLanguage"] == lang and data["@type"] == "WebPage"
+        assert {"enso", "pandemic", "conflict"} <= {a["url"].rsplit("#", 1)[1] for a in data["about"]}
+        assert "https://cpc.ncep.noaa.gov" in data["citation"] and "https://icrc.org" in data["citation"]
+        assert "</" not in m.group(1)                                         # ปิดแท็ก script ก่อนเวลาไม่ได้
+    assert "เอลนีโญ" in client.get("/survival").text.split("<body>")[0]        # คำค้นอยู่ใน description

@@ -2,7 +2,7 @@
 
 หลักที่ห้ามพลาด:
   · เขียนจากแนวทางที่หน่วยงานหลักยืนยันตรงกัน (กาชาด/IFRC · WHO · ปภ. · FEMA Ready.gov · USGS · NOAA · CDC)
-    ไม่ใส่เคล็ดลับที่ยังถกเถียง · ตัวเลข/เบอร์ที่ไม่แน่ใจไม่ใส่
+    รวมทั้ง NOAA CPC/WMO สำหรับเอลนีโญ–ลานีญา · ICRC/UNMAS สำหรับการสู้รบ · ไม่ใส่เคล็ดลับที่ยังถกเถียง · ตัวเลข/เบอร์ที่ไม่แน่ใจไม่ใส่
   · ลำดับในหมวด "ขณะเกิด" = ทำข้อแรกก่อน — ข้อที่ช่วยชีวิตอยู่บนสุด
   · ความเชื่อผิดที่ทำให้คนตายจริง ระบุไว้ตรงๆ (เช่น ยืนที่วงกบประตูตอนแผ่นดินไหว)
   · tests/test_survival_guide.py ล็อกข้อเท็จจริงที่ช่วยชีวิตไว้ — แก้แล้วผิด เทสต์ล้ม
@@ -393,14 +393,146 @@ HAZARDS = {
         "myths": [],
         "sources": ["FEMA · ready.gov/chemical", "CDC/ATSDR · atsdr.cdc.gov", "กรมควบคุมมลพิษ · pcd.go.th", "ปภ. · disaster.go.th"],
     },
+    # ── ภัยที่มาช้าแต่กว้าง: รู้ล่วงหน้าเป็นเดือน แต่กระทบคนเป็นล้าน — เตรียมทันถ้ารู้ก่อน ──────────────
+    "enso": {
+        "icon": "globe", "name": ("เอลนีโญ / ลานีญา", "El Niño / La Niña"),
+        "signs": [
+            ("เอลนีโญ = ทะเลแปซิฟิกกลางและตะวันออกอุ่นกว่าปกติ · ลานีญา = เย็นกว่าปกติ (เกณฑ์ของ NOAA: ต่างจากค่าเฉลี่ยตั้งแต่ 0.5°C ต่อเนื่องหลายเดือน)",
+             "El Niño = the central and eastern Pacific is warmer than normal · La Niña = cooler than normal (NOAA's threshold: 0.5°C or more from average, sustained for several months)"),
+            ("ช่วงเอลนีโญ ไทยและเอเชียตะวันออกเฉียงใต้มักร้อนและแล้งกว่าปกติ ฝนน้อย หมอกควันมาก · ช่วงลานีญา มักฝนมาก น้ำท่วมง่ายขึ้น",
+             "During El Niño, Thailand and Southeast Asia tend to be hotter and drier, with less rain and more haze · during La Niña, rain tends to be heavier and floods more likely"),
+            ("หน่วยงานพยากรณ์ล่วงหน้าเป็นเดือน: ติดตามประกาศจากกรมอุตุนิยมวิทยา และสถานะ \"เฝ้าระวัง\" (Watch) หรือ \"เกิดขึ้นแล้ว\" (Advisory) ของ NOAA",
+             "Agencies forecast it months ahead: follow the Thai Meteorological Department and NOAA's \"Watch\" (likely) or \"Advisory\" (under way) status"),
+        ],
+        "before": [
+            ("เมื่อมีประกาศเฝ้าระวังเอลนีโญ: กักเก็บน้ำใช้ ซ่อมรอยรั่ว วางแผนน้ำสำหรับฤดูแล้งที่อาจยาวกว่าปกติ",
+             "When an El Niño Watch is issued: store water, fix leaks, and plan for a dry season that may run longer than usual"),
+            ("เกษตรกร: ปรึกษาเกษตรอำเภอเรื่องพืชที่ใช้น้ำน้อยหรือเลื่อนรอบปลูก ตามประกาศน้ำต้นทุนของหน่วยงานน้ำ",
+             "Farmers: ask the district agriculture office about low-water crops or shifting the planting cycle, following official water-supply announcements"),
+            ("เมื่อมีประกาศเฝ้าระวังลานีญา: ดูว่าบ้านอยู่ในพื้นที่น้ำท่วมหรือดินถล่มเคยเกิดไหม ลอกท่อ ยกของสำคัญขึ้นที่สูง เตรียมถุงยังชีพ",
+             "When a La Niña Watch is issued: check whether your home is in a past flood or landslide area, clear drains, raise valuables, and pack a go-bag"),
+            ("ทั้งสองแบบ: เก็บเงินสำรองไว้บ้าง — ราคาอาหารและค่าไฟมักแกว่งในปีที่อากาศผิดปกติ",
+             "Either phase: keep some savings in reserve — food prices and power bills often swing in abnormal-weather years"),
+        ],
+        "during": [
+            ("ติดตามพยากรณ์รายสัปดาห์ของกรมอุตุนิยมวิทยาและประกาศของ ปภ. ในพื้นที่ แล้วทำตามคู่มือภัยที่ตามมาในหน้านี้: ร้อนจัด · ภัยแล้ง · หมอกควัน · ไฟป่า (เอลนีโญ) หรือ น้ำท่วม · ดินถล่ม · พายุ (ลานีญา)",
+             "Follow weekly Thai Meteorological Department forecasts and local disaster-office alerts, then use this page's guide for whatever follows: heat · drought · haze · wildfire (El Niño) or flood · landslide · storm (La Niña)"),
+            ("ใช้น้ำอย่างประหยัดตั้งแต่ต้นฤดูแล้ง ไม่รอให้ประปาหยุดไหลก่อน", "Save water from the start of the dry season — don't wait until the taps run dry"),
+            ("คนในบ้านที่เป็นผู้สูงอายุ เด็กเล็ก หรือมีโรคประจำตัว: วางแผนที่เย็นสำหรับช่วงร้อนจัด และที่สูงสำหรับช่วงน้ำมาก",
+             "Older people, small children or people with chronic illness at home: plan a cool place for heat waves and high ground for heavy-rain periods"),
+        ],
+        "after": [
+            ("ปรากฏการณ์มักจบใน 9–12 เดือน แต่ผลต่อแหล่งน้ำ ราคาอาหาร และสุขภาพอยู่นานกว่านั้น — ยังไม่ต้องรีบใช้น้ำที่เก็บไว้หมด",
+             "An episode usually ends within 9–12 months, but effects on water supplies, food prices and health last longer — don't use up stored water too fast"),
+            ("ปีถัดจากเอลนีโญบางครั้งเปลี่ยนเป็นลานีญา: ติดตามประกาศต่อ", "The year after an El Niño sometimes turns into La Niña: keep following forecasts"),
+        ],
+        "vulnerable": [
+            ("เกษตรกรและคนที่รายได้ขึ้นกับฝน: ขอข้อมูลมาตรการช่วยเหลือจากหน่วยงานในพื้นที่ตั้งแต่มีประกาศเฝ้าระวัง",
+             "Farmers and anyone whose income depends on rain: ask local agencies about support schemes as soon as a Watch is issued"),
+        ],
+        "myths": [
+            ("ความเชื่อผิด: \"เอลนีโญ/ลานีญาทำให้เกิดภัยทุกครั้ง\" — มันเพิ่มหรือลดโอกาส ไม่ใช่ตัวกำหนดแน่นอน ต้องดูพยากรณ์ในพื้นที่ประกอบเสมอ",
+             "Myth: \"El Niño/La Niña always causes disasters\" — it shifts the odds, not a certainty; always check your local forecast too"),
+        ],
+        "sources": ["NOAA Climate Prediction Center · cpc.ncep.noaa.gov", "WMO · wmo.int (El Niño/La Niña Update)",
+                    "กรมอุตุนิยมวิทยา · tmd.go.th", "สำนักงานทรัพยากรน้ำแห่งชาติ · onwr.go.th", "ปภ. · disaster.go.th"],
+    },
+    "pandemic": {
+        "icon": "flask", "name": ("โรคระบาด", "Pandemic & outbreaks"),
+        "signs": [
+            ("องค์การอนามัยโลก (WHO) หรือกระทรวงสาธารณสุขประกาศภาวะฉุกเฉินทางสาธารณสุข หรือมีรายงานผู้ป่วยโรคใหม่เพิ่มเร็วในหลายพื้นที่",
+             "WHO or the Ministry of Public Health declares a public-health emergency, or a new disease is reported rising fast in many places"),
+            ("ข่าวจริงมาจากเว็บไซต์ทางการ — ข้อความส่งต่อที่ไม่มีที่มา เช่น \"ยาวิเศษ\" หรือ \"จะปิดเมืองพรุ่งนี้\" ให้ตรวจก่อนเชื่อ",
+             "Real news comes from official sites — check forwarded messages with no source (\"miracle cures\", \"lockdown tomorrow\") before believing them"),
+        ],
+        "before": [
+            ("ฉีดวัคซีนพื้นฐานและวัคซีนที่แพทย์แนะนำให้ครบ", "Keep routine and doctor-recommended vaccinations up to date"),
+            ("สำรองยาประจำตัว อาหาร และของใช้จำเป็นไว้ราว 2 สัปดาห์ (ทยอยซื้อ ไม่ต้องกักตุน)",
+             "Keep about 2 weeks of regular medicines, food and essentials (buy gradually — no need to hoard)"),
+            ("ตกลงกับคนในบ้านล่วงหน้า: ถ้าใครป่วย จะแยกห้องไหน ใครดูแลเด็กหรือผู้สูงอายุแทน", "Agree at home in advance: if someone gets sick, which room they isolate in and who looks after children or elders"),
+        ],
+        "during": [
+            ("หายใจลำบาก เจ็บแน่นหน้าอก ซึมหรือสับสน ริมฝีปากเขียว → โทร 1669 ทันที บอกอาการและว่าอาจเป็นโรคติดต่อ",
+             "Trouble breathing, chest pain or pressure, confusion or drowsiness, bluish lips → call 1669 now; describe the symptoms and say it may be infectious"),
+            ("ล้างมือด้วยสบู่อย่างน้อย 20 วินาที หรือเจลแอลกอฮอล์ โดยเฉพาะก่อนกินและหลังกลับเข้าบ้าน",
+             "Wash hands with soap for at least 20 seconds, or use alcohol gel — especially before eating and after coming home"),
+            ("ป่วยให้อยู่บ้าน แยกห้องถ้าทำได้ · ใส่หน้ากากเมื่ออยู่ใกล้คนอื่น และในที่แออัดหรืออากาศถ่ายเทไม่ดี",
+             "Stay home when sick and keep to a separate room if you can · wear a mask near others and in crowded or poorly ventilated places"),
+            ("ไอจามใส่ข้อพับแขนหรือทิชชู แล้วทิ้งทิชชูทันที · เปิดหน้าต่างให้อากาศถ่ายเท", "Cough or sneeze into your elbow or a tissue and bin it at once · open windows for fresh air"),
+            ("ทำตามมาตรการของกระทรวงสาธารณสุขในพื้นที่ — กติกาเปลี่ยนตามสถานการณ์ ดูจากเว็บไซต์ทางการ", "Follow the Ministry of Public Health's local measures — rules change with the situation; check official sites"),
+        ],
+        "after": [
+            ("ฟื้นจากโรคแล้วยังเหนื่อยง่ายหรือหายใจไม่อิ่มนานหลายสัปดาห์ → ไปพบแพทย์", "Still tired or short of breath for weeks after recovering → see a doctor"),
+            ("ช่วงระบาดนานๆ ความเหงาและความเครียดเป็นเรื่องปกติ — โทรคุยกับคนที่ไว้ใจ หรือสายด่วนสุขภาพจิต 1323",
+             "Loneliness and stress are normal in a long outbreak — talk to someone you trust, or call the mental-health line 1323"),
+        ],
+        "vulnerable": [
+            ("ผู้สูงอายุ คนท้อง ผู้มีโรคประจำตัว (เบาหวาน หัวใจ ปอด ภูมิคุ้มกันต่ำ): ป่วยแล้วรีบปรึกษาแพทย์ ไม่รอให้อาการหนัก",
+             "Older people, pregnant women and people with chronic illness (diabetes, heart or lung disease, weak immunity): see a doctor early — don't wait until it's severe"),
+            ("เพื่อนบ้านที่อยู่คนเดียว: โทรถามไถ่ ช่วยซื้อของวางไว้หน้าประตู", "Neighbours who live alone: phone to check in, and leave shopping at their door"),
+        ],
+        "myths": [
+            ("ความเชื่อผิด: \"ยาปฏิชีวนะฆ่าไวรัสได้\" — ไม่ได้ ใช้ผิดยังทำให้เชื้อดื้อยา", "Myth: \"antibiotics kill viruses\" — they don't, and misuse breeds resistant bacteria"),
+            ("ความเชื่อผิด: ดื่มแอลกอฮอล์ น้ำยาฟอกขาว หรือน้ำยาฆ่าเชื้อ ป้องกันโรคได้ — อันตรายถึงชีวิต ห้ามกินหรือดื่มเด็ดขาด",
+             "Myth: drinking alcohol, bleach or disinfectant protects you — it can kill; never swallow them"),
+        ],
+        "sources": ["WHO · who.int (Emergencies, Mythbusters)", "CDC · cdc.gov", "FEMA · ready.gov/pandemic",
+                    "กรมควบคุมโรค · ddc.moph.go.th", "กระทรวงสาธารณสุข · moph.go.th"],
+    },
+    "conflict": {
+        "icon": "lifebuoy", "name": ("สงคราม / การสู้รบ", "War & armed conflict"),
+        "signs": [
+            ("ประกาศจากรัฐบาลหรือ ปภ. ให้เตรียมอพยพหรือหลบภัย (ข้อความแจ้งเตือนบนมือถือ วิทยุ โทรทัศน์) · เสียงระเบิดหรือปืนใหญ่ใกล้ชายแดน",
+             "Government or disaster-office orders to prepare to evacuate or take shelter (phone alerts, radio, TV) · sounds of explosions or artillery near a border"),
+            ("ตรวจข่าวจากช่องทางทางการเสมอ — ช่วงสู้รบมีข่าวปลอมมาก และบางข่าวตั้งใจให้คนตื่นตระหนก",
+             "Always check news through official channels — conflicts bring a flood of false reports, some meant to cause panic"),
+        ],
+        "before": [
+            ("รู้ที่หลบภัยหรือศูนย์อพยพใกล้บ้านและเส้นทางไปอย่างน้อย 2 ทาง", "Know the nearest shelter or evacuation centre and at least 2 ways to reach it"),
+            ("ถุงยังชีพพร้อมหยิบ: เอกสารตัวจริงและสำเนาในถุงกันน้ำ ยาประจำตัว เงินสด ไฟฉาย วิทยุใช้ถ่าน",
+             "A ready go-bag: original documents and copies in a waterproof bag, regular medicines, cash, torch, battery radio"),
+            ("เด็กทุกคนพกกระดาษที่เขียนชื่อ ชื่อพ่อแม่ และเบอร์ติดต่อ — ถ้าพลัดหลงจะได้กลับมาเจอกัน",
+             "Every child carries a paper with their name, parents' names and a contact number — so lost children can be reunited"),
+            ("ตกลงจุดนัดพบและคนกลางนอกพื้นที่ที่ทุกคนจะโทรหา", "Agree a meeting point and one contact person outside the area everyone will call"),
+        ],
+        "during": [
+            ("ได้ยินเสียงระเบิดหรือมีประกาศให้หลบภัย: เข้าอาคารแข็งแรงทันที ไปชั้นล่างสุดหรือห้องใต้ดิน อยู่ห้องด้านในห่างหน้าต่าง",
+             "Explosions or a shelter order: get inside a sturdy building at once, go to the lowest floor or basement, stay in an interior room away from windows"),
+            ("อยู่ข้างนอกและหาที่หลบไม่ทัน: นอนราบกับพื้นหรือในร่องต่ำ ใช้แขนป้องศีรษะ", "Outdoors with no shelter nearby: lie flat on the ground or in a low ditch and protect your head with your arms"),
+            ("เห็นแสงวาบจ้ามาก หรือมีประกาศเรื่องรังสี: เข้าไปข้างในอาคาร อยู่ในอาคาร ติดตามประกาศ — อยู่กลางอาคารคอนกรีตหรือชั้นใต้ดินอย่างน้อย 24 ชั่วโมง เว้นแต่เจ้าหน้าที่สั่งเป็นอย่างอื่น",
+             "A blinding flash or a radiation alert: get inside, stay inside, stay tuned — stay in the middle of a concrete building or a basement for at least 24 hours unless officials say otherwise"),
+            ("อพยพตามเส้นทางที่ทางการกำหนด อยู่กับครอบครัว ไม่ถ่ายรูปหรือโพสต์ตำแหน่งทหารและที่หลบภัย",
+             "Evacuate by official routes, stay with your family, and don't photograph or post military positions or shelters"),
+        ],
+        "after": [
+            ("ห้ามแตะ เตะ หรือเก็บวัตถุแปลกปลอมที่อาจเป็นระเบิดที่ยังไม่ทำงาน — ถอยออกทางเดิม ทำเครื่องหมายไว้ แล้วแจ้งตำรวจ 191 หรือทหาร",
+             "Never touch, kick or pick up anything that could be unexploded ordnance — back away the way you came, mark the spot, and report it to police (191) or the military"),
+            ("กลับบ้านเมื่อทางการประกาศว่าปลอดภัยแล้วเท่านั้น", "Go home only when officials say it is safe"),
+            ("พลัดหลงจากครอบครัว: แจ้งกาชาด — บริการติดตามครอบครัวของกาชาดสากล (Restoring Family Links) ช่วยตามหาได้",
+             "Separated from family: contact the Red Cross — the ICRC's Restoring Family Links service helps people find each other"),
+            ("นอนไม่หลับ ตกใจง่าย ภาพเหตุการณ์ย้อนมา เป็นปฏิกิริยาปกติหลังเหตุร้ายแรง — โทร 1323 ได้ตลอด 24 ชั่วโมง",
+             "Sleeplessness, jumpiness and flashbacks are normal reactions after violence — call 1323 any time, 24 hours"),
+        ],
+        "vulnerable": [
+            ("เด็ก: อยู่กับคนที่รู้จักเสมอ อธิบายสั้นๆ ตามวัย และให้กอดบ่อยๆ", "Children: keep them with someone they know, explain simply for their age, and hold them often"),
+            ("ผู้สูงอายุและผู้พิการ: วางแผนการเดินทางอพยพล่วงหน้า ใครจะพาไป ใช้รถอะไร", "Older people and people with disabilities: plan the evacuation trip in advance — who takes them and by what vehicle"),
+        ],
+        "myths": [
+            ("ความเชื่อผิด: \"ระเบิดที่ตกแล้วไม่ระเบิด แปลว่าปลอดภัย\" — อาจระเบิดเมื่อถูกขยับ คนตายและพิการจากระเบิดที่ค้างอยู่หลังการสู้รบจบไปนานแล้ว",
+             "Myth: \"a bomb that didn't go off is safe\" — it can detonate when moved; people are killed and maimed by leftover explosives long after fighting ends"),
+        ],
+        "sources": ["ICRC · icrc.org", "ICRC Restoring Family Links · familylinks.icrc.org", "UNMAS · unmas.org",
+                    "FEMA · ready.gov/nuclear-explosion", "สภากาชาดไทย · redcross.or.th", "ปภ. · disaster.go.th"],
+    },
 }
 
-ORDER = ["quake", "tsunami", "flood", "storm", "landslide", "wildfire", "heat", "haze", "lightning", "cold", "drought", "fire", "gas", "volcano"]
+ORDER = ["quake", "tsunami", "flood", "storm", "landslide", "wildfire", "heat", "haze", "lightning", "cold", "drought", "fire", "gas", "volcano", "enso", "pandemic", "conflict"]
 
 # ชื่อภัยจากระบบอื่น → คู่มือ (core/engine_bridge._HAZARDS · core/hazards GDACS)
 ALIAS = {"quake": "quake", "EQ": "quake", "tsunami": "tsunami", "flood": "flood", "FL": "flood", "storm": "storm", "TC": "storm",
          "landslide": "landslide", "wildfire": "wildfire", "WF": "wildfire", "heat": "heat", "haze": "haze", "lightning": "lightning",
-         "cold": "cold", "drought": "drought", "DR": "drought", "fire": "fire", "gas": "gas", "VO": "volcano", "volcano": "volcano"}
+         "cold": "cold", "drought": "drought", "DR": "drought", "fire": "fire", "gas": "gas", "VO": "volcano", "volcano": "volcano",
+         "enso": "enso", "pandemic": "pandemic", "conflict": "conflict"}
 
 
 def public(lang: str = "th") -> dict:
