@@ -2607,6 +2607,9 @@ _TOPIC_RISK = {"intrusive": 55, "post_harm": 85, "post_danger": 85, "newborn_dan
                "diagnosis": 50, "health_rights": 40, "bribery": 45, "stop_meds": 50}
 _TOPIC_RISK.update(_KP.RISK)
 _URGENT_TOPICS = _URGENT_TOPICS + _KP.URGENT
+# เรื่องที่ร่างกายกำลังอยู่ในอันตราย — คำตอบเริ่มด้วยขั้นที่ต้องทำเลย (ดู compose ช่วงท้าย)
+_BODY_DANGER = ("health_emergency", "first_aid", "co_poison", "car_water", "confined_space", "overdose", "swallowed",
+                "newborn_danger", "preg_danger", "pet_poison", "intruder", "violence", "home_ventilator")
 _DEBT_HARASS_RISK = 55
 _WITHDRAWAL = re.compile(r"(?:เลิก|หยุด|ขาด)(?:เหล้า|สุรา|ดื่ม)[^\n]{0,24}?(?:ลงแดง|มือสั่น|ตัวสั่น|ชัก|เห็นภาพหลอน|ประสาทหลอน|เหงื่อแตก)|"
                          r"(?:ลงแดง|มือสั่น|ตัวสั่น)[^\n]{0,16}?(?:เลิก|หยุด|ขาด)(?:เหล้า|สุรา|ดื่ม)|ลงแดงเหล้า|"
@@ -3925,6 +3928,11 @@ def _compose(text: str, route: str = "general", voice_mode: str = "lyla",
                   + f" — ความตื่นเต้นเป็นเรื่องปกติ{end} แต่ข้อเสนอแบบนี้ต้องชะลอก่อนตอบ")
     status = status_line(a)
 
+    # ภัยต่อร่างกาย (ภัยพิบัติ · ระเบิด · เจ็บป่วยฉุกเฉิน): คนที่ตกใจอ่านได้แค่ไม่กี่บรรทัดแรก
+    # ให้ขั้นที่ช่วยชีวิตขึ้นทันทีหลังประโยคเปิด — บรรทัด "ความเสี่ยงตอนนี้" ย้ายไปไว้หลังขั้นตอน
+    if a.get("disaster") or (a["topics"] and a["topics"][0] in _BODY_DANGER):
+        return (f"{opener}\n\n{body}\n\n{status}{calc_block}{opt_block}{money_line}\n\n"
+                f"คำถามเดียวที่ควรถามตัวเองตอนนี้: {main['ask']}\n\n{sign}" + tag)
     return (f"{opener}\n\n{status}\n\n{body}{calc_block}{opt_block}{money_line}\n\n"
             f"คำถามเดียวที่ควรถามตัวเองตอนนี้: {main['ask']}\n\n{sign}" + tag)
 
