@@ -2360,6 +2360,23 @@ def run_kernel(request: Request, data: dict):
                 "ai_response": _last(str(raw)[:2000]), "risk_score": 0, "persona": "LYLA"}
 
 
+_RISK_TOPIC = {"debt": "หนี้", "health": "สุขภาพ", "work": "งาน", "family": "ครอบครัว", "love": "ความรัก", "money": "เงิน"}
+
+
+def _risk_note(a: dict) -> str:
+    """สรุปผลตรวจเรื่องด่วนเป็นคำสั้นๆ ให้สถานะใต้แชท — มาจากผลประเมิน ไม่ใช่ข้อความของผู้ใช้"""
+    a = a or {}
+    if a.get("crisis"):
+        return "พบสัญญาณด่วน · เตรียมเบอร์ช่วยเหลือ"
+    if a.get("scam"):
+        return "พบลักษณะมิจฉาชีพ"
+    if a.get("disaster"):
+        return "พบเรื่องภัยพิบัติ"
+    topics = [_RISK_TOPIC.get(t, "") for t in (a.get("topics") or [])]
+    topics = [t for t in topics if t]
+    return "ไม่พบเรื่องด่วน" + (" · เรื่อง" + "/".join(topics[:2]) if topics else "")
+
+
 def _run_kernel(request: Request, data: dict):
     # sync handler → FastAPI รันใน threadpool: การรอ Gemini (และ time.sleep ตอน retry)
     # จะไม่บล็อก event loop ของ worker เดียวที่ทุกคนใช้ร่วมกัน
@@ -2506,6 +2523,7 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
         try:
             _progress.mark("risk")
             k_assess = kernel_assess(user_input, human_state if _has_user_state(data.get("context")) else None) or {}
+            _progress.note("risk", _risk_note(k_assess))
         except Exception as e:
             print(f"⚠ kernel_assess: {type(e).__name__}")
     # [Risk: LOW] จากสถานะร่างกาย ขัดกับข้อความที่เสี่ยงชัด → บอก LLM ระดับจากข้อความแทน
@@ -2820,6 +2838,7 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
         if dis.get("kind") == "quake":
             try:
                 from core import quakes as _quakes
+                _progress.mark("quakes", "USGS · JMA")
                 quake_info = _quakes.recent(jma=True)
                 dis_ctx += " " + _quakes.llm_note(quake_info)
             except Exception as e:
@@ -2829,6 +2848,7 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
     if _hk or _HAZARD_ASK.search(user_input):
         try:
             from core import hazards as _hazards
+            _progress.mark("hazards", "GDACS")
             hazard_info = _hazards.recent(_hk)
             dis_ctx += " " + _hazards.llm_note(hazard_info)
         except Exception as e:
@@ -2937,6 +2957,7 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
         try:
             _progress.mark("numbers")
             calc_ctx = bridge_analyze(user_input).get("llm_ctx", "")
+            _progress.note("numbers", "engine_bridge · " + ("คิดจากตัวเลขในเรื่อง" if calc_ctx else "ไม่มีตัวเลขให้คิด"))
         except Exception as e:
             print(f"⚠ engine_bridge: {type(e).__name__}")
     extra_ctx = " ".join(p for p in [
@@ -2980,6 +3001,7 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
             from core.story_check import check as _st_check, llm_hint as _st_hint
             _sth = _st_hint(_st_check(user_input))
             if _sth:
+                _progress.mark("story", "story_check · เจอจุดที่เล่าไม่ตรงกัน")
                 effective += "\n\n" + _sth
         except Exception as e:
             print(f"⚠ story_check: {type(e).__name__}")
@@ -2987,6 +3009,8 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
             _progress.mark("people")
             from core.person_reading import read as _p_read, llm_hint as _p_hint
             _ph = _p_hint(_p_read(user_input))
+            if _ph:
+                _progress.note("people", "person_reading · อ่านท่าทีคนในเรื่องแล้ว")
             if _ph:
                 effective += "\n\n" + _ph
         except Exception:
@@ -3005,6 +3029,9 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
             _lh = _lab_hint(user_input)
             if _lh:
                 effective += "\n\n" + _lh
+            _hn = [n for n, h in (("ร่างกาย", _bh), ("ยาที่ใช้ร่วมกัน", _dh), ("ค่าแล็บ", _lh)) if h]
+            if _hn:
+                _progress.mark("health", "ตรวจ" + " · ".join(_hn))
             from core.human_needs import llm_hint as _n_hint
             _nh = _n_hint(user_input)
             if _nh:
@@ -3056,7 +3083,7 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
     if fast_path:
         result = {"route": route, "fast_path": True}
     elif full_run_decision:
-        _progress.mark("options")
+        _progress.mark("options", "decision engine")
         result = full_run_decision(payload)
     elif engine:
         _progress.mark("options")
@@ -3065,7 +3092,7 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
         reply = ""
         if llm:
             try:
-                _progress.mark("ai")
+                _progress.mark("ai", "Gemini")
                 reply = llm.generate_with_governance(
                     prompt=effective,
                     additional_context=(
@@ -3135,16 +3162,19 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
                                  vega_gates, g_lang),
             "answer_source": "kernel",
         })
+        _progress.note("options", "decision engine · ตอบจากสมการ ไม่ใช้ AI")
         result.setdefault("pattern", human_state)
         result.setdefault("risk_score", human_state.get("risk_score", 0))
         result.setdefault("bodhipakkhiya", core_result.get("bodhi_verdict", ""))
     else:
         result.setdefault("answer_source", "llm")
+        if result.get("answer_source") == "llm":
+            _progress.note("options", "decision engine · AI ช่วยเรียบเรียง")
         # ด่านสุดท้าย: ข้อความมีความเสี่ยงแต่ AI ไม่ได้ให้เบอร์ช่วยเหลือ → เติมบรรทัดเบอร์ (core/kernel_voice.ensure_safety_line)
         try:
             from core.kernel_voice import ensure_safety_line
             if isinstance(result.get("ai_response"), str):
-                _progress.mark("safety")
+                _progress.mark("safety", "ตรวจว่ามีเบอร์ช่วยเหลือครบ")
                 result["ai_response"] = ensure_safety_line(user_input, result["ai_response"], k_assess or None)
         except Exception as e:
             print(f"⚠ safety line: {type(e).__name__}")
