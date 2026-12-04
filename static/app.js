@@ -486,10 +486,14 @@ function takeAfterLogin(){
   try{ var o = JSON.parse(localStorage.getItem('kd-after-login') || 'null'); localStorage.removeItem('kd-after-login');
     return o && Date.now() - o.t < 1800000 && /^(upgrade|wallet)$/.test(o.w) ? o.w : ''; }catch(_){ return ''; }
 }
-function openUpgrade(){ var d = $('#dlg-up'); if(!d.open) d.showModal(); }
-$('#upgrade-pill').addEventListener('click', openUpgrade);
-$('#up-card').addEventListener('click', openUpgrade);
-$('#upgrade-pill').addEventListener('keydown', function(e){ if(e.key==='Enter' || e.key===' '){ e.preventDefault(); openUpgrade(); } });
+function openUpgrade(src){
+  var d = $('#dlg-up'); if(d.open) return; d.showModal();
+  /* นับว่าเปิดจากตรงไหน (รวมรายวัน ไม่มีข้อมูลส่วนตัว) — ไม่รอผล ไม่กวนผู้ใช้ */
+  try{ fetch('/api/upgrade-open', {method:'POST', credentials:'same-origin', keepalive:true, headers:{'Content-Type':'application/json'}, body: JSON.stringify({from: typeof src === 'string' ? src : ''})}).catch(function(){}); }catch(e){}
+}
+$('#upgrade-pill').addEventListener('click', function(){ openUpgrade('pill'); });
+$('#up-card').addEventListener('click', function(){ openUpgrade('card'); });
+$('#upgrade-pill').addEventListener('keydown', function(e){ if(e.key==='Enter' || e.key===' '){ e.preventDefault(); openUpgrade('pill'); } });
 $('#up-close').addEventListener('click', function(){ $('#dlg-up').close(); });
 $('#eq-close').addEventListener('click', function(){ $('#dlg-eq').close(); });
 document.addEventListener('click', function(e){ var a = e.target.closest('[data-axis]'); if(!a) return; e.preventDefault(); var d = $('#dlg-axis'); if(!d.open){ d.showModal(); d.scrollTop = 0; } });
@@ -2941,7 +2945,7 @@ async function send(textArg){
     Chat.persist(); refreshMe();
   }catch(e){
     var tg = Chat.s.items.find(function(x){ return x.id === sessId; }) || Chat.cur();
-    if(e.status === 402){ Limit.set(e.data && e.data.quota); Limit.ui(); openUpgrade(); }
+    if(e.status === 402){ Limit.set(e.data && e.data.quota); Limit.ui(); openUpgrade('paywall'); }
     /* ข้อความยาวเกิน: เดิมช่องพิมพ์ถูกล้างไปแล้ว คนที่เขียนมายาวต้องพิมพ์ใหม่ทั้งหมด — คืนข้อความให้ตัดให้สั้นลงได้เลย */
     if(e.status === 413 && !inp.value){ inp.value = text; autosize(); }
     /* เซิร์ฟเวอร์ล่มทั้งตัว (บทเรียนจาก Microsoft ล่มทั่วโลก): ข้อความ error ต้องมีเบอร์ฉุกเฉินเสมอ
@@ -3189,7 +3193,7 @@ async function sendMode(text, mode){
   }catch(e){
     var msg = (e.data && e.data.error && L2({ th: e.data.error, en: e.data.error_en })) || e.message;
     target().msgs.push({ r:'e', t: msg, ts: Date.now() }); Chat.persist(); toast(msg, true, 6000);
-    if(e.status === 402) openUpgrade();
+    if(e.status === 402) openUpgrade('paywall');
   }finally{
     busy = false; $('#send').disabled = false; th.parentNode && th.parentNode.removeChild(th); renderAll();
   }
@@ -3547,7 +3551,7 @@ addEventListener('keydown', function(e){ if(e.key === 'Escape') closeDrawer(); }
   document.addEventListener('visibilitychange', function(){ if(!document.hidden && Date.now() - Health.at > 60000) checkHealth(); });
   var changed = await refreshMe();
   if(changed){ Chat.load(); renderAll(); }
-  if(Auth.loggedIn){ var next = takeAfterLogin(); if(next === 'upgrade' && !Auth.premium) openUpgrade(); else if(next === 'wallet') location.href = '/static/wallet.html'; }
+  if(Auth.loggedIn){ var next = takeAfterLogin(); if(next === 'upgrade' && !Auth.premium) openUpgrade('after_login'); else if(next === 'wallet') location.href = '/static/wallet.html'; }
   await Cloud.pull();
   if(qs.get('new') === '1') Chat.create();
 })();

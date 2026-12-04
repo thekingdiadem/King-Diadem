@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parent.parent
 def test_premium_without_login_leads_to_login_and_back():
     js = front_page()
     assert "if(e.status === 401){ afterLogin('upgrade');" in js and "location.href = '/static/login.html'" in js
-    assert "if(next === 'upgrade' && !Auth.premium) openUpgrade();" in js
+    assert "if(next === 'upgrade' && !Auth.premium) openUpgrade('after_login');" in js
 
 
 def test_after_login_only_trusts_known_fresh_targets():
@@ -45,7 +45,7 @@ def test_premium_card_always_in_menu_but_respectful():
     css = (ROOT / "static/app.css").read_text(encoding="utf-8")
     js = front_page()
     assert 'id="up-card" data-buy' in html
-    assert "uc.classList.toggle('hide', !!Auth.premium)" in js and "$('#up-card').addEventListener('click', openUpgrade);" in js
+    assert "uc.classList.toggle('hide', !!Auth.premium)" in js and "$('#up-card').addEventListener('click', function(){ openUpgrade('card'); });" in js
     assert "body.kd-gentle .up-card{display:none!important}" in css
 
 
