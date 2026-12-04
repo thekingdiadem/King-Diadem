@@ -2,7 +2,8 @@
 from pathlib import Path
 
 JS = Path("static/cockpit_earth.js").read_text(encoding="utf-8")
-APP = Path("app.py").read_text(encoding="utf-8")
+# CSP แยกไปอยู่ core/http_guard.py แล้ว — อ่านทั้งสองไฟล์ ตรวจเหมือนเดิม
+APP = Path("app.py").read_text(encoding="utf-8") + Path("core/http_guard.py").read_text(encoding="utf-8")
 
 
 def test_shader_blends_two_crossfading_patches_for_day_and_lights():
