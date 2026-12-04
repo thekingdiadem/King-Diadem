@@ -421,7 +421,8 @@
   })();
 
   // สั่นมือถือตอนระเบิดและตอนชน (เหมือนเก้าอี้สั่นในโรงหนัง 4D) — เครื่องที่ไม่รองรับก็ข้ามไปเฉยๆ · ลดการเคลื่อนไหวไม่สั่น
-  function buzz(pat) { if (CALM()) return; try { if (navigator.vibrate) navigator.vibrate(pat); } catch (e) {} }
+  // ยังไม่เคยแตะจอ = เบราว์เซอร์ไม่ยอมให้สั่น และฟ้อง error ใน console ทุกครั้ง — สั่นเฉพาะหลังผู้ใช้แตะแล้ว
+  function buzz(pat) { if (CALM()) return; var ua = navigator.userActivation; if (ua && !ua.hasBeenActive) return; try { if (navigator.vibrate) navigator.vibrate(pat); } catch (e) {} }
 
   function ignite() {
     if (state !== 'idle') return;
