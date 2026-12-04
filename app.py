@@ -4020,8 +4020,6 @@ async def learn_page():
     return FileResponse("static/learn.html")
 
 
-# ── คู่มือเอาชีวิตรอดฉบับเต็ม (core/survival_guide.py) — HTML จากเซิร์ฟเวอร์ ไม่มีสคริปต์ เปิดได้แม้เน็ตช้า
-_SURVIVAL_HTML: dict = {}
 
 
 @app.get("/safe")
@@ -4056,57 +4054,9 @@ async def universe_page():
     return FileResponse("static/king_diadem_universe.html")
 
 
-@app.get("/survival")
-async def survival_page(lang: str = "th"):
-    from fastapi.responses import HTMLResponse
-    from core.survival_page import render
-    lang = "en" if lang == "en" else "th"
-    if lang not in _SURVIVAL_HTML:
-        _SURVIVAL_HTML[lang] = render(lang)
-    return HTMLResponse(_SURVIVAL_HTML[lang], headers={"Cache-Control": "public, max-age=3600"})
-
-
-_PREGNANCY_HTML: dict = {}
-
-
-@app.get("/pregnancy")
-async def pregnancy_page():
-    """คู่มือคุณแม่ตั้งครรภ์ (core/pregnancy_page.py) — HTML ล้วน ไม่มีสคริปต์ เปิดได้แม้เน็ตช้า"""
-    from fastapi.responses import HTMLResponse
-    from core.pregnancy_page import render
-    if "th" not in _PREGNANCY_HTML:
-        _PREGNANCY_HTML["th"] = render()
-    return HTMLResponse(_PREGNANCY_HTML["th"], headers={"Cache-Control": "public, max-age=3600"})
-
-
-@app.get("/api/survival")
-async def survival_api(lang: str = "th"):
-    from core.survival_guide import public
-    return public("en" if lang == "en" else "th")
-
-
-# ── แผ่นดินไหวล่าสุด (USGS) — สาธารณะ แคช 5 นาที ใช้กับลูกโลก/การ์ดในแชทได้
-@app.get("/api/hazards")
-async def hazards_recent():
-    """พายุ น้ำท่วม ภูเขาไฟ ภัยแล้ง ไฟป่า ทั่วโลก (GDACS) — สาธารณะ แคช 10 นาที"""
-    from core import hazards
-    return await run_in_threadpool(hazards.recent)
-
-
-@app.get("/api/quakes")
-async def quakes_recent(scope: str = ""):
-    """scope=map → จุดบนลูกโลก 7 วัน (ใกล้ไทย M3.5+ · ทั่วโลก M5.5+) · ค่าเริ่ม = สรุป 24 ชม. แบบที่แชทใช้"""
-    from core import quakes
-    if scope == "map":
-        return await run_in_threadpool(quakes.map_points)
-    return await run_in_threadpool(quakes.recent)
-
-
-@app.get("/api/choice-lab")
-async def choice_lab_api(on: str = ""):
-    """ลองกดทางออกแล้วดู R = (D × E × T) / C ขยับ (หน้า Universe) — คำนวณด้วยสมการจริง ไม่ใช้ AI ไม่เก็บข้อมูล"""
-    from AI.freedom_signal import choice_lab
-    return choice_lab([x for x in on.split(",")[:8] if x])
+# ── คู่มือเอาชีวิตรอด · คู่มือคุณแม่ · ภัยพิบัติ/แผ่นดินไหวทั่วโลก · ห้องลองทางเลือก → core/guides_world.py ──
+from core.guides_world import router as _guides_world_router  # noqa: E402
+app.include_router(_guides_world_router)
 
 
 # ── โหมด DriftZero: ตรวจการตัดสินใจขององค์กร/โครงการตามเฟรมเวิร์ค DriftZero (ENGINE/driftzero.py)
