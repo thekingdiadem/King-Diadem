@@ -74,3 +74,13 @@ def test_rumor_points_to_official_checker():
 
 def test_bank_heist_movie_is_not_a_robbery():
     assert kv.assess("ปล้นธนาคารในหนังสนุกมาก")["topics"][:1] != ["robbery"]
+
+
+def test_kidney_patient_who_cannot_lie_flat_goes_to_er():
+    """ไตวาย + หอบ นอนราบไม่ได้ = น้ำท่วมปอด ต้องโทร 1669 ไม่ใช่ปลอบเรื่องผลวินิจฉัย"""
+    step = _first_step(kv.compose("พ่อเป็นไตวาย หอบ นอนราบไม่ได้"))
+    assert "1669" in step and "ห้ามจับนอนราบ" in step
+
+
+def test_kidney_diet_question_still_gets_the_care_plan():
+    assert kv.assess("เป็นโรคไตระยะ 3 กินอะไรได้บ้าง")["topics"][:1] != ["kidney_danger"]

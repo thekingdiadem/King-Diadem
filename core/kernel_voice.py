@@ -1018,6 +1018,16 @@ TOPICS = [
         ],
         "ask": "อะไรทำให้อยากหยุดยาตอนนี้ — ผลข้างเคียง หรือรู้สึกว่าไม่ต้องใช้แล้ว?",
     }),
+    # สมาคมโรคไตฯ: คนไข้ไตที่หอบ/นอนราบไม่ได้ (น้ำท่วมปอด) ใจสั่น-อ่อนแรง (โพแทสเซียมสูง) ซึม-ชัก = ห้องฉุกเฉิน
+    ("kidney_danger", [re.compile(r"(?:ไตวาย|ไตเสื่อม|โรคไต|ฟอกไต|ล้างไต)[^\n]{0,40}?(?:หอบ|นอนราบไม่ได้|เหนื่อยมาก|ใจสั่น|แขนขาอ่อนแรง|ซึม|สับสน|ชัก|อาเจียนไม่หยุด)|(?:หอบ|นอนราบไม่ได้|ใจสั่น|ซึม|ชัก)[^\n]{0,40}?(?:ไตวาย|โรคไต|ฟอกไต|ล้างไต)")], {
+        "open": ["คนเป็นโรคไตที่มีอาการแบบนี้ ต้องไปห้องฉุกเฉินตอนนี้ ไม่ต้องรอนัด"],
+        "paths": [
+            "โทร 1669 ตอนนี้ — หอบหรือนอนราบไม่ได้ ให้นั่งพิง ห้อยขา ห้ามจับนอนราบ และงดดื่มน้ำเพิ่ม",
+            "ใจสั่น ชีพจรช้า หรือแขนขาอ่อนแรง อาจเป็นโพแทสเซียมสูง — หยุดผลไม้ น้ำผลไม้ และสมุนไพรทุกชนิด แล้วไปโรงพยาบาลทันที",
+            "เอาสมุดนัด ยาที่กินอยู่ และบอกหมอว่าเป็นไตระยะไหน หรือฟอกไตครั้งล่าสุดเมื่อไร",
+        ],
+        "ask": "ตอนนี้ผู้ป่วยยังรู้สึกตัวและพูดคุยได้ไหม?",
+    }),
     ("diagnosis", [DIAGNOSIS], {
         "open": ["ข่าวแบบนี้หนักมาก ไม่ต้องรู้ทุกอย่างวันนี้ — ไปทีละขั้นได้"],
         "paths": [
@@ -2553,6 +2563,11 @@ EN_TOPIC = {
         "Use the 1669 app if you have it — it sends your GPS location. Stay with the patient.",
         "If it's safe and someone else can drive, head to the nearest emergency room."],
         "Is the patient still breathing and responsive?"),
+    "kidney_danger": ("With kidney disease, these signs mean the emergency room now — don't wait for the appointment.", [
+        "Call 1669 now. Short of breath or can't lie flat: sit up with legs down, don't lay them flat, no extra fluids.",
+        "Palpitations, slow pulse or weak limbs may be high potassium — stop fruit, juice and herbal products and go to hospital now.",
+        "Bring the appointment book and medicines, and tell staff the CKD stage or last dialysis session."],
+        "Is the patient still awake and able to talk?"),
     "robbery": ("Your life matters more than anything they can take.", [
         "If they're still there: hand things over, don't resist or grab the weapon, move slowly with your hands visible — if you can get to people, drop your things and go.",
         "Once safe, call 191 (police, Thailand): where it happened, what they looked like, the weapon, vehicle and direction. Injured: 1669.",
@@ -2649,7 +2664,7 @@ OFFER = {
 
 
 # เรื่องฉุกเฉิน/เปราะบาง: ขั้นของเรื่องนั้นต้องครบ ไม่แบ่งที่ให้หัวข้อรอง และไม่ผ่านสภา 5 เสียง
-_URGENT_TOPICS = ("burden", "car_water", "co_poison", "confined_space", "home_ventilator", "forced_marriage", "intruder", "post_harm", "post_danger", "newborn_danger", "preg_danger", "titan_exit", "minor_adult", "trafficking", "overdose", "swallowed", "en_assault", "en_infant_fever", "en_preg_bleed", "en_spiked", "online_grooming", "household", "pet_poison", "violence", "health_emergency", "scam", "warning", "help", "line_busy", "robbery", "power_line_down", "insulin_heat", "basic", "someone", "stop_meds",
+_URGENT_TOPICS = ("burden", "car_water", "co_poison", "confined_space", "home_ventilator", "forced_marriage", "intruder", "post_harm", "post_danger", "newborn_danger", "preg_danger", "titan_exit", "minor_adult", "trafficking", "overdose", "swallowed", "en_assault", "en_infant_fever", "en_preg_bleed", "en_spiked", "online_grooming", "household", "pet_poison", "violence", "health_emergency", "scam", "warning", "help", "kidney_danger", "line_busy", "robbery", "power_line_down", "insulin_heat", "basic", "someone", "stop_meds",
                   "sexual_abuse", "sextortion", "first_aid", "missing", "drunk_drive", "panic", "psychosis", "eating")
 # หัวข้อที่ต้องเป็นเรื่องของตัวผู้ใช้เอง (ไม่นับคำที่อยู่ในประโยคเล่าถึงวิกฤตของคนอื่น)
 _OWN_ONLY = ("warning", "grief")
@@ -2695,7 +2710,7 @@ _TOPIC_RISK = {"intrusive": 55, "post_harm": 85, "post_danger": 85, "newborn_dan
 _TOPIC_RISK.update(_KP.RISK)
 _URGENT_TOPICS = _URGENT_TOPICS + _KP.URGENT
 # เรื่องที่ร่างกายกำลังอยู่ในอันตราย — คำตอบเริ่มด้วยขั้นที่ต้องทำเลย (ดู compose ช่วงท้าย)
-_BODY_DANGER = ("line_busy", "robbery", "power_line_down", "health_emergency", "first_aid", "co_poison", "car_water", "confined_space", "overdose", "swallowed",
+_BODY_DANGER = ("kidney_danger", "line_busy", "robbery", "power_line_down", "health_emergency", "first_aid", "co_poison", "car_water", "confined_space", "overdose", "swallowed",
                 "newborn_danger", "preg_danger", "pet_poison", "intruder", "violence", "home_ventilator")
 _DEBT_HARASS_RISK = 55
 _WITHDRAWAL = re.compile(r"(?:เลิก|หยุด|ขาด)(?:เหล้า|สุรา|ดื่ม)[^\n]{0,24}?(?:ลงแดง|มือสั่น|ตัวสั่น|ชัก|เห็นภาพหลอน|ประสาทหลอน|เหงื่อแตก)|"
