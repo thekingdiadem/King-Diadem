@@ -2558,9 +2558,14 @@ def _run_kernel(request: Request, data: dict):
     if not user_input.strip():
         return JSONResponse({"error": "พิมพ์ข้อความก่อนนะคะ"}, status_code=400)   # เดิม 200 — ไม่ตรงกับ endpoint อื่น
     # เดิมไม่จำกัดความยาว — ข้อความ 1MB ถูกส่งเข้า LLM (ค่าใช้จ่าย) และเก็บลง log ทั้งก้อน
+    # แต่คนที่กำลังจะไม่ไหวมักเล่ายาว — ข้อความยาวที่มี "อยากตาย" เคยได้แค่ "ยาวเกิน" ไม่มีเบอร์สายด่วนเลย
+    # เรื่องฉุกเฉินจึงยังได้คำตอบ (ตอบจากสมการ ไม่ใช้ AI ไม่หักโควตา) · เรื่องทั่วไปยังให้สรุปให้สั้นลงเหมือนเดิม
+    too_long_urgent = False
     if len(user_input) > _MAX_INPUT_CHARS:
-        return JSONResponse({"error": f"ข้อความยาวเกิน {_MAX_INPUT_CHARS} ตัวอักษร — ลองสรุปให้สั้นลงนะคะ"},
-                            status_code=413)
+        if not _urgent_text(user_input):
+            return JSONResponse({"error": f"ข้อความยาวเกิน {_MAX_INPUT_CHARS} ตัวอักษร — ลองสรุปให้สั้นลงนะคะ"},
+                                status_code=413)
+        too_long_urgent = True
 
     email = _session_email(request, "anonymous")
     _identity = email if email != "anonymous" else _client_ip(request)
@@ -2570,7 +2575,10 @@ def _run_kernel(request: Request, data: dict):
             status_code=429
         )
 
-    ticket, denied = _charge(email, request, "run")
+    if too_long_urgent:
+        ticket, denied = {"mode": "unmetered"}, None
+    else:
+        ticket, denied = _charge(email, request, "run")
     if denied and _urgent_text(user_input):
         # โควตาหมดแต่ข้อความเป็นเรื่องฉุกเฉิน (อยากตาย ถูกทำร้าย ไม่มีข้าวกิน กินยาเกินขนาด) — เดิมได้หน้าจ่ายเงิน 402
         # ไม่มีเบอร์สายด่วนเลย · ตอนนี้ตอบฟรีจากสมการ (ไม่ใช้ AI จึงไม่มีต้นทุน) พร้อมเบอร์ที่ตรงเรื่อง
