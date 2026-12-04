@@ -64,3 +64,14 @@ async def choice_lab_api(on: str = ""):
     """ลองกดทางออกแล้วดู R = (D × E × T) / C ขยับ (หน้า Universe) — คำนวณด้วยสมการจริง ไม่ใช้ AI ไม่เก็บข้อมูล"""
     from AI.freedom_signal import choice_lab
     return choice_lab([x for x in on.split(",")[:8] if x])
+
+
+# ── รูปแบบการระบาด (ENGINE/outbreak_pattern.py) — ใส่ตัวเลขแล้วเห็นว่าอีกกี่วันโรงพยาบาลจะเต็ม และต้องทำอะไรในระยะนั้น
+# คำนวณล้วน ไม่ใช้ AI ไม่เก็บอะไร · ค่าที่ผิดรูปหรือเกินขอบเขตได้ ok=false บอกว่าขาดอะไร (ไม่เดาแทน)
+@router.get("/api/outbreak")
+async def outbreak(cases: str = "", doubling: str = "", capacity: str = "", severe: str = "", days: int = 30):
+    from ENGINE.outbreak_pattern import assess, project
+    out = assess(cases, doubling, capacity, severe)
+    if out.get("ok"):
+        out["curve"] = project(cases, doubling, days)
+    return out

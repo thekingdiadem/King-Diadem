@@ -38,6 +38,9 @@ _ES_STRONG = {"quiero", "estoy", "tengo", "hola", "gracias", "ayuda", "morir", "
               "perro", "gato", "embarazada", "fiebre", "dolor", "cabeza", "pierna", "brazo", "levantarse", "hinchado", "hinchada"}
 
 
+_ENSO = re.compile(r"\b(?:el|la) ?ni[ñn][oa]\b")
+
+
 def detect_lang(text) -> str:
     """เดาภาษาจากตัวอักษร: ไทย → th · ฮันกึล → ko · คานะ → ja · ฮั่น → zh · ละติน → es/en
     ไม่มีตัวอักษรเลย ("555", "?") → th (ภาษาหลักของแอป) · อักษรอื่น → en (คนอ่านได้มากกว่าไทย)"""
@@ -50,7 +53,8 @@ def detect_lang(text) -> str:
         return "ja"
     if _HAN.search(t):
         return "zh"
-    low = t.lower()
+    # "El Niño" "La Niña" เป็นคำทับศัพท์ที่ทุกภาษาใช้ — "El Nino this year what to prepare" เคยถูกเดาเป็นสเปน (ได้คำตอบภาษาสเปน)
+    low = _ENSO.sub(" ", t.lower())
     words = set(re.findall(r"[a-záéíóúüñ]+", low))
     # สระมีเครื่องหมาย (mamá, desmayó) ก็บอกว่าเป็นสเปน — "mi mamá se desmayó" เคยถูกเดาเป็นอังกฤษ
     if _ES_CHARS.search(low) or re.search(r"[áéíóú]", low) or len(words & _ES_WORDS) >= 2 or words & _ES_STRONG:

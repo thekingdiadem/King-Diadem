@@ -1,12 +1,12 @@
 """
-scripts/build_system_map.py — สร้างแผนผังระบบ (#system-map ใน static/index.html) ใหม่จาก repo จริง
+scripts/build_system_map.py — สร้างแผนผังระบบ (static/system_map.json) ใหม่จาก repo จริง
 
 แผนผังเดิมเขียนมือ เลยค้างอยู่ที่ commit เก่า: ไฟล์ที่ต่อเข้าระบบแล้วยังขึ้นว่า "วิสัยทัศน์" และไฟล์ใหม่ไม่อยู่ในแผนผัง
 สคริปต์นี้เก็บคำอธิบายเดิมไว้ทั้งหมด แล้วคำนวณสิ่งที่วัดได้ใหม่ทุกครั้ง:
   · จำนวนบรรทัด · ไฟล์ที่ย้ายไป legacy/ · ไฟล์ Python ที่ app.py เรียกถึงจริง (boot = โหลดตอนเปิดเซิร์ฟเวอร์, request = โหลดตอนมีข้อความ)
   · เส้นเชื่อม (edges) จากการ import จริง — หน้าจักรวาลใช้วาดเส้นระหว่างชิ้นส่วน
 
-รัน:  SECRET_KEY=x python scripts/build_system_map.py           → เขียนลง static/index.html
+รัน:  SECRET_KEY=x python scripts/build_system_map.py           → เขียนลง static/system_map.json
       SECRET_KEY=x python scripts/build_system_map.py --check   → ไม่เขียน แค่บอกว่าแผนผังตรงกับ repo ไหม (exit 1 ถ้าไม่ตรง)
 """
 from __future__ import annotations
@@ -82,10 +82,13 @@ def head_commit(fallback: str = "") -> str:
 
 
 def embedded() -> dict:
-    """แผนผังที่ฝังอยู่ใน static/index.html (คำอธิบายไฟล์ทั้งหมดเก็บไว้ที่นี่)"""
-    with open(INDEX, encoding="utf-8") as f:
-        m = _MAP_RE.search(f.read())
-    return json.loads(m.group(2)) if m else {"commit": "", "files": [], "edges": []}
+    """แผนผังชุดล่าสุดใน static/system_map.json (คำอธิบายไฟล์ทั้งหมดเก็บไว้ที่นี่)
+    เดิมฝังไว้ใน static/index.html ด้วย ~330KB — ย้ายออกให้หน้าแรกเบา หน้าเว็บโหลดไฟล์นี้ตามหลังเอง"""
+    try:
+        with open(JSON_OUT, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {"commit": "", "files": [], "edges": []}
 
 
 def line_count(path: str) -> int:
@@ -391,26 +394,15 @@ def build(old: dict, loaded=None) -> dict:
 
 
 def main() -> int:
-    html = open(INDEX, encoding="utf-8").read()
-    m = _MAP_RE.search(html)
-    if not m:
-        print("ไม่พบ #system-map ใน static/index.html")
+    old = embedded()
+    if not old.get("files"):
+        print("ไม่พบแผนผังเดิมใน static/system_map.json")
         return 1
-    old = json.loads(m.group(2))
     new = build(old)
     if "--check" in sys.argv:
         same = [(r[0], r[2]) for r in old.get("files", [])] == [(r[0], r[2]) for r in new["files"]]
-        try:
-            side = json.load(open(JSON_OUT, encoding="utf-8"))
-            same = same and [(r[0], r[2]) for r in side.get("files", [])] == [(r[0], r[2]) for r in new["files"]]
-        except (OSError, ValueError):
-            same = False
         print("แผนผังตรงกับ repo" if same else "แผนผังไม่ตรงกับ repo — รัน scripts/build_system_map.py")
         return 0 if same else 1
-    payload = json.dumps(new, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-    html = html[:m.start(2)] + payload + html[m.end(2):]
-    with open(INDEX, "w", encoding="utf-8") as f:
-        f.write(html)
     with open(JSON_OUT, "w", encoding="utf-8") as f:
         f.write(json.dumps(new, ensure_ascii=False, separators=(",", ":")))
     live = sum(1 for r in new["files"] if r[2] in ("boot", "request"))

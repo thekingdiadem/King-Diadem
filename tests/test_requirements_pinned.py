@@ -21,3 +21,25 @@ def test_installed_opentelemetry_accepts_fastapi_call():
     """เรียกแบบเดียวกับ fastapi/telemetry/_asgi.py — ถ้าอัปเกรดแล้วรูปแบบเปลี่ยน เทสต์นี้ล้มก่อนถึงผู้ใช้"""
     from opentelemetry import _logs
     _logs.get_logger("fastapi", "0", None, schema_url="https://opentelemetry.io/schemas/1.11.0")
+
+
+def test_every_installed_dependency_of_a_pinned_package_is_pinned_too():
+    """ไลบรารีที่ตัวที่ล็อกไว้ดึงมาเอง (บนเครื่องนี้) ต้องอยู่ใน requirements.txt ด้วย — ไม่งั้นวันที่ออกรุ่นใหม่ เว็บพังตอน deploy"""
+    import importlib.metadata as m
+    from packaging.requirements import Requirement
+    pins = {n.replace("_", "-") for n in _pins()}
+    seen, todo = set(), list(pins)
+    while todo:
+        try:
+            reqs = m.requires(todo.pop()) or []
+        except m.PackageNotFoundError:
+            continue
+        for r in reqs:
+            req = Requirement(r)
+            if req.marker and not req.marker.evaluate({"extra": ""}):
+                continue                            # เฉพาะ Windows / Python เก่า / extra ที่ไม่ได้ใช้
+            name = req.name.lower().replace("_", "-")
+            if name not in seen:
+                seen.add(name)
+                todo.append(name)
+    assert sorted(seen - pins) == []

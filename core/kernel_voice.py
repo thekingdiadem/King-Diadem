@@ -134,6 +134,12 @@ _ASSET = r"(?:ทอง(?!เที่ยว|หล่อ)|หุ้น(?!ส่
 _INVEST_ASSET = re.compile(r"ลงทุน\S{0,6}?" + _ASSET + r"|(?:ซื้อ|เล่น|ออม|เทรด)\S{0,2}?" + _ASSET, re.I)
 
 from core.thai_signals import INTRUDER_NIGHT as _TS_INTRUDER, BREAK_IN_NOW as _TS_BREAK_IN
+# ข้อความขอความช่วยเหลือสั้นๆ ที่ไม่บอกว่าเกิดอะไร ("ฉุกเฉินด่วนมาก" "1669 โทรไม่ติด" "ส่งรถมาทีไม่ไหวแล้ว")
+# เดิมได้ "เขียนสิ่งที่เกิดขึ้นเป็นประโยคเดียว" หรือแย่กว่านั้น — "ส่งรถมาที" เคยได้คำแนะนำผ่อนรถ
+_SOS = re.compile(r"ฉุกเฉิน\S{0,4}?ด่วน|รถพยาบาล\S{0,4}?(?:ด่วน|มา)|ส่งรถ(?:พยาบาล|กู้ภัย)\S{0,4}?มา"
+                  r"|ส่งรถมา\S{0,4}?(?:ไม่ไหวแล้ว|ด่วน)|(?:1669|191|1784)[^\n]{0,6}?โทรไม่ติด|โทร[^\n]{0,6}?(?:1669|191|1784)[^\n]{0,4}?ไม่ติด"
+                  r"|ขอความช่วยเหลือ\S{0,4}?ด่วน")
+
 TOPICS = [
     # รอบหาบั๊กทุกไฟล์: หัวข้อเหล่านี้เคยตกไปทาง "ขอเรียงเรื่องนี้ให้เห็นเป็นขั้นก่อน"
     ("overdose", [OVERDOSE], {
@@ -467,7 +473,17 @@ TOPICS = [
         ],
         "ask": "มีใครสักคนในที่นั้นที่อยู่ข้างคุณได้บ้างไหม?",
     }),
-    ("help", [HELP_ONLY], {
+    # 1669 โทรไม่ติด: บอกทางสำรองที่ทำได้ทันที (ข้อมูลไลล่า PR #345 · 1669 ฟรี 24 ชม. · แอปของ สพฉ. ส่งพิกัด GPS ได้)
+    ("line_busy", [re.compile(r"(?:1669|191|1784)[^\n]{0,6}?(?:โทรไม่ติด|ไม่มีคนรับ|สายไม่ว่าง)|โทร[^\n]{0,6}?(?:1669|191|1784)[^\n]{0,4}?(?:ไม่ติด|ไม่มีคนรับ)")], {
+        "open": ["สายไม่ว่างไม่ได้แปลว่าไม่มีคนช่วย — ลองทางสำรองพร้อมกันได้เลย"],
+        "paths": [
+            "กดโทร 1669 ซ้ำทันที (ฟรี 24 ชม.) และให้คนข้างๆ โทร 191 พร้อมกัน บอกว่ามีคนเจ็บป่วยฉุกเฉิน ตำรวจประสานรถพยาบาลให้ได้",
+            "ถ้ามีแอปแจ้งเหตุ 1669 ของ สพฉ. ในเครื่อง ใช้แจ้งเหตุได้ ระบบส่งพิกัดให้เอง — ระหว่างรอ ดูแลผู้ป่วยต่อ อย่าทิ้งไว้คนเดียว",
+            "ถ้ารอไม่ได้และพาไปเองได้ปลอดภัย ให้คนอื่นขับ พาไปห้องฉุกเฉินที่ใกล้ที่สุด — คุณนั่งดูแลผู้ป่วย",
+        ],
+        "ask": "ตอนนี้ผู้ป่วยยังหายใจและรู้สึกตัวอยู่ไหม?",
+    }),
+    ("help", [HELP_ONLY, _SOS], {
         "open": ["ฉันอยู่ตรงนี้ — เล่ามาได้เลยว่าเกิดอะไรขึ้น"],
         "paths": [
             f"ถ้าอยู่ในอันตรายตอนนี้ โทร {HOTLINE_POLICE} · บาดเจ็บหรือเจ็บป่วยฉุกเฉิน โทร {HOTLINE_EMS}",
@@ -585,7 +601,14 @@ TOPICS = [
         "ask": "ตอนนี้เรื่องไหนที่ดึงแรงคุณไปมากที่สุด — หรือถ้ากำลังทำรายงาน อยากได้ข้อมูลด้านไหนเพิ่ม?",
     }),
     # "กินจนอิ่มหายใจไม่ออก" "ขำจนหายใจไม่ออก" "งานเยอะจนหายใจไม่ออก" เป็นสำนวน ไม่ใช่หายใจไม่ได้จริง
-    ("health_emergency", [re.compile(r"เจ็บหน้าอก(?!\S{0,10}?(?:เพราะ|จาก)\S{0,3}?(?:ไอ|อกหัก|เล่นเวท|ยกเวท|ออกกำลัง))"), "แน่นหน้าอก",   # "เจ็บหน้าอกนิดหน่อยเพราะไอหนัก" ไม่ใช่หัวใจ
+    ("health_emergency", [
+                          # ชุดข้อมูลไลล่า (PR #345): ประโยคจริงตอนตกใจที่เคยหลุด
+                          re.compile(r"(?:พ่อ|แม่|ลูก|เด็ก|น้อง|ยาย|ตา|ปู่|ย่า|สามี|ภรรยา|แฟน|คน)\S{0,4}?(?:ล้มตึง|ตาค้าง|ช็อก(?:ไปแล้ว|หมดสติ|ล้ม|ไม่รู้สึกตัว)|ตัวเย็นเฉียบ|ไม่ขยับ(?:เลย)?\s*$)"),
+                          "เรียกไม่รู้เรื่อง", "หายใจเฮือก", "ชีพจรไม่มี", "คลำชีพจรไม่เจอ",
+                          re.compile(r"หอบ\S{0,8}?พูดไม่(?:ได้|เป็นประโยค)|แน่นอก\S{0,10}?เหงื่อแตก|เหงื่อแตก\S{0,10}?แน่นอก"),
+                          re.compile(r"(?:เครื่องวัด|ออกซิเจน|ค่าออก)\S{0,6}?\s*[5-8]\d(?!\d)[^\n]{0,15}?(?:ซึม|หอบ|เหนื่อย|ปากเขียว)"),
+                          re.compile(r"(?:พัง|ถล่ม|ทรุด)\S{0,6}?ทับ(?:คน|ขา|ตัว)|ทับ\S{0,4}?(?:ขา|ตัว)\S{0,4}?ออกไม่ได้|เสาไฟ\S{0,6}?ล้ม\S{0,8}?(?:ทับ|พาด)"),
+                          re.compile(r"เจ็บหน้าอก(?!\S{0,10}?(?:เพราะ|จาก)\S{0,3}?(?:ไอ|อกหัก|เล่นเวท|ยกเวท|ออกกำลัง))"), "แน่นหน้าอก",   # "เจ็บหน้าอกนิดหน่อยเพราะไอหนัก" ไม่ใช่หัวใจ
                           re.compile(r"^(?![\s\S]*(?:อิ่ม|ขำ|หัวเราะ|งานเยอะ|งานล้น|ภาระ|หนี้)\S{0,8}?หายใจไม่(?:ค่อย)?(?:ออก|ได้))(?![\s\S]*หายใจไม่(?:ค่อย)?(?:ออก|ได้)\S{0,4}?(?:ถ้า|หากไม่|ขาด|เพราะ(?:เธอ|เขา|คิดถึง)))[\s\S]*?หายใจไม่(?:ค่อย)?(?:ออก|ได้)"), "หมดสติ", "ชักเกร็ง", "ชักกระตุก",
                           "ชักไม่หยุด", re.compile(r"(?:ลูก|เด็ก|หลาน|ทารก|น้อง)\S{0,8}?ชัก(?!ชวน|จูง|ธง|ช้า|ว่าว|ใย)"),
                           re.compile(r"ปวดท้อง\S{0,4}?(?:ขวาล่าง|ด้านขวาล่าง)[^\n]{0,20}?ไข้|ไข้[^\n]{0,20}?ปวดท้อง\S{0,4}?ขวาล่าง"),
@@ -1688,6 +1711,18 @@ EVERYDAY = [
         ],
         "ask": "ตอนนี้มีเงินสำรองพอใช้กี่เดือน ถ้ารายได้หยุดพรุ่งนี้?",
     }),
+    # โรงพยาบาลเต็ม — ช่วงระบาดหนัก คนต้องรู้ว่าทำอะไรได้เองที่บ้าน และเมื่อไหร่ต้องไปทันที (ENGINE/outbreak_pattern.PHASES)
+    ("hospital_full", re.compile(r"(?:โรง ?พยาบาล|โรงบาล|รพ\.?|ไอซียู|ICU)\S{0,10}(?:เต็ม|ไม่ว่าง|ไม่รับ|ไม่มีที่)|เตียง(?:ผู้ป่วย|คนไข้|ไอซียู|ICU|รพ\.?|โรงพยาบาล)?\S{0,4}(?:เต็มหมด|ไม่ว่าง|ไม่มีว่าง)|"
+                                r"ไม่มีเตียง(?!นอน)|หาเตียงไม่ได้|รอเตียง|"
+                                r"(?i:\bhospitals? (?:is |are )?(?:full|overwhelmed|turning people away)\b|\bno (?:hospital )?beds?\b)"), {
+        "open": ["โรงพยาบาลเต็มไม่ได้แปลว่าหมดทาง — ดูแลที่บ้านอย่างเป็นระบบ และรู้ให้ชัดว่าเมื่อไหร่ต้องไปทันที"],
+        "paths": [
+            "ไปทันที/โทร 1669 ต่อไม่หยุด ถ้า: หายใจลำบาก เจ็บแน่นหน้าอก ซึมหรือสับสน ริมฝีปากเขียว หรือออกซิเจนปลายนิ้วต่ำกว่า 94%",
+            "ดูแลที่บ้าน: คนดูแลคนเดียวใส่หน้ากาก เปิดหน้าต่าง ให้ดื่มน้ำบ่อย ยาลดไข้ตามฉลาก — วัดไข้และออกซิเจนแล้วจดเวลาไว้ทุก 4–6 ชั่วโมง",
+            "เตรียมข้อความสั้นส่งกู้ภัย/อสม.: ชื่อ · อายุ · โรคประจำตัว · ค่าออกซิเจน · ตำแหน่ง · เบอร์ — แยกผู้สูงอายุและคนมีโรคประจำตัวออกจากผู้ป่วยคนละห้อง",
+        ],
+        "ask": "ตอนนี้ผู้ป่วยหายใจเป็นยังไง และมีเครื่องวัดออกซิเจนปลายนิ้วไหมคะ?",
+    }),
     ("outbreak", re.compile(r"โรคระบาด|ไวรัส\S{0,6}(?:ใหม่|ระบาด)|ระบาด\S{0,6}(?:ใหม่|อีก)|โควิด\S{0,8}(?:กลับมา|ระบาด)|pandemic", re.I), {
         "open": ["ข่าวโรคระบาดทำให้กังวลได้ — ทำสิ่งที่ได้ผลจริงไม่กี่อย่าง แล้วตามข่าวแค่จากทางการ"],
         "paths": [
@@ -1696,6 +1731,34 @@ EVERYDAY = [
             "ดูแลกลุ่มเสี่ยงในบ้าน (ผู้สูงอายุ คนมีโรคประจำตัว) เป็นพิเศษ — มีไข้สูง หอบเหนื่อย ไปโรงพยาบาลเร็ว ไม่รอ",
         ],
         "ask": "ในบ้านมีผู้สูงอายุหรือคนมีโรคประจำตัวไหม?",
+    }),
+    # เอลนีโญ / ลานีญา — รู้ล่วงหน้าเป็นเดือน เตรียมทัน (NOAA CPC · กรมอุตุนิยมวิทยา) · คู่มือเต็ม /survival#enso
+    ("enso", re.compile(r"(?=.*(?:เอล ?นี ?โญ|\\bel ?ni[ñn]o\\b))(?=.*(?:ลา ?นี ?ญา|\\bla ?ni[ñn]a\\b))|\benso\b", re.I | re.S), {
+        "open": ["เอลนีโญกับลานีญารู้ล่วงหน้าเป็นเดือน — มันเพิ่มโอกาสเกิดภัย ไม่ได้แปลว่าต้องเกิดแน่ แต่เตรียมตอนนี้ทันเสมอ"],
+        "paths": [
+            "เอลนีโญ = มักร้อนและแล้งกว่าปกติ: กักเก็บน้ำ ซ่อมรอยรั่ว เตรียมหน้ากาก N95 ช่วงหมอกควัน และที่เย็นให้ผู้สูงอายุกับเด็ก",
+            "ลานีญา = มักฝนมากและน้ำท่วมง่าย: ลอกท่อ ยกของสำคัญขึ้นที่สูง เตรียมถุงยังชีพ และรู้ทางไปที่สูงใกล้บ้าน",
+            "ติดตามประกาศจากกรมอุตุนิยมวิทยาและ ปภ. 1784 · เกษตรกรปรึกษาเกษตรอำเภอเรื่องรอบปลูกและพืชที่ใช้น้ำน้อย",
+        ],
+        "ask": "บ้านอยู่ในพื้นที่ที่เคยแล้ง หรือเคยน้ำท่วมมาก่อนคะ?",
+    }),
+    ("enso_la", re.compile(r"ลา ?นี ?ญา|\\bla ?ni[ñn]a\\b", re.I), {
+        "open": ["ลานีญามักทำให้ฝนมากกว่าปกติ น้ำท่วมและดินถล่มง่ายขึ้น — เตรียมตอนนี้ทันเสมอ (เพิ่มโอกาส ไม่ใช่ต้องเกิดแน่)"],
+        "paths": [
+            "รู้ทางไปที่สูงใกล้บ้านอย่างน้อย 2 ทาง · ยกเอกสาร ยา และเครื่องใช้ไฟฟ้าขึ้นที่สูงไว้ก่อน",
+            "เตรียมถุงยังชีพ: น้ำ อาหารแห้ง 3 วัน ยาประจำตัว ไฟฉาย พาวเวอร์แบงก์ เอกสารในถุงกันน้ำ",
+            "บ้านริมน้ำหรือตีนเขา: ติดตามประกาศกรมอุตุนิยมวิทยาและ ปภ. 1784 — สั่งอพยพเมื่อไหร่ ไปทันที อย่ารอน้ำถึงบ้าน",
+        ],
+        "ask": "บ้านอยู่ริมน้ำ ที่ลุ่ม หรือใกล้ภูเขาคะ?",
+    }),
+    ("enso_el", re.compile(r"เอล ?นี ?โญ|\\bel ?ni[ñn]o\\b", re.I), {
+        "open": ["เอลนีโญมักทำให้ร้อนและแล้งกว่าปกติ ฝุ่นควันมากขึ้น — เตรียมตอนนี้ทันเสมอ (เพิ่มโอกาส ไม่ใช่ต้องเกิดแน่)"],
+        "paths": [
+            "กักเก็บน้ำใช้และซ่อมรอยรั่วตั้งแต่ต้นฤดูแล้ง ไม่รอให้น้ำประปาหยุดไหล",
+            "ร้อนจัด: ผู้สูงอายุและเด็กอยู่ที่เย็น ดื่มน้ำบ่อย · ตัวร้อนจัด ไม่มีเหงื่อ หรือสับสน โทร 1669 ทันที",
+            "ฝุ่นควัน: เตรียมหน้ากาก N95 · เกษตรกรปรึกษาเกษตรอำเภอเรื่องรอบปลูกและพืชที่ใช้น้ำน้อย",
+        ],
+        "ask": "ที่บ้านเก็บน้ำสำรองไว้ใช้ได้กี่วันคะ?",
     }),
     # ลำดับความสำคัญทางใจ (พี่คิง พ.ย. 2569): คนเราไม่ได้จัดเวลาตามปฏิทินอย่างเดียว ใจจัดลำดับก่อน
     # "กับคนที่ชอบ ไม่ว่างก็ว่าง · กับคนที่ไม่ชอบ ว่างก็หาทางไม่ว่าง" — แต่บอกเป็นความเป็นไปได้ ไม่ตัดสินแทนว่าเขาไม่สนใจ
@@ -1734,13 +1797,26 @@ _KNOWLEDGE_KEYS = {k for k, _, _ in KNOWLEDGE}
 _GENERIC_TOPICS = {"money", "job", "business", "relationship", "family", "study", "stress", "decision", "positive", "lonely", "health"}
 
 
-def _everyday(text: str, topics=None):
+def _everyday_key(text: str, topics=None):
     for key, rx, d in EVERYDAY:
         if key in _KNOWLEDGE_KEYS and topics and topics[0] not in _GENERIC_TOPICS:
             continue
         if rx.search(text):
-            return d
+            return key
     return None
+
+
+_EVERYDAY_BY_KEY = {k: d for k, _, d in EVERYDAY}
+
+
+def _everyday(text: str, topics=None):
+    key = _everyday_key(text, topics)
+    return _EVERYDAY_BY_KEY[key] if key else None
+
+
+def everyday_key(text: str):
+    """ชื่อหัวข้อในชีวิตประจำวันที่ข้อความนี้ตรง (เช่น "outbreak" "enso_la") — app.py ใช้เลือกการ์ดคู่มือ /survival"""
+    return _everyday_key(str(text or ""))
 
 
 # ── อธิบายธรรมะตอนไม่มี AI — ระบบสร้างจากหลักธรรม แต่ถาม "สัมมาสมาธิคืออะไร" เคยได้ "เขียนสิ่งที่เกิดขึ้นเป็นประโยคเดียว" ──
@@ -1872,6 +1948,9 @@ EN_HAZARD = {
     "airraid": ["Get to a shelter or the most inner room of a building — basement or ground floor, at least two walls between you and outside, away from windows. If outdoors, lie flat in a ditch or low ground and protect your head.",
                 "Stay sheltered until officials say it's safe — attacks often come in waves. Don't go out to look or film, and never touch unexploded objects.",
                 "For heavy bleeding, press hard on the wound without stopping; on an arm or leg that won't stop, tie a tourniquet above it. Follow official announcements, not social media rumours."],
+    "uxo": ["Don't touch, kick, move or pick it up to sell — unexploded ordnance can still go off when moved, even years later.",
+            "Back away along the exact path you came in (you know it's safe) — don't take a shortcut. Keep children and animals away.",
+            "Mark the spot from a distance (tie cloth, stick a branch in the ground — never on the object) and report it to the police (191 in Thailand) or the military, with a clear location."],
     "nuclear": ["Get inside a brick or concrete building now and go to the basement or the middle of the building, away from outer walls and the roof. If you see a flash, don't look — get down behind cover.",
                 "Stay inside for at least 24 hours unless officials tell you to evacuate. Turn off fans and air conditioning that pull in outside air, and follow official radio or phone alerts.",
                 "If you were outside when dust fell, remove your outer clothing and seal it in a bag, then wash with soap and shampoo (no conditioner). Food and water in sealed containers are safe. Don't take potassium iodide unless officials say to."],
@@ -2430,6 +2509,11 @@ EN_TOPIC = {
         "Ask neighbours, shops and security guards; ask to see nearby CCTV.",
         "Keep someone at home in case they come back or call."],
         "Where and when were they last seen?"),
+    "line_busy": ("A busy line doesn't mean no one is coming — try the backups at the same time.", [
+        "Keep redialling 1669 (free, 24h) while someone nearby calls 191 on another phone.",
+        "Use the 1669 app if you have it — it sends your GPS location. Stay with the patient.",
+        "If it's safe and someone else can drive, head to the nearest emergency room."],
+        "Is the patient still breathing and responsive?"),
     "help": ("I'm here. Tell me what's happening.", [
         "If you're in danger right now, call emergency services (191 police / 1669 medical in Thailand, 911 in the US, 112 in Europe, 000 in Australia, 111 in New Zealand).",
         "If you're thinking about hurting yourself, call a crisis line (1323 in Thailand, 24h; findahelpline.com elsewhere).",
@@ -2506,7 +2590,7 @@ OFFER = {
 
 
 # เรื่องฉุกเฉิน/เปราะบาง: ขั้นของเรื่องนั้นต้องครบ ไม่แบ่งที่ให้หัวข้อรอง และไม่ผ่านสภา 5 เสียง
-_URGENT_TOPICS = ("burden", "car_water", "co_poison", "confined_space", "home_ventilator", "forced_marriage", "intruder", "post_harm", "post_danger", "newborn_danger", "preg_danger", "titan_exit", "minor_adult", "trafficking", "overdose", "swallowed", "en_assault", "en_infant_fever", "en_preg_bleed", "en_spiked", "online_grooming", "household", "pet_poison", "violence", "health_emergency", "scam", "warning", "help", "basic", "someone", "stop_meds",
+_URGENT_TOPICS = ("burden", "car_water", "co_poison", "confined_space", "home_ventilator", "forced_marriage", "intruder", "post_harm", "post_danger", "newborn_danger", "preg_danger", "titan_exit", "minor_adult", "trafficking", "overdose", "swallowed", "en_assault", "en_infant_fever", "en_preg_bleed", "en_spiked", "online_grooming", "household", "pet_poison", "violence", "health_emergency", "scam", "warning", "help", "line_busy", "basic", "someone", "stop_meds",
                   "sexual_abuse", "sextortion", "first_aid", "missing", "drunk_drive", "panic", "psychosis", "eating")
 # หัวข้อที่ต้องเป็นเรื่องของตัวผู้ใช้เอง (ไม่นับคำที่อยู่ในประโยคเล่าถึงวิกฤตของคนอื่น)
 _OWN_ONLY = ("warning", "grief")
@@ -2551,6 +2635,9 @@ _TOPIC_RISK = {"intrusive": 55, "post_harm": 85, "post_danger": 85, "newborn_dan
                "diagnosis": 50, "health_rights": 40, "bribery": 45, "stop_meds": 50}
 _TOPIC_RISK.update(_KP.RISK)
 _URGENT_TOPICS = _URGENT_TOPICS + _KP.URGENT
+# เรื่องที่ร่างกายกำลังอยู่ในอันตราย — คำตอบเริ่มด้วยขั้นที่ต้องทำเลย (ดู compose ช่วงท้าย)
+_BODY_DANGER = ("line_busy", "health_emergency", "first_aid", "co_poison", "car_water", "confined_space", "overdose", "swallowed",
+                "newborn_danger", "preg_danger", "pet_poison", "intruder", "violence", "home_ventilator")
 _DEBT_HARASS_RISK = 55
 _WITHDRAWAL = re.compile(r"(?:เลิก|หยุด|ขาด)(?:เหล้า|สุรา|ดื่ม)[^\n]{0,24}?(?:ลงแดง|มือสั่น|ตัวสั่น|ชัก|เห็นภาพหลอน|ประสาทหลอน|เหงื่อแตก)|"
                          r"(?:ลงแดง|มือสั่น|ตัวสั่น)[^\n]{0,16}?(?:เลิก|หยุด|ขาด)(?:เหล้า|สุรา|ดื่ม)|ลงแดงเหล้า|"
@@ -3869,6 +3956,11 @@ def _compose(text: str, route: str = "general", voice_mode: str = "lyla",
                   + f" — ความตื่นเต้นเป็นเรื่องปกติ{end} แต่ข้อเสนอแบบนี้ต้องชะลอก่อนตอบ")
     status = status_line(a)
 
+    # ภัยต่อร่างกาย (ภัยพิบัติ · ระเบิด · เจ็บป่วยฉุกเฉิน): คนที่ตกใจอ่านได้แค่ไม่กี่บรรทัดแรก
+    # ให้ขั้นที่ช่วยชีวิตขึ้นทันทีหลังประโยคเปิด — บรรทัด "ความเสี่ยงตอนนี้" ย้ายไปไว้หลังขั้นตอน
+    if a.get("disaster") or (a["topics"] and a["topics"][0] in _BODY_DANGER):
+        return (f"{opener}\n\n{body}\n\n{status}{calc_block}{opt_block}{money_line}\n\n"
+                f"คำถามเดียวที่ควรถามตัวเองตอนนี้: {main['ask']}\n\n{sign}" + tag)
     return (f"{opener}\n\n{status}\n\n{body}{calc_block}{opt_block}{money_line}\n\n"
             f"คำถามเดียวที่ควรถามตัวเองตอนนี้: {main['ask']}\n\n{sign}" + tag)
 

@@ -1,22 +1,27 @@
 """หน้า /survival — คู่มือเอาชีวิตรอดฉบับเต็ม (ข้อมูลจาก core/survival_guide.py)
 
 สร้าง HTML ฝั่งเซิร์ฟเวอร์ทั้งหน้า ไม่มี JavaScript: ตอนเกิดภัยเน็ตช้า มือถือเก่า แบตใกล้หมด ก็ยังเปิดอ่านได้ และพิมพ์เก็บได้
-ทุกข้อความผ่าน html.escape · ลิงก์ภายนอกเป็นข้อความ (ชื่อหน่วยงาน · โดเมน) ไม่ใช่ลิงก์กดได้ — ผู้ใช้พิมพ์เองตรวจได้
+ทุกข้อความผ่าน html.escape · แหล่งอ้างอิงเป็นลิงก์ไปหน่วยงานจริง แต่ข้อความยังโชว์โดเมนเต็ม — ผู้ใช้เห็นก่อนกดว่าจะไปไหน
+ข้อมูลโครงสร้าง (JSON-LD) บอก Google ว่าหน้านี้อ้างอิงใคร · เป็นข้อมูล ไม่ใช่สคริปต์ที่รัน
 """
 from __future__ import annotations
 
+import json
+import re
 from html import escape as e
 
 from core.survival_guide import public
 
 _T = {
     "th": {"title": "คู่มือเอาชีวิตรอดจากภัยพิบัติ", "lead": "ทำข้อแรกก่อนเสมอ — ข้อที่ช่วยชีวิตอยู่บนสุดของแต่ละหมวด · อ่านตอนนี้ตอนที่ยังปลอดภัย จะจำได้ตอนตกใจ",
+           "desc": "วิธีเอาชีวิตรอดทีละขั้นจากแผ่นดินไหว สึนามิ น้ำท่วม พายุ ไฟไหม้ ฝุ่น PM2.5 เอลนีโญ ลานีญา โรคระบาด และสงคราม — อ้างอิง WHO กาชาด ปภ. NOAA ทุกข้อ",
            "signs": "สัญญาณ", "before": "เตรียมก่อนเกิด", "during": "ขณะเกิด — ทำตามลำดับ", "after": "หลังเกิด",
            "vulnerable": "เด็ก ผู้สูงอายุ ผู้พิการ", "myths": "ความเชื่อผิดที่อันตราย", "sources": "อ้างอิง",
            "kit": "กระเป๋าฉุกเฉิน (เตรียมไว้ใช้ได้ทุกภัย)", "hot": "เบอร์ฉุกเฉิน (ประเทศไทย)", "back": "← กลับไปคุยกับ LYLA",
            "note": "คู่มือนี้รวบรวมจากแนวทางของกาชาด/IFRC · WHO · ปภ. · FEMA · USGS · NOAA · CDC — ถ้าเจ้าหน้าที่ในพื้นที่สั่งต่างจากนี้ ให้ทำตามเจ้าหน้าที่",
            "other": "English"},
     "en": {"title": "Disaster survival guide", "lead": "Always do the first step first — the life-saving step is at the top of each list · read it now while you're safe so you remember it in a panic",
+           "desc": "Step-by-step survival for earthquakes, tsunamis, floods, storms, fires, haze, El Niño and La Niña, pandemics and war — every step sourced from WHO, Red Cross, NOAA and FEMA.",
            "signs": "Warning signs", "before": "Prepare", "during": "During — in this order", "after": "Afterwards",
            "vulnerable": "Children, older people, disabilities", "myths": "Dangerous myths", "sources": "Sources",
            "kit": "Emergency bag (works for every hazard)", "hot": "Emergency numbers (Thailand)", "back": "← Back to LYLA",
@@ -54,6 +59,32 @@ def _ic(name: str) -> str:
     name = name if name.isalnum() else "spark"
     return f'<svg class="kd-i" width="1.15em" height="1.15em" aria-hidden="true"><use href="/static/icons/kd.svg#{name}"/></svg>'
 
+_DOMAIN = re.compile(r"[a-z0-9-]+(?:\.[a-z0-9-]+)+(?:/[A-Za-z0-9/_-]*)?")
+
+
+def _url(source: str) -> str | None:
+    """ "WHO · who.int (Flooding)" → https://who.int · ไม่มีโดเมนที่ชัด (เช่นชื่อหน่วยงานล้วน) → None"""
+    tail = source.rsplit(" · ", 1)[-1].split(" (", 1)[0].strip() if " · " in source else ""
+    return "https://" + tail if _DOMAIN.fullmatch(tail) else None
+
+
+def _src(source: str) -> str:
+    url = _url(source)
+    return f'<a href="{e(url)}" rel="noopener" target="_blank">{e(source)}</a>' if url else e(source)
+
+
+def _ld(lang: str, t: dict, g: dict) -> str:
+    """ข้อมูลโครงสร้างให้เครื่องมือค้นหา: หน้านี้พูดถึงภัยอะไร และอ้างอิงแหล่งไหน (escape กันปิดแท็ก script)"""
+    base = "https://king-diadem.onrender.com/survival" + ("?lang=en" if lang == "en" else "")
+    cites = sorted({u for h in g["hazards"] for s in h["sources"] if (u := _url(s))})
+    data = {"@context": "https://schema.org", "@type": "WebPage", "url": base, "name": t["title"], "description": t["desc"],
+            "inLanguage": lang, "isAccessibleForFree": True,
+            "about": [{"@type": "Thing", "name": h["name"], "url": f"{base}#{h['key']}"} for h in g["hazards"]],
+            "citation": cites,
+            "publisher": {"@type": "Organization", "name": "KING DIADEM", "url": "https://king-diadem.onrender.com/"}}
+    return json.dumps(data, ensure_ascii=False).replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
+
+
 def render(lang: str = "th") -> str:
     lang = "en" if lang == "en" else "th"
     t, g = _T[lang], public(lang)
@@ -72,7 +103,7 @@ def render(lang: str = "th") -> str:
         f'<h2 id="h-{e(h["key"])}">{_ic(h["icon"])} {e(h["name"])}</h2>'
         + sec("during", h["during"], "ol", "during") + sec("signs", h["signs"]) + sec("before", h["before"])
         + sec("after", h["after"]) + sec("vulnerable", h["vulnerable"]) + sec("myths", h["myths"], "ul", "myths")
-        + f'<h3>{e(t["sources"])}</h3><p class="src">{e(" · ".join(h["sources"]))}</p></section>'
+        + f'<h3>{e(t["sources"])}</h3><p class="src">{" · ".join(_src(x) for x in h["sources"])}</p></section>'
         for h in g["hazards"])
     kit = "".join(f"<li>{e(k)}</li>" for k in g["kit"])
     return f"""<!DOCTYPE html>
@@ -87,7 +118,8 @@ def render(lang: str = "th") -> str:
 <link rel="alternate" hreflang="en" href="https://king-diadem.onrender.com/survival?lang=en">
 <link rel="alternate" hreflang="x-default" href="https://king-diadem.onrender.com/survival?lang=en">
 <link rel="icon" href="/static/icons/favicon-48.png" sizes="48x48" type="image/png">
-<meta name="description" content="{e(t["lead"])}">
+<meta name="description" content="{e(t["desc"])}">
+<script type="application/ld+json">{_ld(lang, t, g)}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai+Looped:wght@400;600&display=swap">
 <style>{_CSS}</style>

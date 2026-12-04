@@ -12,7 +12,7 @@ ENTRY = re.compile(r"'([^']*[ก-๙][^']*)':\s*\[\s*'([^']*)',\s*'([^']*)'\s*\]
 
 
 def _static_thai():
-    body = PAGE[PAGE.index("<body"):PAGE.index('<script type="application/json"')]
+    body = PAGE[PAGE.index("<body"):PAGE.index("<script>\n/* static/app.js")]   # เดิมตัดที่แผนผังที่ฝังไว้ — ย้ายออกจากหน้าแล้ว
     found = set()
 
     class P(HTMLParser):

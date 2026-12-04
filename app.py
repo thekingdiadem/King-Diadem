@@ -864,7 +864,8 @@ def root(request: Request):
     from core import seo_langs as _seo
     lg = _seo.lang_of(request.query_params.get("lang"))
     page = _index_html() if _GSV else open("static/index.html", encoding="utf-8").read()
-    return HTMLResponse(_seo.head_for(page, lg, _public_url("").rstrip("/")))
+    from core.http_guard import versioned_assets as _ver     # ?v=hash → app.js/app.css แคชได้นาน เปิดครั้งต่อไปไม่ต้องโหลดซ้ำ
+    return HTMLResponse(_seo.head_for(_ver(page), lg, _public_url("").rstrip("/")))
 
 _MP_KEYS = ("checked", "upside", "constraint")
 _MP_DAYS = 30
@@ -3227,6 +3228,12 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
         from core.survival_guide import ALIAS as _SURV
         _hz = (hazard_info or {}).get("near") or (hazard_info or {}).get("world") or []
         _sk = _SURV.get(_dk or "") or ("quake" if quake_info else None) or (_SURV.get(_hz[0]["kind"]) if _hz else None)
+        if not _sk:       # ภัยที่มาช้าแต่กว้าง (โรคระบาด เอลนีโญ ลานีญา) ไม่ใช่ "ภัยที่กำลังเจอ" แต่คนถามต้องได้คู่มือเต็ม
+            try:
+                from core.kernel_voice import everyday_key as _ek
+                _sk = _SURV.get(_ek(user_input) or "")
+            except Exception:
+                _sk = None
         if _sk:
             result["survival"] = _sk
     # ปุ่มหาความช่วยเหลือใกล้ตัว (โรงพยาบาล ศูนย์พักพิง ตำรวจ) — แผนที่ในมือถือใช้ตำแหน่งของผู้ใช้เอง

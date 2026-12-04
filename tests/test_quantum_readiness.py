@@ -13,7 +13,8 @@ def test_no_asymmetric_crypto_in_app_code():
     bad = re.compile(r"^\s*(?:import|from)\s+(rsa|ecdsa|Crypto|cryptography|nacl|jwt|OpenSSL)\b", re.M)
     hits = [str(p.relative_to(ROOT)) for p in PY if bad.search(p.read_text(encoding="utf-8", errors="ignore"))]
     assert hits == [], hits
-    req = (ROOT / "requirements.txt").read_text(encoding="utf-8").lower()
+    # เฉพาะไลบรารีที่เราเลือกใช้เอง — ส่วนท้ายไฟล์เป็นตัวที่ไลบรารีอื่นดึงมา (ล็อกไว้กันพังตอน deploy ไม่ได้เรียกใช้ตรง)
+    req = (ROOT / "requirements.txt").read_text(encoding="utf-8").lower().split("# ── ไลบรารีที่ตัวข้างบนดึงมาเอง")[0]
     assert not re.search(r"^(cryptography|pyjwt|rsa|ecdsa|pynacl)\b", req, re.M)
 
 

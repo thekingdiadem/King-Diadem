@@ -150,9 +150,9 @@ async function fetchRetry(url, opts, tries){
 }
 
 /* ════════════════════════════════════════════════════════════════
-   SYSTEM MAP DATA — ข้อมูลจริงจาก repo (ฝังไว้ใน #system-map)
+   SYSTEM MAP DATA — ข้อมูลจริงจาก repo (static/system_map.json · โหลดตามหลัง)
    ════════════════════════════════════════════════════════════════ */
-var MAP = (function(){ try{ return JSON.parse($('#system-map').textContent); }catch(_){ return {commit:'', files:[]}; } })();
+var MAP = {commit:'', files:[], edges:[]};   /* โหลดตามหลังด้วย loadLiveMap() — หน้าแรกจะได้เบาลง ~75KB */
 var CATS = [
   ['boot',    'ทำงานตอนบูต',        'โหลดทันทีที่เซิร์ฟเวอร์เริ่ม และอยู่ในเส้นทางของ /run'],
   ['request', 'ทำงานตอนตอบ',        'ถูก import ตอนมีข้อความเข้ามา ผ่าน system_orchestrator'],
@@ -851,17 +851,20 @@ var Cosmos = (function(){
   function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); }
 
   /* ── ชิ้นส่วนและเส้นเชื่อม (ข้อมูลจริงจาก MAP) ───────────────── */
-  var P = (MAP.files || []).map(function(f, i){
+  /* ข้อมูลแผนผังโหลดตามหลังหน้าแรก (ไม่ฝังในหน้าแล้ว) — setData() วางชิ้นส่วนใหม่เมื่อข้อมูลมาถึง */
+  var P = [], byName = {}, EDGES = [], CORE = [], CORE_E = [], PY = [], PY_LIVE = [], BELT_DIRS = [];
+  function isCore(p){ return p.cat === 'boot' || p.cat === 'request'; }
+  function setData(M){
+    P = (M.files || []).map(function(f, i){
     return { i:i, f:f, cat:f[2], x:0, y:0, sx:0, sy:0, a:0, r:0, rot: hash(f[0] + 'r') * TAU, spin: (hash(f[0] + 's') - .5) * .5,
       size: clamp(Math.sqrt(f[1] || 1) / 5.5, 1.5, 7), zone:'', out:[], inn:[] };
   });
-  var byName = {}; P.forEach(function(p){ byName[p.f[0]] = p; });
-  var EDGES = (MAP.edges || []).map(function(e){ return { a:P[e[0]], b:P[e[1]], serve: e[2] === 1 }; }).filter(function(e){ return e.a && e.b; });
+  byName = {}; P.forEach(function(p){ byName[p.f[0]] = p; });
+  EDGES = (M.edges || []).map(function(e){ return { a:P[e[0]], b:P[e[1]], serve: e[2] === 1 }; }).filter(function(e){ return e.a && e.b; });
   EDGES.forEach(function(e){ e.a.out.push(e); e.b.inn.push(e); });
-  function isCore(p){ return p.cat === 'boot' || p.cat === 'request'; }
-  var CORE = P.filter(isCore), CORE_E = EDGES.filter(function(e){ return isCore(e.a) && isCore(e.b); });
-  var PY = P.filter(function(p){ return /\.py$/.test(p.f[0]); }), PY_LIVE = PY.filter(isCore);
-  var BELT_DIRS = [];
+  CORE = P.filter(isCore); CORE_E = EDGES.filter(function(e){ return isCore(e.a) && isCore(e.b); });
+  PY = P.filter(function(p){ return /\.py$/.test(p.f[0]); }); PY_LIVE = PY.filter(isCore);
+  BELT_DIRS = [];
 
   /* ── วางชิ้นส่วน (คำนวณครั้งเดียว ผลเหมือนเดิมทุกครั้ง) ──────── */
   (function layout(){
@@ -913,6 +916,8 @@ var Cosmos = (function(){
       p.a = hash(p.f[0] + 'o') * TAU; p.r = 3.05 + hash(p.f[0] + 'q') * .35; p.zone = 'outer';
     });
   })();
+  }
+  setData(MAP);
 
   /* ── พื้นหลังอวกาศ (สุ่มครั้งเดียวต่อขนาดจอ) ─────────────────── */
   function buildBg(){
@@ -2471,6 +2476,7 @@ var Cosmos = (function(){
   return {
     init: function(){ resize(); this.syncCore(); },
     rebuild: rebuild,
+    setMap: function(d){ setData(d || {}); sel = null; hover = null; card(null); if(view === 'universe') legend(); kick(); },
     setView: function(v){
       if(v === 'universe' && view !== 'universe'){
         if(!REDUCED) warpAt = performance.now();
@@ -3421,12 +3427,20 @@ var mapLive = false, mapLoading = false;
 function loadLiveMap(){
   if(mapLive || mapLoading) return;
   mapLoading = true;
-  fetch('/api/system_map', { cache: 'no-cache' }).then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
-    if(!d || !d.files || !d.files.length) return;
-    MAP = d; mapLive = true;
-    sysStats(); renderFiles();
+  function got(d, live){
+    if(!d || !d.files || !d.files.length) return false;
+    MAP = d; mapLive = live;
+    if(window.Cosmos) Cosmos.setMap(d);
+    if(sysBuilt){ sysStats(); renderFiles(); }
     if($('#nav-files')) $('#nav-files').textContent = MAP.files.length;
-  }).catch(function(){}).then(function(){ mapLoading = false; if(!mapLive) sysStats(); });
+    return true;
+  }
+  function getJ(u, opt){ return fetch(u, opt).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }); }
+  /* ชุดที่สร้างไว้ (แคชได้) ขึ้นภาพก่อน แล้วค่อยแทนด้วยตัวเลขสดจากเซิร์ฟเวอร์ */
+  getJ('/static/system_map.json').then(function(d){ if(!mapLive) got(d, false); })
+    .then(function(){ return getJ('/api/system_map', { cache: 'no-cache' }); })
+    .then(function(d){ got(d, true); })
+    .then(function(){ mapLoading = false; if(sysBuilt) sysStats(); });
 }
 function sysStats(){
   var F = MAP.files || [], counts = {}, lines = 0, py = 0;
@@ -3535,10 +3549,10 @@ addEventListener('keydown', function(e){ if(e.key === 'Escape') closeDrawer(); }
    BOOT
    ════════════════════════════════════════════════════════════════ */
 (async function boot(){
-  if((MAP.files || []).length) $('#nav-files').textContent = MAP.files.length;
   syncChips(); MyState.chip();
   Chat.load();
   Cosmos.init();
+  loadLiveMap();
   renderAll();
   var qs = new URLSearchParams(location.search), tab = qs.get('tab');
   setView(VIEW_TITLE[tab] ? tab : 'chat');
