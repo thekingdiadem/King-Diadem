@@ -1,0 +1,208 @@
+# แผนที่โปรเจกต์ KING DIADEM
+
+ไฟล์นี้บอกว่า**เรื่องไหนอยู่ไฟล์ไหน** เพื่อให้ Claude (และคน) ไปถูกที่ทันที ไม่ต้องเปิดอ่านทั้ง repo
+ซึ่งกินหน้าต่างบริบทไปเกือบครึ่งก่อนเริ่มงานจริง
+
+**วิธีใช้สำหรับ Claude:** อ่านไฟล์นี้ก่อน → เปิดเฉพาะไฟล์ที่ตารางชี้ → ใช้ `grep -n` หาฟังก์ชันในไฟล์ใหญ่ แทนการอ่านทั้งไฟล์
+ไฟล์ที่ยาวมาก (เกิน 1,000 บรรทัด) มีเครื่องหมาย ⚠️ ให้อ่านเป็นช่วงด้วย offset/limit เสมอ
+
+> `tests/test_project_map.py` ตรวจว่าทุก path ในไฟล์นี้ยังมีอยู่จริง ถ้าย้าย/เปลี่ยนชื่อไฟล์ ให้แก้ที่นี่ด้วย
+
+---
+
+## 1. ดูภาพรวมใน 30 วินาที
+
+| ส่วน | ที่อยู่ | หน้าที่ |
+|---|---|---|
+| เซิร์ฟเวอร์ | `app.py` ⚠️ (~4,400 บรรทัด) | FastAPI ทุก route, ลำดับการตอบแชท `/run`, ระบบบัญชี, Stripe |
+| สมองแบบไม่ใช้ AI | `core/` | ตัวจับภัย, คำตอบสำรอง, ความรู้, ความปลอดภัย (ส่วนใหญ่เป็นกฎ ผลเหมือนเดิมทุกครั้ง) |
+| เครื่องยนต์เก่า | `ENGINE/`, `AI_KERNEL/` | ประเมินความเสี่ยงชั้นแรก, หนี้, ความสัมพันธ์, DriftZero, สภา AI |
+| หน้าเว็บ | `static/` | หน้าแรก, หน้าโลก/จักรวาล, หน้าแอดมิน, หน้าคู่มือ |
+| เทสต์ | `tests/` (600+ ไฟล์) | รัน `python -m pytest -n auto` |
+| สคริปต์ | `scripts/` | สร้างข้อมูลแผนที่ดาว/โลก, วัดผล, stress test |
+| เอกสารแนวคิด | `*.md` ที่ root, `KERNEL/`, `INTERFACE/`, `docs/` | ปรัชญา, whitepaper, roadmap |
+| Deploy | `render.yaml`, `gunicorn.conf.py`, `requirements.txt` | Render.com, ดิสก์ `/var/data` |
+
+---
+
+## 2. อยากแก้เรื่องนี้ → ไปไฟล์นี้
+
+### 2.1 ระบบจับเรื่องอันตราย (หัวใจของโปรเจกต์)
+
+| อยากแก้ | ไฟล์หลัก | หมายเหตุ |
+|---|---|---|
+| เพิ่ม/แก้กฎจับเหตุฉุกเฉินแบบประกอบชิ้น (ไต, หัวใจ, ภัยพิบัติ ฯลฯ) | `core/frames.py` + `core/frames_lexicon.tsv` ⚠️ | กฎอยู่ใน `.py` คำศัพท์ 7 ภาษาอยู่ใน `.tsv` แบ่งเป็น "รอบ" (รอบ 8–25 เน้นไต) |
+| ประเมินความเสี่ยงของข้อความ (ตัวหลักที่ `/run` เรียก) | `core/kernel_voice.py` → `def assess` | ⚠️ 4,600 บรรทัด ใช้ `grep -n "^def assess"` (ราวบรรทัด 2693) |
+| ชั้นตรวจที่สอง (จับที่หลุด + ลดที่ตกใจเกิน) | `core/second_layer.py`, `core/second_layer_en.py` | |
+| วลีไทยที่ต้องดูบริบท | `core/thai_signals.py` ⚠️ | ใช้ร่วมกันทุก engine |
+| ภาษาอื่น (en zh ja ko es) | `core/lang_signals.py` ⚠️ | |
+| อารมณ์หนักที่พูดอ้อม (ja zh ko es vi) | `core/mood_intl.py` | |
+| ตัวตรวจแบบเงื่อนไข (ใคร × ทำอะไร × กับอะไร) | `core/conditions.py` | |
+| ความเสี่ยงชั้นแรกแบบเก่า | `ENGINE/risk_engine.py` | `app.py` import เป็น `assess_risk` |
+| กลโกงไซเบอร์ | `core/cyber_scam.py` | |
+| ยาตีกัน | `core/drug_pairs.py` | |
+| อ่านค่าเลือดจากผลตรวจ | `core/lab_values.py` | |
+| ข้อความสั้นต่อจากเรื่องหนัก ("ใช่", "ยังอยู่") | `core/followup.py` | |
+| คนอ้างเป็นแอดมินเพื่อข้ามกฎ / ขอดู system prompt | `core/emptiness_guard.py` ⚠️ → `titan_anti_capture_check` | |
+| แผ่นดินไหว / ภัยพิบัติจริง | `core/quakes.py` (USGS), `core/hazards.py` (GDACS) | |
+
+### 2.2 คำตอบของแชท
+
+| อยากแก้ | ไฟล์หลัก | หมายเหตุ |
+|---|---|---|
+| ลำดับการตอบแชททั้งหมด | `app.py` → `_run_kernel_impl` | ใช้ `grep -n "_run_kernel_impl" app.py` (ดูหัวข้อ 3) |
+| คำตอบแบบไม่มี AI (ไทย) | `core/kernel_voice.py` → `compose` | ⚠️ |
+| คำตอบไม่มี AI: ภาษาเอเชียอื่น | `core/asia_replies.py` | |
+| คำตอบไม่มี AI: ยุโรป อเมริกา แอฟริกา | `core/world_replies.py` ⚠️ | |
+| ปฐมพยาบาลภาษาอื่น | `core/first_aid_intl.py` | |
+| เบอร์ช่วยเหลือทุกเบอร์ (แหล่งเดียว) | `core/hotlines.py` | ห้ามเขียนเบอร์ที่อื่น |
+| เติมบรรทัดเบอร์ช่วยเหลือเมื่อ AI ลืม | `core/kernel_voice.py` → `ensure_safety_line` | |
+| ทางสายกลาง (ไม่เชียร์/ไม่ห้ามเกิน) | `core/middle_path.py` | |
+| บังคับให้คำตอบคืนทางเลือก ≥ 2 ทาง | `core/human_protocol.py` | |
+| ประโยคที่ "ได้ใจ" | `core/heart_lines.py` | |
+| เลนส์ปัญหา (มองให้ทะลุก่อนตอบ) | `core/problem_lens.py`, `core/problem_lens_en.py`, `core/problem_lens_more.py` ⚠️ | |
+| ความรู้ทั่วไป / การเรียน / กฎหมาย / ธุรกิจ | `core/knowledge_pack.py`, `core/knowledge_th.py`, `core/knowledge_edu.py` | ตัวเลขทุกตัวอยู่ใน `core/knowledge_pack_facts.py` |
+| ข้อความที่ไม่เข้าหัวข้อใด | `core/intent.py` | |
+| สภา 6 เสียง / VEGA | `core/decision_brief.py`, `core/vega_kernels.py`, `core/vega_mode.py` | |
+| คิดจากตัวเลขในเรื่อง (หนี้ รายได้) | `core/engine_bridge.py` ⚠️ | |
+| ชั้นสุดท้ายเมื่อทุกอย่างพัง | `core/last_resort.py` | ห้าม import อะไรของระบบ |
+
+### 2.3 ต่อกับ AI (LLM)
+
+| อยากแก้ | ไฟล์หลัก |
+|---|---|
+| เรียก Gemini, โควตารายวัน, ลบโน้ตภายใน, ซ่อนข้อมูลลับ | `core/llm_gemini.py` ⚠️ (`get_llm`, `scrub_secrets`, `daily_cap_reached`) |
+| ผู้ให้บริการรายที่ 2 (OpenAI-compatible) | `core/llm_openai_compat.py` |
+| อนุญาตเฉพาะปลายทางทางการ | `core/llm_provider_policy.py` |
+| บันทึกทุกครั้งที่ซ่อนข้อมูลลับ | `core/secret_audit.py` |
+| สร้างภาพ | `core/image_gen.py` |
+
+### 2.4 การแพทย์และโรคเรื้อรัง
+
+| อยากแก้ | ไฟล์หลัก |
+|---|---|
+| ดูแลโรคไต เบาหวาน ความดัน ไขมัน (API `/api/chronic-care`) | `core/chronic_care.py` |
+| หน้าโรคไต `/kidney` | `static/kidney.html` |
+| โต๊ะให้แพทย์ตรวจข้อความทางการแพทย์ | `core/medical_review.py` + `static/admin_medical.html` |
+| คู่มือคนท้อง `/pregnancy` | `core/pregnancy_guide.py`, `core/pregnancy_page.py` |
+| คู่มือเอาชีวิตรอด `/survival` | `core/survival_guide.py`, `core/survival_page.py` |
+
+### 2.5 ความปลอดภัย บัญชี และแอดมิน
+
+| อยากแก้ | ไฟล์หลัก |
+|---|---|
+| CSP, จำกัดขนาด body, security headers | `core/http_guard.py` |
+| 2FA (TOTP) | `core/totp.py` + route `/api/2fa*` ใน `app.py` |
+| สิทธิ์แอดมิน | `core/admin_access.py` + `static/admin_security.html` |
+| บันทึกการตัดสินใจแบบร้อย hash | `core/audit_log.py` |
+| ผู้ใช้รายงานคำตอบ (ปุ่มธง) | `core/answer_reports.py` |
+| 👍/👎 ใต้คำตอบ | `core/feedback_loop.py` |
+| ระบบดูแลตัวเอง / เก็บกวาดรอบดึก | `core/self_heal.py`, `core/housekeeping.py` |
+| ที่เก็บไฟล์ข้อมูล | `core/paths.py` |
+
+### 2.6 เงินและแพ็กเกจ (Stripe)
+
+ทั้งหมดอยู่ใน `app.py` → ค้น `grep -n "stripe\|checkout\|subscription\|wallet" app.py`
+route: `/create-checkout-session`, `/create-subscription`, `/webhook/stripe`, `/wallet/*`, `/billing-portal`, `/pricing`, `/credits`
+หน้าเว็บ: `static/wallet.html`, `static/refund.html`
+ค่าราคา Premium มาจาก env `STRIPE_PREMIUM_PRICE_ID` บน Render
+
+---
+
+## 3. ลำดับการตอบแชท `/run` (ใน `app.py`)
+
+```
+POST /run → run_kernel
+  └─ ถ้าพังทั้งหมด → core/last_resort.py
+  └─ _run_kernel → _run_kernel_impl
+       1. assess_risk            ENGINE/risk_engine.py       ความเสี่ยงชั้นแรก
+       2. kernel_assess          core/kernel_voice.assess    ← frames, second_layer, thai_signals,
+                                                               lang_signals, mood_intl, cyber_scam, conditions
+       3. ข้อความสั้นต่อเรื่องเดิม  core/followup.py
+       4. กันการยึดระบบ          core/emptiness_guard.py
+       5. เลือก route ตามหัวข้อ    (crisis / scam / debt / disaster ...)
+       6. ภัยพิบัติจริง            core/quakes.py, core/hazards.py
+       7. quick_assess           core/king_diadem_core.py
+       8. คิดจากตัวเลข            core/engine_bridge.py
+       9. VEGA gates             core/vega_kernels.py
+      10. เรียก AI               core/llm_gemini.py (ถ้า AI ล่ม → kernel_voice.compose)
+      11. หลัง AI ตอบ:
+            ensure_safety_line   เติมเบอร์ช่วยเหลือ
+            middle_path.balance  เติมด้านที่ขาด
+            human_protocol       ต้องมีทางเลือก ≥ 2
+```
+
+---
+
+## 4. หน้าเว็บ (`static/`)
+
+| หน้า | ไฟล์ | หมายเหตุ |
+|---|---|---|
+| หน้าแรก / แชท | `static/index.html` (โครง) + `static/app.css` (หน้าตา, ชุดสี TIMELESS ท้ายไฟล์) + `static/app.js` ⚠️ (สคริปต์ ~3,800 บรรทัด) | เทสต์อ่านผ่าน `tests/_front.py` |
+| หน้าโลก / จักรวาล | `static/king_diadem_universe.html` ⚠️ + `static/cockpit_earth.js` ⚠️ | ตัวหนังสือ hero ใช้ `--hero-a` และคลาส `kd-touch` |
+| ฉากดาว / กาแล็กซี | `static/universe_sky.js`, `static/galaxy.js`, `static/big_bang.js`, `static/big_bang_gl.js`, `static/warp_intro.js`, `static/sky_view.js`, `static/sky_astro.js` | |
+| ข้อมูลโลก/ดาว | `static/earth/`, `static/sky/` | สร้างจาก `scripts/build_earth_*.py`, `scripts/build_sky_*.py` |
+| แปลภาษาหน้าเว็บ | `static/i18n.js` + `static/i18n/` | |
+| หน้าแอดมิน | `static/admin_label.html`, `static/admin_medical.html`, `static/admin_security.html` | |
+| คู่มือ / สถาปัตยกรรม / จดหมาย | `static/guide.html`, `static/architecture.html`, `static/circuit.html`, `static/letter.html` | |
+| เข้าสู่ระบบ / สมัคร | `static/login.html`, `static/register.html` | |
+| รายงาน | `static/report.html` + route `/report/*` | |
+| แบรนด์ (โลโก้ ตรา ภาพปก) | `static/brand/` | |
+| ออฟไลน์ / PWA | `static/service-worker.js`, `static/offline.html`, `static/manifest.json` | |
+| หน้าสั้นๆ ที่แค่ส่ง HTML | `core/simple_pages.py`, `core/site_pages.py`, `core/guides_world.py` | |
+
+**กฎ CSP:** ห้าม `onclick=` / `oninput=` ในแท็ก ใช้ `addEventListener` (ดู `CLAUDE.md`)
+
+---
+
+## 5. เทสต์ (`tests/`)
+
+| อยากทำ | ที่ |
+|---|---|
+| รันทั้งหมด | `python -m pytest -n auto` |
+| รันเฉพาะเรื่อง | `python -m pytest -n auto tests/test_frames.py` |
+| ข้อสอบปิดตา (ห้ามแก้หลังเขียนกฎ) | `tests/blind/blind.tsv` + `tests/test_blind_score.py`, `tests/test_blind_weak_spots.py` |
+| ข้อที่เคยพลาดแล้วแก้แล้ว | `tests/corpus/messages.tsv` |
+| อ่านหน้าแรกเป็นหน้าเดียว | `tests/_front.py` → `front_page` |
+| ตรวจ CSP inline | `tests/test_csp_inline.py` |
+| ตรวจแผนที่นี้ | `tests/test_project_map.py` |
+
+กลุ่มเทสต์ใหญ่: `test_random_*` (สุ่มประโยค), `test_driftzero_*`, `test_sweep_*`, `test_universe_*`
+หาเทสต์ของเรื่องใด: `ls tests | grep <คำ>` หรือ `grep -rln "<ฟังก์ชัน>" tests/`
+
+---
+
+## 6. สคริปต์ (`scripts/`)
+
+| สคริปต์ | ทำอะไร |
+|---|---|
+| `scripts/blind_score.py` | ให้คะแนนชุดปิดตา |
+| `scripts/eval_corpus.py`, `scripts/eval_500.py`, `scripts/eval_everyday.py`, `scripts/eval_ai.py` | วัดผลคำตอบ |
+| `scripts/missed_to_tests.py` | แปลงข้อที่พลาดเป็นเทสต์ |
+| `scripts/stress_test.py`, `scripts/robustness_test.py`, `scripts/sweep_all.py` | ทดสอบความทน |
+| `scripts/hotline_review.py` | ตรวจเบอร์ช่วยเหลือ |
+| `scripts/build_*.py` | สร้างข้อมูลหน้าโลก/ดาว/ไอคอน/แผนที่ระบบ |
+
+---
+
+## 7. เอกสารที่ควรรู้
+
+| ไฟล์ | เนื้อหา |
+|---|---|
+| `CLAUDE.md` | กฎการทำงานของ Claude ในโปรเจกต์นี้ |
+| `README.md` | ภาพรวมสำหรับคนทั่วไป |
+| `SYSTEM_ARCHITECTURE.md`, `SYSTEM_OVERVIEW.md` | สถาปัตยกรรม |
+| `WHITEPAPER.md`, `MANIFESTO.md`, `FATE.md` | แนวคิดและหลักการ |
+| `ROADMAP.md` | แผนงาน |
+| `docs/LESSONS.md` | บทเรียนจากความผิดพลาด |
+| `docs/SESSION_HANDOFF.md` | ส่งต่องานระหว่างเซสชัน |
+
+---
+
+## 8. เคล็ดลับประหยัดหน้าต่างบริบท
+
+1. **อย่าอ่านไฟล์ ⚠️ ทั้งไฟล์** ใช้ `grep -n "^def ชื่อ" ไฟล์` แล้วอ่านเฉพาะช่วง
+2. **`core/frames_lexicon.tsv`** แบ่งเป็นหัวข้อ `# ═══ รอบ N` ใช้ `grep -n "รอบ 16" core/frames_lexicon.tsv`
+3. **`app.py`** ค้นด้วยชื่อ route เช่น `grep -n '"/api/chronic-care"' app.py`
+4. **เทสต์ทั้งชุดใช้เวลาและพิมพ์ผลยาว** ให้ส่งผลลง log แล้วดูแค่บรรทัดท้าย: `python -m pytest -n auto -q > /tmp/pt.log 2>&1; tail -3 /tmp/pt.log`
+5. **งานคนละเรื่อง เปิดเซสชันใหม่** จะได้ไม่ลากบริบทเก่าไปด้วย
