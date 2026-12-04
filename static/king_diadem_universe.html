@@ -452,6 +452,8 @@ html.kd-calm .pl-pop .pl-line,html.kd-calm .pl-pop *{animation:none!important}
 #city-map .maplibregl-popup-tip{border-top-color:rgba(6,9,20,.9);border-bottom-color:rgba(6,9,20,.9)}
 #city-map .maplibregl-popup-close-button{color:#e6edf8}
 #hero>div:not(.cockpit):not(.earth-ctl){transition:opacity .2s linear;opacity:var(--hero-a,1)}
+html.kd-touch #hero>div:not(.cockpit):not(.earth-ctl){transition:opacity .5s ease;opacity:0;pointer-events:none}
+@media (prefers-reduced-motion:reduce){html.kd-touch #hero>div:not(.cockpit):not(.earth-ctl){transition:none}}
 /* Choice Lab */
 #choice-lab{position:relative;z-index:10;padding:72px 16px 24px}
 .cl-box{max-width:560px;margin:0 auto;padding:26px 20px 20px;border-radius:22px;border:1px solid rgba(214,224,255,.12);background:rgba(8,10,24,.55);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);text-align:center}

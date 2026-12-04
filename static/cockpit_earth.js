@@ -445,6 +445,18 @@
   }
   function stopDive() { if (!DIVE.on) return; DIVE.on = false; S.tL = 1; document.documentElement.classList.remove('kd-dive'); }
   ['pointerdown', 'wheel', 'keydown'].forEach(function (ev) { window.addEventListener(ev, stopDive, { passive: true }); });
+  // หัวเว็บบนโลก: ขึ้นให้อ่านตามปกติ · พอเริ่มลาก/หมุน/ซูม ค่อยๆ จางหายให้เห็นโลกเต็มจอ
+  // ปล่อยมือไว้ 8 วินาทีจึงกลับมา (เดิมตัวหนังสือค้างกลางจอตอนหมุนโลก ดูแข็ง)
+  var HERO_IDLE = 8000, heroT = 0;
+  function heroTouch() {
+    document.documentElement.classList.add('kd-touch');
+    clearTimeout(heroT);
+    heroT = setTimeout(function () { document.documentElement.classList.remove('kd-touch'); }, HERO_IDLE);
+  }
+  canvas.addEventListener('pointerdown', heroTouch, { passive: true });
+  canvas.addEventListener('pointermove', function (e) { if (e.buttons) heroTouch(); }, { passive: true });
+  canvas.addEventListener('wheel', heroTouch, { passive: true });
+  document.querySelectorAll('.ec-zoom .ec-z').forEach(function (b) { b.addEventListener('click', heroTouch); });
   (function () {
     // บิ๊กแบงกำลังเล่น (html.bb-on) = รอให้จบแล้วกระโดดต่อทันที · ไม่ได้เล่น = กระโดดเลย
     if (document.documentElement.classList.contains('bb-on')) window.addEventListener('kd-bang-done', startDive, { once: true });
