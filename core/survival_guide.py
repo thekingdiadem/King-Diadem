@@ -532,7 +532,10 @@ ORDER = ["quake", "tsunami", "flood", "storm", "landslide", "wildfire", "heat", 
 ALIAS = {"quake": "quake", "EQ": "quake", "tsunami": "tsunami", "flood": "flood", "FL": "flood", "storm": "storm", "TC": "storm",
          "landslide": "landslide", "wildfire": "wildfire", "WF": "wildfire", "heat": "heat", "haze": "haze", "lightning": "lightning",
          "cold": "cold", "drought": "drought", "DR": "drought", "fire": "fire", "gas": "gas", "VO": "volcano", "volcano": "volcano",
-         "enso": "enso", "pandemic": "pandemic", "conflict": "conflict"}
+         "enso": "enso", "pandemic": "pandemic", "conflict": "conflict",
+         # ชนิดภัยในแชท (core/engine_bridge._HAZARDS) และหัวข้อในชีวิตประจำวัน (core/kernel_voice.EVERYDAY)
+         "airraid": "conflict", "nuclear": "conflict", "uxo": "conflict",
+         "outbreak": "pandemic", "hospital_full": "pandemic", "enso_el": "enso", "enso_la": "enso"}
 
 
 def public(lang: str = "th") -> dict:

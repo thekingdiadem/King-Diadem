@@ -3227,6 +3227,12 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
         from core.survival_guide import ALIAS as _SURV
         _hz = (hazard_info or {}).get("near") or (hazard_info or {}).get("world") or []
         _sk = _SURV.get(_dk or "") or ("quake" if quake_info else None) or (_SURV.get(_hz[0]["kind"]) if _hz else None)
+        if not _sk:       # ภัยที่มาช้าแต่กว้าง (โรคระบาด เอลนีโญ ลานีญา) ไม่ใช่ "ภัยที่กำลังเจอ" แต่คนถามต้องได้คู่มือเต็ม
+            try:
+                from core.kernel_voice import everyday_key as _ek
+                _sk = _SURV.get(_ek(user_input) or "")
+            except Exception:
+                _sk = None
         if _sk:
             result["survival"] = _sk
     # ปุ่มหาความช่วยเหลือใกล้ตัว (โรงพยาบาล ศูนย์พักพิง ตำรวจ) — แผนที่ในมือถือใช้ตำแหน่งของผู้ใช้เอง

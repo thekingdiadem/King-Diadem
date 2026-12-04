@@ -1688,6 +1688,18 @@ EVERYDAY = [
         ],
         "ask": "ตอนนี้มีเงินสำรองพอใช้กี่เดือน ถ้ารายได้หยุดพรุ่งนี้?",
     }),
+    # โรงพยาบาลเต็ม — ช่วงระบาดหนัก คนต้องรู้ว่าทำอะไรได้เองที่บ้าน และเมื่อไหร่ต้องไปทันที (ENGINE/outbreak_pattern.PHASES)
+    ("hospital_full", re.compile(r"(?:โรง ?พยาบาล|โรงบาล|รพ\.?|ไอซียู|ICU)\S{0,10}(?:เต็ม|ไม่ว่าง|ไม่รับ|ไม่มีที่)|เตียง(?:ผู้ป่วย|คนไข้|ไอซียู|ICU|รพ\.?|โรงพยาบาล)?\S{0,4}(?:เต็มหมด|ไม่ว่าง|ไม่มีว่าง)|"
+                                r"ไม่มีเตียง(?!นอน)|หาเตียงไม่ได้|รอเตียง|"
+                                r"(?i:\bhospitals? (?:is |are )?(?:full|overwhelmed|turning people away)\b|\bno (?:hospital )?beds?\b)"), {
+        "open": ["โรงพยาบาลเต็มไม่ได้แปลว่าหมดทาง — ดูแลที่บ้านอย่างเป็นระบบ และรู้ให้ชัดว่าเมื่อไหร่ต้องไปทันที"],
+        "paths": [
+            "ไปทันที/โทร 1669 ต่อไม่หยุด ถ้า: หายใจลำบาก เจ็บแน่นหน้าอก ซึมหรือสับสน ริมฝีปากเขียว หรือออกซิเจนปลายนิ้วต่ำกว่า 94%",
+            "ดูแลที่บ้าน: คนดูแลคนเดียวใส่หน้ากาก เปิดหน้าต่าง ให้ดื่มน้ำบ่อย ยาลดไข้ตามฉลาก — วัดไข้และออกซิเจนแล้วจดเวลาไว้ทุก 4–6 ชั่วโมง",
+            "แจ้ง อสม. หรือหน่วยงานในพื้นที่ให้รู้ว่ามีผู้ป่วย — ตัวเลขที่จดไว้ช่วยให้เจ้าหน้าที่คัดคนที่แย่ลงเร็วไปก่อน",
+        ],
+        "ask": "ตอนนี้ผู้ป่วยหายใจเป็นยังไง และมีเครื่องวัดออกซิเจนปลายนิ้วไหมคะ?",
+    }),
     ("outbreak", re.compile(r"โรคระบาด|ไวรัส\S{0,6}(?:ใหม่|ระบาด)|ระบาด\S{0,6}(?:ใหม่|อีก)|โควิด\S{0,8}(?:กลับมา|ระบาด)|pandemic", re.I), {
         "open": ["ข่าวโรคระบาดทำให้กังวลได้ — ทำสิ่งที่ได้ผลจริงไม่กี่อย่าง แล้วตามข่าวแค่จากทางการ"],
         "paths": [
@@ -1696,6 +1708,34 @@ EVERYDAY = [
             "ดูแลกลุ่มเสี่ยงในบ้าน (ผู้สูงอายุ คนมีโรคประจำตัว) เป็นพิเศษ — มีไข้สูง หอบเหนื่อย ไปโรงพยาบาลเร็ว ไม่รอ",
         ],
         "ask": "ในบ้านมีผู้สูงอายุหรือคนมีโรคประจำตัวไหม?",
+    }),
+    # เอลนีโญ / ลานีญา — รู้ล่วงหน้าเป็นเดือน เตรียมทัน (NOAA CPC · กรมอุตุนิยมวิทยา) · คู่มือเต็ม /survival#enso
+    ("enso", re.compile(r"(?=.*(?:เอล ?นี ?โญ|\\bel ?ni[ñn]o\\b))(?=.*(?:ลา ?นี ?ญา|\\bla ?ni[ñn]a\\b))|\benso\b", re.I | re.S), {
+        "open": ["เอลนีโญกับลานีญารู้ล่วงหน้าเป็นเดือน — มันเพิ่มโอกาสเกิดภัย ไม่ได้แปลว่าต้องเกิดแน่ แต่เตรียมตอนนี้ทันเสมอ"],
+        "paths": [
+            "เอลนีโญ = มักร้อนและแล้งกว่าปกติ: กักเก็บน้ำ ซ่อมรอยรั่ว เตรียมหน้ากาก N95 ช่วงหมอกควัน และที่เย็นให้ผู้สูงอายุกับเด็ก",
+            "ลานีญา = มักฝนมากและน้ำท่วมง่าย: ลอกท่อ ยกของสำคัญขึ้นที่สูง เตรียมถุงยังชีพ และรู้ทางไปที่สูงใกล้บ้าน",
+            "ติดตามประกาศจากกรมอุตุนิยมวิทยาและ ปภ. 1784 · เกษตรกรปรึกษาเกษตรอำเภอเรื่องรอบปลูกและพืชที่ใช้น้ำน้อย",
+        ],
+        "ask": "บ้านอยู่ในพื้นที่ที่เคยแล้ง หรือเคยน้ำท่วมมาก่อนคะ?",
+    }),
+    ("enso_la", re.compile(r"ลา ?นี ?ญา|\\bla ?ni[ñn]a\\b", re.I), {
+        "open": ["ลานีญามักทำให้ฝนมากกว่าปกติ น้ำท่วมและดินถล่มง่ายขึ้น — เตรียมตอนนี้ทันเสมอ (เพิ่มโอกาส ไม่ใช่ต้องเกิดแน่)"],
+        "paths": [
+            "รู้ทางไปที่สูงใกล้บ้านอย่างน้อย 2 ทาง · ยกเอกสาร ยา และเครื่องใช้ไฟฟ้าขึ้นที่สูงไว้ก่อน",
+            "เตรียมถุงยังชีพ: น้ำ อาหารแห้ง 3 วัน ยาประจำตัว ไฟฉาย พาวเวอร์แบงก์ เอกสารในถุงกันน้ำ",
+            "บ้านริมน้ำหรือตีนเขา: ติดตามประกาศกรมอุตุนิยมวิทยาและ ปภ. 1784 — สั่งอพยพเมื่อไหร่ ไปทันที อย่ารอน้ำถึงบ้าน",
+        ],
+        "ask": "บ้านอยู่ริมน้ำ ที่ลุ่ม หรือใกล้ภูเขาคะ?",
+    }),
+    ("enso_el", re.compile(r"เอล ?นี ?โญ|\\bel ?ni[ñn]o\\b", re.I), {
+        "open": ["เอลนีโญมักทำให้ร้อนและแล้งกว่าปกติ ฝุ่นควันมากขึ้น — เตรียมตอนนี้ทันเสมอ (เพิ่มโอกาส ไม่ใช่ต้องเกิดแน่)"],
+        "paths": [
+            "กักเก็บน้ำใช้และซ่อมรอยรั่วตั้งแต่ต้นฤดูแล้ง ไม่รอให้น้ำประปาหยุดไหล",
+            "ร้อนจัด: ผู้สูงอายุและเด็กอยู่ที่เย็น ดื่มน้ำบ่อย · ตัวร้อนจัด ไม่มีเหงื่อ หรือสับสน โทร 1669 ทันที",
+            "ฝุ่นควัน: เตรียมหน้ากาก N95 · เกษตรกรปรึกษาเกษตรอำเภอเรื่องรอบปลูกและพืชที่ใช้น้ำน้อย",
+        ],
+        "ask": "ที่บ้านเก็บน้ำสำรองไว้ใช้ได้กี่วันคะ?",
     }),
     # ลำดับความสำคัญทางใจ (พี่คิง พ.ย. 2569): คนเราไม่ได้จัดเวลาตามปฏิทินอย่างเดียว ใจจัดลำดับก่อน
     # "กับคนที่ชอบ ไม่ว่างก็ว่าง · กับคนที่ไม่ชอบ ว่างก็หาทางไม่ว่าง" — แต่บอกเป็นความเป็นไปได้ ไม่ตัดสินแทนว่าเขาไม่สนใจ
@@ -1734,13 +1774,26 @@ _KNOWLEDGE_KEYS = {k for k, _, _ in KNOWLEDGE}
 _GENERIC_TOPICS = {"money", "job", "business", "relationship", "family", "study", "stress", "decision", "positive", "lonely", "health"}
 
 
-def _everyday(text: str, topics=None):
+def _everyday_key(text: str, topics=None):
     for key, rx, d in EVERYDAY:
         if key in _KNOWLEDGE_KEYS and topics and topics[0] not in _GENERIC_TOPICS:
             continue
         if rx.search(text):
-            return d
+            return key
     return None
+
+
+_EVERYDAY_BY_KEY = {k: d for k, _, d in EVERYDAY}
+
+
+def _everyday(text: str, topics=None):
+    key = _everyday_key(text, topics)
+    return _EVERYDAY_BY_KEY[key] if key else None
+
+
+def everyday_key(text: str):
+    """ชื่อหัวข้อในชีวิตประจำวันที่ข้อความนี้ตรง (เช่น "outbreak" "enso_la") — app.py ใช้เลือกการ์ดคู่มือ /survival"""
+    return _everyday_key(str(text or ""))
 
 
 # ── อธิบายธรรมะตอนไม่มี AI — ระบบสร้างจากหลักธรรม แต่ถาม "สัมมาสมาธิคืออะไร" เคยได้ "เขียนสิ่งที่เกิดขึ้นเป็นประโยคเดียว" ──
@@ -1872,6 +1925,9 @@ EN_HAZARD = {
     "airraid": ["Get to a shelter or the most inner room of a building — basement or ground floor, at least two walls between you and outside, away from windows. If outdoors, lie flat in a ditch or low ground and protect your head.",
                 "Stay sheltered until officials say it's safe — attacks often come in waves. Don't go out to look or film, and never touch unexploded objects.",
                 "For heavy bleeding, press hard on the wound without stopping; on an arm or leg that won't stop, tie a tourniquet above it. Follow official announcements, not social media rumours."],
+    "uxo": ["Don't touch, kick, move or pick it up to sell — unexploded ordnance can still go off when moved, even years later.",
+            "Back away along the exact path you came in (you know it's safe) — don't take a shortcut. Keep children and animals away.",
+            "Mark the spot from a distance (tie cloth, stick a branch in the ground — never on the object) and report it to the police (191 in Thailand) or the military, with a clear location."],
     "nuclear": ["Get inside a brick or concrete building now and go to the basement or the middle of the building, away from outer walls and the roof. If you see a flash, don't look — get down behind cover.",
                 "Stay inside for at least 24 hours unless officials tell you to evacuate. Turn off fans and air conditioning that pull in outside air, and follow official radio or phone alerts.",
                 "If you were outside when dust fell, remove your outer clothing and seal it in a bag, then wash with soap and shampoo (no conditioner). Food and water in sealed containers are safe. Don't take potassium iodide unless officials say to."],
