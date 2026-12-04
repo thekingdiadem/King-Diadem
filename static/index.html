@@ -400,8 +400,9 @@ window.KD_themeVars = function(t, c){
 
 <!-- ── UPGRADE DIALOG ────────────────────────────────────── -->
 <dialog id="dlg-up" aria-labelledby="dlg-up-h">
-  <div class="dlg-h"><h2 id="dlg-up-h">ข้อความ</h2><button class="icon-btn" id="up-close" aria-label="ปิด">✕</button></div>
+  <div class="dlg-h"><h2 id="dlg-up-h">คุยต่อได้ไม่ต้องรอพรุ่งนี้</h2><button class="icon-btn" id="up-close" aria-label="ปิด">✕</button></div>
   <div class="dlg-b">
+    <p class="up-why">ฟรีวันละ 20 ข้อความทุกวัน · เกินจากนั้นใช้เครดิตข้อความละ 1 หรือสมัคร Premium คุยได้ไม่จำกัด — เรื่องด่วนตอบฟรีเสมอ ไม่ต้องจ่าย</p>
     <div class="quota mono">
       <div><span>ฟรี / วัน</span><b id="up-free">20</b></div>
       <div><span>ต่อข้อความ</span><b>1 CR</b></div>
@@ -433,6 +434,7 @@ if('serviceWorker' in navigator && window.isSecureContext){
 }
 </script>
 <script src="/static/i18n.js" defer></script>
+<script src="/static/anniversary.js" defer></script>
 <div id="sos-bar" class="hide" role="region" aria-label="ขอความช่วยเหลือฉุกเฉิน">
   <a class="sos-call" href="tel:191"><b>191</b><span>ตำรวจ · พูดไม่ได้ให้เปิดสายค้างไว้</span></a>
   <a class="sos-call" href="tel:1669"><b>1669</b><span>เจ็บป่วยฉุกเฉิน</span></a>
