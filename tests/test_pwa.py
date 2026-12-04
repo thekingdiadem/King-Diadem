@@ -29,7 +29,8 @@ def test_network_first_and_never_caches_private_data():
     """ออนไลน์ = ได้ไฟล์ใหม่เสมอ (ไม่ค้างของเก่าหลัง deploy) · แคชเฉพาะ "/" กับ /static/ ไม่มี query · ไม่แตะ API/บัญชี"""
     assert "fetch(req).then(" in SW and "staleWhileRevalidate" not in SW
     assert "if (req.method !== 'GET') return;" in SW
-    assert "if (url.origin !== self.location.origin || url.search) return false;" in SW
+    assert "if (url.origin !== self.location.origin) return false;" in SW
+    assert "if (url.search && !/^\\?v=[0-9a-f]+$/.test(url.search)) return false;" in SW   # รับเฉพาะ ?v=<hash> ของไฟล์หลัก
     assert "return url.pathname === '/' || url.pathname.indexOf('/static/') === 0;" in SW
     assert "if (!nav && !cacheable(url)) return;" in SW
 

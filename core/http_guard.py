@@ -77,6 +77,34 @@ def _body_limit(path: str) -> int:
     return _BODY_LIMITS.get(path.rstrip("/") or "/", _BODY_LIMIT_DEFAULT)
 
 
+# ── แคชไฟล์หลักของหน้าแรก: ?v=<hash เนื้อไฟล์> ─────────────────
+# เดิมเปิดแอปทุกครั้งเบราว์เซอร์ต้องถามเซิร์ฟเวอร์ว่า app.js/app.css เปลี่ยนไหม (no-cache → 304)
+# บนเน็ตมือถือช้า แค่การถามไปกลับก็หลายร้อยมิลลิวินาที · ตอนนี้ลิงก์มีเลขเวอร์ชันจากเนื้อไฟล์
+# ไฟล์เปลี่ยน = ลิงก์เปลี่ยน → เบราว์เซอร์เก็บไว้ได้นาน (immutable) โดยไม่ค้างตัวเก่า
+_VERSIONED = ("app.css", "app.js", "i18n.js")
+_VERSIONS: dict = {}
+
+
+def asset_version(name: str, root: str = _ROOT) -> str:
+    if name not in _VERSIONS:
+        import hashlib
+        try:
+            with open(os.path.join(root, "static", name), "rb") as f:
+                _VERSIONS[name] = hashlib.sha256(f.read()).hexdigest()[:10]
+        except OSError:
+            _VERSIONS[name] = ""
+    return _VERSIONS[name]
+
+
+def versioned_assets(html: str) -> str:
+    """เติม ?v= ให้ลิงก์ไฟล์หลักในหน้า (ไม่แตะไฟล์ต้นฉบับ — ทำตอนเสิร์ฟ)"""
+    for n in _VERSIONED:
+        v = asset_version(n)
+        if v:
+            html = html.replace(f'"/static/{n}"', f'"/static/{n}?v={v}"')
+    return html
+
+
 class BodyLimitMiddleware:
     """ASGI ล้วน (ไม่ห่อ body ทั้งก้อน) — เกินขนาด = 413 ก่อนอ่าน/parse · เติม security headers ทุกคำตอบ"""
 
@@ -97,8 +125,11 @@ class BodyLimitMiddleware:
                 # หน้าแรกแยกเป็น index.html + app.css + app.js — ให้เบราว์เซอร์เช็กเวอร์ชันทุกครั้ง (ได้ 304 ถ้าไม่เปลี่ยน)
                 # กัน deploy ใหม่แล้วได้ index.html ใหม่คู่ app.js เก่าที่ค้างในแคช
                 path = scope.get("path", "")
-                if path.startswith("/static/") and path.endswith((".js", ".css", ".html")) and b"cache-control" not in have:
-                    extra.append((b"cache-control", b"no-cache"))
+                if path.startswith("/static/") and b"cache-control" not in have:
+                    if scope.get("query_string", b"").startswith(b"v=") and path.endswith((".js", ".css")):
+                        extra.append((b"cache-control", b"public, max-age=31536000, immutable"))
+                    elif path.endswith((".js", ".css", ".html")):
+                        extra.append((b"cache-control", b"no-cache"))
                 message = {**message, "headers": list(message.get("headers", [])) + extra}
             await send(message)
 

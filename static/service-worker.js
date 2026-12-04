@@ -10,7 +10,7 @@
    ================================================================ */
 'use strict';
 
-var CACHE = 'kd-v18';   // v18: ไอคอนคอนทราสต์สูงขึ้น ·   // v17: ไอคอนชุดเนบิวลา ·   // v16: ไอคอน K ทองแสงสองดวง — ล้างไอคอนเก่าที่เครื่องจำไว้ ·   // v15: ไอคอนแอปเป็นตรามินิมอล ·   // v9: ล้างแคชทั้งหมดหลังอัปเดตใหญ่ (ฟ้าจริง Gaia · ระบบสุริยะ · ระบบดูแลตัวเอง) — เครื่องที่ติดตั้งแอปไว้ได้ไฟล์ใหม่ทันที (v8: ตรามงกุฎรุ่นเวกเตอร์)
+var CACHE = 'kd-v19';   // v19: app.js/app.css มี ?v= ตามเนื้อไฟล์ — แคชออฟไลน์ต้องรับลิงก์แบบนี้ด้วย ·   // v18: ไอคอนคอนทราสต์สูงขึ้น ·   // v17: ไอคอนชุดเนบิวลา ·   // v16: ไอคอน K ทองแสงสองดวง — ล้างไอคอนเก่าที่เครื่องจำไว้ ·   // v15: ไอคอนแอปเป็นตรามินิมอล ·   // v9: ล้างแคชทั้งหมดหลังอัปเดตใหญ่ (ฟ้าจริง Gaia · ระบบสุริยะ · ระบบดูแลตัวเอง) — เครื่องที่ติดตั้งแอปไว้ได้ไฟล์ใหม่ทันที (v8: ตรามงกุฎรุ่นเวกเตอร์)
 //   // v6: หน้าแรกแยกเป็น index.html + app.css + app.js   // v5: โลโก้มงกุฎใหม่ — เครื่องที่ติดตั้งแอปไว้จะได้ไอคอนใหม่
 var OFFLINE = '/static/offline.html';
 var PRECACHE = ['/', OFFLINE, '/static/manifest.json', '/static/icons/icon-192.png', '/static/icons/favicon-48.png', '/static/i18n.js', '/static/app.css', '/static/app.js'];
@@ -32,7 +32,8 @@ self.addEventListener('activate', function (e) {
 });
 
 function cacheable(url) {
-  if (url.origin !== self.location.origin || url.search) return false;
+  if (url.origin !== self.location.origin) return false;
+  if (url.search && !/^\?v=[0-9a-f]+$/.test(url.search)) return false;   // ?v=<hash> ของไฟล์หลักแคชได้ query อื่นไม่แตะ
   return url.pathname === '/' || url.pathname.indexOf('/static/') === 0;
 }
 
@@ -47,11 +48,16 @@ self.addEventListener('fetch', function (e) {
     fetch(req).then(function (res) {
       if (res && res.status === 200 && res.type === 'basic' && cacheable(url)) {
         var copy = res.clone();
-        caches.open(CACHE).then(function (c) { c.put(req, copy); });
+        caches.open(CACHE).then(function (c) {
+          c.put(req, copy);
+          if (url.search) c.keys().then(function (ks) {   // เก็บแค่เวอร์ชันล่าสุดของไฟล์นั้น ไม่ให้แคชบวมทุก deploy
+            ks.forEach(function (k) { var u = new URL(k.url); if (u.pathname === url.pathname && k.url !== req.url) c.delete(k); });
+          });
+        });
       }
       return res;
     }).catch(function () {
-      return caches.match(req).then(function (hit) {
+      return caches.match(req, { ignoreSearch: /^\?v=/.test(url.search) }).then(function (hit) {   // ออฟไลน์: ?v= ใหม่ยังไม่เคยแคช ใช้ตัวที่เก็บไว้ก่อน
         if (hit) return hit;
         if (nav) return caches.match(url.pathname === '/' ? '/' : OFFLINE).then(function (r) { return r || caches.match(OFFLINE); });
         return Response.error();
