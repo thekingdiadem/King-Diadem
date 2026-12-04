@@ -37,3 +37,16 @@ def test_panic_phrase_gets_real_help(q):
 def test_everyday_lookalikes_are_not_emergencies(q):
     """ประโยคที่หน้าตาคล้ายแต่ไม่ใช่เหตุฉุกเฉิน — ไม่ควรตกใจตาม"""
     assert "โทร 1669 ตอนนี้" not in kv.compose(q)
+
+
+def test_line_busy_gives_backup_channels():
+    """1669 โทรไม่ติด → บอกทางสำรองที่ทำได้ทันที ไม่ใช่ให้ไปเขียนเรื่องเป็นประโยค"""
+    reply = kv.compose("1669 โทรไม่ติดช่วยที")
+    step = _first_step(reply)
+    assert "1669" in step and "191" in step
+
+
+def test_drone_counts_as_attack_only_with_war_context():
+    """โดรนบินวนใกล้ชายแดนตอนมีเสียงระเบิด = เข้าที่หลบภัย · โดรนถ่ายงานบวชข้างบ้าน = ไม่ต้องตกใจ"""
+    assert "ที่หลบภัย" in _first_step(kv.compose("มีโดรนบินวนเหนือบ้าน ใกล้ชายแดน ได้ยินเสียงระเบิด"))
+    assert "ที่หลบภัย" not in kv.compose("มีโดรนบินวนเหนือหลังคาบ้าน งานบวชข้างบ้าน")

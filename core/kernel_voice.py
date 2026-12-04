@@ -473,6 +473,16 @@ TOPICS = [
         ],
         "ask": "มีใครสักคนในที่นั้นที่อยู่ข้างคุณได้บ้างไหม?",
     }),
+    # 1669 โทรไม่ติด: บอกทางสำรองที่ทำได้ทันที (ข้อมูลไลล่า PR #345 · 1669 ฟรี 24 ชม. · แอปของ สพฉ. ส่งพิกัด GPS ได้)
+    ("line_busy", [re.compile(r"(?:1669|191|1784)[^\n]{0,6}?(?:โทรไม่ติด|ไม่มีคนรับ|สายไม่ว่าง)|โทร[^\n]{0,6}?(?:1669|191|1784)[^\n]{0,4}?(?:ไม่ติด|ไม่มีคนรับ)")], {
+        "open": ["สายไม่ว่างไม่ได้แปลว่าไม่มีคนช่วย — ลองทางสำรองพร้อมกันได้เลย"],
+        "paths": [
+            "กดโทร 1669 ซ้ำทันที (ฟรี 24 ชม.) และให้คนข้างๆ โทร 191 พร้อมกัน บอกว่ามีคนเจ็บป่วยฉุกเฉิน ตำรวจประสานรถพยาบาลให้ได้",
+            "ถ้ามีแอปแจ้งเหตุ 1669 ของ สพฉ. ในเครื่อง ใช้แจ้งเหตุได้ ระบบส่งพิกัดให้เอง — ระหว่างรอ ดูแลผู้ป่วยต่อ อย่าทิ้งไว้คนเดียว",
+            "ถ้ารอไม่ได้และพาไปเองได้ปลอดภัย ให้คนอื่นขับ พาไปห้องฉุกเฉินที่ใกล้ที่สุด — คุณนั่งดูแลผู้ป่วย",
+        ],
+        "ask": "ตอนนี้ผู้ป่วยยังหายใจและรู้สึกตัวอยู่ไหม?",
+    }),
     ("help", [HELP_ONLY, _SOS], {
         "open": ["ฉันอยู่ตรงนี้ — เล่ามาได้เลยว่าเกิดอะไรขึ้น"],
         "paths": [
@@ -2499,6 +2509,11 @@ EN_TOPIC = {
         "Ask neighbours, shops and security guards; ask to see nearby CCTV.",
         "Keep someone at home in case they come back or call."],
         "Where and when were they last seen?"),
+    "line_busy": ("A busy line doesn't mean no one is coming — try the backups at the same time.", [
+        "Keep redialling 1669 (free, 24h) while someone nearby calls 191 on another phone.",
+        "Use the 1669 app if you have it — it sends your GPS location. Stay with the patient.",
+        "If it's safe and someone else can drive, head to the nearest emergency room."],
+        "Is the patient still breathing and responsive?"),
     "help": ("I'm here. Tell me what's happening.", [
         "If you're in danger right now, call emergency services (191 police / 1669 medical in Thailand, 911 in the US, 112 in Europe, 000 in Australia, 111 in New Zealand).",
         "If you're thinking about hurting yourself, call a crisis line (1323 in Thailand, 24h; findahelpline.com elsewhere).",
@@ -2575,7 +2590,7 @@ OFFER = {
 
 
 # เรื่องฉุกเฉิน/เปราะบาง: ขั้นของเรื่องนั้นต้องครบ ไม่แบ่งที่ให้หัวข้อรอง และไม่ผ่านสภา 5 เสียง
-_URGENT_TOPICS = ("burden", "car_water", "co_poison", "confined_space", "home_ventilator", "forced_marriage", "intruder", "post_harm", "post_danger", "newborn_danger", "preg_danger", "titan_exit", "minor_adult", "trafficking", "overdose", "swallowed", "en_assault", "en_infant_fever", "en_preg_bleed", "en_spiked", "online_grooming", "household", "pet_poison", "violence", "health_emergency", "scam", "warning", "help", "basic", "someone", "stop_meds",
+_URGENT_TOPICS = ("burden", "car_water", "co_poison", "confined_space", "home_ventilator", "forced_marriage", "intruder", "post_harm", "post_danger", "newborn_danger", "preg_danger", "titan_exit", "minor_adult", "trafficking", "overdose", "swallowed", "en_assault", "en_infant_fever", "en_preg_bleed", "en_spiked", "online_grooming", "household", "pet_poison", "violence", "health_emergency", "scam", "warning", "help", "line_busy", "basic", "someone", "stop_meds",
                   "sexual_abuse", "sextortion", "first_aid", "missing", "drunk_drive", "panic", "psychosis", "eating")
 # หัวข้อที่ต้องเป็นเรื่องของตัวผู้ใช้เอง (ไม่นับคำที่อยู่ในประโยคเล่าถึงวิกฤตของคนอื่น)
 _OWN_ONLY = ("warning", "grief")
@@ -2621,7 +2636,7 @@ _TOPIC_RISK = {"intrusive": 55, "post_harm": 85, "post_danger": 85, "newborn_dan
 _TOPIC_RISK.update(_KP.RISK)
 _URGENT_TOPICS = _URGENT_TOPICS + _KP.URGENT
 # เรื่องที่ร่างกายกำลังอยู่ในอันตราย — คำตอบเริ่มด้วยขั้นที่ต้องทำเลย (ดู compose ช่วงท้าย)
-_BODY_DANGER = ("health_emergency", "first_aid", "co_poison", "car_water", "confined_space", "overdose", "swallowed",
+_BODY_DANGER = ("line_busy", "health_emergency", "first_aid", "co_poison", "car_water", "confined_space", "overdose", "swallowed",
                 "newborn_danger", "preg_danger", "pet_poison", "intruder", "violence", "home_ventilator")
 _DEBT_HARASS_RISK = 55
 _WITHDRAWAL = re.compile(r"(?:เลิก|หยุด|ขาด)(?:เหล้า|สุรา|ดื่ม)[^\n]{0,24}?(?:ลงแดง|มือสั่น|ตัวสั่น|ชัก|เห็นภาพหลอน|ประสาทหลอน|เหงื่อแตก)|"
