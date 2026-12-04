@@ -50,3 +50,27 @@ def test_drone_counts_as_attack_only_with_war_context():
     """โดรนบินวนใกล้ชายแดนตอนมีเสียงระเบิด = เข้าที่หลบภัย · โดรนถ่ายงานบวชข้างบ้าน = ไม่ต้องตกใจ"""
     assert "ที่หลบภัย" in _first_step(kv.compose("มีโดรนบินวนเหนือบ้าน ใกล้ชายแดน ได้ยินเสียงระเบิด"))
     assert "ที่หลบภัย" not in kv.compose("มีโดรนบินวนเหนือหลังคาบ้าน งานบวชข้างบ้าน")
+
+
+@pytest.mark.parametrize("q", ["โดนจี้ปล้น มีมีด", "มีคนเอามีดจี้ขอเงิน"])
+def test_robbery_puts_life_before_property(q):
+    """ถูกจี้ด้วยอาวุธ ข้อแรกต้องบอกให้ยอมให้ของไป ไม่ใช่ให้อายัดบัตร"""
+    assert "อย่าขัดขืน" in _first_step(kv.compose(q))
+
+
+def test_fallen_power_line_keeps_people_away():
+    step = _first_step(kv.compose("สายไฟแรงสูงขาดลงพื้นหน้าบ้าน"))
+    assert "10 เมตร" in step and "ห้าม" in step
+
+
+def test_insulin_in_power_cut_never_touches_ice():
+    reply = kv.compose("ไฟดับ 3 วัน อินซูลินจะเสียไหม")
+    assert "1 เดือน" in reply and "ห้ามให้แตะน้ำแข็ง" in reply
+
+
+def test_rumor_points_to_official_checker():
+    assert "antifakenewscenter" in kv.compose("ข่าวนี้จริงไหม")
+
+
+def test_bank_heist_movie_is_not_a_robbery():
+    assert kv.assess("ปล้นธนาคารในหนังสนุกมาก")["topics"][:1] != ["robbery"]
