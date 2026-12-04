@@ -1560,3 +1560,6 @@ html.in-app [data-app-only]{display:block}
 #sos-bar .sos-loc{grid-column:1 / -1;display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:14px;
   background:rgba(255,217,168,.12);color:#ffd9a8;text-decoration:none;font-size:15px}
 #sos-bar .sos-x{position:absolute;top:-50px;right:10px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(20,6,10,.9);color:#fff;font-size:14px}
+
+/* หน้าสมัคร: บอกสั้นๆ ว่าได้อะไร ก่อนตัวเลข */
+#dlg-up .up-why{margin:0 0 14px;font-size:14px;line-height:1.65;color:var(--ink-2,#b9bdd0)}

@@ -1,6 +1,9 @@
 /* KING DIADEM — ภาษาสเปน ของหน้าเว็บ (Español) · โหลดเฉพาะตอนผู้ใช้เลือกภาษานี้ (static/i18n.js)
  * คำแปลเรียบเรียงจากคอลัมน์ภาษาอังกฤษใน i18n.js — ควรให้เจ้าของภาษาตรวจอีกรอบ */
 (window.KD_I18N_PACKS = window.KD_I18N_PACKS || {})["es"] = {
+"คุยต่อได้ไม่ต้องรอพรุ่งนี้": "Sigue hablando, sin esperar a mañana",
+"ฟรีวันละ 20 ข้อความทุกวัน · เกินจากนั้นใช้เครดิตข้อความละ 1 หรือสมัคร Premium คุยได้ไม่จำกัด — เรื่องด่วนตอบฟรีเสมอ ไม่ต้องจ่าย": "20 mensajes gratis cada día · después, 1 crédito por mensaje, o Premium sin límite — las urgencias siempre se responden gratis",
+"เข้าสู่ระบบก่อนนะคะ แล้วจะพากลับมาหน้าสมัครให้": "Inicia sesión primero; te traeremos de vuelta a la suscripción",
 "ขั้น": "pasos",
 "วิ": "s",
 "ถ้าเป็นเรื่องด่วน โทรได้เลยไม่ต้องรอ: 1669 เจ็บป่วยฉุกเฉิน · 191 ตำรวจ · 1323 สุขภาพจิต": "Si es urgente, llama ya, no esperes: Tailandia 1669 emergencias · 191 policía · 1323 salud mental ／ 112 / 911",

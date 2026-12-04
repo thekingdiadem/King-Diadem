@@ -479,6 +479,12 @@ var Limit = {
     $('#upgrade-pill').textContent = Auth.freeLeft > 0 ? _t('▲ ฟรีเหลือ {n}', {n: Auth.freeLeft}) : _t('▲ เติม/อัปเกรด');
   }
 };
+/* จำไว้ว่าไปล็อกอินเพื่อทำอะไร (30 นาที) — กลับมาที่หน้าแรกแล้วพาไปต่อ ไม่ต้องหาปุ่มเดิมใหม่ */
+function afterLogin(what){ try{ localStorage.setItem('kd-after-login', JSON.stringify({ w: what, t: Date.now() })); }catch(_){} }
+function takeAfterLogin(){
+  try{ var o = JSON.parse(localStorage.getItem('kd-after-login') || 'null'); localStorage.removeItem('kd-after-login');
+    return o && Date.now() - o.t < 1800000 && /^(upgrade|wallet)$/.test(o.w) ? o.w : ''; }catch(_){ return ''; }
+}
 function openUpgrade(){ var d = $('#dlg-up'); if(!d.open) d.showModal(); }
 $('#upgrade-pill').addEventListener('click', openUpgrade);
 $('#upgrade-pill').addEventListener('keydown', function(e){ if(e.key==='Enter' || e.key===' '){ e.preventDefault(); openUpgrade(); } });
@@ -497,7 +503,11 @@ $('#up-go').addEventListener('click', async function(){
   try{
     var d = await readJson(await fetch('/create-subscription', {method:'POST', credentials:'same-origin', headers:{'Content-Type':'application/json'}, body:'{}'}));
     if(d.url) location.href = d.url; else toast(d.error || 'เชื่อมต่อ Stripe ไม่ได้', true);
-  }catch(e){ toast(e.message, true); }
+  }catch(e){
+    /* ยังไม่ล็อกอิน: เดิมขึ้นแค่ข้อความแล้วจบ ไม่มีทางไปต่อ — พาไปล็อกอิน แล้วเปิดหน้าสมัครให้อีกทีเมื่อกลับมา (ล็อกอินด้วย Google ก็ได้) */
+    if(e.status === 401){ afterLogin('upgrade'); toast(_t('เข้าสู่ระบบก่อนนะคะ แล้วจะพากลับมาหน้าสมัครให้'), false, 2500); setTimeout(function(){ location.href = '/static/login.html'; }, 900); }
+    else toast(e.message, true);
+  }
   finally{ b.disabled = false; }
 });
 
@@ -3533,6 +3543,7 @@ addEventListener('keydown', function(e){ if(e.key === 'Escape') closeDrawer(); }
   document.addEventListener('visibilitychange', function(){ if(!document.hidden && Date.now() - Health.at > 60000) checkHealth(); });
   var changed = await refreshMe();
   if(changed){ Chat.load(); renderAll(); }
+  if(Auth.loggedIn){ var next = takeAfterLogin(); if(next === 'upgrade' && !Auth.premium) openUpgrade(); else if(next === 'wallet') location.href = '/static/wallet.html'; }
   await Cloud.pull();
   if(qs.get('new') === '1') Chat.create();
 })();
