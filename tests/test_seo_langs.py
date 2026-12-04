@@ -40,7 +40,8 @@ def test_sitemap_lists_every_language_with_hreflang(client):
     assert 'xmlns:xhtml="http://www.w3.org/1999/xhtml"' in x
     for lg in ("en", "ja", "zh", "ko", "es", "vi"):
         assert f"/?lang={lg}</loc>" in x
-    assert x.count('hreflang="x-default"') == 9   # หน้าแรก 7 ภาษา + คู่มือเอาชีวิตรอด 2 ภาษา
+    from core.seo_langs import LANGS
+    assert x.count('hreflang="x-default"') == len(LANGS) + 2   # หน้าแรกทุกภาษา + คู่มือเอาชีวิตรอด 2 ภาษา
 
 
 def test_frontend_opens_in_the_language_from_the_link():
@@ -79,3 +80,50 @@ def test_site_verification_accepts_a_pasted_whole_meta_tag():
     assert A._site_code(f'<meta name="google-site-verification" content="{code}" />') == code
     assert A._site_code(code) == code
     assert A._site_code("") == ""
+
+
+# ── ทุกประเทศ: 54 ภาษาที่แชทตอบได้ มีชื่อเรื่อง/คำอธิบายให้เครื่องมือค้นหา (core/seo_langs_world.py) ──
+# เจ้าของโปรเจกต์: "ทำ SEO ให้ค้นหาเจอทุกประเทศ" — เดิมคนค้นเป็นภาษาฝรั่งเศส ฮินดี อาหรับ ฯลฯ เห็นแค่หน้าไทย/อังกฤษ
+
+def test_every_chat_language_has_search_title_and_description():
+    """ทุกภาษาที่แชทตอบได้ (ตาราง 54 ภาษา) ต้องมีหน้าให้เครื่องมือค้นหา"""
+    from core.seo_langs import META
+    from tests.test_54_languages import MATRIX
+    assert set(MATRIX) <= set(META), sorted(set(MATRIX) - set(META))
+    for lg, (title, desc, locale) in META.items():
+        assert title.startswith("KING DIADEM — ") and len(desc) > 80 and "_" in locale, lg
+
+
+@pytest.mark.parametrize("lg,word", [("fr", "issue"), ("de", "Weg"), ("hi", "रास्ता"), ("ar", "طريق"),
+                                     ("id", "jalan"), ("sw", "njia"), ("ru", "выход")])
+def test_world_language_page_is_in_its_language(client, lg, word):
+    h = client.get(f"/?lang={lg}").text
+    assert f'<html lang="{lg}">' in h
+    title = re.search(r"<title>([^<]*)</title>", h).group(1)
+    desc = re.search(r'<meta name="description" content="([^"]*)"', h).group(1)
+    assert word in title + desc
+    assert re.search(rf'<link rel="canonical" href="[^"]*/\?lang={lg}">', h)
+
+
+def test_every_language_is_listed_and_serbo_croatian_uses_codes_google_knows(client):
+    from core.seo_langs import LANGS
+    h = client.get("/").text
+    for lg in LANGS:
+        if lg != "sh":
+            assert f'hreflang="{lg}"' in h, lg
+    for code in ("hr", "bs", "sr-Latn"):                    # "sh" เลิกใช้ในมาตรฐานแล้ว
+        assert f'hreflang="{code}" href="' in h and '/?lang=sh"' in h
+    assert 'hreflang="sh"' not in h
+    x = client.get("/sitemap.xml").text
+    for lg in LANGS:
+        assert f"/?lang={lg}</loc>" in x or lg == "th", lg
+
+
+def test_world_languages_open_in_the_browser_from_the_link():
+    """ลิงก์ /?lang=xx ต้องเปิดหน้าเป็นภาษานั้นได้จริง — i18n.js รู้จักทุกภาษา"""
+    from pathlib import Path
+    from core.seo_langs import LANGS
+    js = (Path(__file__).resolve().parent.parent / "static" / "i18n.js").read_text(encoding="utf-8")
+    names = js[js.index("var NAMES = {"):js.index("};", js.index("var NAMES = {"))]
+    for lg in LANGS:
+        assert f"{lg}: [" in names, lg
