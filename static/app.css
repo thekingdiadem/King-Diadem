@@ -1119,6 +1119,34 @@ html[data-theme="pastel"] .btn.primary,html[data-theme="pastel"] #send{color:#1f
 html[data-theme="pastel"] .bubble .steps li::before{color:#1f1a33}
 html[data-theme="pastel"] .bubble .ask{background:rgba(242,191,211,.09);box-shadow:inset 0 0 0 1px rgba(242,191,211,.28)}
 html[data-theme="pastel"] #tabbar button.on .i,html[data-theme="pastel"] .nav button.on i{color:#1f1a33;box-shadow:0 0 14px rgba(205,189,242,.45)!important}
+/* ── ราตรีม่วง (data-theme="violet"): เย็น 70% ร้อน 30% — เจ้าของโปรเจกต์อยากให้สวยแบบภาพถ่ายฟ้ากลางคืนโทนม่วง
+   เย็น: ฟ้าและทางช้างเผือกย้อมม่วงคราม (ดาว ฝุ่น ยังอยู่ · KD_themeVars sky .22) ตัวอักษรรองโทนลาเวนเดอร์
+   ร้อน: พระอาทิตย์ ไฟเมือง วงโคจร และปุ่มหลักยังเป็นทองแชมเปญชุดเดิม — ไม่ใส่พระจันทร์ซ้อนพระอาทิตย์ (ดวงไฟสองดวงแย่งกัน)
+   ตัวอักษรคมกว่าพื้น #1b1438 เกิน 7:1 (tests/test_violet_theme.py) */
+html[data-theme="violet"]{
+  --ink-2:#d4cde8; --ink-3:#bdb4da; --lyla:#f0d2ff; --vega:#c4dcff;
+  --line:rgba(226,214,255,.12); --line-2:rgba(226,214,255,.24);
+  --pane:linear-gradient(180deg,rgba(38,30,78,.7),rgba(20,15,44,.8));
+  --rim:linear-gradient(160deg,rgba(226,214,255,.32),rgba(226,214,255,.06) 45%,rgba(236,190,120,.26));
+}
+html[data-theme="violet"]::before{background:radial-gradient(130% 50% at 50% 110%,rgba(120,90,200,.22),rgba(120,90,200,0) 70%)}
+html[data-theme="violet"] .card{background:linear-gradient(170deg,rgba(40,32,82,.62),rgba(20,15,44,.78));
+  box-shadow:inset 0 1px 0 rgba(226,214,255,.12),inset 0 0 0 1px rgba(226,214,255,.08),0 30px 70px -34px rgba(0,0,0,.85),0 0 60px -30px rgba(236,170,100,.28)}
+/* ย้อมสีฟ้าและทางช้างเผือกเป็นม่วง (ทองเดิม → ม่วงแบบภาพถ่าย) — ชั้นแยกที่ผสมสีกับฉากดาวข้างใต้โดยตรง
+   (mix-blend-mode: color เก็บความสว่างเดิม ดำยังดำ ดาวยังสว่าง) · เว้นตรงลูกโลก โลกยังเป็นสีจริง */
+#nighttint,#nightsky{display:none}
+html[data-theme="violet"] #nighttint{display:block;position:fixed;inset:0;z-index:1;pointer-events:none;
+  background:#7f6ad0;mix-blend-mode:color;opacity:.72;
+  -webkit-mask:radial-gradient(circle at var(--ex,50%) var(--ey,33%),transparent 0 var(--er,40vmin),#000 calc(var(--er,40vmin) + 9vmin));
+          mask:radial-gradient(circle at var(--ex,50%) var(--ey,33%),transparent 0 var(--er,40vmin),#000 calc(var(--er,40vmin) + 9vmin))}
+@media (min-width:900px){ html[data-theme="violet"] #nighttint{--ex:calc(50% + var(--sb-w) / 2);--ey:38%;--er:27vmin} }
+html[data-theme="violet"] #nightsky{display:block;position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+#nightsky .ridge{position:absolute;left:0;bottom:0;width:100%;height:30vh;min-height:140px}
+#nightsky .ridge .far{fill:#211845;opacity:.85}
+#nightsky .ridge .near{fill:#0d0a1f}
+@media (max-width:899px){ #nightsky .ridge{height:36vh} }
+/* หน้าจักรวาลมีฟ้าของตัวเอง (ลูกโลกเต็มจอ) — ไม่ย้อมสีทับ */
+html[data-theme="violet"] body[data-view="universe"] #nighttint,html[data-theme="violet"] body[data-view="universe"] #nightsky{display:none}
 /* ปุ่มหลัก: ขอบแสงบาง + กดแล้วยุบเล็กน้อย ให้รู้สึกว่าเป็นปุ่มจริง */
 .btn.primary,#send{transition:transform .12s ease,box-shadow .2s ease,filter .2s ease}
 .btn.primary:hover,#send:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 0 0 1px rgba(236,214,166,.35),0 14px 34px -14px rgba(216,184,120,.85)}

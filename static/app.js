@@ -1347,7 +1347,7 @@ var Cosmos = (function(){
         gl.uniform3f(u.uJup, d.jup[0], d.jup[1], d.jup[2]); gl.uniform3f(u.uUra, d.ura[0], d.ura[1], d.ura[2]); gl.uniform2f(u.uNeb, d.neb[0], d.neb[1]);
         gl.uniform2f(u.uPar, d.par ? d.par[0] : 0, d.par ? d.par[1] : 0);
         gl.uniform1f(u.uShow, d.show); gl.uniform1f(u.uThink, d.think); gl.uniform1f(u.uRisk, d.risk); gl.uniform1f(u.uDim, d.dim);
-        var tv = THEME.v; gl.uniform3f(u.uPaper, tv ? tv.rgb[0] : 0, tv ? tv.rgb[1] : 0, tv ? tv.rgb[2] : 0); gl.uniform1f(u.uLight, tv ? 1 : 0);
+        var tv = THEME.v; gl.uniform3f(u.uPaper, tv ? tv.rgb[0] : 0, tv ? tv.rgb[1] : 0, tv ? tv.rgb[2] : 0); gl.uniform1f(u.uLight, tv ? (tv.sky != null ? tv.sky : 1) : 0);
         loadEarth();
         var ok = EARTH_TEX && typeof EARTH_TEX === 'object';
         gl.uniform1f(u.uTex, ok ? 1 : 0); gl.uniform1f(u.uSpin, 1.885 + (d.spin || 0) - (REDUCED ? 0 : tsec * .025));
