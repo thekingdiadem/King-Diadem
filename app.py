@@ -1762,7 +1762,8 @@ async def me(request: Request):
     name  = _safe_name(unquote(request.cookies.get("kd_name")  or ""))
     if not email:
         q = _quota_status("", request)
-        return {"logged_in": False, "free_left": q["free_left"], "free_limit": q["free_limit"]}
+        return {"logged_in": False, "free_left": q["free_left"], "free_limit": q["free_limit"],
+                "price_per_message": round(RUN_COST * THB_PER_CREDIT, 2)}   # หน้าเข้าสู่ระบบบอกราคาจริง
     credits = get_credits(email) if get_credits else 0
     until   = get_premium_until(email) if get_premium_until else 0
     q       = _quota_status(email, request)

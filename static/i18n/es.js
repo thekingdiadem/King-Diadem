@@ -1,6 +1,16 @@
 /* KING DIADEM — ภาษาสเปน ของหน้าเว็บ (Español) · โหลดเฉพาะตอนผู้ใช้เลือกภาษานี้ (static/i18n.js)
  * คำแปลเรียบเรียงจากคอลัมน์ภาษาอังกฤษใน i18n.js — ควรให้เจ้าของภาษาตรวจอีกรอบ */
 (window.KD_I18N_PACKS = window.KD_I18N_PACKS || {})["es"] = {
+"เล่าเรื่องที่หนักใจ": "Cuéntanos lo que te pesa",
+"แล้วดูว่ายังเหลือทางไหน": "y mira qué caminos siguen abiertos",
+"ได้ทางที่ทำได้จริง": "Pasos reales que puedes dar",
+"ไม่ใช่แค่คำปลอบ": "no solo palabras de consuelo",
+"ฟรี": "Gratis",
+"ข้อความต่อวัน": "mensajes al día",
+"อยากคุยต่อ ข้อความละ ฿": "luego, por mensaje ฿",
+"เรื่องฉุกเฉินตอบฟรีเสมอ": "Las emergencias siempre se responden gratis",
+"แม้เครดิตหมด": "aunque no te queden créditos",
+"เข้าสู่ระบบเพื่อเก็บประวัติที่คุยไว้ และเติมเครดิตได้เมื่ออยากคุยต่อ": "Inicia sesión para guardar tu historial y recargar cuando quieras seguir hablando",
 "คุยต่อได้ไม่ต้องรอพรุ่งนี้": "Sigue hablando, sin esperar a mañana",
 "ฟรีวันละ 20 ข้อความทุกวัน · เกินจากนั้นใช้เครดิตข้อความละ 1 หรือสมัคร Premium คุยได้ไม่จำกัด — เรื่องด่วนตอบฟรีเสมอ ไม่ต้องจ่าย": "20 mensajes gratis cada día · después, 1 crédito por mensaje, o Premium sin límite — las urgencias siempre se responden gratis",
 "เข้าสู่ระบบก่อนนะคะ แล้วจะพากลับมาหน้าสมัครให้": "Inicia sesión primero; te traeremos de vuelta a la suscripción",

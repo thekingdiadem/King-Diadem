@@ -38,3 +38,15 @@ def test_login_uses_the_k_logo():
 def test_crest_keeps_the_original_barbed_wings():
     svg = (ROOT / "static/brand/crest.svg").read_text(encoding="utf-8")
     assert 'id="barb"' in svg and svg.count('href="#barb"') >= 5
+
+
+def test_login_card_states_the_real_offer():
+    """เจ้าของโปรเจกต์: คนเห็นหน้าเข้าสู่ระบบแล้วต้องเข้าใจว่าได้อะไรและอยากเติมเงิน — ตัวเลขต้องตรงกับที่ระบบคิดจริง"""
+    import app as kd
+    from fastapi.testclient import TestClient
+    page = (ROOT / "static/login.html").read_text(encoding="utf-8")
+    assert 'id="v-free"' in page and 'id="v-price"' in page and "fetch('/me'" in page
+    me = TestClient(kd.app).get("/me").json()
+    assert me["free_limit"] == kd.FREE_DAILY_RUNS and me["price_per_message"] == round(kd.RUN_COST * kd.THB_PER_CREDIT, 2)
+    assert "เรื่องฉุกเฉินตอบฟรีเสมอ" in page          # app.py: ข้อความด่วนตอบแบบ unmetered แม้โควตาหมด
+    assert "ระนาบการตัดสินใจ" not in page
