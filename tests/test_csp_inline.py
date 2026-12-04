@@ -65,9 +65,9 @@ def test_no_handlers_written_in_html_tags():
 def test_json_data_blocks_are_not_hashed(client):
     import app as A
     page = (ROOT / "static" / "index.html").read_text(encoding="utf-8")
-    m = re.search(r'<script type="application/json" id="system-map">(.*?)</script>', page, re.S)
-    h = "'sha256-" + base64.b64encode(hashlib.sha256(m.group(1).encode()).digest()).decode() + "'"
-    assert h not in _script_src(client)
+    blocks = re.findall(r'<script type="application/(?:ld\+)?json"[^>]*>(.*?)</script>', page, re.S)
+    hashes = ["'sha256-" + base64.b64encode(hashlib.sha256(b.encode()).digest()).decode() + "'" for b in blocks]
+    assert not [h for h in hashes if h in _script_src(client)]
 
 
 def test_front_page_script_builds_no_inline_handlers():

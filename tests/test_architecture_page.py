@@ -12,8 +12,8 @@ ROWS = {r[0]: r for r in MAP["files"]}
 
 
 def _embedded():
-    html = front_page()
-    return json.loads(re.search(r'id="system-map">(.*?)</script>', html, re.S).group(1))
+    from scripts import build_system_map as sm      # หน้าแรกไม่ฝังแผนผังแล้ว — ชุดหลักอยู่ static/system_map.json
+    return sm.embedded()
 
 
 def test_every_file_named_in_the_flow_is_real_and_live():
