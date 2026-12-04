@@ -651,6 +651,8 @@
     'คุยต่อได้ไม่ต้องรอพรุ่งนี้': ['Keep talking — no need to wait for tomorrow', '明日を待たずに話を続けられます'],
     'ฟรีวันละ 20 ข้อความทุกวัน · เกินจากนั้นใช้เครดิตข้อความละ 1 หรือสมัคร Premium คุยได้ไม่จำกัด — เรื่องด่วนตอบฟรีเสมอ ไม่ต้องจ่าย': ['20 free messages every day · after that, 1 credit per message, or Premium for unlimited chat — urgent situations are always answered free', '毎日20通まで無料 · それ以降は1通1クレジット、またはPremiumで無制限 — 緊急の相談はいつでも無料です'],
     'เข้าสู่ระบบก่อนนะคะ แล้วจะพากลับมาหน้าสมัครให้': ['Please sign in first — we will bring you right back to sign up', 'まずログインしてください — 登録画面に戻ります'],
+    'คุยได้ไม่จำกัด': ['Unlimited chat', '無制限で話せます'],
+    'Premium — คุยได้ไม่จำกัด': ['Premium — unlimited chat', 'Premium — 無制限'],
     'ขั้น': ['steps', 'ステップ'],
     'วิ': ['s', '秒'],
     'ใช้เวลานานกว่าปกติ ขอโทษที่ให้รอนะคะ — ถ้าเป็นเรื่องด่วน โทรได้เลยไม่ต้องรอ: 1669 เจ็บป่วยฉุกเฉิน · 191 ตำรวจ · 1323 สุขภาพจิต': ['This is taking longer than usual, sorry for the wait — if it is urgent, do not wait for me: call your local emergency number (in Thailand 1669 medical · 191 police · 1323 mental health)', 'いつもより時間がかかっています。お待たせしてすみません — 緊急の場合は待たずに地域の緊急番号へ（タイ：1669 救急・191 警察・1323 こころの相談）'],
