@@ -1094,7 +1094,7 @@ html:not([data-ink="dark"]) .crest::before{content:"";position:absolute;inset:-1
 .crest-word::after{left:100%;margin-left:10px;transform:scaleX(-1)}
 .crest::after{top:calc(50% - 14px)}
 /* โหมดสว่าง: ตราต้องไม่จาง — เงาเข้มบางๆ แทนแสงฟุ้ง (ตัวตรามีเส้นขอบเข้มในไฟล์อยู่แล้ว) */
-html[data-ink="dark"] .crest img{filter:drop-shadow(0 2px 3px rgba(20,24,60,.35)) drop-shadow(0 12px 22px rgba(120,80,20,.18))}
+html[data-ink="dark"] .crest img{background:radial-gradient(circle,#0b0d1a 62%,rgba(11,13,26,0) 71%);border-radius:50%;filter:drop-shadow(0 8px 20px rgba(20,24,60,.3))}   /* ตรา K เรืองแสงบนพื้นสว่างจะจาง — วางบนวงกลมอวกาศเล็กๆ */
 html[data-ink="dark"] .crest::after{background:linear-gradient(90deg,rgba(60,110,220,0),rgba(60,110,220,.5) 30%,rgba(40,40,70,.55) 50%,rgba(210,130,50,.55) 70%,rgba(210,130,50,0))}
 /* ── พาสเทลมืด (data-theme="pastel"): พื้นม่วงครามเข้ม สีเน้นเป็นลาเวนเดอร์ ชมพูกุหลาบ และมินต์ แทนแชมเปญ
    ตัวอักษรยังเป็นงาช้างชุดเดิม (คมกว่าพื้น #1c1a2e เกิน 7:1) · สีเน้นทุกตัวเป็นโทนอ่อนบนพื้นเข้ม อ่านได้ทุกวัย */

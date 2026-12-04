@@ -23,8 +23,8 @@ body { overflow-x: hidden; overflow-y: auto; }
 /* ── ฉากหลัง ── */
 #bg { position: fixed; inset: 0; z-index: 0; pointer-events: none;
   background: var(--void) url('/static/hero_m.jpg') center 38% / cover no-repeat;
-  filter: brightness(.5) saturate(1.15);
-  animation: kd-drift 40s ease-in-out infinite alternate; }
+  will-change: transform; }   /* ภาพใหม่มืดอยู่แล้ว (โลโก้ K) — ไม่ต้องหรี่ · ไม่ใส่ filter ให้มือถือไม่ต้องคำนวณทุกเฟรม */
+@media (prefers-reduced-motion: no-preference) { #bg { animation: kd-drift 60s ease-in-out infinite alternate; } }
 @media (min-width: 900px), (min-resolution: 2dppx) and (min-width: 600px) { #bg { background-image: url('/static/hero.jpg'); } }
 @keyframes kd-drift { from { transform: scale(1.04); } to { transform: scale(1.09) translate(-.6%, .4%); } }
 #void-overlay { position: fixed; inset: 0; z-index: 1; pointer-events: none;
@@ -44,7 +44,7 @@ body::after { content: ""; position: fixed; inset: -120px; z-index: 3; pointer-e
 @media (min-width: 1200px) {
   /* ภาพเลื่อนไปซ้าย ให้โลโก้ในภาพอยู่กลางพื้นที่ที่การ์ดไม่บัง */
   #bg { inset: 0 auto 0 0; width: 72vw; background-position: center 42%;
-    -webkit-mask-image: linear-gradient(90deg, #000 80%, transparent); mask-image: linear-gradient(90deg, #000 80%, transparent); filter: brightness(.82) saturate(1.1); }
+    -webkit-mask-image: linear-gradient(90deg, #000 80%, transparent); mask-image: linear-gradient(90deg, #000 80%, transparent); }
   #app { padding-right: max(6vw, 48px); }
   .card { margin: auto 0 auto auto; }
 }
@@ -69,10 +69,10 @@ body::after { content: ""; position: fixed; inset: -120px; z-index: 3; pointer-e
 
 /* ── โลโก้ ── */
 .logo-wrap { display: flex; flex-direction: column; align-items: center; margin-bottom: 22px; }
-.logo-img { width: 64px; height: 64px; object-fit: contain; filter: drop-shadow(0 0 18px rgba(195,203,219,.45)) drop-shadow(0 0 30px rgba(216,184,120,.3)); }
+.logo-img { width: 84px; height: 84px; object-fit: contain; }   /* ตรา K พื้นโปร่ง เรืองแสงในตัวแล้ว — ไม่ตัดเป็นเหรียญ ไม่ใส่เงาซ้ำ */
 .logo-name { font-family: var(--f-title); font-weight: 600; font-size: 24px; letter-spacing: .16em; margin: 12px 0 0; text-align: center;
-  background: linear-gradient(90deg, var(--sky-hi), #fff 45%, var(--gold-hi)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
-.logo-sub { font-family: var(--f-mono); font-size: 9px; letter-spacing: .34em; color: var(--tx-lo); margin-top: 6px; text-transform: uppercase; }
+  background: linear-gradient(90deg, #6f9bff, #eef1ff 48%, #ffd27a); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.logo-sub { font-family: var(--f-title); font-size: 10px; letter-spacing: .3em; color: var(--gold); margin-top: 6px; text-transform: uppercase; }
 
 .divider { display: flex; align-items: center; gap: 10px; margin-bottom: 22px; }
 .divider-line { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(195,203,219,.28)); }
