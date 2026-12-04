@@ -124,7 +124,8 @@ def test_text_can_be_hidden_for_pure_visuals():
 
 
 def test_phone_buzzes_at_the_big_moments_only_when_motion_is_allowed():
-    assert "function buzz(pat) { if (CALM()) return; try { if (navigator.vibrate) navigator.vibrate(pat); } catch (e) {} }" in JS
+    assert "function buzz(pat) { if (CALM()) return; var ua = navigator.userActivation; if (ua && !ua.hasBeenActive) return; try { if (navigator.vibrate) navigator.vibrate(pat); } catch (e) {} }" in JS
+    # ยังไม่เคยแตะจอ เบราว์เซอร์ไม่ให้สั่นและฟ้อง error ใน console — buzz จึงเงียบจนกว่าผู้ใช้จะแตะ
     assert JS.count("buzz([220, 60, 120, 60, 400])") == 2 and "buzz([60, 40, 160])" in JS
 
 
