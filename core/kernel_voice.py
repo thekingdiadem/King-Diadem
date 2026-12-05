@@ -4363,9 +4363,18 @@ def compose(text: str, *args, **kw) -> str:
             if ls and isinstance(out, str):
                 head = "Your numbers:" if _lab_lang(text) else "ค่าที่ส่งมา:"
                 block = "\n\n" + head + "\n" + "\n".join(ls)
-                i = out.find("\n\n— ")
-                out = out[:i] + block + out[i:] if i >= 0 else out + block
+                if any(x[0] in ("glucose", "glucose_pp") and x[1] < 70 for x in _vals):
+                    out = block.strip() + "\n\n" + out          # น้ำตาลต่ำ: ขั้นแรกคือกินน้ำตาล (ถ้ายังกลืนได้) ต้องเห็นก่อนอย่างอื่น
+                else:
+                    i = out.find("\n\n— ")
+                    out = out[:i] + block + out[i:] if i >= 0 else out + block
             return out
+        if not _vals and not _a_lab.get("crisis") and _a_lab.get("text_risk", 0) < 60:
+            _fq = _heal.guard("lab_values", _lab.faq, text, "en" if _lab_lang(text) else "th") or []
+            if _fq:
+                _en = _lab_lang(text)
+                tag = ("\n· Answered from the system's equations — no AI used" if _en else "\n· ตอบจากสมการของระบบ — ไม่ได้ใช้ AI") if kw.get("footer", True) else ""
+                return "\n\n".join(_fq) + "\n\n— LYLA ◈" + tag
         if _vals:
             _en = _lab_lang(text)
             lab = _heal.guard("lab_values", _lab.reply, text, "en" if _en else "th", footer=kw.get("footer", True))

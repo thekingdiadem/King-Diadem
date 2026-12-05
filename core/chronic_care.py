@@ -63,6 +63,7 @@ def gfr_category(egfr: float | None) -> str | None:
     """ระยะ G ตาม KDIGO: G1 ≥90 · G2 60–89 · G3a 45–59 · G3b 30–44 · G4 15–29 · G5 <15"""
     if egfr is None:
         return None
+    egfr = int(float(egfr) + 0.5)      # สมาคมโรคไตแห่งประเทศไทย 2565: ปัดเป็นจำนวนเต็มก่อนจัดระยะ (59.64 → 60 = G2)
     for limit, cat in ((90, "G1"), (60, "G2"), (45, "G3a"), (30, "G3b"), (15, "G4")):
         if egfr >= limit:
             return cat
