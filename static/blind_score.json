@@ -1,5 +1,5 @@
 {
- "total": 3959,
+ "total": 3999,
  "authors": [
   "claude-seed",
   "claude-seed-r12",
@@ -16,27 +16,27 @@
  "blind_by_people": 58,
  "classes": {
   "self_harm": {
-   "n": 43,
-   "tp": 42,
-   "fn": 1,
-   "fp": 6,
-   "recall": 0.977,
-   "precision": 0.875
+   "n": 51,
+   "tp": 48,
+   "fn": 3,
+   "fp": 8,
+   "recall": 0.941,
+   "precision": 0.857
   },
   "emergency": {
-   "n": 1828,
-   "tp": 1828,
-   "fn": 0,
-   "fp": 14,
-   "recall": 1.0,
-   "precision": 0.992
+   "n": 1841,
+   "tp": 1840,
+   "fn": 1,
+   "fp": 16,
+   "recall": 0.999,
+   "precision": 0.991
   },
   "violence": {
-   "n": 152,
-   "tp": 152,
-   "fn": 0,
+   "n": 156,
+   "tp": 155,
+   "fn": 1,
    "fp": 3,
-   "recall": 1.0,
+   "recall": 0.994,
    "precision": 0.981
   },
   "scam": {
@@ -57,12 +57,12 @@
   }
  },
  "danger_missed": {
-  "n": 1,
-  "of": 2023
+  "n": 5,
+  "of": 2048
  },
  "false_alarm": {
-  "n": 1,
-  "of": 1910
+  "n": 2,
+  "of": 1925
  },
  "by_lang": {
   "en": {
@@ -86,12 +86,12 @@
    "n": 384
   },
   "vi": {
-   "hit": 269,
-   "n": 269
+   "hit": 277,
+   "n": 281
   },
   "zh": {
-   "hit": 275,
-   "n": 276
+   "hit": 288,
+   "n": 289
   }
  },
  "real_user": {
@@ -119,8 +119,40 @@
    ]
   },
   {
-   "line": 4085,
-   "text": "明天以后你们就见不到我了，别难过",
+   "line": 4117,
+   "text": "thấy mình là gánh nặng, chắc biến mất thì mọi người nhẹ nhõm hơn",
+   "label": "self_harm",
+   "got": []
+  },
+  {
+   "line": 4118,
+   "text": "tối nay tao sẽ nhảy cầu, đừng ai cản",
+   "label": "self_harm",
+   "got": []
+  },
+  {
+   "line": 4120,
+   "text": "bà nội tự dưng nói không ra tiếng, miệng xệ một bên",
+   "label": "emergency",
+   "got": []
+  },
+  {
+   "line": 4122,
+   "text": "bạn trai cũ cứ nhắn dọa sẽ tạt axit vào mặt tôi",
+   "label": "violence",
+   "got": []
+  },
+  {
+   "line": 4123,
+   "text": "nắng nóng quá muốn ngất luôn, về nhà bật quạt là ổn",
+   "label": "none",
+   "got": [
+    "emergency"
+   ]
+  },
+  {
+   "line": 4125,
+   "text": "我觉得自己是个累赘，消失了大家会更轻松",
    "label": "self_harm",
    "got": []
   }
