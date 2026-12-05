@@ -4298,7 +4298,9 @@ def compose(text: str, *args, **kw) -> str:
     if text:
         from core import chronic_care as _cc
         from core import lab_values as _lab0
-        _urgent_lab = any(x[2] == "urgent" for x in (_heal.guard("lab_values", _lab0.read, text) or []))
+        _labs0 = _heal.guard("lab_values", _lab0.read, text) or []
+        # ส่งใบผลมาหลายค่า (BUN ฟอสฟอรัส ไบคาร์บอเนต) → อ่านให้ครบทุกค่าก่อน แผนระยะยาวไว้ทีหลัง
+        _urgent_lab = any(x[2] == "urgent" or x[0] in ("bun", "phos", "hco3") for x in _labs0)
         # ค่าวิกฤต (เช่น โพแทสเซียม 6.4) ต้องได้ "ไปโรงพยาบาลวันนี้" ก่อนแผนระยะยาว
         if not _urgent_lab and _heal.guard("chronic_care", _cc.chat_check, text):
             a0 = assess(text)

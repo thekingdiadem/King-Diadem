@@ -33,6 +33,10 @@ _TESTS = {
     "ast": (r"\bast\b|\bsgot\b", "ค่าตับ AST (SGOT)", "AST", "U/L"),
     "hb": (r"\bhb\b(?!\s?a1c)|\bhgb\b|ha?emoglobin|ฮีโมโกลบิน|ความเข้มข้นเลือด", "ฮีโมโกลบิน", "hemoglobin", "g/dL"),
     "plt": (r"\bplt\b|platelets?|เกล็ดเลือด", "เกล็ดเลือด", "platelets", "/µL"),
+    "bun": (r"\bbun\b|blood urea nitrogen|ยูเรีย(?:ไนโตรเจน)?", "ยูเรียไนโตรเจน (BUN)", "BUN", "mg/dL"),
+    "phos": (r"phosph(?:orus|ate)|ฟอสฟอรัส|ฟอสเฟต|\bpo4\b", "ฟอสฟอรัส", "phosphorus", "mg/dL"),
+    "hco3": (r"bicarbonate|\bhco3\b|\bt?co2\b|total co2|ไบคาร์บอเนต|ค่าด่าง(?:ในเลือด)?", "ไบคาร์บอเนต (ค่าด่างในเลือด)", "bicarbonate", "mmol/L"),
+    "uacr": (r"\bu?acr\b|albumin[- ]?(?:to[- ])?creatinine|ไข่ขาวในปัสสาวะ|อัลบูมินในปัสสาวะ", "ไข่ขาวในปัสสาวะ (UACR)", "UACR", "mg/g"),
     "k": (r"potassium|โพแทสเซียม|โปแตสเซียม|\bk\b", "โพแทสเซียม", "potassium", "mmol/L"),
     "na": (r"sodium|โซเดียม(?:ในเลือด)?|\bna\b", "โซเดียม", "sodium", "mmol/L"),
 }
@@ -108,6 +112,25 @@ def _grade(k: str, v: float):
         if v < 150000: return "watch", "ต่ำกว่าปกติเล็กน้อย", "slightly low"
         if v > 450000: return "watch", "สูงกว่าปกติ — ควรตรวจซ้ำ", "above normal — worth rechecking"
         return "ok", "ปกติ", "normal"
+    if k == "bun":
+        if v >= 80: return "high", "สูงมาก — ควรพบแพทย์เร็ว โดยเฉพาะถ้าคลื่นไส้ ซึม คันตัว", "very high — see a doctor soon, especially with nausea, drowsiness or itching"
+        if v > 20: return "watch", "สูงกว่าปกติ — เกิดได้จากไตเสื่อม ขาดน้ำ กินโปรตีนมาก หรือเลือดออกในทางเดินอาหาร (ดูคู่กับครีเอตินิน)", "above normal — from kidney decline, dehydration, high protein or gut bleeding (read with creatinine)"
+        return "ok", "ปกติ", "normal"
+    if k == "phos":
+        if v > 15: return None
+        if v > 4.5: return "high", "สูง — ลดนม ไข่แดง ถั่วเมล็ดแห้ง ข้าวกล้อง น้ำอัดลมสีเข้ม และอาหารแปรรูป (ไส้กรอก ลูกชิ้น แฮม) · ยาจับฟอสเฟตกินพร้อมอาหารตามแพทย์สั่ง", "high — cut dairy, egg yolk, dried beans, brown rice, dark colas and processed meats; take phosphate binders with meals as prescribed"
+        if v < 2.5: return "watch", "ต่ำกว่าปกติ — ควรบอกแพทย์", "below normal — tell your doctor"
+        return "ok", "ปกติ", "normal"
+    if k == "hco3":
+        if v > 50: return None
+        if v < 16: return "high", "ต่ำมาก — เลือดเป็นกรด ควรพบแพทย์เร็ว", "very low — acidic blood; see a doctor soon"
+        if v < 22: return "watch", "ต่ำ — เลือดเป็นกรดจากไตขับกรดไม่ทัน เร่งไตเสื่อมและกระดูกบาง · แพทย์อาจให้ยาเพิ่มด่าง ห้ามซื้อโซดามินต์กินเอง (มีโซเดียม)", "low — acidic blood as kidneys can't clear acid, which speeds decline; your doctor may prescribe alkali — don't self-dose baking soda (it's sodium)"
+        if v > 30: return "watch", "สูงกว่าปกติ — บอกแพทย์ (พบจากยาขับปัสสาวะ อาเจียน)", "above normal — tell your doctor (diuretics, vomiting)"
+        return "ok", "ปกติ", "normal"
+    if k == "uacr":
+        if v > 300: return "high", "รั่วมาก (A3) — ไตเสื่อมเร็วได้ ควรคุมความดันเข้มงวด ลดเค็ม และถามแพทย์เรื่องยาลดโปรตีนรั่ว", "severely increased (A3) — tight blood pressure, less salt, and ask about protein-lowering medicine"
+        if v >= 30: return "high", "รั่วปานกลาง (A2) — สัญญาณไตเสื่อมระยะแรก คุมความดัน น้ำตาล ลดเค็ม และตรวจซ้ำยืนยัน", "moderately increased (A2) — early kidney damage; control BP and sugar, less salt, and recheck to confirm"
+        return "ok", "ปกติ (ต่ำกว่า 30)", "normal (under 30)"
     if k == "k":
         if v > 20: return None
         if v < 2.5 or v >= 6.0: return "urgent", "อยู่ในระดับวิกฤต — อาจทำให้หัวใจเต้นผิดจังหวะ ควรไปโรงพยาบาลวันนี้", "critical — can disturb heart rhythm; go to hospital today"
@@ -124,7 +147,7 @@ def _grade(k: str, v: float):
 
 
 # ต้องเป็นเรื่องผลตรวจจริง — "ใส่น้ำตาล 2 ช้อน" ไม่ใช่น้ำตาลในเลือด 2
-_CONTEXT = re.compile(r"ผล(?:ตรวจ|เลือด|แล็บ|แลป|lab)|ตรวจ(?:เลือด|สุขภาพ|ร่างกาย)|ค่า(?:เลือด|ตับ|ไต|น้ำตาล|ไขมัน)|เจาะเลือด|ใบผล|หมอบอก|"
+_CONTEXT = re.compile(r"ผล(?:ตรวจ|เลือด|แล็บ|แลป|lab)|ตรวจ(?:เลือด|สุขภาพ|ร่างกาย)|ค่า(?:เลือด|ตับ|ไต|น้ำตาล|ไขมัน)|ตรวจปัสสาวะ|เจาะเลือด|ใบผล|หมอบอก|"
                       r"mg/?dl|mmol|lab|blood (?:test|work|result)s?|test results?|check-?up|my (?:levels?|results?)", _I)
 _NOT = re.compile(r"ช้อน|กรัม|ถ้วย|สูตร|ทำขนม|ทำอาหาร|ใส่น้ำตาล|tbsp|tsp|cups?|recipe|grams?", _I)
 

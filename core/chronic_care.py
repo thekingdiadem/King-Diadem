@@ -729,7 +729,12 @@ def chat_check(text: str) -> bool:
     if not _KIDNEY_WORD.search(t) or _PET.search(t):
         return False
     p = parse_text(t)
-    return bool("egfr" in p or "creatinine" in p or "uacr" in p or _ASK_SLOW.search(t))
+    if "egfr" in p or "creatinine" in p or "uacr" in p:
+        return True
+    # ขอเมนู/ตารางอาหารโดยไม่มีค่าไต → ให้คำตอบเรื่องเมนู (problem_lens_more: kidney_menu) ตอบแทน
+    if re.search(r"เมนู|ตารางอาหาร|จัดอาหาร|ชูรส", t):
+        return False
+    return bool(_ASK_SLOW.search(t))
 
 
 def _chat_lang(text: str) -> str:
