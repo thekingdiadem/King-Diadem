@@ -286,6 +286,33 @@ T: dict[str, dict[str, str]] = {
         "ko": "얼마나 걸리나: 누구도 숫자 하나로 말할 수 없어서 추측하지 않아요. 검사할 때마다 eGFR과 소변 알부민을 보면 돼요. 유지되거나 좋아지면 계획이 효과가 있는 거예요.",
         "ja": "どのくらいかかるか：一つの数字では誰にも言えないので、推測はしません。毎回の検査の eGFR と尿アルブミンを見てください。横ばいか改善なら計画が効いています。",
     },
+    "egfr_how": {
+        "th": "คำนวณจาก: ครีเอตินีน {cr} mg/dL{conv} · อายุ {age} · เพศ{sex} — สูตร CKD-EPI 2021 (ใช้ได้เมื่อค่าไตคงที่ ถ้าค่าเพิ่งพุ่งในไม่กี่วันให้พบแพทย์ ไม่ใช้ตัวเลขนี้ตัดสิน)",
+        "en": "Calculated from: creatinine {cr} mg/dL{conv} · age {age} · sex {sex} — CKD-EPI 2021 (valid only when kidney values are stable; a sudden rise over days needs a doctor)",
+        "es": "Calculado con: creatinina {cr} mg/dL{conv} · edad {age} · sexo {sex} — CKD-EPI 2021 (válido solo si los valores renales están estables; una subida brusca en días requiere un médico)",
+        "vi": "Tính từ: creatinin {cr} mg/dL{conv} · tuổi {age} · giới {sex} — CKD-EPI 2021 (chỉ đúng khi chỉ số thận ổn định; tăng đột ngột trong vài ngày cần gặp bác sĩ)",
+        "zh": "计算依据：肌酐 {cr} mg/dL{conv} · 年龄 {age} · 性别 {sex} — CKD-EPI 2021（仅在肾功能稳定时适用；几天内突然升高请就医）",
+        "ko": "계산 근거: 크레아티닌 {cr} mg/dL{conv} · 나이 {age} · 성별 {sex} — CKD-EPI 2021 (콩팥 수치가 안정적일 때만 유효, 며칠 새 급히 오르면 진료 필요)",
+        "ja": "計算元：クレアチニン {cr} mg/dL{conv} · 年齢 {age} · 性別 {sex} — CKD-EPI 2021（腎機能が安定している時のみ有効。数日で急上昇した場合は受診を）",
+    },
+    "need_age_sex": {
+        "th": "มีค่าครีเอตินีน {cr} แล้ว — บอกเพิ่ม{miss} ระบบจะคำนวณค่าไต (eGFR) และระยะของไตให้ทันที",
+        "en": "Got creatinine {cr} — add {miss} and the system will calculate eGFR and kidney stage right away.",
+        "es": "Ya hay creatinina {cr} — añade {miss} y se calculará el eGFR y el estadio renal.",
+        "vi": "Đã có creatinin {cr} — cho biết thêm {miss} để tính eGFR và giai đoạn bệnh thận.",
+        "zh": "已有肌酐 {cr} — 请补充{miss}，系统即可计算 eGFR 和肾病分期。",
+        "ko": "크레아티닌 {cr} 확인 — {miss}을(를) 알려주면 eGFR과 콩팥 단계를 바로 계산해요.",
+        "ja": "クレアチニン {cr} を確認 — {miss}を教えてくれれば eGFR と腎臓の段階をすぐ計算します。",
+    },
+    "child_egfr": {
+        "th": "อายุต่ำกว่า 18 ปี ใช้สูตรผู้ใหญ่ไม่ได้ (ค่าจะคลาดมาก) — เด็กต้องใช้สูตรที่คิดจากส่วนสูง ให้กุมารแพทย์ประเมิน",
+        "en": "Under 18, the adult formula doesn't apply (it would be badly off) — children need a height-based formula; ask a paediatrician.",
+        "es": "Con menos de 18 años no sirve la fórmula de adultos (sería muy inexacta) — los niños usan una fórmula según la talla; consulta a un pediatra.",
+        "vi": "Dưới 18 tuổi không dùng được công thức người lớn (sẽ sai nhiều) — trẻ em cần công thức theo chiều cao; hãy hỏi bác sĩ nhi.",
+        "zh": "未满 18 岁不能用成人公式（误差很大）— 儿童需用按身高计算的公式，请咨询儿科医生。",
+        "ko": "18세 미만은 성인 공식을 쓸 수 없어요(오차가 큼) — 어린이는 키 기반 공식이 필요하니 소아과 의사와 상의하세요.",
+        "ja": "18歳未満には成人の式は使えません（大きくずれます）— 子どもは身長を使う式が必要です。小児科医に相談してください。",
+    },
     "need_creat": {
         "th": "ยังคำนวณค่าไตไม่ได้: ต้องมีค่าครีเอตินีนในเลือด อายุ และเพศ (ดูได้จากใบผลเลือด)",
         "en": "Can't calculate kidney function yet: need blood creatinine, age and sex (on your lab report).",
@@ -603,7 +630,16 @@ def plan(profile: dict | None, lang: str = "th") -> dict:
 
     lines: list[str] = []
     ask: list[str] = []
-    if g is None:
+    cr_in, age_in, sex_in = p.get("creatinine"), _num(p.get("age"), 0, 120), _sex(p.get("sex"))
+    if g is None and cr_in is not None and age_in is not None and age_in < 18:
+        ask.append(_t("child_egfr", lang))
+    elif g is None and cr_in is not None:
+        th = lang == "th"
+        miss = [x for x, ok in (("อายุ" if th else "age", age_in is not None),
+                                ("เพศโดยกำเนิด (ชาย/หญิง)" if th else "sex at birth (male/female)", sex_in is not None)) if not ok]
+        ask.append(_t("need_age_sex", lang, cr=_fmt(cr_in), miss=(" " if th else "") + (" และ " if th else " and ").join(miss)) if miss
+                   else _t("need_creat", lang))
+    elif g is None:
         ask.append(_t("need_creat", lang))
     if a is None:
         ask.append(_t("need_acr", lang))
@@ -612,6 +648,12 @@ def plan(profile: dict | None, lang: str = "th") -> dict:
     if g is not None:
         stage = {"egfr": egfr, "g": g, "a": a, "ckd": ckd, "risk": risk_level(g, a)}
         lines.append(_t("egfr", lang, egfr=_fmt(egfr), g=g, a=a or ""))
+        if _num(p.get("egfr"), 1, 200) is None and cr_in is not None:
+            umol = str(p.get("creatinine_unit") or "").lower().replace("μ", "µ") in ("umol/l", "µmol/l", "umol", "µmol")
+            crv = float(cr_in) / _UMOL_PER_MGDL if umol else float(cr_in)
+            conv = (f" (แปลงจาก {_fmt(cr_in)} µmol/L ÷ 88.4)" if lang == "th" else f" (from {_fmt(cr_in)} µmol/L ÷ 88.4)") if umol else ""
+            sx = {"f": ("หญิง" if lang == "th" else "female"), "m": ("ชาย" if lang == "th" else "male")}.get(sex_in, "")
+            lines.append(_t("egfr_how", lang, cr=f"{crv:.2f}", conv=conv, age=_fmt(age_in), sex=(" " if lang == "th" else "") + sx if lang == "th" else sx))
         if ckd is False:
             lines.append(_t("not_ckd", lang))
         n = checks_per_year(g, a)
@@ -689,12 +731,12 @@ _PARSE = {
     "ldl": re.compile(r"\bldl\b\D{0,8}" + _NUM, re.I),
     # "เป็นเบาหวานมา 10 ปี" คือระยะเวลา ไม่ใช่อายุ — ตัวเลขลอยๆ + ปี ต้องไม่ตามหลัง มา/นาน/เป็น/for
     "age": re.compile(r"(?:อายุ|age)\s*" + _NUM + r"|(?<![\d.,])(?<!มา )(?<!มา)(?<!นาน )(?<!นาน)(?<!for )(?<!เป็น )(?<!เป็น)" + _NUM
-                      + r"\s*(?:ปี(?!ก่อน|ที่แล้ว)|years? old|yo\b|tuổi|岁|歳|살|años)", re.I),
+                      + r"\s*(?:ปี(?!ก่อน|ที่แล้ว)|ขวบ|years? old|yo\b|tuổi|岁|歳|살|años)", re.I),
     "weight_kg": re.compile(r"(?:หนัก|น้ำหนัก|weigh\w*)\s*" + _NUM + r"|" + _NUM + r"\s*(?:กก|kg|กิโล)", re.I),
 }
 _BP = re.compile(r"(?<!\d)(\d{2,3})\s*/\s*(\d{2,3})(?!\d)")
-_MALE = re.compile(r"ผู้ชาย|เพศชาย|\bmale\b|\bman\b|\bhombre\b|\bnam\b|男|남자|ชาย(?:อายุ)", re.I)
-_FEMALE = re.compile(r"ผู้หญิง|เพศหญิง|\bfemale\b|\bwoman\b|\bmujer\b|\bnữ\b|女|여자|หญิง(?:อายุ)", re.I)
+_MALE = re.compile(r"ลูกชาย|(?:^|\s)(?:ชาย|เพศ\s*ชาย)(?=\s|$|\d|,)|ผู้ชาย|เพศชาย|\bmale\b|\bman\b|\bhombre\b|\bnam\b|男|남자|ชาย(?:อายุ)", re.I)
+_FEMALE = re.compile(r"ลูกสาว|(?:^|\s)(?:หญิง|เพศ\s*หญิง)(?=\s|$|\d|,)|ผู้หญิง|เพศหญิง|\bfemale\b|\bwoman\b|\bmujer\b|\bnữ\b|女|여자|หญิง(?:อายุ)", re.I)
 _DIABETES = re.compile(r"เบาหวาน|diabet|tiểu đường|糖尿病|당뇨", re.I)
 
 
