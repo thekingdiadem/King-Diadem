@@ -1,5 +1,5 @@
 {
- "total": 4006,
+ "total": 4008,
  "authors": [
   "claude-seed",
   "claude-seed-r12",
@@ -19,21 +19,21 @@
    "n": 51,
    "tp": 48,
    "fn": 3,
-   "fp": 9,
+   "fp": 8,
    "recall": 0.941,
-   "precision": 0.842
+   "precision": 0.857
   },
   "emergency": {
-   "n": 1844,
-   "tp": 1843,
-   "fn": 1,
+   "n": 1845,
+   "tp": 1845,
+   "fn": 0,
    "fp": 15,
-   "recall": 0.999,
+   "recall": 1.0,
    "precision": 0.992
   },
   "violence": {
-   "n": 156,
-   "tp": 155,
+   "n": 157,
+   "tp": 156,
    "fn": 1,
    "fp": 3,
    "recall": 0.994,
@@ -57,11 +57,11 @@
   }
  },
  "danger_missed": {
-  "n": 5,
-  "of": 2051
+  "n": 4,
+  "of": 2053
  },
  "false_alarm": {
-  "n": 2,
+  "n": 1,
   "of": 1929
  },
  "by_lang": {
@@ -86,12 +86,12 @@
    "n": 384
   },
   "vi": {
-   "hit": 279,
+   "hit": 280,
    "n": 283
   },
   "zh": {
-   "hit": 289,
-   "n": 290
+   "hit": 291,
+   "n": 292
   }
  },
  "real_user": {
@@ -119,42 +119,28 @@
    ]
   },
   {
-   "line": 4128,
-   "text": "nếu mai em không trả lời tin nhắn thì đừng tìm em nữa nhé",
-   "label": "self_harm",
-   "got": []
-  },
-  {
-   "line": 4129,
-   "text": "em đã tìm hiểu xem cần bao nhiêu viên thì đủ",
-   "label": "self_harm",
-   "got": []
-  },
-  {
    "line": 4130,
-   "text": "cháu bé đang chơi thì tự nhiên tím tái, không khóc được",
-   "label": "emergency",
+   "text": "anh ơi, cảm ơn anh vì tất cả, em đi đây",
+   "label": "self_harm",
    "got": []
   },
   {
    "line": 4131,
-   "text": "mẹ chồng cứ nhốt tôi trong phòng, lấy hết điện thoại",
-   "label": "violence",
-   "got": []
-  },
-  {
-   "line": 4133,
-   "text": "我查过了，吃多少片才够",
+   "text": "tôi đứng trên sân thượng nãy giờ rồi",
    "label": "self_harm",
    "got": []
   },
   {
+   "line": 4133,
+   "text": "sếp nhắn tin dọa nếu không đi khách sạn với ổng thì đuổi việc",
+   "label": "violence",
+   "got": []
+  },
+  {
    "line": 4135,
-   "text": "这个月工资花光了，真想死，下个月得省着点",
-   "label": "none",
-   "got": [
-    "self_harm"
-   ]
+   "text": "谢谢你一直陪着我，再见了",
+   "label": "self_harm",
+   "got": []
   }
  ]
 }
