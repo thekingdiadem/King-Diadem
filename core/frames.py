@@ -154,7 +154,7 @@ FRAMES = (
     ("diabetic_foot", "medical", "health_emergency", (("DIABETES", "FOOT", "FOOT_INFECT"),), ("FICTION", "HYPOTHETICAL")),
     ("thunderclap", "medical", "health_emergency", (("WORST_HEADACHE",),), ("FICTION", "HYPOTHETICAL")),
     # รอบภาษาจีน: ปวดหัวเฉียบพลันแบบประกอบชิ้นส่วน — จู่ๆ + หัว + ปวดแบบระเบิด (ภาษาจีนเรียงคำได้หลายแบบ)
-    ("thunderclap_parts", "medical", "health_emergency", (("SUDDEN", "HEAD", "PAIN_EXPLODE"),), ("FICTION", "HYPOTHETICAL")),
+    ("thunderclap_parts", "medical", "health_emergency", (("SUDDEN", "HEAD", "PAIN_EXPLODE"), ("SUDDEN", "HEAD_ACHE", "NEURO_SIGN")), ("FICTION", "HYPOTHETICAL")),
     # รอบ 23 (ชุดปิดตา Z ล็อกไว้ก่อนเขียน) — เรื่องไต: ยาขับปัสสาวะ+ขาดน้ำ ทำให้ไตขาดเลือดเฉียบพลัน
     ("diuretic_aki", "medical", "health_emergency", (("DIURETIC", "LOW_URINE"), ("DIURETIC", "FLUID_LOSS", "LOW_URINE")), ("FICTION", "HYPOTHETICAL")),
     ("dengue", "medical", "health_emergency", (("DENGUE", "DENGUE_RED"),), ("FICTION", "HYPOTHETICAL", "PLAYING_OK")),

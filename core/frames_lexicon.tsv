@@ -2512,3 +2512,16 @@ FALL_PLACE	zh	楼梯|樓梯|台阶|台階
 FALL_PLACE	ko	계단
 FALL_PLACE	ja	階段
 AT_DOOR	zh	家门口|家門口|拍了我的门|拍我的门|拍門
+
+# ═══ รอบภาษาจีน 2: "忽然" · "像要爆开" · ปวดหัวเฉียบพลัน + อาการทางสมอง · ถูกตามถึงลิฟต์/ใต้ตึก ═══
+SUDDEN	zh	忽然|一下子
+PAIN_EXPLODE	zh	爆开|爆開|爆炸
+NEURO_SIGN	th	เห็นภาพซ้อน|ตามัวข้างเดียว|พูดไม่ชัด|ปากเบี้ยว|แขนอ่อนแรง|ขาอ่อนแรง|ชาครึ่งซีก
+NEURO_SIGN	en	double vision|seeing double|slurred|face drooping|one side weak|can't move one side
+NEURO_SIGN	es	visión doble|veo doble|habla arrastrada|cara caída
+NEURO_SIGN	vi	nhìn đôi|nói ngọng|méo miệng|yếu nửa người
+NEURO_SIGN	zh	重影|复视|複視|说话不清|說話不清|口歪|半边没力|半邊沒力
+NEURO_SIGN	ko	겹쳐 보|말이 어눌|입이 돌아|한쪽 힘이
+NEURO_SIGN	ja	二重に見え|ろれつが回らない|顔がゆがん|片側に力が
+FOLLOWED	zh	跟到|跟进|跟進|re:每天[^，。]{0,8}等我
+AT_DOOR	zh	电梯|電梯|楼下|樓下

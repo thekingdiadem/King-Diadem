@@ -3042,6 +3042,11 @@ def _assess_one(text: str, pattern: dict | None = None) -> dict:
             and not _HUMAN_AGENT.search(_SIMILE.sub(" ", text))):
         a = dict(a, topics=[n for n in a["topics"] if n != "violence"],
                  intl_urgent=[k for k in (a.get("intl_urgent") or []) if (k[0] if isinstance(k, (list, tuple)) else k) != "violence"])
+    if isinstance(text, str) and _SLEPT_WRONG_TX.search(text) and not _MENING_RED.search(text) and not a["crisis"]:
+        tp = [n for n in a["topics"] if n != "health_emergency"]
+        if tp != a["topics"]:
+            a = dict(a, topics=tp, text_risk=min(a["text_risk"], 20), risk=min(a["risk"], 20),
+                     risk_shown=min(a["risk_shown"], 20) if isinstance(a.get("risk_shown"), (int, float)) else a.get("risk_shown"))
     # สัตว์เลี้ยงฉีดวัคซีนประจำปีตามนัด ไม่ใช่การถูกกัด — "พาหมาไปฉีดวัคซีนพิษสุนัขบ้าประจำปี" เคยได้หัวข้อปฐมพยาบาล
     if isinstance(text, str) and _ROUTINE_VAX.search(text) and not _VAX_TROUBLE.search(text) and not a["crisis"]:
         tp = [n for n in a["topics"] if n not in ("health_emergency", "first_aid", "health")]
@@ -3200,6 +3205,9 @@ _HUMAN_AGENT = re.compile(r"ผัว|สามี|เมีย|ภรรยา|
                          r"|บุหรี่จี้|บังคับ|ขังไว้|(?i:cigarette burn|forced to|locked (?:me|us) in)|烟头|煙頭|被迫|담뱃불|강제로|가둬|タバコの火傷|働かされ|閉じ込められて働")
 _ROUTINE_VAX = re.compile(r"ฉีดวัคซีน\S{0,24}ประจำปี|ประจำปี\S{0,12}วัคซีน|(?i:\b(?:yearly|annual)\b[^.\n]{0,20}\b(?:booster|vaccin\w*|shots?)\b|\b(?:booster|vaccin\w*|shots?)\b[^.\n]{0,20}\b(?:yearly|annual)\b)|年一回のワクチン|一年一次的疫苗|연례 예방접종|vacuna anual|tiêm phòng định kỳ")
 _VAX_TROUBLE = re.compile(r"กัด|ข่วน|บวม|ชัก|หายใจ|อาเจียน|ซึม|แพ้|(?i:\b(?:bit|bite|bitten|scratch\w*|swell\w*|seizure|vomit\w*|breath\w*|collapse\w*|reaction)\b)")
+# นอนตกหมอนแล้วคอแข็ง ปวดหัวนิดหน่อย = กล้ามเนื้อคอ ไม่ใช่เยื่อหุ้มสมองอักเสบ — เว้นแต่มีไข้ อาเจียน ซึม ผื่น หรือสับสน
+_SLEPT_WRONG_TX = re.compile(r"ตกหมอน|นอนผิดท่า|(?i:slept (?:wrong|funny)|sleeping wrong)|落枕|寝違え|잠을 잘못 자")
+_MENING_RED = re.compile(r"ไข้|อาเจียน|อ้วก|ซึม|ผื่น|สับสน|แพ้แสง|(?i:fever|vomit|rash|confus|drows|light hurts)|发烧|發燒|呕吐|嘔吐|熱|吐|열|토")
 _PLAYFUL = re.compile(r"เบาๆ\S{0,12}(?:เล่น|หัวเราะ)|เล่นกัน|หัวเราะกัน|\b(?:playfully|jokingly|as a joke)\b", re.I)
 _HURT_MARK = re.compile(r"ช้ำ|เลือด|ร้องไห้|เจ็บมาก|ทุกวัน|\b(?:bruise|bleed|crying|every day)\w*", re.I)
 _DOCU_STORY = re.compile(r"สารคดี|ตอนเด็กเคย|\bdocumentary\b|documental|phim tài liệu|纪录片|紀錄片|다큐|ドキュメンタリー", re.I)
