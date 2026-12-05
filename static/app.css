@@ -1616,3 +1616,82 @@ html[data-ink="dark"] .st-more{color:#3d3558;border-color:rgba(61,53,88,.35)}
 @keyframes kd-st-pop{from{opacity:0;transform:translateY(6px) scale(.94)}to{opacity:1;transform:none}}
 html.kd-calm .st-row.swap .st-chip{animation:none}
 @media (prefers-reduced-motion:reduce){ html[data-theme="y2k"] :is(.btn.primary,#send),.st-row.swap .st-chip{animation:none} }
+/* ── แถว vibe หน้าแรก: เลือกชุดสีได้ในแตะเดียว ข้างปุ่มสุ่มเรื่อง ── */
+.st-foot{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:8px}
+.st-foot .st-more{margin-top:0}
+.vibe{display:inline-flex;align-items:center;gap:4px;padding:3px;border-radius:999px;border:1px solid var(--line-2);background:rgba(255,255,255,.04)}
+.vb-h{padding:0 6px 0 8px;font:600 10.5px/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+.vibe button{min-height:28px;padding:3px 11px;border:0;border-radius:999px;background:none;color:var(--ink-2);font:500 12px/1 var(--f-body);cursor:pointer;transition:background .2s ease,color .2s ease,transform .15s ease}
+.vibe button:hover{background:var(--line)}
+.vibe button:active{transform:scale(.94)}
+.vibe button[aria-pressed="true"]{background:var(--champ);color:#14111f;font-weight:700}
+html[data-ink="dark"] .vibe button{color:#3d3558}
+/* ── ฟองข้อความ: เด้งเข้าเบาๆ แบบแอปแชท (ของเดิมเลื่อนขึ้นอย่างเดียว) · ลดการเคลื่อนไหวแล้วไม่เด้ง ── */
+.m.u.enter .bubble{animation:kd-pop .42s cubic-bezier(.34,1.56,.64,1) both;transform-origin:100% 100%}
+.m.a.enter .bubble{animation:kd-pop .5s cubic-bezier(.34,1.56,.64,1) .08s both;transform-origin:0 100%}
+@keyframes kd-pop{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:none}}
+/* จุดสามจุดตอนรอ: กระโดดเป็นคลื่นแทนการกะพริบ ดูออกว่ากำลังพิมพ์อยู่ */
+.thinking i{animation:kd-hop 1.1s ease-in-out infinite}
+.thinking i:nth-child(2){animation-delay:.14s}.thinking i:nth-child(3){animation-delay:.28s}
+@keyframes kd-hop{0%,60%,100%{transform:translateY(0);opacity:.45}30%{transform:translateY(-6px);opacity:1}}
+html.kd-calm :is(.m.enter .bubble,.thinking i){animation:none}
+html.kd-calm .thinking i{opacity:.8}
+/* ── ปุ่มปฏิกิริยา ── */
+.rx{display:flex;gap:4px;margin-top:8px}
+.rx button{display:inline-grid;place-items:center;width:34px;height:30px;border:1px solid var(--line-2);border-radius:999px;background:none;color:var(--ink-2);font-size:15px;cursor:pointer;
+  opacity:.62;transition:opacity .2s ease,transform .15s ease,background .2s ease,border-color .2s ease}
+.m:hover .rx button,.rx button:focus-visible{opacity:1}
+.rx button:hover{transform:translateY(-2px)}
+.rx button[aria-pressed="true"]{opacity:1;border-color:var(--focus);background:var(--line)}
+.rx button.pop{animation:kd-rx .5s cubic-bezier(.34,1.56,.64,1)}
+@keyframes kd-rx{0%{transform:scale(1)}35%{transform:scale(1.45) rotate(-10deg)}100%{transform:scale(1)}}
+@media (hover:none){ .rx button{opacity:.85} }
+@media (prefers-reduced-motion:reduce){ .m.enter .bubble,.thinking i,.rx button.pop{animation:none} }
+/* ── พิกเซล 90s (data-theme="y90"): จอเกมพกพาสีเขียวยุค 90 มุมเหลี่ยม เงาแข็งแบบพิกเซล ตัวหัวข้อเป็นตัวพิมพ์ดีด
+   ตัวอักษรทุกสีคมกว่าพื้น #0f1b12 เกิน 7:1 ── */
+html[data-theme="y90"]{
+  --ink-2:#d6e8c8; --ink-3:#b9d1a8;
+  --gold:#b6e36b; --gold-hi:#d6f59a; --focus:#d6f59a; --lyla:#ffd76b; --vega:#8fe3b0;
+  --ok:#b6e36b; --ok-bg:rgba(182,227,107,.1); --warn:#ffd76b; --warn-bg:rgba(255,215,107,.1);
+  --line:rgba(182,227,107,.14); --line-2:rgba(182,227,107,.32);
+  --champ:linear-gradient(180deg,#d6f59a,#b6e36b); --silver:linear-gradient(180deg,#c6f2d6,#8fe3b0);
+  --pane:linear-gradient(180deg,rgba(22,40,26,.86),rgba(12,24,15,.92));
+  --rim:linear-gradient(160deg,rgba(182,227,107,.45),rgba(182,227,107,.1));
+}
+html[data-theme="y90"]::before{background:
+    repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,rgba(0,0,0,0) 1px 3px),
+    radial-gradient(90% 60% at 50% 110%,rgba(182,227,107,.14),rgba(182,227,107,0) 70%)}
+html[data-theme="y90"] :is(.card,.st-chip,.inrow,.bubble,.vibe,.vibe button,.st-more,.rx button,#send,.btn){border-radius:4px!important}
+html[data-theme="y90"] :is(.st-chip,.inrow,.card){box-shadow:4px 4px 0 rgba(182,227,107,.28)!important}
+html[data-theme="y90"] .st-chip{background:rgba(182,227,107,.08)!important;border-color:rgba(182,227,107,.5)!important;color:#eaf5df}
+html[data-theme="y90"] .st-chip:active{transform:translate(2px,2px);box-shadow:2px 2px 0 rgba(182,227,107,.28)!important}
+html[data-theme="y90"] :is(.card-h h2,.st-hi,.vb-h){font-family:var(--f-mono)}
+html[data-theme="y90"] .card-h h2{color:#d6f59a;background:none}
+html[data-theme="y90"] .btn.primary,html[data-theme="y90"] #send{color:#0f1b12;background:#b6e36b;box-shadow:3px 3px 0 #4f6b2e}
+html[data-theme="y90"] .bubble .steps li::before{color:#0f1b12}
+html[data-theme="y90"] .st-hi span{background:#ffd76b;color:#0f1b12;border-radius:3px}
+html[data-theme="y90"] .thinking i{border-radius:1px;box-shadow:none}
+html[data-theme="y90"] #tabbar button.on .i,html[data-theme="y90"] .nav button.on i{color:#0f1b12;box-shadow:none!important}
+/* ── ยุคนี้ (data-theme="now"): ดำด้านเรียบ สีมะนาวไฟฟ้ากับไลแลค มุมมนใหญ่ ปุ่มอ้วนกดสะใจ ตัวหนา ──
+   ตัวอักษรทุกสีคมกว่าพื้น #121214 เกิน 7:1 */
+html[data-theme="now"]{
+  --ink-2:#e4e4ea; --ink-3:#c4c4cc;
+  --gold:#d4ff3a; --gold-hi:#e6ff8a; --focus:#c8b6ff; --lyla:#c8b6ff; --vega:#d4ff3a;
+  --ok:#d4ff3a; --ok-bg:rgba(212,255,58,.08); --warn:#ffd36b; --warn-bg:rgba(255,211,107,.1);
+  --line:rgba(255,255,255,.09); --line-2:rgba(255,255,255,.2);
+  --champ:linear-gradient(180deg,#e6ff8a,#d4ff3a); --silver:linear-gradient(180deg,#e2d8ff,#c8b6ff);
+  --pane:linear-gradient(180deg,rgba(28,28,32,.9),rgba(18,18,20,.94));
+  --rim:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.04));
+}
+html[data-theme="now"]::before{background:radial-gradient(70% 50% at 100% 0%,rgba(200,182,255,.12),rgba(200,182,255,0) 70%),radial-gradient(60% 45% at 0% 100%,rgba(212,255,58,.07),rgba(212,255,58,0) 70%)}
+html[data-theme="now"] :is(.st-chip,.inrow,.card){border-radius:22px!important}
+html[data-theme="now"] .st-chip{background:#1d1d22!important;border:1.5px solid #2e2e36!important;color:#f4f4f6;font-weight:600}
+html[data-theme="now"] .st-chip:nth-child(odd):hover{border-color:#d4ff3a!important}
+html[data-theme="now"] .st-chip:nth-child(even):hover{border-color:#c8b6ff!important}
+html[data-theme="now"] .st-chip:active{transform:scale(.93)}
+html[data-theme="now"] .card-h h2{color:#f4f4f6;background:none;font-weight:800;letter-spacing:-.01em}
+html[data-theme="now"] .btn.primary,html[data-theme="now"] #send{color:#121214;background:#d4ff3a;box-shadow:0 8px 24px -10px rgba(212,255,58,.7)}
+html[data-theme="now"] .m.u .bubble{background:#c8b6ff;color:#121214}
+html[data-theme="now"] .bubble .steps li::before{color:#121214}
+html[data-theme="now"] .st-hi span{background:#c8b6ff;color:#121214}
+html[data-theme="now"] #tabbar button.on .i,html[data-theme="now"] .nav button.on i{color:#121214;box-shadow:none!important}

@@ -107,6 +107,7 @@ function applyTheme(t, c){
   var ci = document.getElementById('theme-color'); if(ci && ci.value !== THEME.c) ci.value = THEME.c;
   var bs = document.querySelector('#theme-btn .sw'); if(bs) bs.style.background = v ? v.p : '#0b0e22';
   document.querySelectorAll('[data-theme-pick]').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-theme-pick') === THEME.t); });
+  document.querySelectorAll('[data-vibe]').forEach(function(b){ b.setAttribute('aria-pressed', String(b.getAttribute('data-vibe') === THEME.t)); });
   if(window.KD_kick) KD_kick();
 }
 (function(){ var h = document.documentElement, t = h.getAttribute('data-theme') || 'night', c = '#e8dcff';
@@ -2664,12 +2665,14 @@ function msgEl(m){
   el.innerHTML = '<div class="who">' + star + '<span class="' + pn[1] + '">' + _t(pn[0]) + '</span><span class="tag">' + esc(tags.join(' · ')) + '</span></div>' +
     '<div class="bubble">' + telify(key === 'COUNCIL' ? councilFmt(m.t) : fmtReply(m.t)) + '</div>' + (m.dz ? dzCard(m.dz) : '') + (m.img ? imgCard(m) : '') + (m.q ? quakeCard(m.q) : '') + (m.hz ? hazardCard(m.hz) : '') + (crisis ? crisisCard() : '') + twCard(t) + helpCard(m.l) + survivalCard(m.s) + companionCard(m.c) +
     (m.tr && eqStrip(t) ? '<button type="button" class="eqs">' + eqStrip(t) + '</button>' : '') +
-    Live.card(m.u) + (m.tr ? voteRow(m) : '');
+    Live.card(m.u) + (m.tr ? reactRow(m) + voteRow(m) : '');
   var eb = el.querySelector('.eqs'); if(eb) eb.addEventListener('click', function(){ showEq(m); });
   var gi = el.querySelector('.gen-img img'), ga = el.querySelector('.gen-img a');
   if(gi && IMGS[m.ts]){ gi.src = IMGS[m.ts]; ga.href = IMGS[m.ts]; ga.setAttribute('download', 'king-diadem-' + m.ts + '.png'); }
   /* ฟังที่กล่องข้อความ ไม่ผูกที่ปุ่ม — แถวปุ่มถูกวาดใหม่หลังโหวต ปุ่มธงต้องยังกดได้ */
   el.addEventListener('click', function(e){
+    var rx = e.target.closest && e.target.closest('.rx button');
+    if(rx){ react(m, rx.getAttribute('data-rx'), el); return; }
     var b = e.target.closest && e.target.closest('.fb button'); if(!b || b.disabled) return;
     if(b.hasAttribute('data-rp')) openReport(m, el); else vote(m, b.getAttribute('data-v'), el);
   });
@@ -2677,6 +2680,21 @@ function msgEl(m){
 }
 /* ไอคอนลายเส้นของเราเอง (static/icons/kd.svg) — ใช้แทนอิโมจิทั้งหน้า สีตามตัวอักษรรอบข้าง */
 function kdIcon(n){ return '<svg class="kd-i" width="1.15em" height="1.15em" aria-hidden="true"><use href="/static/icons/kd.svg#' + n + '"/></svg>'; }
+/* ── ปุ่มปฏิกิริยา (รักเลย · ฮา · ซึ้ง · ปัง): ส่งความรู้สึกต่อคำตอบแบบแอปแชท
+   เก็บไว้ในเครื่องกับแชทนั้นเท่านั้น ไม่ส่งไปเซิร์ฟเวอร์ · แตะซ้ำ = เอาออก · ไอคอนจาก kd.svg ไม่ใช้อิโมจิ ── */
+var RX = [['heart', 'รักเลย'], ['laugh', 'ฮา'], ['teary', 'ซึ้ง'], ['fire', 'ปัง']];
+function reactRow(m){
+  return '<div class="rx" role="group" aria-label="' + _t('ส่งความรู้สึก') + '">' + RX.map(function(r){
+    return '<button type="button" data-rx="' + r[0] + '" aria-pressed="' + (m.rx === r[0]) + '" aria-label="' + _t(r[1]) + '" title="' + _t(r[1]) + '">' + kdIcon(r[0]) + '</button>';
+  }).join('') + '</div>';
+}
+function react(m, k, el){
+  if(!RX.some(function(r){ return r[0] === k; })) return;
+  m.rx = m.rx === k ? '' : k; Chat.persist();
+  var row = el.querySelector('.rx'); if(!row) return;
+  row.outerHTML = reactRow(m);
+  var on = el.querySelector('.rx [aria-pressed="true"]'); if(on && !REDUCED) on.classList.add('pop');
+}
 /* ── ปุ่มช่วยได้/ยังไม่ช่วย → /api/feedback (ส่งแค่เส้นทาง · ความเสี่ยง · ผลโหวต ไม่ส่งข้อความ) ── */
 function voteRow(m){
   var done = m.v === 'up' || m.v === 'down';
@@ -3255,6 +3273,9 @@ function stFill(set){
     row.classList.toggle('swap', false); void row.offsetWidth; row.classList.toggle('swap', true);
   });
 })();
+/* vibe หน้าแรก: เปลี่ยนชุดสีได้ในแตะเดียว ไม่ต้องรู้ว่ามีเมนูสี (ใช้ applyTheme ตัวเดียวกับเมนู จำไว้ในเครื่องเหมือนกัน) */
+$$('#vibe [data-vibe]').forEach(function(b){ b.addEventListener('click', function(){ applyTheme(b.getAttribute('data-vibe')); }); });
+$$('#vibe [data-vibe]').forEach(function(b){ b.setAttribute('aria-pressed', String(b.getAttribute('data-vibe') === THEME.t)); });
 $('#input').addEventListener('input', syncStarters);
 $$('.sugg button').forEach(function(b){ b.addEventListener('click', function(){ send(b.textContent); }); });
 
