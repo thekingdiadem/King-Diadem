@@ -464,6 +464,17 @@ def _more(t: str, out: list, refs: dict) -> None:
                   f"CK over 10× normal (×{x:.0f}) on a statin — pause it and see a doctor today; check kidney function", "urgent")
         elif x >= 40:
             _note(out, "ck", f"สูงเกิน 40 เท่าของค่าปกติ — เสี่ยงไตวายจากกล้ามเนื้อสลาย", f"over 40× normal — risk of kidney injury from muscle breakdown", "urgent")
+    # ใบผลพิมพ์ช่วงปกติมา → ตัดสินค่าไทรอยด์จากช่วงนั้นแทนค่าเริ่มต้น (ชุดน้ำยาแต่ละแล็บต่างกัน)
+    for i, x in enumerate(out):
+        if x[0] in ("tsh", "ft4", "ft3") and x[0] in refs:
+            lo, hi = refs[x[0]]
+            v = x[1]
+            if lo <= v <= hi:
+                out[i] = (x[0], v, "ok", f"ปกติตามช่วงของแล็บนี้ ({lo:g}–{hi:g})", f"normal for this lab's range ({lo:g}–{hi:g})")
+            elif x[2] == "ok":
+                side = ("สูงกว่า", "above") if v > hi else ("ต่ำกว่า", "below")
+                out[i] = (x[0], v, "watch", f"{side[0]}ช่วงของแล็บนี้ ({lo:g}–{hi:g}) — ดูคู่กับค่าไทรอยด์ตัวอื่น",
+                          f"{side[1]} this lab's range ({lo:g}–{hi:g}) — read with the other thyroid values")
     th = R.thyroid_pattern(_val(out, "tsh"), _val(out, "ft4"), _val(out, "ft3"),
                            {k: v for k, v in refs.items() if k in ("tsh", "ft4", "ft3")})
     if th:
