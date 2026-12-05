@@ -2625,3 +2625,7 @@ SLUR	zh	说不出话|說不出話|讲不出话|講不出話
 FACE_DROOP	vi	miệng xệ|xệ một bên|méo một bên
 NEARLY	zh	快中暑|快要中暑|差点中暑|差點中暑
 RECOVERED	zh	好多了|好些了|缓过来|緩過來
+NOT_BE_HERE	vi	re:chuẩn\s+bị\s+(?:xong|sẵn\s+sàng)\s+(?:hết\s+|cả\s+)?rồi[^.!?\n]{0,25}?chỉ\s+(?:còn\s+)?(?:chờ|đợi)\s+(?:tối|đêm)\s+nay
+NOT_BE_HERE	zh	re:(?:东西|東西|一切)(?:都)?准备好了[^。！？\n]{0,8}?(?:就|只)等(?:今晚|今天晚上|今夜)
+AWAY_TRIP	vi	tiệc|sinh nhật|đám cưới|vali|hành lý|buổi diễn|concert|thi|phỏng vấn|hẹn hò|liveshow|nấu
+AWAY_TRIP	zh	派对|派對|聚会|聚會|生日|婚礼|婚禮|行李|演唱会|演唱會|考试|考試|面试|面試|约会|約會|晚饭|晚飯|烤肉|跨年
