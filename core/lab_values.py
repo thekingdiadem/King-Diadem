@@ -267,6 +267,16 @@ def _derived(t: str, out: list) -> None:
         if g:
             out[out.index(ca)] = ("ca", ca[1], g[0], f"ปรับตามอัลบูมินแล้ว ≈ {cc:g} — " + g[1], f"albumin-corrected ≈ {cc:g} — " + g[2])
             ca = out[[x[0] for x in out].index("ca")]
+    # แคลเซียมสูง + ไตเสื่อม + ซีด มาพร้อมกัน → ให้แพทย์หาสาเหตุให้ครบ (เช่น โรคของไขกระดูก) ไม่ใช่แค่ปรับอาหาร
+    eg = next((x for x in out if x[0] == "egfr"), None)
+    hb = next((x for x in out if x[0] == "hb"), None)
+    if ca and eg and hb and eg[1] < 60 and hb[1] < 11:
+        eff = ca[1] + 0.8 * (4.0 - alb[1]) if alb and alb[1] < 4.0 else ca[1]
+        if eff > 10.5:
+            i = out.index(ca)
+            out[i] = (ca[0], ca[1], "high", ca[3] + " · แคลเซียมสูงพร้อมไตลดลงและซีด — ควรให้แพทย์ตรวจหาสาเหตุให้ครบ อย่ารอนัดปกติ",
+                      ca[4] + " · high calcium with reduced kidney function and anemia — ask a doctor to look for the cause soon")
+            ca = out[i]
     ph = next((x for x in out if x[0] == "phos"), None)
     if ca and ph and ca[1] * ph[1] > 55:
         i = out.index(ph)

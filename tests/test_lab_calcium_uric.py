@@ -43,3 +43,9 @@ def test_high_calcium_phosphorus_product_is_flagged():
 
 def test_very_high_uric_warns_against_nsaids():
     assert "NSAIDs" in _get("ผลเลือด uric acid 9.5")["uric"][3]
+
+
+def test_high_calcium_with_kidney_decline_and_anemia_asks_for_workup():
+    ca = _get("ผลเลือด Calcium 11.2 eGFR 45 Hb 9.8")["ca"]
+    assert "หาสาเหตุ" in ca[3] and ca[2] == "high"
+    assert "หาสาเหตุ" not in _get("ผลเลือด Calcium 11.2 eGFR 80 Hb 13")["ca"][3]
