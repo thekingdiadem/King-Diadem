@@ -1,6 +1,9 @@
 /* KING DIADEM — ภาษาสเปน ของหน้าเว็บ (Español) · โหลดเฉพาะตอนผู้ใช้เลือกภาษานี้ (static/i18n.js)
  * คำแปลเรียบเรียงจากคอลัมน์ภาษาอังกฤษใน i18n.js — ควรให้เจ้าของภาษาตรวจอีกรอบ */
 (window.KD_I18N_PACKS = window.KD_I18N_PACKS || {})["es"] = {
+"Y2K นีออน": "Neón Y2K",
+"สุ่มเรื่องอื่น": "Ver otros temas",
+"↻ สุ่มเรื่องอื่น": "↻ Ver otros temas",
 "เล่าเรื่องที่หนักใจ": "Cuéntanos lo que te pesa",
 "แล้วดูว่ายังเหลือทางไหน": "y mira qué caminos siguen abiertos",
 "ได้ทางที่ทำได้จริง": "Pasos reales que puedes dar",

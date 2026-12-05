@@ -3225,6 +3225,36 @@ $$('#starters .st-chip').forEach(function(b){
     try{ inp.setSelectionRange(inp.value.length, inp.value.length); }catch(_){}
   });
 });
+/* ↻ สุ่มเรื่องอื่น: ตัวอย่างคำถามสลับเป็นชุดใหม่ ให้ทุกวัยเห็นเรื่องของตัวเอง (เรียน เพื่อน ที่บ้าน โซเชียล งาน เงิน ความรัก)
+   ชุดแรกคือชุดเดิมในหน้า HTML · ไอคอนใช้ของ kd.svg เท่านั้น · หน้าภาษาอื่นซ่อนปุ่ม (ข้อความชุดใหม่ยังไม่ได้แปล) */
+var ST_SETS = [
+  [['moon', 'นอนไม่หลับมาหลายวัน', 'นอนไม่หลับมาหลายวันแล้ว ทำยังไงดี'], ['card', 'หนี้บัตรผ่อนไม่ไหว', 'หนี้บัตรเครดิต 50000 บาท ผ่อนไม่ไหวแล้ว'],
+   ['leaf', 'ลังเลจะลาออกไหม', 'ลังเลว่าจะลาออกจากงานดีไหม'], ['heart', 'ทะเลาะกับแฟนบ่อย', 'ทะเลาะกับแฟนบ่อยมาก ไม่รู้จะไปต่อยังไง']],
+  [['book', 'สอบไม่ผ่าน กลัวที่บ้านรู้', 'สอบตกวิชาหลัก กลัวที่บ้านรู้ ไม่รู้จะบอกยังไง'], ['together', 'เพื่อนในกลุ่มเริ่มเมิน', 'เพื่อนในกลุ่มเริ่มเมินเรา ไม่รู้ว่าทำอะไรผิด'],
+   ['cap', 'เลือกคณะไม่ถูก', 'ใกล้ยื่นมหาลัยแล้ว ยังเลือกคณะไม่ได้ ชอบอย่างนึงแต่ที่บ้านอยากให้อีกอย่าง'], ['spark', 'เห็นคนอื่นในโซเชียลแล้วดิ่ง', 'เล่นโซเชียลแล้วเห็นคนอื่นดีกว่าเราไปหมด รู้สึกแย่กับตัวเอง']],
+  [['bolt', 'หมดไฟ ไม่อยากทำอะไรเลย', 'ช่วงนี้หมดไฟ ไม่อยากเรียนไม่อยากทำงาน ตื่นมาก็เหนื่อย'], ['bag', 'อยากหาเงินเองแต่ไม่รู้เริ่มยังไง', 'อยากหารายได้เสริมเอง แต่ไม่รู้จะเริ่มยังไงดี'],
+   ['heart', 'ชอบเขาแต่ไม่กล้าบอก', 'ชอบคนนึงมานานแล้ว แต่ไม่กล้าบอก กลัวเสียเพื่อน'], ['question', 'ลิงก์งานง่ายเงินดี โกงไหม', 'มีคนทักมาชวนทำงานง่ายๆ ได้เงินดี ต้องโอนค่าสมัครก่อน แบบนี้โกงไหม']],
+  [['person', 'ที่บ้านกดดันเรื่องอนาคต', 'ที่บ้านกดดันเรื่องอนาคตตลอด เครียดจนไม่อยากกลับบ้าน'], ['mind', 'คิดมากจนหยุดไม่ได้', 'คิดวนเรื่องเดิมทั้งคืน หยุดคิดไม่ได้เลย'],
+   ['scales', 'ทำงานหรือเรียนต่อดี', 'จบแล้วลังเลว่าจะทำงานเลยหรือเรียนต่อโทดี'], ['wave', 'เลิกกับแฟน ยังทำใจไม่ได้', 'เพิ่งเลิกกับแฟน ยังทำใจไม่ได้ ทำอะไรก็นึกถึง']]
+];
+var stAt = 0;
+function stFill(set){
+  $$('#starters .st-chip').forEach(function(b, i){
+    var it = set[i]; if(!it) return;
+    b.setAttribute('data-q', it[2]);
+    b.innerHTML = '<svg class="kd-i" width="1.15em" height="1.15em" aria-hidden="true"><use href="/static/icons/kd.svg#' + it[0] + '"/></svg> ';
+    b.appendChild(document.createTextNode(it[1]));
+  });
+}
+(function(){
+  var more = $('#st-more'), row = $('#starters .st-row'); if(!more || !row) return;
+  function langSync(){ more.classList.toggle('hide', !/^th/i.test(document.documentElement.lang || 'th')); }
+  langSync(); new MutationObserver(langSync).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+  more.addEventListener('click', function(){
+    stAt = (stAt + 1) % ST_SETS.length; stFill(ST_SETS[stAt]);
+    row.classList.toggle('swap', false); void row.offsetWidth; row.classList.toggle('swap', true);
+  });
+})();
 $('#input').addEventListener('input', syncStarters);
 $$('.sugg button').forEach(function(b){ b.addEventListener('click', function(){ send(b.textContent); }); });
 

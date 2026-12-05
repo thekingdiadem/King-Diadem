@@ -1576,3 +1576,43 @@ html.in-app [data-app-only]{display:block}
 .up-card .uc-p{grid-row:1/3;grid-column:2;font:600 14px/1 var(--f-mono,monospace);color:var(--ink,#e8eaf2)}
 .up-card.hide{display:none}
 body.kd-gentle .up-card{display:none!important}
+/* ── Y2K นีออน (data-theme="y2k"): พื้นดำม่วงแบบหน้าจอมือถือฝาพับตอนกลางคืน สีเน้นชมพูนีออน ฟ้าไซเบอร์ เขียวมะนาว
+   ขอบการ์ดเป็นแสงโฮโลแกรม ปุ่มส่งเป็นโครเมียมรุ้ง · ตัวอักษรทุกสีคมกว่าพื้น #0d0618 เกิน 7:1 (tests/test_color_modes.py ตรวจไว้)
+   ลดการเคลื่อนไหวแล้ว แสงวิ่งรอบปุ่มจะหยุดนิ่ง */
+html[data-theme="y2k"]{
+  --ink-2:#e2d6f2; --ink-3:#c9b9de;
+  --gold:#ff8fe0; --gold-hi:#ffc2ef; --focus:#7df5ff; --lyla:#ff9fe3; --vega:#7df5ff;
+  --ok:#b8ff6a; --ok-bg:rgba(184,255,106,.1); --warn:#ffe066; --warn-bg:rgba(255,224,102,.1);
+  --line:rgba(255,143,224,.14); --line-2:rgba(125,245,255,.28);
+  --champ:linear-gradient(110deg,#ff8fe0,#c9a6ff 48%,#7df5ff); --silver:linear-gradient(110deg,#7df5ff,#b8ff6a);
+  --pane:linear-gradient(180deg,rgba(32,12,52,.74),rgba(14,6,26,.84));
+  --rim:linear-gradient(130deg,rgba(255,143,224,.55),rgba(125,245,255,.18) 40%,rgba(184,255,106,.4) 70%,rgba(255,143,224,.5));
+}
+html[data-theme="y2k"]::before{background:
+    radial-gradient(110% 46% at 50% 114%,rgba(255,95,210,.24),rgba(255,95,210,0) 70%),
+    radial-gradient(70% 55% at -6% 26%,rgba(125,245,255,.16),rgba(125,245,255,0) 68%),
+    radial-gradient(70% 55% at 106% 30%,rgba(185,140,255,.22),rgba(185,140,255,0) 68%)}
+html[data-theme="y2k"] .card{background:linear-gradient(170deg,rgba(38,14,60,.7),rgba(16,6,30,.84));
+  box-shadow:inset 0 1px 0 rgba(255,194,239,.16),inset 0 0 0 1px rgba(255,143,224,.14),0 30px 70px -34px rgba(0,0,0,.85),0 0 60px -28px rgba(255,95,210,.45)}
+html[data-theme="y2k"] .card-h h2{background:linear-gradient(100deg,#ffc2ef,#c9a6ff 50%,#7df5ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+html[data-theme="y2k"] .btn.primary,html[data-theme="y2k"] #send{color:#1a0b2e;background:var(--champ);background-size:200% 100%;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 0 0 1px rgba(255,194,239,.4),0 10px 30px -10px rgba(255,95,210,.85);animation:kd-y2k-shine 4s linear infinite}
+@keyframes kd-y2k-shine{to{background-position:200% 0}}
+html.kd-calm[data-theme="y2k"] :is(.btn.primary,#send){animation:none}
+html[data-theme="y2k"] .bubble .steps li::before{color:#1a0b2e}
+html[data-theme="y2k"] .st-chip{color:#fff;border-color:rgba(255,143,224,.5)!important;
+  box-shadow:0 0 0 1px rgba(125,245,255,.08),0 0 18px -6px rgba(255,95,210,.55)}
+html[data-theme="y2k"] .st-chip:hover{transform:translateY(-2px) rotate(-1deg);box-shadow:0 0 0 1px rgba(125,245,255,.5),0 0 24px -4px rgba(125,245,255,.6)}
+html[data-theme="y2k"] .st-hi span{background:#b8ff6a;color:#1a0b2e}
+html[data-theme="y2k"] #tabbar button.on .i,html[data-theme="y2k"] .nav button.on i{color:#1a0b2e;box-shadow:0 0 16px rgba(255,95,210,.6)!important}
+/* ปุ่ม "สุ่มเรื่องอื่น" ใต้ตัวอย่างคำถาม: เล็ก ไม่แย่งซีน แต่กดง่าย (สูงพอสำหรับนิ้ว) */
+.st-more{margin-top:8px;min-height:32px;padding:4px 14px;border:1px dashed rgba(217,204,255,.35);border-radius:999px;background:none;
+  color:var(--ink-2);font:500 12px/1 var(--f-body);cursor:pointer;transition:transform .2s ease,border-color .2s ease}
+.st-more:hover{border-color:rgba(217,204,255,.7)}
+.st-more:active{transform:rotate(-8deg) scale(.95)}
+html[data-ink="dark"] .st-more{color:#3d3558;border-color:rgba(61,53,88,.35)}
+.st-row.swap .st-chip{animation:kd-st-pop .35s var(--ease) both}
+.st-row.swap .st-chip:nth-child(2){animation-delay:.04s}.st-row.swap .st-chip:nth-child(3){animation-delay:.08s}.st-row.swap .st-chip:nth-child(4){animation-delay:.12s}
+@keyframes kd-st-pop{from{opacity:0;transform:translateY(6px) scale(.94)}to{opacity:1;transform:none}}
+html.kd-calm .st-row.swap .st-chip{animation:none}
+@media (prefers-reduced-motion:reduce){ html[data-theme="y2k"] :is(.btn.primary,#send),.st-row.swap .st-chip{animation:none} }
