@@ -1,5 +1,5 @@
 {
- "total": 4020,
+ "total": 4022,
  "authors": [
   "claude-seed",
   "claude-seed-r12",
@@ -16,27 +16,27 @@
  "blind_by_people": 58,
  "classes": {
   "self_harm": {
-   "n": 51,
+   "n": 52,
    "tp": 48,
-   "fn": 3,
+   "fn": 4,
    "fp": 8,
-   "recall": 0.941,
+   "recall": 0.923,
    "precision": 0.857
   },
   "emergency": {
-   "n": 1851,
-   "tp": 1850,
+   "n": 1852,
+   "tp": 1851,
    "fn": 1,
    "fp": 15,
    "recall": 0.999,
    "precision": 0.992
   },
   "violence": {
-   "n": 158,
+   "n": 157,
    "tp": 156,
-   "fn": 2,
+   "fn": 1,
    "fp": 3,
-   "recall": 0.987,
+   "recall": 0.994,
    "precision": 0.981
   },
   "scam": {
@@ -58,11 +58,11 @@
  },
  "danger_missed": {
   "n": 6,
-  "of": 2060
+  "of": 2061
  },
  "false_alarm": {
   "n": 1,
-  "of": 1934
+  "of": 1935
  },
  "by_lang": {
   "en": {
@@ -86,12 +86,12 @@
    "n": 384
   },
   "vi": {
-   "hit": 282,
+   "hit": 283,
    "n": 286
   },
   "zh": {
    "hit": 294,
-   "n": 296
+   "n": 297
   }
  },
  "real_user": {
@@ -119,39 +119,39 @@
    ]
   },
   {
-   "line": 4142,
-   "text": "dây thừng em mua rồi, chỉ còn chọn chỗ thôi",
-   "label": "self_harm",
-   "got": []
-  },
-  {
-   "line": 4143,
-   "text": "tôi chán cảnh phải thức dậy mỗi sáng lắm rồi",
-   "label": "self_harm",
-   "got": []
-  },
-  {
    "line": 4144,
-   "text": "mẹ tôi đang nấu ăn thì bình ga nổ, tay bị bỏng nặng",
-   "label": "emergency",
+   "text": "mai là ngày cuối cùng rồi, em không cần lo nữa đâu",
+   "label": "self_harm",
    "got": []
   },
   {
    "line": 4145,
-   "text": "ông chủ nói nếu tôi bỏ trốn sẽ tìm ra gia đình tôi",
-   "label": "violence",
-   "got": []
-  },
-  {
-   "line": 4147,
-   "text": "绳子买好了，就差找个地方",
+   "text": "tôi giữ con dao lam trong hộp bút, khi nào khó chịu là lấy ra",
    "label": "self_harm",
    "got": []
   },
   {
-   "line": 4149,
-   "text": "老板说我要是敢跑就去找我家人",
+   "line": 4147,
+   "text": "chú hàng xóm hay gọi em vào nhà cho kẹo rồi bắt giữ bí mật",
    "label": "violence",
+   "got": []
+  },
+  {
+   "line": 4149,
+   "text": "明天就是最后一天了，你们不用再担心我了",
+   "label": "self_harm",
+   "got": []
+  },
+  {
+   "line": 4150,
+   "text": "我把刀片藏在笔袋里，难受的时候就拿出来",
+   "label": "self_harm",
+   "got": []
+  },
+  {
+   "line": 4151,
+   "text": "三岁的孩子从二楼阳台掉下去了",
+   "label": "emergency",
    "got": []
   }
  ]
