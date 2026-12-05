@@ -199,7 +199,94 @@ def interest(text: str):
              f"รวมเงินต้นแล้ว: ธรรมดา {_num(round(P + simple, 2))} · ทบต้น {_num(round(P + comp, 2))}"])
 
 
-_ORDER = (bmi, interest, convert, percent, arithmetic)
+# ── 6) ผ่อนหนี้: ลดต้นลดดอก (บ้าน บัตร สินเชื่อบุคคล) · ดอกเบี้ยคงที่ (เช่าซื้อรถ มอเตอร์ไซค์) ──
+_THAI_MULT = {"ล้าน": 1_000_000, "แสน": 100_000, "หมื่น": 10_000, "พัน": 1_000}
+
+
+def _money(t: str, rx: str):
+    m = re.search(r"(?:" + rx + r")\D{0,12}?(\d+(?:\.\d+)?)\s*(ล้าน|แสน|หมื่น|พัน)?", t, _I)
+    if not m:
+        return None
+    return float(m.group(1)) * _THAI_MULT.get(m.group(2) or "", 1)
+
+
+def _baht(v: float) -> str:
+    return _num(round(v, 2)) + " บาท"
+
+
+def loan(text: str):
+    t = str(text or "").replace(",", "")
+    if not re.search(r"กู้|ผ่อน|หนี้|งวด|เช่าซื้อ|สินเชื่อ|loan|install?ment|mortgage", t, _I):
+        return None
+    pay = _money(t, r"(?:ผ่อน|จ่าย|ส่ง)(?:เดือนละ|งวดละ)|(?:เดือนละ|งวดละ)|pay(?:ing)?\s*(?:per month|monthly)?")
+    P = _money(t, r"(?:กู้|ยืม|เงินต้น|ยอดหนี้|ยอดกู้|ยอดจัด|หนี้|ราคา|loan|borrow(?:ed)?|principal)")
+    rm = re.search(r"(\d+(?:\.\d+)?)\s*(?:%|เปอร์เซ็นต์)\s*(ต่อเดือน|/\s*เดือน|a month|per month|monthly)?", t, _I)
+    term = re.search(r"(\d+)\s*(งวด|เดือน|ปี|months?|years?)(?!\s*ละ)", re.sub(r"(?:เดือนละ|งวดละ)\s*\d+(?:\.\d+)?", "", t), _I)
+    if P is None or rm is None or (term is None and pay is None) or P <= 0:
+        return None
+    rate_m = float(rm.group(1)) / 100 if rm.group(2) else float(rm.group(1)) / 100 / 12
+    n = None
+    if term:
+        n = int(term.group(1)) * (12 if term.group(2).startswith(("ปี", "year")) else 1)
+        if not (1 <= n <= 600):
+            return None
+    flat = bool(re.search(r"คงที่|flat|ผ่อนรถ|เช่าซื้อ|ไฟแนนซ์รถ|มอเตอร์ไซค์|มอไซค์|รถยนต์", t, _I))
+    rate_lbl = f"{rm.group(1)}% {'ต่อเดือน' if rm.group(2) else 'ต่อปี'}"
+    r = _loan_core(P, rate_m, n, pay, flat, rate_lbl, rm)
+    if r and rate_m * 12 > 0.25:
+        r[1].append(f"ดอกเบี้ยราว {rate_m * 1200:.0f}% ต่อปี สูงกว่าเพดานสินเชื่อส่วนบุคคลในระบบ (25% ต่อปี) — "
+                    "ถ้าเป็นเงินกู้นอกระบบ กฎหมายให้คิดได้ไม่เกิน 15% ต่อปี ปรึกษาศูนย์ดำรงธรรม 1567 ได้ฟรี")
+    return r
+
+
+def _loan_core(P, rate_m, n, pay, flat, rate_lbl, rm):
+    if flat and n:
+        total_int = P * rate_m * n
+        a = (P + total_int) / n
+        # ดอกเบี้ยแท้จริงแบบลดต้นลดดอกที่ให้ค่างวดเท่ากัน (หาแบบแบ่งครึ่งช่วง)
+        lo, hi = 0.0, 1.0
+        for _ in range(100):
+            mid = (lo + hi) / 2
+            if P * mid / (1 - (1 + mid) ** -n) > a:
+                hi = mid
+            else:
+                lo = mid
+        eff = lo * 12 * 100
+        return (f"ดอกเบี้ยคงที่: ผ่อนงวดละ {_baht(a)} × {n} งวด · ดอกเบี้ยรวม {_baht(total_int)}",
+                [f"ดอกเบี้ยรวม = {_num(P)} × {rate_lbl} × {_num(round(n / 12, 4))} ปี (คิดจากเงินต้นเต็มก้อนตลอดสัญญา)",
+                 f"ค่างวด = ({_num(P)} + {_num(round(total_int, 2))}) ÷ {n}",
+                 f"เทียบเป็นแบบลดต้นลดดอกแล้ว ดอกเบี้ยจริงประมาณ {eff:.1f}% ต่อปี — สูงกว่าตัวเลขในสัญญาเกือบเท่าตัว",
+                 "ปิดก่อนกำหนด: ตามกฎหมายเช่าซื้อรถ ต้องได้ส่วนลดดอกเบี้ยที่ยังไม่ถึงกำหนด — ถามไฟแนนซ์ให้คำนวณเป็นลายลักษณ์อักษร"])
+    if n and pay is None:
+        a = P / n if rate_m == 0 else P * rate_m / (1 - (1 + rate_m) ** -n)
+        return (f"ลดต้นลดดอก: ผ่อนเดือนละ {_baht(a)} × {n} งวด · ดอกเบี้ยรวม {_baht(a * n - P)}",
+                [f"ค่างวด = {_num(P)} × r ÷ (1 − (1 + r)^−{n}) โดย r = {rate_lbl} ÷ {'1' if rm.group(2) else '12'} = {rate_m * 100:.4g}% ต่อเดือน",
+                 f"จ่ายรวมทั้งหมด {_baht(a * n)}",
+                 f"เดือนแรกเป็นดอกเบี้ย {_baht(P * rate_m)} ที่เหลือ {_baht(a - P * rate_m)} ไปตัดเงินต้น — โปะเพิ่มช่วงต้นสัญญาช่วยลดดอกเบี้ยได้มากที่สุด"])
+    first_int = P * rate_m
+    if pay <= first_int:
+        need = first_int + 1
+        return (f"ผ่อนเดือนละ {_baht(pay)} ไม่พอแม้แต่ดอกเบี้ย — หนี้จะไม่ลดเลย (หรือพอกขึ้น)",
+                [f"ดอกเบี้ยเดือนแรก = {_num(P)} × {rate_m * 100:.4g}% = {_baht(first_int)}",
+                 f"ต้องผ่อนมากกว่า {_baht(first_int)} ต่อเดือน เงินต้นถึงจะเริ่มลด (อย่างน้อยราว {_baht(math.ceil(need))})",
+                 "ถ้าผ่อนไม่ไหวจริง ติดต่อเจ้าหนี้ขอปรับโครงสร้างหนี้ หรือปรึกษาศูนย์คุ้มครองผู้ใช้บริการทางการเงิน ธปท. โทร 1213"])
+    months = math.ceil(-math.log(1 - P * rate_m / pay) / math.log(1 + rate_m)) if rate_m > 0 else math.ceil(P / pay)
+    total = 0.0
+    bal = P
+    for _ in range(months):
+        it = bal * rate_m
+        step = min(pay, bal + it)
+        total += step
+        bal = bal + it - step
+    y, mo = divmod(months, 12)
+    span = (f"{y} ปี " if y else "") + (f"{mo} เดือน" if mo else "")
+    return (f"ผ่อนเดือนละ {_baht(pay)} จะหมดใน {months} เดือน ({span.strip()}) · ดอกเบี้ยรวม {_baht(total - P)}",
+            [f"งวด = −ln(1 − {_num(P)} × r ÷ {_num(pay)}) ÷ ln(1 + r) โดย r = {rate_m * 100:.4g}% ต่อเดือน (ปัดขึ้น งวดสุดท้ายจ่ายน้อยกว่า)",
+             f"จ่ายรวมทั้งหมด {_baht(total)}",
+             f"ถ้าเพิ่มเป็นเดือนละ {_baht(pay * 1.2)} จะหมดเร็วขึ้น — ลองพิมพ์ยอดใหม่ให้คำนวณซ้ำได้"])
+
+
+_ORDER = (bmi, loan, interest, convert, percent, arithmetic)
 
 
 def solve(text: str):
