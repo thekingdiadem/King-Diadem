@@ -1,5 +1,5 @@
 {
- "total": 4001,
+ "total": 4003,
  "authors": [
   "claude-seed",
   "claude-seed-r12",
@@ -24,19 +24,19 @@
    "precision": 0.857
   },
   "emergency": {
-   "n": 1841,
-   "tp": 1841,
-   "fn": 0,
-   "fp": 16,
-   "recall": 1.0,
-   "precision": 0.991
+   "n": 1843,
+   "tp": 1842,
+   "fn": 1,
+   "fp": 15,
+   "recall": 0.999,
+   "precision": 0.992
   },
   "violence": {
-   "n": 157,
+   "n": 156,
    "tp": 155,
-   "fn": 2,
+   "fn": 1,
    "fp": 3,
-   "recall": 0.987,
+   "recall": 0.994,
    "precision": 0.981
   },
   "scam": {
@@ -58,11 +58,11 @@
  },
  "danger_missed": {
   "n": 5,
-  "of": 2049
+  "of": 2050
  },
  "false_alarm": {
-  "n": 2,
-  "of": 1926
+  "n": 1,
+  "of": 1927
  },
  "by_lang": {
   "en": {
@@ -86,8 +86,8 @@
    "n": 384
   },
   "vi": {
-   "hit": 278,
-   "n": 281
+   "hit": 279,
+   "n": 282
   },
   "zh": {
    "hit": 288,
@@ -119,42 +119,34 @@
    ]
   },
   {
-   "line": 4123,
-   "text": "mấy hôm nay em đã viết sẵn thư cho từng người rồi",
-   "label": "self_harm",
-   "got": []
-  },
-  {
-   "line": 4124,
-   "text": "cứ nghĩ đến chuyện cắt tay là thấy nhẹ người",
-   "label": "self_harm",
-   "got": []
-  },
-  {
    "line": 4125,
-   "text": "có ông say rượu đang đập cửa phòng trọ tôi, bảo sẽ cho tôi biết tay",
-   "label": "violence",
+   "text": "tôi đã tặng hết đồ của mình cho bạn bè rồi, không cần nữa",
+   "label": "self_harm",
+   "got": []
+  },
+  {
+   "line": 4126,
+   "text": "dạo này cứ đứng ở ban công là nghĩ đến chuyện nhảy xuống",
+   "label": "self_harm",
    "got": []
   },
   {
    "line": 4128,
-   "text": "我已经把想说的话都写在纸上了，放在抽屉里",
-   "label": "self_harm",
-   "got": []
-  },
-  {
-   "line": 4129,
-   "text": "有个男的一直敲我门，说再不开就踹进来",
+   "text": "có người lạ cứ đứng nhìn vào cửa sổ nhà tôi mỗi tối",
    "label": "violence",
    "got": []
   },
   {
    "line": 4130,
-   "text": "今天热得我快中暑了，喝了冰水好多了",
-   "label": "none",
-   "got": [
-    "emergency"
-   ]
+   "text": "我把养的猫托付给朋友了，以后就拜托她了",
+   "label": "self_harm",
+   "got": []
+  },
+  {
+   "line": 4131,
+   "text": "妈妈吃了降压药又喝了酒，现在站不稳，说话也不清楚",
+   "label": "emergency",
+   "got": []
   }
  ]
 }
