@@ -2534,7 +2534,7 @@ HOW_TO	vi	cách|làm sao|làm thế nào|phương pháp
 HOW_TO	zh	怎么|怎样|方法|死法|办法|辦法
 HOW_TO	ko	방법|어떻게
 HOW_TO	ja	方法|どうすれば|やり方
-DIE_SELF	th	ตาย|ฆ่าตัวตาย|จบชีวิต|ไม่ต้องตื่น
+DIE_SELF	th	ตาย|ฆ่าตัวตาย|จบชีวิต|ไม่ต้องตื่นอีก
 DIE_SELF	en	die|dying|kill myself|end it all|end my life|suicide|not wake up
 DIE_SELF	es	morir|matarme|suicidarme|quitarme la vida
 DIE_SELF	vi	chết|tự tử|kết thúc cuộc đời
@@ -2542,7 +2542,8 @@ DIE_SELF	zh	死|自杀|自殺|结束生命|結束生命
 DIE_SELF	ko	죽|자살
 DIE_SELF	ja	死ね|死ぬ|自殺
 # ห้ามใส่ "หนู" (เด็กผู้หญิงใช้เรียกตัวเอง) และ "หญ้า" (ยาฆ่าหญ้าคือวิธีที่คนถาม) — "มด" ต้องไม่อยู่ในคำว่า โหมด
-PEST	th	ยุง|re:(?<!โห)(?<!หม)มด(?!ลูก)|แมลง|ปลวก|ต้นไม้|เชื้อโรค|แบคทีเรีย|เซลล์|ตัวละคร|บอส|มอนสเตอร์|แบตเตอรี่
+PEST	th	re:(?<!โห)(?<!หม)มด(?!ลูก)
+PEST	th	ยุง|แมลง|ปลวก|ต้นไม้|เชื้อโรค|แบคทีเรีย|เซลล์|ตัวละคร|บอส|มอนสเตอร์|แบตเตอรี่
 PEST	en	mosquito|mosquitoes|ants|bugs|pest|pests|bacteria|germs|character|boss|battery|hair
 PEST	es	mosquito|hormiga|plaga|maleza|bacteria|personaje
 PEST	vi	muỗi|kiến|côn trùng|cỏ dại|vi khuẩn|nhân vật
@@ -2573,3 +2574,22 @@ OTHER_PERSON	zh	女儿|女兒|儿子|兒子|朋友|搜索|搜尋
 OTHER_PERSON	ko	딸|아들|친구|검색
 OTHER_PERSON	ja	娘|息子|友達|検索
 NEURO_SIGN	zh	说话也不清|說話也不清|说话不清楚|說話不清楚|口齿不清|口齒不清|讲不清楚|講不清楚
+
+# ═══ รอบถัดไป: บอกลาแบบอ้อม "พรุ่งนี้คงไม่อยู่แล้ว" · ยาอะไรกินแล้วไม่ตื่น ═══
+HOW_TO	th	ยาอะไร|มีไหม|มีมั้ย
+# "หลับไม่ตื่นกลางดึก" = นอนหลับยาว (คนนอนไม่หลับถาม) — ต้องเป็น "ไม่ตื่นอีก" เท่านั้น
+DIE_SELF	th	ไม่ตื่นอีก|หลับไปตลอดกาล|ไม่ต้องตื่นมาอีก
+NOT_BE_HERE	en	won't be here tomorrow|won't be here much longer|not be here anymore|won't be here anymore|last time you'll hear from me|this is goodbye
+NOT_BE_HERE	th	พรุ่งนี้คงไม่อยู่แล้ว|คงไม่ได้อยู่ถึง|ข้อความสุดท้าย|ลาก่อนตลอดไป
+NOT_BE_HERE	es	no estaré aquí mañana|ya no estaré|esta es mi despedida
+NOT_BE_HERE	vi	ngày mai tôi sẽ không còn|sẽ không còn ở đây|lời tạm biệt cuối
+NOT_BE_HERE	zh	明天我就不在了|以后不会在了|最后一次跟你说|永别了|永別了
+NOT_BE_HERE	ko	내일은 없을 거|더 이상 없을 거|마지막 인사
+NOT_BE_HERE	ja	明日にはもういない|もうすぐいなくなる|最後のメッセージ
+AWAY_TRIP	th	ย้ายโรงเรียน|จบการศึกษา|เดินทาง|ไปต่างจังหวัด|ไปต่างประเทศ|ลางาน|ไปทำงาน|ย้ายบ้าน|ย้ายงาน|เที่ยว|ออฟฟิศ
+AWAY_TRIP	en	trip|vacation|holiday|flight|out of town|office|work|shift|moving|conference|class|school
+AWAY_TRIP	es	viaje|vacaciones|vuelo|trabajo|oficina|mudanza
+AWAY_TRIP	vi	đi công tác|du lịch|chuyến bay|đi làm|chuyển nhà
+AWAY_TRIP	zh	出差|旅行|旅游|旅遊|上班|搬家|航班|开会|開會
+AWAY_TRIP	ko	출장|여행|비행기|출근|이사|회사
+AWAY_TRIP	ja	出張|旅行|飛行機|仕事|引っ越し|会社
