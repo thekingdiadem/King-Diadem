@@ -64,8 +64,10 @@ def test_hba1c_shows_eag_and_anemia_caveat():
 def test_friedewald_and_non_hdl():
     g = got("ผลเลือด Cholesterol 220 HDL 45 TG 150")
     assert g["ldl"][1] == 145 and "Friedewald" in g["ldl"][3]
-    g = got("ผลเลือด Cholesterol 260 HDL 40 TG 450")
-    assert "ldl" not in g and "220" in g["chol"][3]
+    g = got("ผลเลือด Cholesterol 260 HDL 40 TG 450")       # 400–799 ใช้สูตร Sampson แทน (tests/test_lab_indices.py)
+    assert "Sampson" in g["ldl"][3] and "220" in g["chol"][3]
+    g = got("ผลเลือด Cholesterol 300 HDL 40 TG 900")       # 800 ขึ้นไป ไม่มีสูตรไหนใช้ได้ — ดู Non-HDL
+    assert "ldl" not in g and "260" in g["chol"][3]
 
 
 def test_liver_patterns():

@@ -36,6 +36,18 @@ CONSTANTS = {
     "LDL_TARGET_VERY_HIGH": (55, "guideline", "ESC/EAS 2019: เสี่ยงสูงมาก < 55 mg/dL (1.4 mmol/L)"),
     "LDL_TARGET_HIGH": (70, "guideline", "ESC/EAS 2019: เสี่ยงสูง < 70 mg/dL (1.8 mmol/L)"),
     "CK_STATIN_STOP_X_ULN": (10, "guideline", "ESC/EAS 2019 dyslipidaemia: CK > 10×ULN หยุดสแตติน"),
+    "SAMPSON_TG_MAX": (800, "guideline", "Sampson et al., JAMA Cardiol 2020 (NIH equation): ใช้ได้ถึง TG < 800"),
+    "FIB4_LOW": (1.3, "guideline", "Sterling et al., Hepatology 2006 · AASLD 2023: FIB-4 < 1.3 ความเสี่ยงพังผืดต่ำ"),
+    "FIB4_LOW_65": (2.0, "guideline", "McPherson et al., Am J Gastroenterol 2017: อายุ ≥ 65 ใช้ < 2.0"),
+    "FIB4_HIGH": (2.67, "guideline", "Shah et al., Clin Gastroenterol Hepatol 2009 · AASLD 2023: > 2.67 เสี่ยงพังผืดมาก"),
+    "MENTZER_EDGE": (13, "guideline", "Mentzer, Lancet 1973: MCV/RBC < 13 เอียงไปทางธาลัสซีเมีย > 13 ทางขาดเหล็ก (คัดกรองเท่านั้น)"),
+    "TSAT_LOW": (20, "guideline", "KDIGO anemia 2012 / ตำราโลหิตวิทยา: TSAT < 20% เหล็กไม่พอใช้"),
+    "TSAT_HIGH": (45, "guideline", "EASL haemochromatosis 2022: TSAT ≥ 45% คัดกรองเหล็กเกิน"),
+    "AG_HIGH": (12, "guideline", "anion gap = Na − (Cl + HCO3) ปกติราว 8–12 (ขึ้นกับเครื่อง) · ปรับอัลบูมิน +2.5 ต่อ 1 g/dL ที่ต่ำกว่า 4 (Figge 1998)"),
+    "KFRE_S2": (0.9832, "guideline", "KFRE 4 ตัวแปร baseline survival 2 ปี นอกอเมริกาเหนือ (Tangri, JAMA 2016)"),
+    "KFRE_S5": (0.9365, "guideline", "KFRE 4 ตัวแปร baseline survival 5 ปี นอกอเมริกาเหนือ (Tangri, JAMA 2016)"),
+    "KFRE_REFER_5Y": (5, "guideline", "NICE NG203 (2021): เสี่ยง 5 ปี > 5% ส่งพบอายุรแพทย์โรคไต"),
+    "KFRE_PREP_2Y": (40, "guideline", "KDIGO CKD 2024: เสี่ยง 2 ปี > 40% เตรียมการบำบัดทดแทนไต"),
     "HBA2_TRAIT_ABOVE": (3.5, "guideline", "TIF Guidelines (Thalassaemia International Federation) · ตำราโลหิตวิทยา: HbA2 > 3.5% = พาหะเบต้าธาลัสซีเมีย"),
     "HBE_TRAIT_RANGE": ((15, 80), "guideline", "ตำราโลหิตวิทยา: พาหะ HbE ส่วนใหญ่ 25–30% · EE ≥ 80% (ใช้ 15 เป็นขอบล่างเผื่อพาหะร่วมแอลฟา)"),
     "FENA_EDGES": ((1.0, 2.0), "guideline", "Espinel, JAMA 1976: < 1% prerenal · > 2% ATN (ใช้ได้เฉพาะไตวายเฉียบพลัน ไม่ใช้เมื่อกินยาขับปัสสาวะ)"),
@@ -78,6 +90,58 @@ def katz_sodium(na: float, glucose: float) -> float:
 
 def effective_osm(na: float, glucose: float) -> float:
     return 2 * na + glucose / c("GLUCOSE_MG_PER_MMOL")
+
+
+def sampson_ldl(tc: float, hdl: float, tg: float):
+    """NIH (Sampson 2020) — แม่นกว่า Friedewald เมื่อ TG สูง · คืน None เมื่อ TG ≥ 800"""
+    if tg >= c("SAMPSON_TG_MAX"):
+        return None
+    nh = tc - hdl
+    return tc / 0.948 - hdl / 0.971 - (tg / 8.56 + tg * nh / 2140 - tg * tg / 16100) - 9.44
+
+
+def fib4(age: float, ast: float, alt: float, plt_k: float):
+    """FIB-4 = อายุ × AST ÷ (เกล็ดเลือด ×10⁹/L × √ALT) · คืน None ถ้าข้อมูลใช้ไม่ได้"""
+    if age <= 0 or alt <= 0 or plt_k <= 0:
+        return None
+    return age * ast / (plt_k * alt ** 0.5)
+
+
+def fib4_band(score: float, age: float) -> str:
+    """'low' / 'mid' / 'high' · อายุ < 35 ความแม่นต่ำ — ผู้เรียกต้องไม่ใช้"""
+    lo = c("FIB4_LOW_65") if age >= 65 else c("FIB4_LOW")
+    if score < lo:
+        return "low"
+    if score > c("FIB4_HIGH"):
+        return "high"
+    return "mid"
+
+
+def anion_gap(na: float, cl: float, hco3: float, alb=None) -> float:
+    ag = na - (cl + hco3)
+    if alb is not None and alb < 4.0:
+        ag += 2.5 * (4.0 - alb)
+    return ag
+
+
+def mentzer(mcv: float, rbc_m: float):
+    return mcv / rbc_m if rbc_m > 0 else None
+
+
+def tsat(iron: float, tibc: float):
+    return iron / tibc * 100 if tibc > 0 else None
+
+
+def kfre(age: float, male: bool, egfr: float, uacr_mg_g: float):
+    """Kidney Failure Risk Equation 4 ตัวแปร (Tangri et al., JAMA 2016 — สัมประสิทธิ์นอกอเมริกาเหนือ)
+    คืน (เสี่ยง 2 ปี %, เสี่ยง 5 ปี %) · ใช้เฉพาะ eGFR 10–59 ผู้ใหญ่ · ไม่เข้าเงื่อนไขคืน None"""
+    import math
+    if not (10 <= egfr < 60) or age < 18 or uacr_mg_g <= 0:
+        return None
+    x = (-0.2201 * (age / 10 - 7.036) + 0.2467 * ((1 if male else 0) - 0.5642)
+         - 0.5567 * (egfr / 5 - 7.222) + 0.4510 * (math.log(uacr_mg_g) - 5.137))
+    e = math.exp(x)
+    return (1 - c("KFRE_S2") ** e) * 100, (1 - c("KFRE_S5") ** e) * 100
 
 
 def is_dka(glucose: float, hco3: float) -> bool:

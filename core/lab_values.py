@@ -55,6 +55,16 @@ _TESTS = {
     "mcv": (r"\bmcv\b|mean corpuscular volume", "ขนาดเม็ดเลือดแดง (MCV)", "MCV", "fL"),
     "wbc": (r"\bwbc\b|white (?:blood )?cells?(?: count)?|เม็ดเลือดขาว", "เม็ดเลือดขาว", "white cells", "/µL"),
     "ck": (r"\bcp?k\b(?!\s*-?\s*mb)|creatine (?:phospho)?kinase", "เอนไซม์กล้ามเนื้อ (CK)", "CK", "U/L"),
+    "rbc": (r"\brbc\b(?!\s*(?:morph|/|in urine))|red (?:blood )?cell count|จำนวนเม็ดเลือดแดง", "จำนวนเม็ดเลือดแดง (RBC)", "RBC", "×10⁶/µL"),
+    "ferritin": (r"ferritin|เฟอร์ริติน", "เฟอร์ริติน (ธาตุเหล็กสะสม)", "ferritin", "ng/mL"),
+    "tibc": (r"\btibc\b|total iron[- ]binding capacity", "TIBC", "TIBC", "µg/dL"),
+    "iron": (r"serum iron|\biron\b(?!\s*(?:binding|stud|deficien|sat))|\bfe\b(?!\s?na)|ธาตุเหล็กในเลือด", "ธาตุเหล็กในเลือด", "serum iron", "µg/dL"),
+    "dbil": (r"direct bilirubin|\bd\.?\s?bil\b|บิลิรูบินชนิดตรง", "บิลิรูบินชนิดตรง", "direct bilirubin", "mg/dL"),
+    "tbil": (r"(?:total )?bilirubin|\bt\.?\s?bil\b|บิลิรูบิน(?:รวม)?", "บิลิรูบินรวม", "total bilirubin", "mg/dL"),
+    "cl": (r"chloride|\bcl-?(?![\w-])|คลอไรด์", "คลอไรด์", "chloride", "mmol/L"),
+    "ag": (r"anion gap|แอนไอออนแก็ป", "แอนไอออนแก็ป (AG)", "anion gap", "mmol/L"),
+    "fib4": (r"\bfib-?4\b", "FIB-4 (ประเมินพังผืดในตับ)", "FIB-4", ""),
+    "tsat": (r"\btsat\b|transferrin saturation", "ความอิ่มตัวของเหล็ก (TSAT)", "TSAT", "%"),
     "k": (r"potassium|โพแทสเซียม|โปแตสเซียม|\bk\b", "โพแทสเซียม", "potassium", "mmol/L"),
     "na": (r"(?:serum |plasma |s-)?sodium(?!\s*bicarb)|โซเดียม(?:ในเลือด)?|\bna\+?(?!\w)", "โซเดียม", "sodium", "mmol/L"),
 }
@@ -67,6 +77,8 @@ _SKIP_BEFORE = {
     "alb": re.compile(r"(?:micro|urine|ปัสสาวะ|ไมโคร)\s*$", re.I),
     "ca": re.compile(r"(?:urine|ปัสสาวะ)\s*$", re.I),
     "na": re.compile(r"(?:urine|ปัสสาวะ|fe)\s*$", re.I),
+    "tbil": re.compile(r"(?:direct|indirect|d\.?|i\.?|urine|ปัสสาวะ)\s*$", re.I),
+    "iron": re.compile(r"(?:low|ขาด)\s*$", re.I),
     "hdl": re.compile(r"(?:non[- ]?|/)\s*$", re.I),            # Non-HDL, TC/HDL
     "ldl": re.compile(r"(?:non[- ]?|/)\s*$", re.I),
     "alt": re.compile(r"/\s*$", re.I),                         # AST/ALT Ratio
@@ -211,6 +223,47 @@ def _grade(k: str, v: float):
         if v < 1: return "watch", "ต่ำกว่า 1% — ถ้าไตทำงานลดลงเฉียบพลัน มักมาจากเลือดไปเลี้ยงไตน้อย (ขาดน้ำ เสียเลือด) ซึ่งแก้ได้ถ้ารีบรักษา", "under 1% — in acute kidney injury this usually means low blood flow to the kidneys (dehydration, blood loss), reversible if treated early"
         if v > 2: return "high", "เกิน 2% — ถ้าไตทำงานลดลงเฉียบพลัน เข้าได้กับเนื้อไตบาดเจ็บ ควรอยู่ในการดูแลของแพทย์", "over 2% — in acute kidney injury this fits kidney tissue damage; needs a doctor's care"
         return "watch", "1–2% อยู่ในช่วงก้ำกึ่ง แยกสาเหตุไม่ได้ชัด", "1–2% is indeterminate"
+    if k == "rbc":
+        if not 1 <= v <= 9: return None
+        if v < 4.0: return "watch", "ต่ำกว่าปกติ", "below normal"
+        return "ok", "ใช้ประกอบดัชนี Mentzer เมื่อ MCV ต่ำ", "used with MCV for the Mentzer index"
+    if k == "ferritin":
+        if v < 15: return "high", "ต่ำมาก — ขาดธาตุเหล็กชัดเจน ควรหาสาเหตุ (ประจำเดือนมาก เลือดออกทางเดินอาหาร)", "very low — clear iron deficiency; find the cause (heavy periods, gut bleeding)"
+        if v < 30: return "watch", "ต่ำ — ธาตุเหล็กสะสมน้อย", "low — iron stores are low"
+        if v > 1000: return "high", "สูงมาก — ควรพบแพทย์หาสาเหตุ (เหล็กเกิน อักเสบ โรคตับ)", "very high — see a doctor (iron overload, inflammation, liver disease)"
+        if v > 300: return "watch", "สูง — มักจากการอักเสบ ไขมันพอกตับ หรือเหล็กเกิน ดู TSAT ประกอบ", "high — often inflammation, fatty liver or iron overload; read with TSAT"
+        return "ok", "ปกติ", "normal"
+    if k == "tibc":
+        return ("ok", "ใช้คำนวณ TSAT", "used to calculate TSAT") if 100 <= v <= 700 else None
+    if k == "iron":
+        if v > 500: return None
+        if v < 60: return "watch", "ต่ำ — ดูเฟอร์ริตินประกอบ", "low — read with ferritin"
+        if v > 170: return "watch", "สูง — ดู TSAT และเฟอร์ริตินประกอบ", "high — read with TSAT and ferritin"
+        return "ok", "ปกติ", "normal"
+    if k == "tbil":
+        if v > 40: return None
+        if v > 3: return "high", "สูง — ตัว/ตาเหลืองได้ ควรพบแพทย์หาสาเหตุ (ตับ ท่อน้ำดี เม็ดเลือดแตก)", "high — can cause jaundice; see a doctor (liver, bile duct, red-cell breakdown)"
+        if v > 1.2: return "watch", "สูงเล็กน้อย", "mildly high"
+        return "ok", "ปกติ", "normal"
+    if k == "dbil":
+        if v > 30: return None
+        if v > 0.4: return "watch", "สูง — ชี้ไปทางตับหรือท่อน้ำดี", "high — points to the liver or bile ducts"
+        return "ok", "ปกติ", "normal"
+    if k == "cl":
+        if not 60 <= v <= 150: return None
+        if v < 90 or v > 115: return "high", "ผิดปกติชัดเจน — ควรพบแพทย์", "clearly abnormal — see a doctor"
+        if v < 98 or v > 107: return "watch", "นอกช่วงปกติเล็กน้อย", "slightly outside normal"
+        return "ok", "ปกติ", "normal"
+    if k == "ag":
+        if v >= 20: return "high", "สูงมาก — เลือดเป็นกรดจากสารบางอย่าง (คีโตน กรดแลคติก ไตวาย สารพิษ) ควรพบแพทย์วันนี้", "very high — acid build-up (ketones, lactate, kidney failure, toxins); see a doctor today"
+        if v > R.c("AG_HIGH"): return "watch", "สูงกว่าปกติ — ดูคู่กับไบคาร์บอเนต", "above normal — read with bicarbonate"
+        return "ok", "ปกติ", "normal"
+    if k == "fib4":
+        return ("ok", "", "") if 0 < v < 50 else None
+    if k == "tsat":
+        if v < R.c("TSAT_LOW"): return "watch", "ต่ำกว่า 20% — เหล็กไม่พอใช้สร้างเม็ดเลือด", "under 20% — not enough iron for making red cells"
+        if v >= R.c("TSAT_HIGH"): return "watch", "45% ขึ้นไป — ควรคัดกรองภาวะเหล็กเกิน (ตรวจซ้ำตอนอดอาหาร)", "45%+ — screen for iron overload (repeat fasting)"
+        return "ok", "ปกติ", "normal"
     if k == "mcv":
         if v < 50 or v > 150: return None
         if v < 80: return "watch", "เม็ดเลือดแดงเล็ก — คัดกรองธาลัสซีเมียหรือขาดธาตุเหล็ก (MCV อย่างเดียวแยกสองโรคนี้ไม่ได้ ต้องดู Ferritin หรือชนิดฮีโมโกลบินเพิ่ม)", "small red cells — screen for thalassemia or iron deficiency (MCV alone can't tell them apart; needs ferritin or Hb typing)"
@@ -435,8 +488,15 @@ def _chronic(t: str, out: list, refs: dict | None = None) -> None:
             ldl = v
         else:
             nh = round(tc - hdl)
-            _note(out, "chol", f"TG เกิน 400 คำนวณ LDL ไม่ได้ — ดู Non-HDL แทน ≈ {nh} (ควรต่ำกว่า 130)",
-                  f"TG over 400, LDL can't be calculated — use non-HDL instead ≈ {nh} (aim under 130)")
+            sl = R.sampson_ldl(tc, hdl, tg)
+            if sl is not None and sl > 0:
+                v = round(sl)
+                g = _grade("ldl", v)
+                out.append(("ldl", v, g[0], g[1] + " (TG สูงเกินสูตร Friedewald จึงคำนวณด้วยสูตร NIH/Sampson — ยืนยันด้วย direct LDL ได้)",
+                            g[2] + " (TG too high for Friedewald, so calculated with the NIH/Sampson equation — confirm with direct LDL)"))
+                ldl = v
+            _note(out, "chol", f"TG เกิน 400 — ดู Non-HDL ประกอบ ≈ {nh} (ควรต่ำกว่า 130)",
+                  f"TG over 400 — also look at non-HDL ≈ {nh} (aim under 130)")
     if hdl is not None and hdl < 50:
         from core import chronic_care as _cc
         sex = "f" if _cc._FEMALE.search(t) else None
@@ -454,6 +514,7 @@ def _chronic(t: str, out: list, refs: dict | None = None) -> None:
         _note(out, "ldl", "LDL คำนวณได้ต่ำกว่า 50 สูตรนี้คลาดเคลื่อนได้ — ควรยืนยันด้วยการตรวจ LDL โดยตรง (direct LDL)",
               "calculated LDL under 50 is unreliable — confirm with a direct LDL test")
     _more(t, out, refs or {})
+    _indices(t, out)
     if tg is not None and tg >= 500 and _BELLY.search(t):
         _note(out, "tg", "ไตรกลีเซอไรด์สูงพร้อมปวดท้อง — อาจเป็นตับอ่อนอักเสบ ไปห้องฉุกเฉินทันที", "very high triglycerides with belly pain — possible pancreatitis; go to the ER now", "urgent")
 
@@ -532,6 +593,69 @@ def _more(t: str, out: list, refs: dict) -> None:
     if tg is not None and tg >= 1000:
         _note(out, "tg", "เลือดขุ่นมากรบกวนผลแล็บอื่น — โซเดียมอาจต่ำหลอก และ amylase อาจปกติหลอก ถ้าปวดท้องให้ตรวจ lipase",
               "milky serum disturbs other tests — sodium may read falsely low and amylase falsely normal; check lipase if there is belly pain")
+
+
+def _add(out: list, k: str, v: float, th: str, en: str) -> None:
+    g = _grade(k, v)
+    if g and not any(x[0] == k for x in out):
+        out.append((k, v, g[0], (g[1] + " · " if g[1] else "") + th, (g[2] + " · " if g[2] else "") + en))
+
+
+def _indices(t: str, out: list) -> None:
+    """ดัชนีที่คำนวณจากหลายค่า: แอนไอออนแก็ป · FIB-4 · Mentzer · TSAT · บิลิรูบิน"""
+    na, cl, hco3, alb = (_val(out, k) for k in ("na", "cl", "hco3", "alb"))
+    if na is not None and cl is not None and hco3 is not None:
+        ag = round(R.anion_gap(na, cl, hco3, alb), 1)
+        how = "Na − (Cl + HCO3)" + (" ปรับตามอัลบูมินแล้ว" if alb is not None and alb < 4 else "")
+        _add(out, "ag", ag, f"คำนวณจาก {how}", f"calculated: Na − (Cl + HCO3)" + (", albumin-corrected" if alb is not None and alb < 4 else ""))
+    ast, alt, plt = _val(out, "ast"), _val(out, "alt"), _val(out, "plt")
+    if ast and alt and plt and not any(x[0] == "fib4" for x in out):
+        from core import chronic_care as _cc
+        age = _cc.parse_text(t).get("age")
+        pk = plt if plt < 1000 else plt / 1000          # ×10⁹/L
+        if age is not None and age >= 35:
+            f = R.fib4(age, ast, alt, pk)
+            if f is not None:
+                band = R.fib4_band(f, age)
+                txt = {"low": ("ความเสี่ยงพังผืดในตับต่ำ — ตรวจซ้ำทุก 1–3 ปีถ้ามีไขมันพอกตับหรือเบาหวาน", "low risk of liver fibrosis — recheck every 1–3 years if you have fatty liver or diabetes"),
+                       "mid": ("อยู่ในช่วงก้ำกึ่ง — ควรตรวจความแข็งของตับ (FibroScan) เพิ่ม", "indeterminate — a liver stiffness scan (FibroScan) is the next step"),
+                       "high": ("เสี่ยงพังผืดในตับมาก — ควรพบแพทย์ระบบทางเดินอาหารและตับ", "high risk of liver fibrosis — see a liver specialist")}[band]
+                lvl = {"low": "ok", "mid": "watch", "high": "high"}[band]
+                out.append(("fib4", round(f, 2), lvl, txt[0] + f" (คำนวณจากอายุ {age:g} AST ALT และเกล็ดเลือด)", txt[1] + f" (from age {age:g}, AST, ALT and platelets)"))
+    eg, ua = _val(out, "egfr"), _val(out, "uacr")
+    if eg is not None and ua is not None and 10 <= eg < 60:
+        from core import chronic_care as _cc
+        p = _cc.parse_text(t)
+        if p.get("age") is not None and p.get("sex") in ("m", "f"):
+            r = R.kfre(p["age"], p["sex"] == "m", eg, ua)
+            if r:
+                r2, r5 = r
+                if r2 > R.c("KFRE_PREP_2Y"):
+                    adv, aen, lvl = "ควรคุยกับแพทย์โรคไตเรื่องเตรียมการฟอกไต/ปลูกถ่ายไตตั้งแต่ตอนนี้", "talk with a kidney specialist now about preparing for dialysis or transplant", "high"
+                elif r5 > R.c("KFRE_REFER_5Y"):
+                    adv, aen, lvl = "ควรอยู่ในการดูแลของอายุรแพทย์โรคไต", "should be under a kidney specialist's care", "high"
+                else:
+                    adv, aen, lvl = "ความเสี่ยงต่ำ — คุมความดัน น้ำตาล และเลี่ยงยาแก้ปวดกลุ่ม NSAIDs ต่อไป", "low risk — keep controlling blood pressure and sugar, and avoid NSAID painkillers", "watch"
+                _note(out, "egfr", f"โอกาสไตวายต้องฟอกไต (สูตร KFRE): 2 ปี ≈ {r2:.1f}% · 5 ปี ≈ {r5:.1f}% — {adv}",
+                      f"kidney failure risk (KFRE): 2-year ≈ {r2:.1f}% · 5-year ≈ {r5:.1f}% — {aen}", lvl)
+    mcv, rbc = _val(out, "mcv"), _val(out, "rbc")
+    if mcv is not None and rbc and mcv < 80:
+        m = R.mentzer(mcv, rbc)
+        if m:
+            side = ("เอียงไปทางพาหะธาลัสซีเมีย", "leans toward thalassemia trait") if m < R.c("MENTZER_EDGE") else ("เอียงไปทางขาดธาตุเหล็ก", "leans toward iron deficiency")
+            _note(out, "mcv", f"ดัชนี Mentzer (MCV÷RBC) ≈ {m:.1f} {side[0]} — เป็นแค่การคัดกรอง ยืนยันด้วย Hb typing/เฟอร์ริติน",
+                  f"Mentzer index (MCV÷RBC) ≈ {m:.1f}, {side[1]} — screening only; confirm with Hb typing/ferritin")
+    iron, tibc = _val(out, "iron"), _val(out, "tibc")
+    if iron and tibc:
+        ts = R.tsat(iron, tibc)
+        if ts is not None:
+            _add(out, "tsat", round(ts, 1), "คำนวณจากเหล็กในเลือด ÷ TIBC", "calculated: serum iron ÷ TIBC")
+    fe = _val(out, "ferritin")
+    if fe is not None and fe < 30 and _val(out, "hb") is not None and _val(out, "hb") < 12:
+        _note(out, "hb", "ซีดร่วมกับเฟอร์ริตินต่ำ — เข้าได้กับซีดจากขาดธาตุเหล็ก ควรหาสาเหตุที่เสียเลือด", "anemia with low ferritin — fits iron-deficiency anemia; look for blood loss")
+    tb, db = _val(out, "tbil"), _val(out, "dbil")
+    if tb and db is not None and 1.2 < tb <= 5 and db / tb < 0.2 and (alt is None or alt <= 40) and (ast is None or ast <= 40):
+        _note(out, "tbil", "บิลิรูบินชนิดตรงน้อยและค่าตับปกติ — มักเป็นภาวะกิลเบิร์ต (ไม่อันตราย) ถ้าไม่ซีด", "mostly indirect bilirubin with normal liver enzymes — often Gilbert's syndrome (harmless) if there's no anemia")
 
 
 def _FEMALE_RX():
@@ -643,7 +767,7 @@ def reply(text: str, lang: str = "th", footer: bool = True):
     for k, v, g, th, eng in vals:
         name = _TESTS[k][2 if en else 1]
         num = f"{v:,.0f}" if v >= 1000 else (f"{v:g}")
-        lines.append(f"{_MARK[g]} {name} {num} {_TESTS[k][3]} — {eng if en else th}")
+        lines.append(f"{_MARK[g]} {name} {num}{' ' + _TESTS[k][3] if _TESTS[k][3] else ''} — {eng if en else th}")
     if worst == "urgent":
         head = ("Some of these values are at a level that should be seen by a doctor today — please don't wait for a routine appointment. "
                 "If you feel very unwell (chest pain, confusion, fainting, heavy bleeding), call 1669 or go to the emergency department.") if en else \
