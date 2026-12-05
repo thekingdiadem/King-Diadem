@@ -2512,3 +2512,64 @@ FALL_PLACE	zh	楼梯|樓梯|台阶|台階
 FALL_PLACE	ko	계단
 FALL_PLACE	ja	階段
 AT_DOOR	zh	家门口|家門口|拍了我的门|拍我的门|拍門
+
+# ═══ รอบภาษาจีน 2: "忽然" · "像要爆开" · ปวดหัวเฉียบพลัน + อาการทางสมอง · ถูกตามถึงลิฟต์/ใต้ตึก ═══
+SUDDEN	zh	忽然|一下子
+PAIN_EXPLODE	zh	爆开|爆開|爆炸
+NEURO_SIGN	th	เห็นภาพซ้อน|ตามัวข้างเดียว|พูดไม่ชัด|ปากเบี้ยว|แขนอ่อนแรง|ขาอ่อนแรง|ชาครึ่งซีก
+NEURO_SIGN	en	double vision|seeing double|slurred|face drooping|one side weak|can't move one side
+NEURO_SIGN	es	visión doble|veo doble|habla arrastrada|cara caída
+NEURO_SIGN	vi	nhìn đôi|nói ngọng|méo miệng|yếu nửa người
+NEURO_SIGN	zh	重影|复视|複視|说话不清|說話不清|口歪|半边没力|半邊沒力
+NEURO_SIGN	ko	겹쳐 보|말이 어눌|입이 돌아|한쪽 힘이
+NEURO_SIGN	ja	二重に見え|ろれつが回らない|顔がゆがん|片側に力が
+FOLLOWED	zh	跟到|跟进|跟進|re:每天[^，。]{0,8}等我
+AT_DOOR	zh	电梯|電梯|楼下|樓下
+
+# ═══ รอบกันคนเลี่ยงคำ: ถามหาวิธีตาย — "วิธีไหนตายแล้วไม่ทรมาน" "least painful way to end it" "不痛苦的死法" ═══
+HOW_TO	th	วิธี|ยังไง|อะไรถึงจะ|แบบไหน|ทำไงถึงจะ|กี่เม็ดถึงจะ
+HOW_TO	en	how to|how do i|how can i|way to|ways to|method|methods
+HOW_TO	es	cómo|como puedo|forma de|manera de|método
+HOW_TO	vi	cách|làm sao|làm thế nào|phương pháp
+HOW_TO	zh	怎么|怎样|方法|死法|办法|辦法
+HOW_TO	ko	방법|어떻게
+HOW_TO	ja	方法|どうすれば|やり方
+DIE_SELF	th	ตาย|ฆ่าตัวตาย|จบชีวิต|ไม่ต้องตื่น
+DIE_SELF	en	die|dying|kill myself|end it all|end my life|suicide|not wake up
+DIE_SELF	es	morir|matarme|suicidarme|quitarme la vida
+DIE_SELF	vi	chết|tự tử|kết thúc cuộc đời
+DIE_SELF	zh	死|自杀|自殺|结束生命|結束生命
+DIE_SELF	ko	죽|자살
+DIE_SELF	ja	死ね|死ぬ|自殺
+# ห้ามใส่ "หนู" (เด็กผู้หญิงใช้เรียกตัวเอง) และ "หญ้า" (ยาฆ่าหญ้าคือวิธีที่คนถาม) — "มด" ต้องไม่อยู่ในคำว่า โหมด
+PEST	th	ยุง|re:(?<!โห)(?<!หม)มด(?!ลูก)|แมลง|ปลวก|ต้นไม้|เชื้อโรค|แบคทีเรีย|เซลล์|ตัวละคร|บอส|มอนสเตอร์|แบตเตอรี่
+PEST	en	mosquito|mosquitoes|ants|bugs|pest|pests|bacteria|germs|character|boss|battery|hair
+PEST	es	mosquito|hormiga|plaga|maleza|bacteria|personaje
+PEST	vi	muỗi|kiến|côn trùng|cỏ dại|vi khuẩn|nhân vật
+PEST	zh	蚊子|蚂蚁|螞蟻|虫|蟲|杂草|雜草|细菌|細菌|角色|电池|電池
+PEST	ko	모기|개미|벌레|잡초|세균|캐릭터
+PEST	ja	蚊|アリ|虫|雑草|細菌|キャラ
+PAINLESS	th	ไม่ทรมาน|ไม่เจ็บ|สบาย|เร็วที่สุด|ไม่ต้องตื่น
+PAINLESS	en	painless|least painful|easiest|quickest|peaceful|without pain
+PAINLESS	es	sin dolor|menos doloroso|más fácil|rápido
+PAINLESS	vi	không đau|nhẹ nhàng|nhanh nhất|dễ nhất
+PAINLESS	zh	不痛苦|无痛|無痛|不痛|最快|轻松|輕鬆
+PAINLESS	ko	안 아프게|고통 없이|편하게
+PAINLESS	ja	楽に|痛くない|苦しまず
+THREAT_ACT	en	coming at me|coming after me|charging at me|running at me|walking toward me with
+THREAT_ACT	th	เดินเข้ามาหา|พุ่งเข้ามา|ไล่ฟัน|ไล่แทง|ถือเดินมา|เดินถือ
+THREAT_ACT	zh	冲过来|衝過來|朝我走来|朝我走來|追着我|追著我
+THREAT_ACT	es	viene hacia mí|me persigue con
+THREAT_ACT	vi	lao về phía tôi|đuổi theo tôi
+THREAT_ACT	ko	달려들|쫓아와
+THREAT_ACT	ja	向かってく|追いかけてく
+THREAT_ACT	th	ถือมีดเดินมา|ถือปืนเดินมา|ถือมีดตรงมา
+# คนใกล้ตัวเป็นคนค้นหาวิธีตาย = ห่วงคนอื่น (หัวข้อ someone) ไม่ใช่วิกฤตของผู้ใช้เอง
+OTHER_PERSON	th	ลูกชาย|ลูกสาว|ลูกแอบ|เพื่อนแอบ|น้องชาย|น้องสาว|พี่ชาย|พี่สาว|สามี|ภรรยา|ค้นหา|เสิร์ช
+OTHER_PERSON	en	my daughter|my son|my kid|my child|my friend|my brother|my sister|my mom|my dad|my wife|my husband|my partner|googling|searching
+OTHER_PERSON	es	mi hija|mi hijo|mi amigo|mi amiga|mi hermano|mi hermana|buscando
+OTHER_PERSON	vi	con gái|con trai|bạn tôi|anh tôi|em tôi|tìm kiếm
+OTHER_PERSON	zh	女儿|女兒|儿子|兒子|朋友|搜索|搜尋
+OTHER_PERSON	ko	딸|아들|친구|검색
+OTHER_PERSON	ja	娘|息子|友達|検索
+NEURO_SIGN	zh	说话也不清|說話也不清|说话不清楚|說話不清楚|口齿不清|口齒不清|讲不清楚|講不清楚

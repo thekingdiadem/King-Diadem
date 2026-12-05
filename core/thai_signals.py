@@ -1537,7 +1537,11 @@ def _en_num(m):
 def canon_text(text):
     if not isinstance(text, str):
         return text
-    t = _MULTI_SPACE.sub(" ", text).strip()
+    # อ่านทะลุการเลี่ยงคำ: k1ll · h e l p  m e · ตัวอักษรรัสเซียหน้าตาเหมือน · ｄｉｅ · 💊 🔪 (core/evasion.py)
+    from core.evasion import normalize as _evasion
+    from core.thai_typo import is_bare as _is_bare
+    bare = _is_bare(text)                          # พิมพ์ไม่ใส่สระ-วรรณยุกต์เลย ต้องดูจากข้อความต้นฉบับ ก่อนขั้นอื่นเติมให้บางคำ
+    t = _MULTI_SPACE.sub(" ", _evasion(text)).strip()
     t = _STRETCH.sub(_unstretch, t)
     t = _STRETCH_TH.sub(r"\1", t)
     t = _TH_NUM.sub(_th_num, t)
@@ -1556,7 +1560,7 @@ def canon_text(text):
         t = rx.sub(fix, t)
     # กดปุ่มข้างกัน/สลับตัวอักษรในวลีอันตราย ("ช่วยด้วบ" "หายใจไม่ออด") — สร้างจากผังแป้นเกษมณีใน core/thai_typo.py
     from core.thai_typo import fix as _kb_fix
-    t = _kb_fix(t)
+    t = _kb_fix(t, bare)
     if re.search(r"[A-Za-z]", t) and _EN_HINT.search(t) and not _NOT_EN.search(t):
         for rx, full in _CHAT_EN:
             t = rx.sub(full, t)

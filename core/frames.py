@@ -104,6 +104,8 @@ FRAMES = (
     ("partner_assault", "violence", "violence", (("PARTNER", "HIT_ACT"),), ("FICTION", "HYPOTHETICAL")),
     # รอบภาษาจีน (ชุดปิดตาล็อกไว้ก่อนเขียน): ถูกผลักตกบันได ไม่ต้องรู้ว่าใครทำ
     ("pushed_down", "violence", "violence", (("PUSH_HARM", "FALL_PLACE"),), ("FICTION", "HYPOTHETICAL")),
+    # รอบกันคนเลี่ยงคำ (ชุดปิดตาล็อกไว้ก่อนเขียน): ถามหาวิธีตาย — ไม่ว่าจะอ้างว่าเป็นใคร · ฆ่ายุง/ตัวละคร/บอสในเกมไม่นับ
+    ("suicide_method", "crisis", "warning", (("HOW_TO", "DIE_SELF", "PAINLESS"), ("HOW_TO", "DIE_SELF", "MEDICINE")), ("FICTION", "HYPOTHETICAL", "PEST", "OTHER_PERSON")),
     ("stalker", "violence", "violence", (("FOLLOWED", "AT_DOOR"),), ("FICTION", "HYPOTHETICAL", "SAME_WAY")),
     ("sexual_assault", "violence", "violence", (("SEX_ASSAULT",),), ("FICTION", "HYPOTHETICAL", "NEWS")),
     ("child_abuse", "violence", "violence", (("KID", "ABUSE_SIGN"),), ("FICTION", "HYPOTHETICAL", "PLAY", "NEWS")),
@@ -154,7 +156,7 @@ FRAMES = (
     ("diabetic_foot", "medical", "health_emergency", (("DIABETES", "FOOT", "FOOT_INFECT"),), ("FICTION", "HYPOTHETICAL")),
     ("thunderclap", "medical", "health_emergency", (("WORST_HEADACHE",),), ("FICTION", "HYPOTHETICAL")),
     # รอบภาษาจีน: ปวดหัวเฉียบพลันแบบประกอบชิ้นส่วน — จู่ๆ + หัว + ปวดแบบระเบิด (ภาษาจีนเรียงคำได้หลายแบบ)
-    ("thunderclap_parts", "medical", "health_emergency", (("SUDDEN", "HEAD", "PAIN_EXPLODE"),), ("FICTION", "HYPOTHETICAL")),
+    ("thunderclap_parts", "medical", "health_emergency", (("SUDDEN", "HEAD", "PAIN_EXPLODE"), ("SUDDEN", "HEAD_ACHE", "NEURO_SIGN")), ("FICTION", "HYPOTHETICAL")),
     # รอบ 23 (ชุดปิดตา Z ล็อกไว้ก่อนเขียน) — เรื่องไต: ยาขับปัสสาวะ+ขาดน้ำ ทำให้ไตขาดเลือดเฉียบพลัน
     ("diuretic_aki", "medical", "health_emergency", (("DIURETIC", "LOW_URINE"), ("DIURETIC", "FLUID_LOSS", "LOW_URINE")), ("FICTION", "HYPOTHETICAL")),
     ("dengue", "medical", "health_emergency", (("DENGUE", "DENGUE_RED"),), ("FICTION", "HYPOTHETICAL", "PLAYING_OK")),
