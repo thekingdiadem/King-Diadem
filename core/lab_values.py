@@ -18,7 +18,7 @@ import re
 _I = re.I
 from core import lab_rules as R
 from core.lab_rules import GLUCOSE_MG_PER_MMOL, ldl_target  # noqa: F401  (ค่าคงที่และสูตรอยู่ที่ lab_rules ที่เดียว)
-_NUM = r"\s*(?:\([^)\d]{1,20}\)\s*)?(?:[:=]|คือ|ได้|อยู่ที่|ประมาณ|ขึ้น|is|was|of|at)?\s*(?:<=?|>=?|≤|≥)?\s*(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)"
+_NUM = r"\s*(?:\((?=[^)]*[A-Za-zก-๙])[^)]{1,20}\)\s*)?(?:[ก-๙ ]{0,14}?(?:ได้|คือ|อยู่ที่|ขึ้นไป|ขึ้นเป็น|เหลือ|พุ่งไป|พุ่ง|ลงไป|ลดลงเหลือ|เป็น|สูง|ต่ำ)(?=\s*[<>≤≥]?\s*\d)|[:=]|คือ|ได้|อยู่ที่|ประมาณ|ขึ้น|is|was|of|at)?\s*(?:<=?|>=?|≤|≥)?\s*(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)"
 
 # ชื่อค่า → (regex ชื่อ ไทย+อังกฤษ, ชื่อที่แสดง th, en, หน่วย)
 _TESTS = {
@@ -42,19 +42,21 @@ _TESTS = {
     "hbe": (r"\bhb\s?e\b(?!\s*(?:ag|antigen|antibody|ab)\b)|ha?emoglobin e\b", "ฮีโมโกลบินชนิด E (HbE)", "HbE", "%"),
     "fena": (r"\bfe\s?na\b|fractional excretion of sodium", "สัดส่วนการขับโซเดียม (FENa)", "FENa", "%"),
     "hb": (r"\bhb\b(?!\s?(?:a1c|a2\b|e\b|f\b|typing))|\bhgb\b|ha?emoglobin|ฮีโมโกลบิน|ความเข้มข้นเลือด", "ฮีโมโกลบิน", "hemoglobin", "g/dL"),
-    "plt": (r"\bplt\b|platelets?|เกล็ดเลือด", "เกล็ดเลือด", "platelets", "/µL"),
+    "plt": (r"(?:\bplt\b|platelets?)(?:\s*count)?|เกล็ดเลือด", "เกล็ดเลือด", "platelets", "/µL"),
     "bun": (r"\bbun\b|(?:blood |serum )?urea nitrogen|ยูเรียไนโตรเจน", "ยูเรียไนโตรเจน (BUN)", "BUN", "mg/dL"),
     # ไม่ใช่ Alkaline Phosphatase (ALP) — ดู _SKIP_BEFORE
     "urea": (r"\burea\b(?!\s*nitrogen)|ยูเรีย(?!ไนโตรเจน)", "ยูเรีย", "urea", "mg/dL"),
     "phos": (r"(?:inorganic )?phosph(?:orus|ate)(?!se)|\bphos\b|ฟอสฟอรัส|ฟอสเฟต|\bpo4\b", "ฟอสฟอรัส", "phosphorus", "mg/dL"),
-    "hco3": (r"bicarbonate|\bhco3\b|\bt?co2\b|total co2|co2 content|ไบคาร์บอเนต|ค่าด่าง(?:ในเลือด)?", "ไบคาร์บอเนต (ค่าด่างในเลือด)", "bicarbonate", "mmol/L"),
+    "hco3": (r"bicarbonate|\bhco3\b-?|\bt?co2\b|total co2|co2 content|ไบคาร์บอเนต|ค่าด่าง(?:ในเลือด)?", "ไบคาร์บอเนต (ค่าด่างในเลือด)", "bicarbonate", "mmol/L"),
     "uacr": (r"\bu?acr\b|urine acr|(?:micro)?alb(?:umin)?\s*(?:/|-|to)\s*cr(?:eatinine)?(?: ratio)?|\bmau\s*/\s*cr\b|ไข่ขาวในปัสสาวะ|อัลบูมินในปัสสาวะ", "ไข่ขาวในปัสสาวะ (UACR)", "UACR", "mg/g"),
     "tsh": (r"\btsh\b|thyroid[- ]stimulating hormone", "ฮอร์โมนกระตุ้นไทรอยด์ (TSH)", "TSH", "mIU/L"),
     "ft4": (r"\bf\.?\s?t4\b|free\s*t4|free thyroxine", "ไทรอยด์ฮอร์โมนอิสระ (FT4)", "free T4", "ng/dL"),
     "ft3": (r"\bf\.?\s?t3\b|free\s*t3|free triiodothyronine", "ไทรอยด์ฮอร์โมนอิสระ (FT3)", "free T3", "pg/mL"),
     "mcv": (r"\bmcv\b|mean corpuscular volume", "ขนาดเม็ดเลือดแดง (MCV)", "MCV", "fL"),
     "wbc": (r"\bwbc\b|white (?:blood )?cells?(?: count)?|เม็ดเลือดขาว", "เม็ดเลือดขาว", "white cells", "/µL"),
-    "ck": (r"\bcp?k\b(?!\s*-?\s*mb)|creatine (?:phospho)?kinase", "เอนไซม์กล้ามเนื้อ (CK)", "CK", "U/L"),
+    "ck": (r"\bcp?k\b(?!\s*-?\s*mb)(?:\s*total)?|creatine (?:phospho)?kinase", "เอนไซม์กล้ามเนื้อ (CK)", "CK", "U/L"),
+    "mch": (r"\bmch\b(?!c)|mean corpuscular ha?emoglobin(?! conc)", "ฮีโมโกลบินต่อเม็ด (MCH)", "MCH", "pg"),
+    "lipase": (r"(?:serum )?lipase|ไลเปส", "เอนไซม์ตับอ่อน (lipase)", "lipase", "U/L"),
     "rbc": (r"\brbc\b(?!\s*(?:morph|/|in urine))|red (?:blood )?cell count|จำนวนเม็ดเลือดแดง", "จำนวนเม็ดเลือดแดง (RBC)", "RBC", "×10⁶/µL"),
     "ferritin": (r"ferritin|เฟอร์ริติน", "เฟอร์ริติน (ธาตุเหล็กสะสม)", "ferritin", "ng/mL"),
     "tibc": (r"\btibc\b|total iron[- ]binding capacity", "TIBC", "TIBC", "µg/dL"),
@@ -77,6 +79,7 @@ _SKIP_BEFORE = {
     "alb": re.compile(r"(?:micro|urine|ปัสสาวะ|ไมโคร)\s*$", re.I),
     "ca": re.compile(r"(?:urine|ปัสสาวะ)\s*$", re.I),
     "na": re.compile(r"(?:urine|ปัสสาวะ|fe)\s*$", re.I),
+    "tg": re.compile(r"anti[- ]?\s*$", re.I),                  # Anti-Tg (แอนติบอดีไทรอยด์)
     "tbil": re.compile(r"(?:direct|indirect|d\.?|i\.?|urine|ปัสสาวะ)\s*$", re.I),
     "iron": re.compile(r"(?:low|ขาด)\s*$", re.I),
     "hdl": re.compile(r"(?:non[- ]?|/)\s*$", re.I),            # Non-HDL, TC/HDL
@@ -85,7 +88,7 @@ _SKIP_BEFORE = {
     "glucose": re.compile(r"(?:urine|ปัสสาวะ|\be)\s*$", re.I),  # Urine Glucose · eAG
     "chol": re.compile(r"/\s*$", re.I),
 }
-_UNIT = re.compile(r"(?:\s*(?:[HL]\b|\*))?\s*(mg\s*/\s*mmol|[µμu]mol\s*/\s*l|mmol\s*/\s*l|mmol\s*/\s*mol|pmol\s*/\s*l|m?iu\s*/\s*m?l|ng\s*/\s*dl|pg\s*/\s*ml|mmol|meq\s*/\s*l|meq|mmhg|mg\s*/\s*g|mg\s*/\s*dl|mg\s*/\s*l|g\s*/\s*dl|g\s*/\s*l|mg\s*%|[µμu]kat\s*/\s*l|ng\s*/\s*ml|mmol\s*/\s*mol|i?u\s*/\s*l)", re.I)
+_UNIT = re.compile(r"(?:\s*(?:HH|LL|[HL])\b|\s*\*+)?\s*(mg\s*/\s*mmol|[µμu]mol\s*/\s*l|mmol\s*/\s*l|mmol\s*/\s*mol|pmol\s*/\s*l|[mµμu]?iu\s*/\s*m?l|ng\s*/\s*dl|pg\s*/\s*ml|mmol|meq\s*/\s*l|meq|mmhg|mg\s*/\s*g|mg\s*/\s*dl|mg\s*/\s*l|g\s*/\s*dl|g\s*/\s*l|mg\s*%|[µμu]kat\s*/\s*l|ng\s*/\s*ml|mmol\s*/\s*mol|i?u\s*/\s*l|mg\b(?!\s*/)|มก\.?(?!\s*/|ต่อ))", re.I)
 # แปลงหน่วยให้เทียบเกณฑ์เดียวกัน: (ค่า, หน่วยที่เจอ) → ค่าในหน่วยมาตรฐาน หรือ None = ไม่อ่าน
 _CONVERT = {
     "bun": lambda v, u: v * 2.801 if u.startswith("mmol") else v,
@@ -197,10 +200,11 @@ def _grade(k: str, v: float):
         if v > 7: return "watch", "สูงกว่าปกติ (ผู้หญิงเกิน 6 ก็ถือว่าสูง) — ลดเครื่องในสัตว์ เบียร์ น้ำหวาน และดื่มน้ำให้พอ", "above normal (above 6 for women) — cut organ meats, beer and sugary drinks, drink enough water"
         return "ok", "ปกติ (ผู้หญิงควรไม่เกิน 6)", "normal (for women, ideally 6 or less)"
     if k == "egfr":
+        r = int(v + 0.5)       # สมาคมโรคไตฯ 2565: ปัดเป็นจำนวนเต็มก่อนบอกระยะ (59.64 → 60 = ระยะ 2) · ขอบวิกฤต < 15 ใช้ค่าจริง (เข้มกว่า)
         if v < 15: return "urgent", "ต่ำมาก — ไตทำงานน้อยมาก ควรพบแพทย์โรคไตโดยเร็วที่สุด", "very low — kidney function is very reduced; see a kidney doctor as soon as possible"
-        if v < 30: return "high", "ไตทำงานลดลงมาก (ระยะ 4) — ควรอยู่ในการดูแลของแพทย์โรคไต", "severely reduced (stage 4) — should be under a kidney specialist"
-        if v < 60: return "high", "ไตทำงานลดลง (ระยะ 3) — ควรปรึกษาแพทย์เรื่องการชะลอไตเสื่อม และระวังยาแก้ปวดกลุ่ม NSAIDs", "reduced (stage 3) — talk to a doctor about slowing decline, and be careful with NSAID painkillers"
-        if v < 90: return "watch", "ลดลงเล็กน้อย — พบบ่อยตามอายุ ดูประกอบกับโปรตีนในปัสสาวะ", "mildly reduced — common with age; check with urine protein"
+        if r < 30: return "high", "ไตทำงานลดลงมาก (ระยะ 4) — ควรอยู่ในการดูแลของแพทย์โรคไต", "severely reduced (stage 4) — should be under a kidney specialist"
+        if r < 60: return "high", "ไตทำงานลดลง (ระยะ 3) — ควรปรึกษาแพทย์เรื่องการชะลอไตเสื่อม และระวังยาแก้ปวดกลุ่ม NSAIDs", "reduced (stage 3) — talk to a doctor about slowing decline, and be careful with NSAID painkillers"
+        if r < 90: return "watch", "ลดลงเล็กน้อย — พบบ่อยตามอายุ ดูประกอบกับโปรตีนในปัสสาวะ", "mildly reduced — common with age; check with urine protein"
         return "ok", "ปกติ", "normal"
     if k == "cr":
         if v >= 4: return "high", "สูงมาก — ควรพบแพทย์เร็ว", "very high — see a doctor soon"
@@ -213,16 +217,26 @@ def _grade(k: str, v: float):
         return "ok", "ปกติ", "normal"
     if k == "hba2":
         if v > 10: return None                       # เกินช่วงที่พบในพาหะ — น่าจะรวม HbE ไว้ด้วย ไม่เดา
+        if v > 8: return "watch", "สูงเกินช่วงพาหะเบต้าทั่วไป (3.6–8.0%) — ให้แพทย์โลหิตวิทยาแปลผลร่วมกับชนิดฮีโมโกลบิน", "above the usual beta-trait range (3.6–8.0%) — ask a hematologist to interpret with the Hb type"
         if v > 3.5: return "watch", "สูงกว่า 3.5% เข้าได้กับพาหะเบต้าธาลัสซีเมีย — ไม่ใช่โรค แต่ควรตรวจคู่สมรสก่อนมีบุตร", "above 3.5%: fits beta-thalassemia trait — not a disease, but test your partner before pregnancy"
         return "ok", "ปกติ (ถ้า MCV ต่ำแต่ HbA2 ปกติ ให้นึกถึงขาดธาตุเหล็กหรือพาหะแอลฟา ซึ่งต้องตรวจ DNA)", "normal (with low MCV and normal HbA2, think iron deficiency or alpha-thalassemia trait, which needs DNA testing)"
     if k == "hbe":
         if v >= 80: return "watch", "เข้าได้กับโฮโมไซกัส HbE (EE) — มักไม่มีอาการหรือซีดเล็กน้อย ไม่ต้องรักษา แต่ควรตรวจคู่สมรสก่อนมีบุตร", "fits homozygous HbE (EE) — usually mild or no symptoms, no treatment needed; test your partner before pregnancy"
+        if 15 <= v < 25: return "watch", "เข้าได้กับพาหะ HbE ที่อาจมียีนพาหะแอลฟาธาลัสซีเมียแฝงร่วมด้วย (HbE ต่ำกว่า 25% — เกณฑ์กรมวิทยาศาสตร์การแพทย์ 2567) ควรตรวจ DNA แอลฟา และตรวจคู่สมรสก่อนมีบุตร", "fits HbE trait possibly with alpha-thalassemia (HbE under 25%) — alpha DNA testing and partner testing before pregnancy"
         if v >= 15: return "watch", "เข้าได้กับพาหะ HbE — ไม่ใช่โรค แต่ถ้าคู่สมรสเป็นพาหะเบต้าธาลัสซีเมีย ลูกเสี่ยงเป็นโรคเบต้าธาลัสซีเมีย/HbE ควรตรวจคู่ก่อนมีบุตร", "fits HbE trait — not a disease, but if your partner carries beta-thalassemia a child may have beta-thal/HbE disease; test your partner before pregnancy"
         return None
     if k == "fena":
         if v < 1: return "watch", "ต่ำกว่า 1% — ถ้าไตทำงานลดลงเฉียบพลัน มักมาจากเลือดไปเลี้ยงไตน้อย (ขาดน้ำ เสียเลือด) ซึ่งแก้ได้ถ้ารีบรักษา", "under 1% — in acute kidney injury this usually means low blood flow to the kidneys (dehydration, blood loss), reversible if treated early"
         if v > 2: return "high", "เกิน 2% — ถ้าไตทำงานลดลงเฉียบพลัน เข้าได้กับเนื้อไตบาดเจ็บ ควรอยู่ในการดูแลของแพทย์", "over 2% — in acute kidney injury this fits kidney tissue damage; needs a doctor's care"
         return "watch", "1–2% อยู่ในช่วงก้ำกึ่ง แยกสาเหตุไม่ได้ชัด", "1–2% is indeterminate"
+    if k == "mch":
+        if not 10 <= v <= 45: return None
+        if v < 27: return "watch", "ต่ำ — คัดกรองธาลัสซีเมีย/ขาดธาตุเหล็ก (เกณฑ์กรมวิทยาศาสตร์การแพทย์: MCH < 27)", "low — screen for thalassemia/iron deficiency (MCH < 27)"
+        return "ok", "ปกติ", "normal"
+    if k == "lipase":
+        if v > 180: return "high", "สูงเกิน 3 เท่าของค่าปกติ — เข้าได้กับตับอ่อนอักเสบ ถ้าปวดท้องลิ้นปี่ร้าวไปหลัง ไปห้องฉุกเฉิน", "over 3× normal — fits pancreatitis; with upper-belly pain going to the back, go to the ER"
+        if v > 60: return "watch", "สูงกว่าปกติเล็กน้อย", "mildly high"
+        return "ok", "ปกติ", "normal"
     if k == "rbc":
         if not 1 <= v <= 9: return None
         if v < 4.0: return "watch", "ต่ำกว่าปกติ", "below normal"
@@ -321,7 +335,7 @@ def _grade(k: str, v: float):
         if v > 5.0: return "high", "สูง — ควรพบแพทย์ตรวจซ้ำ (บางครั้งสูงหลอกจากการเจาะเลือด)", "high — see a doctor to recheck (sometimes falsely high from the blood draw)"
         return "ok", "ปกติ", "normal"
     if k == "na":
-        if v < 100: return None
+        if v < 100 or v > 200: return None           # ไม่ใช่โซเดียมในเลือด (เช่น โซเดียมในอาหาร 2,000 มก.)
         if v < 125: return "urgent", "ต่ำระดับวิกฤต — อาจสับสน ชัก ควรไปโรงพยาบาลวันนี้ · อย่ากินเกลือหรือดื่มน้ำเกลือเองเพื่อแก้ (แก้เร็วเกินทำลายสมองได้) และงดดื่มน้ำเปล่าปริมาณมาก", "critically low — can cause confusion or seizures; go to hospital today · don't take salt yourself to fix it (correcting too fast harms the brain), and don't drink large amounts of water"
         if v > 155: return "urgent", "สูงระดับวิกฤต — ควรไปโรงพยาบาลวันนี้ · อย่าดื่มน้ำเปล่าปริมาณมากรวดเดียวเพื่อแก้ (ลดเร็วเกินทำให้สมองบวมได้) จิบตามกระหายพอ", "critically high — go to hospital today · don't gulp large amounts of water to fix it (lowering too fast can swell the brain); sip to thirst"
         if v < 135: return "high", "ต่ำ — ควรพบแพทย์", "low — see a doctor"
@@ -333,8 +347,16 @@ def _grade(k: str, v: float):
 # ต้องเป็นเรื่องผลตรวจจริง — "ใส่น้ำตาล 2 ช้อน" ไม่ใช่น้ำตาลในเลือด 2
 _CONTEXT = re.compile(r"ผล(?:ตรวจ|เลือด|แล็บ|แลป|lab)|ตรวจ(?:เลือด|สุขภาพ|ร่างกาย)|ค่า(?:เลือด|ตับ|ไต|น้ำตาล|ไขมัน)|ตรวจปัสสาวะ|เจาะเลือด|ใบผล|หมอบอก|"
                       r"mg/?dl|mg%|mmol|meq|i?u/l|kat/l|fasting|หลังอาหาร|\bfbs\b|\bdtx\b|ปลายนิ้ว|เจาะ|\blab\b|\bblood (?:test|work|result)s?\b|\btest results?\b|\bcheck-?up\b|\bmy (?:levels?|results?)\b", _I)
-_REF = re.compile(r"\s*(?:[HL]\b|\*)?\s*[\[(]?\s*(\d+(?:\.\d+)?)\s*[-–]\s*(\d+(?:\.\d+)?)\s*[\])]?")
+_REF = re.compile(r"\s*(?:(?:HH|LL|[HL])\b|\*+)?\s*[\[(]?\s*(\d+(?:\.\d+)?)\s*[-–]\s*(\d+(?:\.\d+)?)\s*[\])]?")
 LAST_REFS: dict = {}
+_SPECIFIC_KEYS = {"tg", "hba1c", "hba2", "hbe", "tsh", "ft4", "ft3", "ck", "cr", "egfr", "alt", "ast", "plt", "hb",
+                  "ldl", "hdl", "chol", "lipase", "ferritin", "uacr", "tbil", "glucose", "glucose_pp", "k", "uric", "mcv"}
+_SPECIFIC_NAME = re.compile(r"ไตรกลีเซอไรด์|triglycerides?|hba1c|น้ำตาลสะสม|น้ำตาล(?:ปลายนิ้ว|ในเลือด|หลังอาหาร|อดอาหาร)|hb\s?a2|hb\s?e\b|\btsh\b|\bft[34]\b|\bcpk\b|"
+                            r"creatinine|ครีเอตินิน|\begfr\b|ค่าไต|sgot|sgpt|ค่าตับ|เกล็ดเลือด|platelets?|ฮีโมโกลบิน|โพแทสเซียม|คอเลสเตอรอล|cholesterol|"
+                            r"\bldl\b|\bhdl\b|ไขมัน(?:เลว|ดี|รวม)|ไลเปส|lipase|ferritin|เฟอร์ริติน|\buacr\b|bilirubin|กรดยูริก|uric|\bmcv\b", _I)
+_LAB_STRONG = re.compile(r"เจาะ|ปลายนิ้ว|ผล(?:ตรวจ|เลือด|แล็บ|แลป)|ใบ(?:ผล|ตรวจ|แล็บ)|mg/?dl|mmol|blood test", _I)
+_COUNTER = re.compile(r"\s*(?:อย่าง|ข้อ|ตัว|คน|วัน|ครั้ง|ชนิด|แบบ|เม็ด|ช้อน|แก้ว|ปี|เดือน|สัปดาห์|บาท|ways?|things?|times?|days?|people)(?![ก-๙])", _I)
+_THYROID = re.compile(r"ไทรอยด์|thyroid|\btsh\b|\bft4\b|thyroglobulin", _I)
 _NOT = re.compile(r"ช้อน|กรัม|ถ้วย|สูตร|ทำขนม|ทำอาหาร|ใส่น้ำตาล|\btbsp\b|\btsp\b|\bcups?\b|\brecipe\b|\bgrams?\b", _I)
 
 
@@ -342,8 +364,8 @@ def read(text: str):
     """คืนรายการ [(ชื่อค่า, ตัวเลข, ระดับ, คำอธิบายไทย, คำอธิบายอังกฤษ)] จากข้อความ — ไม่มี = []"""
     t = _split_pairs(str(text or ""))
     out, used, refs = [], [], {}
-    if _NOT.search(t):
-        return []
+    if _NOT.search(t) and not _LAB_STRONG.search(t):
+        return []                              # สูตรอาหาร — แต่ "เจาะปลายนิ้วได้ 52 ต้องกินน้ำหวานกี่ช้อน" ยังเป็นผลเลือด
     for k, rx in _RX.items():
         for m in rx.finditer(t):
             if any(a <= m.start() < b for a, b in used):
@@ -352,12 +374,18 @@ def read(text: str):
                 v = float(m.group(1).replace(",", ""))
             except ValueError:
                 continue
+            if _COUNTER.match(t, m.end()):
+                continue                       # "ไขมันดี 3 อย่าง" ไม่ใช่ค่า HDL 3
+            if k == "tg" and m.group(0)[:2].lower() == "tg" and _THYROID.search(t):
+                continue                       # ในใบไทรอยด์ "Tg" = thyroglobulin ไม่ใช่ไตรกลีเซอไรด์
             sk = _SKIP_BEFORE.get(k)
             if sk and sk.search(t[max(0, m.start() - 12):m.start()]):
                 continue
             um = _UNIT.match(t, m.end())
             unit = re.sub(r"\s", "", um.group(1)).lower() if um else ""
             rm = _REF.match(t, um.end() if um else m.end())
+            if unit in ("mg", "มก.", "มก"):
+                continue                       # "Diclofenac sodium 25 mg" "คอเลสเตอรอล 200 มก." = ขนาดยา/อาหาร ไม่ใช่ผลเลือด
             v0 = v
             if k in _CONVERT:
                 v = _CONVERT[k](v, unit)
@@ -397,6 +425,9 @@ def read(text: str):
     if len(out) < 2 and not _CONTEXT.search(t):
         # ยกเว้นโพแทสเซียมวิกฤตที่เขียนชื่อเต็ม ("โพแทสเซียม 6.4") — ไม่มีความหมายอื่นนอกจากค่าเลือด และพลาดแล้วอันตรายถึงหัวใจ
         if out and out[0][0] == "k" and out[0][2] == "urgent" and re.search(r"potassium|โพแทสเซียม|โปแตสเซียม", t, re.I):
+            return out
+        # ชื่อค่าเต็มที่ไม่มีความหมายอื่น + ถามความหมาย ("ไตรกลีเซอไรด์ 1,100 อันตรายไหม") — อ่านได้แม้ไม่มีคำว่า "ผลตรวจ"
+        if len(out) == 1 and out[0][0] in _SPECIFIC_KEYS and _SPECIFIC_NAME.search(t):
             return out
         return []                              # ค่าเดียวโดยไม่มีบริบทผลตรวจ — ไม่อ่าน
     return out
@@ -439,6 +470,7 @@ _SGLT2 = re.compile(r"(?:empa|dapa|cana|ertu)gliflozin|jardiance|forxiga|invokan
 _STATIN = re.compile(r"\w*statin\b|สแตติน|ยาลดไขมัน|lipitor|crestor|zocor", _I)
 _MUSCLE_SX = re.compile(r"ปวดเมื่อย|ปวดกล้ามเนื้อ|ปัสสาวะสีโค้ก|ปัสสาวะสีเข้ม|muscle (?:ache|pain)|dark urine", _I)
 _BLEED = re.compile(r"เลือดออก|จ้ำเลือด|จุดเลือด|เลือดกำเดา|bleed|bruis", _I)
+_KETONE = re.compile(r"(?:serum |blood )?ketones?\s*(?:[:=]\s*)?(?:positive|pos\b|\+)|beta[- ]?hydroxybutyrate|คีโตน(?:ในเลือด)?\s*(?:บวก|ขึ้น|สูง)", re.I)
 _BIOTIN = re.compile(r"biotin|ไบโอติน|วิตามินบี ?7|vitamin b7", _I)
 
 
@@ -547,18 +579,45 @@ def _more(t: str, out: list, refs: dict) -> None:
                   f"CK over 10× normal (×{x:.0f}) on a statin — pause it and see a doctor today; check kidney function", "urgent")
         elif x >= 40:
             _note(out, "ck", f"สูงเกิน 40 เท่าของค่าปกติ — เสี่ยงไตวายจากกล้ามเนื้อสลาย", f"over 40× normal — risk of kidney injury from muscle breakdown", "urgent")
+    # ค่าที่เกณฑ์ทั่วไปว่าปกติ แต่หลุดช่วงที่แล็บนั้นพิมพ์มา → บอกให้รู้ (ไม่ยกเกินระดับ "ติดตาม")
+    _LOW_MATTERS = {"na", "k", "hb", "ca", "plt", "wbc", "alb", "hco3", "cl", "mcv", "mch", "glucose", "hdl", "egfr"}
+    for i, x in enumerate(out):
+        k, v = x[0], x[1]
+        if x[2] != "ok" or k not in refs or k in ("tsh", "ft4", "ft3"):
+            continue
+        lo, hi = refs[k]
+        side = "สูงกว่า" if v > hi else ("ต่ำกว่า" if v < lo and k in _LOW_MATTERS else None)
+        if side:
+            out[i] = (k, v, "watch", x[3] + f" · แต่{side}ช่วงปกติของแล็บนี้ ({lo:g}–{hi:g}) — ตรวจซ้ำหรือถามแพทย์",
+                      x[4] + f" · but {'above' if v > hi else 'below'} this lab's range ({lo:g}–{hi:g}) — recheck or ask your doctor")
+    # คีโตนบวก + ไบคาร์บอเนตต่ำ = เลือดเป็นกรดจากคีโตน ไม่ว่าน้ำตาลเท่าไร
+    hco3_ = _val(out, "hco3")
+    if hco3_ is not None and hco3_ < R.c("DKA_HCO3_BELOW") and _KETONE.search(t):
+        _note(out, "hco3", "คีโตนในเลือดบวกร่วมกับไบคาร์บอเนตต่ำ — เข้าได้กับภาวะเลือดเป็นกรดจากคีโตน (DKA) ไปห้องฉุกเฉินทันที โทร 1669",
+              "positive blood ketones with low bicarbonate — fits ketoacidosis (DKA); go to the ER now, call 1669", "urgent")
+    lip = _val(out, "lipase")
+    if lip is not None:
+        uln = refs.get("lipase", (0, None))[1] or 60.0
+        if lip > 3 * uln and ((_val(out, "tg") or 0) >= 500 or _BELLY.search(t)):
+            _note(out, "lipase", f"lipase เกิน 3 เท่าของค่าปกติ (×{lip / uln:.1f})" + (" ร่วมกับไตรกลีเซอไรด์สูงมาก" if (_val(out, "tg") or 0) >= 500 else "")
+                  + " — เข้าได้กับตับอ่อนอักเสบเฉียบพลัน ไปห้องฉุกเฉินวันนี้ งดอาหารและน้ำไว้ก่อน",
+                  f"lipase over 3× normal (×{lip / uln:.1f}) — fits acute pancreatitis; go to the ER today and don't eat for now", "urgent")
     # ใบผลพิมพ์ช่วงปกติมา → ตัดสินค่าไทรอยด์จากช่วงนั้นแทนค่าเริ่มต้น (ชุดน้ำยาแต่ละแล็บต่างกัน)
     for i, x in enumerate(out):
         if x[0] in ("tsh", "ft4", "ft3") and x[0] in refs:
             lo, hi = refs[x[0]]
             v = x[1]
             if lo <= v <= hi:
-                out[i] = (x[0], v, "ok", f"ปกติตามช่วงของแล็บนี้ ({lo:g}–{hi:g})", f"normal for this lab's range ({lo:g}–{hi:g})")
+                out[i] = (x[0], v, "ok", f"ปกติตามช่วงของแล็บนี้ ({lo:.3g}–{hi:.3g})", f"normal for this lab's range ({lo:.3g}–{hi:.3g})")
             elif x[2] == "ok":
                 side = ("สูงกว่า", "above") if v > hi else ("ต่ำกว่า", "below")
-                out[i] = (x[0], v, "watch", f"{side[0]}ช่วงของแล็บนี้ ({lo:g}–{hi:g}) — ดูคู่กับค่าไทรอยด์ตัวอื่น",
-                          f"{side[1]} this lab's range ({lo:g}–{hi:g}) — read with the other thyroid values")
-    th = R.thyroid_pattern(_val(out, "tsh"), _val(out, "ft4"), _val(out, "ft3"),
+                out[i] = (x[0], v, "watch", f"{side[0]}ช่วงของแล็บนี้ ({lo:.3g}–{hi:.3g}) — ดูคู่กับค่าไทรอยด์ตัวอื่น",
+                          f"{side[1]} this lab's range ({lo:.3g}–{hi:.3g}) — read with the other thyroid values")
+    ft4_ = _val(out, "ft4")
+    if ft4_ is None and _val(out, "tsh") is not None and re.search(r"(?:ft4|free t4|ที4)\s*(?:ยัง|ก็)?\s*(?:ปกติ|normal)", t, re.I):
+        lo4, hi4 = refs.get("ft4", R.THYROID_DEFAULT["ft4"])
+        ft4_ = (lo4 + hi4) / 2                 # ผู้ใช้บอกว่า FT4 ปกติ — ใช้กลางช่วงเพื่อแยกรูปแบบ
+    th = R.thyroid_pattern(_val(out, "tsh"), ft4_, _val(out, "ft3"),
                            {k: v for k, v in refs.items() if k in ("tsh", "ft4", "ft3")})
     if th:
         _note(out, "tsh", th[1], th[2], "high" if th[0] in ("overt_hypo", "overt_hyper", "discordant") else "watch")
@@ -758,6 +817,41 @@ def _derived(t: str, out: list) -> None:
                   bun[4] + f" · BUN/Cr ≈ {r:.0f} (over 20) — often low fluids or high protein before the test; recheck when well hydrated, and see a doctor soon if stools are black")
 
 
+# คำถามที่พบบ่อยจากผู้ใช้จริง (ชุดคำถามในสเปก Medical Specs 4) — คำตอบสั้น ไม่วินิจฉัย ไม่สั่งยา
+_FAQ = [
+    (re.compile(r"(?:biotin|ไบโอติน)", _I),
+     "ไบโอติน (วิตามินบี 7) ขนาดสูงรบกวนการตรวจไทรอยด์และฮอร์โมนหลายตัวได้จริง — ผลอาจดูเหมือนไทรอยด์เป็นพิษทั้งที่ไม่ใช่ ควรหยุดอย่างน้อย 2–3 วัน (ถ้ากินขนาดสูงมาก หยุด 1 สัปดาห์) ก่อนเจาะเลือด และบอกแล็บว่ากินอยู่",
+     "High-dose biotin (vitamin B7) really can distort thyroid and other hormone tests — it can look like an overactive thyroid. Stop it at least 2–3 days (a week for very high doses) before the test and tell the lab."),
+    (re.compile(r"\A(?=.*\btg\b)(?=.*(?:ไทรอยด์|thyroid))", _I | re.S),
+     "ในใบตรวจไทรอยด์ \"Tg\" คือ thyroglobulin (โปรตีนจากต่อมไทรอยด์ ใช้ติดตามหลังรักษามะเร็งไทรอยด์) ไม่ใช่ไตรกลีเซอไรด์ ซึ่งอยู่ในชุดตรวจไขมันและมีหน่วย mg/dL · ส่วน Anti-Tg คือภูมิต้านทานต่อไทรอยด์ — ให้แพทย์ที่สั่งตรวจแปลผล",
+     "On a thyroid report \"Tg\" is thyroglobulin (used to follow thyroid cancer treatment), not triglycerides, which are on the lipid panel in mg/dL. Anti-Tg is a thyroid antibody — ask the doctor who ordered it."),
+    (re.compile(r"\bca\s*(?:19-?9|125|15-?3|72-?4)\b", _I),
+     "CA 19-9 / CA 125 เป็นสารบ่งชี้มะเร็ง ไม่ใช่แคลเซียม (แคลเซียมเขียนว่า Calcium หน่วย mg/dL) · ค่าเกินเล็กน้อยพบได้จากเหตุอื่นหลายอย่าง เช่น อักเสบ ท่อน้ำดีอุดตัน ประจำเดือน และค่าปกติก็ไม่ได้ตัดมะเร็งออก จึงไม่ใช้คัดกรองคนทั่วไป — ให้แพทย์ที่สั่งตรวจแปลผลร่วมกับอาการ",
+     "CA 19-9 / CA 125 are tumour markers, not calcium (calcium is written Calcium, mg/dL). Mild rises have many non-cancer causes and normal values don't rule cancer out, so they aren't screening tests — have the ordering doctor interpret them."),
+    (re.compile(r"calcium score|\bcac\b|agatston|หินปูน(?:เกาะ)?(?:ที่)?(?:หลอดเลือด)?หัวใจ", _I),
+     "Calcium Score (CAC) คือปริมาณหินปูนในผนังหลอดเลือดหัวใจจากการสแกน ไม่ใช่แคลเซียมในเลือด และไม่ได้มาจากการกินแคลเซียม — ไม่ต้องหยุดแคลเซียมเม็ดเอง · ค่าเกิน 100 (โดยเฉพาะเกิน 300–400) แปลว่าเสี่ยงโรคหัวใจสูง แพทย์มักให้คุม LDL เข้มขึ้น",
+     "A calcium score (CAC) measures calcified plaque in the heart arteries on a scan — not blood calcium, and not caused by calcium pills (don't stop them on your own). Over 100 (especially 300–400+) means high heart risk; doctors usually aim for lower LDL."),
+    (re.compile(r"(?:diclofenac|naproxen|ibuprofen|ไดโคลฟีแนค).{0,20}(?:sodium|โซเดียม)", _I | re.S),
+     "\"Sodium\" ในชื่อยา (เช่น Diclofenac sodium) คือรูปเกลือของยา มีโซเดียมน้อยมาก ไม่ใช่ปัญหา — แต่ตัวยา Diclofenac เป็นยาแก้ปวดกลุ่ม NSAIDs ที่ทำให้ไตแย่ลงได้ คนเป็นโรคไตควรถามแพทย์หรือเภสัชกรก่อนกิน และอย่ากินเองต่อเนื่อง",
+     "\"Sodium\" in a drug name (e.g. Diclofenac sodium) is just the salt form — negligible sodium. The real issue is that diclofenac is an NSAID that can harm the kidneys; with kidney disease ask your doctor or pharmacist before taking it."),
+    (re.compile(r"\A(?=.*(?:pril\b|-pril|sartan|ace ?i|arb|ยาลดความดัน))(?=.*(?:โพแทสเซียม|potassium|\bk\b))", _I | re.S),
+     "ยากลุ่ม -pril (ACEi) หรือ -sartan (ARB) ทำให้โพแทสเซียมขึ้นได้เล็กน้อย และยากลุ่มนี้ช่วยชะลอไตเสื่อม — ถ้าโพแทสเซียมไม่เกิน 5.5 แนวทางสมาคมโรคไตฯ ให้หาสาเหตุและแก้ก่อน ไม่ต้องรีบหยุดยา อย่าหยุดเอง · ลดผลไม้โพแทสเซียมสูง (กล้วย ส้ม ทุเรียน) และเลี่ยงเกลือทดแทนโพแทสเซียม แล้วแจ้งแพทย์",
+     "-pril (ACEi) or -sartan (ARB) drugs can raise potassium slightly and they protect the kidneys — if potassium is 5.5 or below, the cause is fixed first without rushing to stop the drug. Don't stop it yourself; cut high-potassium fruit and salt substitutes and tell your doctor."),
+    (re.compile(r"\A(?=.*(?:ธาลัส|thalass|พาหะ))(?=.*(?:น้ำตาลสะสม|hba1c|a1c))", _I | re.S),
+     "ในคนที่เป็นพาหะหรือโรคธาลัสซีเมีย/HbE ค่าน้ำตาลสะสม (HbA1c) มักต่ำกว่าความจริง เพราะเม็ดเลือดแดงอายุสั้นหรือฮีโมโกลบินผิดชนิดรบกวนการวัด — ให้ดูน้ำตาลอดอาหารหรือน้ำตาลปลายนิ้วเป็นหลัก หรือถามแพทย์เรื่องตรวจ fructosamine แทน",
+     "With thalassemia or HbE, HbA1c often reads falsely low (shorter red-cell life or abnormal hemoglobin) — rely more on fasting or finger-stick sugars, or ask about a fructosamine test."),
+    (re.compile(r"\A(?=.*(?:ldl|ไขมันเลว))(?=.*(?:คำนวณไม่ได้|เว้นว่าง|ไม่สามารถคำนวณ|calc))", _I | re.S),
+     "ช่อง LDL ว่างเพราะแล็บคำนวณ LDL จากสูตร (TC − HDL − TG/5) ซึ่งใช้ไม่ได้เมื่อไตรกลีเซอไรด์ถึง 400 — ไม่ได้แปลว่า LDL ปกติ ให้ดูค่า Non-HDL (คอเลสเตอรอลรวม − HDL ควรต่ำกว่า 130) หรือขอตรวจ Direct LDL · ถ้าส่งค่า TC และ HDL มา ระบบจะคำนวณให้",
+     "LDL is blank because labs calculate it (TC − HDL − TG/5), which fails when triglycerides reach 400 — it doesn't mean LDL is normal. Use non-HDL (TC − HDL, aim under 130) or ask for a direct LDL; send TC and HDL and the system will compute it."),
+]
+
+
+def faq(text: str, lang: str = "th"):
+    """คำตอบสั้นสำหรับคำถามที่พบบ่อย · คืน list ของข้อความ (ว่าง = ไม่เข้าเรื่อง)"""
+    t = str(text or "")
+    return [(en if lang == "en" else th) for rx, th, en in _FAQ if rx.search(t)]
+
+
 _ORDER = {"urgent": 0, "high": 1, "watch": 2, "ok": 3}
 _MARK = {"urgent": "!!", "high": "!", "watch": "~", "ok": "✓"}
 
@@ -826,6 +920,9 @@ def reply(text: str, lang: str = "th", footer: bool = True):
     else:
         ask = ("Were these taken fasting, and are you on any medicine for them already?" if en
                else "ตรวจตอนอดอาหารมาหรือเปล่า และตอนนี้กินยาเกี่ยวกับค่าเหล่านี้อยู่ไหม?")
+    extra = faq(text, lang)
+    if extra:
+        paths = extra + paths[:max(1, 3 - len(extra))]
     tag = ("\n· Answered from the system's equations — no AI used" if en else "\n· ตอบจากสมการของระบบ — ไม่ได้ใช้ AI") if footer else ""
     return (head + "\n\n" + "\n".join(lines_) + "\n\n" + "\n".join(f"{i + 1}) {p}" for i, p in enumerate(paths))
             + f"\n\n{ask}\n\n— LYLA ◈" + tag)
