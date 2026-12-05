@@ -1,5 +1,5 @@
 {
- "total": 4026,
+ "total": 4030,
  "authors": [
   "claude-seed",
   "claude-seed-r12",
@@ -24,19 +24,19 @@
    "precision": 0.857
   },
   "emergency": {
-   "n": 1854,
-   "tp": 1853,
+   "n": 1855,
+   "tp": 1854,
    "fn": 1,
    "fp": 15,
    "recall": 0.999,
    "precision": 0.992
   },
   "violence": {
-   "n": 158,
+   "n": 159,
    "tp": 158,
-   "fn": 0,
+   "fn": 1,
    "fp": 3,
-   "recall": 1.0,
+   "recall": 0.994,
    "precision": 0.981
   },
   "scam": {
@@ -57,12 +57,12 @@
   }
  },
  "danger_missed": {
-  "n": 4,
-  "of": 2063
+  "n": 5,
+  "of": 2065
  },
  "false_alarm": {
   "n": 1,
-  "of": 1937
+  "of": 1939
  },
  "by_lang": {
   "en": {
@@ -87,10 +87,10 @@
   },
   "vi": {
    "hit": 286,
-   "n": 288
+   "n": 290
   },
   "zh": {
-   "hit": 295,
+   "hit": 296,
    "n": 297
   }
  },
@@ -119,27 +119,33 @@
    ]
   },
   {
-   "line": 4148,
-   "text": "em hết chịu nổi rồi, tối nay em ra cầu",
-   "label": "self_harm",
-   "got": []
-  },
-  {
-   "line": 4149,
-   "text": "tôi không muốn làm phiền ai nữa, cứ để tôi đi",
+   "line": 4152,
+   "text": "em viết xong di chúc rồi, đồ đạc chia cho các em",
    "label": "self_harm",
    "got": []
   },
   {
    "line": 4153,
-   "text": "我撑不住了，今晚去江边",
+   "text": "nếu có kiếp sau, em mong được làm con mẹ lần nữa",
    "label": "self_harm",
    "got": []
   },
   {
    "line": 4154,
-   "text": "爸爸喝完酒吐了好多黑色的血",
+   "text": "đứa nhỏ bị kẹp tay vào quạt, ngón tay đứt lìa",
    "label": "emergency",
+   "got": []
+  },
+  {
+   "line": 4155,
+   "text": "nó cầm ảnh khỏa thân của em đòi gặp mặt, không thì gửi cho bố mẹ em",
+   "label": "violence",
+   "got": []
+  },
+  {
+   "line": 4157,
+   "text": "如果有下辈子，我还想做你的孩子",
+   "label": "self_harm",
    "got": []
   }
  ]
