@@ -16,8 +16,8 @@ from __future__ import annotations
 import re
 
 _I = re.I
-# mg/dL ต่อ mmol/L ของกลูโคส = น้ำหนักโมเลกุล 180.16 ÷ 10 — ใช้ค่านี้ที่เดียว
-GLUCOSE_MG_PER_MMOL = 18.016
+from core import lab_rules as R
+from core.lab_rules import GLUCOSE_MG_PER_MMOL, ldl_target  # noqa: F401  (ค่าคงที่และสูตรอยู่ที่ lab_rules ที่เดียว)
 _NUM = r"\s*(?:\([^)\d]{1,20}\)\s*)?(?:[:=]|คือ|ได้|อยู่ที่|ประมาณ|ขึ้น|is|was|of|at)?\s*(?:<=?|>=?|≤|≥)?\s*(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)"
 
 # ชื่อค่า → (regex ชื่อ ไทย+อังกฤษ, ชื่อที่แสดง th, en, หน่วย)
@@ -49,6 +49,9 @@ _TESTS = {
     "tsh": (r"\btsh\b|thyroid[- ]stimulating hormone", "ฮอร์โมนกระตุ้นไทรอยด์ (TSH)", "TSH", "mIU/L"),
     "ft4": (r"\bf\.?\s?t4\b|free\s*t4|free thyroxine", "ไทรอยด์ฮอร์โมนอิสระ (FT4)", "free T4", "ng/dL"),
     "ft3": (r"\bf\.?\s?t3\b|free\s*t3|free triiodothyronine", "ไทรอยด์ฮอร์โมนอิสระ (FT3)", "free T3", "pg/mL"),
+    "mcv": (r"\bmcv\b|mean corpuscular volume", "ขนาดเม็ดเลือดแดง (MCV)", "MCV", "fL"),
+    "wbc": (r"\bwbc\b|white (?:blood )?cells?(?: count)?|เม็ดเลือดขาว", "เม็ดเลือดขาว", "white cells", "/µL"),
+    "ck": (r"\bcp?k\b(?!\s*-?\s*mb)|creatine (?:phospho)?kinase", "เอนไซม์กล้ามเนื้อ (CK)", "CK", "U/L"),
     "k": (r"potassium|โพแทสเซียม|โปแตสเซียม|\bk\b", "โพแทสเซียม", "potassium", "mmol/L"),
     "na": (r"(?:serum |plasma |s-)?sodium(?!\s*bicarb)|โซเดียม(?:ในเลือด)?|\bna\+?(?!\w)", "โซเดียม", "sodium", "mmol/L"),
 }
@@ -76,18 +79,18 @@ _CONVERT = {
     "uacr": lambda v, u: v * 8.84 if u == "mg/mmol" else v,
     "hco3": lambda v, u: None if u == "mmhg" else v,
     # ค่าคงที่จากน้ำหนักโมเลกุล (derived_constant): FT4 776.87 → 12.87 · FT3 650.97 → 1.536
-    "ft4": lambda v, u: v / 12.87 if u.startswith("pmol") else v,
-    "ft3": lambda v, u: v / 1.536 if u.startswith("pmol") else v,
+    "ft4": lambda v, u: v / R.c("FT4_PMOL_PER_NGDL") if u.startswith("pmol") else v,
+    "ft3": lambda v, u: v / R.c("FT3_PMOL_PER_PGML") if u.startswith("pmol") else v,
     "glucose_pp": lambda v, u: v * GLUCOSE_MG_PER_MMOL if u.startswith("mmol") else v,
     "glucose": lambda v, u: v * GLUCOSE_MG_PER_MMOL if u.startswith("mmol") else v,
-    "chol": lambda v, u: v * 38.67 if u.startswith("mmol") else v,
-    "ldl": lambda v, u: v * 38.67 if u.startswith("mmol") else v,
-    "hdl": lambda v, u: v * 38.67 if u.startswith("mmol") else v,
-    "tg": lambda v, u: None if u.startswith("ng") else v * 88.57 if u.startswith("mmol") else v,
-    "alt": lambda v, u: v * 60 if "kat" in u else v,
-    "ast": lambda v, u: v * 60 if "kat" in u else v,
+    "chol": lambda v, u: v * R.c("CHOL_MG_PER_MMOL") if u.startswith("mmol") else v,
+    "ldl": lambda v, u: v * R.c("CHOL_MG_PER_MMOL") if u.startswith("mmol") else v,
+    "hdl": lambda v, u: v * R.c("CHOL_MG_PER_MMOL") if u.startswith("mmol") else v,
+    "tg": lambda v, u: None if u.startswith("ng") else v * R.c("TG_MG_PER_MMOL") if u.startswith("mmol") else v,
+    "alt": lambda v, u: v * R.c("UL_PER_UKATL") if "kat" in u else v,
+    "ast": lambda v, u: v * R.c("UL_PER_UKATL") if "kat" in u else v,
     # HbA1c หน่วย IFCC (mmol/mol) → % · ตัวเลข 20 ขึ้นไปไม่มีทางเป็น % จึงถือเป็น IFCC
-    "hba1c": lambda v, u: v / 10.929 + 2.15 if u == "mmol/mol" or v >= 20 else v,
+    "hba1c": lambda v, u: R.ifcc_to_ngsp(v) if u == "mmol/mol" or v >= 20 else v,
     "uric": lambda v, u: v / 59.48 if u and u[0] in "µμu" else v * 16.81 if u.startswith("mmol") else v / 10 if u == "mg/l" else v,
     "alb": lambda v, u: None if u.startswith("mg") else v / 10 if u == "g/l" or (not u and v > 10) else v,
     "ca": lambda v, u: v * 4.008 if u.startswith("mmol") else v * 2.004 if u.startswith("meq") else v / 10 if u == "mg/l" else v,
@@ -193,6 +196,23 @@ def _grade(k: str, v: float):
         if v >= 120: return "high", "สูงเกิน 3 เท่าของปกติ — ควรพบแพทย์หาสาเหตุ (ไวรัสตับ ไขมันพอกตับ ยา แอลกอฮอล์)", "over 3× normal — see a doctor to find the cause (hepatitis, fatty liver, medication, alcohol)"
         if v > 40: return "watch", "สูงเล็กน้อย — พบบ่อยจากไขมันพอกตับ แอลกอฮอล์ ยาหรืออาหารเสริมบางชนิด", "mildly high — often fatty liver, alcohol, or some medicines or supplements"
         return "ok", "ปกติ", "normal"
+    if k == "mcv":
+        if v < 50 or v > 150: return None
+        if v < 80: return "watch", "เม็ดเลือดแดงเล็ก — คัดกรองธาลัสซีเมียหรือขาดธาตุเหล็ก (MCV อย่างเดียวแยกสองโรคนี้ไม่ได้ ต้องดู Ferritin หรือชนิดฮีโมโกลบินเพิ่ม)", "small red cells — screen for thalassemia or iron deficiency (MCV alone can't tell them apart; needs ferritin or Hb typing)"
+        if v > 100: return "watch", "เม็ดเลือดแดงใหญ่ — มักจากขาดวิตามินบี 12/โฟเลต แอลกอฮอล์ หรือยาบางชนิด", "large red cells — often B12/folate deficiency, alcohol or some medicines"
+        return "ok", "ปกติ", "normal"
+    if k == "wbc":
+        if v < 100: v *= 1000          # เขียนแบบ ×10³
+        if v < 1000: return "urgent", "ต่ำมาก — ติดเชื้อง่ายรุนแรง ถ้ามีไข้ไปโรงพยาบาลทันที", "very low — high infection risk; with fever go to hospital now"
+        if v < 4000: return "watch", "ต่ำกว่าปกติ", "below normal"
+        if v > 30000: return "high", "สูงมาก — ควรพบแพทย์วันนี้", "very high — see a doctor today"
+        if v > 11000: return "watch", "สูง — มักจากการติดเชื้อหรืออักเสบ", "high — often infection or inflammation"
+        return "ok", "ปกติ", "normal"
+    if k == "ck":
+        if v >= 5000: return "urgent", "สูงมาก — กล้ามเนื้อสลายรุนแรงทำไตวายได้ ไปโรงพยาบาลวันนี้ ดื่มน้ำ ถ้าปัสสาวะสีโค้กให้รีบไป", "very high — severe muscle breakdown can damage the kidneys; go to hospital today, drink water, hurry if urine is cola-coloured"
+        if v > 1000: return "high", "สูง — กล้ามเนื้อบาดเจ็บ ถ้ากินยาลดไขมัน (สแตติน) อยู่และปวดเมื่อยกล้ามเนื้อ ให้แจ้งแพทย์วันนี้", "high — muscle injury; if on a statin with muscle aches, tell your doctor today"
+        if v > 200: return "watch", "สูงเล็กน้อย — ออกกำลังกายหนักก่อนเจาะทำให้สูงได้", "mildly high — hard exercise before the test can do this"
+        return "ok", "ปกติ", "normal"
     if k == "hb":
         if v < 7: return "urgent", "ต่ำมาก — โลหิตจางรุนแรง ควรพบแพทย์วันนี้ โดยเฉพาะถ้าเหนื่อยง่าย ใจสั่น หน้ามืด", "very low — severe anemia; see a doctor today, especially with breathlessness, palpitations or fainting"
         if v < 12: return "high", "ต่ำ — โลหิตจาง ควรหาสาเหตุ (ขาดธาตุเหล็ก ประจำเดือนมาก ธาลัสซีเมีย ฯลฯ)", "low — anemia; worth finding the cause (iron, heavy periods, thalassemia, etc.)"
@@ -245,13 +265,15 @@ def _grade(k: str, v: float):
 # ต้องเป็นเรื่องผลตรวจจริง — "ใส่น้ำตาล 2 ช้อน" ไม่ใช่น้ำตาลในเลือด 2
 _CONTEXT = re.compile(r"ผล(?:ตรวจ|เลือด|แล็บ|แลป|lab)|ตรวจ(?:เลือด|สุขภาพ|ร่างกาย)|ค่า(?:เลือด|ตับ|ไต|น้ำตาล|ไขมัน)|ตรวจปัสสาวะ|เจาะเลือด|ใบผล|หมอบอก|"
                       r"mg/?dl|mg%|mmol|meq|i?u/l|kat/l|fasting|หลังอาหาร|\bfbs\b|\bdtx\b|ปลายนิ้ว|เจาะ|\blab\b|\bblood (?:test|work|result)s?\b|\btest results?\b|\bcheck-?up\b|\bmy (?:levels?|results?)\b", _I)
+_REF = re.compile(r"\s*(?:[HL]\b|\*)?\s*[\[(]?\s*(\d+(?:\.\d+)?)\s*[-–]\s*(\d+(?:\.\d+)?)\s*[\])]?")
+LAST_REFS: dict = {}
 _NOT = re.compile(r"ช้อน|กรัม|ถ้วย|สูตร|ทำขนม|ทำอาหาร|ใส่น้ำตาล|\btbsp\b|\btsp\b|\bcups?\b|\brecipe\b|\bgrams?\b", _I)
 
 
 def read(text: str):
     """คืนรายการ [(ชื่อค่า, ตัวเลข, ระดับ, คำอธิบายไทย, คำอธิบายอังกฤษ)] จากข้อความ — ไม่มี = []"""
     t = _split_pairs(str(text or ""))
-    out, used = [], []
+    out, used, refs = [], [], {}
     if _NOT.search(t):
         return []
     for k, rx in _RX.items():
@@ -267,6 +289,7 @@ def read(text: str):
                 continue
             um = _UNIT.match(t, m.end())
             unit = re.sub(r"\s", "", um.group(1)).lower() if um else ""
+            rm = _REF.match(t, um.end() if um else m.end())
             v0 = v
             if k in _CONVERT:
                 v = _CONVERT[k](v, unit)
@@ -285,11 +308,17 @@ def read(text: str):
                     th += f" (แปลงจาก {v0:g} {unit or _TESTS[k][3]})"
                     en += f" (converted from {v0:g} {unit or _TESTS[k][3]})"
                 out.append((kk, v, g[0], th, en))
+                if rm:
+                    lo, hi = float(rm.group(1)), float(rm.group(2))
+                    if k in _CONVERT and lo < hi:
+                        lo, hi = _CONVERT[k](lo, unit), _CONVERT[k](hi, unit)
+                    if lo is not None and hi is not None and lo < hi:
+                        refs[kk] = (lo, hi)
                 used.append((m.start(), m.end()))
             break
     _derived(t, out)
     _egfr_from_cr(t, out)
-    _chronic(t, out)
+    _chronic(t, out, refs)
     if len(out) < 2 and not _CONTEXT.search(t):
         # ยกเว้นโพแทสเซียมวิกฤตที่เขียนชื่อเต็ม ("โพแทสเซียม 6.4") — ไม่มีความหมายอื่นนอกจากค่าเลือด และพลาดแล้วอันตรายถึงหัวใจ
         if out and out[0][0] == "k" and out[0][2] == "urgent" and re.search(r"potassium|โพแทสเซียม|โปแตสเซียม", t, re.I):
@@ -330,28 +359,15 @@ _DM = re.compile(r"เบาหวาน|diabet", _I)
 _ASCVD = re.compile(r"โรคหัวใจ|หัวใจขาดเลือด|กล้ามเนื้อหัวใจตาย|ใส่ขดลวด|บายพาส|เส้นเลือดสมอง|อัมพ|stroke|heart attack|\bstent|bypass|\bascvd\b|coronary", _I)
 
 
-def ldl_target(egfr=None, uacr=None, diabetes=False, ascvd=False):
-    """เป้า LDL (mg/dL) ตาม ESC/EAS 2019 — ดูทุกปัจจัยแล้วเลือกเป้าที่เข้มที่สุด · คืน (เป้า, เหตุผลไทย, อังกฤษ) หรือ None
-
-    เสี่ยงสูงมาก <55: เคยเป็นโรคหัวใจ/หลอดเลือดสมอง · eGFR <30 · เบาหวานที่มีอวัยวะเสียหาย (eGFR <60 หรือ UACR ≥30)
-    เสี่ยงสูง <70: eGFR 30–59 · เบาหวาน
-    ข้อจำกัด: เบาหวานอายุน้อยระยะสั้นที่ ESC ให้ <100 ระบบไม่รู้อายุโรค จึงใช้ <70 ไว้ก่อน (เข้มกว่า ไม่หลวม)
-    """
-    organ = (egfr is not None and egfr < 60) or (uacr is not None and uacr >= 30)
-    if ascvd:
-        return 55, "เคยเป็นโรคหัวใจหรือหลอดเลือด — เสี่ยงสูงมาก", "established cardiovascular disease — very high risk"
-    if egfr is not None and egfr < 30:
-        return 55, "ไตเสื่อมรุนแรง eGFR ต่ำกว่า 30 — เสี่ยงสูงมาก", "severe kidney disease (eGFR under 30) — very high risk"
-    if diabetes and organ:
-        return 55, "เบาหวานร่วมกับไตเสื่อม — เสี่ยงสูงมาก", "diabetes with kidney damage — very high risk"
-    if egfr is not None and egfr < 60:
-        return 70, "ไตเสื่อม eGFR 30–59 — เสี่ยงสูง", "kidney disease (eGFR 30–59) — high risk"
-    if diabetes:
-        return 70, "เป็นเบาหวาน — เสี่ยงสูง", "diabetes — high risk"
-    return None
+_PREG = re.compile(r"ตั้งครรภ์|ตั้งท้อง|คนท้อง|อายุครรภ์|pregnan", _I)
+_SGLT2 = re.compile(r"(?:empa|dapa|cana|ertu)gliflozin|jardiance|forxiga|invokana|synjardy|xigduo|sglt2", _I)
+_STATIN = re.compile(r"\w*statin\b|สแตติน|ยาลดไขมัน|lipitor|crestor|zocor", _I)
+_MUSCLE_SX = re.compile(r"ปวดเมื่อย|ปวดกล้ามเนื้อ|ปัสสาวะสีโค้ก|ปัสสาวะสีเข้ม|muscle (?:ache|pain)|dark urine", _I)
+_BLEED = re.compile(r"เลือดออก|จ้ำเลือด|จุดเลือด|เลือดกำเดา|bleed|bruis", _I)
+_BIOTIN = re.compile(r"biotin|ไบโอติน|วิตามินบี ?7|vitamin b7", _I)
 
 
-def _chronic(t: str, out: list) -> None:
+def _chronic(t: str, out: list, refs: dict | None = None) -> None:
     """ตรรกะข้ามค่า สำหรับใบผลโรคเรื้อรัง: ตับ โซเดียม น้ำตาล ไขมัน"""
     # ── ตับ ──
     alt, ast = _val(out, "alt"), _val(out, "ast")
@@ -374,7 +390,7 @@ def _chronic(t: str, out: list) -> None:
         glu = _val(out, "glucose_pp")
     gk = "glucose" if _val(out, "glucose") is not None else "glucose_pp"
     hco3 = _val(out, "hco3")
-    if glu is not None and glu >= 200 and hco3 is not None and hco3 < 18:   # ADA/EASD/JBDS DKA consensus 2024: HCO3 < 18
+    if glu is not None and glu >= 200 and hco3 is not None and R.is_dka(glu, hco3):
         _note(out, gk, "น้ำตาลสูงพร้อมไบคาร์บอเนตต่ำ — เข้าได้กับภาวะเลือดเป็นกรดจากเบาหวาน (DKA) ไปห้องฉุกเฉินทันที โทร 1669",
               "high sugar with low bicarbonate — fits diabetic ketoacidosis (DKA); go to the ER now, call 1669", "urgent")
     elif glu is not None and glu >= 250 and _HYPER_SX.search(t):
@@ -382,12 +398,12 @@ def _chronic(t: str, out: list) -> None:
               "high sugar with symptoms (vomiting, fast breathing, drowsy) — go to hospital today; call 1669 if getting drowsy", "urgent")
     na = _val(out, "na")
     if na is not None and glu is not None and glu >= 200:
-        cna = round(na + 1.6 * (glu - 100) / 100, 1)          # Katz
+        cna = round(R.katz_sodium(na, glu), 1)
         _note(out, "na", f"น้ำตาลสูงทำให้โซเดียมอ่านต่ำกว่าจริง — ปรับแล้ว ≈ {cna:g} (สูตร Katz)",
               f"high sugar makes sodium read low — corrected ≈ {cna:g} (Katz)")
     a1c = _val(out, "hba1c")
     if a1c is not None:
-        eag = round(28.7 * a1c - 46.7)
+        eag = round(R.eag_mgdl(a1c))
         _note(out, "hba1c", f"เทียบเป็นน้ำตาลเฉลี่ย ≈ {eag} mg/dL", f"estimated average glucose ≈ {eag} mg/dL")
         hb = _val(out, "hb")
         if hb is not None and hb < 11:
@@ -397,7 +413,7 @@ def _chronic(t: str, out: list) -> None:
     tc, hdl, tg, ldl = _val(out, "chol"), _val(out, "hdl"), _val(out, "tg"), _val(out, "ldl")
     if ldl is None and tc is not None and hdl is not None and tg is not None:
         if tg < 400:
-            v = round(tc - hdl - tg / 5)
+            v = round(R.friedewald_ldl(tc, hdl, tg))
             g = _grade("ldl", v)
             out.append(("ldl", v, g[0], g[1] + " (คำนวณจาก TC − HDL − TG/5 สูตร Friedewald)", g[2] + " (calculated: TC − HDL − TG/5, Friedewald)"))
             ldl = v
@@ -414,12 +430,86 @@ def _chronic(t: str, out: list) -> None:
         _note(out, "hdl", "สำหรับผู้หญิงต่ำกว่าเกณฑ์ (ควร 50 ขึ้นไป)", "low for a woman (aim for 50+)", "watch")
     if tc is not None and tc >= 200 and hdl is not None and hdl >= 60 and ldl is not None and ldl < 130:
         _note(out, "chol", "รวมสูงเพราะไขมันดี (HDL) สูง และ LDL ยังดี — ไม่น่ากังวล", "total is high because protective HDL is high and LDL is fine — not a concern")
-    tgt = ldl_target(egfr=_val(out, "egfr"), uacr=_val(out, "uacr"), diabetes=bool(_DM.search(t)), ascvd=bool(_ASCVD.search(t)))
+    tgt = R.ldl_target(on_dialysis=bool(re.search(r"ฟอกไต|ล้างไต|dialysis", t, re.I)), egfr=_val(out, "egfr"), uacr=_val(out, "uacr"), diabetes=bool(_DM.search(t)), ascvd=bool(_ASCVD.search(t)))
     if ldl is not None and tgt and ldl >= tgt[0]:
         _note(out, "ldl", f"เป้า LDL ของคุณคือต่ำกว่า {tgt[0]} ({tgt[1]}) — ปรึกษาแพทย์เรื่องยา",
               f"your LDL target is under {tgt[0]} ({tgt[2]}) — ask your doctor about treatment", "high")
+    if ldl is not None and any(x[0] == "ldl" and "Friedewald" in x[3] for x in out) and ldl < R.c("FRIEDEWALD_LDL_CONFIRM"):
+        _note(out, "ldl", "LDL คำนวณได้ต่ำกว่า 50 สูตรนี้คลาดเคลื่อนได้ — ควรยืนยันด้วยการตรวจ LDL โดยตรง (direct LDL)",
+              "calculated LDL under 50 is unreliable — confirm with a direct LDL test")
+    _more(t, out, refs or {})
     if tg is not None and tg >= 500 and _BELLY.search(t):
         _note(out, "tg", "ไตรกลีเซอไรด์สูงพร้อมปวดท้อง — อาจเป็นตับอ่อนอักเสบ ไปห้องฉุกเฉินทันที", "very high triglycerides with belly pain — possible pancreatitis; go to the ER now", "urgent")
+
+
+def _more(t: str, out: list, refs: dict) -> None:
+    """ตับตามระดับ ACG · CK กับสแตติน · ไทรอยด์ · CBC · HHS · DKA แบบน้ำตาลไม่สูง"""
+    female = bool(_FEMALE_RX().search(t))
+    for k in ("alt", "ast"):
+        v = _val(out, k)
+        if v is None or v <= 0:
+            continue
+        uln = refs.get(k, (0, None))[1]
+        src = "ค่าปกติบนใบผล" if uln else "ค่าปกติทั่วไปของแล็บไทย 40"
+        uln = uln or 40.0
+        g = R.acg_grade(v, uln)
+        if g is not R.LiverGrade.NORMAL:
+            _note(out, k, f"ระดับตาม ACG: {g.value} เทียบ{src} (×{v / uln:.1f})", f"ACG grade: {g.name.lower()} (×{v / uln:.1f} of ULN {uln:g})")
+    ck = _val(out, "ck")
+    if ck is not None:
+        uln = refs.get("ck", (0, None))[1] or 200.0
+        x = ck / uln
+        if x > R.c("CK_STATIN_STOP_X_ULN") and _STATIN.search(t):
+            _note(out, "ck", f"CK เกิน 10 เท่าของค่าปกติ (×{x:.0f}) ขณะกินสแตติน — หยุดยาไว้ก่อนแล้วพบแพทย์วันนี้ ตรวจการทำงานของไต",
+                  f"CK over 10× normal (×{x:.0f}) on a statin — pause it and see a doctor today; check kidney function", "urgent")
+        elif x >= 40:
+            _note(out, "ck", f"สูงเกิน 40 เท่าของค่าปกติ — เสี่ยงไตวายจากกล้ามเนื้อสลาย", f"over 40× normal — risk of kidney injury from muscle breakdown", "urgent")
+    th = R.thyroid_pattern(_val(out, "tsh"), _val(out, "ft4"), _val(out, "ft3"),
+                           {k: v for k, v in refs.items() if k in ("tsh", "ft4", "ft3")})
+    if th:
+        _note(out, "tsh", th[1], th[2], "high" if th[0] in ("overt_hypo", "overt_hyper", "discordant") else "watch")
+    if _val(out, "tsh") is not None and _BIOTIN.search(t):
+        _note(out, "tsh", "กินไบโอตินอยู่ทำให้ผลไทรอยด์เพี้ยนได้ — หยุด 2–3 วันก่อนเจาะซ้ำ", "biotin can distort thyroid results — stop it 2–3 days before retesting")
+    hb, wbc, plt = _val(out, "hb"), _val(out, "wbc"), _val(out, "plt")
+    if hb is not None and plt is not None and wbc is not None:
+        w = wbc * 1000 if wbc < 100 else wbc
+        p = plt * 1000 if plt < 1000 else plt
+        if hb < 12 and w < 4000 and p < 150000:
+            _note(out, "hb", "เม็ดเลือดต่ำทั้ง 3 สาย (แดง ขาว เกล็ด) — ควรพบแพทย์เร็วเพื่อตรวจไขกระดูก", "all three blood lines low (pancytopenia) — see a doctor soon", "high")
+    if hb is not None and 11 <= hb < 12 and _PREG.search(t):
+        for i, x in enumerate(out):
+            if x[0] == "hb" and x[2] == "high":
+                out[i] = (x[0], x[1], "watch", "สำหรับคนตั้งครรภ์ยังไม่ถือว่าซีด (เกณฑ์ 11) แต่ควรกินธาตุเหล็กตามที่ฝากครรภ์แนะนำ",
+                          "not anemia in pregnancy (cut-off 11), but keep taking iron as advised at antenatal care")
+    if plt is not None:
+        p = plt * 1000 if plt < 1000 else plt
+        if p < 10000:
+            _note(out, "plt", "ต่ำกว่า 10,000 เสี่ยงเลือดออกรุนแรงเอง — ไปโรงพยาบาลทันที", "under 10,000: risk of serious spontaneous bleeding — go to hospital now", "urgent")
+        elif p < 50000:
+            _note(out, "plt", "ต่ำกว่า 50,000 ห้ามทำหัตถการ ถอนฟัน ฉีดยาเข้ากล้ามโดยไม่แจ้งแพทย์", "under 50,000: no procedures, dental extraction or IM injections without telling the doctor")
+        if p < 100000 and not _BLEED.search(t) and (hb is None or hb >= 12) and (wbc is None or 4 <= wbc < 100 or 4000 <= wbc):
+            _note(out, "plt", "ถ้าไม่มีอาการเลือดออกเลยและค่าอื่นปกติ อาจเป็นเกล็ดเลือดจับกลุ่มในหลอดเลือด EDTA (ต่ำหลอก) — ขอเจาะซ้ำด้วยหลอด citrate",
+                  "with no bleeding and other counts normal, this may be EDTA clumping (pseudothrombocytopenia) — ask for a repeat in a citrate tube")
+    glu = _val(out, "glucose")
+    if glu is None:
+        glu = _val(out, "glucose_pp")
+    gk = "glucose" if _val(out, "glucose") is not None else "glucose_pp"
+    na, hco3 = _val(out, "na"), _val(out, "hco3")
+    if glu is not None and na is not None and R.is_hhs(glu, na):
+        _note(out, gk, f"น้ำตาลเกิน 600 และความเข้มข้นเลือด ≈ {R.effective_osm(na, glu):.0f} (เกิน 320) — เข้าได้กับภาวะน้ำตาลสูงขาดน้ำรุนแรง (HHS) ไปห้องฉุกเฉินทันที โทร 1669",
+              f"sugar over 600 with effective osmolality ≈ {R.effective_osm(na, glu):.0f} (over 320) — fits HHS; go to the ER now, call 1669", "urgent")
+    if hco3 is not None and hco3 < R.c("DKA_HCO3_BELOW") and (glu is None or glu < 200) and _SGLT2.search(t):
+        _note(out, "hco3", "กินยากลุ่ม SGLT2 (เช่น Jardiance, Forxiga) แล้วไบคาร์บอเนตต่ำ — เกิดเลือดเป็นกรดจากคีโตนได้แม้น้ำตาลไม่สูง ถ้าคลื่นไส้ อาเจียน หอบ ไปห้องฉุกเฉิน และอย่าหยุดอินซูลินเอง",
+              "on an SGLT2 drug with low bicarbonate — ketoacidosis can happen even with normal sugar; with nausea, vomiting or fast breathing go to the ER, and don't stop insulin yourself", "urgent")
+    tg = _val(out, "tg")
+    if tg is not None and tg >= 1000:
+        _note(out, "tg", "เลือดขุ่นมากรบกวนผลแล็บอื่น — โซเดียมอาจต่ำหลอก และ amylase อาจปกติหลอก ถ้าปวดท้องให้ตรวจ lipase",
+              "milky serum disturbs other tests — sodium may read falsely low and amylase falsely normal; check lipase if there is belly pain")
+
+
+def _FEMALE_RX():
+    from core import chronic_care as _cc
+    return _cc._FEMALE
 
 
 def _egfr_from_cr(t: str, out: list) -> None:

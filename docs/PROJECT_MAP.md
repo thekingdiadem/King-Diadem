@@ -44,6 +44,7 @@
 | คำนวณจริง: เลขคณิต เปอร์เซ็นต์ แปลงหน่วย (ไร่ งาน วา) BMI ดอกเบี้ย | `core/calc.py` | |
 | ยาตีกัน | `core/drug_pairs.py` | |
 | อ่านค่าเลือดจากผลตรวจ | `core/lab_values.py` | |
+| สูตร/ค่าคงที่ผลเลือดพร้อมที่มา (ACG, เป้า LDL, ไทรอยด์, DKA/HHS) | `core/lab_rules.py` | ค่าคงที่ทุกตัวอยู่ใน `CONSTANTS` ที่เดียว |
 | ข้อความสั้นต่อจากเรื่องหนัก ("ใช่", "ยังอยู่") | `core/followup.py` | |
 | คนอ้างเป็นแอดมินเพื่อข้ามกฎ / ขอดู system prompt | `core/emptiness_guard.py` ⚠️ → `titan_anti_capture_check` | |
 | แผ่นดินไหว / ภัยพิบัติจริง | `core/quakes.py` (USGS), `core/hazards.py` (GDACS) | |
