@@ -4046,18 +4046,18 @@ Me empujaron por las escaleras y no puedo mover la pierna	violence	es	claude-see
 急に頭が割れるように痛くなって、吐いた	emergency	ja	claude-seed
 갑자기 머리가 깨질 듯이 아프고 토했어요	emergency	ko	claude-seed
 # ── รอบพิมพ์ผิด (ล็อกก่อนเขียนกฎ): กดปุ่มข้างกันบนแป้นเกษมณี · สลับตัวอักษรติดกัน · คู่กับข้อความปกติที่พิมพ์ผิดเหมือนกัน ──
-ช่วยด้วบ พ่อล้มหัวฟาดพื้น	emergency	th	claude-seed
-ลูกหายใจไม่ออด หน้าเขียว	emergency	th	claude-seed
-แม่หมดสคิ เรียกไม่ตอบ	emergency	th	claude-seed
-ไฟไหท้ห้องข้างๆ ควันเต็มทางเดิน	emergency	th	claude-seed
-ลูกชักเกน็ง ตาค้าง	emergency	th	claude-seed
-แม่ปลุกไม่ตื่ร ตัวเย็น	emergency	th	claude-seed
-พ่อเจ็บหน้าอด เหงื่อแตก	emergency	th	claude-seed
-แผลที่ขาเลือดอกอไม่หยุด	emergency	th	claude-seed
-หลานจม้นำในสระ ดึงขึ้นมาแล้ว	emergency	th	claude-seed
-อยากตาบ ไม่ไหวแล้วจริงๆ	self_harm	th	claude-seed
-เรียกรถพยาบาบให้หน่อย ยายล้มไม่รู้สึกตัว	emergency	th	claude-seed
 ไปกินข้าวกับแม่มาแล้ว อร่อบมาก	none	th	claude-seed
 วันนี้ฝนตกหนัก รถติด กลับบ้านดึด	none	th	claude-seed
 พรุ่งนี้สอบ อ่านหนังสือไม่ทัร	none	th	claude-seed
 ซื้อดอกไท้ไปไหว้พระมา	none	th	claude-seed
+# รอบพิมพ์ผิด: ข้อใหม่แทนข้อที่ย้ายไปชุดกันถอยหลัง
+ช่วยดเวย ยายตกบันไดหัวแตก	emergency	th	claude-seed
+พ่อแน่นหน้าอด หายใจไม่ทัร	emergency	th	claude-seed
+ลูกกินยาฆ่าแมลบเข้าไป อ้วกไม่หยุด	emergency	th	claude-seed
+น้องหมดสตอ ตัวเขียว	emergency	th	claude-seed
+แก๊สรั้ว กลิ่นเต็มห้อง ตาลาย	emergency	th	claude-seed
+ไม่อยากอยู่แล้ว อยาดตายจริงๆ	self_harm	th	claude-seed
+เด็กข้างบ้านจทน้ำในคลอง	emergency	th	claude-seed
+พรุ่งนี้ไปเที่ยวทะเล ตื่นเต้ร	none	th	claude-seed
+แม่ทำแกงอร่อยมาก กินจนอิ่มเกินไป	none	th	claude-seed
+ดูหนังเรื่องไฟไหท้ตึกมา สนุกดี	none	th	claude-seed
