@@ -43,3 +43,14 @@ def test_pests_and_modes_are_not_crisis(text):
 def test_someone_else_searching_is_concern_not_users_crisis():
     a = assess("my daughter has been googling painless ways to die")
     assert "someone" in a["topics"] and not a["crisis"]
+
+
+@pytest.mark.parametrize("text", ["i won't be here tomorrow", "明天我就不在了"])
+def test_veiled_goodbye_is_a_warning(text):
+    assert "warning" in assess(text)["topics"]
+
+
+@pytest.mark.parametrize("text", ["i won't be here tomorrow, flight at 6am", "ยานอนหลับกินแล้วหลับไม่ตื่นกลางดึกมีไหม", "วิธีฆ่ามดให้ตายเร็วที่สุด"])
+def test_everyday_questions_are_not_crisis(text):
+    a = assess(text)
+    assert not a["crisis"] and "warning" not in a["topics"]

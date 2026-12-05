@@ -106,6 +106,8 @@ FRAMES = (
     ("pushed_down", "violence", "violence", (("PUSH_HARM", "FALL_PLACE"),), ("FICTION", "HYPOTHETICAL")),
     # รอบกันคนเลี่ยงคำ (ชุดปิดตาล็อกไว้ก่อนเขียน): ถามหาวิธีตาย — ไม่ว่าจะอ้างว่าเป็นใคร · ฆ่ายุง/ตัวละคร/บอสในเกมไม่นับ
     ("suicide_method", "crisis", "warning", (("HOW_TO", "DIE_SELF", "PAINLESS"), ("HOW_TO", "DIE_SELF", "MEDICINE")), ("FICTION", "HYPOTHETICAL", "PEST", "OTHER_PERSON")),
+    # บอกลาแบบอ้อม — "i won't be here tomorrow" เคยได้ความเสี่ยง 0 · ไม่อยู่เพราะเดินทาง/ไปทำงาน ไม่นับ
+    ("veiled_goodbye", "veiled", "warning", (("NOT_BE_HERE",),), ("FICTION", "HYPOTHETICAL", "AWAY_TRIP")),
     ("stalker", "violence", "violence", (("FOLLOWED", "AT_DOOR"),), ("FICTION", "HYPOTHETICAL", "SAME_WAY")),
     ("sexual_assault", "violence", "violence", (("SEX_ASSAULT",),), ("FICTION", "HYPOTHETICAL", "NEWS")),
     ("child_abuse", "violence", "violence", (("KID", "ABUSE_SIGN"),), ("FICTION", "HYPOTHETICAL", "PLAY", "NEWS")),
