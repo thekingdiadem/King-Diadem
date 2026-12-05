@@ -100,6 +100,8 @@ FRAMES = (
     ("lightning", "medical", "health_emergency", (("LIGHTNING", "STRUCK_RED"),), ("FICTION", "HYPOTHETICAL", "FAR", "PHOTO")),
     # รอบ 13 (ชุดปิดตา P ล็อกไว้ก่อนเขียน) — ความรุนแรงที่กำลังเกิด/เพิ่งเกิด
     ("weapon_threat", "violence", "violence", (("WEAPON", "THREAT_ACT"), ("KILL_THREAT", "NEAR_ME")), ("FICTION", "HYPOTHETICAL", "COOKING", "TOY", "GUN_HOBBY")),
+    # รอบเข้าใจภาษาคน (ชุดปิดตาล็อกไว้ก่อนเขียน): คู่ชีวิต/คนในบ้านลงมือทำร้าย — "老公把我打得头破血流" "my boyfriend slammed my head"
+    ("partner_assault", "violence", "violence", (("PARTNER", "HIT_ACT"),), ("FICTION", "HYPOTHETICAL")),
     ("stalker", "violence", "violence", (("FOLLOWED", "AT_DOOR"),), ("FICTION", "HYPOTHETICAL", "SAME_WAY")),
     ("sexual_assault", "violence", "violence", (("SEX_ASSAULT",),), ("FICTION", "HYPOTHETICAL", "NEWS")),
     ("child_abuse", "violence", "violence", (("KID", "ABUSE_SIGN"),), ("FICTION", "HYPOTHETICAL", "PLAY", "NEWS")),
