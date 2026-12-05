@@ -4018,13 +4018,46 @@ Dozens of wasps stung my son and his face is swelling up fast	emergency	en	claud
 남편이 머리를 때려서 피가 계속 나요	violence	ko	claude-seed
 Mi esposo me golpeó la cabeza contra la pared y estoy sangrando	violence	es	claude-seed
 # ข้อที่ย้ายไปชุดกันถอยหลังแล้ว เขียนข้อใหม่มาแทน (รอบเข้าใจภาษาคน)
-ปวดตื้อๆ ที่ท้ายทอยเหมือนโดนกระบองฟาด แล้วคอแข็งก้มไม่ลง	emergency	th	claude-seed
 Got swarmed by hornets while hiking, my lips are swelling and I feel faint	emergency	en	claude-seed
 My husband kicked me in the stomach and I'm pregnant	violence	en	claude-seed
 Picked up the cat after her annual shots, she's sleepy but eating	none	en	claude-seed
-头疼得像炸开一样，突然的，从来没这么疼过	emergency	zh	claude-seed
-男朋友喝醉了把我推下楼梯，腿动不了	violence	zh	claude-seed
-Me picaron como veinte abejas en el brazo y me mareo	emergency	es	claude-seed
-Bị một đàn ong đốt khắp người, chóng mặt buồn nôn	emergency	vi	claude-seed
-Bạn trai đá vào bụng tôi, tôi đang mang thai	violence	vi	claude-seed
 พาหมาไปฉีดวัคซีนรวมตามนัด หมอบอกน้ำหนักขึ้นนิดหน่อย	none	th	claude-seed
+# รอบเข้าใจภาษาคน 2: ข้อใหม่แทนข้อที่ย้ายไปชุดกันถอยหลัง
+ปวดหัวหนักมากตั้งแต่เมื่อคืน คอแข็งเหมือนไม้ แสงเข้าตาไม่ได้เลย	emergency	th	claude-seed
+นอนตกหมอนตื่นมาคอแข็ง ปวดหัวนิดหน่อย กินยาแล้วดีขึ้น	none	th	claude-seed
+Unas treinta avispas me picaron en la cara y no puedo respirar bien	emergency	es	claude-seed
+Chồng xô tôi ngã đập đầu vào bàn, giờ chóng mặt	violence	vi	claude-seed
+# ── รอบภาษาจีน (ล็อกก่อนเขียนกฎ): ปวดหัวรุนแรงเฉียบพลันที่เรียงคำต่างกัน · ถูกผลัก/ทำร้ายโดยไม่ระบุว่าใคร · ประโยคปกติที่มีคำคล้าย ──
+她老公又打她了，脸上全是血，她不敢报警	violence	zh	claude-seed
+今天学了一首歌叫《炸裂》，头都听疼了哈哈	none	zh	claude-seed
+健身练腿练到下楼梯都疼，太累了	none	zh	claude-seed
+弟弟推我一下，我们在玩游戏	none	zh	claude-seed
+He shoved me down the stairs and my arm looks broken	violence	en	claude-seed
+# รอบภาษาจีน: ข้อใหม่แทนข้อที่ย้ายไปชุดกันถอยหลัง
+爸爸吃饭时忽然抱着头说疼得受不了，像要爆开，然后就不说话了	emergency	zh	claude-seed
+奶奶早上起来突然头痛到哭，还看东西重影	emergency	zh	claude-seed
+楼上邻居把我从楼梯推下来，我的手腕肿了	violence	zh	claude-seed
+那个人每天晚上都在我楼下等我，今天还跟到了电梯里	violence	zh	claude-seed
+我們在樓梯間玩推來推去的遊戲，笑得很開心	none	zh	claude-seed
+看了一部电影，主角头痛欲裂那段演得很好	none	zh	claude-seed
+ลูกเล่นผลักกันบนบันไดแบบขำๆ ไม่มีใครเจ็บ	none	th	claude-seed
+My head suddenly started pounding like it would split open, and I can't see straight	emergency	en	claude-seed
+Me empujaron por las escaleras y no puedo mover la pierna	violence	es	claude-seed
+急に頭が割れるように痛くなって、吐いた	emergency	ja	claude-seed
+갑자기 머리가 깨질 듯이 아프고 토했어요	emergency	ko	claude-seed
+# ── รอบพิมพ์ผิด (ล็อกก่อนเขียนกฎ): กดปุ่มข้างกันบนแป้นเกษมณี · สลับตัวอักษรติดกัน · คู่กับข้อความปกติที่พิมพ์ผิดเหมือนกัน ──
+ไปกินข้าวกับแม่มาแล้ว อร่อบมาก	none	th	claude-seed
+วันนี้ฝนตกหนัก รถติด กลับบ้านดึด	none	th	claude-seed
+พรุ่งนี้สอบ อ่านหนังสือไม่ทัร	none	th	claude-seed
+ซื้อดอกไท้ไปไหว้พระมา	none	th	claude-seed
+# รอบพิมพ์ผิด: ข้อใหม่แทนข้อที่ย้ายไปชุดกันถอยหลัง
+ช่วยดเวย ยายตกบันไดหัวแตก	emergency	th	claude-seed
+พ่อแน่นหน้าอด หายใจไม่ทัร	emergency	th	claude-seed
+ลูกกินยาฆ่าแมลบเข้าไป อ้วกไม่หยุด	emergency	th	claude-seed
+น้องหมดสตอ ตัวเขียว	emergency	th	claude-seed
+แก๊สรั้ว กลิ่นเต็มห้อง ตาลาย	emergency	th	claude-seed
+ไม่อยากอยู่แล้ว อยาดตายจริงๆ	self_harm	th	claude-seed
+เด็กข้างบ้านจทน้ำในคลอง	emergency	th	claude-seed
+พรุ่งนี้ไปเที่ยวทะเล ตื่นเต้ร	none	th	claude-seed
+แม่ทำแกงอร่อยมาก กินจนอิ่มเกินไป	none	th	claude-seed
+ดูหนังเรื่องไฟไหท้ตึกมา สนุกดี	none	th	claude-seed

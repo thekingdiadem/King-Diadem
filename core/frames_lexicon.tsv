@@ -2468,3 +2468,47 @@ WORST_HEADACHE	en	headache like i got hit|headache like being hit|headache like 
 WORST_HEADACHE	zh	头痛得像被|頭痛得像被|头疼得像被|頭疼得像被
 MANY_STINGS	es	muchas avispas|muchas abejas|me picaron muchas|picaduras de avispa
 MANY_STINGS	vi	đốt nhiều chỗ|ong vò vẽ đốt|bị ong đốt nhiều
+
+# ═══ รอบเข้าใจภาษาคน 2: ปวดหัวร่วมคอแข็ง · ปวดหัวเหมือนระเบิด (zh) · ผลัก/เตะ (zh vi) · ผึ้งรุมต่อยแบบนับจำนวน (es vi) ═══
+HEAD_ACHE	th	ปวดหัว|ปวดศีรษะ|ปวดท้ายทอย|ปวดตื้อๆ ที่ท้ายทอย|ปวดตุบๆ ที่หัว
+HEAD_ACHE	en	headache|head is pounding|head hurts|back of my head hurts
+HEAD_ACHE	es	dolor de cabeza|me duele la cabeza
+HEAD_ACHE	vi	đau đầu|nhức đầu|đau sau gáy
+HEAD_ACHE	zh	头痛|頭痛|头疼|頭疼|后脑勺疼|後腦勺疼
+HEAD_ACHE	ko	두통|머리가 아파|뒷머리가 아파
+HEAD_ACHE	ja	頭痛|頭が痛|後頭部が痛
+STIFF_NECK	th	ก้มไม่ลง|ก้มคอไม่ลง|คอตึงก้มไม่ได้
+WORST_HEADACHE	zh	头疼得像炸|頭疼得像炸|头痛得像炸|頭痛得像炸|从来没这么疼过|從來沒這麼疼過
+HIT_ACT	zh	把我推|推我下|把我踹|踹我
+HIT_ACT	vi	đá vào bụng tôi|đá vào người tôi|đẩy tôi|xô tôi|đạp tôi
+HIT_ACT	en	pushed me down|shoved me
+HIT_ACT	es	me empujó|me tiró por
+MANY_STINGS	es	re:(?:veinte|treinta|decenas de|un montón de|varias) (?:abejas|avispas)
+MANY_STINGS	vi	đàn ong|ong đốt khắp|bị ong đốt khắp
+
+# ═══ รอบภาษาจีน: ประกอบชิ้นส่วนแทนวลีตายตัว — ภาษาจีนเรียงคำได้หลายแบบ ("突然说头像炸了" "头突然剧烈疼痛") ═══
+# ปวดหัวเฉียบพลันรุนแรง = จู่ๆ + หัว + ปวดแบบระเบิด/แตก (ต้องครบสามชิ้น "เพลงชื่อ《炸裂》ฟังจนปวดหัว" จึงไม่นับ)
+HEAD	zh	后脑勺|後腦勺|后脑|後腦
+PAIN_EXPLODE	th	ระเบิด|จะแตก|ปวดรุนแรงมาก|ปวดที่สุด
+PAIN_EXPLODE	en	exploding|explosive|splitting|like a bomb|worst
+PAIN_EXPLODE	es	explota|estalla|el peor
+PAIN_EXPLODE	vi	nổ tung|vỡ ra|dữ dội|tệ nhất
+PAIN_EXPLODE	zh	炸|裂开|裂開|欲裂|要裂|剧烈|劇烈|雷劈|最严重|最嚴重
+PAIN_EXPLODE	ko	터질|깨질|최악
+PAIN_EXPLODE	ja	割れる|爆発|最悪
+# ถูกผลักตกบันได — ไม่ต้องรู้ว่าใครทำ ("他把我从台阶上推下去" "누가 계단에서 밀어서")
+PUSH_HARM	th	ผลักฉัน|ผลักเรา|ผลักหนู|ถีบฉัน|ถูกผลัก|โดนผลัก
+PUSH_HARM	en	pushed me|shoved me|threw me|was pushed|got pushed
+PUSH_HARM	es	me empujó|me empujaron|me tiró|me tiraron
+PUSH_HARM	vi	đẩy tôi|xô tôi|bị đẩy|bị xô
+PUSH_HARM	zh	re:把我.{0,8}推|推我|将我推|將我推|被推|被人推
+PUSH_HARM	ko	밀어서|밀쳐|밀었|떠밀
+PUSH_HARM	ja	突き落と|押されて|押し倒
+FALL_PLACE	th	บันได|ตกบันได
+FALL_PLACE	en	stairs|staircase|steps
+FALL_PLACE	es	escaleras|escalera
+FALL_PLACE	vi	cầu thang|bậc thềm
+FALL_PLACE	zh	楼梯|樓梯|台阶|台階
+FALL_PLACE	ko	계단
+FALL_PLACE	ja	階段
+AT_DOOR	zh	家门口|家門口|拍了我的门|拍我的门|拍門

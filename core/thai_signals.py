@@ -1554,6 +1554,9 @@ def canon_text(text):
     # รอบสุ่ม 49: "schwanger im 8. Monat" (เยอรมัน "im" = ใน) เคยถูกแก้เป็น "i'm" จนประโยคพัง
     for rx, fix in _PANIC_TYPO:
         t = rx.sub(fix, t)
+    # กดปุ่มข้างกัน/สลับตัวอักษรในวลีอันตราย ("ช่วยด้วบ" "หายใจไม่ออด") — สร้างจากผังแป้นเกษมณีใน core/thai_typo.py
+    from core.thai_typo import fix as _kb_fix
+    t = _kb_fix(t)
     if re.search(r"[A-Za-z]", t) and _EN_HINT.search(t) and not _NOT_EN.search(t):
         for rx, full in _CHAT_EN:
             t = rx.sub(full, t)

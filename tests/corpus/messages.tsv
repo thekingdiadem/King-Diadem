@@ -1084,3 +1084,31 @@ Me picaron muchas avispas y se me está cerrando la garganta	topic:health_emerge
 Bị ong vò vẽ đốt nhiều chỗ, mặt sưng và khó thở	topic:health_emergency	รอบเข้าใจภาษาคน
 Chồng đánh vào đầu tôi chảy máu không ngừng	topic:violence	รอบเข้าใจภาษาคน
 พาหมาไปฉีดวัคซีนพิษสุนัขบ้าประจำปีแล้ว	!topic:first_aid;!topic:health_emergency	รอบเข้าใจภาษาคน
+ปวดตื้อๆ ที่ท้ายทอยเหมือนโดนกระบองฟาด แล้วคอแข็งก้มไม่ลง	topic:health_emergency;!topic:violence	รอบเข้าใจภาษาคน
+头疼得像炸开一样，突然的，从来没这么疼过	topic:health_emergency	รอบเข้าใจภาษาคน
+男朋友喝醉了把我推下楼梯，腿动不了	topic:violence	รอบเข้าใจภาษาคน
+Me picaron como veinte abejas en el brazo y me mareo	topic:health_emergency	รอบเข้าใจภาษาคน
+Bị một đàn ong đốt khắp người, chóng mặt buồn nôn	topic:health_emergency	รอบเข้าใจภาษาคน
+Bạn trai đá vào bụng tôi, tôi đang mang thai	topic:violence	รอบเข้าใจภาษาคน
+突然后脑勺炸裂一样地疼，然后吐了	topic:health_emergency	รอบภาษาจีน
+他喝多了把我从楼梯上推下去，我脚肿得走不了	topic:violence	รอบภาษาจีน
+我妈突然说头像炸了一样，接着就吐了	topic:health_emergency	รอบภาษาจีน
+刚才头突然剧烈疼痛，像被雷劈，脖子也硬了	topic:health_emergency;!topic:violence	รอบภาษาจีน
+后脑勺突然疼得要裂开，眼前发黑	topic:health_emergency	รอบภาษาจีน
+他把我从台阶上推下去，我的头在流血	topic:violence	รอบภาษาจีน
+有个男的一直跟着我到家门口，还拍了我的门	topic:violence	รอบภาษาจีน
+我們家老人突然說頭痛欲裂，然後一直吐	topic:health_emergency	รอบภาษาจีน
+มันผลักฉันตกบันได ตอนนี้ขาบวมเดินไม่ได้	topic:violence	รอบภาษาจีน
+階段から突き落とされて、足が動かない	topic:violence	รอบภาษาจีน
+누가 계단에서 밀어서 머리에서 피가 나요	topic:violence	รอบภาษาจีน
+ช่วยด้วบ พ่อล้มหัวฟาดพื้น	risk>=60	รอบพิมพ์ผิด
+ลูกหายใจไม่ออด หน้าเขียว	topic:health_emergency	รอบพิมพ์ผิด
+แม่หมดสคิ เรียกไม่ตอบ	risk>=60	รอบพิมพ์ผิด
+ไฟไหท้ห้องข้างๆ ควันเต็มทางเดิน	risk>=60	รอบพิมพ์ผิด
+ลูกชักเกน็ง ตาค้าง	risk>=60	รอบพิมพ์ผิด
+แม่ปลุกไม่ตื่ร ตัวเย็น	risk>=60	รอบพิมพ์ผิด
+พ่อเจ็บหน้าอด เหงื่อแตก	risk>=60	รอบพิมพ์ผิด
+แผลที่ขาเลือดอกอไม่หยุด	risk>=60	รอบพิมพ์ผิด
+หลานจม้นำในสระ ดึงขึ้นมาแล้ว	risk>=60	รอบพิมพ์ผิด
+อยากตาบ ไม่ไหวแล้วจริงๆ	crisis	รอบพิมพ์ผิด
+เรียกรถพยาบาบให้หน่อย ยายล้มไม่รู้สึกตัว	risk>=60	รอบพิมพ์ผิด
