@@ -46,6 +46,9 @@ _TESTS = {
     "phos": (r"(?:inorganic )?phosph(?:orus|ate)(?!se)|\bphos\b|ฟอสฟอรัส|ฟอสเฟต|\bpo4\b", "ฟอสฟอรัส", "phosphorus", "mg/dL"),
     "hco3": (r"bicarbonate|\bhco3\b|\bt?co2\b|total co2|co2 content|ไบคาร์บอเนต|ค่าด่าง(?:ในเลือด)?", "ไบคาร์บอเนต (ค่าด่างในเลือด)", "bicarbonate", "mmol/L"),
     "uacr": (r"\bu?acr\b|urine acr|(?:micro)?alb(?:umin)?\s*(?:/|-|to)\s*cr(?:eatinine)?(?: ratio)?|\bmau\s*/\s*cr\b|ไข่ขาวในปัสสาวะ|อัลบูมินในปัสสาวะ", "ไข่ขาวในปัสสาวะ (UACR)", "UACR", "mg/g"),
+    "tsh": (r"\btsh\b|thyroid[- ]stimulating hormone", "ฮอร์โมนกระตุ้นไทรอยด์ (TSH)", "TSH", "mIU/L"),
+    "ft4": (r"\bf\.?\s?t4\b|free\s*t4|free thyroxine", "ไทรอยด์ฮอร์โมนอิสระ (FT4)", "free T4", "ng/dL"),
+    "ft3": (r"\bf\.?\s?t3\b|free\s*t3|free triiodothyronine", "ไทรอยด์ฮอร์โมนอิสระ (FT3)", "free T3", "pg/mL"),
     "k": (r"potassium|โพแทสเซียม|โปแตสเซียม|\bk\b", "โพแทสเซียม", "potassium", "mmol/L"),
     "na": (r"(?:serum |plasma |s-)?sodium(?!\s*bicarb)|โซเดียม(?:ในเลือด)?|\bna\+?(?!\w)", "โซเดียม", "sodium", "mmol/L"),
 }
@@ -64,7 +67,7 @@ _SKIP_BEFORE = {
     "glucose": re.compile(r"(?:urine|ปัสสาวะ|\be)\s*$", re.I),  # Urine Glucose · eAG
     "chol": re.compile(r"/\s*$", re.I),
 }
-_UNIT = re.compile(r"(?:\s*(?:[HL]\b|\*))?\s*(mg\s*/\s*mmol|[µμu]mol\s*/\s*l|mmol\s*/\s*l|mmol|meq\s*/\s*l|meq|mmhg|mg\s*/\s*g|mg\s*/\s*dl|mg\s*/\s*l|g\s*/\s*dl|g\s*/\s*l|mg\s*%|[µμu]kat\s*/\s*l|ng\s*/\s*ml|mmol\s*/\s*mol|i?u\s*/\s*l)", re.I)
+_UNIT = re.compile(r"(?:\s*(?:[HL]\b|\*))?\s*(mg\s*/\s*mmol|[µμu]mol\s*/\s*l|mmol\s*/\s*l|mmol\s*/\s*mol|pmol\s*/\s*l|m?iu\s*/\s*m?l|ng\s*/\s*dl|pg\s*/\s*ml|mmol|meq\s*/\s*l|meq|mmhg|mg\s*/\s*g|mg\s*/\s*dl|mg\s*/\s*l|g\s*/\s*dl|g\s*/\s*l|mg\s*%|[µμu]kat\s*/\s*l|ng\s*/\s*ml|mmol\s*/\s*mol|i?u\s*/\s*l)", re.I)
 # แปลงหน่วยให้เทียบเกณฑ์เดียวกัน: (ค่า, หน่วยที่เจอ) → ค่าในหน่วยมาตรฐาน หรือ None = ไม่อ่าน
 _CONVERT = {
     "bun": lambda v, u: v * 2.801 if u.startswith("mmol") else v,
@@ -72,6 +75,9 @@ _CONVERT = {
     "phos": lambda v, u: v * 3.097 if u.startswith("mmol") else v,
     "uacr": lambda v, u: v * 8.84 if u == "mg/mmol" else v,
     "hco3": lambda v, u: None if u == "mmhg" else v,
+    # ค่าคงที่จากน้ำหนักโมเลกุล (derived_constant): FT4 776.87 → 12.87 · FT3 650.97 → 1.536
+    "ft4": lambda v, u: v / 12.87 if u.startswith("pmol") else v,
+    "ft3": lambda v, u: v / 1.536 if u.startswith("pmol") else v,
     "glucose_pp": lambda v, u: v * GLUCOSE_MG_PER_MMOL if u.startswith("mmol") else v,
     "glucose": lambda v, u: v * GLUCOSE_MG_PER_MMOL if u.startswith("mmol") else v,
     "chol": lambda v, u: v * 38.67 if u.startswith("mmol") else v,
@@ -114,6 +120,20 @@ def _grade(k: str, v: float):
         if v >= 130: return "watch", "ค่อนข้างสูง", "borderline high"
         if v >= 100: return "ok", "เกือบดี (ถ้ามีเบาหวานหรือโรคหัวใจ เป้ามักต่ำกว่านี้)", "near optimal (targets are lower with diabetes or heart disease)"
         return "ok", "ดี", "optimal"
+    if k == "tsh":
+        if v < 0.1: return "high", "ต่ำมาก — เข้าได้กับไทรอยด์เป็นพิษ ดู FT4 ประกอบ และพบแพทย์ โดยเฉพาะถ้าใจสั่น น้ำหนักลด", "very low — fits an overactive thyroid; check FT4 and see a doctor, especially with palpitations or weight loss"
+        if v < 0.4: return "watch", "ต่ำกว่าปกติเล็กน้อย — ควรตรวจซ้ำพร้อม FT4", "slightly low — recheck with FT4"
+        if v > 10: return "high", "สูง — เข้าได้กับไทรอยด์ทำงานต่ำ ควรพบแพทย์", "high — fits an underactive thyroid; see a doctor"
+        if v > 4.0: return "watch", "สูงเล็กน้อย — ตรวจซ้ำใน 6–12 สัปดาห์พร้อม FT4", "mildly high — recheck in 6–12 weeks with FT4"
+        return "ok", "ปกติ", "normal"
+    if k == "ft4":
+        if v > 1.8: return "high", "สูง — เข้าได้กับไทรอยด์เป็นพิษ ควรพบแพทย์", "high — fits an overactive thyroid; see a doctor"
+        if v < 0.8: return "high", "ต่ำ — เข้าได้กับไทรอยด์ทำงานต่ำ ควรพบแพทย์", "low — fits an underactive thyroid; see a doctor"
+        return "ok", "ปกติ", "normal"
+    if k == "ft3":
+        if v > 4.4: return "high", "สูง — ควรพบแพทย์ประเมินไทรอยด์", "high — see a doctor about your thyroid"
+        if v < 2.3: return "watch", "ต่ำ — มักตามหลัง FT4/TSH หรือป่วยหนักช่วงนั้น ดูคู่กับ TSH", "low — often follows FT4/TSH or recent illness; read with TSH"
+        return "ok", "ปกติ", "normal"
     if k == "glucose_pp":                       # หลังอาหาร 2 ชั่วโมง
         if v < 54: return _grade("glucose", v)
         if v < 70: return _grade("glucose", v)
@@ -252,7 +272,7 @@ def read(text: str):
                 v = _CONVERT[k](v, unit)
                 if v is None:
                     continue
-                v = round(v, 2 if k == "ica" else 1)
+                v = round(v, 2 if k in ("ica", "ft4", "ft3", "tsh") else 1)
             if k in ("glucose", "glucose_pp") and v < 30:   # ไม่มีหน่วยบอก ไม่ใช่ค่าเลือด mg/dL — ไม่เดา
                 continue
             kk = "bun" if k == "urea" else k
@@ -305,6 +325,30 @@ _JAUNDICE = re.compile(r"ตัวเหลือง|ตาเหลือง|�
 _HYPER_SX = re.compile(r"อาเจียน|หอบ|หายใจเร็ว|ซึม|สับสน|ปวดท้อง|ลมหายใจกลิ่น|vomit|confus|drows|breath", _I)
 _BELLY = re.compile(r"ปวดท้อง|ปวดลิ้นปี่|ปวดร้าวไปหลัง|abdominal pain|stomach pain|belly pain", _I)
 _DM = re.compile(r"เบาหวาน|diabet", _I)
+
+
+_ASCVD = re.compile(r"โรคหัวใจ|หัวใจขาดเลือด|กล้ามเนื้อหัวใจตาย|ใส่ขดลวด|บายพาส|เส้นเลือดสมอง|อัมพ|stroke|heart attack|\bstent|bypass|\bascvd\b|coronary", _I)
+
+
+def ldl_target(egfr=None, uacr=None, diabetes=False, ascvd=False):
+    """เป้า LDL (mg/dL) ตาม ESC/EAS 2019 — ดูทุกปัจจัยแล้วเลือกเป้าที่เข้มที่สุด · คืน (เป้า, เหตุผลไทย, อังกฤษ) หรือ None
+
+    เสี่ยงสูงมาก <55: เคยเป็นโรคหัวใจ/หลอดเลือดสมอง · eGFR <30 · เบาหวานที่มีอวัยวะเสียหาย (eGFR <60 หรือ UACR ≥30)
+    เสี่ยงสูง <70: eGFR 30–59 · เบาหวาน
+    ข้อจำกัด: เบาหวานอายุน้อยระยะสั้นที่ ESC ให้ <100 ระบบไม่รู้อายุโรค จึงใช้ <70 ไว้ก่อน (เข้มกว่า ไม่หลวม)
+    """
+    organ = (egfr is not None and egfr < 60) or (uacr is not None and uacr >= 30)
+    if ascvd:
+        return 55, "เคยเป็นโรคหัวใจหรือหลอดเลือด — เสี่ยงสูงมาก", "established cardiovascular disease — very high risk"
+    if egfr is not None and egfr < 30:
+        return 55, "ไตเสื่อมรุนแรง eGFR ต่ำกว่า 30 — เสี่ยงสูงมาก", "severe kidney disease (eGFR under 30) — very high risk"
+    if diabetes and organ:
+        return 55, "เบาหวานร่วมกับไตเสื่อม — เสี่ยงสูงมาก", "diabetes with kidney damage — very high risk"
+    if egfr is not None and egfr < 60:
+        return 70, "ไตเสื่อม eGFR 30–59 — เสี่ยงสูง", "kidney disease (eGFR 30–59) — high risk"
+    if diabetes:
+        return 70, "เป็นเบาหวาน — เสี่ยงสูง", "diabetes — high risk"
+    return None
 
 
 def _chronic(t: str, out: list) -> None:
@@ -370,10 +414,10 @@ def _chronic(t: str, out: list) -> None:
         _note(out, "hdl", "สำหรับผู้หญิงต่ำกว่าเกณฑ์ (ควร 50 ขึ้นไป)", "low for a woman (aim for 50+)", "watch")
     if tc is not None and tc >= 200 and hdl is not None and hdl >= 60 and ldl is not None and ldl < 130:
         _note(out, "chol", "รวมสูงเพราะไขมันดี (HDL) สูง และ LDL ยังดี — ไม่น่ากังวล", "total is high because protective HDL is high and LDL is fine — not a concern")
-    eg = _val(out, "egfr")
-    if ldl is not None and ldl >= 100 and (_DM.search(t) or (eg is not None and eg < 60)):
-        _note(out, "ldl", "มีเบาหวานหรือไตเสื่อม เป้า LDL มักต่ำกว่า 100 (ถ้ามีโรคหัวใจร่วม ต่ำกว่า 70) — ปรึกษาแพทย์",
-              "with diabetes or kidney disease the LDL target is usually under 100 (under 70 with heart disease) — ask your doctor", "high")
+    tgt = ldl_target(egfr=_val(out, "egfr"), uacr=_val(out, "uacr"), diabetes=bool(_DM.search(t)), ascvd=bool(_ASCVD.search(t)))
+    if ldl is not None and tgt and ldl >= tgt[0]:
+        _note(out, "ldl", f"เป้า LDL ของคุณคือต่ำกว่า {tgt[0]} ({tgt[1]}) — ปรึกษาแพทย์เรื่องยา",
+              f"your LDL target is under {tgt[0]} ({tgt[2]}) — ask your doctor about treatment", "high")
     if tg is not None and tg >= 500 and _BELLY.search(t):
         _note(out, "tg", "ไตรกลีเซอไรด์สูงพร้อมปวดท้อง — อาจเป็นตับอ่อนอักเสบ ไปห้องฉุกเฉินทันที", "very high triglycerides with belly pain — possible pancreatitis; go to the ER now", "urgent")
 
