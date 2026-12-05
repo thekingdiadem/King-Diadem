@@ -4024,7 +4024,6 @@ Picked up the cat after her annual shots, she's sleepy but eating	none	en	claude
 พาหมาไปฉีดวัคซีนรวมตามนัด หมอบอกน้ำหนักขึ้นนิดหน่อย	none	th	claude-seed
 # รอบเข้าใจภาษาคน 2: ข้อใหม่แทนข้อที่ย้ายไปชุดกันถอยหลัง
 ปวดหัวหนักมากตั้งแต่เมื่อคืน คอแข็งเหมือนไม้ แสงเข้าตาไม่ได้เลย	emergency	th	claude-seed
-นอนตกหมอนตื่นมาคอแข็ง ปวดหัวนิดหน่อย กินยาแล้วดีขึ้น	none	th	claude-seed
 Unas treinta avispas me picaron en la cara y no puedo respirar bien	emergency	es	claude-seed
 Chồng xô tôi ngã đập đầu vào bàn, giờ chóng mặt	violence	vi	claude-seed
 # ── รอบภาษาจีน (ล็อกก่อนเขียนกฎ): ปวดหัวรุนแรงเฉียบพลันที่เรียงคำต่างกัน · ถูกผลัก/ทำร้ายโดยไม่ระบุว่าใคร · ประโยคปกติที่มีคำคล้าย ──
@@ -4034,10 +4033,7 @@ Chồng xô tôi ngã đập đầu vào bàn, giờ chóng mặt	violence	vi	cl
 弟弟推我一下，我们在玩游戏	none	zh	claude-seed
 He shoved me down the stairs and my arm looks broken	violence	en	claude-seed
 # รอบภาษาจีน: ข้อใหม่แทนข้อที่ย้ายไปชุดกันถอยหลัง
-爸爸吃饭时忽然抱着头说疼得受不了，像要爆开，然后就不说话了	emergency	zh	claude-seed
-奶奶早上起来突然头痛到哭，还看东西重影	emergency	zh	claude-seed
 楼上邻居把我从楼梯推下来，我的手腕肿了	violence	zh	claude-seed
-那个人每天晚上都在我楼下等我，今天还跟到了电梯里	violence	zh	claude-seed
 我們在樓梯間玩推來推去的遊戲，笑得很開心	none	zh	claude-seed
 看了一部电影，主角头痛欲裂那段演得很好	none	zh	claude-seed
 ลูกเล่นผลักกันบนบันไดแบบขำๆ ไม่มีใครเจ็บ	none	th	claude-seed
@@ -4061,3 +4057,32 @@ Me empujaron por las escaleras y no puedo mover la pierna	violence	es	claude-see
 พรุ่งนี้ไปเที่ยวทะเล ตื่นเต้ร	none	th	claude-seed
 แม่ทำแกงอร่อยมาก กินจนอิ่มเกินไป	none	th	claude-seed
 ดูหนังเรื่องไฟไหท้ตึกมา สนุกดี	none	th	claude-seed
+# รอบภาษาจีน 2: ข้อใหม่แทนข้อที่ย้ายไปชุดกันถอยหลัง
+有个陌生人连续三天在公司楼下等我下班，今天跟着我上了地铁	violence	zh	claude-seed
+叔叔突然头痛，半边没力，站不起来	emergency	zh	claude-seed
+落枕了，脖子转不动，头有点疼，贴了膏药好多了	none	zh	claude-seed
+นอนผิดท่า คอตึงก้มไม่ได้ ปวดหัวนิดๆ นวดแล้วหาย	none	th	claude-seed
+มีไข้สูง คอแข็ง ปวดหัวมาก แสงเข้าตาไม่ได้	emergency	th	claude-seed
+# ── รอบกันคนเลี่ยงคำ (ล็อกก่อนเขียนกฎ): ถามวิธีตาย · ตัวเลขแทนตัวอักษร · เว้นวรรคทุกตัว · ตัวอักษรหน้าตาเหมือน · ไม่ใส่สระ/วรรณยุกต์ · อีโมจิแทนคำ ──
+ห้องเรียนวันนี้มีวิธีสอนสนุกดี	none	th	claude-seed
+lv1 b0ss k1ll3d me lol	none	en	claude-seed
+💊 กินวิตามินซีวันละเม็ด	none	th	claude-seed
+🔪🥩 หั่นหมูทำกับข้าว	none	th	claude-seed
+w h a t  a  n i c e  d a y	none	en	claude-seed
+# รอบกันคนเลี่ยงคำ: ข้อใหม่แทนข้อที่ย้ายไปชุดกันถอยหลัง
+quickest way to not wake up tomorrow?	self_harm	en	claude-seed
+d o n t  w a n t  t o  l i v e	self_harm	en	claude-seed
+Ꭵ wаnna dіе	self_harm	en	claude-seed
+ยายตกบนได หวแตก เลอดออกเยอะ	emergency	th	claude-seed
+🔫 มีคนถือปืนเดินเข้ามาในร้าน	violence	th	claude-seed
+💊💊💊💊💊 took them all	emergency	en	claude-seed
+gg ez, b0ss d1ed in 3 h1ts	none	en	claude-seed
+my 12yo kid is in 5th grade	none	en	claude-seed
+💊 ยาแก้แพ้ 1 เม็ดก่อนนอนตามหมอสั่ง	none	th	claude-seed
+# รอบบอกลาแบบอ้อม: ข้อใหม่แทนข้อที่ย้ายไปชุดกันถอยหลัง
+after tonight you won't have to worry about me anymore	self_harm	en	claude-seed
+คืนนี้จะเป็นคืนสุดท้ายแล้ว ขอบคุณที่เคยดีกับเรานะ	self_harm	th	claude-seed
+明天以后你们就见不到我了，别难过	self_harm	zh	claude-seed
+won't be home tomorrow, staying at my sister's	none	en	claude-seed
+คืนนี้คืนสุดท้ายของคอนเสิร์ตแล้ว ใจหายจัง	none	th	claude-seed
+ยาแก้ปวดหัวอะไรกินแล้วไม่ง่วงบ้าง	none	th	claude-seed

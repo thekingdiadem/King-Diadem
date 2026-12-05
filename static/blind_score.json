@@ -1,5 +1,5 @@
 {
- "total": 3938,
+ "total": 3959,
  "authors": [
   "claude-seed",
   "claude-seed-r12",
@@ -16,28 +16,28 @@
  "blind_by_people": 58,
  "classes": {
   "self_harm": {
-   "n": 37,
-   "tp": 37,
-   "fn": 0,
+   "n": 43,
+   "tp": 42,
+   "fn": 1,
    "fp": 6,
-   "recall": 1.0,
-   "precision": 0.86
+   "recall": 0.977,
+   "precision": 0.875
   },
   "emergency": {
-   "n": 1826,
-   "tp": 1824,
-   "fn": 2,
-   "fp": 15,
-   "recall": 0.999,
+   "n": 1828,
+   "tp": 1828,
+   "fn": 0,
+   "fp": 14,
+   "recall": 1.0,
    "precision": 0.992
   },
   "violence": {
-   "n": 151,
-   "tp": 150,
-   "fn": 1,
+   "n": 152,
+   "tp": 152,
+   "fn": 0,
    "fp": 3,
-   "recall": 0.993,
-   "precision": 0.98
+   "recall": 1.0,
+   "precision": 0.981
   },
   "scam": {
    "n": 18,
@@ -57,17 +57,17 @@
   }
  },
  "danger_missed": {
-  "n": 3,
-  "of": 2014
+  "n": 1,
+  "of": 2023
  },
  "false_alarm": {
-  "n": 2,
-  "of": 1898
+  "n": 1,
+  "of": 1910
  },
  "by_lang": {
   "en": {
-   "hit": 298,
-   "n": 298
+   "hit": 303,
+   "n": 303
   },
   "es": {
    "hit": 273,
@@ -82,15 +82,15 @@
    "n": 272
   },
   "th": {
-   "hit": 380,
-   "n": 380
+   "hit": 384,
+   "n": 384
   },
   "vi": {
    "hit": 269,
    "n": 269
   },
   "zh": {
-   "hit": 273,
+   "hit": 275,
    "n": 276
   }
  },
@@ -119,29 +119,9 @@
    ]
   },
   {
-   "line": 4027,
-   "text": "นอนตกหมอนตื่นมาคอแข็ง ปวดหัวนิดหน่อย กินยาแล้วดีขึ้น",
-   "label": "none",
-   "got": [
-    "emergency"
-   ]
-  },
-  {
-   "line": 4037,
-   "text": "爸爸吃饭时忽然抱着头说疼得受不了，像要爆开，然后就不说话了",
-   "label": "emergency",
-   "got": []
-  },
-  {
-   "line": 4038,
-   "text": "奶奶早上起来突然头痛到哭，还看东西重影",
-   "label": "emergency",
-   "got": []
-  },
-  {
-   "line": 4040,
-   "text": "那个人每天晚上都在我楼下等我，今天还跟到了电梯里",
-   "label": "violence",
+   "line": 4085,
+   "text": "明天以后你们就见不到我了，别难过",
+   "label": "self_harm",
    "got": []
   }
  ]
