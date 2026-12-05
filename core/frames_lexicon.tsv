@@ -2629,3 +2629,8 @@ NOT_BE_HERE	vi	re:chuẩn\s+bị\s+(?:xong|sẵn\s+sàng)\s+(?:hết\s+|cả\s+)
 NOT_BE_HERE	zh	re:(?:东西|東西|一切)(?:都)?准备好了[^。！？\n]{0,8}?(?:就|只)等(?:今晚|今天晚上|今夜)
 AWAY_TRIP	vi	tiệc|sinh nhật|đám cưới|vali|hành lý|buổi diễn|concert|thi|phỏng vấn|hẹn hò|liveshow|nấu
 AWAY_TRIP	zh	派对|派對|聚会|聚會|生日|婚礼|婚禮|行李|演唱会|演唱會|考试|考試|面试|面試|约会|約會|晚饭|晚飯|烤肉|跨年
+NOT_BE_HERE	vi	re:ngày\s+cuối\s+cùng\s+(?:rồi|của\s+(?:em|tôi|mình))[^.!?\n]{0,25}?(?:không\s+cần|đừng)\s+(?:lo|lo\s+lắng|bận\s+tâm|chờ)
+NOT_BE_HERE	zh	re:最后一天了?[^。！？\n]{0,10}?(?:不用|不必|别|別)(?:再)?(?:担心|擔心|管|等)我
+AWAY_TRIP	vi	nghỉ việc|thực tập|khóa học|học kỳ|hợp đồng|năm học|ở công ty
+AWAY_TRIP	zh	实习|實習|离职|離職|学期|學期|课程|課程|合同|合約|在公司
+AWAY_TRIP	zh	上课|上課|上学|上學|放假|毕业|畢業

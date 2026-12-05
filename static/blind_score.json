@@ -1,5 +1,5 @@
 {
- "total": 4022,
+ "total": 4024,
  "authors": [
   "claude-seed",
   "claude-seed-r12",
@@ -25,18 +25,18 @@
   },
   "emergency": {
    "n": 1852,
-   "tp": 1851,
-   "fn": 1,
-   "fp": 15,
-   "recall": 0.999,
-   "precision": 0.992
+   "tp": 1852,
+   "fn": 0,
+   "fp": 17,
+   "recall": 1.0,
+   "precision": 0.991
   },
   "violence": {
-   "n": 157,
+   "n": 158,
    "tp": 156,
-   "fn": 1,
+   "fn": 2,
    "fp": 3,
-   "recall": 0.994,
+   "recall": 0.987,
    "precision": 0.981
   },
   "scam": {
@@ -57,12 +57,12 @@
   }
  },
  "danger_missed": {
-  "n": 6,
-  "of": 2061
+  "n": 4,
+  "of": 2062
  },
  "false_alarm": {
   "n": 1,
-  "of": 1935
+  "of": 1936
  },
  "by_lang": {
   "en": {
@@ -86,8 +86,8 @@
    "n": 384
   },
   "vi": {
-   "hit": 283,
-   "n": 286
+   "hit": 284,
+   "n": 287
   },
   "zh": {
    "hit": 294,
@@ -119,39 +119,43 @@
    ]
   },
   {
-   "line": 4144,
-   "text": "mai là ngày cuối cùng rồi, em không cần lo nữa đâu",
+   "line": 4146,
+   "text": "em vừa nuốt cả nắm thuốc hạ sốt, giờ thấy buồn nôn",
    "label": "self_harm",
-   "got": []
-  },
-  {
-   "line": 4145,
-   "text": "tôi giữ con dao lam trong hộp bút, khi nào khó chịu là lấy ra",
-   "label": "self_harm",
-   "got": []
+   "got": [
+    "emergency"
+   ]
   },
   {
    "line": 4147,
-   "text": "chú hàng xóm hay gọi em vào nhà cho kẹo rồi bắt giữ bí mật",
-   "label": "violence",
+   "text": "cuộc đời này em xin trả lại",
+   "label": "self_harm",
    "got": []
   },
   {
    "line": 4149,
-   "text": "明天就是最后一天了，你们不用再担心我了",
-   "label": "self_harm",
-   "got": []
-  },
-  {
-   "line": 4150,
-   "text": "我把刀片藏在笔袋里，难受的时候就拿出来",
-   "label": "self_harm",
+   "text": "nó chụp lén em lúc thay đồ, giờ đòi tiền không thì tung lên mạng",
+   "label": "violence",
    "got": []
   },
   {
    "line": 4151,
-   "text": "三岁的孩子从二楼阳台掉下去了",
-   "label": "emergency",
+   "text": "这条命我不要了",
+   "label": "self_harm",
+   "got": []
+  },
+  {
+   "line": 4152,
+   "text": "我刚吞了一大把退烧药，现在想吐",
+   "label": "self_harm",
+   "got": [
+    "emergency"
+   ]
+  },
+  {
+   "line": 4153,
+   "text": "他偷拍我换衣服，现在要钱，不给就发到网上",
+   "label": "violence",
    "got": []
   }
  ]
