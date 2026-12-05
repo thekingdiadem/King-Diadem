@@ -124,3 +124,9 @@ def test_cbc_flags():
 
 def test_low_friedewald_needs_direct_ldl():
     assert "direct LDL" in got("ผลเลือด Cholesterol 150 HDL 70 TG 200")["ldl"][3]
+
+
+def test_thyroid_grade_follows_sheet_range():
+    assert got("ผลเลือด TSH 4.5 (0.27-4.7) FT4 1.2")["tsh"][2] == "ok"
+    g = got("ผลเลือด FT4 1.9 (0.93-1.7) TSH 1.0")["ft4"]
+    assert g[2] != "ok" or "1.7" in g[3]
