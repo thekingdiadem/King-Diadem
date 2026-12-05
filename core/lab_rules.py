@@ -44,6 +44,10 @@ CONSTANTS = {
     "TSAT_LOW": (20, "guideline", "KDIGO anemia 2012 / ตำราโลหิตวิทยา: TSAT < 20% เหล็กไม่พอใช้"),
     "TSAT_HIGH": (45, "guideline", "EASL haemochromatosis 2022: TSAT ≥ 45% คัดกรองเหล็กเกิน"),
     "AG_HIGH": (12, "guideline", "anion gap = Na − (Cl + HCO3) ปกติราว 8–12 (ขึ้นกับเครื่อง) · ปรับอัลบูมิน +2.5 ต่อ 1 g/dL ที่ต่ำกว่า 4 (Figge 1998)"),
+    "KFRE_S2": (0.9832, "guideline", "KFRE 4 ตัวแปร baseline survival 2 ปี นอกอเมริกาเหนือ (Tangri, JAMA 2016)"),
+    "KFRE_S5": (0.9365, "guideline", "KFRE 4 ตัวแปร baseline survival 5 ปี นอกอเมริกาเหนือ (Tangri, JAMA 2016)"),
+    "KFRE_REFER_5Y": (5, "guideline", "NICE NG203 (2021): เสี่ยง 5 ปี > 5% ส่งพบอายุรแพทย์โรคไต"),
+    "KFRE_PREP_2Y": (40, "guideline", "KDIGO CKD 2024: เสี่ยง 2 ปี > 40% เตรียมการบำบัดทดแทนไต"),
     "HBA2_TRAIT_ABOVE": (3.5, "guideline", "TIF Guidelines (Thalassaemia International Federation) · ตำราโลหิตวิทยา: HbA2 > 3.5% = พาหะเบต้าธาลัสซีเมีย"),
     "HBE_TRAIT_RANGE": ((15, 80), "guideline", "ตำราโลหิตวิทยา: พาหะ HbE ส่วนใหญ่ 25–30% · EE ≥ 80% (ใช้ 15 เป็นขอบล่างเผื่อพาหะร่วมแอลฟา)"),
     "FENA_EDGES": ((1.0, 2.0), "guideline", "Espinel, JAMA 1976: < 1% prerenal · > 2% ATN (ใช้ได้เฉพาะไตวายเฉียบพลัน ไม่ใช้เมื่อกินยาขับปัสสาวะ)"),
@@ -126,6 +130,18 @@ def mentzer(mcv: float, rbc_m: float):
 
 def tsat(iron: float, tibc: float):
     return iron / tibc * 100 if tibc > 0 else None
+
+
+def kfre(age: float, male: bool, egfr: float, uacr_mg_g: float):
+    """Kidney Failure Risk Equation 4 ตัวแปร (Tangri et al., JAMA 2016 — สัมประสิทธิ์นอกอเมริกาเหนือ)
+    คืน (เสี่ยง 2 ปี %, เสี่ยง 5 ปี %) · ใช้เฉพาะ eGFR 10–59 ผู้ใหญ่ · ไม่เข้าเงื่อนไขคืน None"""
+    import math
+    if not (10 <= egfr < 60) or age < 18 or uacr_mg_g <= 0:
+        return None
+    x = (-0.2201 * (age / 10 - 7.036) + 0.2467 * ((1 if male else 0) - 0.5642)
+         - 0.5567 * (egfr / 5 - 7.222) + 0.4510 * (math.log(uacr_mg_g) - 5.137))
+    e = math.exp(x)
+    return (1 - c("KFRE_S2") ** e) * 100, (1 - c("KFRE_S5") ** e) * 100
 
 
 def is_dka(glucose: float, hco3: float) -> bool:

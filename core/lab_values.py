@@ -622,6 +622,22 @@ def _indices(t: str, out: list) -> None:
                        "high": ("เสี่ยงพังผืดในตับมาก — ควรพบแพทย์ระบบทางเดินอาหารและตับ", "high risk of liver fibrosis — see a liver specialist")}[band]
                 lvl = {"low": "ok", "mid": "watch", "high": "high"}[band]
                 out.append(("fib4", round(f, 2), lvl, txt[0] + f" (คำนวณจากอายุ {age:g} AST ALT และเกล็ดเลือด)", txt[1] + f" (from age {age:g}, AST, ALT and platelets)"))
+    eg, ua = _val(out, "egfr"), _val(out, "uacr")
+    if eg is not None and ua is not None and 10 <= eg < 60:
+        from core import chronic_care as _cc
+        p = _cc.parse_text(t)
+        if p.get("age") is not None and p.get("sex") in ("m", "f"):
+            r = R.kfre(p["age"], p["sex"] == "m", eg, ua)
+            if r:
+                r2, r5 = r
+                if r2 > R.c("KFRE_PREP_2Y"):
+                    adv, aen, lvl = "ควรคุยกับแพทย์โรคไตเรื่องเตรียมการฟอกไต/ปลูกถ่ายไตตั้งแต่ตอนนี้", "talk with a kidney specialist now about preparing for dialysis or transplant", "high"
+                elif r5 > R.c("KFRE_REFER_5Y"):
+                    adv, aen, lvl = "ควรอยู่ในการดูแลของอายุรแพทย์โรคไต", "should be under a kidney specialist's care", "high"
+                else:
+                    adv, aen, lvl = "ความเสี่ยงต่ำ — คุมความดัน น้ำตาล และเลี่ยงยาแก้ปวดกลุ่ม NSAIDs ต่อไป", "low risk — keep controlling blood pressure and sugar, and avoid NSAID painkillers", "watch"
+                _note(out, "egfr", f"โอกาสไตวายต้องฟอกไต (สูตร KFRE): 2 ปี ≈ {r2:.1f}% · 5 ปี ≈ {r5:.1f}% — {adv}",
+                      f"kidney failure risk (KFRE): 2-year ≈ {r2:.1f}% · 5-year ≈ {r5:.1f}% — {aen}", lvl)
     mcv, rbc = _val(out, "mcv"), _val(out, "rbc")
     if mcv is not None and rbc and mcv < 80:
         m = R.mentzer(mcv, rbc)
@@ -751,7 +767,7 @@ def reply(text: str, lang: str = "th", footer: bool = True):
     for k, v, g, th, eng in vals:
         name = _TESTS[k][2 if en else 1]
         num = f"{v:,.0f}" if v >= 1000 else (f"{v:g}")
-        lines.append(f"{_MARK[g]} {name} {num} {_TESTS[k][3]} — {eng if en else th}")
+        lines.append(f"{_MARK[g]} {name} {num}{' ' + _TESTS[k][3] if _TESTS[k][3] else ''} — {eng if en else th}")
     if worst == "urgent":
         head = ("Some of these values are at a level that should be seen by a doctor today — please don't wait for a routine appointment. "
                 "If you feel very unwell (chest pain, confusion, fainting, heavy bleeding), call 1669 or go to the emergency department.") if en else \

@@ -63,3 +63,20 @@ def test_gilbert_pattern():
 def test_iron_words_not_misread():
     assert "iron" not in got("Fe deficiency anemia ผลเลือด Hb 10")
     assert "cl" not in got("ผลเลือด Hb 13")
+
+
+def test_kfre_known_case_and_limits():
+    r2, r5 = R.kfre(60, True, 30, 300)
+    assert r2 == pytest.approx(5.9, abs=0.1) and r5 == pytest.approx(20.9, abs=0.1)
+    assert R.kfre(60, True, 60, 300) is None          # ใช้เฉพาะ eGFR < 60
+    assert R.kfre(60, True, 9.9, 300) is None
+    assert R.kfre(17, True, 30, 300) is None
+
+
+def test_kfre_on_sheet_needs_age_and_sex():
+    assert "KFRE" in got("ผลเลือด ชาย 60 ปี eGFR 30 UACR 300")["egfr"][3]
+    assert "KFRE" not in got("ผลเลือด eGFR 30 UACR 300")["egfr"][3]
+
+
+def test_unitless_index_has_no_double_space():
+    assert "3.51  " not in lab.reply("ผลเลือด ชาย 55 ปี AST 60 ALT 45 Plt 140")
