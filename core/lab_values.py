@@ -762,6 +762,20 @@ _ORDER = {"urgent": 0, "high": 1, "watch": 2, "ok": 3}
 _MARK = {"urgent": "!!", "high": "!", "watch": "~", "ok": "✓"}
 
 
+def lines(text: str, lang: str = "th", vals=None) -> list:
+    """บรรทัดความหมายของแต่ละค่า (เรียงจากรุนแรงสุด) — ใช้ต่อท้ายคำตอบฉุกเฉินได้"""
+    vals = sorted(vals if vals is not None else read(text), key=lambda x: _ORDER[x[2]])
+    en = lang == "en"
+    out = []
+    for k, v, g, th, eng in vals:
+        name = _TESTS[k][2 if en else 1]
+        if k in ("plt", "wbc") and v < (1000 if k == "plt" else 100):
+            v = v * 1000                                  # ใบผลเขียนแบบ ×10³ — แสดงเป็นจำนวนจริงให้อ่านง่าย
+        num = f"{v:,.0f}" if v >= 1000 else (f"{v:g}")
+        out.append(f"{_MARK[g]} {name} {num}{' ' + _TESTS[k][3] if _TESTS[k][3] else ''} — {eng if en else th}")
+    return out
+
+
 def reply(text: str, lang: str = "th", footer: bool = True):
     vals = read(text)
     if not vals:
@@ -769,13 +783,7 @@ def reply(text: str, lang: str = "th", footer: bool = True):
     en = lang == "en"
     vals.sort(key=lambda x: _ORDER[x[2]])
     worst = vals[0][2]
-    lines = []
-    for k, v, g, th, eng in vals:
-        name = _TESTS[k][2 if en else 1]
-        if k in ("plt", "wbc") and v < (1000 if k == "plt" else 100):
-            v = v * 1000                                  # ใบผลเขียนแบบ ×10³ — แสดงเป็นจำนวนจริงให้อ่านง่าย
-        num = f"{v:,.0f}" if v >= 1000 else (f"{v:g}")
-        lines.append(f"{_MARK[g]} {name} {num}{' ' + _TESTS[k][3] if _TESTS[k][3] else ''} — {eng if en else th}")
+    lines_ = lines(text, lang, vals)
     if worst == "urgent":
         head = ("Some of these values are at a level that should be seen by a doctor today — please don't wait for a routine appointment. "
                 "If you feel very unwell (chest pain, confusion, fainting, heavy bleeding), call 1669 or go to the emergency department.") if en else \
@@ -819,7 +827,7 @@ def reply(text: str, lang: str = "th", footer: bool = True):
         ask = ("Were these taken fasting, and are you on any medicine for them already?" if en
                else "ตรวจตอนอดอาหารมาหรือเปล่า และตอนนี้กินยาเกี่ยวกับค่าเหล่านี้อยู่ไหม?")
     tag = ("\n· Answered from the system's equations — no AI used" if en else "\n· ตอบจากสมการของระบบ — ไม่ได้ใช้ AI") if footer else ""
-    return (head + "\n\n" + "\n".join(lines) + "\n\n" + "\n".join(f"{i + 1}) {p}" for i, p in enumerate(paths))
+    return (head + "\n\n" + "\n".join(lines_) + "\n\n" + "\n".join(f"{i + 1}) {p}" for i, p in enumerate(paths))
             + f"\n\n{ask}\n\n— LYLA ◈" + tag)
 
 

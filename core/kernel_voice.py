@@ -4344,7 +4344,19 @@ def compose(text: str, *args, **kw) -> str:
     # ค่าเลือดจากผลตรวจ (core/lab_values.py): "LDL 190 น้ำตาล 130" → บอกความหมายของแต่ละค่า ค่าวิกฤตให้พบแพทย์วันนี้
     if text:
         from core import lab_values as _lab
-        if _heal.guard("lab_values", _lab.read, text) and not assess(text).get("crisis"):
+        _a_lab = assess(text)
+        _vals = _heal.guard("lab_values", _lab.read, text) if not _a_lab.get("crisis") else None
+        if _vals and _a_lab.get("text_risk", 0) >= 60:
+            # มีเหตุฉุกเฉินในข้อความด้วย (กินยาเกินขนาด ใจสั่น ซึม) → ขั้นช่วยชีวิตก่อน แล้วค่อยบอกความหมายของค่า
+            out = _distress_line(text, _soften_joking_crisis(text, _compose(text, *args, **kw)))
+            ls = _heal.guard("lab_values", _lab.lines, text, "en" if _lab_lang(text) else "th", _vals) or []
+            if ls and isinstance(out, str):
+                head = "Your numbers:" if _lab_lang(text) else "ค่าที่ส่งมา:"
+                block = "\n\n" + head + "\n" + "\n".join(ls)
+                i = out.find("\n\n— ")
+                out = out[:i] + block + out[i:] if i >= 0 else out + block
+            return out
+        if _vals:
             _en = _lab_lang(text)
             lab = _heal.guard("lab_values", _lab.reply, text, "en" if _en else "th", footer=kw.get("footer", True))
             if lab:
