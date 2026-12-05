@@ -31,7 +31,7 @@ _TESTS = {
     "chol": (r"(?<!ldl )(?<!hdl )(?:total )?cholesterol|คอเลสเตอรอล(?:รวม)?|ไขมันรวม|\bt-?chol\b|\bchol\b|\btc\b(?!\s*/)", "คอเลสเตอรอลรวม", "total cholesterol", "mg/dL"),
     "uric": (r"(?:serum )?uric(?: acid)?|(?:serum )?\burate\b|(?:กรด)?ยูริก", "กรดยูริก", "uric acid", "mg/dL"),
     "egfr": (r"\be?gfr\b", "eGFR (การทำงานของไต)", "eGFR", "mL/min/1.73m²"),
-    "cr": (r"creatinine|\bcreat?\b|\bs\.?\s?cr\b|\bscr\b|(?<![/\w])cr\b(?!\s*(?:ratio|/))|คร[ีิ]เอ?ะ?ต[ิี]น[ีิ]น|ครีอะติน[ีิ]น", "ครีเอตินิน", "creatinine", "mg/dL"),
+    "cr": (r"ค่าไต(?!\s*(?:ระยะ|เสื่อม|ดี|ไม่))|creatinine|\bcreat?\b|\bs\.?\s?cr\b|\bscr\b|(?<![/\w])cr\b(?!\s*(?:ratio|/))|คร[ีิ]เอ?ะ?ต[ิี]น[ีิ]น|ครีอะติน[ีิ]น", "ครีเอตินิน", "creatinine", "mg/dL"),
     "alt": (r"\balt\b(?!\s*ratio)|\bs-?gpt\b|\bgpt\b|alanine aminotransferase", "ค่าตับ ALT (SGPT)", "ALT", "U/L"),
     "ast": (r"\bast\b(?!\s*/)|\bs-?got\b(?!\s*/)|\bgot\b|aspartate aminotransferase", "ค่าตับ AST (SGOT)", "AST", "U/L"),
     # แคลเซียมอิสระมาก่อนแคลเซียมรวม · "CA 19-9 / CA 125" เป็นสารบ่งชี้มะเร็ง ไม่ใช่แคลเซียม
@@ -367,6 +367,9 @@ def read(text: str):
             if k in ("glucose", "glucose_pp") and v < 30:   # ไม่มีหน่วยบอก ไม่ใช่ค่าเลือด mg/dL — ไม่เดา
                 continue
             kk = "bun" if k == "urea" else k
+            vague = k == "cr" and m.group(0).startswith("ค่าไต")    # คนทั่วไปเรียกทั้งครีเอตินินและ eGFR ว่า "ค่าไต"
+            if vague and v >= 15:
+                kk = "egfr"                                          # ครีเอตินินแทบไม่ถึง 15 — ตัวเลขนี้คือ eGFR
             if kk == "bun" and any(x[0] == "bun" for x in out):
                 break
             g = _grade(kk, v)
@@ -375,6 +378,9 @@ def read(text: str):
                 if v != v0:
                     th += f" (แปลงจาก {v0:g} {unit or _TESTS[k][3]})"
                     en += f" (converted from {v0:g} {unit or _TESTS[k][3]})"
+                if vague:
+                    th += f" (เข้าใจว่า \"ค่าไต\" ที่ให้มาคือ {'eGFR' if kk == 'egfr' else 'ครีเอตินิน'} — ถ้าไม่ใช่ บอกชื่อค่าบนใบผลมาได้)"
+                    en += f" (reading \"kidney value\" as {'eGFR' if kk == 'egfr' else 'creatinine'})"
                 out.append((kk, v, g[0], th, en))
                 if rm:
                     lo, hi = float(rm.group(1)), float(rm.group(2))
@@ -756,6 +762,20 @@ _ORDER = {"urgent": 0, "high": 1, "watch": 2, "ok": 3}
 _MARK = {"urgent": "!!", "high": "!", "watch": "~", "ok": "✓"}
 
 
+def lines(text: str, lang: str = "th", vals=None) -> list:
+    """บรรทัดความหมายของแต่ละค่า (เรียงจากรุนแรงสุด) — ใช้ต่อท้ายคำตอบฉุกเฉินได้"""
+    vals = sorted(vals if vals is not None else read(text), key=lambda x: _ORDER[x[2]])
+    en = lang == "en"
+    out = []
+    for k, v, g, th, eng in vals:
+        name = _TESTS[k][2 if en else 1]
+        if k in ("plt", "wbc") and v < (1000 if k == "plt" else 100):
+            v = v * 1000                                  # ใบผลเขียนแบบ ×10³ — แสดงเป็นจำนวนจริงให้อ่านง่าย
+        num = f"{v:,.0f}" if v >= 1000 else (f"{v:g}")
+        out.append(f"{_MARK[g]} {name} {num}{' ' + _TESTS[k][3] if _TESTS[k][3] else ''} — {eng if en else th}")
+    return out
+
+
 def reply(text: str, lang: str = "th", footer: bool = True):
     vals = read(text)
     if not vals:
@@ -763,11 +783,7 @@ def reply(text: str, lang: str = "th", footer: bool = True):
     en = lang == "en"
     vals.sort(key=lambda x: _ORDER[x[2]])
     worst = vals[0][2]
-    lines = []
-    for k, v, g, th, eng in vals:
-        name = _TESTS[k][2 if en else 1]
-        num = f"{v:,.0f}" if v >= 1000 else (f"{v:g}")
-        lines.append(f"{_MARK[g]} {name} {num}{' ' + _TESTS[k][3] if _TESTS[k][3] else ''} — {eng if en else th}")
+    lines_ = lines(text, lang, vals)
     if worst == "urgent":
         head = ("Some of these values are at a level that should be seen by a doctor today — please don't wait for a routine appointment. "
                 "If you feel very unwell (chest pain, confusion, fainting, heavy bleeding), call 1669 or go to the emergency department.") if en else \
@@ -811,7 +827,7 @@ def reply(text: str, lang: str = "th", footer: bool = True):
         ask = ("Were these taken fasting, and are you on any medicine for them already?" if en
                else "ตรวจตอนอดอาหารมาหรือเปล่า และตอนนี้กินยาเกี่ยวกับค่าเหล่านี้อยู่ไหม?")
     tag = ("\n· Answered from the system's equations — no AI used" if en else "\n· ตอบจากสมการของระบบ — ไม่ได้ใช้ AI") if footer else ""
-    return (head + "\n\n" + "\n".join(lines) + "\n\n" + "\n".join(f"{i + 1}) {p}" for i, p in enumerate(paths))
+    return (head + "\n\n" + "\n".join(lines_) + "\n\n" + "\n".join(f"{i + 1}) {p}" for i, p in enumerate(paths))
             + f"\n\n{ask}\n\n— LYLA ◈" + tag)
 
 
