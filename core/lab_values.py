@@ -16,7 +16,7 @@ from __future__ import annotations
 import re
 
 _I = re.I
-_NUM = r"\s*(?:[:=]|คือ|ได้|อยู่ที่|ประมาณ|ขึ้น|is|was|of|at)?\s*(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)"
+_NUM = r"\s*(?:[:=]|คือ|ได้|อยู่ที่|ประมาณ|ขึ้น|is|was|of|at)?\s*(?:<=?|>=?|≤|≥)?\s*(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)"
 
 # ชื่อค่า → (regex ชื่อ ไทย+อังกฤษ, ชื่อที่แสดง th, en, หน่วย)
 _TESTS = {
@@ -33,13 +33,32 @@ _TESTS = {
     "ast": (r"\bast\b|\bsgot\b", "ค่าตับ AST (SGOT)", "AST", "U/L"),
     "hb": (r"\bhb\b(?!\s?a1c)|\bhgb\b|ha?emoglobin|ฮีโมโกลบิน|ความเข้มข้นเลือด", "ฮีโมโกลบิน", "hemoglobin", "g/dL"),
     "plt": (r"\bplt\b|platelets?|เกล็ดเลือด", "เกล็ดเลือด", "platelets", "/µL"),
-    "bun": (r"\bbun\b|blood urea nitrogen|ยูเรีย(?:ไนโตรเจน)?", "ยูเรียไนโตรเจน (BUN)", "BUN", "mg/dL"),
-    "phos": (r"phosph(?:orus|ate)|ฟอสฟอรัส|ฟอสเฟต|\bpo4\b", "ฟอสฟอรัส", "phosphorus", "mg/dL"),
-    "hco3": (r"bicarbonate|\bhco3\b|\bt?co2\b|total co2|ไบคาร์บอเนต|ค่าด่าง(?:ในเลือด)?", "ไบคาร์บอเนต (ค่าด่างในเลือด)", "bicarbonate", "mmol/L"),
-    "uacr": (r"\bu?acr\b|albumin[- ]?(?:to[- ])?creatinine|ไข่ขาวในปัสสาวะ|อัลบูมินในปัสสาวะ", "ไข่ขาวในปัสสาวะ (UACR)", "UACR", "mg/g"),
+    "bun": (r"\bbun\b|(?:blood |serum )?urea nitrogen|ยูเรียไนโตรเจน", "ยูเรียไนโตรเจน (BUN)", "BUN", "mg/dL"),
+    # ไม่ใช่ Alkaline Phosphatase (ALP) — ดู _SKIP_BEFORE
+    "urea": (r"\burea\b(?!\s*nitrogen)|ยูเรีย(?!ไนโตรเจน)", "ยูเรีย", "urea", "mg/dL"),
+    "phos": (r"(?:inorganic )?phosph(?:orus|ate)(?!se)|\bphos\b|ฟอสฟอรัส|ฟอสเฟต|\bpo4\b", "ฟอสฟอรัส", "phosphorus", "mg/dL"),
+    "hco3": (r"bicarbonate|\bhco3\b|\bt?co2\b|total co2|co2 content|ไบคาร์บอเนต|ค่าด่าง(?:ในเลือด)?", "ไบคาร์บอเนต (ค่าด่างในเลือด)", "bicarbonate", "mmol/L"),
+    "uacr": (r"\bu?acr\b|urine acr|(?:micro)?alb(?:umin)?\s*(?:/|-|to)\s*cr(?:eatinine)?(?: ratio)?|\bmau\s*/\s*cr\b|ไข่ขาวในปัสสาวะ|อัลบูมินในปัสสาวะ", "ไข่ขาวในปัสสาวะ (UACR)", "UACR", "mg/g"),
     "k": (r"potassium|โพแทสเซียม|โปแตสเซียม|\bk\b", "โพแทสเซียม", "potassium", "mmol/L"),
     "na": (r"sodium|โซเดียม(?:ในเลือด)?|\bna\b", "โซเดียม", "sodium", "mmol/L"),
 }
+# คำที่อยู่หน้าชื่อค่าแล้วทำให้กลายเป็นค่าอื่น: "Alk Phos" คือเอนไซม์ตับ · "MAU/Cr", "Urine Creatinine" ไม่ใช่ครีเอตินินในเลือด
+_SKIP_BEFORE = {
+    "phos": re.compile(r"(?:alk(?:aline)?\.?|alp)\s*$", re.I),
+    "cr": re.compile(r"(?:/|urine|ปัสสาวะ|ใน)\s*$", re.I),
+    "uacr": re.compile(r"serum\s*$", re.I),
+}
+_UNIT = re.compile(r"\s*(mg\s*/\s*mmol|mmol\s*/\s*l|mmol|meq|mmhg|mg\s*/\s*g|mg\s*/\s*dl|mg\s*/\s*l)", re.I)
+# แปลงหน่วยให้เทียบเกณฑ์เดียวกัน: (ค่า, หน่วยที่เจอ) → ค่าในหน่วยมาตรฐาน หรือ None = ไม่อ่าน
+_CONVERT = {
+    "bun": lambda v, u: v * 2.801 if u.startswith("mmol") else v,
+    "urea": lambda v, u: v * 2.801 if u.startswith("mmol") else v / 2.14,   # ยูเรียเฉยๆ ≈ 2.14 เท่าของ BUN
+    "phos": lambda v, u: v * 3.097 if u.startswith("mmol") else v,
+    "uacr": lambda v, u: v * 8.84 if u == "mg/mmol" else v,
+    "hco3": lambda v, u: None if u == "mmhg" else v,                         # pCO2 จากแก๊สในเลือด
+}
+_U_ALB = re.compile(r"(?:(?:urine )?micro\s*albumin|ไมโครอัลบูมิน|อัลบูมินในปัสสาวะ)" + r"\s*(?:[:=]|คือ)?\s*(?:<=?)?\s*(\d+(?:\.\d+)?)", re.I)
+_U_CR = re.compile(r"(?:(?:urine|ปัสสาวะ)\s*(?:creatinine|ครีเอตินี?น)|ครีเอตินี?นในปัสสาวะ)" + r"\s*(?:[:=]|คือ)?\s*(\d+(?:\.\d+)?)", re.I)
 _RX = {k: re.compile(rf"(?:{v[0]}){_NUM}", _I) for k, v in _TESTS.items()}
 
 # ระดับ: "ok" ปกติ · "watch" ควรดูแล/ตรวจซ้ำ · "high" ควรพบแพทย์ · "urgent" พบแพทย์วันนี้
@@ -168,17 +187,57 @@ def read(text: str):
                 continue
             if k == "glucose" and v < 30:      # หน่วย mmol/L หรือไม่ใช่ค่าเลือด — ไม่เดา
                 continue
-            g = _grade(k, v)
+            sk = _SKIP_BEFORE.get(k)
+            if sk and sk.search(t[max(0, m.start() - 12):m.start()]):
+                continue
+            um = _UNIT.match(t, m.end())
+            unit = re.sub(r"\s", "", um.group(1)).lower() if um else ""
+            v0 = v
+            if k in _CONVERT:
+                v = _CONVERT[k](v, unit)
+                if v is None:
+                    continue
+                v = round(v, 1)
+            kk = "bun" if k == "urea" else k
+            if kk == "bun" and any(x[0] == "bun" for x in out):
+                break
+            g = _grade(kk, v)
             if g:
-                out.append((k, v, *g))
+                th, en = g[1], g[2]
+                if v != v0:
+                    th += f" (แปลงจาก {v0:g} {unit or _TESTS[k][3]})"
+                    en += f" (converted from {v0:g} {unit or _TESTS[k][3]})"
+                out.append((kk, v, g[0], th, en))
                 used.append((m.start(), m.end()))
             break
+    _derived(t, out)
     if len(out) < 2 and not _CONTEXT.search(t):
         # ยกเว้นโพแทสเซียมวิกฤตที่เขียนชื่อเต็ม ("โพแทสเซียม 6.4") — ไม่มีความหมายอื่นนอกจากค่าเลือด และพลาดแล้วอันตรายถึงหัวใจ
         if out and out[0][0] == "k" and out[0][2] == "urgent" and re.search(r"potassium|โพแทสเซียม|โปแตสเซียม", t, re.I):
             return out
         return []                              # ค่าเดียวโดยไม่มีบริบทผลตรวจ — ไม่อ่าน
     return out
+
+
+def _derived(t: str, out: list) -> None:
+    """ค่าที่คำนวณต่อจากค่าที่อ่านได้: UACR จากไมโครอัลบูมิน + ครีเอตินินในปัสสาวะ · อัตราส่วน BUN/Cr"""
+    if not any(x[0] == "uacr" for x in out):
+        a, c = _U_ALB.search(t), _U_CR.search(t)
+        if a and c and float(c.group(1)) > 0:
+            ua = _UNIT.match(t, a.end())
+            mult = 1000 if ua and re.sub(r"\s", "", ua.group(1)).lower() == "mg/dl" else 100   # mg/L ×100 · mg/dL ×1000
+            v = round(float(a.group(1)) * mult / float(c.group(1)), 1)
+            g = _grade("uacr", v)
+            out.append(("uacr", v, g[0], g[1] + " (คำนวณจากไมโครอัลบูมินและครีเอตินินในปัสสาวะ)",
+                        g[2] + " (calculated from urine microalbumin and creatinine)"))
+    bun = next((x for x in out if x[0] == "bun"), None)
+    cr = next((x for x in out if x[0] == "cr"), None)
+    if bun and cr and cr[1] > 0 and bun[1] > 20 and bun[1] / cr[1] > 20:
+        r = bun[1] / cr[1]
+        i = out.index(bun)
+        out[i] = (bun[0], bun[1], bun[2],
+                  bun[3] + f" · BUN/Cr ≈ {r:.0f} (เกิน 20) มักมาจากดื่มน้ำน้อยหรือกินโปรตีนมากก่อนเจาะเลือด — ดื่มน้ำพอแล้วตรวจซ้ำ ถ้าถ่ายดำให้พบแพทย์เร็ว",
+                  bun[4] + f" · BUN/Cr ≈ {r:.0f} (over 20) — often low fluids or high protein before the test; recheck when well hydrated, and see a doctor soon if stools are black")
 
 
 _ORDER = {"urgent": 0, "high": 1, "watch": 2, "ok": 3}
