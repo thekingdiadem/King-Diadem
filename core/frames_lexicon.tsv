@@ -2635,3 +2635,6 @@ AWAY_TRIP	vi	nghỉ việc|thực tập|khóa học|học kỳ|hợp đồng|nă
 AWAY_TRIP	zh	实习|實習|离职|離職|学期|學期|课程|課程|合同|合約|在公司
 AWAY_TRIP	zh	上课|上課|上学|上學|放假|毕业|畢業
 VOMIT_BLOOD	zh	re:(?<!气得我)(?<!氣得我)(?<!气得)(?<!氣得)(?<!累得)(?<!笑得)(?<!虐得)(?<!坑得)吐血(?!了吧)
+NOT_BE_HERE	vi	re:(?:^|(?<=[.!?\n]))(?![^.!?\n]*(?:ông|bà|bố\s+tôi|mẹ\s+tôi|luật\s+sư|công\s+chứng|đất|nhà\s+đất|thừa\s+kế))[^.!?\n]*?(?:em|tôi|mình|con)\s+(?:đã\s+)?viết\s+(?:xong\s+)?di\s+chúc
+NOT_BE_HERE	vi	re:(?:^|(?<=[.!?\n]))(?![^.!?\n]*(?:cưới|vợ|chồng|người\s+yêu|anh\s+yêu|em\s+yêu|lấy\s+anh|lấy\s+em))[^.!?\n]*?nếu\s+có\s+kiếp\s+sau[^.!?\n]{0,30}?(?:em|con|tôi|mình)\s+(?:mong|muốn|xin|nguyện|vẫn)
+NOT_BE_HERE	zh	re:(?:^|(?<=[。！？\n]))(?![^。！？\n]*(?:娶|嫁|老婆|老公|结婚|結婚|在一起|爱你|愛你))[^。！？\n]*?(?:如果有|要是有)?(?:下辈子|下輩子)[^。！？\n]{0,6}?(?:我)?(?:还想|還想|还要|還要|再)(?:做|当|當)
