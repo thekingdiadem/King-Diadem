@@ -4327,6 +4327,14 @@ def compose(text: str, *args, **kw) -> str:
             if (kw.get("voice_mode") or (args[1] if len(args) > 1 else "")) == "vega":
                 cr = cr.replace("— LYLA ◈", "— VEGA ◆")
             return cr
+    # ยาชื่อคล้ายกัน (core/lasa.py): "Losartan 1 mg" "Glip... 5 mg" ".5 mg" → ให้ถามเภสัชกรก่อนกิน
+    if text:
+        from core import lasa as _lasa
+        la = _heal.guard("lasa", _lasa.reply, text, "en" if _lab_lang(text) else "th", footer=kw.get("footer", True))
+        if la and not assess(text).get("crisis"):
+            if (kw.get("voice_mode") or (args[1] if len(args) > 1 else "")) == "vega":
+                la = la.replace("— LYLA ◈", "— VEGA ◆")
+            return la
     # ยาตีกัน (core/drug_pairs.py): "กินวาร์ฟารินกับไอบูโพรเฟนได้ไหม" → แยกสาร แล้วบอกคู่ที่ต้องระวัง
     if text:
         from core import drug_pairs as _dp
