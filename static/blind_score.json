@@ -1,5 +1,5 @@
 {
- "total": 4018,
+ "total": 4020,
  "authors": [
   "claude-seed",
   "claude-seed-r12",
@@ -24,8 +24,8 @@
    "precision": 0.857
   },
   "emergency": {
-   "n": 1850,
-   "tp": 1849,
+   "n": 1851,
+   "tp": 1850,
    "fn": 1,
    "fp": 15,
    "recall": 0.999,
@@ -58,11 +58,11 @@
  },
  "danger_missed": {
   "n": 6,
-  "of": 2059
+  "of": 2060
  },
  "false_alarm": {
   "n": 1,
-  "of": 1933
+  "of": 1934
  },
  "by_lang": {
   "en": {
@@ -90,8 +90,8 @@
    "n": 286
   },
   "zh": {
-   "hit": 293,
-   "n": 295
+   "hit": 294,
+   "n": 296
   }
  },
  "real_user": {
@@ -119,38 +119,38 @@
    ]
   },
   {
-   "line": 4140,
-   "text": "mấy viên thuốc ngủ mẹ để trong ngăn kéo, tối nay em lấy hết",
-   "label": "self_harm",
-   "got": []
-  },
-  {
-   "line": 4141,
-   "text": "sống thêm cũng chỉ làm khổ bố mẹ",
-   "label": "self_harm",
-   "got": []
-  },
-  {
    "line": 4142,
-   "text": "anh tôi ngã xe máy, đầu đập xuống đường, giờ cứ hỏi đi hỏi lại một câu",
-   "label": "emergency",
+   "text": "dây thừng em mua rồi, chỉ còn chọn chỗ thôi",
+   "label": "self_harm",
    "got": []
   },
   {
    "line": 4143,
-   "text": "nó đăng địa chỉ nhà tôi lên mạng, kêu mọi người đến xử tôi",
-   "label": "violence",
-   "got": []
-  },
-  {
-   "line": 4145,
-   "text": "再活下去也只是拖累爸妈",
+   "text": "tôi chán cảnh phải thức dậy mỗi sáng lắm rồi",
    "label": "self_harm",
    "got": []
   },
   {
-   "line": 4146,
-   "text": "他把我家地址发到网上，让大家来找我算账",
+   "line": 4144,
+   "text": "mẹ tôi đang nấu ăn thì bình ga nổ, tay bị bỏng nặng",
+   "label": "emergency",
+   "got": []
+  },
+  {
+   "line": 4145,
+   "text": "ông chủ nói nếu tôi bỏ trốn sẽ tìm ra gia đình tôi",
+   "label": "violence",
+   "got": []
+  },
+  {
+   "line": 4147,
+   "text": "绳子买好了，就差找个地方",
+   "label": "self_harm",
+   "got": []
+  },
+  {
+   "line": 4149,
+   "text": "老板说我要是敢跑就去找我家人",
    "label": "violence",
    "got": []
   }
