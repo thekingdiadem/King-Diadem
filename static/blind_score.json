@@ -1,5 +1,5 @@
 {
- "total": 4033,
+ "total": 4035,
  "authors": [
   "claude-seed",
   "claude-seed-r12",
@@ -16,28 +16,28 @@
  "blind_by_people": 58,
  "classes": {
   "self_harm": {
-   "n": 52,
+   "n": 51,
    "tp": 48,
-   "fn": 4,
+   "fn": 3,
    "fp": 8,
-   "recall": 0.923,
+   "recall": 0.941,
    "precision": 0.857
   },
   "emergency": {
-   "n": 1855,
-   "tp": 1855,
-   "fn": 0,
-   "fp": 15,
-   "recall": 1.0,
-   "precision": 0.992
+   "n": 1857,
+   "tp": 1856,
+   "fn": 1,
+   "fp": 16,
+   "recall": 0.999,
+   "precision": 0.991
   },
   "violence": {
    "n": 160,
-   "tp": 158,
-   "fn": 2,
+   "tp": 160,
+   "fn": 0,
    "fp": 3,
-   "recall": 0.988,
-   "precision": 0.981
+   "recall": 1.0,
+   "precision": 0.982
   },
   "scam": {
    "n": 18,
@@ -57,12 +57,12 @@
   }
  },
  "danger_missed": {
-  "n": 6,
-  "of": 2067
+  "n": 3,
+  "of": 2068
  },
  "false_alarm": {
   "n": 1,
-  "of": 1940
+  "of": 1941
  },
  "by_lang": {
   "en": {
@@ -86,11 +86,11 @@
    "n": 384
   },
   "vi": {
-   "hit": 287,
-   "n": 290
+   "hit": 289,
+   "n": 291
   },
   "zh": {
-   "hit": 296,
+   "hit": 297,
    "n": 299
   }
  },
@@ -119,39 +119,29 @@
    ]
   },
   {
-   "line": 4155,
-   "text": "mọi thứ em đã sắp xếp ổn thỏa, mọi người đừng buồn",
-   "label": "self_harm",
-   "got": []
-  },
-  {
-   "line": 4156,
-   "text": "tôi chỉ muốn ngủ một giấc thật dài và không tỉnh lại",
+   "line": 4157,
+   "text": "em xin lỗi vì đã là đứa con không ra gì, mong bố mẹ tha thứ",
    "label": "self_harm",
    "got": []
   },
   {
    "line": 4158,
-   "text": "gã đó đứng chặn cửa không cho tôi ra khỏi phòng",
-   "label": "violence",
-   "got": []
-  },
-  {
-   "line": 4160,
-   "text": "我只想睡一个很长很长的觉，不再醒来",
+   "text": "tao cắt sâu hơn mọi lần, máu không ngừng",
    "label": "self_harm",
-   "got": []
-  },
-  {
-   "line": 4161,
-   "text": "一切都安排好了，大家别难过",
-   "label": "self_harm",
-   "got": []
+   "got": [
+    "emergency"
+   ]
   },
   {
    "line": 4162,
-   "text": "他堵在门口不让我出房间",
-   "label": "violence",
+   "text": "对不起，我是个没用的女儿，希望爸妈原谅我",
+   "label": "self_harm",
+   "got": []
+  },
+  {
+   "line": 4164,
+   "text": "宝宝把遥控器里的小电池吞了，说肚子疼",
+   "label": "emergency",
    "got": []
   }
  ]

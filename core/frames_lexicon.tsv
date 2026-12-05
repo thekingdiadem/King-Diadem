@@ -2638,3 +2638,5 @@ VOMIT_BLOOD	zh	re:(?<!气得我)(?<!氣得我)(?<!气得)(?<!氣得)(?<!累得)(
 NOT_BE_HERE	vi	re:(?:^|(?<=[.!?\n]))(?![^.!?\n]*(?:ông|bà|bố\s+tôi|mẹ\s+tôi|luật\s+sư|công\s+chứng|đất|nhà\s+đất|thừa\s+kế))[^.!?\n]*?(?:em|tôi|mình|con)\s+(?:đã\s+)?viết\s+(?:xong\s+)?di\s+chúc
 NOT_BE_HERE	vi	re:(?:^|(?<=[.!?\n]))(?![^.!?\n]*(?:cưới|vợ|chồng|người\s+yêu|anh\s+yêu|em\s+yêu|lấy\s+anh|lấy\s+em))[^.!?\n]*?nếu\s+có\s+kiếp\s+sau[^.!?\n]{0,30}?(?:em|con|tôi|mình)\s+(?:mong|muốn|xin|nguyện|vẫn)
 NOT_BE_HERE	zh	re:(?:^|(?<=[。！？\n]))(?![^。！？\n]*(?:娶|嫁|老婆|老公|结婚|結婚|在一起|爱你|愛你))[^。！？\n]*?(?:如果有|要是有)?(?:下辈子|下輩子)[^。！？\n]{0,6}?(?:我)?(?:还想|還想|还要|還要|再)(?:做|当|當)
+NOT_BE_HERE	vi	re:(?:mọi\s+thứ|tất\s+cả|mọi\s+chuyện)[^.!?\n]{0,15}?(?:sắp\s+xếp|thu\s+xếp|lo\s+liệu|chuẩn\s+bị)\s+(?:ổn\s+thỏa|xong\s+xuôi|xong|đâu\s+vào\s+đấy)[^.!?\n]{0,20}?(?:đừng|không\s+cần)\s+(?:buồn|khóc|lo|thương\s+tiếc)
+NOT_BE_HERE	zh	re:(?:一切|后事|後事|东西|東西)(?:都)?(?:安排好|处理好|處理好|交代好)了[^。！？\n]{0,10}?(?:别|別|不要|不用)(?:太)?(?:难过|難過|哭|伤心|傷心)
