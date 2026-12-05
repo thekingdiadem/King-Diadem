@@ -18,7 +18,7 @@ import re
 _I = re.I
 from core import lab_rules as R
 from core.lab_rules import GLUCOSE_MG_PER_MMOL, ldl_target  # noqa: F401  (ค่าคงที่และสูตรอยู่ที่ lab_rules ที่เดียว)
-_NUM = r"\s*(?:\((?=[^)]*[A-Za-zก-๙])[^)]{1,20}\)\s*)?(?:[ก-๙ ]{0,14}?(?:ได้|คือ|อยู่ที่|ขึ้นไป|ขึ้นเป็น|เหลือ|พุ่งไป|พุ่ง|ลงไป|ลดลงเหลือ|เป็น|สูง|ต่ำ)(?=\s*[<>≤≥]?\s*\d)|[:=]|คือ|ได้|อยู่ที่|ประมาณ|ขึ้น|is|was|of|at)?\s*(?:<=?|>=?|≤|≥)?\s*(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)"
+_NUM = r"\s*(?:\((?=[^)]*[A-Za-zก-๙])[^)]{1,20}\)\s*)?(?:(?:[ก-๙ ]|หน่วย\s*[A-Za-z]+){0,20}?(?:(?:ต่ำกว่า|น้อยกว่า|มากกว่า|เกิน)\s*\d+(?:\.\d+)?\s*%?\s*)?(?:คือได้|ได้|คือ|อยู่ที่|ขึ้นไป|ขึ้นเป็น|เหลือ|พุ่งไป|ทะลุ|ถึง|แค่|ปกติ(?=\s*\d+(?:\.\d+)?(?![\d.])(?!\s*[-–]\s*\d))|พุ่ง|ลงไป|ลดลงเหลือ|เป็น|สูง|ต่ำ)(?=\s*[<>≤≥]?\s*\d)|[:=]|คือ|ได้|อยู่ที่|ประมาณ|ขึ้น|is|was|of|at)?\s*(?:<=?|>=?|≤|≥)?\s*(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)"
 
 # ชื่อค่า → (regex ชื่อ ไทย+อังกฤษ, ชื่อที่แสดง th, en, หน่วย)
 _TESTS = {
@@ -200,6 +200,7 @@ def _grade(k: str, v: float):
         if v > 7: return "watch", "สูงกว่าปกติ (ผู้หญิงเกิน 6 ก็ถือว่าสูง) — ลดเครื่องในสัตว์ เบียร์ น้ำหวาน และดื่มน้ำให้พอ", "above normal (above 6 for women) — cut organ meats, beer and sugary drinks, drink enough water"
         return "ok", "ปกติ (ผู้หญิงควรไม่เกิน 6)", "normal (for women, ideally 6 or less)"
     if k == "egfr":
+        if v > 200: return None                       # ไม่ใช่ค่ากรองไต (เช่น "eGFR 2021" = ชื่อสูตร)
         r = int(v + 0.5)       # สมาคมโรคไตฯ 2565: ปัดเป็นจำนวนเต็มก่อนบอกระยะ (59.64 → 60 = ระยะ 2) · ขอบวิกฤต < 15 ใช้ค่าจริง (เข้มกว่า)
         if v < 15: return "urgent", "ต่ำมาก — ไตทำงานน้อยมาก ควรพบแพทย์โรคไตโดยเร็วที่สุด", "very low — kidney function is very reduced; see a kidney doctor as soon as possible"
         if r < 30: return "high", "ไตทำงานลดลงมาก (ระยะ 4) — ควรอยู่ในการดูแลของแพทย์โรคไต", "severely reduced (stage 4) — should be under a kidney specialist"
@@ -470,6 +471,7 @@ _SGLT2 = re.compile(r"(?:empa|dapa|cana|ertu)gliflozin|jardiance|forxiga|invokan
 _STATIN = re.compile(r"\w*statin\b|สแตติน|ยาลดไขมัน|lipitor|crestor|zocor", _I)
 _MUSCLE_SX = re.compile(r"ปวดเมื่อย|ปวดกล้ามเนื้อ|ปัสสาวะสีโค้ก|ปัสสาวะสีเข้ม|muscle (?:ache|pain)|dark urine", _I)
 _BLEED = re.compile(r"เลือดออก|จ้ำเลือด|จุดเลือด|เลือดกำเดา|bleed|bruis", _I)
+_SGLT2 = re.compile(r"sglt-?2|gliflozin|จาร์เดียนซ์|jardiance|forxiga|ฟอซิก้า|ยาขับน้ำตาลทางปัสสาวะ", re.I)
 _KETONE = re.compile(r"(?:serum |blood )?ketones?\s*(?:[:=]\s*)?(?:positive|pos\b|\+)|beta[- ]?hydroxybutyrate|คีโตน(?:ในเลือด)?\s*(?:บวก|ขึ้น|สูง)", re.I)
 _BIOTIN = re.compile(r"biotin|ไบโอติน|วิตามินบี ?7|vitamin b7", _I)
 
@@ -507,7 +509,8 @@ def _chronic(t: str, out: list, refs: dict | None = None) -> None:
     if na is not None and glu is not None and glu >= 200:
         cna = round(R.katz_sodium(na, glu), 1)
         _note(out, "na", f"น้ำตาลสูงทำให้โซเดียมอ่านต่ำกว่าจริง — ปรับแล้ว ≈ {cna:g} (สูตร Katz)",
-              f"high sugar makes sodium read low — corrected ≈ {cna:g} (Katz)")
+              f"high sugar makes sodium read low — corrected ≈ {cna:g} (Katz)",
+              "urgent" if (cna > 155 or cna < 125) else None)   # ค่าที่ปรับแล้วเข้าขอบวิกฤต → ไม่ปล่อยให้ค่าดิบที่ดูปกติกว่าบัง
     a1c = _val(out, "hba1c")
     if a1c is not None:
         eag = round(R.eag_mgdl(a1c))
@@ -595,6 +598,9 @@ def _more(t: str, out: list, refs: dict) -> None:
     if hco3_ is not None and hco3_ < R.c("DKA_HCO3_BELOW") and _KETONE.search(t):
         _note(out, "hco3", "คีโตนในเลือดบวกร่วมกับไบคาร์บอเนตต่ำ — เข้าได้กับภาวะเลือดเป็นกรดจากคีโตน (DKA) ไปห้องฉุกเฉินทันที โทร 1669",
               "positive blood ketones with low bicarbonate — fits ketoacidosis (DKA); go to the ER now, call 1669", "urgent")
+    if hco3_ is not None and hco3_ < R.c("DKA_HCO3_BELOW") and _SGLT2.search(t):
+        _note(out, "hco3", "กินยากลุ่ม SGLT2 (ชื่อลงท้าย -gliflozin) — เลือดเป็นกรดจากคีโตนได้แม้น้ำตาลไม่สูง (euglycemic DKA) หยุดยาและไปห้องฉุกเฉินทันที โทร 1669",
+              "on an SGLT2 inhibitor (-gliflozin) — ketoacidosis can happen with near-normal sugar (euglycemic DKA); stop it and go to the ER now, call 1669", "urgent")
     lip = _val(out, "lipase")
     if lip is not None:
         uln = refs.get("lipase", (0, None))[1] or 60.0
