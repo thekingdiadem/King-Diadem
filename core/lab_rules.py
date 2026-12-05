@@ -43,7 +43,7 @@ CONSTANTS = {
     "MENTZER_EDGE": (13, "guideline", "Mentzer, Lancet 1973: MCV/RBC < 13 เอียงไปทางธาลัสซีเมีย > 13 ทางขาดเหล็ก (คัดกรองเท่านั้น)"),
     "TSAT_LOW": (20, "guideline", "KDIGO anemia 2012 / ตำราโลหิตวิทยา: TSAT < 20% เหล็กไม่พอใช้"),
     "TSAT_HIGH": (45, "guideline", "EASL haemochromatosis 2022: TSAT ≥ 45% คัดกรองเหล็กเกิน"),
-    "AG_HIGH": (12, "guideline", "anion gap = Na − (Cl + HCO3) ปกติราว 8–12 (ขึ้นกับเครื่อง) · ปรับอัลบูมิน +2.5 ต่อ 1 g/dL ที่ต่ำกว่า 4 (Figge 1998)"),
+    "AG_HIGH": (16, "engineering", "anion gap = Na − (Cl + HCO3) ช่วงปกติต่างกันตามเครื่อง (ราว 3–16) — ใช้ขอบบนกว้างสุด 16 กันเตือนเกินเหตุ · ปรับอัลบูมิน +2.5 ต่อ 1 g/dL ที่ต่ำกว่า 4 (Figge 1998)"),
     "KFRE_S2": (0.9832, "guideline", "KFRE 4 ตัวแปร baseline survival 2 ปี นอกอเมริกาเหนือ (Tangri, JAMA 2016)"),
     "KFRE_S5": (0.9365, "guideline", "KFRE 4 ตัวแปร baseline survival 5 ปี นอกอเมริกาเหนือ (Tangri, JAMA 2016)"),
     "KFRE_REFER_5Y": (5, "guideline", "NICE NG203 (2021): เสี่ยง 5 ปี > 5% ส่งพบอายุรแพทย์โรคไต"),

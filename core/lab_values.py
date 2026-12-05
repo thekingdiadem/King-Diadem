@@ -31,7 +31,7 @@ _TESTS = {
     "chol": (r"(?<!ldl )(?<!hdl )(?:total )?cholesterol|คอเลสเตอรอล(?:รวม)?|ไขมันรวม|\bt-?chol\b|\bchol\b|\btc\b(?!\s*/)", "คอเลสเตอรอลรวม", "total cholesterol", "mg/dL"),
     "uric": (r"(?:serum )?uric(?: acid)?|(?:serum )?\burate\b|(?:กรด)?ยูริก", "กรดยูริก", "uric acid", "mg/dL"),
     "egfr": (r"\be?gfr\b", "eGFR (การทำงานของไต)", "eGFR", "mL/min/1.73m²"),
-    "cr": (r"creatinine|\bcreat?\b|\bs\.?\s?cr\b|\bscr\b|(?<![/\w])cr\b(?!\s*(?:ratio|/))|คร[ีิ]เอ?ะ?ต[ิี]น[ีิ]น|ครีอะติน[ีิ]น", "ครีเอตินิน", "creatinine", "mg/dL"),
+    "cr": (r"ค่าไต(?!\s*(?:ระยะ|เสื่อม|ดี|ไม่))|creatinine|\bcreat?\b|\bs\.?\s?cr\b|\bscr\b|(?<![/\w])cr\b(?!\s*(?:ratio|/))|คร[ีิ]เอ?ะ?ต[ิี]น[ีิ]น|ครีอะติน[ีิ]น", "ครีเอตินิน", "creatinine", "mg/dL"),
     "alt": (r"\balt\b(?!\s*ratio)|\bs-?gpt\b|\bgpt\b|alanine aminotransferase", "ค่าตับ ALT (SGPT)", "ALT", "U/L"),
     "ast": (r"\bast\b(?!\s*/)|\bs-?got\b(?!\s*/)|\bgot\b|aspartate aminotransferase", "ค่าตับ AST (SGOT)", "AST", "U/L"),
     # แคลเซียมอิสระมาก่อนแคลเซียมรวม · "CA 19-9 / CA 125" เป็นสารบ่งชี้มะเร็ง ไม่ใช่แคลเซียม
@@ -367,6 +367,9 @@ def read(text: str):
             if k in ("glucose", "glucose_pp") and v < 30:   # ไม่มีหน่วยบอก ไม่ใช่ค่าเลือด mg/dL — ไม่เดา
                 continue
             kk = "bun" if k == "urea" else k
+            vague = k == "cr" and m.group(0).startswith("ค่าไต")    # คนทั่วไปเรียกทั้งครีเอตินินและ eGFR ว่า "ค่าไต"
+            if vague and v >= 15:
+                kk = "egfr"                                          # ครีเอตินินแทบไม่ถึง 15 — ตัวเลขนี้คือ eGFR
             if kk == "bun" and any(x[0] == "bun" for x in out):
                 break
             g = _grade(kk, v)
@@ -375,6 +378,9 @@ def read(text: str):
                 if v != v0:
                     th += f" (แปลงจาก {v0:g} {unit or _TESTS[k][3]})"
                     en += f" (converted from {v0:g} {unit or _TESTS[k][3]})"
+                if vague:
+                    th += f" (เข้าใจว่า \"ค่าไต\" ที่ให้มาคือ {'eGFR' if kk == 'egfr' else 'ครีเอตินิน'} — ถ้าไม่ใช่ บอกชื่อค่าบนใบผลมาได้)"
+                    en += f" (reading \"kidney value\" as {'eGFR' if kk == 'egfr' else 'creatinine'})"
                 out.append((kk, v, g[0], th, en))
                 if rm:
                     lo, hi = float(rm.group(1)), float(rm.group(2))
