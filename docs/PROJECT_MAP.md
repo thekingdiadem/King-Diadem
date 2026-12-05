@@ -40,6 +40,7 @@
 | ตัวตรวจแบบเงื่อนไข (ใคร × ทำอะไร × กับอะไร) | `core/conditions.py` | |
 | ความเสี่ยงชั้นแรกแบบเก่า | `ENGINE/risk_engine.py` | `app.py` import เป็น `assess_risk` |
 | กลโกงไซเบอร์ | `core/cyber_scam.py` | |
+| คำนวณจริง: เลขคณิต เปอร์เซ็นต์ แปลงหน่วย (ไร่ งาน วา) BMI ดอกเบี้ย | `core/calc.py` | |
 | ยาตีกัน | `core/drug_pairs.py` | |
 | อ่านค่าเลือดจากผลตรวจ | `core/lab_values.py` | |
 | ข้อความสั้นต่อจากเรื่องหนัก ("ใช่", "ยังอยู่") | `core/followup.py` | |
