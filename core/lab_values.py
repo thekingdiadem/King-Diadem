@@ -26,11 +26,15 @@ _TESTS = {
     "hdl": (r"\bhdl(?:-c)?\b|ไขมันดี", "ไขมันดี (HDL)", "HDL", "mg/dL"),
     "tg": (r"\btg\b|triglycerides?|ไตรกลีเซอไรด์", "ไตรกลีเซอไรด์", "triglycerides", "mg/dL"),
     "chol": (r"(?<!ldl )(?<!hdl )(?:total )?cholesterol|คอเลสเตอรอล(?:รวม)?|ไขมันรวม|\btc\b", "คอเลสเตอรอลรวม", "total cholesterol", "mg/dL"),
-    "uric": (r"uric(?: acid)?|(?:กรด)?ยูริก", "กรดยูริก", "uric acid", "mg/dL"),
+    "uric": (r"(?:serum )?uric(?: acid)?|(?:serum )?\burate\b|(?:กรด)?ยูริก", "กรดยูริก", "uric acid", "mg/dL"),
     "egfr": (r"\be?gfr\b", "eGFR (การทำงานของไต)", "eGFR", "mL/min/1.73m²"),
     "cr": (r"creatinine|ครีเอตินีน|ครีเอตินิน|\bcr\b", "ครีเอตินิน", "creatinine", "mg/dL"),
     "alt": (r"\balt\b|\bsgpt\b", "ค่าตับ ALT (SGPT)", "ALT", "U/L"),
     "ast": (r"\bast\b|\bsgot\b", "ค่าตับ AST (SGOT)", "AST", "U/L"),
+    # แคลเซียมอิสระมาก่อนแคลเซียมรวม · "CA 19-9 / CA 125" เป็นสารบ่งชี้มะเร็ง ไม่ใช่แคลเซียม
+    "ica": (r"ioni[sz]ed\s*ca(?:lcium)?|free\s*calcium|\bica\b|\bca\s*(?:\+\+|2\+)|แคลเซียมอิสระ", "แคลเซียมอิสระ (iCa)", "ionized calcium", "mmol/L"),
+    "ca": (r"(?:total |serum |s-)?calcium|\btotal ca\b|\bs-ca\b|\bca\b(?!\s*(?:19|125|15|27|72)\b)|แคลเซียม(?:รวม|ในเลือด)?(?!อิสระ)", "แคลเซียมรวม", "total calcium", "mg/dL"),
+    "alb": (r"(?:serum |plasma |s-)?albumin(?!\s*(?:/|-|to)\s*cr)|\balb\b(?!\s*/)|อัลบูมิน(?:ในเลือด)?(?!ในปัสสาวะ)", "อัลบูมินในเลือด", "serum albumin", "g/dL"),
     "hb": (r"\bhb\b(?!\s?a1c)|\bhgb\b|ha?emoglobin|ฮีโมโกลบิน|ความเข้มข้นเลือด", "ฮีโมโกลบิน", "hemoglobin", "g/dL"),
     "plt": (r"\bplt\b|platelets?|เกล็ดเลือด", "เกล็ดเลือด", "platelets", "/µL"),
     "bun": (r"\bbun\b|(?:blood |serum )?urea nitrogen|ยูเรียไนโตรเจน", "ยูเรียไนโตรเจน (BUN)", "BUN", "mg/dL"),
@@ -47,15 +51,22 @@ _SKIP_BEFORE = {
     "phos": re.compile(r"(?:alk(?:aline)?\.?|alp)\s*$", re.I),
     "cr": re.compile(r"(?:/|urine|ปัสสาวะ|ใน)\s*$", re.I),
     "uacr": re.compile(r"serum\s*$", re.I),
+    "uric": re.compile(r"urine\s*(?:24\s*(?:hr?|ชม\.?)\s*)?$|ปัสสาวะ\s*$", re.I),
+    "alb": re.compile(r"(?:micro|urine|ปัสสาวะ|ไมโคร)\s*$", re.I),
+    "ca": re.compile(r"(?:urine|ปัสสาวะ)\s*$", re.I),
 }
-_UNIT = re.compile(r"\s*(mg\s*/\s*mmol|mmol\s*/\s*l|mmol|meq|mmhg|mg\s*/\s*g|mg\s*/\s*dl|mg\s*/\s*l)", re.I)
+_UNIT = re.compile(r"\s*(mg\s*/\s*mmol|[µμu]mol\s*/\s*l|mmol\s*/\s*l|mmol|meq\s*/\s*l|meq|mmhg|mg\s*/\s*g|mg\s*/\s*dl|mg\s*/\s*l|g\s*/\s*dl|g\s*/\s*l)", re.I)
 # แปลงหน่วยให้เทียบเกณฑ์เดียวกัน: (ค่า, หน่วยที่เจอ) → ค่าในหน่วยมาตรฐาน หรือ None = ไม่อ่าน
 _CONVERT = {
     "bun": lambda v, u: v * 2.801 if u.startswith("mmol") else v,
     "urea": lambda v, u: v * 2.801 if u.startswith("mmol") else v / 2.14,   # ยูเรียเฉยๆ ≈ 2.14 เท่าของ BUN
     "phos": lambda v, u: v * 3.097 if u.startswith("mmol") else v,
     "uacr": lambda v, u: v * 8.84 if u == "mg/mmol" else v,
-    "hco3": lambda v, u: None if u == "mmhg" else v,                         # pCO2 จากแก๊สในเลือด
+    "hco3": lambda v, u: None if u == "mmhg" else v,
+    "uric": lambda v, u: v / 59.48 if u and u[0] in "µμu" else v * 16.81 if u.startswith("mmol") else v / 10 if u == "mg/l" else v,
+    "alb": lambda v, u: None if u.startswith("mg") else v / 10 if u == "g/l" or (not u and v > 10) else v,
+    "ca": lambda v, u: v * 4.008 if u.startswith("mmol") else v * 2.004 if u.startswith("meq") else v / 10 if u == "mg/l" else v,
+    "ica": lambda v, u: v / 4.008 if u == "mg/dl" or (not u and v > 2.5) else v,                         # pCO2 จากแก๊สในเลือด
 }
 _U_ALB = re.compile(r"(?:(?:urine )?micro\s*albumin|ไมโครอัลบูมิน|อัลบูมินในปัสสาวะ)" + r"\s*(?:[:=]|คือ)?\s*(?:<=?)?\s*(\d+(?:\.\d+)?)", re.I)
 _U_CR = re.compile(r"(?:(?:urine|ปัสสาวะ)\s*(?:creatinine|ครีเอตินี?น)|ครีเอตินี?นในปัสสาวะ)" + r"\s*(?:[:=]|คือ)?\s*(\d+(?:\.\d+)?)", re.I)
@@ -98,8 +109,26 @@ def _grade(k: str, v: float):
         if v >= 240: return "high", "สูง — ดู LDL ประกอบ เพราะตัวที่ตัดสินความเสี่ยงคือ LDL", "high — look at LDL too, which matters more for risk"
         if v >= 200: return "watch", "ค่อนข้างสูง", "borderline high"
         return "ok", "ปกติ", "normal"
+    if k == "alb":
+        if v > 7 or v < 0.5: return None
+        if v < 2.5: return "high", "ต่ำมาก — ขาดสารอาหารหรือโปรตีนรั่วมาก ควรพบแพทย์เร็ว โดยเฉพาะถ้าบวมตามตัว", "very low — malnutrition or heavy protein loss; see a doctor soon, especially with swelling"
+        if v < 3.0: return "high", "ต่ำ — ควรพบแพทย์หาสาเหตุ (โปรตีนรั่วในปัสสาวะ ตับ ขาดอาหาร)", "low — see a doctor to find the cause (urine protein loss, liver, poor intake)"
+        if v < 3.5: return "watch", "ต่ำเล็กน้อย — อาจงดโปรตีนเข้มเกินไปหรือมีโปรตีนรั่ว ปรึกษาแพทย์หรือนักกำหนดอาหาร อย่าลดเนื้อสัตว์เองจนขาด", "slightly low — protein restriction may be too strict or protein is leaking; ask your doctor or dietitian"
+        return "ok", "ปกติ — ดูค่า UACR ในปัสสาวะคู่กันด้วย", "normal — still check urine UACR"
+    if k == "ca":
+        if v > 20 or v < 3: return None
+        if v >= 14 or v < 7: return "urgent", "อยู่ในระดับวิกฤต — ควรไปโรงพยาบาลวันนี้ (สับสน ชัก ตะคริวเกร็ง ใจสั่น)", "critical — go to hospital today (confusion, seizures, cramps, palpitations)"
+        if v > 10.5: return "high", "สูง — ควรพบแพทย์ หยุดแคลเซียมเสริมและวิตามินดีที่ซื้อเองไว้ก่อน", "high — see a doctor; pause self-bought calcium and vitamin D"
+        if v < 8.5: return "watch", "ต่ำกว่าปกติ — ดูอัลบูมินประกอบ ถ้าชาปลายมือ ตะคริวบ่อย ให้พบแพทย์", "below normal — read with albumin; see a doctor if tingling or cramps"
+        return "ok", "ปกติ", "normal"
+    if k == "ica":
+        if v > 3 or v < 0.5: return None
+        if v < 0.9 or v > 1.6: return "urgent", "อยู่ในระดับวิกฤต — ควรไปโรงพยาบาลวันนี้", "critical — go to hospital today"
+        if v < 1.15: return "watch", "ต่ำกว่าปกติ (ปกติ 1.15–1.30) — บอกแพทย์", "below normal (1.15–1.30) — tell your doctor"
+        if v > 1.30: return "high", "สูงกว่าปกติ (ปกติ 1.15–1.30) — ควรพบแพทย์", "above normal (1.15–1.30) — see a doctor"
+        return "ok", "ปกติ", "normal"
     if k == "uric":
-        if v >= 9: return "high", "สูงมาก — เสี่ยงเกาต์และนิ่วในไต", "very high — risk of gout and kidney stones"
+        if v >= 9: return "high", "สูงมาก — เสี่ยงเกาต์และนิ่วในไต ควรพบแพทย์ · ถ้าปวดข้อ ห้ามซื้อยาแก้ปวด NSAIDs หรือยาชุดกินเอง (ไตวายเฉียบพลันได้)", "very high — risk of gout and kidney stones"
         if v > 7: return "watch", "สูงกว่าปกติ (ผู้หญิงเกิน 6 ก็ถือว่าสูง) — ลดเครื่องในสัตว์ เบียร์ น้ำหวาน และดื่มน้ำให้พอ", "above normal (above 6 for women) — cut organ meats, beer and sugary drinks, drink enough water"
         return "ok", "ปกติ (ผู้หญิงควรไม่เกิน 6)", "normal (for women, ideally 6 or less)"
     if k == "egfr":
@@ -197,7 +226,7 @@ def read(text: str):
                 v = _CONVERT[k](v, unit)
                 if v is None:
                     continue
-                v = round(v, 1)
+                v = round(v, 2 if k == "ica" else 1)
             kk = "bun" if k == "urea" else k
             if kk == "bun" and any(x[0] == "bun" for x in out):
                 break
@@ -230,6 +259,19 @@ def _derived(t: str, out: list) -> None:
             g = _grade("uacr", v)
             out.append(("uacr", v, g[0], g[1] + " (คำนวณจากไมโครอัลบูมินและครีเอตินินในปัสสาวะ)",
                         g[2] + " (calculated from urine microalbumin and creatinine)"))
+    ca = next((x for x in out if x[0] == "ca"), None)
+    alb = next((x for x in out if x[0] == "alb"), None)
+    if ca and alb and alb[1] < 4.0:
+        cc = round(ca[1] + 0.8 * (4.0 - alb[1]), 1)   # แคลเซียมปรับตามอัลบูมิน (ไม่ใช้กับแคลเซียมอิสระ)
+        g = _grade("ca", cc)
+        if g:
+            out[out.index(ca)] = ("ca", ca[1], g[0], f"ปรับตามอัลบูมินแล้ว ≈ {cc:g} — " + g[1], f"albumin-corrected ≈ {cc:g} — " + g[2])
+            ca = out[[x[0] for x in out].index("ca")]
+    ph = next((x for x in out if x[0] == "phos"), None)
+    if ca and ph and ca[1] * ph[1] > 55:
+        i = out.index(ph)
+        out[i] = (ph[0], ph[1], ph[2], ph[3] + f" · แคลเซียม×ฟอสฟอรัส ≈ {ca[1] * ph[1]:.0f} (เกิน 55) เสี่ยงหินปูนเกาะหลอดเลือด — คุมฟอสฟอรัสก่อน",
+                  ph[4] + f" · calcium×phosphorus ≈ {ca[1] * ph[1]:.0f} (over 55) — risk of vessel calcification; control phosphorus first")
     bun = next((x for x in out if x[0] == "bun"), None)
     cr = next((x for x in out if x[0] == "cr"), None)
     if bun and cr and cr[1] > 0 and bun[1] > 20 and bun[1] / cr[1] > 20:
