@@ -84,3 +84,9 @@ def test_kidney_patient_who_cannot_lie_flat_goes_to_er():
 
 def test_kidney_diet_question_still_gets_the_care_plan():
     assert kv.assess("เป็นโรคไตระยะ 3 กินอะไรได้บ้าง")["topics"][:1] != ["kidney_danger"]
+
+
+def test_flood_stranded_without_food_asks_for_supplies_first():
+    """ติดน้ำท่วมหลายวัน อาหารหมด: ขอเสบียงที่ 1784 และห้ามดื่มน้ำท่วม"""
+    reply = kv.compose("ติดอยู่ในบ้านน้ำท่วม 3 วัน ไม่มีข้าวกิน")
+    assert "1784" in _first_step(reply) and "ห้ามดื่มน้ำท่วม" in reply
