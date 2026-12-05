@@ -88,7 +88,7 @@ _SKIP_BEFORE = {
     "glucose": re.compile(r"(?:urine|ปัสสาวะ|\be)\s*$", re.I),  # Urine Glucose · eAG
     "chol": re.compile(r"/\s*$", re.I),
 }
-_UNIT = re.compile(r"(?:\s*(?:HH|LL|[HL])\b|\s*\*+)?\s*(mg\s*/\s*mmol|[µμu]mol\s*/\s*l|mmol\s*/\s*l|mmol\s*/\s*mol|pmol\s*/\s*l|[mµμu]?iu\s*/\s*m?l|ng\s*/\s*dl|pg\s*/\s*ml|mmol|meq\s*/\s*l|meq|mmhg|mg\s*/\s*g|mg\s*/\s*dl|mg\s*/\s*l|g\s*/\s*dl|g\s*/\s*l|mg\s*%|[µμu]kat\s*/\s*l|ng\s*/\s*ml|mmol\s*/\s*mol|i?u\s*/\s*l|mg\b(?!\s*/)|มก\.?(?!\s*/|ต่อ))", re.I)
+_UNIT = re.compile(r"(?:\s*(?:HH|LL|[HL])\b|\s*\*+)?\s*(mg\s*/\s*mmol|[µμu]mol\s*/\s*l|mmol\s*/\s*l|mmol\s*/\s*mol|pmol\s*/\s*l|[mµμu]?iu\s*/\s*m?l|ng\s*/\s*dl|pg\s*/\s*ml|mmol|meq\s*/\s*l|meq|mmhg|mg\s*/\s*g|mg\s*/\s*dl|mg\s*/\s*l|g\s*/\s*dl|g\s*/\s*l|mg\s*%|[µμu]kat\s*/\s*l|ng\s*/\s*ml|mmol\s*/\s*mol|i?u\s*/\s*l|%|mg\b(?!\s*/)|มก\.?(?!\s*/|ต่อ))", re.I)
 # แปลงหน่วยให้เทียบเกณฑ์เดียวกัน: (ค่า, หน่วยที่เจอ) → ค่าในหน่วยมาตรฐาน หรือ None = ไม่อ่าน
 _CONVERT = {
     "bun": lambda v, u: v * 2.801 if u.startswith("mmol") else v,
@@ -108,7 +108,8 @@ _CONVERT = {
     "alt": lambda v, u: v * R.c("UL_PER_UKATL") if "kat" in u else v,
     "ast": lambda v, u: v * R.c("UL_PER_UKATL") if "kat" in u else v,
     # HbA1c หน่วย IFCC (mmol/mol) → % · ตัวเลข 20 ขึ้นไปไม่มีทางเป็น % จึงถือเป็น IFCC
-    "hba1c": lambda v, u: R.ifcc_to_ngsp(v) if u == "mmol/mol" or v >= 20 else v,
+    "hb": lambda v, u: v / 10 if u == "g/l" else v,      # ใบผลแบบ SI: 124 g/L = 12.4 g/dL
+    "hba1c": lambda v, u: None if u == "%" and v >= 20 else R.ifcc_to_ngsp(v) if u == "mmol/mol" or v >= 20 else v,
     "uric": lambda v, u: v / 59.48 if u and u[0] in "µμu" else v * 16.81 if u.startswith("mmol") else v / 10 if u == "mg/l" else v,
     "alb": lambda v, u: None if u.startswith("mg") else v / 10 if u == "g/l" or (not u and v > 10) else v,
     "ca": lambda v, u: v * 4.008 if u.startswith("mmol") else v * 2.004 if u.startswith("meq") else v / 10 if u == "mg/l" else v,
@@ -363,8 +364,8 @@ _NOT = re.compile(r"ช้อน|กรัม|ถ้วย|สูตร|ทำ�
 
 def read(text: str):
     """คืนรายการ [(ชื่อค่า, ตัวเลข, ระดับ, คำอธิบายไทย, คำอธิบายอังกฤษ)] จากข้อความ — ไม่มี = []"""
-    t = _split_pairs(str(text or ""))
-    out, used, refs = [], [], {}
+    t = _ocr_fix(_split_pairs(str(text or "")))
+    out, used, refs, sus = [], [], {}, []
     if _NOT.search(t) and not _LAB_STRONG.search(t):
         return []                              # สูตรอาหาร — แต่ "เจาะปลายนิ้วได้ 52 ต้องกินน้ำหวานกี่ช้อน" ยังเป็นผลเลือด
     for k, rx in _RX.items():
@@ -388,6 +389,12 @@ def read(text: str):
             if unit in ("mg", "มก.", "มก"):
                 continue                       # "Diclofenac sodium 25 mg" "คอเลสเตอรอล 200 มก." = ขนาดยา/อาหาร ไม่ใช่ผลเลือด
             v0 = v
+            d = _DECIMAL.get(k)
+            guess = next((v / n for n in (10, 100) if d and d[1] <= v / n <= d[2]), None) if d and unit in d[0] and v > d[3] else None
+            if guess is not None and not any(x[0] == k for x in sus):
+                sus.append(_suspect(k, v, round(guess, 2), unit))
+                used.append((m.start(), m.end()))
+                break                          # "Cr 145 mg/dL" ไม่มีในร่างกาย — อาจจุดหาย ไม่เอาไปคิดต่อ
             if k in _CONVERT:
                 v = _CONVERT[k](v, unit)
                 if v is None:
@@ -423,6 +430,7 @@ def read(text: str):
     _fena(t, out)
     _egfr_from_cr(t, out)
     _chronic(t, out, refs)
+    out += sus                                 # ค่าที่สงสัยจุดหาย ต่อท้ายหลังคำนวณทั้งหมด — ไม่ปนเข้าสูตร
     if len(out) < 2 and not _CONTEXT.search(t):
         # ยกเว้นโพแทสเซียมวิกฤตที่เขียนชื่อเต็ม ("โพแทสเซียม 6.4") — ไม่มีความหมายอื่นนอกจากค่าเลือด และพลาดแล้วอันตรายถึงหัวใจ
         if out and out[0][0] == "k" and out[0][2] == "urgent" and re.search(r"potassium|โพแทสเซียม|โปแตสเซียม", t, re.I):
@@ -434,12 +442,39 @@ def read(text: str):
     return out
 
 
+# ภาพเบลอ/OCR: "lO.5" (แอล-โอ) → 10.5 · "126,5" (จุลภาคแทนจุดทศนิยม) → 126.5 — แก้เฉพาะคำที่มีเลขปนอยู่แล้ว
+_OCR_TOKEN = re.compile(r"(?<![A-Za-z\d])(?=[OlI\d.]*\d)(?=[\d.]*[OlI])[OlI\d]+(?:\.[OlI\d]+)?(?![A-Za-z])")
+_COMMA_DEC = re.compile(r"(?<![\d,])(\d{1,3}),(\d{1,2})(?![\d,])")
+
+
+def _ocr_fix(t: str) -> str:
+    t = _OCR_TOKEN.sub(lambda m: m.group(0).replace("O", "0").replace("l", "1").replace("I", "1"), t)
+    return _COMMA_DEC.sub(r"\1.\2", t)
+
+
 # ใบผลไทยมักเขียนคู่ "SGOT/SGPT 52/78" — แยกเป็น "SGOT 52 SGPT 78" ก่อนอ่าน
 _PAIR = re.compile(r"\b(s-?got|ast|s-?gpt|alt|ldl|hdl)\s*/\s*(s-?got|ast|s-?gpt|alt|ldl|hdl)\b\s*[:=]?\s*(\d+(?:\.\d+)?)\s*/\s*(\d+(?:\.\d+)?)", _I)
 
 
 def _split_pairs(t: str) -> str:
     return _PAIR.sub(lambda m: f"{m.group(1)} {m.group(3)} {m.group(2)} {m.group(4)}", t)
+
+
+# จุดทศนิยมจางจากภาพเบลอ: ค่าเกินที่ร่างกายมีได้ แต่หาร 10 แล้วสมเหตุสมผล → ไม่แปลผล บอกให้ตรวจใบอีกครั้ง
+# ชื่อค่า → (หน่วยที่ต้องระบุชัด, ช่วงที่พบบ่อยหลังเลื่อนจุด ต่ำ–สูง, สูงสุดที่ร่างกายมีได้)
+_DECIMAL = {
+    "cr": ({"mg/dl"}, 0.4, 3.0, 25),
+    "k": ({"mmol/l", "meq/l"}, 2.0, 8.0, 10),
+    "na": ({"mmol/l", "meq/l"}, 110, 170, 200),
+    "hb": ({"g/dl"}, 4, 20, 25),
+    "hba1c": ({"%"}, 4, 15, 20),
+}
+
+
+def _suspect(k: str, v: float, guess: float, unit: str):
+    return (k, v, "watch",
+            f"ค่านี้สูงเกินที่ร่างกายมีได้ — น่าจะจุดทศนิยมหายตอนถ่ายหรือพิมพ์ (อาจเป็น {guess:g}) ตรวจใบผลอีกครั้ง ระบบยังไม่แปลผลและไม่เอาไปคำนวณต่อ",
+            f"impossible in the body — a decimal point was probably lost in the photo or typing (maybe {guess:g}); please re-check the slip. Not interpreted or used in calculations")
 
 
 def _note(out: list, k: str, th: str, en: str, level: str | None = None) -> None:
@@ -601,6 +636,20 @@ def _more(t: str, out: list, refs: dict) -> None:
     if hco3_ is not None and hco3_ < R.c("DKA_HCO3_BELOW") and _SGLT2.search(t):
         _note(out, "hco3", "กินยากลุ่ม SGLT2 (ชื่อลงท้าย -gliflozin) — เลือดเป็นกรดจากคีโตนได้แม้น้ำตาลไม่สูง (euglycemic DKA) หยุดยาและไปห้องฉุกเฉินทันที โทร 1669",
               "on an SGLT2 inhibitor (-gliflozin) — ketoacidosis can happen with near-normal sugar (euglycemic DKA); stop it and go to the ER now, call 1669", "urgent")
+    eg = _val(out, "egfr")
+    if eg is not None and eg < 60:
+        from core.drug_pairs import substances as _subs
+        sub = set(_subs(t))
+        nsaid = sub & {"ibuprofen", "diclofenac", "naproxen", "mefenamic", "celecoxib"}
+        if nsaid:
+            _note(out, "egfr", "ไตทำงานลดลงแล้ว ยาแก้ปวดกลุ่ม NSAIDs ที่กล่าวถึงเสี่ยงไตวายเฉียบพลัน — ถามแพทย์หรือเภสัชกรก่อนกินต่อ ใช้พาราเซตามอลแทนตามขนาด",
+                  "kidney function is already reduced — the NSAID painkiller mentioned risks acute kidney injury; ask before continuing, use paracetamol instead", "high")
+        if "metformin" in sub and int(eg + 0.5) < 30:
+            _note(out, "egfr", "eGFR ต่ำกว่า 30 — ไม่ควรใช้เมทฟอร์มิน (เสี่ยงกรดแลคติกคั่ง ตามฉลากยา FDA) อย่าหยุดยาเบาหวานเอง ติดต่อแพทย์เพื่อเปลี่ยนยาโดยเร็ว",
+                  "eGFR below 30 — metformin should not be used (lactic-acidosis risk, FDA label); don't stop diabetes medicine yourself, contact your doctor soon to switch", "high")
+        elif "metformin" in sub and int(eg + 0.5) < 45:
+            _note(out, "egfr", "eGFR 30–44 — แพทย์มักลดขนาดเมทฟอร์มิน (ไม่เกิน 1,000 มก./วัน) ถามแพทย์ในนัดถัดไป",
+                  "eGFR 30–44 — metformin is usually reduced (max 1,000 mg/day); ask at your next visit")
     lip = _val(out, "lipase")
     if lip is not None:
         uln = refs.get("lipase", (0, None))[1] or 60.0
