@@ -99,3 +99,31 @@ def test_dka_bicarbonate_boundary_is_strictly_below_18():
 def test_glucose_factor_single_constant():
     assert lab.GLUCOSE_MG_PER_MMOL == 18.016
     assert got("FBS 10 mmol/L")["glucose"][1] == pytest.approx(180.2, abs=0.05)
+
+
+@pytest.mark.parametrize("kw, want", [
+    (dict(egfr=45), 70), (dict(egfr=29.9), 55), (dict(egfr=30), 70),
+    (dict(egfr=45, ascvd=True), 55),               # เดิมดู eGFR อย่างเดียวจะได้ 70 — หลวมเกิน
+    (dict(egfr=45, diabetes=True), 55), (dict(uacr=30, diabetes=True), 55),
+    (dict(diabetes=True), 70), (dict(egfr=90), None),
+])
+def test_ldl_target_takes_the_strictest(kw, want):
+    r = lab.ldl_target(**kw)
+    assert (r[0] if r else None) == want
+
+
+def test_ldl_note_uses_target():
+    assert "55" in got("ผลเลือด LDL 80 เคยเป็นโรคหัวใจใส่ขดลวด")["ldl"][3]
+
+
+@pytest.mark.parametrize("q, k, v", [
+    ("ผลเลือด FT4 15 pmol/L", "ft4", 1.17), ("ผลเลือด FT3 5 pmol/L", "ft3", 3.26),
+    ("ผลเลือด TSH 2.1 mIU/L", "tsh", 2.1), ("ผลเลือด FT4 1.2 ng/dL", "ft4", 1.2),
+])
+def test_thyroid_units(q, k, v):
+    assert got(q)[k][1] == pytest.approx(v, abs=0.01)
+
+
+def test_thyroid_grades():
+    assert got("ผลเลือด TSH 0.05")["tsh"][2] == "high"
+    assert got("ผลเลือด TSH 12")["tsh"][2] == "high"
