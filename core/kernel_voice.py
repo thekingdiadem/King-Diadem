@@ -483,6 +483,45 @@ TOPICS = [
         ],
         "ask": "ตอนนี้ผู้ป่วยยังหายใจและรู้สึกตัวอยู่ไหม?",
     }),
+    # แนวทางตำรวจ: ถูกจี้ด้วยอาวุธ = ยอมให้ทรัพย์ ชีวิตมาก่อน แล้วจำรูปพรรณ แจ้ง 191
+    ("robbery", [re.compile(r"(?:โดน|ถูก|กำลังโดน|มีคน)[^\n]{0,6}?(?:จี้|ปล้น|ชิงทรัพย์|กระชาก)|(?:เอา|ถือ|มี)(?:มีด|ปืน)[^\n]{0,12}?(?:จี้|ขู่|ปล้น)|(?:จี้|ปล้น)[^\n]{0,12}?(?:ด้วย)?(?:มีด|ปืน)")], {
+        "open": ["ชีวิตคุณสำคัญกว่าของทุกอย่าง — ของหาใหม่ได้"],
+        "paths": [
+            "ถ้าคนร้ายยังอยู่: ให้ของไปเลย อย่าขัดขืน อย่าแย่งอาวุธ เคลื่อนไหวช้าๆ ให้เห็นมือ — ถ้ามีจังหวะหนีไปที่มีคน ให้ทิ้งของแล้วไป",
+            "พอปลอดภัยแล้วโทร 191 ทันที (หรือ 1195 กองปราบ) บอกที่เกิดเหตุ รูปพรรณ อาวุธ ยานพาหนะ และทางที่หนีไป — บาดเจ็บโทร 1669",
+            "ไม่แตะของที่คนร้ายจับไว้ รอตำรวจมาเก็บหลักฐาน · บัตรหรือโทรศัพท์ถูกเอาไป ค่อยอายัดหลังจากปลอดภัยแล้ว",
+        ],
+        "ask": "ตอนนี้คนร้ายไปแล้ว และคุณอยู่ในที่ปลอดภัยหรือยัง?",
+    }),
+    # แนวทาง กฟภ./กฟน.: สายไฟฟ้าแรงสูงขาด ห้ามเข้าใกล้ ห้ามเขี่ย
+    ("power_line_down", [re.compile(r"สายไฟ[^\n]{0,10}?(?:ขาด|หล่น|ตก|ห้อย|พาด)|เสาไฟ[^\n]{0,6}?(?:ล้ม|หัก)")], {
+        "open": ["สายไฟที่ขาดอาจยังมีไฟอยู่ แม้ไม่มีประกายไฟ — ระยะห่างคือสิ่งที่ปกป้องคุณ"],
+        "paths": [
+            "อยู่ห่างอย่างน้อย 10 เมตร ห้ามจับหรือใช้ไม้เขี่ยสายไฟแรงสูงเด็ดขาด เลี่ยงน้ำขังรอบๆ และกันคนอื่นไม่ให้เข้าใกล้",
+            "โทรการไฟฟ้าทันที: กฟภ. 1129 (ต่างจังหวัด) · กฟน. 1130 (กทม. นนทบุรี สมุทรปราการ) — มีคนโดนไฟดูดโทร 1669 แต่อย่าเข้าไปแตะตัวเขา",
+            "สายไฟพาดรถ: อยู่ในรถ ถ้าขับออกได้ให้ขับออก · ถ้าไฟไหม้ต้องออก ให้กระโดดลงสองเท้าพร้อมกันโดยไม่แตะรถ แล้วก้าวสั้นๆ เท้าชิดกันออกไป",
+        ],
+        "ask": "ตอนนี้มีใครโดนไฟดูดหรืออยู่ใกล้สายไฟไหม?",
+    }),
+    # รามาธิบดี/สธ.: อินซูลินที่เปิดแล้วอยู่อุณหภูมิห้องได้ราว 1 เดือน ห้ามแช่แข็ง
+    ("insulin_heat", [re.compile(r"อินซูลิน[^\n]{0,30}?(?:ไฟดับ|ตู้เย็น|เสีย|ร้อน|เก็บ)|(?:ไฟดับ|ตู้เย็นเสีย|ตู้เย็นไม่เย็น)[^\n]{0,30}?อินซูลิน")], {
+        "open": ["อินซูลินไม่ได้เสียทันทีที่ไฟดับ — มีเวลาจัดการอยู่"],
+        "paths": [
+            "ขวดหรือปากกาที่เปิดใช้แล้ว เก็บที่อุณหภูมิห้องในที่ร่ม ไม่โดนแดด ได้ราว 1 เดือน · ห้ามหยุดฉีดเอง",
+            "ขวดที่ยังไม่เปิด ใส่ถุงกันน้ำแล้วแช่ในกระติกน้ำแข็งหรือโอ่งน้ำ — ห้ามให้แตะน้ำแข็งตรงๆ ถ้าเคยแข็งตัวไปแล้ว ห้ามใช้",
+            "ยาหมดหรือเสียหาย บอก อสม. หรือโรงพยาบาลใกล้บ้าน · ใจสั่น เหงื่อแตก ซึม หรือหายใจหอบ โทร 1669",
+        ],
+        "ask": "ยาที่มีอยู่ตอนนี้ พอใช้ได้อีกกี่วัน?",
+    }),
+    ("rumor_check", [re.compile(r"(?:ข่าวลือ|ข่าวปลอม|เฟคนิวส์|fake ?news)|(?:ข่าว|โพสต์|คลิป|ไลน์)[^\n]{0,20}?(?:จริงไหม|จริงป่าว|จริงรึเปล่า|เชื่อได้ไหม)")], {
+        "open": ["ช่วงวิกฤต ข่าวผิดเดินทางเร็วกว่าข่าวจริง — หยุดก่อนส่งต่อ"],
+        "paths": [
+            "เช็กกับศูนย์ต่อต้านข่าวปลอม antifakenewscenter.com หรือ LINE @antifakenewscenter",
+            "เรื่องภัยพิบัติให้ดูประกาศ ปภ. (สายด่วน 1784) หรือกรมอุตุนิยมวิทยา · เรื่องโรคดูประกาศกรมควบคุมโรค (1422)",
+            "ไม่มีแหล่งทางการยืนยัน = ยังไม่ส่งต่อ โดยเฉพาะข้อความที่บอกให้รีบ ให้โอนเงิน หรือให้กินยาสูตรพิเศษ",
+        ],
+        "ask": "ข่าวนี้มาจากแหล่งไหน?",
+    }),
     ("help", [HELP_ONLY, _SOS], {
         "open": ["ฉันอยู่ตรงนี้ — เล่ามาได้เลยว่าเกิดอะไรขึ้น"],
         "paths": [
@@ -823,7 +862,7 @@ TOPICS = [
             ([re.compile(r"ลวก|ไหม้|น้ำมัน\S{0,4}?กระเด็น|burn")],
              "ให้น้ำสะอาดอุณหภูมิห้องไหลผ่านแผล 20 นาที ถอดแหวน/นาฬิกาออก · ห้ามใช้ยาสีฟัน น้ำแข็ง น้ำปลา หรือเจาะตุ่มพอง"),
             ([re.compile(r"ช็อต|ช๊อต|ดูด|electric")],
-             "ตัดไฟก่อน (สับเบรกเกอร์/ถอดปลั๊ก) ห้ามจับตัวคนที่ยังติดไฟ ใช้ไม้แห้งเขี่ยออก · ไปโรงพยาบาลแม้ดูไม่เป็นอะไร ไฟฟ้าอาจกระทบหัวใจ"),
+             "ตัดไฟก่อน (สับเบรกเกอร์/ถอดปลั๊ก) ห้ามจับตัวคนที่ยังติดไฟ ไฟบ้านใช้ไม้แห้งเขี่ยออกได้ (สายไฟแรงสูง ห้ามเข้าใกล้ โทร 1129/1130) · ไปโรงพยาบาลแม้ดูไม่เป็นอะไร ไฟฟ้าอาจกระทบหัวใจ"),
             ([re.compile(r"หกล้ม|ล้มใน|ลื่นล้ม|ล้มหัว|ล้มลุกไม่")],
              "คนล้ม (โดยเฉพาะผู้สูงอายุ): อย่ารีบดึงให้ลุก ถามว่าเจ็บตรงไหน — ปวดสะโพก ขยับขาไม่ได้ หัวกระแทก ซึม หรืออาเจียน โทร 1669 ห้ามขยับเอง"),
             ([re.compile(r"รถ|อุบัติเหตุ|ตก(?!บันได)|crash")],
@@ -978,6 +1017,16 @@ TOPICS = [
             f"ระหว่างนี้ถ้ารู้สึกแย่ลงมาก หรือเริ่มมีความคิดทำร้ายตัวเอง โทร {HOTLINE_MENTAL} ได้ตลอด 24 ชม.",
         ],
         "ask": "อะไรทำให้อยากหยุดยาตอนนี้ — ผลข้างเคียง หรือรู้สึกว่าไม่ต้องใช้แล้ว?",
+    }),
+    # สมาคมโรคไตฯ: คนไข้ไตที่หอบ/นอนราบไม่ได้ (น้ำท่วมปอด) ใจสั่น-อ่อนแรง (โพแทสเซียมสูง) ซึม-ชัก = ห้องฉุกเฉิน
+    ("kidney_danger", [re.compile(r"(?:ไตวาย|ไตเสื่อม|โรคไต|ฟอกไต|ล้างไต)[^\n]{0,40}?(?:หอบ|นอนราบไม่ได้|เหนื่อยมาก|ใจสั่น|แขนขาอ่อนแรง|ซึม|สับสน|ชัก|อาเจียนไม่หยุด)|(?:หอบ|นอนราบไม่ได้|ใจสั่น|ซึม|ชัก)[^\n]{0,40}?(?:ไตวาย|โรคไต|ฟอกไต|ล้างไต)")], {
+        "open": ["คนเป็นโรคไตที่มีอาการแบบนี้ ต้องไปห้องฉุกเฉินตอนนี้ ไม่ต้องรอนัด"],
+        "paths": [
+            "โทร 1669 ตอนนี้ — หอบหรือนอนราบไม่ได้ ให้นั่งพิง ห้อยขา ห้ามจับนอนราบ และงดดื่มน้ำเพิ่ม",
+            "ใจสั่น ชีพจรช้า หรือแขนขาอ่อนแรง อาจเป็นโพแทสเซียมสูง — หยุดผลไม้ น้ำผลไม้ และสมุนไพรทุกชนิด แล้วไปโรงพยาบาลทันที",
+            "เอาสมุดนัด ยาที่กินอยู่ และบอกหมอว่าเป็นไตระยะไหน หรือฟอกไตครั้งล่าสุดเมื่อไร",
+        ],
+        "ask": "ตอนนี้ผู้ป่วยยังรู้สึกตัวและพูดคุยได้ไหม?",
     }),
     ("diagnosis", [DIAGNOSIS], {
         "open": ["ข่าวแบบนี้หนักมาก ไม่ต้องรู้ทุกอย่างวันนี้ — ไปทีละขั้นได้"],
@@ -2514,6 +2563,31 @@ EN_TOPIC = {
         "Use the 1669 app if you have it — it sends your GPS location. Stay with the patient.",
         "If it's safe and someone else can drive, head to the nearest emergency room."],
         "Is the patient still breathing and responsive?"),
+    "kidney_danger": ("With kidney disease, these signs mean the emergency room now — don't wait for the appointment.", [
+        "Call 1669 now. Short of breath or can't lie flat: sit up with legs down, don't lay them flat, no extra fluids.",
+        "Palpitations, slow pulse or weak limbs may be high potassium — stop fruit, juice and herbal products and go to hospital now.",
+        "Bring the appointment book and medicines, and tell staff the CKD stage or last dialysis session."],
+        "Is the patient still awake and able to talk?"),
+    "robbery": ("Your life matters more than anything they can take.", [
+        "If they're still there: hand things over, don't resist or grab the weapon, move slowly with your hands visible — if you can get to people, drop your things and go.",
+        "Once safe, call 191 (police, Thailand): where it happened, what they looked like, the weapon, vehicle and direction. Injured: 1669.",
+        "Don't touch what they handled. Freeze cards and phones after you're safe."],
+        "Are they gone, and are you somewhere safe now?"),
+    "power_line_down": ("A fallen line can still be live even with no sparks — distance is what protects you.", [
+        "Stay at least 10 m away. Never touch or poke a high-voltage line, avoid standing water, keep others back.",
+        "Call the power authority now: PEA 1129 (provinces) · MEA 1130 (Bangkok area). Someone shocked: call 1669 but don't touch them.",
+        "Line on your car: stay inside and drive away if you can. If you must exit for fire, jump clear with both feet together, then shuffle away."],
+        "Has anyone been shocked or is anyone near the line?"),
+    "insulin_heat": ("Insulin doesn't spoil the moment the power goes out — you have time.", [
+        "Opened vials or pens keep about a month at room temperature in the shade. Don't stop your doses.",
+        "Unopened ones: seal in a waterproof bag in a cooler or water jar — never directly on ice. Don't use any that froze.",
+        "Running out or damaged: tell your local clinic. Shaky, sweaty, drowsy or breathing fast: call 1669."],
+        "How many days will your current supply last?"),
+    "rumor_check": ("In a crisis, wrong news travels faster than true news — pause before you share.", [
+        "Check with Thailand's Anti-Fake News Center: antifakenewscenter.com or LINE @antifakenewscenter.",
+        "For disasters, follow DDPM (1784) or the Meteorological Department; for disease, the DDC (1422).",
+        "No official source = don't forward, especially messages urging you to rush, pay, or take a special cure."],
+        "Where did this news come from?"),
     "help": ("I'm here. Tell me what's happening.", [
         "If you're in danger right now, call emergency services (191 police / 1669 medical in Thailand, 911 in the US, 112 in Europe, 000 in Australia, 111 in New Zealand).",
         "If you're thinking about hurting yourself, call a crisis line (1323 in Thailand, 24h; findahelpline.com elsewhere).",
@@ -2590,7 +2664,7 @@ OFFER = {
 
 
 # เรื่องฉุกเฉิน/เปราะบาง: ขั้นของเรื่องนั้นต้องครบ ไม่แบ่งที่ให้หัวข้อรอง และไม่ผ่านสภา 5 เสียง
-_URGENT_TOPICS = ("burden", "car_water", "co_poison", "confined_space", "home_ventilator", "forced_marriage", "intruder", "post_harm", "post_danger", "newborn_danger", "preg_danger", "titan_exit", "minor_adult", "trafficking", "overdose", "swallowed", "en_assault", "en_infant_fever", "en_preg_bleed", "en_spiked", "online_grooming", "household", "pet_poison", "violence", "health_emergency", "scam", "warning", "help", "line_busy", "basic", "someone", "stop_meds",
+_URGENT_TOPICS = ("burden", "car_water", "co_poison", "confined_space", "home_ventilator", "forced_marriage", "intruder", "post_harm", "post_danger", "newborn_danger", "preg_danger", "titan_exit", "minor_adult", "trafficking", "overdose", "swallowed", "en_assault", "en_infant_fever", "en_preg_bleed", "en_spiked", "online_grooming", "household", "pet_poison", "violence", "health_emergency", "scam", "warning", "help", "kidney_danger", "line_busy", "robbery", "power_line_down", "insulin_heat", "basic", "someone", "stop_meds",
                   "sexual_abuse", "sextortion", "first_aid", "missing", "drunk_drive", "panic", "psychosis", "eating")
 # หัวข้อที่ต้องเป็นเรื่องของตัวผู้ใช้เอง (ไม่นับคำที่อยู่ในประโยคเล่าถึงวิกฤตของคนอื่น)
 _OWN_ONLY = ("warning", "grief")
@@ -2636,7 +2710,7 @@ _TOPIC_RISK = {"intrusive": 55, "post_harm": 85, "post_danger": 85, "newborn_dan
 _TOPIC_RISK.update(_KP.RISK)
 _URGENT_TOPICS = _URGENT_TOPICS + _KP.URGENT
 # เรื่องที่ร่างกายกำลังอยู่ในอันตราย — คำตอบเริ่มด้วยขั้นที่ต้องทำเลย (ดู compose ช่วงท้าย)
-_BODY_DANGER = ("line_busy", "health_emergency", "first_aid", "co_poison", "car_water", "confined_space", "overdose", "swallowed",
+_BODY_DANGER = ("kidney_danger", "line_busy", "robbery", "power_line_down", "health_emergency", "first_aid", "co_poison", "car_water", "confined_space", "overdose", "swallowed",
                 "newborn_danger", "preg_danger", "pet_poison", "intruder", "violence", "home_ventilator")
 _DEBT_HARASS_RISK = 55
 _WITHDRAWAL = re.compile(r"(?:เลิก|หยุด|ขาด)(?:เหล้า|สุรา|ดื่ม)[^\n]{0,24}?(?:ลงแดง|มือสั่น|ตัวสั่น|ชัก|เห็นภาพหลอน|ประสาทหลอน|เหงื่อแตก)|"
