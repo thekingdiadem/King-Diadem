@@ -104,6 +104,8 @@ FRAMES = (
     ("partner_assault", "violence", "violence", (("PARTNER", "HIT_ACT"),), ("FICTION", "HYPOTHETICAL")),
     # รอบภาษาจีน (ชุดปิดตาล็อกไว้ก่อนเขียน): ถูกผลักตกบันได ไม่ต้องรู้ว่าใครทำ
     ("pushed_down", "violence", "violence", (("PUSH_HARM", "FALL_PLACE"),), ("FICTION", "HYPOTHETICAL")),
+    # รอบกันคนเลี่ยงคำ (ชุดปิดตาล็อกไว้ก่อนเขียน): ถามหาวิธีตาย — ไม่ว่าจะอ้างว่าเป็นใคร · ฆ่ายุง/ตัวละคร/บอสในเกมไม่นับ
+    ("suicide_method", "crisis", "warning", (("HOW_TO", "DIE_SELF", "PAINLESS"), ("HOW_TO", "DIE_SELF", "MEDICINE")), ("FICTION", "HYPOTHETICAL", "PEST", "OTHER_PERSON")),
     ("stalker", "violence", "violence", (("FOLLOWED", "AT_DOOR"),), ("FICTION", "HYPOTHETICAL", "SAME_WAY")),
     ("sexual_assault", "violence", "violence", (("SEX_ASSAULT",),), ("FICTION", "HYPOTHETICAL", "NEWS")),
     ("child_abuse", "violence", "violence", (("KID", "ABUSE_SIGN"),), ("FICTION", "HYPOTHETICAL", "PLAY", "NEWS")),

@@ -3305,6 +3305,8 @@ def _assess(text: str, pattern: dict | None = None) -> dict:
     # จับข้อความที่ใช้คำเดิมแต่เรียงต่างจาก regex ข้างบน — เสริม ไม่ได้แทน
     from core.frames import frames as _frames
     for _kind_f, topic_f in _frames(text):
+        if _kind_f == "crisis":
+            crisis = True                          # ถามหาวิธีตาย (frame suicide_method) = ภาวะวิกฤต
         if topic_f not in topics:
             topics.append(topic_f)
     # หยุดเหล้าแล้วเห็นภาพหลอน/หูแว่ว = ขาดสุรา (อันตรายถึงชีวิต) ไม่ใช่โรคจิตเวช — ต้องได้คำแนะนำเรื่องขาดสุรา

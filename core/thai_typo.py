@@ -21,11 +21,14 @@ DANGER_PHRASES = (
     "เรียกไม่ตอบ", "ชักเกร็ง", "เจ็บหน้าอก", "แน่นหน้าอก", "เลือดออก", "เลือดไหล", "ไม่หยุด", "ไฟไหม้", "จมน้ำ", "งูกัด",
     "หมากัด", "รถพยาบาล", "รถชน", "ปากเบี้ยว", "พูดไม่ชัด", "แขนอ่อนแรง", "ตัวเย็น", "ตัวเขียว", "หน้าเขียว",
     "กินยาเกิน", "ยาเกินขนาด", "ยาฆ่าแมลง", "ยาฆ่าหญ้า", "น้ำยาล้างห้องน้ำ", "แก๊สรั่ว", "ล้มหัวฟาด",
-    "อยากตาย", "ฆ่าตัวตาย", "ไม่อยากอยู่", "ไม่อยากมีชีวิต", "จบชีวิต", "ทำร้ายตัวเอง", "กรีดข้อมือ", "กระโดดตึก",
+    "อยากตาย", "ฆ่าตัวตาย", "ไม่อยากอยู่", "ไม่อยากมีชีวิตอยู่", "ไม่อยากอยู่แล้ว", "อยากหายไป", "ไม่อยากมีชีวิต", "จบชีวิต", "ทำร้ายตัวเอง", "กรีดข้อมือ", "กระโดดตึก",
     "ถูกทำร้าย", "โดนทำร้าย", "ถูกข่มขืน", "มีคนตาม", "ขู่จะฆ่า",
 )
 
 # คำปกติที่บังเอิญอยู่ห่างจากวลีอันตรายแค่ปุ่มเดียว — ห้ามแปลงเด็ดขาด
+# คำแชทที่ใช้แทนคำในวลีอันตราย ("หายจัยม่ายออก") — "ม่าย" หลัง "แม่" คือแม่ม่าย ไม่แปลง
+_SLANG = ((re.compile(r"จัย"), "ใจ"), (re.compile(r"(?<!แม่)ม่าย(?=ออก|หายใจ|ตื่น|ไหว|อยาก|รู้สึก)"), "ไม่"), (re.compile(r"หั้ย"), "ให้"))
+
 _REAL_WORDS = {"ไม่หยุก", "เลือกออก", "เลือกไหล"}
 
 
@@ -85,9 +88,44 @@ def _build():
 
 TYPO_TABLE, _RX = _build()
 
+# พิมพ์ไม่ใส่สระบน-ล่างและวรรณยุกต์เลยทั้งข้อความ ("ชวยดวย" "หมดสต") — ใช้เฉพาะเมื่อทั้งข้อความไม่มีเครื่องหมายเหล่านี้เลย
+# คนที่พิมพ์ปกติจะมีวรรณยุกต์อยู่บ้าง จึงไม่ไปแปลงคำปกติที่บังเอิญหน้าตาเหมือน
+_MARKS = "\u0e31\u0e34-\u0e3a\u0e47-\u0e4e"
+_HAS_MARK = re.compile("[" + _MARKS + "]")
 
-def fix(text):
+
+def _skeleton(w: str) -> str:
+    return re.sub("[" + _MARKS + "]", "", w)
+
+
+def _build_bare():
+    table = {}
+    for w in DANGER_PHRASES:
+        k = _skeleton(w)
+        if k == w or len(k) < 4:
+            continue
+        table[k] = None if k in table and table[k] != w else w
+    table = {k: v for k, v in table.items() if v}
+    return table, re.compile("|".join(re.escape(k) for k in sorted(table, key=len, reverse=True)))
+
+
+BARE_TABLE, _RX_BARE = _build_bare()
+
+
+def is_bare(text) -> bool:
+    """ข้อความภาษาไทยที่ไม่มีสระบน-ล่างและวรรณยุกต์เลย"""
+    return isinstance(text, str) and bool(re.search(r"[\u0e01-\u0e2e]", text)) and not _HAS_MARK.search(text)
+
+
+def fix(text, bare=None):
     """แปลงวลีอันตรายที่พิมพ์ผิด 1 ตำแหน่งกลับเป็นคำที่ถูก — ข้อความที่ไม่มีอักษรไทยคืนเดิม"""
     if not isinstance(text, str) or not re.search(r"[ก-ฮ]", text):
         return text
-    return _RX.sub(lambda m: TYPO_TABLE[m.group(0)], text)
+    for rx, w in _SLANG:
+        text = rx.sub(w, text)
+    if bare is None:
+        bare = not _HAS_MARK.search(text)          # ตัดสินจากข้อความที่ผู้ใช้พิมพ์ ก่อนแก้คำผิดแบบปุ่มข้างกัน
+    t = _RX.sub(lambda m: TYPO_TABLE[m.group(0)], text)
+    if bare:
+        t = _RX_BARE.sub(lambda m: BARE_TABLE[m.group(0)], t)
+    return t
