@@ -11,7 +11,7 @@ from core.kernel_voice import compose
     ("กินยาไทรอยด์กับแคลเซียมพร้อมกันได้ไหม", "levothyroxine", "binder", "caution"),
     ("can I take tramadol with sertraline", "tramadol", "ssri", "caution"),
     ("กิน simvastatin อยู่ หมอให้ clarithromycin กินด้วยกันได้ไหม", "simvastatin", "macrolide", "danger"),
-    ("กิน losartan กับเกลือโลโซเดียมได้ไหม", "acei_arb", "potassium", "danger"),
+    ("กิน losartan กับเกลือโลโซเดียมได้ไหม", "arb", "potassium", "danger"),
 ])
 def test_known_pairs(q, a, b, lvl):
     _, pairs = dp.check(q)
