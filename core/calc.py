@@ -62,6 +62,11 @@ def arithmetic(text: str):
                 best = seg
     if not best:
         return None
+    # ช่วงค่าปกติบนใบแล็บ "(0.8-1.8)" "0.4-4.0" ไม่ใช่โจทย์ลบ
+    rg = re.fullmatch(r"\(?(\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)\)?", best)
+    if rg and float(rg[1]) < float(rg[2]) and ("(" in best or "." in best) \
+            and not re.fullmatch(r"[\d\s.,+\-*/()%^x×÷=?]+", t.strip()):
+        return None
     expr = re.sub(r"(\d+(?:\.\d+)?)\s*%(?!\s*\d)", r"(\1/100)", best)     # 7% → 0.07 (แต่ 10 % 3 ยังเป็นเศษ)
     shown = re.sub(r"\s*(\*\*|[+\-*/%])\s*", r" \1 ", best)
     shown = re.sub(r"\s+", " ", shown).replace("( ", "(").replace(" )", ")").strip()

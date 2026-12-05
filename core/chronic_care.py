@@ -63,6 +63,7 @@ def gfr_category(egfr: float | None) -> str | None:
     """ระยะ G ตาม KDIGO: G1 ≥90 · G2 60–89 · G3a 45–59 · G3b 30–44 · G4 15–29 · G5 <15"""
     if egfr is None:
         return None
+    egfr = int(float(egfr) + 0.5)      # สมาคมโรคไตแห่งประเทศไทย 2565: ปัดเป็นจำนวนเต็มก่อนจัดระยะ (59.64 → 60 = G2)
     for limit, cat in ((90, "G1"), (60, "G2"), (45, "G3a"), (30, "G3b"), (15, "G4")):
         if egfr >= limit:
             return cat
@@ -158,14 +159,15 @@ def a1c_target(age, frail: bool = False, hypo_history: bool = False) -> float:
     return 8.0 if (old or frail or hypo_history) else 7.0
 
 
-def ldl_target(diabetes: bool, cvd: bool, ckd: bool | None, age=None) -> int:
-    """เป้าหมาย LDL (mg/dL): เคยเป็นโรคหัวใจ/สมองขาดเลือด < 55 · เบาหวานหรือโรคไต < 100
-    (บางคนที่เสี่ยงสูงหมออาจตั้ง < 70) · ทั่วไป < 130"""
-    if cvd:
-        return 55
-    if diabetes or ckd:
-        return 100
-    return 130
+def ldl_target(diabetes: bool, cvd: bool, ckd: bool | None, age=None, egfr=None, uacr=None, dialysis: bool = False) -> int:
+    """เป้าหมาย LDL (mg/dL) — ใช้สูตรเดียวกับ core/lab_rules.ldl_target (ESC/EAS เลือกเข้มที่สุด)
+    เคยเป็นโรคหัวใจ/สมองขาดเลือด, eGFR < 30, เบาหวาน+ไตเสื่อม < 55 · เบาหวานหรือไตเสื่อม < 70 · ทั่วไป < 130
+    รู้แค่ว่าเป็นโรคไตแต่ไม่รู้ eGFR → ถือเป็นระยะ 30–59"""
+    from core import lab_rules as _R
+    if egfr is None and ckd:
+        egfr = 45
+    r = _R.ldl_target(egfr=egfr, uacr=uacr, diabetes=diabetes, ascvd=cvd, on_dialysis=dialysis)
+    return int(r[0]) if r else 130
 
 
 def statin_discussion(age, diabetes: bool, ckd: bool | None, cvd: bool, dialysis: bool = False) -> bool:
@@ -678,7 +680,8 @@ def plan(profile: dict | None, lang: str = "th") -> dict:
         targets["hba1c"] = {"now": a1c, "goal": goal}
         lines.append(_t("a1c_target", lang, t=_fmt(goal), v=_fmt(a1c) if a1c is not None else "?"))
     ldl = _num(p.get("ldl"), 10, 600)
-    goal_ldl = ldl_target(diabetes, cvd, ckd, p.get("age"))
+    goal_ldl = ldl_target(diabetes, cvd, ckd, p.get("age"), egfr=egfr if ckd else None,
+                          uacr=_num(p.get("uacr"), 0, 100000), dialysis=dialysis)
     if ldl is not None or diabetes or cvd or ckd:
         targets["ldl"] = {"now": ldl, "goal": goal_ldl}
         lines.append(_t("ldl_target", lang, t=goal_ldl, v=_fmt(ldl) if ldl is not None else "?"))
@@ -731,7 +734,7 @@ _PARSE = {
     "hba1c": re.compile(r"(?:hba1c|a1c|น้ำตาลสะสม)\D{0,8}" + _NUM, re.I),
     "ldl": re.compile(r"\bldl\b\D{0,8}" + _NUM, re.I),
     # "เป็นเบาหวานมา 10 ปี" คือระยะเวลา ไม่ใช่อายุ — ตัวเลขลอยๆ + ปี ต้องไม่ตามหลัง มา/นาน/เป็น/for
-    "age": re.compile(r"(?:อายุ|age)\s*[:=：]?\s*" + _NUM + r"|(?<![\d.,])(?<!มา )(?<!มา)(?<!นาน )(?<!นาน)(?<!for )(?<!เป็น )(?<!เป็น)" + _NUM
+    "age": re.compile(r"(?:อายุ|age|i'?m|i am)\s*[:=：]?\s*" + _NUM + r"(?![\d.,])(?!\s*(?:kg|cm|mg|%|lbs?|times?|days?|weeks?|months?))|(?<![\d.,])(?<!มา )(?<!มา)(?<!นาน )(?<!นาน)(?<!for )(?<!เป็น )(?<!เป็น)" + _NUM
                       + r"\s*(?:ปี(?!ก่อน|ที่แล้ว)|ขวบ|y\b|yrs?\b|years? old|yo\b|tuổi|岁|歳|살|años)", re.I),
     "weight_kg": re.compile(r"(?:หนัก|น้ำหนัก|weigh\w*)\s*" + _NUM + r"|" + _NUM + r"\s*(?:กก|kg|กิโล)", re.I),
 }
