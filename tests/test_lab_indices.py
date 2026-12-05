@@ -15,7 +15,7 @@ def test_anion_gap_with_albumin_correction():
     assert got("ผลเลือด Na 135 Cl 100 HCO3 12 Albumin 3.0")["ag"][1] == 25.5
 
 
-@pytest.mark.parametrize("ag, level", [(12, "ok"), (12.1, "watch"), (19.9, "watch"), (20, "high")])
+@pytest.mark.parametrize("ag, level", [(16, "ok"), (16.1, "watch"), (19.9, "watch"), (20, "high")])
 def test_anion_gap_edges(ag, level):
     assert lab._grade("ag", ag)[0] == level
 

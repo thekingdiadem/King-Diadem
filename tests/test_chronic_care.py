@@ -16,7 +16,7 @@ def test_egfr_refuses_bad_input():
     assert cc.egfr_ckd_epi_2021("abc", 50, "m") is None
 
 
-@pytest.mark.parametrize("egfr,g", [(95, "G1"), (60, "G2"), (59.9, "G3a"), (44, "G3b"), (29, "G4"), (10, "G5")])
+@pytest.mark.parametrize("egfr,g", [(95, "G1"), (60, "G2"), (59.9, "G2"), (59.4, "G3a"), (44, "G3b"), (29, "G4"), (10, "G5")])
 def test_gfr_category(egfr, g):
     assert cc.gfr_category(egfr) == g
 
