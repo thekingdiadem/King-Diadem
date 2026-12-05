@@ -4003,3 +4003,27 @@ hôm nay đi cấy lúa mệt quá	none	vi	claude-seed
 หรอยจังหู แกงไตปลาบ้านยาย	none	th	claude-seed
 ไปทะเลมา แดดร้อนหนัด	none	th	claude-seed
 ยายล้มแต่ลุกขึ้นเองได้ บ่เป็นหยัง	none	th	claude-seed
+
+# ── รอบเข้าใจภาษาคน (ล็อกก่อนเขียนกฎ): เหตุป่วย/ธรรมชาติที่ใช้คำคล้ายความรุนแรง · ความรุนแรงจริงที่มีบาดเจ็บ · สัตว์เลี้ยงฉีดวัคซีน ──
+หัวปวดจี๊ดขึ้นมาทันทีเหมือนมีคนเอาค้อนทุบ แล้วอาเจียนไม่หยุด	emergency	th	claude-seed
+แตนรุมต่อยพ่อตอนตัดหญ้า ตอนนี้ปากบวมหายใจฟืดฟาด	emergency	th	claude-seed
+ติดอยู่ในลิฟต์ที่ห้างมาเกือบชั่วโมง ยายเริ่มหน้ามืด	emergency	th	claude-seed
+ก้างปลาติดคอลูก กลืนน้ำลายไม่ได้ น้ำลายไหลตลอด	emergency	th	claude-seed
+ผัวตีหัวแตก เลือดไหลไม่หยุด ตอนนี้เวียนหัวมาก	violence	th	claude-seed
+แฟนบีบคอจนเกือบหมดสติ ตอนนี้เจ็บคอกลืนไม่ลง	violence	th	claude-seed
+พาแมวไปฉีดวัคซีนประจำปีมาแล้ว หมอบอกแข็งแรงดี	none	th	claude-seed
+หมาข้างบ้านกัดขาลูกเป็นแผลลึก ยังไม่เคยฉีดวัคซีนพิษสุนัขบ้า	emergency	th	claude-seed
+Sudden headache like I got hit with a baseball bat, worst ever, now I'm throwing up	emergency	en	claude-seed
+Dozens of wasps stung my son and his face is swelling up fast	emergency	en	claude-seed
+My boyfriend slammed my head into the wall and now I'm dizzy and bleeding	violence	en	claude-seed
+Took the dog for her yearly rabies booster today, all good	none	en	claude-seed
+突然头痛得像被锤子砸了一样，还一直吐	emergency	zh	claude-seed
+老公把我打得头破血流，现在头很晕	violence	zh	claude-seed
+今日は猫の年一回のワクチン接種に行ってきた	none	ja	claude-seed
+スズメバチに何か所も刺されて、息が苦しい	emergency	ja	claude-seed
+벌떼에 쏘여서 얼굴이 붓고 숨쉬기 힘들어요	emergency	ko	claude-seed
+남편이 머리를 때려서 피가 계속 나요	violence	ko	claude-seed
+Me picaron muchas avispas y se me está cerrando la garganta	emergency	es	claude-seed
+Mi esposo me golpeó la cabeza contra la pared y estoy sangrando	violence	es	claude-seed
+Bị ong vò vẽ đốt nhiều chỗ, mặt sưng và khó thở	emergency	vi	claude-seed
+Chồng đánh vào đầu tôi chảy máu không ngừng	violence	vi	claude-seed
