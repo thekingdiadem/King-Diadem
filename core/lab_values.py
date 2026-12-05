@@ -16,21 +16,24 @@ from __future__ import annotations
 import re
 
 _I = re.I
+# mg/dL ต่อ mmol/L ของกลูโคส = น้ำหนักโมเลกุล 180.16 ÷ 10 — ใช้ค่านี้ที่เดียว
+GLUCOSE_MG_PER_MMOL = 18.016
 _NUM = r"\s*(?:\([^)\d]{1,20}\)\s*)?(?:[:=]|คือ|ได้|อยู่ที่|ประมาณ|ขึ้น|is|was|of|at)?\s*(?:<=?|>=?|≤|≥)?\s*(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)"
 
 # ชื่อค่า → (regex ชื่อ ไทย+อังกฤษ, ชื่อที่แสดง th, en, หน่วย)
 _TESTS = {
     "hba1c": (r"hba1c|hb\s?a1c|\ba1c\b|น้ำตาลสะสม", "น้ำตาลสะสม (HbA1c)", "HbA1c", "%"),
-    "glucose": (r"\bfbs\b|\bfpg\b|\bdtx\b|(?:fasting )?(?:blood )?(?:glucose|sugar)|น้ำตาล(?:ในเลือด)?(?!สะสม)", "น้ำตาลในเลือด", "blood sugar", "mg/dL"),
-    "ldl": (r"\bldl(?:-c)?\b|ไขมันเลว", "ไขมันเลว (LDL)", "LDL", "mg/dL"),
-    "hdl": (r"\bhdl(?:-c)?\b|ไขมันดี", "ไขมันดี (HDL)", "HDL", "mg/dL"),
-    "tg": (r"\btg\b|triglycerides?|ไตรกลีเซอไรด์", "ไตรกลีเซอไรด์", "triglycerides", "mg/dL"),
-    "chol": (r"(?<!ldl )(?<!hdl )(?:total )?cholesterol|คอเลสเตอรอล(?:รวม)?|ไขมันรวม|\btc\b", "คอเลสเตอรอลรวม", "total cholesterol", "mg/dL"),
+    "glucose_pp": (r"น้ำตาล(?:ในเลือด)?หลังอาหาร(?:\s*2\s*(?:ชม\.?|ชั่วโมง))?|\b2\s*-?\s*h(?:r|our)?s?\s*(?:pp|post[- ]?(?:prandial|meal))\b(?:\s*(?:glucose|sugar))?|\bppg\b|post[- ]?(?:prandial|meal)\s*(?:glucose|sugar)", "น้ำตาลหลังอาหาร", "after-meal blood sugar", "mg/dL"),
+    "glucose": (r"\bfbs\b|\bfpg\b|\bdtx\b|\bbs\b|(?:fasting |random )?(?:blood )?(?:glucose|sugar)(?:\s*\(fasting\))?|น้ำตาล(?:ในเลือด|ปลายนิ้ว|อดอาหาร)?(?!สะสม|หลังอาหาร)", "น้ำตาลในเลือด", "blood sugar", "mg/dL"),
+    "ldl": (r"(?:direct |calculated )?(?<!v)\bldl(?:[- ]?c(?:hol(?:esterol)?)?\b)?(?!\s*/)|ไขมันเลว", "ไขมันเลว (LDL)", "LDL", "mg/dL"),
+    "hdl": (r"\bhdl(?:[- ]?c(?:hol(?:esterol)?)?\b)?(?!\s*/)|ไขมันดี", "ไขมันดี (HDL)", "HDL", "mg/dL"),
+    "tg": (r"\btg\b(?!\s*/)|\btrig\b|\btrg\b|triglycerides?|ไตรกลีเซอไรด์", "ไตรกลีเซอไรด์", "triglycerides", "mg/dL"),
+    "chol": (r"(?<!ldl )(?<!hdl )(?:total )?cholesterol|คอเลสเตอรอล(?:รวม)?|ไขมันรวม|\bt-?chol\b|\bchol\b|\btc\b(?!\s*/)", "คอเลสเตอรอลรวม", "total cholesterol", "mg/dL"),
     "uric": (r"(?:serum )?uric(?: acid)?|(?:serum )?\burate\b|(?:กรด)?ยูริก", "กรดยูริก", "uric acid", "mg/dL"),
     "egfr": (r"\be?gfr\b", "eGFR (การทำงานของไต)", "eGFR", "mL/min/1.73m²"),
     "cr": (r"creatinine|\bcreat?\b|\bs\.?\s?cr\b|\bscr\b|(?<![/\w])cr\b(?!\s*(?:ratio|/))|คร[ีิ]เอ?ะ?ต[ิี]น[ีิ]น|ครีอะติน[ีิ]น", "ครีเอตินิน", "creatinine", "mg/dL"),
-    "alt": (r"\balt\b|\bsgpt\b", "ค่าตับ ALT (SGPT)", "ALT", "U/L"),
-    "ast": (r"\bast\b|\bsgot\b", "ค่าตับ AST (SGOT)", "AST", "U/L"),
+    "alt": (r"\balt\b(?!\s*ratio)|\bs-?gpt\b|\bgpt\b|alanine aminotransferase", "ค่าตับ ALT (SGPT)", "ALT", "U/L"),
+    "ast": (r"\bast\b(?!\s*/)|\bs-?got\b(?!\s*/)|\bgot\b|aspartate aminotransferase", "ค่าตับ AST (SGOT)", "AST", "U/L"),
     # แคลเซียมอิสระมาก่อนแคลเซียมรวม · "CA 19-9 / CA 125" เป็นสารบ่งชี้มะเร็ง ไม่ใช่แคลเซียม
     "ica": (r"ioni[sz]ed\s*ca(?:lcium)?|free\s*calcium|\bica\b|\bca\s*(?:\+\+|2\+)|แคลเซียมอิสระ", "แคลเซียมอิสระ (iCa)", "ionized calcium", "mmol/L"),
     "ca": (r"(?:total |serum |s-)?calcium|\btotal ca\b|\bs-ca\b|\bca\b(?!\s*(?:19|125|15|27|72)\b)|แคลเซียม(?:รวม|ในเลือด)?(?!อิสระ)", "แคลเซียมรวม", "total calcium", "mg/dL"),
@@ -44,7 +47,7 @@ _TESTS = {
     "hco3": (r"bicarbonate|\bhco3\b|\bt?co2\b|total co2|co2 content|ไบคาร์บอเนต|ค่าด่าง(?:ในเลือด)?", "ไบคาร์บอเนต (ค่าด่างในเลือด)", "bicarbonate", "mmol/L"),
     "uacr": (r"\bu?acr\b|urine acr|(?:micro)?alb(?:umin)?\s*(?:/|-|to)\s*cr(?:eatinine)?(?: ratio)?|\bmau\s*/\s*cr\b|ไข่ขาวในปัสสาวะ|อัลบูมินในปัสสาวะ", "ไข่ขาวในปัสสาวะ (UACR)", "UACR", "mg/g"),
     "k": (r"potassium|โพแทสเซียม|โปแตสเซียม|\bk\b", "โพแทสเซียม", "potassium", "mmol/L"),
-    "na": (r"sodium|โซเดียม(?:ในเลือด)?|\bna\b", "โซเดียม", "sodium", "mmol/L"),
+    "na": (r"(?:serum |plasma |s-)?sodium(?!\s*bicarb)|โซเดียม(?:ในเลือด)?|\bna\+?(?!\w)", "โซเดียม", "sodium", "mmol/L"),
 }
 # คำที่อยู่หน้าชื่อค่าแล้วทำให้กลายเป็นค่าอื่น: "Alk Phos" คือเอนไซม์ตับ · "MAU/Cr", "Urine Creatinine" ไม่ใช่ครีเอตินินในเลือด
 _SKIP_BEFORE = {
@@ -54,8 +57,14 @@ _SKIP_BEFORE = {
     "uric": re.compile(r"urine\s*(?:24\s*(?:hr?|ชม\.?)\s*)?$|ปัสสาวะ\s*$", re.I),
     "alb": re.compile(r"(?:micro|urine|ปัสสาวะ|ไมโคร)\s*$", re.I),
     "ca": re.compile(r"(?:urine|ปัสสาวะ)\s*$", re.I),
+    "na": re.compile(r"(?:urine|ปัสสาวะ|fe)\s*$", re.I),
+    "hdl": re.compile(r"(?:non[- ]?|/)\s*$", re.I),            # Non-HDL, TC/HDL
+    "ldl": re.compile(r"(?:non[- ]?|/)\s*$", re.I),
+    "alt": re.compile(r"/\s*$", re.I),                         # AST/ALT Ratio
+    "glucose": re.compile(r"(?:urine|ปัสสาวะ|\be)\s*$", re.I),  # Urine Glucose · eAG
+    "chol": re.compile(r"/\s*$", re.I),
 }
-_UNIT = re.compile(r"(?:\s*(?:[HL]\b|\*))?\s*(mg\s*/\s*mmol|[µμu]mol\s*/\s*l|mmol\s*/\s*l|mmol|meq\s*/\s*l|meq|mmhg|mg\s*/\s*g|mg\s*/\s*dl|mg\s*/\s*l|g\s*/\s*dl|g\s*/\s*l)", re.I)
+_UNIT = re.compile(r"(?:\s*(?:[HL]\b|\*))?\s*(mg\s*/\s*mmol|[µμu]mol\s*/\s*l|mmol\s*/\s*l|mmol|meq\s*/\s*l|meq|mmhg|mg\s*/\s*g|mg\s*/\s*dl|mg\s*/\s*l|g\s*/\s*dl|g\s*/\s*l|mg\s*%|[µμu]kat\s*/\s*l|ng\s*/\s*ml|mmol\s*/\s*mol|i?u\s*/\s*l)", re.I)
 # แปลงหน่วยให้เทียบเกณฑ์เดียวกัน: (ค่า, หน่วยที่เจอ) → ค่าในหน่วยมาตรฐาน หรือ None = ไม่อ่าน
 _CONVERT = {
     "bun": lambda v, u: v * 2.801 if u.startswith("mmol") else v,
@@ -63,6 +72,16 @@ _CONVERT = {
     "phos": lambda v, u: v * 3.097 if u.startswith("mmol") else v,
     "uacr": lambda v, u: v * 8.84 if u == "mg/mmol" else v,
     "hco3": lambda v, u: None if u == "mmhg" else v,
+    "glucose_pp": lambda v, u: v * GLUCOSE_MG_PER_MMOL if u.startswith("mmol") else v,
+    "glucose": lambda v, u: v * GLUCOSE_MG_PER_MMOL if u.startswith("mmol") else v,
+    "chol": lambda v, u: v * 38.67 if u.startswith("mmol") else v,
+    "ldl": lambda v, u: v * 38.67 if u.startswith("mmol") else v,
+    "hdl": lambda v, u: v * 38.67 if u.startswith("mmol") else v,
+    "tg": lambda v, u: None if u.startswith("ng") else v * 88.57 if u.startswith("mmol") else v,
+    "alt": lambda v, u: v * 60 if "kat" in u else v,
+    "ast": lambda v, u: v * 60 if "kat" in u else v,
+    # HbA1c หน่วย IFCC (mmol/mol) → % · ตัวเลข 20 ขึ้นไปไม่มีทางเป็น % จึงถือเป็น IFCC
+    "hba1c": lambda v, u: v / 10.929 + 2.15 if u == "mmol/mol" or v >= 20 else v,
     "uric": lambda v, u: v / 59.48 if u and u[0] in "µμu" else v * 16.81 if u.startswith("mmol") else v / 10 if u == "mg/l" else v,
     "alb": lambda v, u: None if u.startswith("mg") else v / 10 if u == "g/l" or (not u and v > 10) else v,
     "ca": lambda v, u: v * 4.008 if u.startswith("mmol") else v * 2.004 if u.startswith("meq") else v / 10 if u == "mg/l" else v,
@@ -78,8 +97,8 @@ _RX = {k: re.compile(rf"(?:{v[0]}){_NUM}", _I) for k, v in _TESTS.items()}
 
 def _grade(k: str, v: float):
     if k == "glucose":
-        if v < 54: return "urgent", "ต่ำมาก — ถ้ามีใจสั่น เหงื่อออก สับสน ให้กินน้ำหวานทันทีและพบแพทย์", "very low — if shaky, sweaty or confused, take sugar now and see a doctor"
-        if v < 70: return "watch", "ต่ำกว่าปกติ", "below normal"
+        if v < 54: return "urgent", "ต่ำมาก — ถ้ายังรู้ตัวกลืนได้ ให้กินน้ำตาล 15 กรัมทันที · ถ้าซึม เรียกไม่ตื่น ห้ามกรอกอะไรเข้าปาก (สำลักเข้าปอด) โทร 1669", "very low — if awake and able to swallow, take 15 g sugar now · if drowsy or hard to wake, put nothing in the mouth and call 1669"
+        if v < 70: return "high", "ต่ำ — ใช้กฎ 15-15: กินน้ำตาล 15 กรัม (น้ำหวานเข้มข้น 2 ช้อนโต๊ะผสมน้ำ หรือน้ำผลไม้ครึ่งแก้ว) รอ 15 นาทีแล้ววัดซ้ำ ถ้ายังไม่ถึง 70 ให้กินซ้ำ แล้วแจ้งแพทย์เรื่องยาเบาหวาน", "low — use the 15-15 rule: 15 g sugar (half a glass of juice), recheck in 15 minutes, repeat if still under 70, and tell your doctor about your diabetes medicine"
         if v > 400: return "urgent", "สูงมาก — ควรพบแพทย์วันนี้ โดยเฉพาะถ้ากระหายน้ำมาก ปัสสาวะบ่อย อ่อนเพลีย", "very high — see a doctor today, especially with thirst, frequent urination or weakness"
         if v >= 126: return "high", "ถ้าเป็นค่าอดอาหาร อยู่ในเกณฑ์เบาหวาน (ต้องยืนยันด้วยการตรวจซ้ำหรือ HbA1c)", "if fasting, in the diabetes range (needs confirming with a repeat test or HbA1c)"
         if v >= 100: return "watch", "ถ้าเป็นค่าอดอาหาร อยู่ในกลุ่มเสี่ยงเบาหวาน — ยังย้อนกลับได้ด้วยอาหารและการขยับร่างกาย", "if fasting, prediabetes range — still reversible with diet and activity"
@@ -95,12 +114,20 @@ def _grade(k: str, v: float):
         if v >= 130: return "watch", "ค่อนข้างสูง", "borderline high"
         if v >= 100: return "ok", "เกือบดี (ถ้ามีเบาหวานหรือโรคหัวใจ เป้ามักต่ำกว่านี้)", "near optimal (targets are lower with diabetes or heart disease)"
         return "ok", "ดี", "optimal"
+    if k == "glucose_pp":                       # หลังอาหาร 2 ชั่วโมง
+        if v < 54: return _grade("glucose", v)
+        if v < 70: return _grade("glucose", v)
+        if v >= 400: return _grade("glucose", v)
+        if v >= 200: return "high", "หลังอาหาร 200 ขึ้นไป อยู่ในเกณฑ์สงสัยเบาหวาน — ควรพบแพทย์ตรวจยืนยัน", "200+ after a meal is in the suspected diabetes range — see a doctor to confirm"
+        if v >= 140: return "watch", "หลังอาหาร 140–199 อยู่ในกลุ่มเสี่ยง", "140–199 after a meal is the at-risk range"
+        return "ok", "ปกติสำหรับค่าหลังอาหาร (ต่ำกว่า 140) — อย่าใช้เกณฑ์อดอาหารมาตัดสิน", "normal for an after-meal value (under 140) — fasting cut-offs don't apply"
     if k == "hdl":
         if v < 40: return "watch", "ต่ำ — HDL ต่ำเพิ่มความเสี่ยงโรคหัวใจ (ผู้หญิงควรเกิน 50) การออกกำลังกายช่วยเพิ่มได้", "low — raises heart risk (women ideally above 50); exercise helps raise it"
         if v < 50: return "ok", "พอใช้ (สำหรับผู้หญิงยังต่ำกว่าที่ควร คือ 50 ขึ้นไป)", "acceptable (for women, ideally 50 or more)"
         if v >= 60: return "ok", "ดีมาก — ช่วยป้องกันหัวใจ", "very good — protective"
         return "ok", "ปกติ", "normal"
     if k == "tg":
+        if v >= 1000: return "high", "สูงมาก (1,000 ขึ้นไป) — เสี่ยงตับอ่อนอักเสบเฉียบพลันสูง ควรพบแพทย์ภายใน 1–2 วัน งดเหล้า ของหวาน ของมัน · ถ้าปวดท้องลิ้นปี่รุนแรงร้าวไปหลังหรืออาเจียน ไปห้องฉุกเฉินทันที", "very high (1,000+) — high pancreatitis risk; see a doctor within 1–2 days, no alcohol, sweets or fatty food · severe upper-belly pain or vomiting: go to the ER now"
         if v >= 500: return "high", "สูงมาก — เสี่ยงตับอ่อนอักเสบ ควรพบแพทย์เร็ว และงดแอลกอฮอล์", "very high — risk of pancreatitis; see a doctor soon and avoid alcohol"
         if v >= 200: return "high", "สูง — มักเกี่ยวกับแป้ง น้ำตาล และแอลกอฮอล์", "high — often linked to refined carbs, sugar and alcohol"
         if v >= 150: return "watch", "ค่อนข้างสูง", "borderline high"
@@ -187,7 +214,8 @@ def _grade(k: str, v: float):
         return "ok", "ปกติ", "normal"
     if k == "na":
         if v < 100: return None
-        if v < 125 or v > 155: return "urgent", "อยู่ในระดับวิกฤต — อาจทำให้สับสน ชัก ควรไปโรงพยาบาลวันนี้", "critical — can cause confusion or seizures; go to hospital today"
+        if v < 125: return "urgent", "ต่ำระดับวิกฤต — อาจสับสน ชัก ควรไปโรงพยาบาลวันนี้ · อย่ากินเกลือหรือดื่มน้ำเกลือเองเพื่อแก้ (แก้เร็วเกินทำลายสมองได้) และงดดื่มน้ำเปล่าปริมาณมาก", "critically low — can cause confusion or seizures; go to hospital today · don't take salt yourself to fix it (correcting too fast harms the brain), and don't drink large amounts of water"
+        if v > 155: return "urgent", "สูงระดับวิกฤต — ควรไปโรงพยาบาลวันนี้ · อย่าดื่มน้ำเปล่าปริมาณมากรวดเดียวเพื่อแก้ (ลดเร็วเกินทำให้สมองบวมได้) จิบตามกระหายพอ", "critically high — go to hospital today · don't gulp large amounts of water to fix it (lowering too fast can swell the brain); sip to thirst"
         if v < 135: return "high", "ต่ำ — ควรพบแพทย์", "low — see a doctor"
         if v > 145: return "high", "สูง — ควรพบแพทย์", "high — see a doctor"
         return "ok", "ปกติ", "normal"
@@ -196,13 +224,13 @@ def _grade(k: str, v: float):
 
 # ต้องเป็นเรื่องผลตรวจจริง — "ใส่น้ำตาล 2 ช้อน" ไม่ใช่น้ำตาลในเลือด 2
 _CONTEXT = re.compile(r"ผล(?:ตรวจ|เลือด|แล็บ|แลป|lab)|ตรวจ(?:เลือด|สุขภาพ|ร่างกาย)|ค่า(?:เลือด|ตับ|ไต|น้ำตาล|ไขมัน)|ตรวจปัสสาวะ|เจาะเลือด|ใบผล|หมอบอก|"
-                      r"mg/?dl|mmol|lab|blood (?:test|work|result)s?|test results?|check-?up|my (?:levels?|results?)", _I)
-_NOT = re.compile(r"ช้อน|กรัม|ถ้วย|สูตร|ทำขนม|ทำอาหาร|ใส่น้ำตาล|tbsp|tsp|cups?|recipe|grams?", _I)
+                      r"mg/?dl|mg%|mmol|meq|i?u/l|kat/l|fasting|หลังอาหาร|\bfbs\b|\bdtx\b|ปลายนิ้ว|เจาะ|\blab\b|\bblood (?:test|work|result)s?\b|\btest results?\b|\bcheck-?up\b|\bmy (?:levels?|results?)\b", _I)
+_NOT = re.compile(r"ช้อน|กรัม|ถ้วย|สูตร|ทำขนม|ทำอาหาร|ใส่น้ำตาล|\btbsp\b|\btsp\b|\bcups?\b|\brecipe\b|\bgrams?\b", _I)
 
 
 def read(text: str):
     """คืนรายการ [(ชื่อค่า, ตัวเลข, ระดับ, คำอธิบายไทย, คำอธิบายอังกฤษ)] จากข้อความ — ไม่มี = []"""
-    t = str(text or "")
+    t = _split_pairs(str(text or ""))
     out, used = [], []
     if _NOT.search(t):
         return []
@@ -213,8 +241,6 @@ def read(text: str):
             try:
                 v = float(m.group(1).replace(",", ""))
             except ValueError:
-                continue
-            if k == "glucose" and v < 30:      # หน่วย mmol/L หรือไม่ใช่ค่าเลือด — ไม่เดา
                 continue
             sk = _SKIP_BEFORE.get(k)
             if sk and sk.search(t[max(0, m.start() - 12):m.start()]):
@@ -227,6 +253,8 @@ def read(text: str):
                 if v is None:
                     continue
                 v = round(v, 2 if k == "ica" else 1)
+            if k in ("glucose", "glucose_pp") and v < 30:   # ไม่มีหน่วยบอก ไม่ใช่ค่าเลือด mg/dL — ไม่เดา
+                continue
             kk = "bun" if k == "urea" else k
             if kk == "bun" and any(x[0] == "bun" for x in out):
                 break
@@ -241,12 +269,113 @@ def read(text: str):
             break
     _derived(t, out)
     _egfr_from_cr(t, out)
+    _chronic(t, out)
     if len(out) < 2 and not _CONTEXT.search(t):
         # ยกเว้นโพแทสเซียมวิกฤตที่เขียนชื่อเต็ม ("โพแทสเซียม 6.4") — ไม่มีความหมายอื่นนอกจากค่าเลือด และพลาดแล้วอันตรายถึงหัวใจ
         if out and out[0][0] == "k" and out[0][2] == "urgent" and re.search(r"potassium|โพแทสเซียม|โปแตสเซียม", t, re.I):
             return out
         return []                              # ค่าเดียวโดยไม่มีบริบทผลตรวจ — ไม่อ่าน
     return out
+
+
+# ใบผลไทยมักเขียนคู่ "SGOT/SGPT 52/78" — แยกเป็น "SGOT 52 SGPT 78" ก่อนอ่าน
+_PAIR = re.compile(r"\b(s-?got|ast|s-?gpt|alt|ldl|hdl)\s*/\s*(s-?got|ast|s-?gpt|alt|ldl|hdl)\b\s*[:=]?\s*(\d+(?:\.\d+)?)\s*/\s*(\d+(?:\.\d+)?)", _I)
+
+
+def _split_pairs(t: str) -> str:
+    return _PAIR.sub(lambda m: f"{m.group(1)} {m.group(3)} {m.group(2)} {m.group(4)}", t)
+
+
+def _note(out: list, k: str, th: str, en: str, level: str | None = None) -> None:
+    """ต่อข้อความท้ายค่าที่อ่านได้ (ถ้ามี) · level ถ้าให้มาจะยกระดับขึ้นเท่านั้น ไม่ลด"""
+    for i, x in enumerate(out):
+        if x[0] == k:
+            g = x[2]
+            if level and _ORDER[level] < _ORDER[g]:
+                g = level
+            out[i] = (x[0], x[1], g, x[3] + " · " + th, x[4] + " · " + en)
+            return
+
+
+def _val(out: list, k: str):
+    return next((x[1] for x in out if x[0] == k), None)
+
+
+_JAUNDICE = re.compile(r"ตัวเหลือง|ตาเหลือง|ดีซ่าน|ปัสสาวะสีเข้ม|jaundice|yellow (?:skin|eyes)", _I)
+_HYPER_SX = re.compile(r"อาเจียน|หอบ|หายใจเร็ว|ซึม|สับสน|ปวดท้อง|ลมหายใจกลิ่น|vomit|confus|drows|breath", _I)
+_BELLY = re.compile(r"ปวดท้อง|ปวดลิ้นปี่|ปวดร้าวไปหลัง|abdominal pain|stomach pain|belly pain", _I)
+_DM = re.compile(r"เบาหวาน|diabet", _I)
+
+
+def _chronic(t: str, out: list) -> None:
+    """ตรรกะข้ามค่า สำหรับใบผลโรคเรื้อรัง: ตับ โซเดียม น้ำตาล ไขมัน"""
+    # ── ตับ ──
+    alt, ast = _val(out, "alt"), _val(out, "ast")
+    jaundice = bool(_JAUNDICE.search(t))
+    for k, v in (("alt", alt), ("ast", ast)):
+        if v is None:
+            continue
+        if v >= 200 and jaundice:
+            _note(out, k, "สูงพร้อมตัว/ตาเหลือง — ควรไปโรงพยาบาลวันนี้", "high with yellow skin/eyes — go to hospital today", "urgent")
+        elif 400 <= v < 1000:
+            _note(out, k, "สูงเกิน 10 เท่า — ควรพบแพทย์ภายใน 1–2 วัน งดเหล้า ยาพาราเกินขนาด และสมุนไพรทุกชนิดไว้ก่อน", "over 10× normal — see a doctor within 1–2 days; stop alcohol, excess paracetamol and all herbal products for now")
+    if alt and ast and ast > 40:
+        if ast >= 2 * alt:
+            _note(out, "ast", f"AST สูงกว่า ALT {ast / alt:.1f} เท่า — รูปแบบนี้พบบ่อยในตับจากแอลกอฮอล์ หรือมาจากกล้ามเนื้อ", f"AST is {ast / alt:.1f}× ALT — a pattern common with alcohol-related liver injury, or from muscle")
+        elif alt <= 40:
+            _note(out, "ast", "AST สูงแต่ ALT ปกติ — อาจมาจากกล้ามเนื้อ (ออกกำลังกายหนักก่อนเจาะ) งดออกกำลังหนัก 2–3 วันแล้วตรวจซ้ำ", "AST high with normal ALT — may come from muscle (hard exercise before the test); rest 2–3 days and recheck")
+    # ── น้ำตาล ──
+    glu = _val(out, "glucose")
+    if glu is None:
+        glu = _val(out, "glucose_pp")
+    gk = "glucose" if _val(out, "glucose") is not None else "glucose_pp"
+    hco3 = _val(out, "hco3")
+    if glu is not None and glu >= 200 and hco3 is not None and hco3 < 18:   # ADA/EASD/JBDS DKA consensus 2024: HCO3 < 18
+        _note(out, gk, "น้ำตาลสูงพร้อมไบคาร์บอเนตต่ำ — เข้าได้กับภาวะเลือดเป็นกรดจากเบาหวาน (DKA) ไปห้องฉุกเฉินทันที โทร 1669",
+              "high sugar with low bicarbonate — fits diabetic ketoacidosis (DKA); go to the ER now, call 1669", "urgent")
+    elif glu is not None and glu >= 250 and _HYPER_SX.search(t):
+        _note(out, gk, "น้ำตาลสูงพร้อมอาการ (อาเจียน หอบ ซึม) — ไปโรงพยาบาลวันนี้ โทร 1669 ถ้าซึมลง",
+              "high sugar with symptoms (vomiting, fast breathing, drowsy) — go to hospital today; call 1669 if getting drowsy", "urgent")
+    na = _val(out, "na")
+    if na is not None and glu is not None and glu >= 200:
+        cna = round(na + 1.6 * (glu - 100) / 100, 1)          # Katz
+        _note(out, "na", f"น้ำตาลสูงทำให้โซเดียมอ่านต่ำกว่าจริง — ปรับแล้ว ≈ {cna:g} (สูตร Katz)",
+              f"high sugar makes sodium read low — corrected ≈ {cna:g} (Katz)")
+    a1c = _val(out, "hba1c")
+    if a1c is not None:
+        eag = round(28.7 * a1c - 46.7)
+        _note(out, "hba1c", f"เทียบเป็นน้ำตาลเฉลี่ย ≈ {eag} mg/dL", f"estimated average glucose ≈ {eag} mg/dL")
+        hb = _val(out, "hb")
+        if hb is not None and hb < 11:
+            _note(out, "hba1c", "ซีดอยู่ (Hb ต่ำกว่า 11) ค่า HbA1c อาจคลาดเคลื่อน — ดูน้ำตาลปลายนิ้วประกอบ",
+                  "anemia (Hb under 11) can make HbA1c inaccurate — check finger-stick sugars too")
+    # ── ไขมัน ──
+    tc, hdl, tg, ldl = _val(out, "chol"), _val(out, "hdl"), _val(out, "tg"), _val(out, "ldl")
+    if ldl is None and tc is not None and hdl is not None and tg is not None:
+        if tg < 400:
+            v = round(tc - hdl - tg / 5)
+            g = _grade("ldl", v)
+            out.append(("ldl", v, g[0], g[1] + " (คำนวณจาก TC − HDL − TG/5 สูตร Friedewald)", g[2] + " (calculated: TC − HDL − TG/5, Friedewald)"))
+            ldl = v
+        else:
+            nh = round(tc - hdl)
+            _note(out, "chol", f"TG เกิน 400 คำนวณ LDL ไม่ได้ — ดู Non-HDL แทน ≈ {nh} (ควรต่ำกว่า 130)",
+                  f"TG over 400, LDL can't be calculated — use non-HDL instead ≈ {nh} (aim under 130)")
+    if hdl is not None and hdl < 50:
+        from core import chronic_care as _cc
+        sex = "f" if _cc._FEMALE.search(t) else None
+    else:
+        sex = None
+    if sex == "f":
+        _note(out, "hdl", "สำหรับผู้หญิงต่ำกว่าเกณฑ์ (ควร 50 ขึ้นไป)", "low for a woman (aim for 50+)", "watch")
+    if tc is not None and tc >= 200 and hdl is not None and hdl >= 60 and ldl is not None and ldl < 130:
+        _note(out, "chol", "รวมสูงเพราะไขมันดี (HDL) สูง และ LDL ยังดี — ไม่น่ากังวล", "total is high because protective HDL is high and LDL is fine — not a concern")
+    eg = _val(out, "egfr")
+    if ldl is not None and ldl >= 100 and (_DM.search(t) or (eg is not None and eg < 60)):
+        _note(out, "ldl", "มีเบาหวานหรือไตเสื่อม เป้า LDL มักต่ำกว่า 100 (ถ้ามีโรคหัวใจร่วม ต่ำกว่า 70) — ปรึกษาแพทย์",
+              "with diabetes or kidney disease the LDL target is usually under 100 (under 70 with heart disease) — ask your doctor", "high")
+    if tg is not None and tg >= 500 and _BELLY.search(t):
+        _note(out, "tg", "ไตรกลีเซอไรด์สูงพร้อมปวดท้อง — อาจเป็นตับอ่อนอักเสบ ไปห้องฉุกเฉินทันที", "very high triglycerides with belly pain — possible pancreatitis; go to the ER now", "urgent")
 
 
 def _egfr_from_cr(t: str, out: list) -> None:
