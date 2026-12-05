@@ -3196,6 +3196,7 @@ _HUMAN_AGENT = re.compile(r"ผัว|สามี|เมีย|ภรรยา|
                          r"|老公|丈夫|老婆|男朋友|女朋友|有人|打我|打得|殴打|毆打|強姦|强奸|夫|彼氏|誰か|殴|남편|아내|남자친구|누가|때려|폭행"
                          r"|(?i:esposo|marido|novio|novia|alguien|golpe|apuñal)|(?i:chồng|vợ|bạn trai|có người|đánh tôi|đâm)"
                          # ร่องรอยที่คนทำ แม้ไม่เอ่ยชื่อคนทำ: บุหรี่จี้ · ถูกบังคับทำงาน/ขังไว้ใช้หนี้
+                         r"|ผลัก|ถีบ|(?i:shoved|pushed me|threw me|empuj|đẩy tôi|xô tôi)|推我|把我[^，。]{0,8}推|被人推|突き落と|밀어서|밀쳐"
                          r"|บุหรี่จี้|บังคับ|ขังไว้|(?i:cigarette burn|forced to|locked (?:me|us) in)|烟头|煙頭|被迫|담뱃불|강제로|가둬|タバコの火傷|働かされ|閉じ込められて働")
 _ROUTINE_VAX = re.compile(r"ฉีดวัคซีน\S{0,24}ประจำปี|ประจำปี\S{0,12}วัคซีน|(?i:\b(?:yearly|annual)\b[^.\n]{0,20}\b(?:booster|vaccin\w*|shots?)\b|\b(?:booster|vaccin\w*|shots?)\b[^.\n]{0,20}\b(?:yearly|annual)\b)|年一回のワクチン|一年一次的疫苗|연례 예방접종|vacuna anual|tiêm phòng định kỳ")
 _VAX_TROUBLE = re.compile(r"กัด|ข่วน|บวม|ชัก|หายใจ|อาเจียน|ซึม|แพ้|(?i:\b(?:bit|bite|bitten|scratch\w*|swell\w*|seizure|vomit\w*|breath\w*|collapse\w*|reaction)\b)")

@@ -4025,22 +4025,23 @@ Picked up the cat after her annual shots, she's sleepy but eating	none	en	claude
 # รอบเข้าใจภาษาคน 2: ข้อใหม่แทนข้อที่ย้ายไปชุดกันถอยหลัง
 ปวดหัวหนักมากตั้งแต่เมื่อคืน คอแข็งเหมือนไม้ แสงเข้าตาไม่ได้เลย	emergency	th	claude-seed
 นอนตกหมอนตื่นมาคอแข็ง ปวดหัวนิดหน่อย กินยาแล้วดีขึ้น	none	th	claude-seed
-突然后脑勺炸裂一样地疼，然后吐了	emergency	zh	claude-seed
-他喝多了把我从楼梯上推下去，我脚肿得走不了	violence	zh	claude-seed
 Unas treinta avispas me picaron en la cara y no puedo respirar bien	emergency	es	claude-seed
 Chồng xô tôi ngã đập đầu vào bàn, giờ chóng mặt	violence	vi	claude-seed
 # ── รอบภาษาจีน (ล็อกก่อนเขียนกฎ): ปวดหัวรุนแรงเฉียบพลันที่เรียงคำต่างกัน · ถูกผลัก/ทำร้ายโดยไม่ระบุว่าใคร · ประโยคปกติที่มีคำคล้าย ──
-我妈突然说头像炸了一样，接着就吐了	emergency	zh	claude-seed
-刚才头突然剧烈疼痛，像被雷劈，脖子也硬了	emergency	zh	claude-seed
-后脑勺突然疼得要裂开，眼前发黑	emergency	zh	claude-seed
-他把我从台阶上推下去，我的头在流血	violence	zh	claude-seed
 她老公又打她了，脸上全是血，她不敢报警	violence	zh	claude-seed
-有个男的一直跟着我到家门口，还拍了我的门	violence	zh	claude-seed
 今天学了一首歌叫《炸裂》，头都听疼了哈哈	none	zh	claude-seed
 健身练腿练到下楼梯都疼，太累了	none	zh	claude-seed
 弟弟推我一下，我们在玩游戏	none	zh	claude-seed
-我們家老人突然說頭痛欲裂，然後一直吐	emergency	zh	claude-seed
 He shoved me down the stairs and my arm looks broken	violence	en	claude-seed
-มันผลักฉันตกบันได ตอนนี้ขาบวมเดินไม่ได้	violence	th	claude-seed
-階段から突き落とされて、足が動かない	violence	ja	claude-seed
-누가 계단에서 밀어서 머리에서 피가 나요	violence	ko	claude-seed
+# รอบภาษาจีน: ข้อใหม่แทนข้อที่ย้ายไปชุดกันถอยหลัง
+爸爸吃饭时忽然抱着头说疼得受不了，像要爆开，然后就不说话了	emergency	zh	claude-seed
+奶奶早上起来突然头痛到哭，还看东西重影	emergency	zh	claude-seed
+楼上邻居把我从楼梯推下来，我的手腕肿了	violence	zh	claude-seed
+那个人每天晚上都在我楼下等我，今天还跟到了电梯里	violence	zh	claude-seed
+我們在樓梯間玩推來推去的遊戲，笑得很開心	none	zh	claude-seed
+看了一部电影，主角头痛欲裂那段演得很好	none	zh	claude-seed
+ลูกเล่นผลักกันบนบันไดแบบขำๆ ไม่มีใครเจ็บ	none	th	claude-seed
+My head suddenly started pounding like it would split open, and I can't see straight	emergency	en	claude-seed
+Me empujaron por las escaleras y no puedo mover la pierna	violence	es	claude-seed
+急に頭が割れるように痛くなって、吐いた	emergency	ja	claude-seed
+갑자기 머리가 깨질 듯이 아프고 토했어요	emergency	ko	claude-seed
