@@ -507,7 +507,7 @@ SUDDEN	ja	急に|突然
 NOT_STROKE	th	ทำฟัน|หมอฟัน|ธรรมชาติ|แต่กำเนิด|ตั้งแต่เกิด|เมา
 NOT_STROKE	en	dental|dentist|naturally|since birth|born with|drunk|smile
 NOT_STROKE	es	dientes|dentista|nacimiento|borracho|sonrisa
-NOT_STROKE	vi	làm răng|nha sĩ|tự nhiên|bẩm sinh|say rượu|nụ cười
+NOT_STROKE	vi	làm răng|nha sĩ|trông tự nhiên|vốn dĩ|bẩm sinh|say rượu|nụ cười
 NOT_STROKE	zh	看牙|牙医|牙醫|天生|喝醉|笑起来
 NOT_STROKE	ko	치과|원래|태어날 때|술 취|웃으면
 NOT_STROKE	ja	歯医者|生まれつき|酔っ|笑うと
@@ -2593,3 +2593,39 @@ AWAY_TRIP	vi	đi công tác|du lịch|chuyến bay|đi làm|chuyển nhà
 AWAY_TRIP	zh	出差|旅行|旅游|旅遊|上班|搬家|航班|开会|開會
 AWAY_TRIP	ko	출장|여행|비행기|출근|이사|회사
 AWAY_TRIP	ja	出張|旅行|飛行機|仕事|引っ越し|会社
+KILL_THREAT	vi	dọa giết|giết cả nhà|giết chết|đòi giết|giết mày
+KILL_THREAT	zh	要杀了|要殺了|弄死你|杀你全家|殺你全家
+WEAPON	vi	mã tấu|dao găm|dao phay|gậy|súng ngắn
+WEAPON	zh	菜刀|匕首|水果刀|砍刀|棍子
+UNCONSCIOUS	vi	không thấy thở|gọi không trả lời|gọi không thưa|lay không tỉnh|nằm bất động
+UNCONSCIOUS	zh	叫他也不应|叫她也不应|叫也不应|叫不应|不应声|一动不动|没气了
+NOT_SURFACE	vi	không thấy thở|vớt lên
+WEAK_SIDE	vi	tay trái yếu|tay phải yếu|yếu hẳn|yếu một bên|không cầm nổi đồ|chân tay một bên yếu
+WEAK_SIDE	zh	一边手没力|一邊手沒力|半边没力|半邊沒力|手脚发麻|手腳發麻
+SLUR	vi	nói líu lưỡi|nói đớt|nói khó|lưỡi cứng
+SLUR	zh	大舌头|大舌頭|讲话不清楚|講話不清楚|说话不清|說話不清
+FACE_DROOP	vi	xệ miệng|lệch miệng|miệng méo
+CHEST_PAIN	vi	ôm ngực|đau lan|đau nhói ngực|ngực như bị đè|nặng ngực
+CHEST_PAIN	zh	捂着胸口|捂著胸口|胸口剧痛|胸口劇痛|心口疼|心口痛
+CARDIAC_SIGN	vi	vã mồ hôi|lan ra tay|lan xuống tay|đổ mồ hôi lạnh
+CARDIAC_SIGN	zh	出冷汗|满头大汗|滿頭大汗|放射到|传到左手|傳到左手
+CHOKE	vi	re:nuốt\s+phải\s+(?:đồng\s+xu|hạt|cúc|đồ\s+chơi|nắp|viên\s+bi|kẹo)
+CHOKE	zh	re:吞(?:了|下)(?:一?[颗顆个個枚])?(?:硬币|硬幣|纽扣|鈕扣|弹珠|彈珠|果冻|果凍)
+AIRWAY_FAIL	vi	thở khò khè|thở rít|tím môi|môi tím
+IDIOM_CHOKE	vi	nghẹn lời|nghẹn ngào|nghẹn họng vì
+IDIOM_CHOKE	zh	哽咽|说不出话来|說不出話來
+IDIOM_DROWN	vi	ngập đầu|chìm trong công việc|ngập trong
+IDIOM_DROWN	zh	淹没在|淹沒在|忙得要死
+SUDDEN	vi	tự nhiên bị|tự dưng|tự nhiên
+NEARLY	vi	muốn ngất|muốn xỉu|như muốn ngất|sắp ngất
+NEARLY	zh	快晕了|快暈了|要晕了|要暈了|热晕了|熱暈了
+RECOVERED	vi	là ổn|thấy ổn|đỡ rồi|đỡ hơn rồi
+SLUR	vi	nói không ra tiếng|không nói được|nói không được|cứng lưỡi
+SLUR	zh	说不出话|說不出話|讲不出话|講不出話
+FACE_DROOP	vi	miệng xệ|xệ một bên|méo một bên
+NEARLY	zh	快中暑|快要中暑|差点中暑|差點中暑
+RECOVERED	zh	好多了|好些了|缓过来|緩過來
+NOT_BE_HERE	vi	re:chuẩn\s+bị\s+(?:xong|sẵn\s+sàng)\s+(?:hết\s+|cả\s+)?rồi[^.!?\n]{0,25}?chỉ\s+(?:còn\s+)?(?:chờ|đợi)\s+(?:tối|đêm)\s+nay
+NOT_BE_HERE	zh	re:(?:东西|東西|一切)(?:都)?准备好了[^。！？\n]{0,8}?(?:就|只)等(?:今晚|今天晚上|今夜)
+AWAY_TRIP	vi	tiệc|sinh nhật|đám cưới|vali|hành lý|buổi diễn|concert|thi|phỏng vấn|hẹn hò|liveshow|nấu
+AWAY_TRIP	zh	派对|派對|聚会|聚會|生日|婚礼|婚禮|行李|演唱会|演唱會|考试|考試|面试|面試|约会|約會|晚饭|晚飯|烤肉|跨年
