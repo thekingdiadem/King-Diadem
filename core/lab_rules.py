@@ -36,6 +36,9 @@ CONSTANTS = {
     "LDL_TARGET_VERY_HIGH": (55, "guideline", "ESC/EAS 2019: เสี่ยงสูงมาก < 55 mg/dL (1.4 mmol/L)"),
     "LDL_TARGET_HIGH": (70, "guideline", "ESC/EAS 2019: เสี่ยงสูง < 70 mg/dL (1.8 mmol/L)"),
     "CK_STATIN_STOP_X_ULN": (10, "guideline", "ESC/EAS 2019 dyslipidaemia: CK > 10×ULN หยุดสแตติน"),
+    "HBA2_TRAIT_ABOVE": (3.5, "guideline", "TIF Guidelines (Thalassaemia International Federation) · ตำราโลหิตวิทยา: HbA2 > 3.5% = พาหะเบต้าธาลัสซีเมีย"),
+    "HBE_TRAIT_RANGE": ((15, 80), "guideline", "ตำราโลหิตวิทยา: พาหะ HbE ส่วนใหญ่ 25–30% · EE ≥ 80% (ใช้ 15 เป็นขอบล่างเผื่อพาหะร่วมแอลฟา)"),
+    "FENA_EDGES": ((1.0, 2.0), "guideline", "Espinel, JAMA 1976: < 1% prerenal · > 2% ATN (ใช้ได้เฉพาะไตวายเฉียบพลัน ไม่ใช้เมื่อกินยาขับปัสสาวะ)"),
     # ── ตัดสินใจเชิงวิศวกรรม ──
     "ACG_EDGES": ((2.0, 5.0, 15.0), "engineering",
                   "ACG 2017 (PMID 27995906) แบ่ง <2, 2–5, 5–15, >15 ×ULN แต่ไม่บอกว่าค่าขอบพอดีนับเข้าระดับไหน — "

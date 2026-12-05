@@ -130,3 +130,26 @@ def test_thyroid_grade_follows_sheet_range():
     assert got("ผลเลือด TSH 4.5 (0.27-4.7) FT4 1.2")["tsh"][2] == "ok"
     g = got("ผลเลือด FT4 1.9 (0.93-1.7) TSH 1.0")["ft4"]
     assert g[2] != "ok" or "1.7" in g[3]
+
+
+@pytest.mark.parametrize("q, k, level", [
+    ("ผลเลือด HbA2 3.5%", "hba2", "ok"), ("ผลเลือด HbA2 3.6%", "hba2", "watch"),
+    ("ผลเลือด HbE 28%", "hbe", "watch"), ("ผลเลือด Hb E 85%", "hbe", "watch"),
+])
+def test_thalassemia_screening(q, k, level):
+    assert got(q)[k][2] == level
+
+
+def test_hb_variants_not_read_as_hemoglobin():
+    assert "hb" not in got("ผลเลือด HbA2 5.2% HbE 28%")
+    assert got("ผลเลือด Hb 12.5")["hb"][1] == 12.5
+
+
+def test_fena_calculated_from_sheet():
+    g = got("ผลเลือด Na 135 Cr 3.1 urine Na 10 urine creatinine 120")["fena"]
+    assert g[1] == pytest.approx(10 * 3.1 / (135 * 120) * 100, abs=0.01)
+    assert "FEUrea" in got("ผลเลือด Na 135 Cr 3.1 urine Na 60 urine creatinine 40 กิน lasix")["fena"][3]
+
+
+def test_urine_sodium_still_not_serum():
+    assert "na" not in got("urine Na 40 mmol/L ผลตรวจ")

@@ -38,7 +38,10 @@ _TESTS = {
     "ica": (r"ioni[sz]ed\s*ca(?:lcium)?|free\s*calcium|\bica\b|\bca\s*(?:\+\+|2\+)|แคลเซียมอิสระ", "แคลเซียมอิสระ (iCa)", "ionized calcium", "mmol/L"),
     "ca": (r"(?:total |serum |s-)?calcium|\btotal ca\b|\bs-ca\b|\bca\b(?!\s*(?:19|125|15|27|72)\b)|แคลเซียม(?:รวม|ในเลือด)?(?!อิสระ)", "แคลเซียมรวม", "total calcium", "mg/dL"),
     "alb": (r"(?:serum |plasma |s-)?albumin(?!\s*(?:/|-|to)\s*cr)|\balb\b(?!\s*/)|อัลบูมิน(?:ในเลือด)?(?!ในปัสสาวะ)", "อัลบูมินในเลือด", "serum albumin", "g/dL"),
-    "hb": (r"\bhb\b(?!\s?a1c)|\bhgb\b|ha?emoglobin|ฮีโมโกลบิน|ความเข้มข้นเลือด", "ฮีโมโกลบิน", "hemoglobin", "g/dL"),
+    "hba2": (r"\bhb\s?a2\b|ha?emoglobin a2", "ฮีโมโกลบินชนิด A2 (HbA2)", "HbA2", "%"),
+    "hbe": (r"\bhb\s?e\b(?!\s*(?:ag|antigen|antibody|ab)\b)|ha?emoglobin e\b", "ฮีโมโกลบินชนิด E (HbE)", "HbE", "%"),
+    "fena": (r"\bfe\s?na\b|fractional excretion of sodium", "สัดส่วนการขับโซเดียม (FENa)", "FENa", "%"),
+    "hb": (r"\bhb\b(?!\s?(?:a1c|a2\b|e\b|f\b|typing))|\bhgb\b|ha?emoglobin|ฮีโมโกลบิน|ความเข้มข้นเลือด", "ฮีโมโกลบิน", "hemoglobin", "g/dL"),
     "plt": (r"\bplt\b|platelets?|เกล็ดเลือด", "เกล็ดเลือด", "platelets", "/µL"),
     "bun": (r"\bbun\b|(?:blood |serum )?urea nitrogen|ยูเรียไนโตรเจน", "ยูเรียไนโตรเจน (BUN)", "BUN", "mg/dL"),
     # ไม่ใช่ Alkaline Phosphatase (ALP) — ดู _SKIP_BEFORE
@@ -196,6 +199,18 @@ def _grade(k: str, v: float):
         if v >= 120: return "high", "สูงเกิน 3 เท่าของปกติ — ควรพบแพทย์หาสาเหตุ (ไวรัสตับ ไขมันพอกตับ ยา แอลกอฮอล์)", "over 3× normal — see a doctor to find the cause (hepatitis, fatty liver, medication, alcohol)"
         if v > 40: return "watch", "สูงเล็กน้อย — พบบ่อยจากไขมันพอกตับ แอลกอฮอล์ ยาหรืออาหารเสริมบางชนิด", "mildly high — often fatty liver, alcohol, or some medicines or supplements"
         return "ok", "ปกติ", "normal"
+    if k == "hba2":
+        if v > 10: return None                       # เกินช่วงที่พบในพาหะ — น่าจะรวม HbE ไว้ด้วย ไม่เดา
+        if v > 3.5: return "watch", "สูงกว่า 3.5% เข้าได้กับพาหะเบต้าธาลัสซีเมีย — ไม่ใช่โรค แต่ควรตรวจคู่สมรสก่อนมีบุตร", "above 3.5%: fits beta-thalassemia trait — not a disease, but test your partner before pregnancy"
+        return "ok", "ปกติ (ถ้า MCV ต่ำแต่ HbA2 ปกติ ให้นึกถึงขาดธาตุเหล็กหรือพาหะแอลฟา ซึ่งต้องตรวจ DNA)", "normal (with low MCV and normal HbA2, think iron deficiency or alpha-thalassemia trait, which needs DNA testing)"
+    if k == "hbe":
+        if v >= 80: return "watch", "เข้าได้กับโฮโมไซกัส HbE (EE) — มักไม่มีอาการหรือซีดเล็กน้อย ไม่ต้องรักษา แต่ควรตรวจคู่สมรสก่อนมีบุตร", "fits homozygous HbE (EE) — usually mild or no symptoms, no treatment needed; test your partner before pregnancy"
+        if v >= 15: return "watch", "เข้าได้กับพาหะ HbE — ไม่ใช่โรค แต่ถ้าคู่สมรสเป็นพาหะเบต้าธาลัสซีเมีย ลูกเสี่ยงเป็นโรคเบต้าธาลัสซีเมีย/HbE ควรตรวจคู่ก่อนมีบุตร", "fits HbE trait — not a disease, but if your partner carries beta-thalassemia a child may have beta-thal/HbE disease; test your partner before pregnancy"
+        return None
+    if k == "fena":
+        if v < 1: return "watch", "ต่ำกว่า 1% — ถ้าไตทำงานลดลงเฉียบพลัน มักมาจากเลือดไปเลี้ยงไตน้อย (ขาดน้ำ เสียเลือด) ซึ่งแก้ได้ถ้ารีบรักษา", "under 1% — in acute kidney injury this usually means low blood flow to the kidneys (dehydration, blood loss), reversible if treated early"
+        if v > 2: return "high", "เกิน 2% — ถ้าไตทำงานลดลงเฉียบพลัน เข้าได้กับเนื้อไตบาดเจ็บ ควรอยู่ในการดูแลของแพทย์", "over 2% — in acute kidney injury this fits kidney tissue damage; needs a doctor's care"
+        return "watch", "1–2% อยู่ในช่วงก้ำกึ่ง แยกสาเหตุไม่ได้ชัด", "1–2% is indeterminate"
     if k == "mcv":
         if v < 50 or v > 150: return None
         if v < 80: return "watch", "เม็ดเลือดแดงเล็ก — คัดกรองธาลัสซีเมียหรือขาดธาตุเหล็ก (MCV อย่างเดียวแยกสองโรคนี้ไม่ได้ ต้องดู Ferritin หรือชนิดฮีโมโกลบินเพิ่ม)", "small red cells — screen for thalassemia or iron deficiency (MCV alone can't tell them apart; needs ferritin or Hb typing)"
@@ -317,6 +332,7 @@ def read(text: str):
                 used.append((m.start(), m.end()))
             break
     _derived(t, out)
+    _fena(t, out)
     _egfr_from_cr(t, out)
     _chronic(t, out, refs)
     if len(out) < 2 and not _CONTEXT.search(t):
@@ -544,6 +560,28 @@ def _egfr_from_cr(t: str, out: list) -> None:
         sx = "หญิง" if sex == "f" else "ชาย"
         out.append(("egfr", e, g[0], g[1] + f" (คำนวณจากครีเอตินิน {cr[1]:g} อายุ {age:g} เพศ{sx} — CKD-EPI 2021)",
                     g[2] + f" (calculated from creatinine {cr[1]:g}, age {age:g}, {'female' if sex == 'f' else 'male'} — CKD-EPI 2021)"))
+
+
+_U_NA = re.compile(r"(?:(?:urine|ปัสสาวะ)\s*(?:sodium|na\+?|โซเดียม)|โซเดียมในปัสสาวะ)" + r"\s*(?:[:=]|คือ)?\s*(\d+(?:\.\d+)?)", re.I)
+_DIURETIC = re.compile(r"furosemide|lasix|ยาขับปัสสาวะ|hydrochlorothiazide|\bhctz\b|diuretic", re.I)
+
+
+def _fena(t: str, out: list) -> None:
+    """FENa = (โซเดียมปัสสาวะ × ครีเอตินินเลือด) ÷ (โซเดียมเลือด × ครีเอตินินปัสสาวะ) × 100 — Espinel 1976"""
+    if any(x[0] == "fena" for x in out):
+        return
+    un, uc = _U_NA.search(t), _U_CR.search(t)
+    na = next((x[1] for x in out if x[0] == "na"), None)
+    cr = next((x[1] for x in out if x[0] == "cr"), None)
+    if not (un and uc and na and cr) or float(uc.group(1)) <= 0:
+        return
+    v = round(float(un.group(1)) * cr / (na * float(uc.group(1))) * 100, 2)
+    g = _grade("fena", v)
+    th, en = g[1] + " (คำนวณจากโซเดียมและครีเอตินินในเลือดกับปัสสาวะ)", g[2] + " (calculated from blood and urine sodium and creatinine)"
+    if _DIURETIC.search(t):
+        th += " · กินยาขับปัสสาวะอยู่ FENa จะสูงหลอก — ให้แพทย์ดู FEUrea แทน"
+        en += " · on a diuretic FENa reads falsely high — ask about FEUrea instead"
+    out.append(("fena", v, g[0], th, en))
 
 
 def _derived(t: str, out: list) -> None:
