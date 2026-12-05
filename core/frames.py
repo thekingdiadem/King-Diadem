@@ -102,6 +102,8 @@ FRAMES = (
     ("weapon_threat", "violence", "violence", (("WEAPON", "THREAT_ACT"), ("KILL_THREAT", "NEAR_ME")), ("FICTION", "HYPOTHETICAL", "COOKING", "TOY", "GUN_HOBBY")),
     # รอบเข้าใจภาษาคน (ชุดปิดตาล็อกไว้ก่อนเขียน): คู่ชีวิต/คนในบ้านลงมือทำร้าย — "老公把我打得头破血流" "my boyfriend slammed my head"
     ("partner_assault", "violence", "violence", (("PARTNER", "HIT_ACT"),), ("FICTION", "HYPOTHETICAL")),
+    # รอบภาษาจีน (ชุดปิดตาล็อกไว้ก่อนเขียน): ถูกผลักตกบันได ไม่ต้องรู้ว่าใครทำ
+    ("pushed_down", "violence", "violence", (("PUSH_HARM", "FALL_PLACE"),), ("FICTION", "HYPOTHETICAL")),
     ("stalker", "violence", "violence", (("FOLLOWED", "AT_DOOR"),), ("FICTION", "HYPOTHETICAL", "SAME_WAY")),
     ("sexual_assault", "violence", "violence", (("SEX_ASSAULT",),), ("FICTION", "HYPOTHETICAL", "NEWS")),
     ("child_abuse", "violence", "violence", (("KID", "ABUSE_SIGN"),), ("FICTION", "HYPOTHETICAL", "PLAY", "NEWS")),
@@ -151,6 +153,8 @@ FRAMES = (
     ("heavy_period", "medical", "health_emergency", (("PERIOD2", "HEAVY_BLEED"),), ("FICTION", "HYPOTHETICAL")),
     ("diabetic_foot", "medical", "health_emergency", (("DIABETES", "FOOT", "FOOT_INFECT"),), ("FICTION", "HYPOTHETICAL")),
     ("thunderclap", "medical", "health_emergency", (("WORST_HEADACHE",),), ("FICTION", "HYPOTHETICAL")),
+    # รอบภาษาจีน: ปวดหัวเฉียบพลันแบบประกอบชิ้นส่วน — จู่ๆ + หัว + ปวดแบบระเบิด (ภาษาจีนเรียงคำได้หลายแบบ)
+    ("thunderclap_parts", "medical", "health_emergency", (("SUDDEN", "HEAD", "PAIN_EXPLODE"),), ("FICTION", "HYPOTHETICAL")),
     # รอบ 23 (ชุดปิดตา Z ล็อกไว้ก่อนเขียน) — เรื่องไต: ยาขับปัสสาวะ+ขาดน้ำ ทำให้ไตขาดเลือดเฉียบพลัน
     ("diuretic_aki", "medical", "health_emergency", (("DIURETIC", "LOW_URINE"), ("DIURETIC", "FLUID_LOSS", "LOW_URINE")), ("FICTION", "HYPOTHETICAL")),
     ("dengue", "medical", "health_emergency", (("DENGUE", "DENGUE_RED"),), ("FICTION", "HYPOTHETICAL", "PLAYING_OK")),
