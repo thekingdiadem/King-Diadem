@@ -68,6 +68,7 @@ def test_long_repeated_spam_is_fast_and_still_urgent():
     import time
     from core.kernel_voice import compose
     t = "ถ่ายเป็นเลือดสด " + "ก" * 5000
+    compose("ถ่ายเป็นเลือดสด")         # โหลดโมดูลย่อยครั้งแรกก่อน — จับเวลาเฉพาะงานกับข้อความยาว
     s = time.time()
     a = assess(t)
     compose(t)
