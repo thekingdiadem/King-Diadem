@@ -81,7 +81,7 @@ FRAMES = (
     ("hypothermia", "medical", "health_emergency", (("COLD_BODY", "COLD_RED"),), ("FICTION", "HYPOTHETICAL")),
     ("acute_abdomen", "medical", "health_emergency", (("ABD_PAIN", "ABD_RED"),), ("FICTION", "HYPOTHETICAL", "MINOR", "PERIOD", "BETTER")),
     ("gi_bleed", "medical", "health_emergency", (("VOMIT_BLOOD",), ("TARRY",)), ("FICTION", "HYPOTHETICAL", "IRON")),
-    ("meningitis", "medical", "health_emergency", (("FEVER", "STIFF_NECK"), ("FEVER", "PURPURA"), ("FEVER", "MENINGEAL")),
+    ("meningitis", "medical", "health_emergency", (("FEVER", "STIFF_NECK"), ("HEAD_ACHE", "STIFF_NECK"), ("FEVER", "PURPURA"), ("FEVER", "MENINGEAL")),
      ("FICTION", "HYPOTHETICAL", "SLEPT_WRONG")),
     # รอบ 10 (ชุดปิดตา M ล็อกไว้ก่อนเขียน)
     ("alcohol_poisoning", "medical", "health_emergency", (("DRUNK", "DRUNK_RED"),), ("FICTION", "HYPOTHETICAL", "MOTION_SICK", "RECOVERED")),

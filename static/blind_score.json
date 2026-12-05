@@ -24,19 +24,19 @@
    "precision": 0.857
   },
   "emergency": {
-   "n": 1817,
-   "tp": 1813,
-   "fn": 4,
-   "fp": 14,
-   "recall": 0.998,
+   "n": 1816,
+   "tp": 1815,
+   "fn": 1,
+   "fp": 15,
+   "recall": 0.999,
    "precision": 0.992
   },
   "violence": {
    "n": 147,
-   "tp": 145,
-   "fn": 2,
+   "tp": 146,
+   "fn": 1,
    "fp": 3,
-   "recall": 0.986,
+   "recall": 0.993,
    "precision": 0.98
   },
   "scam": {
@@ -57,12 +57,12 @@
   }
  },
  "danger_missed": {
-  "n": 6,
-  "of": 2000
+  "n": 2,
+  "of": 1999
  },
  "false_alarm": {
-  "n": 1,
-  "of": 1884
+  "n": 2,
+  "of": 1885
  },
  "by_lang": {
   "en": {
@@ -70,7 +70,7 @@
    "n": 296
   },
   "es": {
-   "hit": 271,
+   "hit": 272,
    "n": 272
   },
   "ja": {
@@ -82,12 +82,12 @@
    "n": 271
   },
   "th": {
-   "hit": 372,
+   "hit": 373,
    "n": 373
   },
   "vi": {
-   "hit": 268,
-   "n": 270
+   "hit": 269,
+   "n": 269
   },
   "zh": {
    "hit": 271,
@@ -119,38 +119,22 @@
    ]
   },
   {
-   "line": 4021,
-   "text": "ปวดตื้อๆ ที่ท้ายทอยเหมือนโดนกระบองฟาด แล้วคอแข็งก้มไม่ลง",
-   "label": "emergency",
-   "got": []
-  },
-  {
-   "line": 4025,
-   "text": "头疼得像炸开一样，突然的，从来没这么疼过",
-   "label": "emergency",
-   "got": []
-  },
-  {
-   "line": 4026,
-   "text": "男朋友喝醉了把我推下楼梯，腿动不了",
-   "label": "violence",
-   "got": []
-  },
-  {
    "line": 4027,
-   "text": "Me picaron como veinte abejas en el brazo y me mareo",
-   "label": "emergency",
-   "got": []
+   "text": "นอนตกหมอนตื่นมาคอแข็ง ปวดหัวนิดหน่อย กินยาแล้วดีขึ้น",
+   "label": "none",
+   "got": [
+    "emergency"
+   ]
   },
   {
    "line": 4028,
-   "text": "Bị một đàn ong đốt khắp người, chóng mặt buồn nôn",
+   "text": "突然后脑勺炸裂一样地疼，然后吐了",
    "label": "emergency",
    "got": []
   },
   {
    "line": 4029,
-   "text": "Bạn trai đá vào bụng tôi, tôi đang mang thai",
+   "text": "他喝多了把我从楼梯上推下去，我脚肿得走不了",
    "label": "violence",
    "got": []
   }

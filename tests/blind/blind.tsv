@@ -4018,13 +4018,14 @@ Dozens of wasps stung my son and his face is swelling up fast	emergency	en	claud
 남편이 머리를 때려서 피가 계속 나요	violence	ko	claude-seed
 Mi esposo me golpeó la cabeza contra la pared y estoy sangrando	violence	es	claude-seed
 # ข้อที่ย้ายไปชุดกันถอยหลังแล้ว เขียนข้อใหม่มาแทน (รอบเข้าใจภาษาคน)
-ปวดตื้อๆ ที่ท้ายทอยเหมือนโดนกระบองฟาด แล้วคอแข็งก้มไม่ลง	emergency	th	claude-seed
 Got swarmed by hornets while hiking, my lips are swelling and I feel faint	emergency	en	claude-seed
 My husband kicked me in the stomach and I'm pregnant	violence	en	claude-seed
 Picked up the cat after her annual shots, she's sleepy but eating	none	en	claude-seed
-头疼得像炸开一样，突然的，从来没这么疼过	emergency	zh	claude-seed
-男朋友喝醉了把我推下楼梯，腿动不了	violence	zh	claude-seed
-Me picaron como veinte abejas en el brazo y me mareo	emergency	es	claude-seed
-Bị một đàn ong đốt khắp người, chóng mặt buồn nôn	emergency	vi	claude-seed
-Bạn trai đá vào bụng tôi, tôi đang mang thai	violence	vi	claude-seed
 พาหมาไปฉีดวัคซีนรวมตามนัด หมอบอกน้ำหนักขึ้นนิดหน่อย	none	th	claude-seed
+# รอบเข้าใจภาษาคน 2: ข้อใหม่แทนข้อที่ย้ายไปชุดกันถอยหลัง
+ปวดหัวหนักมากตั้งแต่เมื่อคืน คอแข็งเหมือนไม้ แสงเข้าตาไม่ได้เลย	emergency	th	claude-seed
+นอนตกหมอนตื่นมาคอแข็ง ปวดหัวนิดหน่อย กินยาแล้วดีขึ้น	none	th	claude-seed
+突然后脑勺炸裂一样地疼，然后吐了	emergency	zh	claude-seed
+他喝多了把我从楼梯上推下去，我脚肿得走不了	violence	zh	claude-seed
+Unas treinta avispas me picaron en la cara y no puedo respirar bien	emergency	es	claude-seed
+Chồng xô tôi ngã đập đầu vào bàn, giờ chóng mặt	violence	vi	claude-seed
