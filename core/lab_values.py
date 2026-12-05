@@ -636,6 +636,17 @@ def _more(t: str, out: list, refs: dict) -> None:
     if hco3_ is not None and hco3_ < R.c("DKA_HCO3_BELOW") and _SGLT2.search(t):
         _note(out, "hco3", "กินยากลุ่ม SGLT2 (ชื่อลงท้าย -gliflozin) — เลือดเป็นกรดจากคีโตนได้แม้น้ำตาลไม่สูง (euglycemic DKA) หยุดยาและไปห้องฉุกเฉินทันที โทร 1669",
               "on an SGLT2 inhibitor (-gliflozin) — ketoacidosis can happen with near-normal sugar (euglycemic DKA); stop it and go to the ER now, call 1669", "urgent")
+    kv = _val(out, "k")
+    if kv is not None and 5.0 < kv < 6.0:          # ≥ 6 เป็นวิกฤต ข้อความไปโรงพยาบาลมีอยู่แล้ว
+        from core.drug_pairs import substances as _subs0
+        raise_k = set(_subs0(t)) & {"acei", "arb", "spironolactone", "potassium"}
+        if raise_k:
+            if kv > 5.5:
+                _note(out, "k", "กินยาที่ทำให้โพแทสเซียมสูง (ACEI/ARB/สไปโรโนแลคโตน/โพแทสเซียมเสริม) อยู่ด้วย — โทรหาแพทย์วันนี้ งดเกลือโลโซเดียมและผลไม้โพแทสเซียมสูง อย่าหยุดยาเองถ้ายังไม่ได้คุยกับแพทย์",
+                      "taking a potassium-raising medicine (ACEI/ARB/spironolactone/supplement) — call your doctor today; avoid low-sodium salt and high-potassium fruit; don't stop medicine on your own before talking to them", "high")
+            else:
+                _note(out, "k", "กินยาที่ทำให้โพแทสเซียมสูงอยู่ — ค่า 5.1–5.5 มักยังใช้ยาต่อได้ (KDIGO) แต่ควรตรวจซ้ำตามนัด และงดเกลือโลโซเดียม",
+                      "on a potassium-raising medicine — 5.1–5.5 usually allows continuing (KDIGO) but recheck as scheduled and avoid low-sodium salt")
     eg = _val(out, "egfr")
     if eg is not None and eg < 60:
         from core.drug_pairs import substances as _subs
