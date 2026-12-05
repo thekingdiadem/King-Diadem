@@ -772,6 +772,8 @@ def reply(text: str, lang: str = "th", footer: bool = True):
     lines = []
     for k, v, g, th, eng in vals:
         name = _TESTS[k][2 if en else 1]
+        if k in ("plt", "wbc") and v < (1000 if k == "plt" else 100):
+            v = v * 1000                                  # ใบผลเขียนแบบ ×10³ — แสดงเป็นจำนวนจริงให้อ่านง่าย
         num = f"{v:,.0f}" if v >= 1000 else (f"{v:g}")
         lines.append(f"{_MARK[g]} {name} {num}{' ' + _TESTS[k][3] if _TESTS[k][3] else ''} — {eng if en else th}")
     if worst == "urgent":

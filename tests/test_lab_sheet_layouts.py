@@ -45,3 +45,22 @@ def test_vague_kidney_value():
 
 def test_normal_electrolytes_do_not_flag_anion_gap():
     assert lab._grade("ag", 13)[0] == "ok"
+
+
+def test_platelets_and_wbc_shown_as_real_counts():
+    r = lab.reply("ผลเลือด Plt 150 WBC 7.8 Hb 13")
+    assert "150,000" in r and "7,800" in r
+
+
+def test_english_age_feeds_fib4():
+    import core.kernel_voice as kv
+    assert "FIB-4" in kv.compose("My blood test: AST 85 ALT 120 platelets 150, I am 52 male")
+
+
+def test_one_ldl_target_across_modules():
+    from core import chronic_care as cc
+    from core import lab_rules as R
+    assert cc.ldl_target(True, False, None) == R.ldl_target(diabetes=True)[0] == 70
+    assert cc.ldl_target(True, False, True) == 55          # เบาหวาน + ไตเสื่อม
+    assert cc.ldl_target(False, False, None) == 130
+    assert cc.parse_text("I'm 70kg").get("age") is None
