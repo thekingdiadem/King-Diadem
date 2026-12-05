@@ -16,7 +16,7 @@ from __future__ import annotations
 import re
 
 _I = re.I
-_NUM = r"\s*(?:[:=]|คือ|ได้|อยู่ที่|ประมาณ|ขึ้น|is|was|of|at)?\s*(?:<=?|>=?|≤|≥)?\s*(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)"
+_NUM = r"\s*(?:\([^)\d]{1,20}\)\s*)?(?:[:=]|คือ|ได้|อยู่ที่|ประมาณ|ขึ้น|is|was|of|at)?\s*(?:<=?|>=?|≤|≥)?\s*(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)"
 
 # ชื่อค่า → (regex ชื่อ ไทย+อังกฤษ, ชื่อที่แสดง th, en, หน่วย)
 _TESTS = {
@@ -28,7 +28,7 @@ _TESTS = {
     "chol": (r"(?<!ldl )(?<!hdl )(?:total )?cholesterol|คอเลสเตอรอล(?:รวม)?|ไขมันรวม|\btc\b", "คอเลสเตอรอลรวม", "total cholesterol", "mg/dL"),
     "uric": (r"(?:serum )?uric(?: acid)?|(?:serum )?\burate\b|(?:กรด)?ยูริก", "กรดยูริก", "uric acid", "mg/dL"),
     "egfr": (r"\be?gfr\b", "eGFR (การทำงานของไต)", "eGFR", "mL/min/1.73m²"),
-    "cr": (r"creatinine|ครีเอตินีน|ครีเอตินิน|\bcr\b", "ครีเอตินิน", "creatinine", "mg/dL"),
+    "cr": (r"creatinine|\bcreat?\b|\bs\.?\s?cr\b|\bscr\b|(?<![/\w])cr\b(?!\s*(?:ratio|/))|คร[ีิ]เอ?ะ?ต[ิี]น[ีิ]น|ครีอะติน[ีิ]น", "ครีเอตินิน", "creatinine", "mg/dL"),
     "alt": (r"\balt\b|\bsgpt\b", "ค่าตับ ALT (SGPT)", "ALT", "U/L"),
     "ast": (r"\bast\b|\bsgot\b", "ค่าตับ AST (SGOT)", "AST", "U/L"),
     # แคลเซียมอิสระมาก่อนแคลเซียมรวม · "CA 19-9 / CA 125" เป็นสารบ่งชี้มะเร็ง ไม่ใช่แคลเซียม
@@ -55,7 +55,7 @@ _SKIP_BEFORE = {
     "alb": re.compile(r"(?:micro|urine|ปัสสาวะ|ไมโคร)\s*$", re.I),
     "ca": re.compile(r"(?:urine|ปัสสาวะ)\s*$", re.I),
 }
-_UNIT = re.compile(r"\s*(mg\s*/\s*mmol|[µμu]mol\s*/\s*l|mmol\s*/\s*l|mmol|meq\s*/\s*l|meq|mmhg|mg\s*/\s*g|mg\s*/\s*dl|mg\s*/\s*l|g\s*/\s*dl|g\s*/\s*l)", re.I)
+_UNIT = re.compile(r"(?:\s*(?:[HL]\b|\*))?\s*(mg\s*/\s*mmol|[µμu]mol\s*/\s*l|mmol\s*/\s*l|mmol|meq\s*/\s*l|meq|mmhg|mg\s*/\s*g|mg\s*/\s*dl|mg\s*/\s*l|g\s*/\s*dl|g\s*/\s*l)", re.I)
 # แปลงหน่วยให้เทียบเกณฑ์เดียวกัน: (ค่า, หน่วยที่เจอ) → ค่าในหน่วยมาตรฐาน หรือ None = ไม่อ่าน
 _CONVERT = {
     "bun": lambda v, u: v * 2.801 if u.startswith("mmol") else v,
@@ -240,12 +240,36 @@ def read(text: str):
                 used.append((m.start(), m.end()))
             break
     _derived(t, out)
+    _egfr_from_cr(t, out)
     if len(out) < 2 and not _CONTEXT.search(t):
         # ยกเว้นโพแทสเซียมวิกฤตที่เขียนชื่อเต็ม ("โพแทสเซียม 6.4") — ไม่มีความหมายอื่นนอกจากค่าเลือด และพลาดแล้วอันตรายถึงหัวใจ
         if out and out[0][0] == "k" and out[0][2] == "urgent" and re.search(r"potassium|โพแทสเซียม|โปแตสเซียม", t, re.I):
             return out
         return []                              # ค่าเดียวโดยไม่มีบริบทผลตรวจ — ไม่อ่าน
     return out
+
+
+def _egfr_from_cr(t: str, out: list) -> None:
+    """ใบผลมีครีเอตินินแต่ไม่มี eGFR และบอกอายุกับเพศมา → คำนวณ eGFR (CKD-EPI 2021) ใส่ให้ด้วย"""
+    cr = next((x for x in out if x[0] == "cr"), None)
+    if not cr or any(x[0] == "egfr" for x in out):
+        return
+    from core import chronic_care as _cc
+    p = _cc.parse_text(t)
+    age, sex = p.get("age"), p.get("sex")
+    if age is None or sex is None:
+        return
+    if age < 18:
+        i = out.index(cr)
+        out[i] = (cr[0], cr[1], cr[2], cr[3] + " · อายุต่ำกว่า 18 ปี ใช้สูตร eGFR ผู้ใหญ่ไม่ได้ ให้กุมารแพทย์ประเมิน",
+                  cr[4] + " · under 18: the adult eGFR formula doesn't apply; ask a paediatrician")
+        return
+    e = _cc.egfr_ckd_epi_2021(cr[1], age, sex)
+    g = _grade("egfr", e) if e else None
+    if g:
+        sx = "หญิง" if sex == "f" else "ชาย"
+        out.append(("egfr", e, g[0], g[1] + f" (คำนวณจากครีเอตินิน {cr[1]:g} อายุ {age:g} เพศ{sx} — CKD-EPI 2021)",
+                    g[2] + f" (calculated from creatinine {cr[1]:g}, age {age:g}, {'female' if sex == 'f' else 'male'} — CKD-EPI 2021)"))
 
 
 def _derived(t: str, out: list) -> None:

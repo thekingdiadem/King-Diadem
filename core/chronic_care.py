@@ -717,7 +717,7 @@ def plan(profile: dict | None, lang: str = "th") -> dict:
 # ═══ 6) จากข้อความในแชท ══════════════════════════════════════════════════════════════
 # "ค่าไต eGFR 45 ทำไงไม่ให้ต้องฟอกไต" → ดึงตัวเลขที่ผู้ใช้พิมพ์เองเท่านั้น ไม่เติมค่าที่ไม่ได้บอก
 
-_KIDNEY_WORD = re.compile(r"ไต(?!หวัน|ร|ล|้|่|เติ้ล|เติล|ฝุ่น)|ฟอกไต|ล้างไต|\begfr\b|\bgfr\b|creatinine|ครีเอตินีน|ครีอะตินิน|\bckd\b|kidney|"
+_KIDNEY_WORD = re.compile(r"ไต(?!หวัน|ร|ล|้|่|เติ้ล|เติล|ฝุ่น)|ฟอกไต|ล้างไต|\begfr\b|\bgfr\b|creatinine|\bcreat?\b|\bs\.?\s?cr\b|\bscr\b|(?<![/\w])cr\b(?!\s*(?:ratio|/))|คร[ีิ]เอ?ะ?ต[ิี]น[ีิ]น|ครีอะติน[ีิ]น|\bckd\b|kidney|"
                           r"riñ[oó]n|renal|thận|肾|腎|신장|콩팥", re.I)
 _ASK_SLOW = re.compile(r"ไม่ให้(?:ต้อง)?(?:ฟอก|ล้าง)|ชะลอ|ไม่ให้แย่ลง|ดูแล|ทำ(?:ยัง)?ไง|กินอะไร|ควร|หายขาด|"
                        r"avoid dialysis|slow|what (?:should|can) I|how (?:do|can) I|evitar diálisis|frenar|"
@@ -725,18 +725,19 @@ _ASK_SLOW = re.compile(r"ไม่ให้(?:ต้อง)?(?:ฟอก|ล้�
 _NUM = r"(\d+(?:[.,]\d+)?)"
 _PARSE = {
     "egfr": re.compile(r"\be?gfr\b\D{0,8}" + _NUM, re.I),
-    "creatinine": re.compile(r"(?:creatinine|ครีเอตินีน|ครีอะตินิน|\bcr\b|\bscr\b)\D{0,8}" + _NUM, re.I),
+    # ชื่อบนใบแล็บไทย (CREA, CREAT, S.Cr) · ข้ามวงเล็บวิธีตรวจ "(Enzymatic)" · ไม่จับ CRP, Creatine Kinase, BUN/Cr Ratio
+    "creatinine": re.compile(r"(?:creatinine|\bcreat?\b|\bs\.?\s?cr\b|\bscr\b|(?<![/\w])cr\b(?!\s*(?:ratio|/))|คร[ีิ]เอ?ะ?ต[ิี]น[ีิ]น|ครีอะติน[ีิ]น)(?:\s*\([^)\d]{1,20}\))?\D{0,8}?" + _NUM, re.I),
     "uacr": re.compile(r"(?:uacr|\bacr\b|albumin)\D{0,8}" + _NUM, re.I),
     "hba1c": re.compile(r"(?:hba1c|a1c|น้ำตาลสะสม)\D{0,8}" + _NUM, re.I),
     "ldl": re.compile(r"\bldl\b\D{0,8}" + _NUM, re.I),
     # "เป็นเบาหวานมา 10 ปี" คือระยะเวลา ไม่ใช่อายุ — ตัวเลขลอยๆ + ปี ต้องไม่ตามหลัง มา/นาน/เป็น/for
-    "age": re.compile(r"(?:อายุ|age)\s*" + _NUM + r"|(?<![\d.,])(?<!มา )(?<!มา)(?<!นาน )(?<!นาน)(?<!for )(?<!เป็น )(?<!เป็น)" + _NUM
-                      + r"\s*(?:ปี(?!ก่อน|ที่แล้ว)|ขวบ|years? old|yo\b|tuổi|岁|歳|살|años)", re.I),
+    "age": re.compile(r"(?:อายุ|age)\s*[:=：]?\s*" + _NUM + r"|(?<![\d.,])(?<!มา )(?<!มา)(?<!นาน )(?<!นาน)(?<!for )(?<!เป็น )(?<!เป็น)" + _NUM
+                      + r"\s*(?:ปี(?!ก่อน|ที่แล้ว)|ขวบ|y\b|yrs?\b|years? old|yo\b|tuổi|岁|歳|살|años)", re.I),
     "weight_kg": re.compile(r"(?:หนัก|น้ำหนัก|weigh\w*)\s*" + _NUM + r"|" + _NUM + r"\s*(?:กก|kg|กิโล)", re.I),
 }
 _BP = re.compile(r"(?<!\d)(\d{2,3})\s*/\s*(\d{2,3})(?!\d)")
-_MALE = re.compile(r"ลูกชาย|(?:^|\s)(?:ชาย|เพศ\s*ชาย)(?=\s|$|\d|,)|ผู้ชาย|เพศชาย|\bmale\b|\bman\b|\bhombre\b|\bnam\b|男|남자|ชาย(?:อายุ)", re.I)
-_FEMALE = re.compile(r"ลูกสาว|(?:^|\s)(?:หญิง|เพศ\s*หญิง)(?=\s|$|\d|,)|ผู้หญิง|เพศหญิง|\bfemale\b|\bwoman\b|\bmujer\b|\bnữ\b|女|여자|หญิง(?:อายุ)", re.I)
+_MALE = re.compile(r"(?:^|\s)(?:นาย(?!จ้าง|ก|หน้า|ทุน|ท่าน)|ด\.\s?ช\.|เด็กชาย|พ่อ(?!ค้า|ครัว|บ้าน)|เพศ\s*[:：]?\s*ช(?:าย)?\b)|ลูกชาย|(?:^|\s)(?:ชาย|เพศ\s*ชาย)(?=\s|$|\d|,)|ผู้ชาย|เพศชาย|\bmale\b|\bman\b|\bhombre\b|\bnam\b|男|남자|ชาย(?:อายุ)", re.I)
+_FEMALE = re.compile(r"(?:^|\s)(?:นาง(?!ฟ้า|เอก|แบบ)|น\.\s?ส\.|ด\.\s?ญ\.|เด็กหญิง|แม่(?!น้ำ|บ้าน|ค้า|ครัว|ทัพ|เหล็ก)|เพศ\s*[:：]?\s*ญ(?:\b|ิง))|ลูกสาว|(?:^|\s)(?:หญิง|เพศ\s*หญิง)(?=\s|$|\d|,)|ผู้หญิง|เพศหญิง|\bfemale\b|\bwoman\b|\bmujer\b|\bnữ\b|女|여자|หญิง(?:อายุ)", re.I)
 _DIABETES = re.compile(r"เบาหวาน|diabet|tiểu đường|糖尿病|당뇨", re.I)
 
 
