@@ -11,7 +11,7 @@ def got(q):
 @pytest.mark.parametrize("q, want", [
     ("ผลตรวจ SGOT/SGPT 52/78", {"ast": 52, "alt": 78}),           # คู่ทับกันต้องแยกได้
     ("ALT 0.9 ukat/L AST 1.2 ukat/L", {"alt": 54, "ast": 72}),     # µkat/L ×60
-    ("FBS 7.2 mmol/L", {"glucose": 129.6}),                        # mmol ×18 แทนการทิ้ง
+    ("FBS 7.2 mmol/L", {"glucose": 129.7}),                        # mmol ×18 แทนการทิ้ง
     ("HbA1c 53 mmol/mol", {"hba1c": 7.0}),                         # IFCC → %
     ("ผลเลือด LDL Cholesterol 165 mg/dL", {"ldl": 165}),
     ("Cholesterol 5.7 mmol/L HDL 1.0 mmol/L TG 1.7 mmol/L", {"chol": 220.4, "hdl": 38.7, "tg": 150.6}),
@@ -89,3 +89,13 @@ def test_context_words_were_real_word_boundaries():
     # เดิมไฟล์มีอักขระ backspace แทน \b ทำให้ "lab" / "blood test" ไม่เคยนับเป็นบริบท
     assert "\x08" not in open(lab.__file__, encoding="utf-8").read()
     assert got("my blood test: LDL 170")["ldl"][1] == 170
+
+
+def test_dka_bicarbonate_boundary_is_strictly_below_18():
+    assert "DKA" in got("ผลเลือด FBS 320 HCO3 17.9")["glucose"][3]
+    assert "DKA" not in got("ผลเลือด FBS 320 HCO3 18.0")["glucose"][3]
+
+
+def test_glucose_factor_single_constant():
+    assert lab.GLUCOSE_MG_PER_MMOL == 18.016
+    assert got("FBS 10 mmol/L")["glucose"][1] == pytest.approx(180.2, abs=0.05)

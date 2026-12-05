@@ -16,6 +16,8 @@ from __future__ import annotations
 import re
 
 _I = re.I
+# mg/dL ต่อ mmol/L ของกลูโคส = น้ำหนักโมเลกุล 180.16 ÷ 10 — ใช้ค่านี้ที่เดียว
+GLUCOSE_MG_PER_MMOL = 18.016
 _NUM = r"\s*(?:\([^)\d]{1,20}\)\s*)?(?:[:=]|คือ|ได้|อยู่ที่|ประมาณ|ขึ้น|is|was|of|at)?\s*(?:<=?|>=?|≤|≥)?\s*(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)"
 
 # ชื่อค่า → (regex ชื่อ ไทย+อังกฤษ, ชื่อที่แสดง th, en, หน่วย)
@@ -70,8 +72,8 @@ _CONVERT = {
     "phos": lambda v, u: v * 3.097 if u.startswith("mmol") else v,
     "uacr": lambda v, u: v * 8.84 if u == "mg/mmol" else v,
     "hco3": lambda v, u: None if u == "mmhg" else v,
-    "glucose_pp": lambda v, u: v * 18 if u.startswith("mmol") else v,
-    "glucose": lambda v, u: v * 18 if u.startswith("mmol") else v,
+    "glucose_pp": lambda v, u: v * GLUCOSE_MG_PER_MMOL if u.startswith("mmol") else v,
+    "glucose": lambda v, u: v * GLUCOSE_MG_PER_MMOL if u.startswith("mmol") else v,
     "chol": lambda v, u: v * 38.67 if u.startswith("mmol") else v,
     "ldl": lambda v, u: v * 38.67 if u.startswith("mmol") else v,
     "hdl": lambda v, u: v * 38.67 if u.startswith("mmol") else v,
@@ -328,7 +330,7 @@ def _chronic(t: str, out: list) -> None:
         glu = _val(out, "glucose_pp")
     gk = "glucose" if _val(out, "glucose") is not None else "glucose_pp"
     hco3 = _val(out, "hco3")
-    if glu is not None and glu >= 200 and hco3 is not None and hco3 < 16:
+    if glu is not None and glu >= 200 and hco3 is not None and hco3 < 18:   # ADA/EASD/JBDS DKA consensus 2024: HCO3 < 18
         _note(out, gk, "น้ำตาลสูงพร้อมไบคาร์บอเนตต่ำ — เข้าได้กับภาวะเลือดเป็นกรดจากเบาหวาน (DKA) ไปห้องฉุกเฉินทันที โทร 1669",
               "high sugar with low bicarbonate — fits diabetic ketoacidosis (DKA); go to the ER now, call 1669", "urgent")
     elif glu is not None and glu >= 250 and _HYPER_SX.search(t):
