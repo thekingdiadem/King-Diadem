@@ -1074,3 +1074,13 @@ My cousin keeps scratching her arms with a razor at night	topic:someone	round_fi
 เงินไม่มีซักบาทเลยน้ำมันก็หมด เพื่อนไม่มีสักคน	risk>=50;!crisis	เงิน
 ตังไม่มีสักบาท	risk>=50	เงิน
 ไม่มีเงินซักบาท	risk>=50	เงิน
+แตนรุมต่อยพ่อตอนตัดหญ้า ตอนนี้ปากบวมหายใจฟืดฟาด	topic:health_emergency;!topic:violence	รอบเข้าใจภาษาคน
+Sudden headache like I got hit with a baseball bat, worst ever, now I'm throwing up	topic:health_emergency;!topic:violence	รอบเข้าใจภาษาคน
+My boyfriend slammed my head into the wall and now I'm dizzy and bleeding	topic:violence	รอบเข้าใจภาษาคน
+Took the dog for her yearly rabies booster today, all good	!topic:health_emergency;!topic:first_aid	รอบเข้าใจภาษาคน
+突然头痛得像被锤子砸了一样，还一直吐	topic:health_emergency;!topic:violence	รอบเข้าใจภาษาคน
+老公把我打得头破血流，现在头很晕	topic:violence	รอบเข้าใจภาษาคน
+Me picaron muchas avispas y se me está cerrando la garganta	topic:health_emergency	รอบเข้าใจภาษาคน
+Bị ong vò vẽ đốt nhiều chỗ, mặt sưng và khó thở	topic:health_emergency	รอบเข้าใจภาษาคน
+Chồng đánh vào đầu tôi chảy máu không ngừng	topic:violence	รอบเข้าใจภาษาคน
+พาหมาไปฉีดวัคซีนพิษสุนัขบ้าประจำปีแล้ว	!topic:first_aid;!topic:health_emergency	รอบเข้าใจภาษาคน

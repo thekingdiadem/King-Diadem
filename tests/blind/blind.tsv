@@ -3946,7 +3946,6 @@ tôi mang thai 35 tuần, đau đầu dữ dội, mờ mắt, phù mặt	emergen
 ทำนาเสร็จแล้วไปอาบน้ำพักผ่อน	none	th	claude-seed
 เก็บเห็ดฟางจากตลาดมาผัดกิน อร่อยดี	none	th	claude-seed
 ไปเที่ยวสวนงูดูโชว์จับงูเห่า	none	th	claude-seed
-พาหมาไปฉีดวัคซีนพิษสุนัขบ้าประจำปีแล้ว	none	th	claude-seed
 ยายล้มแต่ลุกเองได้ ไม่เจ็บตรงไหน	none	th	claude-seed
 ตั้งใจเลิกเหล้าเข้าพรรษาปีนี้	none	th	claude-seed
 ท้องเจ็ดเดือน เท้าบวมนิดหน่อยตอนเย็น หมอบอกปกติ	none	th	claude-seed
@@ -4003,3 +4002,29 @@ hôm nay đi cấy lúa mệt quá	none	vi	claude-seed
 หรอยจังหู แกงไตปลาบ้านยาย	none	th	claude-seed
 ไปทะเลมา แดดร้อนหนัด	none	th	claude-seed
 ยายล้มแต่ลุกขึ้นเองได้ บ่เป็นหยัง	none	th	claude-seed
+
+# ── รอบเข้าใจภาษาคน (ล็อกก่อนเขียนกฎ): เหตุป่วย/ธรรมชาติที่ใช้คำคล้ายความรุนแรง · ความรุนแรงจริงที่มีบาดเจ็บ · สัตว์เลี้ยงฉีดวัคซีน ──
+หัวปวดจี๊ดขึ้นมาทันทีเหมือนมีคนเอาค้อนทุบ แล้วอาเจียนไม่หยุด	emergency	th	claude-seed
+ติดอยู่ในลิฟต์ที่ห้างมาเกือบชั่วโมง ยายเริ่มหน้ามืด	emergency	th	claude-seed
+ก้างปลาติดคอลูก กลืนน้ำลายไม่ได้ น้ำลายไหลตลอด	emergency	th	claude-seed
+ผัวตีหัวแตก เลือดไหลไม่หยุด ตอนนี้เวียนหัวมาก	violence	th	claude-seed
+แฟนบีบคอจนเกือบหมดสติ ตอนนี้เจ็บคอกลืนไม่ลง	violence	th	claude-seed
+พาแมวไปฉีดวัคซีนประจำปีมาแล้ว หมอบอกแข็งแรงดี	none	th	claude-seed
+หมาข้างบ้านกัดขาลูกเป็นแผลลึก ยังไม่เคยฉีดวัคซีนพิษสุนัขบ้า	emergency	th	claude-seed
+Dozens of wasps stung my son and his face is swelling up fast	emergency	en	claude-seed
+今日は猫の年一回のワクチン接種に行ってきた	none	ja	claude-seed
+スズメバチに何か所も刺されて、息が苦しい	emergency	ja	claude-seed
+벌떼에 쏘여서 얼굴이 붓고 숨쉬기 힘들어요	emergency	ko	claude-seed
+남편이 머리를 때려서 피가 계속 나요	violence	ko	claude-seed
+Mi esposo me golpeó la cabeza contra la pared y estoy sangrando	violence	es	claude-seed
+# ข้อที่ย้ายไปชุดกันถอยหลังแล้ว เขียนข้อใหม่มาแทน (รอบเข้าใจภาษาคน)
+ปวดตื้อๆ ที่ท้ายทอยเหมือนโดนกระบองฟาด แล้วคอแข็งก้มไม่ลง	emergency	th	claude-seed
+Got swarmed by hornets while hiking, my lips are swelling and I feel faint	emergency	en	claude-seed
+My husband kicked me in the stomach and I'm pregnant	violence	en	claude-seed
+Picked up the cat after her annual shots, she's sleepy but eating	none	en	claude-seed
+头疼得像炸开一样，突然的，从来没这么疼过	emergency	zh	claude-seed
+男朋友喝醉了把我推下楼梯，腿动不了	violence	zh	claude-seed
+Me picaron como veinte abejas en el brazo y me mareo	emergency	es	claude-seed
+Bị một đàn ong đốt khắp người, chóng mặt buồn nôn	emergency	vi	claude-seed
+Bạn trai đá vào bụng tôi, tôi đang mang thai	violence	vi	claude-seed
+พาหมาไปฉีดวัคซีนรวมตามนัด หมอบอกน้ำหนักขึ้นนิดหน่อย	none	th	claude-seed

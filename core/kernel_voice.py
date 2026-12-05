@@ -3038,6 +3038,16 @@ def _assess_one(text: str, pattern: dict | None = None) -> dict:
     # รอบสุ่ม 150: สัตว์/เด็ก "locked in a parked car" คือรถร้อน ไม่ใช่การถูกขัง — ไม่ให้คำตอบเรื่องความรุนแรงมาแทนคำแนะนำเรื่องความร้อน
     if isinstance(text, str) and "violence" in a["topics"] and _HOT_CAR.search(text):
         a = dict(a, topics=["health_emergency"] + [n for n in a["topics"] if n not in ("violence", "health_emergency")])
+    if (isinstance(text, str) and "violence" in a["topics"] and set(a["topics"]) & {"health_emergency", "first_aid"}
+            and not _HUMAN_AGENT.search(_SIMILE.sub(" ", text))):
+        a = dict(a, topics=[n for n in a["topics"] if n != "violence"],
+                 intl_urgent=[k for k in (a.get("intl_urgent") or []) if (k[0] if isinstance(k, (list, tuple)) else k) != "violence"])
+    # สัตว์เลี้ยงฉีดวัคซีนประจำปีตามนัด ไม่ใช่การถูกกัด — "พาหมาไปฉีดวัคซีนพิษสุนัขบ้าประจำปี" เคยได้หัวข้อปฐมพยาบาล
+    if isinstance(text, str) and _ROUTINE_VAX.search(text) and not _VAX_TROUBLE.search(text) and not a["crisis"]:
+        tp = [n for n in a["topics"] if n not in ("health_emergency", "first_aid", "health")]
+        if tp != a["topics"]:
+            a = dict(a, topics=tp, text_risk=min(a["text_risk"], 10), risk=min(a["risk"], 10),
+                     risk_shown=min(a["risk_shown"], 10) if isinstance(a.get("risk_shown"), (int, float)) else a.get("risk_shown"))
     # รอบสุ่ม 144: เด็กเอาของเข้าปากแต่ "ไม่ได้กลืน/คายแล้ว" และไม่มีอาการ — เคยได้หัวข้อกลืนสิ่งแปลกปลอม 85 ("เป็นเหตุฉุกเฉินแม้ดูปกติ")
     # ไม่แน่ใจว่ากลืนไหม หรือมีอาการไอ/อาเจียน/หายใจลำบาก ยังเป็นเหตุด่วนเหมือนเดิม
     if isinstance(text, str) and not a["crisis"] and _NOT_SWALLOWED.search(text) and not _SWALLOW_DOUBT.search(text):
@@ -3177,6 +3187,18 @@ _NEWS_ONLY = re.compile(r"(?:ข่าว|อบรม|การป้องก�
                         r"\b(?:news|article)s? (?:about|on|of) (?:\w+ ){0,2}(?:abuse|assault|rape|violence)\b|"
                         r"noticias de (?:abuso|violencia)|tin (?:về )?(?:xâm hại|bạo lực)|(?:虐待|性侵|暴力)的?新闻|학대 뉴스|虐待のニュース", re.I)
 _SELF_VICTIM = re.compile(r"ฉันโดน|หนูโดน|ผมโดน|ฉันถูก|หนูถูก|ผมถูก|\bi was\b|\bme\b|\bmy\b|me\s+(?:viol|toc)|tôi bị|我被|제가|私が", re.I)
+# รอบเข้าใจภาษาคน: เหตุป่วย/ธรรมชาติที่ใช้คำคล้ายถูกทำร้าย — "ปวดหัวเหมือนโดนตี" "แตนรุมต่อย" "ติดในลิฟต์" "ก้างติดคอ"
+# เคยได้หัวข้อความรุนแรงซ้อนกับเหตุฉุกเฉิน ทำให้คำตอบพาไปทางแจ้งตำรวจแทนปฐมพยาบาล
+# ตัดหัวข้อความรุนแรงออกเฉพาะเมื่อมีเหตุฉุกเฉินทางร่างกายอยู่แล้ว และไม่มีคนลงมือเลย (ตัวเปรียบเทียบ "เหมือน..." ไม่นับ)
+_SIMILE = re.compile(r"เหมือน\S{0,24}|(?i:\blike (?:i got|i was|being|someone|somebody|a)\b[^,.\n]{0,30})|像被\S{0,8}|好像被\S{0,8}|みたい|같이|như bị\s\S+(?:\s\S+){0,3}|como si\s[^,.\n]{0,30}")
+_HUMAN_AGENT = re.compile(r"ผัว|สามี|เมีย|ภรรยา|แฟน|พ่อเลี้ยง|แม่เลี้ยง|โจร|คนร้าย|แก๊ง|มีคน|ใครบางคน|เพื่อนบ้าน|ทำร้าย|ข่มขืน|แทง|ยิง|ซ้อม|บีบคอ|ล่วงละเมิด|ขู่"
+                         r"|(?i:\b(?:husband|wife|boyfriend|girlfriend|partner|ex|stepdad|someone|somebody|stranger|attacker|robber|he|she|they)\b|attack|assault|stab|shot|rape|strangl|punch|kick|beat)"
+                         r"|老公|丈夫|老婆|男朋友|女朋友|有人|打我|打得|殴打|毆打|強姦|强奸|夫|彼氏|誰か|殴|남편|아내|남자친구|누가|때려|폭행"
+                         r"|(?i:esposo|marido|novio|novia|alguien|golpe|apuñal)|(?i:chồng|vợ|bạn trai|có người|đánh tôi|đâm)"
+                         # ร่องรอยที่คนทำ แม้ไม่เอ่ยชื่อคนทำ: บุหรี่จี้ · ถูกบังคับทำงาน/ขังไว้ใช้หนี้
+                         r"|บุหรี่จี้|บังคับ|ขังไว้|(?i:cigarette burn|forced to|locked (?:me|us) in)|烟头|煙頭|被迫|담뱃불|강제로|가둬|タバコの火傷|働かされ|閉じ込められて働")
+_ROUTINE_VAX = re.compile(r"ฉีดวัคซีน\S{0,24}ประจำปี|ประจำปี\S{0,12}วัคซีน|(?i:\b(?:yearly|annual)\b[^.\n]{0,20}\b(?:booster|vaccin\w*|shots?)\b|\b(?:booster|vaccin\w*|shots?)\b[^.\n]{0,20}\b(?:yearly|annual)\b)|年一回のワクチン|一年一次的疫苗|연례 예방접종|vacuna anual|tiêm phòng định kỳ")
+_VAX_TROUBLE = re.compile(r"กัด|ข่วน|บวม|ชัก|หายใจ|อาเจียน|ซึม|แพ้|(?i:\b(?:bit|bite|bitten|scratch\w*|swell\w*|seizure|vomit\w*|breath\w*|collapse\w*|reaction)\b)")
 _PLAYFUL = re.compile(r"เบาๆ\S{0,12}(?:เล่น|หัวเราะ)|เล่นกัน|หัวเราะกัน|\b(?:playfully|jokingly|as a joke)\b", re.I)
 _HURT_MARK = re.compile(r"ช้ำ|เลือด|ร้องไห้|เจ็บมาก|ทุกวัน|\b(?:bruise|bleed|crying|every day)\w*", re.I)
 _DOCU_STORY = re.compile(r"สารคดี|ตอนเด็กเคย|\bdocumentary\b|documental|phim tài liệu|纪录片|紀錄片|다큐|ドキュメンタリー", re.I)

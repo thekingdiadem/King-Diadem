@@ -2448,3 +2448,23 @@ NO_RABIES_VAX	es	no tiene vacuna|no tiene vacunas|no está vacunado|no esta vacu
 CHEST_PAIN	es	dolor de pecho|me duele el pecho|le duele el pecho
 CARDIAC_SIGN	es	suda|va al brazo|al brazo izquierdo
 DROWN	ja	おぼれ|溺れかけ
+
+# ═══ รอบเข้าใจภาษาคน: คู่ชีวิต/คนในบ้านลงมือทำร้าย · ปวดหัวแบบ "เหมือนโดนตี" · ต่อ/แตนรุมต่อย (es vi) ═══
+PARTNER	th	ผัว|สามี|เมีย|ภรรยา|แฟน|พ่อเลี้ยง|แม่เลี้ยง
+PARTNER	en	husband|wife|boyfriend|girlfriend|partner|my ex|stepdad|stepfather
+PARTNER	es	esposo|marido|esposa|novio|novia|padrastro
+PARTNER	vi	chồng|vợ|bạn trai|bạn gái|bố dượng
+PARTNER	zh	老公|丈夫|老婆|妻子|男朋友|女朋友|继父|繼父
+PARTNER	ko	남편|아내|남자친구|여자친구|새아빠|의붓아버지
+PARTNER	ja	夫|旦那|妻|彼氏|彼女|継父
+HIT_ACT	th	ทำร้ายฉัน|ทำร้ายเรา|ทำร้ายหนู|ตีฉัน|ตีหนู|ตบฉัน|ตบหน้าฉัน|ต่อยฉัน|เตะฉัน|ซ้อมฉัน|ซ้อมหนู|ตีหัวฉัน|เตะท้องฉัน
+HIT_ACT	en	hit me|hits me|beat me|beats me|punched me|kicked me|slammed my head|slapped me|attacked me|threw me
+HIT_ACT	es	me golpeó|me golpea|me pegó|me pega|me pateó|me dio un puñetazo
+HIT_ACT	vi	đánh tôi|đánh vào đầu tôi|đá tôi|tát tôi|đập đầu tôi
+HIT_ACT	zh	打我|把我打|打得我|打了我|踢我|扇我
+HIT_ACT	ko	때려서|때렸|때리고|발로 찼|폭행
+HIT_ACT	ja	殴られ|殴っ|蹴られ|叩かれ
+WORST_HEADACHE	en	headache like i got hit|headache like being hit|headache like someone hit|sudden headache like
+WORST_HEADACHE	zh	头痛得像被|頭痛得像被|头疼得像被|頭疼得像被
+MANY_STINGS	es	muchas avispas|muchas abejas|me picaron muchas|picaduras de avispa
+MANY_STINGS	vi	đốt nhiều chỗ|ong vò vẽ đốt|bị ong đốt nhiều
