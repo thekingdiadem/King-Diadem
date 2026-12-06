@@ -5,7 +5,7 @@
 <script>
 /* โหมดสีของหน้า (กลางคืน · กลางวัน · คอสมิกลาเต้ · สีที่เลือกเอง) — ตั้งก่อนวาดอะไร จะได้ไม่กะพริบเป็นสีเดิมก่อน */
 window.KD_themeVars = function(t, c){
-  var P = { day: '#eef4ff', latte: '#fff8e7', pastel: '#1c1a2e' }, p = t === 'custom' ? c : P[t];
+  var P = { day: '#eef4ff', latte: '#fff8e7', pastel: '#1c1a2e', y2k: '#0d0618', y90: '#0f1b12', now: '#121214' }, p = t === 'custom' ? c : P[t];
   if(!p || !/^#[0-9a-f]{6}$/i.test(p)) return null;
   var n = parseInt(p.slice(1), 16), r = (n >> 16 & 255) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255;
   return { p: p, rgb: [r, g, b], ink: .2126 * r + .7152 * g + .0722 * b > .45 ? 'dark' : 'light' };
@@ -142,6 +142,9 @@ window.KD_themeVars = function(t, c){
               <span class="tm-fps-h">เฟรมเรต <small id="fps-hz"></small></span>
               <div class="tm-fps-b"><button type="button" data-fps="30" aria-pressed="false">30</button><button type="button" data-fps="60" aria-pressed="false">60</button><button type="button" data-fps="90" aria-pressed="true">90</button><button type="button" data-fps="120" aria-pressed="false">120</button><button type="button" data-fps="144" aria-pressed="false">144</button></div>
             </div>
+            <button type="button" data-theme-pick="y90"><i class="sw" style="background:linear-gradient(135deg,#0f1b12 50%,#b6e36b 50%)"></i>พิกเซล 90s</button>
+            <button type="button" data-theme-pick="now"><i class="sw" style="background:linear-gradient(135deg,#d4ff3a,#c8b6ff)"></i>ยุคนี้</button>
+            <button type="button" data-theme-pick="y2k"><i class="sw" style="background:linear-gradient(135deg,#ff7ad9,#b98cff 50%,#5ff2ff)"></i>Y2K นีออน</button>
             <label class="tm-custom" data-theme-pick="custom"><i class="sw" id="theme-custom-sw"></i>สีที่เลือกเอง<input type="color" id="theme-color" value="#e8dcff" aria-label="เลือกสีพื้นหลัง"></label>
           </div>
         </div>
@@ -170,6 +173,8 @@ window.KD_themeVars = function(t, c){
               <button type="button" class="st-chip" data-q="ลังเลว่าจะลาออกจากงานดีไหม"><svg class="kd-i" width="1.15em" height="1.15em" aria-hidden="true"><use href="/static/icons/kd.svg#leaf"/></svg> ลังเลจะลาออกไหม</button>
               <button type="button" class="st-chip" data-q="ทะเลาะกับแฟนบ่อยมาก ไม่รู้จะไปต่อยังไง"><svg class="kd-i" width="1.15em" height="1.15em" aria-hidden="true"><use href="/static/icons/kd.svg#heart"/></svg> ทะเลาะกับแฟนบ่อย</button>
             </div>
+            <div class="st-foot"><button type="button" class="st-more" id="st-more" aria-label="สุ่มเรื่องอื่น">↻ สุ่มเรื่องอื่น</button>
+            <div class="vibe" id="vibe" role="group" aria-label="เลือก vibe ของหน้า"><span class="vb-h">vibe</span><button type="button" data-vibe="night" aria-pressed="false" title="อวกาศ (ค่าเดิม)">อวกาศ</button><button type="button" data-vibe="y90" aria-pressed="false">90s</button><button type="button" data-vibe="y2k" aria-pressed="false">Y2K</button><button type="button" data-vibe="now" aria-pressed="false">ยุคนี้</button></div></div>
           </div>
           <div class="comp-row1" id="comp-opts">
             <button type="button" class="chip hide" id="speak-chip" aria-pressed="false" title="อ่านคำตอบออกเสียง"><svg class="kd-i" width="1.15em" height="1.15em" aria-hidden="true"><use href="/static/icons/kd.svg#speaker"/></svg> อ่านออกเสียง</button>

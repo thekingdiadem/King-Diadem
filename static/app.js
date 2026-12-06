@@ -107,6 +107,7 @@ function applyTheme(t, c){
   var ci = document.getElementById('theme-color'); if(ci && ci.value !== THEME.c) ci.value = THEME.c;
   var bs = document.querySelector('#theme-btn .sw'); if(bs) bs.style.background = v ? v.p : '#0b0e22';
   document.querySelectorAll('[data-theme-pick]').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-theme-pick') === THEME.t); });
+  document.querySelectorAll('[data-vibe]').forEach(function(b){ b.setAttribute('aria-pressed', String(b.getAttribute('data-vibe') === THEME.t)); });
   if(window.KD_kick) KD_kick();
 }
 (function(){ var h = document.documentElement, t = h.getAttribute('data-theme') || 'night', c = '#e8dcff';
@@ -2664,12 +2665,14 @@ function msgEl(m){
   el.innerHTML = '<div class="who">' + star + '<span class="' + pn[1] + '">' + _t(pn[0]) + '</span><span class="tag">' + esc(tags.join(' · ')) + '</span></div>' +
     '<div class="bubble">' + telify(key === 'COUNCIL' ? councilFmt(m.t) : fmtReply(m.t)) + '</div>' + (m.dz ? dzCard(m.dz) : '') + (m.img ? imgCard(m) : '') + (m.q ? quakeCard(m.q) : '') + (m.hz ? hazardCard(m.hz) : '') + (crisis ? crisisCard() : '') + twCard(t) + helpCard(m.l) + survivalCard(m.s) + companionCard(m.c) +
     (m.tr && eqStrip(t) ? '<button type="button" class="eqs">' + eqStrip(t) + '</button>' : '') +
-    Live.card(m.u) + (m.tr ? voteRow(m) : '');
+    Live.card(m.u) + (m.tr ? reactRow(m) + voteRow(m) : '');
   var eb = el.querySelector('.eqs'); if(eb) eb.addEventListener('click', function(){ showEq(m); });
   var gi = el.querySelector('.gen-img img'), ga = el.querySelector('.gen-img a');
   if(gi && IMGS[m.ts]){ gi.src = IMGS[m.ts]; ga.href = IMGS[m.ts]; ga.setAttribute('download', 'king-diadem-' + m.ts + '.png'); }
   /* ฟังที่กล่องข้อความ ไม่ผูกที่ปุ่ม — แถวปุ่มถูกวาดใหม่หลังโหวต ปุ่มธงต้องยังกดได้ */
   el.addEventListener('click', function(e){
+    var rx = e.target.closest && e.target.closest('.rx button');
+    if(rx){ react(m, rx.getAttribute('data-rx'), el); return; }
     var b = e.target.closest && e.target.closest('.fb button'); if(!b || b.disabled) return;
     if(b.hasAttribute('data-rp')) openReport(m, el); else vote(m, b.getAttribute('data-v'), el);
   });
@@ -2677,6 +2680,21 @@ function msgEl(m){
 }
 /* ไอคอนลายเส้นของเราเอง (static/icons/kd.svg) — ใช้แทนอิโมจิทั้งหน้า สีตามตัวอักษรรอบข้าง */
 function kdIcon(n){ return '<svg class="kd-i" width="1.15em" height="1.15em" aria-hidden="true"><use href="/static/icons/kd.svg#' + n + '"/></svg>'; }
+/* ── ปุ่มปฏิกิริยา (รักเลย · ฮา · ซึ้ง · ปัง): ส่งความรู้สึกต่อคำตอบแบบแอปแชท
+   เก็บไว้ในเครื่องกับแชทนั้นเท่านั้น ไม่ส่งไปเซิร์ฟเวอร์ · แตะซ้ำ = เอาออก · ไอคอนจาก kd.svg ไม่ใช้อิโมจิ ── */
+var RX = [['heart', 'รักเลย'], ['laugh', 'ฮา'], ['teary', 'ซึ้ง'], ['fire', 'ปัง']];
+function reactRow(m){
+  return '<div class="rx" role="group" aria-label="' + _t('ส่งความรู้สึก') + '">' + RX.map(function(r){
+    return '<button type="button" data-rx="' + r[0] + '" aria-pressed="' + (m.rx === r[0]) + '" aria-label="' + _t(r[1]) + '" title="' + _t(r[1]) + '">' + kdIcon(r[0]) + '</button>';
+  }).join('') + '</div>';
+}
+function react(m, k, el){
+  if(!RX.some(function(r){ return r[0] === k; })) return;
+  m.rx = m.rx === k ? '' : k; Chat.persist();
+  var row = el.querySelector('.rx'); if(!row) return;
+  row.outerHTML = reactRow(m);
+  var on = el.querySelector('.rx [aria-pressed="true"]'); if(on && !REDUCED) on.classList.add('pop');
+}
 /* ── ปุ่มช่วยได้/ยังไม่ช่วย → /api/feedback (ส่งแค่เส้นทาง · ความเสี่ยง · ผลโหวต ไม่ส่งข้อความ) ── */
 function voteRow(m){
   var done = m.v === 'up' || m.v === 'down';
@@ -3225,6 +3243,39 @@ $$('#starters .st-chip').forEach(function(b){
     try{ inp.setSelectionRange(inp.value.length, inp.value.length); }catch(_){}
   });
 });
+/* ↻ สุ่มเรื่องอื่น: ตัวอย่างคำถามสลับเป็นชุดใหม่ ให้ทุกวัยเห็นเรื่องของตัวเอง (เรียน เพื่อน ที่บ้าน โซเชียล งาน เงิน ความรัก)
+   ชุดแรกคือชุดเดิมในหน้า HTML · ไอคอนใช้ของ kd.svg เท่านั้น · หน้าภาษาอื่นซ่อนปุ่ม (ข้อความชุดใหม่ยังไม่ได้แปล) */
+var ST_SETS = [
+  [['moon', 'นอนไม่หลับมาหลายวัน', 'นอนไม่หลับมาหลายวันแล้ว ทำยังไงดี'], ['card', 'หนี้บัตรผ่อนไม่ไหว', 'หนี้บัตรเครดิต 50000 บาท ผ่อนไม่ไหวแล้ว'],
+   ['leaf', 'ลังเลจะลาออกไหม', 'ลังเลว่าจะลาออกจากงานดีไหม'], ['heart', 'ทะเลาะกับแฟนบ่อย', 'ทะเลาะกับแฟนบ่อยมาก ไม่รู้จะไปต่อยังไง']],
+  [['book', 'สอบไม่ผ่าน กลัวที่บ้านรู้', 'สอบตกวิชาหลัก กลัวที่บ้านรู้ ไม่รู้จะบอกยังไง'], ['together', 'เพื่อนในกลุ่มเริ่มเมิน', 'เพื่อนในกลุ่มเริ่มเมินเรา ไม่รู้ว่าทำอะไรผิด'],
+   ['cap', 'เลือกคณะไม่ถูก', 'ใกล้ยื่นมหาลัยแล้ว ยังเลือกคณะไม่ได้ ชอบอย่างนึงแต่ที่บ้านอยากให้อีกอย่าง'], ['spark', 'เห็นคนอื่นในโซเชียลแล้วดิ่ง', 'เล่นโซเชียลแล้วเห็นคนอื่นดีกว่าเราไปหมด รู้สึกแย่กับตัวเอง']],
+  [['bolt', 'หมดไฟ ไม่อยากทำอะไรเลย', 'ช่วงนี้หมดไฟ ไม่อยากเรียนไม่อยากทำงาน ตื่นมาก็เหนื่อย'], ['bag', 'อยากหาเงินเองแต่ไม่รู้เริ่มยังไง', 'อยากหารายได้เสริมเอง แต่ไม่รู้จะเริ่มยังไงดี'],
+   ['heart', 'ชอบเขาแต่ไม่กล้าบอก', 'ชอบคนนึงมานานแล้ว แต่ไม่กล้าบอก กลัวเสียเพื่อน'], ['question', 'ลิงก์งานง่ายเงินดี โกงไหม', 'มีคนทักมาชวนทำงานง่ายๆ ได้เงินดี ต้องโอนค่าสมัครก่อน แบบนี้โกงไหม']],
+  [['person', 'ที่บ้านกดดันเรื่องอนาคต', 'ที่บ้านกดดันเรื่องอนาคตตลอด เครียดจนไม่อยากกลับบ้าน'], ['mind', 'คิดมากจนหยุดไม่ได้', 'คิดวนเรื่องเดิมทั้งคืน หยุดคิดไม่ได้เลย'],
+   ['scales', 'ทำงานหรือเรียนต่อดี', 'จบแล้วลังเลว่าจะทำงานเลยหรือเรียนต่อโทดี'], ['wave', 'เลิกกับแฟน ยังทำใจไม่ได้', 'เพิ่งเลิกกับแฟน ยังทำใจไม่ได้ ทำอะไรก็นึกถึง']]
+];
+var stAt = 0;
+function stFill(set){
+  $$('#starters .st-chip').forEach(function(b, i){
+    var it = set[i]; if(!it) return;
+    b.setAttribute('data-q', it[2]);
+    b.innerHTML = '<svg class="kd-i" width="1.15em" height="1.15em" aria-hidden="true"><use href="/static/icons/kd.svg#' + it[0] + '"/></svg> ';
+    b.appendChild(document.createTextNode(it[1]));
+  });
+}
+(function(){
+  var more = $('#st-more'), row = $('#starters .st-row'); if(!more || !row) return;
+  function langSync(){ more.classList.toggle('hide', !/^th/i.test(document.documentElement.lang || 'th')); }
+  langSync(); new MutationObserver(langSync).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+  more.addEventListener('click', function(){
+    stAt = (stAt + 1) % ST_SETS.length; stFill(ST_SETS[stAt]);
+    row.classList.toggle('swap', false); void row.offsetWidth; row.classList.toggle('swap', true);
+  });
+})();
+/* vibe หน้าแรก: เปลี่ยนชุดสีได้ในแตะเดียว ไม่ต้องรู้ว่ามีเมนูสี (ใช้ applyTheme ตัวเดียวกับเมนู จำไว้ในเครื่องเหมือนกัน) */
+$$('#vibe [data-vibe]').forEach(function(b){ b.addEventListener('click', function(){ applyTheme(b.getAttribute('data-vibe')); }); });
+$$('#vibe [data-vibe]').forEach(function(b){ b.setAttribute('aria-pressed', String(b.getAttribute('data-vibe') === THEME.t)); });
 $('#input').addEventListener('input', syncStarters);
 $$('.sugg button').forEach(function(b){ b.addEventListener('click', function(){ send(b.textContent); }); });
 
