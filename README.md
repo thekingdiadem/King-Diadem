@@ -64,7 +64,10 @@ This repository is not a blank prototype. It contains a working decision-support
 - deterministic fallback logic when AI is unavailable or blocked
 - session memory and user-specific state tracking
 - multi-language handling in 7 languages: Thai, English, Japanese, Chinese, Korean, Spanish, Vietnamese
-- emergency detection by sentence structure (`core/frames.py`, 99 rules × 7 languages) with false-alarm filters
+- emergency detection by sentence structure (`core/frames.py`, 112 rules × 7 languages, ~2,650 lexicon lines in `core/frames_lexicon.tsv`) with false-alarm filters
+- reads through evasion: leetspeak (`k1ll mys3lf`), spaced letters, Cyrillic/Greek look-alikes, full-width text, zalgo, and emoji such as 💊 🔪 (`core/evasion.py`)
+- fixes panic typos on the Thai keyboard: adjacent keys, swapped letters, and messages typed with no vowel/tone marks (`core/thai_typo.py`)
+- recognises veiled goodbyes and preparation (giving things away, "everything is arranged, don't be sad", rope or charcoal already bought) and asks gently instead of raising a full alarm when a message could also be a party or a trip
 - chronic-care plans for kidney disease, diabetes, blood pressure and cholesterol (`core/chronic_care.py`)
 - lab-value reading, drug-interaction checks, cyber-scam detection
 - voice input and read-aloud
@@ -195,16 +198,19 @@ The codebase explicitly includes:
 
 This repository is in a mature working state for a research-to-product decision-governance project.
 
-Numbers as of November 2026 (counted from the code):
+Numbers as of December 2026 (counted from the code):
 
 | | |
 |---|---|
-| Merged pull requests | 290+ |
-| Test files · test functions | 538 · 2,667 (the full suite must pass before every commit) |
-| Blind (held-out) set | 3,767 messages · dangerous messages missed **0 / 1,889** · false alarms **1 / 1,852** |
+| Pull requests | 360+ |
+| Test files · test functions | 626 · 3,100+ (the full suite must pass before every commit) |
+| Blind (held-out) set | 4,044 messages · dangerous messages missed entirely **4 / 2,073** · false alarms **1 / 1,945** |
+| Regression corpus | 1,290+ labelled messages that must keep their answer forever |
 | Languages | 7 (web UI and replies) |
 
-Honest caveat: only 58 of the blind-set messages were written by people other than the author of the detector, so real-world accuracy will be lower. Real user messages are the most valuable next input.
+How the blind set is kept honest: new held-out messages are committed **before** any rule is written; once a message is fixed it moves to the regression corpus and fresh unseen messages replace it. In the December 2026 Chinese + Vietnamese rounds the system typically caught only 2–4 of every 8 brand-new messages before the fix — that is the real "unseen" accuracy for veiled phrasing, and it is reported as-is.
+
+Honest caveat: only 58 of the blind-set messages were written by people other than the author of the detector, so real-world accuracy will be lower. Real user messages are the most valuable next input — label them at `/admin/label`.
 
 It already contains substantial implementation in:
 
@@ -295,10 +301,18 @@ This repo has a large automated test suite under `tests/` covering behavior such
 - API contract checks
 - edge-case logic and fallback behavior
 
-Run tests with:
+Run tests with (parallel, as CI does):
 
 ```bash
-pytest
+pip install -r requirements-dev.txt
+python -m pytest -n auto
+```
+
+Check the held-out score and refresh the public scoreboard (`static/blind_score.json`):
+
+```bash
+python scripts/blind_score.py          # print
+python scripts/blind_score.py --write  # update the scoreboard
 ```
 
 ---
