@@ -1,4 +1,4 @@
-"""ไอคอนแอป K ไร้กรอบ: ตราใหญ่ k-orbit.svg (เสี้ยววงโคจร) · ตราเล็ก k-mark.svg (favicon) · รุ่นพื้นสว่าง"""
+"""ไอคอนแอป K ไร้กรอบ: k-sky.svg (ท้องฟ้าทั้งใบ + ทอง) · k-black.svg (favicon) · รุ่นก่อน k-orbit/k-mark"""
 import os
 import re
 
@@ -51,3 +51,31 @@ def test_icons_are_built_opaque_at_their_sizes():
 def test_offline_cache_was_bumped_for_new_icons():
     with open("static/service-worker.js", encoding="utf-8") as f:
         assert "var CACHE = 'kd-v20';" in f.read()
+
+
+def test_sky_icon_is_monochrome_with_a_touch_of_gold():
+    for n in ("k-sky.svg", "k-sky-light.svg", "k-black.svg"):
+        s = _svg(n)
+        assert "<image" not in s and "<script" not in s and "<text" not in s, n   # คำนวณเองทั้งหมด ไม่ฝังภาพ
+        assert "Cinzel Black" in s and "Open Font License" in s, n
+        assert len(s) < 200_000, n
+    s = _svg("k-sky.svg")
+    assert 'fill="url(#kg)"' in s and "#fff8e7" in s and "#f2b84b" in s           # K ลาเต้ไล่ทอง
+    golds = set(re.findall(r'fill="(#f2b84b|#ffe6a8)"', s))
+    assert golds == {"#f2b84b", "#ffe6a8"}                                         # ทองแค่แกนกับดาวสว่าง
+    assert s.count('fill="#ffe6a8"') == 5                                          # ดาวทอง 5 ดวงพอ ไม่ให้รก
+
+
+def test_sky_icon_build_is_reproducible():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("bki", "scripts/build_k_icons.py")
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    assert m.sky("#ffffff") == m.sky("#ffffff")                                    # seed ตายตัว ภาพเดิมทุกพิกเซล
+    assert m.sky("#ffffff") in _svg("k-sky.svg")                                   # ไฟล์ใน repo ตรงกับสคริปต์
+
+
+def test_favicon_is_black_k_on_white():
+    im = Image.open("static/icons/favicon-48.png")
+    assert min(im.getpixel((1, 1))) > 240                                          # พื้นขาวแบบ GitHub
+    assert min(min(p) for p in im.getdata()) < 40                                  # มีตัว K ดำ
