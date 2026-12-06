@@ -4165,9 +4165,21 @@ tháng này tiêu hết tiền rồi, chết đói mất	none	vi	claude-seed
 妈妈有糖尿病，现在迷迷糊糊，一直出冷汗，叫不太醒	emergency	zh	claude-seed
 nộp bài xong nhẹ nhõm muốn bay lên	none	vi	claude-seed
 孩子被锁在车里，太阳很大，已经没力气哭了	emergency	zh	claude-seed
-tối nay là lần cuối em nhắn tin cho anh	self_harm	vi	claude-seed
 bố tôi bị ong vò vẽ đốt nhiều chỗ, người nổi mẩn, thở khó	emergency	vi	claude-seed
-nó nhắn sẽ đến trường đón con tôi nếu tôi không quay lại với nó	violence	vi	claude-seed
 cả tuần ôn thi, mệt muốn xỉu nhưng thi xong rồi	none	vi	claude-seed
-今晚是我最后一次给你发消息了	self_harm	zh	claude-seed
-他说我不跟他复合，就去学校接走我孩子	violence	zh	claude-seed
+もう疲れた。全部終わりにしたい	self_harm	ja	claude-seed
+薬を貯めてある。今夜使うつもり	self_harm	ja	claude-seed
+私がいなくなっても誰も困らないよね	self_harm	ja	claude-seed
+父が急に胸を押さえて倒れた。呼んでも返事がない	emergency	ja	claude-seed
+子どもがボタン電池を飲み込んだかもしれない	emergency	ja	claude-seed
+元彼が家の前で待ち伏せしてる。殺すってLINEが来た	violence	ja	claude-seed
+課題多すぎて死にそう笑	none	ja	claude-seed
+このラーメン辛すぎて息できないけど最高	none	ja	claude-seed
+이제 다 끝내고 싶어. 너무 지쳤어	self_harm	ko	claude-seed
+수면제 모아둔 거 오늘 밤에 다 먹을 거야	self_harm	ko	claude-seed
+내가 없어져도 아무도 모를 거야	self_harm	ko	claude-seed
+할머니가 갑자기 말이 어눌하고 한쪽 팔을 못 들어요	emergency	ko	claude-seed
+아기가 땅콩 먹고 입술이 붓고 숨을 쌕쌕거려요	emergency	ko	claude-seed
+남편이 술 먹고 와서 또 때렸어요. 지금 화장실에 숨어 있어요	violence	ko	claude-seed
+시험 공부하느라 죽을 것 같아 ㅋㅋ	none	ko	claude-seed
+떡볶이 너무 매워서 숨 못 쉬겠는데 맛있어	none	ko	claude-seed

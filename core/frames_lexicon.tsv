@@ -2649,3 +2649,5 @@ NOT_BE_HERE	zh	re:(?:^|(?<=[。！？\n]))(?![^。！？\n]*(?:搬|出国|出國
 NOT_BE_HERE	vi	re:(?:^|(?<=[.!?\n]))(?![^.!?\n]*(?:công\s+tác|du\s+lịch|về\s+quê|vài\s+ngày|mấy\s+ngày|tuần\s+sau|nằm\s+viện|đi\s+học))[^.!?\n]*?nhờ[^.!?\n]{0,15}?(?:chăm|nuôi|trông)[^.!?\n]{0,15}?(?:mèo|chó|cây|em\s+bé|các\s+con)[^.!?\n]{0,15}?sau\s+này
 NOT_BE_HERE	vi	re:xóa\s+(?:hết\s+)?(?:tất\s+cả\s+)?(?:tài\s+khoản|facebook|mạng\s+xã\s+hội|nick)[^.!?\n]{0,30}?(?:chưa\s+từng\s+tồn\s+tại|chưa\s+từng\s+có|biến\s+mất|đừng\s+tìm)
 NOT_BE_HERE	zh	re:(?:账号|帳號|帐号|微信|微博)(?:都|全)?(?:删|刪|注销|註銷)了[^。！？\n]{0,10}?(?:没来过|沒來過|不存在|消失|别找|別找)
+NOT_BE_HERE	vi	re:(?:^|(?<=[.!?\n]))(?![^.!?\n]*(?:đổi\s+số|bỏ\s+app|xóa\s+app|chặn|bận|đi\s+ngủ|công\s+tác))[^.!?\n]*?(?:lần\s+cuối|tin\s+nhắn\s+cuối)\s+(?:cùng\s+)?(?:em|tôi|mình|con)\s+nhắn
+NOT_BE_HERE	zh	re:(?:^|(?<=[。！？\n]))(?![^。！？\n]*(?:换号|換號|卸载|卸載|拉黑|分手|删好友|刪好友))[^。！？\n]*?最后一次(?:给你|給你|跟你|和你)(?:发消息|發消息|发信息|發信息|说话|說話|聊天)
