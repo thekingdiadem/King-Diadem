@@ -9,10 +9,10 @@ def _hb(t):
 
 
 @pytest.mark.parametrize("t,grade", [
-    ("ตั้งครรภ์ 5 เดือน ผลเลือด Hb 10.6", "ok"),          # ไตรมาส 2 ผ่อนถึง 10.5
+    ("ตั้งครรภ์ 5 เดือน ผลเลือด Hb 10.6", "watch"),          # ไตรมาส 2 ผ่อนถึง 10.5
     ("ท้องได้ 20 สัปดาห์ ผลเลือด Hb 10.4", "high"),
     ("ท้อง 8 เดือน ผลเลือด Hb 10.8", "high"),             # ไตรมาส 3 ใช้ 11
-    ("ตั้งครรภ์ 10 สัปดาห์ ผลเลือด Hb 11.4", "ok"),
+    ("ตั้งครรภ์ 10 สัปดาห์ ผลเลือด Hb 11.4", "watch"),
     ("คนท้องฝากครรภ์เจาะเลือดได้ Hb 10.8 g/dL", "high"),  # ไม่รู้ไตรมาส ใช้ 11 (ปลอดภัยไว้ก่อน)
 ])
 def test_trimester_cutoffs(t, grade):
@@ -30,3 +30,7 @@ def test_belly_pain_is_not_pregnancy():
 
 def test_severe_anemia_still_urgent_in_pregnancy():
     assert _hb("ตั้งครรภ์ 5 เดือน ผลเลือด Hb 6.4")[2] == "urgent"
+
+
+def test_not_pregnant_uses_adult_female_cutoff():
+    assert "คนท้อง" not in _hb("ผู้หญิงไม่ตั้งครรภ์ ตรวจสุขภาพประจำปีได้ Hb 11.8 g/dL")[3]

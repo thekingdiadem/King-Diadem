@@ -545,7 +545,6 @@ _DM = re.compile(r"เบาหวาน|diabet", _I)
 _ASCVD = re.compile(r"โรคหัวใจ|หัวใจขาดเลือด|กล้ามเนื้อหัวใจตาย|ใส่ขดลวด|บายพาส|เส้นเลือดสมอง|อัมพ|stroke|heart attack|\bstent|bypass|\bascvd\b|coronary", _I)
 
 
-_PREG = re.compile(r"ตั้งครรภ์|ตั้งท้อง|คนท้อง|อายุครรภ์|pregnan", _I)
 _SGLT2 = re.compile(r"(?:empa|dapa|cana|ertu)gliflozin|jardiance|forxiga|invokana|synjardy|xigduo|sglt2", _I)
 _STATIN = re.compile(r"\w*statin\b|สแตติน|ยาลดไขมัน|lipitor|crestor|zocor", _I)
 _MUSCLE_SX = re.compile(r"ปวดเมื่อย|ปวดกล้ามเนื้อ|ปัสสาวะสีโค้ก|ปัสสาวะสีเข้ม|muscle (?:ache|pain)|dark urine", _I)
@@ -639,7 +638,18 @@ def _chronic(t: str, out: list, refs: dict | None = None) -> None:
         _note(out, "tg", "ไตรกลีเซอไรด์สูงพร้อมปวดท้อง — อาจเป็นตับอ่อนอักเสบ ไปห้องฉุกเฉินทันที", "very high triglycerides with belly pain — possible pancreatitis; go to the ER now", "urgent")
 
 
-_PREG = re.compile(r"ตั้งครรภ์|ฝากครรภ์|คนท้อง|ตั้งท้อง|กำลังท้อง|ท้อง(?:ได้)?\s*\d+\s*(?:เดือน|สัปดาห์|wk|week)|pregnan", re.I)
+_PREG_RX = re.compile(r"ตั้งครรภ์|ฝากครรภ์|อายุครรภ์|คนท้อง|ตั้งท้อง|กำลังท้อง|ท้อง(?:ได้)?\s*\d+\s*(?:เดือน|สัปดาห์|wk|week)|pregnan", re.I)
+_NOT_PREG = re.compile(r"ไม่(?:ได้)?\s*(?:ตั้งครรภ์|ตั้งท้อง|ท้อง)|not\s+pregnant|non-?pregnant", re.I)
+
+
+class _Preg:
+    """"ไม่ตั้งครรภ์" ไม่ใช่คนท้อง — ตัดคำปฏิเสธออกก่อนค้นหา"""
+    @staticmethod
+    def search(t: str):
+        return _PREG_RX.search(_NOT_PREG.sub(" ", t))
+
+
+_PREG = _Preg()
 
 
 def _trimester(t: str):
@@ -703,7 +713,7 @@ def _more(t: str, out: list, refs: dict) -> None:
         lab = {1: "ไตรมาสแรก", 2: "ไตรมาสที่ 2", 3: "ไตรมาสที่ 3"}.get(tri, "ระหว่างตั้งครรภ์")
         i = next(j for j, x in enumerate(out) if x[0] == "hb")
         if hbp >= cut:
-            out[i] = ("hb", hbp, "ok", f"ปกติสำหรับคนท้อง{lab} (เกณฑ์ซีดคือต่ำกว่า {cut:g} — CDC/กรมอนามัย) เลือดจางลงเล็กน้อยตามธรรมชาติตอนตั้งครรภ์ กินยาบำรุงเลือดที่ได้จากฝากครรภ์ต่อ",
+            out[i] = ("hb", hbp, "watch", f"ยังไม่ถือว่าซีดสำหรับคนท้อง{lab} (เกณฑ์ซีดคือต่ำกว่า {cut:g} — CDC/กรมอนามัย) เลือดจางลงเล็กน้อยตามธรรมชาติตอนตั้งครรภ์ กินยาบำรุงเลือดที่ได้จากฝากครรภ์ต่อ",
                       f"normal for pregnancy ({lab}; anemia is below {cut:g}) — blood naturally dilutes a little; keep taking the prenatal iron")
         else:
             out[i] = ("hb", hbp, "high", f"ซีดขณะตั้งครรภ์{'' if tri is None else ' (' + lab + ')'} — ต่ำกว่าเกณฑ์ {cut:g} กินยาธาตุเหล็ก+โฟลิกจากฝากครรภ์ให้ครบ แจ้งพยาบาลฝากครรภ์ และตรวจธาลัสซีเมียทั้งคู่ถ้ายังไม่ได้ตรวจ",
@@ -791,11 +801,6 @@ def _more(t: str, out: list, refs: dict) -> None:
         p = plt * 1000 if plt < 1000 else plt
         if hb < 12 and w < 4000 and p < 150000:
             _note(out, "hb", "เม็ดเลือดต่ำทั้ง 3 สาย (แดง ขาว เกล็ด) — ควรพบแพทย์เร็วเพื่อตรวจไขกระดูก", "all three blood lines low (pancytopenia) — see a doctor soon", "high")
-    if hb is not None and 11 <= hb < 12 and _PREG.search(t):
-        for i, x in enumerate(out):
-            if x[0] == "hb" and x[2] == "high":
-                out[i] = (x[0], x[1], "watch", "สำหรับคนตั้งครรภ์ยังไม่ถือว่าซีด (เกณฑ์ 11) แต่ควรกินธาตุเหล็กตามที่ฝากครรภ์แนะนำ",
-                          "not anemia in pregnancy (cut-off 11), but keep taking iron as advised at antenatal care")
     if plt is not None:
         p = plt * 1000 if plt < 1000 else plt
         if p < 10000:
