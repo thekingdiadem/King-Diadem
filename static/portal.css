@@ -71,7 +71,7 @@ body::after { content: ""; position: fixed; inset: -120px; z-index: 3; pointer-e
 .logo-wrap { display: flex; flex-direction: column; align-items: center; margin-bottom: 22px; }
 .logo-img { width: 84px; height: 84px; object-fit: contain; }   /* ตรา K พื้นโปร่ง เรืองแสงในตัวแล้ว — ไม่ตัดเป็นเหรียญ ไม่ใส่เงาซ้ำ */
 .logo-name { font-family: var(--f-title); font-weight: 600; font-size: 24px; letter-spacing: .16em; margin: 12px 0 0; text-align: center;
-  background: linear-gradient(90deg, #6f9bff, #eef1ff 48%, #ffd27a); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  background: linear-gradient(90deg, #fff8e7 40%, #f2c873); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
 .logo-sub { font-family: var(--f-title); font-size: 10px; letter-spacing: .3em; color: var(--gold); margin-top: 6px; text-transform: uppercase; }
 
 .divider { display: flex; align-items: center; gap: 10px; margin-bottom: 22px; }

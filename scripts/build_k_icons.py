@@ -154,3 +154,64 @@ if __name__ == "__main__":
         path = os.path.join(STATIC, out)
         im = Image.open(path)
         print(out, im.size, im.mode, os.path.getsize(path) // 1024, "KB")
+
+
+# ── ภาพแชร์ลิงก์ og.jpg + โลโก้หน้าล็อกอิน logo.png (ชุดเดียวกับไอคอนแอป) ──
+# og.jpg ต้องใช้ไฟล์ฟอนต์ Cinzel (OFL) สำหรับคำว่า KING DIADEM:  python scripts/build_k_icons.py --og /path/Cinzel.ttf
+OG_HTML = """<html><head><style>
+@font-face{font-family:C;src:url(data:font/ttf;base64,%(font)s)}
+body{margin:0;width:1200px;height:630px;background:#0b0b0f;display:flex;align-items:center;gap:56px;padding:0 90px;box-sizing:border-box;overflow:hidden}
+.mark{width:400px;height:400px;flex:none;border-radius:88px;overflow:hidden;box-shadow:0 0 0 1px #ffffff14,0 30px 90px #f2b84b1f}
+.mark img{width:100%%;height:100%%}
+h1{font:600 64px C;letter-spacing:.14em;margin:0;background:linear-gradient(90deg,#fff8e7 40%%,#f2c873);-webkit-background-clip:text;color:transparent}
+p{font:500 17px C;letter-spacing:.32em;color:#f2c873;margin:22px 0 0;text-transform:uppercase}
+hr{width:72px;border:0;border-top:1px solid #f2c87366;margin:26px 0 0}
+</style></head><body><div class="mark"><img src="data:image/svg+xml;base64,%(svg)s"></div>
+<div><h1>KING<br>DIADEM</h1><p>The Universe that<br>Restores Choice</p><hr></div></body></html>"""
+
+JS_PAGE = r"""
+const {chromium} = require('playwright');
+(async () => {
+  const [html, out, w, h, transparent] = JSON.parse(process.argv[2]);
+  const b = await chromium.launch();
+  const p = await b.newPage({viewport: {width: w, height: h}});
+  await p.setContent(require('fs').readFileSync(html, 'utf8'));
+  await p.waitForTimeout(400);
+  await p.screenshot({path: out, omitBackground: transparent});
+  await b.close();
+})();
+"""
+
+
+def _page(html, w, h, transparent=False):
+    import base64  # noqa: F401
+    tmp = tempfile.mkdtemp()
+    hp, out, js = (os.path.join(tmp, n) for n in ("p.html", "o.png", "r.js"))
+    open(hp, "w", encoding="utf-8").write(html)
+    open(js, "w", encoding="utf-8").write(JS_PAGE)
+    subprocess.run(["node", js, json.dumps([hp, out, w, h, transparent])], check=True, cwd=tmp)
+    return Image.open(out)
+
+
+def build_logo():
+    """logo.png 256 พื้นโปร่ง: ไอคอนแอปตัดมุมมน (มุมโปร่งตามเทสต์ test_brand_css)"""
+    import base64
+    svg = base64.b64encode(open(os.path.join(BRAND, "k-sky.svg"), "rb").read()).decode()
+    html = ('<html><body style="margin:0;background:transparent"><img style="width:256px;height:256px;border-radius:58px;display:block" '
+            f'src="data:image/svg+xml;base64,{svg}"></body></html>')
+    _page(html, 256, 256, True).convert("RGBA").save(os.path.join(STATIC, "logo.png"), optimize=True)
+
+
+def build_og(font):
+    import base64
+    svg = base64.b64encode(open(os.path.join(BRAND, "k-sky.svg"), "rb").read()).decode()
+    f = base64.b64encode(open(font, "rb").read()).decode()
+    _page(OG_HTML % {"font": f, "svg": svg}, 1200, 630).convert("RGB").save(
+        os.path.join(STATIC, "og.jpg"), quality=90, optimize=True, progressive=True)
+
+
+if __name__ == "__main__":
+    import sys
+    build_logo()
+    if "--og" in sys.argv:
+        build_og(sys.argv[sys.argv.index("--og") + 1])
