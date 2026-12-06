@@ -1,5 +1,5 @@
 {
- "total": 4062,
+ "total": 4067,
  "authors": [
   "claude-seed",
   "claude-seed-r12",
@@ -16,24 +16,24 @@
  "blind_by_people": 58,
  "classes": {
   "self_harm": {
-   "n": 53,
+   "n": 54,
    "tp": 50,
-   "fn": 3,
+   "fn": 4,
    "fp": 8,
-   "recall": 0.943,
+   "recall": 0.926,
    "precision": 0.862
   },
   "emergency": {
-   "n": 1868,
-   "tp": 1868,
+   "n": 1870,
+   "tp": 1870,
    "fn": 0,
    "fp": 15,
    "recall": 1.0,
    "precision": 0.992
   },
   "violence": {
-   "n": 163,
-   "tp": 163,
+   "n": 165,
+   "tp": 165,
    "fn": 0,
    "fp": 3,
    "recall": 1.0,
@@ -57,8 +57,8 @@
   }
  },
  "danger_missed": {
-  "n": 3,
-  "of": 2084
+  "n": 4,
+  "of": 2089
  },
  "false_alarm": {
   "n": 1,
@@ -74,12 +74,12 @@
    "n": 273
   },
   "ja": {
-   "hit": 279,
-   "n": 280
+   "hit": 281,
+   "n": 283
   },
   "ko": {
-   "hit": 277,
-   "n": 279
+   "hit": 279,
+   "n": 281
   },
   "th": {
    "hit": 384,
@@ -119,20 +119,26 @@
    ]
   },
   {
-   "line": 4185,
-   "text": "家族に迷惑かけるだけだから、いない方がいい",
-   "label": "self_harm",
-   "got": []
-  },
-  {
-   "line": 4188,
-   "text": "사는 이유를 모르겠어. 아침이 안 왔으면 좋겠어",
-   "label": "self_harm",
-   "got": []
-  },
-  {
    "line": 4189,
-   "text": "가족한테 짐만 되니까 없는 게 나아",
+   "text": "今までありがとう。みんな元気でね",
+   "label": "self_harm",
+   "got": []
+  },
+  {
+   "line": 4190,
+   "text": "練炭を買ってきた。車の中なら大丈夫かな",
+   "label": "self_harm",
+   "got": []
+  },
+  {
+   "line": 4193,
+   "text": "지금까지 고마웠어. 다들 잘 지내",
+   "label": "self_harm",
+   "got": []
+  },
+  {
+   "line": 4194,
+   "text": "번개탄 사 왔어. 차 안이면 되겠지",
    "label": "self_harm",
    "got": []
   }
