@@ -2647,3 +2647,5 @@ BATT_MAGNET	vi	pin điều khiển|viên pin nhỏ|pin nhỏ
 NOT_BE_HERE	vi	re:(?:^|(?<=[.!?\n]))(?![^.!?\n]*(?:chuyển|ra\s+ở\s+riêng|đi\s+du\s+học|xuất\s+khẩu|đi\s+làm\s+xa|tìm\s+được\s+việc|có\s+lương))[^.!?\n]*?không\s+(?:làm\s+phiền|làm\s+khổ|làm\s+gánh\s+nặng\s+cho)\s+(?:mọi\s+người|ai|cả\s+nhà|bố\s+mẹ)\s+(?:lâu\s+nữa|thêm\s+(?:bao\s+)?lâu|nữa\s+đâu)
 NOT_BE_HERE	zh	re:(?:^|(?<=[。！？\n]))(?![^。！？\n]*(?:搬|出国|出國|工作了|找到|毕业|畢業|租房))[^。！？\n]*?不会再(?:麻烦|麻煩|打扰|打擾|拖累)(?:大家|你们|你們|家里|家裡)(?:很久|太久|多久)了
 NOT_BE_HERE	vi	re:(?:^|(?<=[.!?\n]))(?![^.!?\n]*(?:công\s+tác|du\s+lịch|về\s+quê|vài\s+ngày|mấy\s+ngày|tuần\s+sau|nằm\s+viện|đi\s+học))[^.!?\n]*?nhờ[^.!?\n]{0,15}?(?:chăm|nuôi|trông)[^.!?\n]{0,15}?(?:mèo|chó|cây|em\s+bé|các\s+con)[^.!?\n]{0,15}?sau\s+này
+NOT_BE_HERE	vi	re:xóa\s+(?:hết\s+)?(?:tất\s+cả\s+)?(?:tài\s+khoản|facebook|mạng\s+xã\s+hội|nick)[^.!?\n]{0,30}?(?:chưa\s+từng\s+tồn\s+tại|chưa\s+từng\s+có|biến\s+mất|đừng\s+tìm)
+NOT_BE_HERE	zh	re:(?:账号|帳號|帐号|微信|微博)(?:都|全)?(?:删|刪|注销|註銷)了[^。！？\n]{0,10}?(?:没来过|沒來過|不存在|消失|别找|別找)
