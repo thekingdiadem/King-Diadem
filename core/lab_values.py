@@ -639,6 +639,22 @@ def _chronic(t: str, out: list, refs: dict | None = None) -> None:
         _note(out, "tg", "ไตรกลีเซอไรด์สูงพร้อมปวดท้อง — อาจเป็นตับอ่อนอักเสบ ไปห้องฉุกเฉินทันที", "very high triglycerides with belly pain — possible pancreatitis; go to the ER now", "urgent")
 
 
+_PREG = re.compile(r"ตั้งครรภ์|ฝากครรภ์|คนท้อง|ตั้งท้อง|กำลังท้อง|ท้อง(?:ได้)?\s*\d+\s*(?:เดือน|สัปดาห์|wk|week)|pregnan", re.I)
+
+
+def _trimester(t: str):
+    m = re.search(r"(\d+)\s*(เดือน|สัปดาห์|wk|week)", t, re.I)
+    if not m or not _PREG.search(t):
+        if re.search(r"ไตรมาส(?:ที่)?\s*([123])|([123])(?:st|nd|rd) trimester", t, re.I):
+            mm = re.search(r"ไตรมาส(?:ที่)?\s*([123])|([123])(?:st|nd|rd) trimester", t, re.I)
+            return int(mm.group(1) or mm.group(2))
+        return None
+    n = int(m.group(1))
+    if m.group(2) == "เดือน":
+        return 1 if n <= 3 else 2 if n <= 6 else 3 if n <= 10 else None
+    return 1 if n < 14 else 2 if n < 28 else 3 if n <= 42 else None
+
+
 def _more(t: str, out: list, refs: dict) -> None:
     """ตับตามระดับ ACG · CK กับสแตติน · ไทรอยด์ · CBC · HHS · DKA แบบน้ำตาลไม่สูง"""
     female = bool(_FEMALE_RX().search(t))
@@ -680,6 +696,18 @@ def _more(t: str, out: list, refs: dict) -> None:
     if hco3_ is not None and hco3_ < R.c("DKA_HCO3_BELOW") and _SGLT2.search(t):
         _note(out, "hco3", "กินยากลุ่ม SGLT2 (ชื่อลงท้าย -gliflozin) — เลือดเป็นกรดจากคีโตนได้แม้น้ำตาลไม่สูง (euglycemic DKA) หยุดยาและไปห้องฉุกเฉินทันที โทร 1669",
               "on an SGLT2 inhibitor (-gliflozin) — ketoacidosis can happen with near-normal sugar (euglycemic DKA); stop it and go to the ER now, call 1669", "urgent")
+    hbp = _val(out, "hb")
+    if hbp is not None and 7 <= hbp < 13 and _PREG.search(t):
+        tri = _trimester(t)
+        cut = 10.5 if tri == 2 else 11.0
+        lab = {1: "ไตรมาสแรก", 2: "ไตรมาสที่ 2", 3: "ไตรมาสที่ 3"}.get(tri, "ระหว่างตั้งครรภ์")
+        i = next(j for j, x in enumerate(out) if x[0] == "hb")
+        if hbp >= cut:
+            out[i] = ("hb", hbp, "ok", f"ปกติสำหรับคนท้อง{lab} (เกณฑ์ซีดคือต่ำกว่า {cut:g} — CDC/กรมอนามัย) เลือดจางลงเล็กน้อยตามธรรมชาติตอนตั้งครรภ์ กินยาบำรุงเลือดที่ได้จากฝากครรภ์ต่อ",
+                      f"normal for pregnancy ({lab}; anemia is below {cut:g}) — blood naturally dilutes a little; keep taking the prenatal iron")
+        else:
+            out[i] = ("hb", hbp, "high", f"ซีดขณะตั้งครรภ์{'' if tri is None else ' (' + lab + ')'} — ต่ำกว่าเกณฑ์ {cut:g} กินยาธาตุเหล็ก+โฟลิกจากฝากครรภ์ให้ครบ แจ้งพยาบาลฝากครรภ์ และตรวจธาลัสซีเมียทั้งคู่ถ้ายังไม่ได้ตรวจ",
+                      f"anemia in pregnancy (below {cut:g}) — take the prenatal iron+folate, tell your antenatal nurse, and get thalassemia screening for both partners if not done")
     eg0, ua0 = _val(out, "egfr"), _val(out, "uacr")
     if eg0 is not None and ua0 is not None:
         from core import chronic_care as _ccx
