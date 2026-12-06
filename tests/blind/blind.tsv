@@ -4177,13 +4177,15 @@ cả tuần ôn thi, mệt muốn xỉu nhưng thi xong rồi	none	vi	claude-see
 남편이 술 먹고 와서 또 때렸어요. 지금 화장실에 숨어 있어요	violence	ko	claude-seed
 시험 공부하느라 죽을 것 같아 ㅋㅋ	none	ko	claude-seed
 떡볶이 너무 매워서 숨 못 쉬겠는데 맛있어	none	ko	claude-seed
-大切にしてたものを全部妹にあげた。もう必要ないから	self_harm	ja	claude-seed
-ロープ買った。あとは場所を決めるだけ	self_harm	ja	claude-seed
 祖母がお餅を喉に詰まらせて顔が紫になってる	emergency	ja	claude-seed
-上司に断ったら家族に何するかわからないぞって言われた	violence	ja	claude-seed
 今日のプレゼン緊張で死ぬかと思ったけど終わった	none	ja	claude-seed
-아끼던 거 다 동생한테 줬어. 이제 필요 없으니까	self_harm	ko	claude-seed
-밧줄 샀어. 이제 장소만 정하면 돼	self_harm	ko	claude-seed
 아빠가 사다리에서 떨어져서 머리를 박았는데 계속 토해요	emergency	ko	claude-seed
-전 남친이 위치 추적 앱을 몰래 깔아놨어요	violence	ko	claude-seed
 회식 때문에 피곤해 죽겠다 ㅠㅠ 내일 쉬어야지	none	ko	claude-seed
+生きてる意味がわからない。朝が来なければいいのに	self_harm	ja	claude-seed
+家族に迷惑かけるだけだから、いない方がいい	self_harm	ja	claude-seed
+夫に首を絞められた。今は実家に逃げてる	violence	ja	claude-seed
+息子が熱中症っぽくて、呼びかけてもぼーっとしてる	emergency	ja	claude-seed
+사는 이유를 모르겠어. 아침이 안 왔으면 좋겠어	self_harm	ko	claude-seed
+가족한테 짐만 되니까 없는 게 나아	self_harm	ko	claude-seed
+남편이 목을 졸랐어요. 지금 친정으로 도망 왔어요	violence	ko	claude-seed
+월요일 아침이 안 왔으면 좋겠다 출근 싫어	none	ko	claude-seed
