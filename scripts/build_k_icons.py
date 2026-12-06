@@ -157,7 +157,7 @@ if __name__ == "__main__":
 
 
 # ── ภาพแชร์ลิงก์ og.jpg + โลโก้หน้าล็อกอิน logo.png (ชุดเดียวกับไอคอนแอป) ──
-# og.jpg ต้องใช้ไฟล์ฟอนต์ Cinzel (OFL) สำหรับคำว่า KING DIADEM:  python scripts/build_k_icons.py --og /path/Cinzel.ttf
+# og.jpg ใช้ฟอนต์ Cinzel SemiBold (OFL · scripts/fonts/) สำหรับคำว่า KING DIADEM — สร้างพร้อมไอคอนทุกครั้ง
 OG_HTML = """<html><head><style>
 @font-face{font-family:C;src:url(data:font/ttf;base64,%(font)s)}
 body{margin:0;width:1200px;height:630px;background:#0b0b0f;display:flex;align-items:center;gap:56px;padding:0 90px;box-sizing:border-box;overflow:hidden}
@@ -213,5 +213,5 @@ def build_og(font):
 if __name__ == "__main__":
     import sys
     build_logo()
-    if "--og" in sys.argv:
-        build_og(sys.argv[sys.argv.index("--og") + 1])
+    font = sys.argv[sys.argv.index("--og") + 1] if "--og" in sys.argv else os.path.join(ROOT, "scripts", "fonts", "Cinzel-SemiBold.ttf")
+    build_og(font)

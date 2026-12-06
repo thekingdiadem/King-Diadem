@@ -79,3 +79,9 @@ def test_favicon_is_black_k_on_white():
     im = Image.open("static/icons/favicon-48.png")
     assert min(im.getpixel((1, 1))) > 240                                          # พื้นขาวแบบ GitHub
     assert min(min(p) for p in im.getdata()) < 40                                  # มีตัว K ดำ
+
+
+def test_og_font_ships_with_its_license():
+    assert os.path.getsize("scripts/fonts/Cinzel-SemiBold.ttf") > 10_000          # สร้าง og.jpg ใหม่ได้โดยไม่ต้องหาฟอนต์เอง
+    lic = open("scripts/fonts/Cinzel-OFL.txt", encoding="utf-8").read()
+    assert "SIL OPEN FONT LICENSE Version 1.1" in lic and "Cinzel Project Authors" in lic
