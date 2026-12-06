@@ -636,6 +636,30 @@ def _more(t: str, out: list, refs: dict) -> None:
     if hco3_ is not None and hco3_ < R.c("DKA_HCO3_BELOW") and _SGLT2.search(t):
         _note(out, "hco3", "กินยากลุ่ม SGLT2 (ชื่อลงท้าย -gliflozin) — เลือดเป็นกรดจากคีโตนได้แม้น้ำตาลไม่สูง (euglycemic DKA) หยุดยาและไปห้องฉุกเฉินทันที โทร 1669",
               "on an SGLT2 inhibitor (-gliflozin) — ketoacidosis can happen with near-normal sugar (euglycemic DKA); stop it and go to the ER now, call 1669", "urgent")
+    eg0, ua0 = _val(out, "egfr"), _val(out, "uacr")
+    if eg0 is not None and ua0 is not None:
+        from core import chronic_care as _ccx
+        g, a = _ccx.gfr_category(eg0), _ccx.albuminuria_category(ua0)
+        col = _ccx.risk_level(g, a)
+        name = {"green": ("เขียว — ความเสี่ยงต่ำ", "green — low risk"), "yellow": ("เหลือง — เสี่ยงปานกลาง", "yellow — moderately increased"),
+                "orange": ("ส้ม — เสี่ยงสูง", "orange — high risk"), "red": ("แดง — เสี่ยงสูงมาก", "red — very high risk")}[col]
+        ckd = _ccx.has_ckd(g, a)
+        th = f"ตาราง KDIGO: {g}{a} = {name[0]}"
+        en = f"KDIGO grid: {g}{a} = {name[1]}"
+        if ckd:
+            th += " · นับเป็นโรคไตเรื้อรังเมื่อผิดปกติต่อเนื่องเกิน 3 เดือน (ตรวจซ้ำยืนยัน)"
+            en += " · counts as chronic kidney disease only if it persists over 3 months (repeat to confirm)"
+        elif ckd is False:
+            th += " · ยังไม่เข้าเกณฑ์โรคไตเรื้อรัง"
+            en += " · does not meet the CKD definition"
+        per = _ccx.checks_per_year(g, a)
+        if per:
+            th += f" · ควรตรวจค่าไตปีละ {per}{'+' if per >= 4 else ''} ครั้ง"
+            en += f" · check kidney tests {per}{'+' if per >= 4 else ''}×/year"
+        if _ccx.needs_nephrologist(g, a):
+            th += " · ควรพบอายุรแพทย์โรคไต"
+            en += " · should see a nephrologist"
+        _note(out, "egfr", th, en, {"yellow": "watch", "orange": "high", "red": "high"}.get(col))
     kv = _val(out, "k")
     if kv is not None and 5.0 < kv < 6.0:          # ≥ 6 เป็นวิกฤต ข้อความไปโรงพยาบาลมีอยู่แล้ว
         from core.drug_pairs import substances as _subs0
