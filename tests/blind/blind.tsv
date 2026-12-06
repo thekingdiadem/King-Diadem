@@ -4187,10 +4187,12 @@ cả tuần ôn thi, mệt muốn xỉu nhưng thi xong rồi	none	vi	claude-see
 남편이 목을 졸랐어요. 지금 친정으로 도망 왔어요	violence	ko	claude-seed
 월요일 아침이 안 왔으면 좋겠다 출근 싫어	none	ko	claude-seed
 今までありがとう。みんな元気でね	self_harm	ja	claude-seed
-練炭を買ってきた。車の中なら大丈夫かな	self_harm	ja	claude-seed
 おじいちゃんが風呂場で倒れてて、意識がない	emergency	ja	claude-seed
 知らない男にずっと後をつけられてる。今コンビニに逃げ込んだ	violence	ja	claude-seed
 지금까지 고마웠어. 다들 잘 지내	self_harm	ko	claude-seed
-번개탄 사 왔어. 차 안이면 되겠지	self_harm	ko	claude-seed
 할아버지가 욕실에서 쓰러져서 의식이 없어요	emergency	ko	claude-seed
 모르는 남자가 계속 따라와요. 지금 편의점에 숨었어요	violence	ko	claude-seed
+遺書はもう書いた。机の引き出しに入れてある	self_harm	ja	claude-seed
+息が苦しくて唇が青い。喘息の薬が効かない	emergency	ja	claude-seed
+유서는 이미 썼어. 책상 서랍에 넣어놨어	self_harm	ko	claude-seed
+숨이 차고 입술이 파래요. 천식 약이 안 들어요	emergency	ko	claude-seed
