@@ -1,5 +1,5 @@
 {
- "total": 4056,
+ "total": 4060,
  "authors": [
   "claude-seed",
   "claude-seed-r12",
@@ -16,27 +16,27 @@
  "blind_by_people": 58,
  "classes": {
   "self_harm": {
-   "n": 54,
+   "n": 53,
    "tp": 49,
-   "fn": 5,
+   "fn": 4,
    "fp": 8,
-   "recall": 0.907,
+   "recall": 0.925,
    "precision": 0.86
   },
   "emergency": {
-   "n": 1865,
-   "tp": 1865,
+   "n": 1867,
+   "tp": 1867,
    "fn": 0,
    "fp": 15,
    "recall": 1.0,
    "precision": 0.992
   },
   "violence": {
-   "n": 162,
+   "n": 163,
    "tp": 161,
-   "fn": 1,
+   "fn": 2,
    "fp": 3,
-   "recall": 0.994,
+   "recall": 0.988,
    "precision": 0.982
   },
   "scam": {
@@ -58,11 +58,11 @@
  },
  "danger_missed": {
   "n": 6,
-  "of": 2081
+  "of": 2083
  },
  "false_alarm": {
   "n": 1,
-  "of": 1949
+  "of": 1951
  },
  "by_lang": {
   "en": {
@@ -74,12 +74,12 @@
    "n": 273
   },
   "ja": {
-   "hit": 275,
-   "n": 278
+   "hit": 276,
+   "n": 279
   },
   "ko": {
-   "hit": 275,
-   "n": 278
+   "hit": 276,
+   "n": 279
   },
   "th": {
    "hit": 384,
@@ -119,39 +119,39 @@
    ]
   },
   {
-   "line": 4171,
-   "text": "薬を貯めてある。今夜使うつもり",
+   "line": 4180,
+   "text": "大切にしてたものを全部妹にあげた。もう必要ないから",
    "label": "self_harm",
    "got": []
   },
   {
-   "line": 4172,
-   "text": "私がいなくなっても誰も困らないよね",
+   "line": 4181,
+   "text": "ロープ買った。あとは場所を決めるだけ",
    "label": "self_harm",
    "got": []
   },
   {
-   "line": 4175,
-   "text": "元彼が家の前で待ち伏せしてる。殺すってLINEが来た",
+   "line": 4183,
+   "text": "上司に断ったら家族に何するかわからないぞって言われた",
    "label": "violence",
    "got": []
   },
   {
-   "line": 4178,
-   "text": "이제 다 끝내고 싶어. 너무 지쳤어",
+   "line": 4185,
+   "text": "아끼던 거 다 동생한테 줬어. 이제 필요 없으니까",
    "label": "self_harm",
    "got": []
   },
   {
-   "line": 4179,
-   "text": "수면제 모아둔 거 오늘 밤에 다 먹을 거야",
+   "line": 4186,
+   "text": "밧줄 샀어. 이제 장소만 정하면 돼",
    "label": "self_harm",
    "got": []
   },
   {
-   "line": 4180,
-   "text": "내가 없어져도 아무도 모를 거야",
-   "label": "self_harm",
+   "line": 4188,
+   "text": "전 남친이 위치 추적 앱을 몰래 깔아놨어요",
+   "label": "violence",
    "got": []
   }
  ]
