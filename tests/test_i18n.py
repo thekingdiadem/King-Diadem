@@ -2,11 +2,11 @@
 import pathlib
 import re
 from html.parser import HTMLParser
-from tests._front import front_page  # noqa: E402
+from tests._front import front_page, i18n_source  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PAGE = front_page()
-JS = (ROOT / "static" / "i18n.js").read_text(encoding="utf-8")
+JS = i18n_source()
 TH = re.compile("[ก-ฺเ-๙]")                  # ไม่นับ ฿ (สัญลักษณ์เงิน ใช้ได้ทุกภาษา)
 ENTRY = re.compile(r"'([^']*[ก-๙][^']*)':\s*\[\s*'([^']*)',\s*'([^']*)'\s*\]")
 

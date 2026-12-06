@@ -1,5 +1,6 @@
 """หน้าเว็บ 6 ภาษา: ไทย อังกฤษ ญี่ปุ่น + จีน เกาหลี สเปน (static/i18n/<lang>.js โหลดเฉพาะตอนเลือก)
 เจ้าของโปรเจกต์: หน้าเว็บขึ้นว่า "54 ภาษา" แต่เมนูมีแค่ 3 ภาษา — เพิ่มให้ตรงกับ 6 ภาษาที่ระบบตอบได้เต็มตอนไม่มี AI"""
+from tests._front import i18n_source
 import json
 import pathlib
 import re
@@ -7,7 +8,7 @@ import re
 import pytest
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-I18N = (ROOT / "static" / "i18n.js").read_text(encoding="utf-8")
+I18N = i18n_source()
 KEYS = re.findall(r"'([^']*[ก-๙][^']*)':\s*\[", I18N)
 
 

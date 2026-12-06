@@ -14,7 +14,8 @@ def test_health_rows_include_middle_path():
 
 def test_middle_path_labels_translated():
     keys = ["ทางสายกลาง", "ตรวจ {n} · เติมด้านเสีย {u} · เติมทางไปต่อ {c}"]
-    main = (ROOT / "static/i18n.js").read_text(encoding="utf-8")
+    from tests._front import i18n_source
+    main = i18n_source()
     for k in keys:
         assert f"'{k}':" in main
     for lang in ("es", "ko", "vi", "zh"):

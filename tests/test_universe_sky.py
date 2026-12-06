@@ -4,11 +4,11 @@ import math
 import random
 import re
 from pathlib import Path
-from tests._front import front_page  # noqa: E402
+from tests._front import front_page, i18n_source  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 HTML = front_page()
-I18N = (ROOT / "static" / "i18n.js").read_text(encoding="utf-8")
+I18N = i18n_source()
 
 
 def _shader_to_world(v, yaw, pitch):

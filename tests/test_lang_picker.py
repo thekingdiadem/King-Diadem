@@ -1,11 +1,12 @@
 """ตัวเลือก 54 ภาษา (static/i18n.js) — ปุ่มเดียว · ค้นหาได้ทั้งชื่อภาษาเอง ชื่ออังกฤษ ชื่อไทย · พูดชื่อภาษาผ่านไมค์ได้
 เดิมเป็นกล่องเลือก 7 ภาษาที่เจ้าของโปรเจกต์ว่ารก ขณะที่แชทตอบได้ 54 ภาษา"""
+from tests._front import i18n_source
 import json
 import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-JS = (ROOT / "static" / "i18n.js").read_text(encoding="utf-8")
+JS = i18n_source()
 PAGE = (ROOT / "static" / "index.html").read_text(encoding="utf-8")
 
 

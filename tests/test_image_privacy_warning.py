@@ -16,7 +16,8 @@ def test_warning_sits_in_image_card_before_run_button():
 
 
 def test_warning_translated_in_all_languages():
-    main = (ROOT / "static/i18n.js").read_text(encoding="utf-8")
+    from tests._front import i18n_source
+    main = i18n_source()
     m = re.search(re.escape("'" + WARN + "'") + r":\s*\['([^']+)',\s*'([^']+)'\]", main)
     assert m and "AI" in m.group(1) and m.group(2)
     for lang in ("es", "ko", "vi", "zh"):

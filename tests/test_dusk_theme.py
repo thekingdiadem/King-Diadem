@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from AI.council_engine import COUNCIL_SIZE
-from tests._front import front_page  # noqa: E402
+from tests._front import front_page, i18n_source  # noqa: E402
 
 HTML = front_page()
 
@@ -186,7 +186,7 @@ def test_frame_rate_choice_is_remembered_and_screen_rate_is_shown():
 
 
 def test_frame_rate_menu_is_translated():
-    i18n = (Path(__file__).resolve().parent.parent / "static" / "i18n.js").read_text(encoding="utf-8")
+    i18n = i18n_source()
     assert "'เฟรมเรต': ['Frame rate'" in i18n and "'เฟรมเรตสูงสุด': ['Maximum frame rate'" in i18n
 
 

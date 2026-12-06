@@ -1,5 +1,6 @@
 """SEO หลายภาษา — ให้คนทั่วโลกค้นเจอ (core/seo_langs.py)
 เดิมหน้าแรกมีชื่อเรื่อง/คำอธิบายแค่ภาษาไทย ภาษาอื่นแปลด้วย JS หลังโหลด เครื่องมือค้นหาเลยเห็นแค่หน้าไทย"""
+from tests._front import i18n_source
 import re
 import pytest
 from fastapi.testclient import TestClient
@@ -46,7 +47,7 @@ def test_sitemap_lists_every_language_with_hreflang(client):
 
 def test_frontend_opens_in_the_language_from_the_link():
     from pathlib import Path
-    js = (Path(__file__).resolve().parent.parent / "static" / "i18n.js").read_text(encoding="utf-8")
+    js = i18n_source()
     assert "URLSearchParams(location.search).get('lang')" in js
 
 
@@ -123,7 +124,7 @@ def test_world_languages_open_in_the_browser_from_the_link():
     """ลิงก์ /?lang=xx ต้องเปิดหน้าเป็นภาษานั้นได้จริง — i18n.js รู้จักทุกภาษา"""
     from pathlib import Path
     from core.seo_langs import LANGS
-    js = (Path(__file__).resolve().parent.parent / "static" / "i18n.js").read_text(encoding="utf-8")
+    js = i18n_source()
     names = js[js.index("var NAMES = {"):js.index("};", js.index("var NAMES = {"))]
     for lg in LANGS:
         assert f"{lg}: [" in names, lg
