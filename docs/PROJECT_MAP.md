@@ -154,6 +154,7 @@ POST /run → run_kernel
 | รายงาน | `static/report.html` + route `/report/*` | |
 | แบรนด์ (โลโก้ ตรา ภาพปก) | `static/brand/` | รายละเอียดใน `static/brand/README.md` |
 | ไอคอนแอป K ไร้กรอบ | `static/brand/k-sky.svg` (แอป · ท้องฟ้า + ทอง) · `static/brand/k-black.svg` (favicon) · รุ่นก่อน `k-orbit.svg`/`k-mark.svg` → `scripts/build_k_icons.py` สร้าง PNG ทุกขนาด + og.jpg + logo.png (ฟอนต์ใน `scripts/fonts/`) | |
+| ที่มาและใบอนุญาตของภาพ/ฟอนต์ | `CREDITS.md` | `tests/test_credits.py` ล้มถ้ามีไฟล์ภาพใหม่ที่ไม่มีที่มา |
 | ออฟไลน์ / PWA | `static/service-worker.js`, `static/offline.html`, `static/manifest.json` | |
 | หน้าสั้นๆ ที่แค่ส่ง HTML | `core/simple_pages.py`, `core/site_pages.py`, `core/guides_world.py` | |
 
