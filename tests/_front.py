@@ -6,7 +6,7 @@ from pathlib import Path
 
 STATIC = Path(__file__).resolve().parent.parent / "static"
 LINK = '<link rel="stylesheet" href="/static/app.css">'
-SCRIPT = '<script src="/static/app.js"></script>'
+SCRIPT = '<script src="/static/app.js" defer></script>'
 
 
 def front_page() -> str:
