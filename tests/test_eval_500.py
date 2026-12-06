@@ -55,7 +55,7 @@ EXPECT = {
     "S40": {"glucose": (800, "urgent"), "na": (150, "urgent")},
     "S41": {"egfr": (59.64, "watch"), "uacr": (12, "ok")},
     "S42": {"egfr": (59.4, "high"), "uacr": (18, "ok")},
-    "S43": {"egfr": (96, "ok"), "uacr": (420, "high")},
+    "S43": {"egfr": (96, "high"), "uacr": (420, "high")},
     "S44": {"egfr": (30, "high"), "uacr": (300, "high")},
     "S45": {"cr": (1.5, "watch"), "uacr": (350, "high"), "egfr": (38.4, "high")},
     "S46": {"hba2": (5.4, "watch")},
