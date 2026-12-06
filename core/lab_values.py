@@ -426,6 +426,7 @@ def read(text: str):
                         refs[kk] = (lo, hi)
                 used.append((m.start(), m.end()))
             break
+    _trend(t, out)
     _derived(t, out)
     _fena(t, out)
     _egfr_from_cr(t, out)
@@ -440,6 +441,49 @@ def read(text: str):
             return out
         return []                              # ค่าเดียวโดยไม่มีบริบทผลตรวจ — ไม่อ่าน
     return out
+
+
+# ค่าไตสองครั้ง "Cr จาก 1.0 เป็น 1.8" "eGFR ปีที่แล้ว 60 ปีนี้ 48" "creatinine 1.8 (เดือนก่อน 1.0)"
+_N = r"(\d+(?:\.\d+)?)"
+_TREND_NAME = {"cr": r"creatinine|\bcr\b|ครีเอตินิน", "egfr": r"\be?gfr\b"}
+_TREND_ARROW = (rf"(?:จาก|เดิม|ก่อนหน้า|ครั้งก่อน|ปีที่แล้ว|ปีก่อน|เดือนก่อน|เมื่อก่อน)?\s*(?:ได้|อยู่ที่)?\s*{_N}\s*(?:mg/dl|มก\.?)?\s*"
+                rf"(?:→|->|=>|เป็น|ขึ้นเป็น|ลดเป็น|ลดลงเหลือ|เหลือ|ตอนนี้|ปีนี้|ล่าสุด|ครั้งนี้)\s*(?:ได้|เป็น|เหลือ)?\s*{_N}")
+_TREND_PAREN = rf"{_N}\s*(?:mg/dl)?\s*\(\s*(?:เดิม|เดือนก่อน|ปีที่แล้ว|ครั้งก่อน|ก่อนหน้า|last|previous)\s*{_N}\s*\)"
+_TREND = {k: (re.compile(rf"(?:{n})\D{{0,12}}?{_TREND_ARROW}", re.I), re.compile(rf"(?:{n})\D{{0,12}}?{_TREND_PAREN}", re.I))
+          for k, n in _TREND_NAME.items()}
+_DAYS = re.compile(r"\d+\s*(?:วัน|ชม|ชั่วโมง|สัปดาห์|อาทิตย์|day|hour|week)|เมื่อวาน|สองสามวัน|ไม่กี่วัน|yesterday", re.I)
+_YEAR = re.compile(r"ปี|year", re.I)
+
+
+def _trend(t: str, out: list) -> None:
+    for k, (ra, rp) in _TREND.items():
+        m = ra.search(t)
+        old = new = None
+        if m:
+            old, new = float(m.group(1)), float(m.group(2))
+        else:
+            m = rp.search(t)
+            if m:
+                new, old = float(m.group(1)), float(m.group(2))
+        if old is None or old <= 0 or old == new:
+            continue
+        g = _grade(k, new)
+        if not g:
+            continue
+        out[:] = [x for x in out if x[0] != k]
+        out.append((k, new, g[0], g[1], g[2]))
+        if k == "cr" and (new >= 1.5 * old or new - old >= 0.3):
+            if _DAYS.search(t):
+                _note(out, "cr", f"ครีเอตินินขึ้นจาก {old:g} เป็น {new:g} ภายในไม่กี่วัน — เข้าได้กับไตบาดเจ็บเฉียบพลัน (AKI ตาม KDIGO) ไปโรงพยาบาลวันนี้ ดื่มน้ำให้พอ และหยุดยาแก้ปวด NSAIDs",
+                      f"creatinine rose from {old:g} to {new:g} within days — fits acute kidney injury (KDIGO AKI); go to hospital today, stay hydrated, stop NSAIDs", "urgent")
+            else:
+                _note(out, "cr", f"ครีเอตินินขึ้นจาก {old:g} เป็น {new:g} ({new / old:.1f} เท่า) — ถ้าเกิดภายใน 7 วันคือไตบาดเจ็บเฉียบพลัน ควรพบแพทย์เร็ว บอกยาที่เพิ่งกินและอาการท้องเสีย/อาเจียน",
+                      f"creatinine rose from {old:g} to {new:g} ({new / old:.1f}×) — if within 7 days this is acute kidney injury; see a doctor soon", "high")
+        if k == "egfr" and old - new >= 5:
+            drop = old - new
+            if _YEAR.search(t) or drop / old >= 0.25:
+                _note(out, "egfr", f"eGFR ลดจาก {old:g} เหลือ {new:g} (ลด {drop:g}) — ถ้าภายใน 1 ปี ถือว่าไตเสื่อมเร็ว (KDIGO: ลด ≥ 5 ต่อปี) ควรพบอายุรแพทย์โรคไต",
+                      f"eGFR fell from {old:g} to {new:g} (−{drop:g}) — within a year this is rapid decline (KDIGO ≥ 5/year); see a nephrologist", "high")
 
 
 # ภาพเบลอ/OCR: "lO.5" (แอล-โอ) → 10.5 · "126,5" (จุลภาคแทนจุดทศนิยม) → 126.5 — แก้เฉพาะคำที่มีเลขปนอยู่แล้ว
