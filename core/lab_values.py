@@ -439,6 +439,9 @@ def read(text: str):
         # ชื่อค่าเต็มที่ไม่มีความหมายอื่น + ถามความหมาย ("ไตรกลีเซอไรด์ 1,100 อันตรายไหม") — อ่านได้แม้ไม่มีคำว่า "ผลตรวจ"
         if len(out) == 1 and out[0][0] in _SPECIFIC_KEYS and _SPECIFIC_NAME.search(t):
             return out
+        # คนท้องบอกค่า Hb สั้นๆ ("คนท้อง Hb 6.5") — บริบทการตั้งครรภ์ชัดพอว่าเป็นผลเลือด และซีดหนักในคนท้องพลาดไม่ได้
+        if len(out) == 1 and out[0][0] == "hb" and _PREG.search(t):
+            return out
         return []                              # ค่าเดียวโดยไม่มีบริบทผลตรวจ — ไม่อ่าน
     return out
 
