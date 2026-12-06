@@ -15,3 +15,8 @@ def front_page() -> str:
     js = (STATIC / "app.js").read_text(encoding="utf-8")
     assert LINK in html and SCRIPT in html, "index.html ต้องโหลด app.css และ app.js"
     return html.replace(LINK, "<style>\n" + css + "</style>").replace(SCRIPT, "<script>\n" + js + "</script>")
+
+
+def i18n_source() -> str:
+    """static/i18n.js + พจนานุกรมอังกฤษ/ญี่ปุ่นที่แยกไป static/i18n/base.js (โหลดเฉพาะตอนเลือกภาษาอื่น)"""
+    return (STATIC / "i18n.js").read_text(encoding="utf-8") + "\n" + (STATIC / "i18n" / "base.js").read_text(encoding="utf-8")

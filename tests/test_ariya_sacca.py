@@ -115,7 +115,8 @@ def test_unseen_story_asks_the_ai_to_see_the_truths_in_the_users_language():
 def test_every_truth_label_is_translated():
     import pathlib
     from ENGINE.ariya_sacca import ROOT_TH, TRUTHS
-    i18n = (pathlib.Path(__file__).resolve().parent.parent / "static" / "i18n.js").read_text(encoding="utf-8")
+    from tests._front import i18n_source
+    i18n = i18n_source()
     texts = {x for v in TRUTHS.values() for x in v if x} | set(ROOT_TH.values()) | {"ตามที่เล่า", "ยังไม่ชัด"}
     missing = [x for x in texts if f"'{x}':" not in i18n]
     assert not missing, missing

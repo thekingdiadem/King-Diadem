@@ -60,11 +60,11 @@ def test_crisis_answers_skip_the_panel(client, monkeypatch):
 def test_trace_panel_shows_magga_and_every_text_translates():
     import pathlib
     import re
-    from tests._front import front_page
+    from tests._front import front_page, i18n_source
     page = front_page()
     assert "d.magga" in page and "ariyaHTML(t) + maggaHTML(t) +" in page      # อยู่ในแผงที่เปิดจริง (plainHTML) ไม่ใช่ traceHTML ที่ไม่มีใครเรียก
     root = pathlib.Path(__file__).resolve().parent.parent
-    i18n = (root / "static" / "i18n.js").read_text(encoding="utf-8")
+    i18n = i18n_source()
     g = guardian_check("วันนี้อากาศดี", HS)
     texts = {"มรรค 8", "ผ่านครบ 8 องค์"}
     src = (root / "ENGINE" / "bodhipakkhiya_engine.py").read_text(encoding="utf-8")

@@ -147,7 +147,7 @@ POST /run → run_kernel
 | หน้าโลก / จักรวาล | `static/king_diadem_universe.html` ⚠️ + `static/cockpit_earth.js` ⚠️ | ตัวหนังสือ hero ใช้ `--hero-a` และคลาส `kd-touch` |
 | ฉากดาว / กาแล็กซี | `static/universe_sky.js`, `static/galaxy.js`, `static/big_bang.js`, `static/big_bang_gl.js`, `static/warp_intro.js`, `static/sky_view.js`, `static/sky_astro.js` | |
 | ข้อมูลโลก/ดาว | `static/earth/`, `static/sky/` | สร้างจาก `scripts/build_earth_*.py`, `scripts/build_sky_*.py` |
-| แปลภาษาหน้าเว็บ | `static/i18n.js` + `static/i18n/` | |
+| แปลภาษาหน้าเว็บ | `static/i18n.js` + `static/i18n/` (`base.js` = อังกฤษ/ญี่ปุ่น โหลดเฉพาะตอนเลือกภาษาอื่น) | |
 | หน้าแอดมิน | `static/admin_label.html`, `static/admin_medical.html`, `static/admin_security.html` | |
 | คู่มือ / สถาปัตยกรรม / จดหมาย | `static/guide.html`, `static/architecture.html`, `static/circuit.html`, `static/letter.html` | |
 | เข้าสู่ระบบ / สมัคร | `static/login.html`, `static/register.html` | |

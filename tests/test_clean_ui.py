@@ -8,7 +8,7 @@ import subprocess
 
 import pytest
 
-from tests._front import front_page
+from tests._front import front_page, i18n_source
 
 PAGE = front_page()
 
@@ -61,7 +61,7 @@ def test_new_words_translate_to_every_language():
     from pathlib import Path
     root = Path(__file__).resolve().parent.parent / "static"
     words = ("อ่านเรื่องนี้", "ปัญหา", "สาเหตุ", "ปลายทาง", "ทางไป", "ข้อควรระวัง", "ตัวเลือกเพิ่มเติม")
-    core = (root / "i18n.js").read_text(encoding="utf-8")
+    core = i18n_source()
     assert all(f"'{w}':" in core for w in words)
     for lang in ("zh", "ko", "es", "vi"):
         pack = (root / "i18n" / f"{lang}.js").read_text(encoding="utf-8")
