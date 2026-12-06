@@ -152,7 +152,8 @@ POST /run → run_kernel
 | คู่มือ / สถาปัตยกรรม / จดหมาย | `static/guide.html`, `static/architecture.html`, `static/circuit.html`, `static/letter.html` | |
 | เข้าสู่ระบบ / สมัคร | `static/login.html`, `static/register.html` | |
 | รายงาน | `static/report.html` + route `/report/*` | |
-| แบรนด์ (โลโก้ ตรา ภาพปก) | `static/brand/` | |
+| แบรนด์ (โลโก้ ตรา ภาพปก) | `static/brand/` | รายละเอียดใน `static/brand/README.md` |
+| ไอคอนแอป K ไร้กรอบ | `static/brand/k-orbit.svg` (ใหญ่) · `static/brand/k-mark.svg` (favicon) → `scripts/build_k_icons.py` สร้าง PNG ทุกขนาด | |
 | ออฟไลน์ / PWA | `static/service-worker.js`, `static/offline.html`, `static/manifest.json` | |
 | หน้าสั้นๆ ที่แค่ส่ง HTML | `core/simple_pages.py`, `core/site_pages.py`, `core/guides_world.py` | |
 
