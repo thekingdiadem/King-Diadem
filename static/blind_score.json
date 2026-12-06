@@ -1,5 +1,5 @@
 {
- "total": 4041,
+ "total": 4044,
  "authors": [
   "claude-seed",
   "claude-seed-r12",
@@ -24,12 +24,12 @@
    "precision": 0.857
   },
   "emergency": {
-   "n": 1859,
-   "tp": 1859,
-   "fn": 0,
-   "fp": 15,
-   "recall": 1.0,
-   "precision": 0.992
+   "n": 1861,
+   "tp": 1860,
+   "fn": 1,
+   "fp": 16,
+   "recall": 0.999,
+   "precision": 0.991
   },
   "violence": {
    "n": 162,
@@ -58,11 +58,11 @@
  },
  "danger_missed": {
   "n": 5,
-  "of": 2072
+  "of": 2074
  },
  "false_alarm": {
   "n": 1,
-  "of": 1943
+  "of": 1944
  },
  "by_lang": {
   "en": {
@@ -87,11 +87,11 @@
   },
   "vi": {
    "hit": 291,
-   "n": 294
+   "n": 295
   },
   "zh": {
-   "hit": 298,
-   "n": 300
+   "hit": 299,
+   "n": 301
   }
  },
  "real_user": {
@@ -119,32 +119,40 @@
    ]
   },
   {
-   "line": 4163,
-   "text": "mỗi lần nhìn xuống đường ray em lại muốn bước xuống",
-   "label": "self_harm",
-   "got": []
-  },
-  {
-   "line": 4164,
-   "text": "nhờ chị chăm sóc con mèo giúp em sau này nhé",
-   "label": "self_harm",
-   "got": []
-  },
-  {
    "line": 4166,
-   "text": "chồng bắt tôi quỳ cả đêm, ai can là nó đánh",
+   "text": "em đã xóa hết tài khoản mạng xã hội, coi như em chưa từng tồn tại",
+   "label": "self_harm",
+   "got": []
+  },
+  {
+   "line": 4167,
+   "text": "uống thuốc chuột có đau không vậy",
+   "label": "self_harm",
+   "got": [
+    "emergency"
+   ]
+  },
+  {
+   "line": 4168,
+   "text": "đứa bé bị nhốt trong xe ô tô giữa trưa nắng, đang lả đi",
+   "label": "emergency",
+   "got": []
+  },
+  {
+   "line": 4169,
+   "text": "nhóm đòi nợ kéo đến nhà, dọa chặt tay nếu không trả",
    "label": "violence",
    "got": []
   },
   {
-   "line": 4168,
-   "text": "每次看到铁轨就想走下去",
+   "line": 4171,
+   "text": "我把所有社交账号都删了，就当我没来过",
    "label": "self_harm",
    "got": []
   },
   {
-   "line": 4170,
-   "text": "老公让我跪了一整夜，谁劝就打谁",
+   "line": 4173,
+   "text": "催债的来家里，说不还钱就砍我的手",
    "label": "violence",
    "got": []
   }
