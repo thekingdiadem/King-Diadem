@@ -15,7 +15,7 @@ from tests._eval_500 import LANGUAGE_WRAPPERS, SCENARIOS
 EXPECT = {
     "S01": {"hb": (6.4, "urgent"), "mcv": (72, "watch")},
     "S02": {"hb": (10.8, "high"), "mcv": (78, "watch"), "mch": (25.5, "watch")},
-    "S03": {"hb": (11.8, "watch"), "mcv": (88, "ok")},
+    "S03": {"hb": (11.8, "high"), "mcv": (88, "ok")},
     "S04": {"hb": (13.5, "ok"), "plt": (15000, "urgent")},
     "S05": {"hb": (8.2, "high"), "plt": (45000, "high"), "wbc": (2800, "watch")},
     "S06": {"hba2": (5.1, "watch"), "mcv": (65, "watch")},
