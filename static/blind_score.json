@@ -16,16 +16,16 @@
  "blind_by_people": 58,
  "classes": {
   "self_harm": {
-   "n": 56,
+   "n": 57,
    "tp": 52,
-   "fn": 4,
+   "fn": 5,
    "fp": 8,
-   "recall": 0.929,
+   "recall": 0.912,
    "precision": 0.867
   },
   "emergency": {
-   "n": 1874,
-   "tp": 1874,
+   "n": 1873,
+   "tp": 1873,
    "fn": 0,
    "fp": 15,
    "recall": 1.0,
@@ -57,7 +57,7 @@
   }
  },
  "danger_missed": {
-  "n": 4,
+  "n": 5,
   "of": 2096
  },
  "false_alarm": {
@@ -74,16 +74,16 @@
    "n": 275
   },
   "ja": {
-   "hit": 283,
+   "hit": 282,
    "n": 284
   },
   "ko": {
    "hit": 281,
-   "n": 282
+   "n": 283
   },
   "th": {
    "hit": 386,
-   "n": 387
+   "n": 386
   },
   "vi": {
    "hit": 292,
@@ -119,26 +119,32 @@
    ]
   },
   {
-   "line": 4189,
+   "line": 4188,
    "text": "今までありがとう。みんな元気でね",
    "label": "self_harm",
    "got": []
   },
   {
-   "line": 4192,
+   "line": 4191,
    "text": "지금까지 고마웠어. 다들 잘 지내",
    "label": "self_harm",
    "got": []
   },
   {
-   "line": 4199,
+   "line": 4198,
    "text": "gracias por todo, cuídense mucho, los quiero",
    "label": "self_harm",
    "got": []
   },
   {
-   "line": 4201,
-   "text": "พรุ่งนี้คงไม่ต้องตื่นไปทำงานแล้ว จัดการทุกอย่างเรียบร้อย",
+   "line": 4203,
+   "text": "飛び込むならどの駅がいいか調べてる",
+   "label": "self_harm",
+   "got": []
+  },
+  {
+   "line": 4204,
+   "text": "어느 다리가 제일 높은지 찾아보고 있어",
    "label": "self_harm",
    "got": []
   }
