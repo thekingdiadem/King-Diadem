@@ -134,7 +134,7 @@ def test_background_shader_uses_high_precision_and_real_earth():
     และเจ้าของโปรเจกต์บอกว่าโลกไม่สมจริง → ใช้ภาพโลกของ NASA (สาธารณสมบัติ) ไฟล์เดียวกับหน้า Universe"""
     bg = GLJS[GLJS.index("var FS_BG"):]
     assert "#ifdef GL_FRAGMENT_PRECISION_HIGH" in bg and "precision highp float;" in bg
-    for f in ("day.jpg", "clouds.jpg", "lights.jpg"):
+    for f in ("day.webp", "clouds.jpg", "lights.webp"):
         assert "'" + f + "'" in GLJS and (ROOT / "static" / "earth" / f).exists()
     assert "img.src = '/static/earth/' + f;" in GLJS                 # ไฟล์ในเว็บเราเอง (CSP)
     assert "if(uTex>.5){" in GLJS and "}else{" in GLJS               # โหลดภาพไม่ได้ก็ยังมีโลกจากโค้ด

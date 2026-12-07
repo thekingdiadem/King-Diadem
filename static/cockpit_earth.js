@@ -222,6 +222,8 @@
       if (done) done();
       kick();
     };
+    // WebP เล็กกว่า JPEG ราวครึ่ง · เบราว์เซอร์ที่ไม่รู้จัก WebP ถอยไปใช้ JPEG เดิม (โลกต้องไม่ค้างมืดเพราะภาพเดียวโหลดไม่ได้)
+    img.onerror = function () { if (/\.webp$/.test(file)) { file = file.replace(/\.webp$/, '.jpg'); img.src = base + 'earth/' + file; } else if (done) done(); };
     img.src = base + 'earth/' + file;
   }
   var conn = navigator.connection || {};
@@ -234,7 +236,7 @@
     if (got4k || !firstIn || !can4k || (light && S.tL < 2 && !SHIP.on)) return;
     got4k = true;
     // ไฟเมือง 8K (NASA Black Marble 2016 · เห็นถนนเป็นใยแสง) เฉพาะเครื่องที่รับภาพ 8192 ได้และไม่ใช่เครื่องเบา — ไฟล์ราว 1 MB เพราะเป็นภาพขาวดำ
-    load(1, 'day_4k.jpg'); load(2, 'clouds_4k.jpg');      // 4K หลังภาพแรกขึ้นแล้ว — เน็ตช้าไม่ต้องรอ
+    load(1, 'day_4k.webp'); load(2, 'clouds_4k.jpg');      // 4K หลังภาพแรกขึ้นแล้ว — เน็ตช้าไม่ต้องรอ
     if (light && can8k && (navigator.deviceMemory || 8) > 3) load(0, 'lights_8k.jpg');         // มือถือ: ซูมลงจริงแล้วค่อยเปลี่ยนไฟเมืองเป็น 8K (ภาพขาวดำ ~1 MB)
   }
   function firstDone() {
@@ -262,7 +264,7 @@
       if (++tries < 20) setTimeout(deeper, 400);
     })();
   }
-  load(0, 'lights.jpg', firstDone); load(1, 'day.jpg', firstDone); load(2, 'clouds.jpg', firstDone);
+  load(0, 'lights.webp', firstDone); load(1, 'day.webp', firstDone); load(2, 'clouds.jpg', firstDone);   // หน้า HTML preload ไว้แล้ว — ไม่ต้องรอสคริปต์นี้
 
   // ── แผ่นรายละเอียด: คมทั้งโลกโดยไม่ต้องโหลดภาพทั้งโลกความละเอียดสูง ─────────────────────────────────────
   // ภาพทั้งโลก 4K ≈ 10 กม./พิกเซล — ซูมลงแล้วเบลอเป็นก้อน · ซูมลงเมื่อไร ดึงไทล์ NASA GIBS (ฟรี สาธารณสมบัติ ~600 ม./พิกเซล)
@@ -424,7 +426,7 @@
   }
   // ── กระโดดหน้าผา (พี่คิง): เปิดหน้า กล้องพุ่งจากอวกาศไกลลงหาโลกเร็วๆ แล้วชะลอเป็นสโลว์โมชั่นตอนใกล้ถึง
   // เหมือนช่วงลอยกลางอากาศก่อนแตะผิวน้ำ — หัวเรื่องค่อยปรากฏตอนกล้องเริ่มช้า · ลดการเคลื่อนไหว / แตะจอ = ข้าม
-  var DIVE = { on: false, t0: 0, dur: 6200, from: -.7, lat0: 0 };
+  var DIVE = { on: false, t0: 0, dur: 3200, from: .9, lat0: 0 };   // พี่คิง: เข้าหน้าแล้วต้องเห็นลูกโลกก่อน — เริ่มใกล้ขอบฟ้า (เดิมเริ่มไกลจากอวกาศ -.7 · 6.2 วิ เห็นแต่ดาวราว 5 วิ)
   function diveEase(p) { return 1 - Math.pow(1 - p, 2.3); }            // เร็วสุดตอนออกตัว แล้วช้าลงต่อเนื่องจนแทบหยุดตอนแตะ (ไม่มีจังหวะสะดุด)
   function diveStep(now) {
     if (!DIVE.t0) DIVE.t0 = now;

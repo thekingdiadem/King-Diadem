@@ -5,6 +5,10 @@
 <script>try{if(localStorage.getItem('kd-calm')==='1')document.documentElement.classList.add('kd-calm');if(localStorage.getItem('kd-day')==='1')document.documentElement.classList.add('kd-day')}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>KING DIADEM — The Universe That Restores Choice</title>
+<!-- ลูกโลกต้องขึ้นเป็นภาพแรก: เริ่มโหลดภาพโลกทันทีที่เปิดหน้า ไม่รอฟอนต์และสคริปต์ (static/cockpit_earth.js ใช้ไฟล์เดียวกันนี้) -->
+<link rel="preload" as="image" href="/static/earth/lights.webp" type="image/webp" fetchpriority="high">
+<link rel="preload" as="image" href="/static/earth/day.webp" type="image/webp" fetchpriority="high">
+<link rel="preload" as="image" href="/static/earth/clouds.jpg" fetchpriority="high">
 <link rel="icon" href="/static/icons/favicon-48.png" sizes="48x48" type="image/png">
 <meta name="description" content="ลูกโลกกลางคืน 3 มิติพร้อมแผ่นดินไหว พายุ น้ำท่วม ไฟป่าจริงทั่วโลก (USGS · GDACS) ดาวจริงบนฟ้า และระบบช่วยตัดสินใจ KING DIADEM — Choice(t) ≥ 1">
 <link rel="canonical" href="https://king-diadem.onrender.com/universe">
@@ -243,7 +247,7 @@ body::after{content:"";position:fixed;inset:-120px;z-index:90;pointer-events:non
    ════════════════════════════════════════════════════════════════ */
 .cockpit{position:absolute;inset:0;z-index:-1;overflow:hidden;
   background:radial-gradient(120% 70% at 50% 100%,#2a1a55 0%,#0a0c1e 55%,#05060f 100%)}
-.cockpit>canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity 1.6s ease}
+.cockpit>canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity 0.8s ease}
 .cockpit.lit>canvas{opacity:1}
 .cockpit.no-webgl{background:radial-gradient(140% 60% at 50% 95%,rgba(255,150,60,.22) 0%,rgba(40,30,90,.6) 35%,#05060f 75%)}
 .cockpit svg{position:absolute;inset:0;width:100%;height:100%}
