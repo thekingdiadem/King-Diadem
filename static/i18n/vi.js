@@ -1,6 +1,8 @@
 /* KING DIADEM — ภาษาเวียดนาม ของหน้าเว็บ (Tiếng Việt) · โหลดเฉพาะตอนผู้ใช้เลือกภาษานี้ (static/i18n.js)
  * คำแปลเรียบเรียงจากคอลัมน์ภาษาอังกฤษใน i18n.js — ควรให้เจ้าของภาษาตรวจอีกรอบ */
 (window.KD_I18N_PACKS = window.KD_I18N_PACKS || {})["vi"] = {
+"(สัญญาณหลุดกลางทาง ข้อความอาจขาด — ส่งใหม่ได้เลยนะคะ)": "(Kết nối bị ngắt giữa chừng, tin nhắn có thể bị thiếu. Bạn gửi lại nhé.)",
+"ระบบขัดข้องชั่วคราว ลองส่งใหม่อีกครั้งนะคะ": "Hệ thống tạm thời gặp lỗi. Vui lòng gửi lại.",
 "คุยกับคนจริง": "Nói chuyện với người thật",
 "อยากคุยกับคนจริงด้วยเสียงไหม · กดดู": "Muốn nói chuyện với người thật bằng giọng nói? · Chạm để xem",
 "พิกเซล 90s": "Pixel 90s",

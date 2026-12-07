@@ -1,6 +1,8 @@
 /* KING DIADEM — ภาษาสเปน ของหน้าเว็บ (Español) · โหลดเฉพาะตอนผู้ใช้เลือกภาษานี้ (static/i18n.js)
  * คำแปลเรียบเรียงจากคอลัมน์ภาษาอังกฤษใน i18n.js — ควรให้เจ้าของภาษาตรวจอีกรอบ */
 (window.KD_I18N_PACKS = window.KD_I18N_PACKS || {})["es"] = {
+"(สัญญาณหลุดกลางทาง ข้อความอาจขาด — ส่งใหม่ได้เลยนะคะ)": "(La conexión se cortó a mitad, el mensaje puede estar incompleto. Puedes enviarlo de nuevo.)",
+"ระบบขัดข้องชั่วคราว ลองส่งใหม่อีกครั้งนะคะ": "Hubo un error momentáneo. Intenta enviarlo de nuevo.",
 "คุยกับคนจริง": "Hablar con una persona real",
 "อยากคุยกับคนจริงด้วยเสียงไหม · กดดู": "¿Quieres hablar con una persona real por voz? · Toca para ver",
 "พิกเซล 90s": "Píxel 90s",
