@@ -46,7 +46,7 @@ def test_showcase_numbers_are_real():
 def test_page_has_cockpit_scene_and_safe_rendering():
     assert 'id="cockpit-earth"' in PAGE and "/static/cockpit_earth.js" in PAGE
     js = (ROOT / "static" / "cockpit_earth.js").read_text(encoding="utf-8")
-    assert "'lights.jpg'" in js and "lights_4k.jpg" in js and "prefers-reduced-motion" in js
+    assert "'lights.webp'" in js and "lights_4k.jpg" in js and "prefers-reduced-motion" in js
     assert "bunny" not in PAGE and "sathud" not in PAGE                 # เจ้าของขอโลกสวยแบบของจริง ไม่เติมอะไรทับภาพ
     # คำตอบของระบบใส่ด้วย textContent เท่านั้น — กัน XSS จากข้อความที่ผู้ใช้พิมพ์สะท้อนกลับ
     live = PAGE[PAGE.index("function runSimulation(){"):PAGE.index("function tryText")]
@@ -100,7 +100,7 @@ def test_phone_does_not_download_4k_until_zoom():
     js = open("static/cockpit_earth.js", encoding="utf-8").read()
     assert "light && S.tL < 2" in js and "maybe4k();" in js           # tL ≥ 2 = ซูมลงใกล้กว่าวงโคจร 2 เท่า
     # ภาพกลางวัน/เมฆ 4K (ก้อนใหญ่) รอซูม · ไฟเมืองละเอียด: คอมโหลดทันที มือถือรอซูมด้วย (พ.ย. 2569: หน้าแผนที่หน่วงบนมือถือ)
-    assert js.count("load(1, 'day_4k.jpg')") == 1 and "load(1, 'day_4k.jpg'); load(2, 'clouds_4k.jpg');" in js
+    assert js.count("load(1, 'day_4k.webp')") == 1 and "load(1, 'day_4k.webp'); load(2, 'clouds_4k.jpg');" in js
     assert js.count("'lights_4k.jpg'") == 1
     assert "if (can4k) load(0, LIGHTS_HI);" in js                    # ไฟเมือง 4K ทันทีทุกเครื่อง (พี่อยากให้คมทันที)
     assert "if (light && can8k && (navigator.deviceMemory || 8) > 3) load(0, 'lights_8k.jpg');" in js       # มือถือได้ 8K เมื่อซูมลง

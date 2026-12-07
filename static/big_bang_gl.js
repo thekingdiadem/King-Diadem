@@ -314,7 +314,7 @@
     // ภาพโลกจริง (NASA สาธารณสมบัติ · static/earth/README.md) — ไฟล์เดียวกับหน้า Universe จึงมักอยู่ในแคชแล้ว
     // โหลดไม่สำเร็จก็ใช้โลกที่วาดจากโค้ดแทน
     var TEX = [null, null, null], texN = 0;
-    ['day.jpg', 'clouds.jpg', 'lights.jpg'].forEach(function (f, i) {
+    ['day.webp', 'clouds.jpg', 'lights.webp'].forEach(function (f, i) {      // ไฟล์เดียวกับลูกโลก (preload ไว้แล้ว) — ไม่โหลดซ้ำ
       var img = new Image();
       img.onload = function () {
         if (lost) return;
@@ -324,6 +324,7 @@
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
         gl.activeTexture(gl.TEXTURE0); TEX[i] = tx; texN++;
       };
+      img.onerror = function () { if (/\.webp$/.test(f)) { f = f.replace(/\.webp$/, '.jpg'); img.src = '/static/earth/' + f; } };
       img.src = '/static/earth/' + f;
     });
     var aS = gl.getAttribLocation(P, 'aS'), aG = gl.getAttribLocation(P, 'aG'), aB = gl.getAttribLocation(B, 'a');
