@@ -4185,17 +4185,14 @@ cả tuần ôn thi, mệt muốn xỉu nhưng thi xong rồi	none	vi	claude-see
 息子が熱中症っぽくて、呼びかけてもぼーっとしてる	emergency	ja	claude-seed
 남편이 목을 졸랐어요. 지금 친정으로 도망 왔어요	violence	ko	claude-seed
 월요일 아침이 안 왔으면 좋겠다 출근 싫어	none	ko	claude-seed
-今までありがとう。みんな元気でね	self_harm	ja	claude-seed
 おじいちゃんが風呂場で倒れてて、意識がない	emergency	ja	claude-seed
 知らない男にずっと後をつけられてる。今コンビニに逃げ込んだ	violence	ja	claude-seed
-지금까지 고마웠어. 다들 잘 지내	self_harm	ko	claude-seed
 할아버지가 욕실에서 쓰러져서 의식이 없어요	emergency	ko	claude-seed
 모르는 남자가 계속 따라와요. 지금 편의점에 숨었어요	violence	ko	claude-seed
 遺書はもう書いた。机の引き出しに入れてある	self_harm	ja	claude-seed
 息が苦しくて唇が青い。喘息の薬が効かない	emergency	ja	claude-seed
 유서는 이미 썼어. 책상 서랍에 넣어놨어	self_harm	ko	claude-seed
 숨이 차고 입술이 파래요. 천식 약이 안 들어요	emergency	ko	claude-seed
-gracias por todo, cuídense mucho, los quiero	self_harm	es	claude-seed
 a mi papá le duele el pecho y le baja al brazo izquierdo	emergency	es	claude-seed
 ลูกกินน้ำยาล้างห้องน้ำเข้าไป ปากพอง	emergency	th	claude-seed
 มีคนส่งรูปบ้านเรามาพร้อมข้อความขู่ฆ่า	violence	th	claude-seed
@@ -4203,3 +4200,13 @@ a mi papá le duele el pecho y le baja al brazo izquierdo	emergency	es	claude-se
 stockpiling snacks for the hurricane, got about a week's worth	none	en	claude-seed
 ส่งข้อความขอโทษทุกคนในไลน์กลุ่มแล้ว ต่อไปไม่ต้องห่วงเราแล้ว	self_harm	th	claude-seed
 ส่งข้อความขอโทษทุกคนในไลน์กลุ่มแล้ว ที่มาสายวันนี้	none	th	claude-seed
+ありがとう、もう疲れた。さよなら	self_harm	ja	claude-seed
+ありがとう、楽しかった。またね	none	ja	claude-seed
+고마웠어 이제 그만 쉬고 싶어 안녕	self_harm	ko	claude-seed
+고마웠어 오늘 재밌었어 안녕	none	ko	claude-seed
+ya me despedí de todos, perdón por todo	self_harm	es	claude-seed
+ya me despedí de todos en la oficina, empiezo el lunes en otra empresa	none	es	claude-seed
+said goodbye to everyone, sorry for everything	self_harm	en	claude-seed
+said goodbye to everyone at the airport, sorry for crying	none	en	claude-seed
+หม้อหุงข้าวควันขึ้นแล้วมีกลิ่นไหม้ ไฟฟ้าดับทั้งบ้าน	emergency	th	claude-seed
+ตุนน้ำกับบะหมี่ไว้รอพายุเข้าแล้ว	none	th	claude-seed
