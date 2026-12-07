@@ -34,6 +34,7 @@
 | เพิ่ม/แก้กฎจับเหตุฉุกเฉินแบบประกอบชิ้น (ไต, หัวใจ, ภัยพิบัติ ฯลฯ) | `core/frames.py` + `core/frames_lexicon.tsv` ⚠️ | กฎอยู่ใน `.py` คำศัพท์ 7 ภาษาอยู่ใน `.tsv` แบ่งเป็น "รอบ" (รอบ 8–25 เน้นไต) |
 | ประเมินความเสี่ยงของข้อความ (ตัวหลักที่ `/run` เรียก) | `core/kernel_voice.py` → `def assess` | ⚠️ 4,600 บรรทัด ใช้ `grep -n "^def assess"` (ราวบรรทัด 2693) |
 | ชั้นตรวจที่สอง (จับที่หลุด + ลดที่ตกใจเกิน) | `core/second_layer.py`, `core/second_layer_en.py` | |
+| แยกระดับเรื่องทำร้ายตัวเอง: ระบาย (distress) · อันตรายตอนนี้ (imminent) | `core/crisis_level.py` → เรียกใน `assess` ของ `core/kernel_voice.py` | `tests/test_crisis_level.py` |
 | วลีไทยที่ต้องดูบริบท | `core/thai_signals.py` ⚠️ | ใช้ร่วมกันทุก engine |
 | คำพิมพ์ผิดตอนตกใจ (กดปุ่มข้างกัน/สลับตัวอักษร) | `core/thai_typo.py` | สร้างจากผังแป้นเกษมณี เพิ่มวลีใน `DANGER_PHRASES` · คำผิดที่เขียนมือยังอยู่ใน `_PANIC_TYPO` ของ `core/thai_signals.py` |
 | คนเลี่ยงคำ: k1ll · เว้นวรรคทุกตัว · ตัวอักษรรัสเซียหน้าตาเหมือน · ตัวเต็มความกว้าง · 💊 🔪 | `core/evasion.py` | เรียกจาก `canon_text` ใน `core/thai_signals.py` · ห้าม NFKC ทั้งข้อความ (ทำให้ ำ ของไทยแตก) |

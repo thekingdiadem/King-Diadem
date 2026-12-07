@@ -2854,10 +2854,24 @@ def _memo_stop(owner: bool) -> None:
 def assess(text: str, pattern: dict | None = None) -> dict:
     d = getattr(_MEMO, "d", None)
     if d is None or pattern is not None or not isinstance(text, str):
-        return _assess_uncached(text, pattern)
+        return _with_crisis_level(text, _assess_uncached(text, pattern))
     if text not in d:
-        d[text] = _assess_uncached(text, pattern)
+        d[text] = _with_crisis_level(text, _assess_uncached(text, pattern))
     return _copy.deepcopy(d[text])
+
+
+def _with_crisis_level(text, a):
+    """ระดับของเรื่องทำร้ายตัวเอง (core/crisis_level.py): distress = คุยแบบคนข้างๆ · imminent = อันตรายตอนนี้
+    เดิม "มีดอยู่ในมือ จะกรีดแล้ว" · "ยานอนหลับสามแผง คืนนี้จะกินให้หมด" · "pills in my hand" ไม่ถูกจับเป็นวิกฤตเลย"""
+    if not isinstance(a, dict):
+        return a
+    from core import crisis_level as _cl
+    lv = _cl.level(text, a)
+    if lv == "imminent":
+        a = dict(a, crisis=True, text_risk=max(a.get("text_risk") or 0, 95),
+                 risk=max(a.get("risk") or 0, 95) if isinstance(a.get("risk"), (int, float)) else a.get("risk"))
+    a["crisis_level"] = lv
+    return a
 
 
 def _assess_uncached(text: str, pattern: dict | None = None) -> dict:
