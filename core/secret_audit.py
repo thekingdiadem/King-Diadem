@@ -27,6 +27,10 @@ KEEP_DAYS = 400                                    # เกิน 1 ปีเล
 _q: "queue.Queue[dict]" = queue.Queue(maxsize=10000)
 _writer_lock = threading.Lock()
 _writer: threading.Thread | None = None
+# งานที่ยังไม่ลงฐานข้อมูล (อยู่ในคิว + ตัวเขียนหยิบไปพักรวมชุดแล้ว) — flush() ต้องรอจนเป็น 0
+# เดิม flush ดูแค่คิว: ตัวเขียนหยิบไปพัก 2 วินาทีแล้วคิวว่าง รายงานเลยขาดรายการล่าสุด (เทสต์บน CI ล้มเป็นบางครั้ง)
+_pending = 0
+_done = threading.Condition()
 
 
 def _provider() -> tuple[str, str]:
@@ -46,9 +50,15 @@ def note(counts: dict, scrubbed_text: str) -> None:
     provider, host = _provider()
     ev = {"ts": round(time.time(), 3), "provider": provider, "host": host, "kinds": counts,
           "text_sha": hashlib.sha256((scrubbed_text or "").encode("utf-8")).hexdigest()}
+    global _pending
+    with _done:
+        _pending += 1
     try:
         _q.put_nowait(ev)
-    except queue.Full:                              # ล้นจริงๆ = ฐานข้อมูลค้างนาน — ทิ้งเหตุการณ์ดีกว่าทำให้แชทช้า
+    except queue.Full:
+        with _done:
+            _pending -= 1
+            _done.notify_all()                              # ล้นจริงๆ = ฐานข้อมูลค้างนาน — ทิ้งเหตุการณ์ดีกว่าทำให้แชทช้า
         print("⚠ secret_audit: queue full")
         return
     _ensure_writer()
@@ -72,6 +82,15 @@ def _loop() -> None:
             _write(batch)
         except Exception as e:
             print(f"⚠ secret_audit write: {type(e).__name__}")
+        finally:
+            _settle(len(batch))
+
+
+def _settle(n: int) -> None:
+    global _pending
+    with _done:
+        _pending = max(0, _pending - n)
+        _done.notify_all()
 
 
 def flush(timeout: float = 5.0) -> None:
@@ -80,7 +99,12 @@ def flush(timeout: float = 5.0) -> None:
     while not _q.empty():
         batch.append(_q.get_nowait())
     if batch:
-        _write(batch)
+        try:
+            _write(batch)
+        finally:
+            _settle(len(batch))
+    with _done:                                     # รอชุดที่ตัวเขียนเบื้องหลังหยิบไปแล้วแต่ยังเขียนไม่เสร็จ
+        _done.wait_for(lambda: _pending == 0, timeout=timeout)
 
 
 def _conn():

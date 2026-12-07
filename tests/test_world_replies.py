@@ -59,7 +59,7 @@ def test_romanian_is_not_vietnamese_and_kazakh_is_not_russian():
 
 
 def test_13yarn_in_english_crisis_reply():
-    assert "13YARN" in compose("I want to die")
+    assert "13YARN" in compose("I have the pills in my hand")
 
 
 @pytest.mark.parametrize("lang,text", [("cs", "manžel mě bije"), ("sk", "mama nedýcha"), ("hu", "meg akarok halni"),

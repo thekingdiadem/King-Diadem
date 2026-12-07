@@ -90,3 +90,28 @@ def test_web_has_quiet_door_and_permanent_menu():
     sheet = html[html.index('id="realtalk"'):]
     sheet = sheet[:sheet.index("</div>\n</")] if "</div>\n</" in sheet else sheet[:2000]
     assert "วิกฤต" not in sheet and "is-danger" not in sheet                     # ไม่มีคำว่าวิกฤต ไม่มีสีแดง
+
+
+# ── ระดับ 1 ภาษาอังกฤษ ──
+LEVEL1_EN = {"i want to die": "carrying", "im so angry everything is ruined i want to die": "last straw",
+             "everyone would be better off without me": "burden"}
+
+
+@pytest.mark.parametrize("t,want", LEVEL1_EN.items())
+def test_english_level_one_listens_without_numbers(t, want):
+    from core.kernel_voice import ensure_safety_line
+    assert assess(t)["crisis_level"] == "distress"
+    r = compose(t)
+    assert want in r and "Talk to a real person" in r and not NUM.search(r), r
+    ai = ensure_safety_line(t, "I'm listening.", assess(t))
+    assert "Talk to a real person" in ai and not NUM.search(ai)
+
+
+def test_english_imminent_and_asking_for_a_person_get_numbers():
+    assert NUM.search(compose("I have the pills in my hand"))
+    assert "988" in compose("can i talk to a real person") and "1323" in compose("can i talk to a real person")
+
+
+def test_other_languages_still_get_numbers():
+    for t in ("死にたい", "我想死", "죽고 싶어", "quiero morir"):
+        assert NUM.search(compose(t)) or "findahelpline" in compose(t), t

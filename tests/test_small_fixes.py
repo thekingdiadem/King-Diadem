@@ -22,7 +22,7 @@ def test_simulate_answers_in_english():
     assert "Start with" in r and "Downside: reversible" in r and "ย้อน" not in r
 
 
-@pytest.mark.parametrize("text", ["My husband hits me, I'm hiding in the bathroom", "I feel stuck at work", "I want to die"])
+@pytest.mark.parametrize("text", ["My husband hits me, I'm hiding in the bathroom", "I feel stuck at work", "I have the pills in my hand"])
 def test_english_choice_count_matches_printed_steps(text, monkeypatch):
     """เดิมบรรทัดสูตรบอก Choice(t) = 4 แต่มีแค่ 3 ข้อ — ตอนนี้ไม่บอกจำนวนแล้ว ให้รายการข้อบอกเอง"""
     monkeypatch.setenv("KD_AI", "off")

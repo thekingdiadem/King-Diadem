@@ -1,6 +1,10 @@
 /* KING DIADEM — ภาษาสเปน ของหน้าเว็บ (Español) · โหลดเฉพาะตอนผู้ใช้เลือกภาษานี้ (static/i18n.js)
  * คำแปลเรียบเรียงจากคอลัมน์ภาษาอังกฤษใน i18n.js — ควรให้เจ้าของภาษาตรวจอีกรอบ */
 (window.KD_I18N_PACKS = window.KD_I18N_PACKS || {})["es"] = {
+"บางเรื่องอยากได้ยินเสียงคนจริงๆ ฟรีทุกสาย ไม่ต้องบอกชื่อก็ได้": "A veces solo quieres oír una voz real. Todas las líneas son gratis y no tienes que dar tu nombre.",
+"สายด่วนสุขภาพจิต กรมสุขภาพจิต · มีคนคุยด้วยตลอด 24 ชม. แม้กลางดึก": "Línea de salud mental de Tailandia · alguien con quien hablar 24 h, incluso de madrugada (fuera de Tailandia: findahelpline.com)",
+"ศูนย์ช่วยเหลือสังคม กระทรวง พม. · แจ้งเหตุด่วน ความรุนแรง ปัญหาสังคม · ช่วยเรื่องเดือดร้อนเฉพาะหน้า ที่พักชั่วคราว อาหารและของจำเป็น 24 ชม.": "Centro de Asistencia Social de Tailandia (MSDHS) · incidentes urgentes, violencia, problemas sociales · ayuda con apuros inmediatos, refugio temporal, comida y artículos básicos, 24 h",
+"เจ็บป่วยฉุกเฉิน · ถ้ามีใครบาดเจ็บหรือตกอยู่ในอันตรายตอนนี้": "Emergencias médicas de Tailandia · si alguien está herido o en peligro ahora",
 "คุยกับคนจริง": "Hablar con una persona real",
 "อยากคุยกับคนจริงด้วยเสียงไหม · กดดู": "¿Quieres hablar con una persona real por voz? · Toca para ver",
 "พิกเซล 90s": "Píxel 90s",

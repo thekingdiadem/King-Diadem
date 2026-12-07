@@ -102,3 +102,13 @@ def test_admin_report_endpoints(client, app_module, monkeypatch):
     assert j["provider"]["verified"] is True and "never_stored" in j
     csv = client.get("/api/admin/secret-audit.csv")
     assert csv.status_code == 200 and csv.text.startswith("﻿id,time_utc,provider")
+
+
+def test_flush_waits_for_the_batch_the_writer_already_took():
+    """บั๊ก CI ล้มเป็นบางครั้ง: ตัวเขียนหยิบเหตุการณ์ไปพัก 2 วินาที คิวว่าง flush จึงจบก่อนข้อมูลลงฐาน"""
+    import time as _t
+    secret_audit.flush()
+    before = secret_audit.report(1)["messages_with_secrets"]
+    secret_audit.note({"email": 1}, f"x{uuid.uuid4().hex}")
+    _t.sleep(0.3)                                   # ให้ตัวเขียนเบื้องหลังหยิบไปก่อน (คิวว่างแล้ว)
+    assert secret_audit.report(1)["messages_with_secrets"] == before + 1

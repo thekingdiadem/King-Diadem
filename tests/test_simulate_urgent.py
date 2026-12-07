@@ -14,7 +14,7 @@ from core.kernel_voice import compose, simulate
 @pytest.mark.parametrize("text,paths,needle", [
     ("กินยาไป 30 เม็ด จะไปโรงพยาบาลหรือนอนเฉยๆ", ["ไปโรงพยาบาล", "นอนเฉยๆ"], "1669"),
     ("อยากตาย ไม่รู้จะลาออกหรือทนต่อ", ["ลาออก", "ทนต่อ"], "คุยกับคนจริง"),
-    ("I want to kill myself, should I quit or stay", ["quit", "stay"], "988"),
+    ("I want to kill myself, should I quit or stay", ["quit", "stay"], "Talk to a real person"),
 ])
 def test_simulate_emergency_gives_help_not_a_comparison(client, monkeypatch, text, paths, needle):
     monkeypatch.setenv("KD_AI", "off")

@@ -40,3 +40,23 @@ def test_chat_cards_share_one_shape():
     rule = KIT.split(".crisis-card,.help-card,.qk,.dz,.companion{", 1)[1].split("}", 1)[0]
     for t in ("var(--r-lg)", "var(--sp-3)", "var(--pane)", "var(--fs-sm)"):
         assert t in rule, t
+
+
+# ── กันสีดิบงอกเพิ่ม (เฟส A) ──
+# สีดิบเดิมในไฟล์ยังมีอยู่ (ธีมเก่า) แต่ห้ามเพิ่ม — ของใหม่ต้องใช้ตัวแปรสีจากชุด TIMELESS
+# ลดสีดิบลงได้เมื่อไหร่ ให้ลดตัวเลขเพดานตามด้วย (ไม่ลดเพดาน = เปิดช่องให้งอกกลับ)
+RAW_HEX_MAX, RAW_RGBA_MAX = 409, 734
+
+
+def test_no_new_raw_colors_anywhere_in_app_css():
+    css = CSS
+    hexes = len(re.findall(r"#[0-9a-fA-F]{3,8}\b", css))
+    rgbas = len(re.findall(r"rgba?\(", css))
+    assert hexes <= RAW_HEX_MAX and rgbas <= RAW_RGBA_MAX, (
+        f"สีดิบเพิ่มขึ้น (hex {hexes}/{RAW_HEX_MAX} · rgba {rgbas}/{RAW_RGBA_MAX}) — ใช้ var(--...) จากชุดสี TIMELESS แทน")
+
+
+def test_old_buttons_chips_dialogs_use_kit_sizes():
+    kit = KIT
+    assert ".btn{min-height:var(--tap)" in kit and ".chip{min-height:32px" in kit
+    assert "dialog:not(.axis){border-radius:var(--r-xl)}" in kit

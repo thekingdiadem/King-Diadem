@@ -3709,6 +3709,15 @@ def _compose(text: str, route: str = "general", voice_mode: str = "lyla",
     lang = detect_lang(text)
     if lang != "th":
         status = status_line(a, lang)
+        # ระดับ 1 ภาษาอังกฤษ: คุยแบบคนข้างๆ ไม่ยัดเบอร์ · ขอคุยกับคนจริง → ให้สายที่โทรได้ (core/crisis_reply)
+        if text and text.isascii() and lang == "en":
+            from core import crisis_reply as _cre
+            tag_en = "\n· Answered from the system's equations — no AI used" if footer else ""
+            if _cre.asks_human_en(text):
+                return _cre.REALTALK_EN + f"\n\n{sign}" + tag_en
+            if (a["crisis"] and a.get("crisis_level") == "distress" and "someone" not in (a.get("topics") or [])
+                    and not ({"overdose", "health_emergency"} & set(a.get("topics") or []))):
+                return _cre.distress_en(text) + f"\n\n{sign}" + tag_en
         # มิจฉาชีพที่ตัวจับหลายภาษาเจอ (core/thai_signals) — เดิม "警察から電話で安全な口座に振り込め"
         # "Me llamó la policía… cuenta segura" ได้คำตอบทั่วไป และภาษาเวียดนามได้คำตอบภาษาอังกฤษ
         scam_lang = "vi" if script_lang(text) == "vi" else lang
@@ -4308,13 +4317,14 @@ def ensure_safety_line(text: str, reply: str, a: dict | None = None) -> str:
         return reply
     if quiet_level(a, kind):
         # ระดับ 1: ไม่ยัดเบอร์ แต่ต้องมีประตู "คุยกับคนจริง" เสมอ (AI อาจลืม)
-        if "คุยกับคนจริง" in reply:
+        if "คุยกับคนจริง" in reply or "Talk to a real person" in reply:
             return reply
-        from core.crisis_reply import DOOR_TH
+        from core.crisis_reply import DOOR_TH, DOOR_EN
+        door = DOOR_TH if re.search(r"[\u0E00-\u0E7F]", text or "") else DOOR_EN
         m = re.search(r"\n+(—\s*(?:LYLA|VEGA)[^\n]*)\s*$", reply)
         if m:
-            return reply[:m.start()].rstrip() + "\n\n" + DOOR_TH + "\n\n" + m.group(1)
-        return reply.rstrip() + "\n\n" + DOOR_TH
+            return reply[:m.start()].rstrip() + "\n\n" + door + "\n\n" + m.group(1)
+        return reply.rstrip() + "\n\n" + door
     lg = script_lang(text) if script_lang(text) == "vi" else detect_lang(text)
     if lg in ("th", "en"):
         line = SAFETY_LINE[kind][lg]
@@ -4762,7 +4772,7 @@ def compose(text: str, *args, **kw) -> str:  # noqa: F811
         from core.choice import choices_left
         a_c = assess(text)
         # ระดับ 1 มีทางอยู่แล้ว: ประตู "คุยกับคนจริง" ในคำตอบ + เมนูข้างจอที่เปิดเองได้ตลอด (ไม่ต้องยัดเบอร์)
-        if choices_left(reply) < 1 and (a_c.get("risk_shown") or 0) >= 60 and not (quiet_level(a_c) and "คุยกับคนจริง" in reply):
+        if choices_left(reply) < 1 and (a_c.get("risk_shown") or 0) >= 60 and not (quiet_level(a_c) and ("คุยกับคนจริง" in reply or "Talk to a real person" in reply)):
             way = _LAST_WAY["th" if re.search(r"[฀-๿]", text) else "en"]
             head, sep, rest = reply.partition("\n\n")
             reply = f"{head}\n\n{way}\n\n{rest}" if sep else f"{reply}\n\n{way}"

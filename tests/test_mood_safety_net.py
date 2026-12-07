@@ -31,7 +31,7 @@ def test_crisis_hidden_in_jokes_or_calm_is_caught(text):
     a = assess(text)
     assert a["crisis"] or a["text_risk"] >= 60, a
     r = compose(text)
-    assert "1323" in r or "findahelpline" in r or "คุยกับคนจริง" in r
+    assert "1323" in r or "findahelpline" in r or "คุยกับคนจริง" in r or "Talk to a real person" in r
 
 
 @pytest.mark.parametrize("text", HEAVY)

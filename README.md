@@ -19,6 +19,8 @@ Live demo: https://king-diadem.onrender.com
 - เห็น **อริยสัจ 4** ของเรื่องก่อน แล้วตรวจทางที่เลือกด้วย **มรรค 8** · จับมิจฉาชีพและเหตุฉุกเฉิน พร้อมเบอร์ 1669 · 191 · 1323 · 1441
 - หน้าเว็บ 7 ภาษา: ไทย · English · 日本語 · 中文 · 한국어 · Español · Tiếng Việt
 - ดูแลไต เบาหวาน ความดัน ไขมัน จากค่าเลือดของตัวเอง ที่ `/kidney` หรือพิมพ์ค่าในแชทได้เลย
+- เรื่องหนักใจตอบ 2 ระดับ: เศร้า/ท้อ → คุยด้วยก่อน พร้อมปุ่ม "คุยกับคนจริง" ข้างจอ (มีเบอร์ 1323 · 1300 · 1669) · มีสัญญาณอันตรายเฉพาะหน้า → ให้เบอร์ทันที (ไทยและอังกฤษ)
+- ที่มาของหลักคิดในโค้ด (พระสูตรอ้างอิง และเหตุที่รันได้จริง): [`KERNEL/dhamma-that-runs.md`](KERNEL/dhamma-that-runs.md)
 - ระบบไม่ตัดสินใจแทนคน — **คุณเป็นคนตัดสินใจเสมอ**
 
 ลองใช้: https://king-diadem.onrender.com
@@ -60,6 +62,7 @@ This repository is not a blank prototype. It contains a working decision-support
 - FastAPI web app and route layer
 - multi-layer decision pipeline
 - risk, collapse, survival, and route detection
+- two-level crisis replies (Thai + English): distress gets a calm reply plus a "Talk to a real person" door with hotlines; imminent danger gets numbers right away
 - crisis-aware responses for self-harm, violence, basic-needs shortages, scams, and disaster conditions
 - deterministic fallback logic when AI is unavailable or blocked
 - session memory and user-specific state tracking
@@ -202,8 +205,8 @@ Numbers as of December 2026 (counted from the code):
 
 | | |
 |---|---|
-| Pull requests | 360+ |
-| Test files · test functions | 626 · 3,100+ (the full suite must pass before every commit) |
+| Pull requests | 390+ |
+| Test files · test functions | 657 · 3,200+ (the full suite must pass before every commit) |
 | Blind (held-out) set | 4,044 messages · dangerous messages missed entirely **4 / 2,073** · false alarms **1 / 1,945** |
 | Regression corpus | 1,290+ labelled messages that must keep their answer forever |
 | Languages | 7 (web UI and replies) |

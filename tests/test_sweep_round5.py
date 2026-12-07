@@ -173,7 +173,7 @@ def test_english_warning_signs(text):
     from core.kernel_voice import compose
     assert "warning" in assess(text)["topics"]
     r = compose(text)
-    assert "1323" in r and "Let's lay this out" not in r
+    assert ("1323" in r or "Talk to a real person" in r) and "Let's lay this out" not in r
 
 
 @pytest.mark.parametrize("text", ["I bought a rope", "I wrote a goodbye letter"])

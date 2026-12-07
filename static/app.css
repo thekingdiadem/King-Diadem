@@ -1748,3 +1748,10 @@ html.kd-calm .kd-btn,html.kd-calm .kd-sheet{transition:none}
   border:1px solid var(--line-2);background:var(--pane);font-size:var(--fs-sm);line-height:var(--lh-body)}
 .crisis-card{border-color:var(--bad);background:var(--bad-bg)}
 .crisis-card a,.help-card a{display:inline-flex;align-items:center;min-height:var(--tap)}
+/* ปุ่ม ป้าย และกล่องโต้ตอบเดิมทั้งแอป ใช้ขนาดจาก KD KIT (ไม่ต้องแก้ HTML ทีละปุ่ม · สีเดิมของแต่ละธีมยังอยู่)
+   เดิมปุ่มสูง 40px ป้ายสูง 24–30px มุมกล่องโต้ตอบ 12/20px — นิ้วผู้สูงอายุกดพลาดง่าย */
+.btn{min-height:var(--tap);padding:0 var(--sp-4);font-size:var(--fs-sm);border-radius:var(--r-pill)}
+.chip{min-height:32px;padding:0 var(--sp-3);font-size:var(--fs-xs);border-radius:var(--r-pill)}
+.pill{border-radius:var(--r-pill)}
+dialog:not(.axis){border-radius:var(--r-xl)}
+dialog .btn{min-width:var(--tap)}

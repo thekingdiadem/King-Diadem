@@ -1,6 +1,7 @@
 # KING DIADEM — DriftZero Waterline Governance Kernel
 
 > อ่านคำศัพท์ยากแบบภาษาคน: [`GLOSSARY.md`](GLOSSARY.md) — หนึ่งคำ หนึ่งความหมาย ทุกภาษา
+> ลึกลงไปถึงพระสูตร และเหตุที่ธรรมะในโค้ดนี้ "รันได้จริง": [`dhamma-that-runs.md`](dhamma-that-runs.md)
 **Author:** Nithikorn Bunsrang  
 **System:** Early Warning + Governance Logic  
 **Bound to:** app.py v4.7 / core/lyla_kernel.py / ENGINE/*  

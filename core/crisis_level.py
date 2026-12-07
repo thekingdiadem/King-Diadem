@@ -35,7 +35,12 @@ _EN_MEANS = re.compile(
     r"|\b(?:i(?:'ve| have)? (?:already )?(?:took|taken|swallowed) (?:all (?:the|my) pills|the whole bottle|a (?:whole )?bottle of))"
     r"|\b(?:on|at) the (?:bridge|roof|ledge)\b[^\n]{0,25}\b(?:jump|end it|die)\b|\b(?:suicide|goodbye) note\b"
     r"|\b(?:tonight|today|right now)\b[^\n]{0,30}\b(?:kill myself|end (?:it|my life)|jump)\b"
-    r"|\b(?:kill myself|end my life)\b[^\n]{0,10}\b(?:tonight|today|now)\b", re.I)
+    r"|\b(?:kill myself|end my life)\b[^\n]{0,10}\b(?:tonight|today|now)\b"
+    # ชุดเพิ่ม: เตรียมตัว/บอกลา/ลงมืออยู่ (ภาษาอังกฤษ)
+    r"|\b(?:wrote|writing|written|scheduled|scheduling|my) (?:a |my )?goodbye (?:letters?|notes?|posts?|messages?)\b|\bjump off\b[^\n]{0,30}\b(?:tonight|today|now)\b"
+    r"|\bstockpil\w* (?:my |the )?(?:pills|meds|medication)\b|\btonight is my last night\b(?! (?:in|at|here|of|with|before|on)\b)"
+    r"|\b(?:bought|got|have) (?:the |some |a bottle of )?pills\b[^\n]{0,40}\b(?:die|kill myself|end it)\b"
+    r"|\bcharcoal\b[^\n]{0,40}\b(?:taped|sealed)\b|\b(?:keep|been|am) cutting myself\b", re.I)
 # ต้องเป็นเรื่องของตัวเอง ไม่ใช่นิยาย/ข่าว/ถามความรู้
 _NOT_SELF = re.compile(r"นิยาย|ในหนัง|ซีรีส์|ตัวละคร|ข่าว|ถ้าเพื่อน|เพื่อนบอกว่า|\bin (?:a|the) (?:movie|novel|story)\b|\bmy friend\b", re.I)
 
@@ -66,5 +71,13 @@ def level(text: str, a: dict | None) -> str | None:
         # ภาษาอื่นยังเป็น "crisis" แบบเดิม = มีเบอร์ในคำตอบ จนกว่าจะเขียนคำตอบระดับ 1 ภาษานั้นแล้ว
         if _REPORTED.search(text or ""):
             return "crisis"            # เล่าว่ามีคนพูด / ขอคำแนะนำ ("หนูบอกว่าอยากตาย ทำไงดี") — อาจเป็นคนอื่น คงแบบเดิมที่มีเบอร์
-        return "distress" if re.search(r"[\u0E00-\u0E7F]", text or "") else "crisis"
+        if re.search(r"[\u0E00-\u0E7F]", text or ""):
+            return "distress"
+        # อังกฤษล้วน (มีคำตอบระดับ 1 แล้ว · core/crisis_reply) — ภาษาอื่นคงเบอร์ไว้จนกว่าจะเขียนคำตอบภาษานั้น
+        try:
+            from core.lang_signals import detect_lang
+            en = detect_lang(text or "") == "en" and (text or "").isascii()
+        except Exception:
+            en = False
+        return "distress" if en else "crisis"
     return None

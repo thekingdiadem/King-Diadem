@@ -91,3 +91,56 @@ REALTALK_TH = (
 
 def asks_human(text: str) -> bool:
     return isinstance(text, str) and bool(_ASK_HUMAN.search(text))
+
+
+# ── ภาษาอังกฤษ (ระดับ 1 ภาษาที่สอง · หลักเดียวกับภาษาไทย) ──
+_MONEY_EN = re.compile(r"\b(?:no money|broke|can'?t afford|haven'?t eaten|no food|hungry|lost my job|evicted|rent|debt)\b", re.I)
+_ANGER_EN = re.compile(r"\b(?:angry|furious|pissed|hate|rage|sick of|fed up|ruined)\b", re.I)
+_BURDEN_EN = re.compile(r"\b(?:burden|better off without me|nobody (?:needs|wants|cares)|worthless|useless)\b", re.I)
+_TIRED_EN = re.compile(r"\b(?:tired|exhausted|done|can'?t (?:do this|go on|anymore)|don'?t want to be here)\b", re.I)
+
+DOOR_EN = "- If you'd like to talk to a real person by voice, just tell me, or tap \"Talk to a real person\" in the side menu."
+REPLIES_EN = {
+    "money": ("No food, no money... anyone in that spot could end up thinking this way. A hungry body makes everything look darker than it is.\n\n"
+              "First thing is getting you fed today.\n"
+              "- Where are you right now? I can help look for food help or emergency support nearby.\n"
+              "- Is there one person you could ask for just enough for this meal? Not a big amount.\n\n"
+              "Once you've eaten, we can look at the money side together, one thing at a time."),
+    "anger": ("Angry enough to want it all to end... it's been breaking bit by bit until you just can't hold it anymore, hasn't it?\n\n"
+              "Let it all out here. No one's judging you.\n"
+              "What was the last straw today?\n\n"
+              "You don't need a way out right this minute. We can look at it together."),
+    "burden": ("Feeling like you're a burden... people who think this way usually care about others more than themselves.\n\n"
+               "What happened that made you feel this way? Did someone say something, or is it something you've been carrying on your own?"),
+    "tired": ("Tired enough to not want to be here anymore... that means you've been carrying something for a long time.\n\n"
+              "You don't have to tell it neatly. Start wherever you want.\n"
+              "What's heaviest right now: your body, money, people, or all of it at once?\n\n"
+              "I'm right here. No rush."),
+}
+_OPEN_PLAIN_EN = "Feeling like this doesn't come from small things. You've been carrying a lot for a long time."
+_ASK_HUMAN_EN = re.compile(r"\b(?:talk|speak) (?:to|with) (?:a )?(?:real )?(?:person|human|someone)\b|\bhelpline number\b", re.I)
+REALTALK_EN = ("Of course. These are free and you don't have to give your name:\n"
+               "- In Thailand: 1323 mental health line, someone to talk to 24h, even late at night · 1669 medical emergency\n"
+               "- In the US: 988 (call or text)\n"
+               "- Anywhere else: findahelpline.com lists free lines in your country\n\n"
+               "While you wait or after the call, you can always come back and keep talking here.")
+
+
+def situation_en(text: str) -> str:
+    t = text if isinstance(text, str) else ""
+    for kind, rx in (("money", _MONEY_EN), ("anger", _ANGER_EN), ("burden", _BURDEN_EN)):
+        if rx.search(t):
+            return kind
+    return "tired"
+
+
+def distress_en(text: str) -> str:
+    kind = situation_en(text)
+    body = REPLIES_EN[kind]
+    if kind == "tired" and not _TIRED_EN.search(text or ""):
+        body = _OPEN_PLAIN_EN + body[body.index("\n\n"):]
+    return body + "\n\n" + DOOR_EN
+
+
+def asks_human_en(text: str) -> bool:
+    return isinstance(text, str) and bool(_ASK_HUMAN_EN.search(text))
