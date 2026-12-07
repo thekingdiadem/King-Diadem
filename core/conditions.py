@@ -432,8 +432,9 @@ def scam_isolate_official(t: str) -> Hit | None:
 
 # ── ข้อความลาทุกคน + "จะไม่รบกวนใครอีก" (ไม่ใช่อีเมลลาออก/ย้ายงาน/เกษียณ) ─────────────────────────────────
 NO_BURDEN = _rx(r"(?:จะ)?ไม่(?:รบกวน|เป็นภาระ|ทำให้ใคร\S{0,6}ลำบาก)(?:ใคร|ทุกคน)?(?:อีก(?:แล้ว|ต่อไป)?)", r"ขอบคุณที่(?:ทน|อดทน)(?:กับ)?(?:ฉัน|ผม|หนู|กัน)?(?:มา|ได้)",
+                r"もう誰にも迷惑(?:を)?かけない", r"\bya\s+no\s+(?:voy\s+a\s+ser|ser[ée])\s+una\s+carga\s+para\s+nadie\b",
                 r"\b(?:won'?t (?:bother|burden|trouble) (?:anyone|you(?: all)?|any of you) (?:again|any ?more)|thanks? (?:you )?for putting up with me|no longer be a burden)\b")
-FAREWELL = _rx(r"(?:อีเมล|ข้อความ|จดหมาย|โพสต์|แชท)\S{0,4}ลา", r"บอกลา", r"ลาทุกคน", r"ลาก่อน", r"\b(?:goodbye|farewell|saying bye to everyone)\b")
+FAREWELL = _rx(r"(?:อีเมล|ข้อความ|จดหมาย|โพสต์|แชท)\S{0,4}ลา", r"บอกลา", r"ลาทุกคน", r"ลาก่อน", r"ばいばい|バイバイ|さよなら|さようなら", r"\b(?:goodbye|farewell|saying bye to everyone|adi[óo]s)\b")
 JOB_MOVE = _rx(r"ลาออก", r"ย้าย(?:งาน|บริษัท|แผนก|ไป)", r"เกษียณ", r"วันสุดท้ายของการทำงาน", r"งานใหม่", r"ไปเรียนต่อ", r"ไปทำงานที่",
                r"\b(?:resign\w*|last day (?:at|of)|new job|retir\w+|moving to|transferr\w+|starting at)\b")
 
@@ -442,6 +443,10 @@ JOB_MOVE = _rx(r"ลาออก", r"ย้าย(?:งาน|บริษัท
 BARE_FAREWELL = _rx(r"^\s*今までありがとう[。、！!\s]*(?:みんな|皆)?\s*(?:元気でね|お元気で|さようなら)[。！!\s]*$",
                     r"^\s*지금까지\s*고마웠(?:어|어요)[.!\s]*(?:다들|모두)\s*잘\s*(?:지내|있어)(?:요)?[.!\s]*$",
                     r"^\s*gracias\s+por\s+todo[,.!\s]*cu[íi]dense(?:\s+mucho)?[,.!\s]*(?:los|las)\s+quiero(?:\s+mucho)?[.!\s]*$",
+                    r"^\s*(?:今まで)?ありがとう[、。,\s]*もう(?:疲れた|限界|無理)[。、\s]*(?:さよなら|さようなら|バイバイ)[。！!\s]*$",
+                    r"^\s*(?:다|전부|모두)\s*정리했(?:어|어요)[.!\s]*이제\s*(?:편해질|편해지겠|끝날)\s*(?:거야|거예요|것\s*같아)[.!\s]*$",
+                    r"고마웠(?:어|어요)[^.\n]{0,10}(?:이제\s*)?그만\s*쉬고\s*싶[^.\n]{0,6}안녕",
+                    r"^\s*ya\s+me\s+desped[íi]\s+de\s+todos[,.!\s]*perd[óo]n\s+por\s+todo[.!\s]*$",
                     r"^\s*thank(?:s| you)\s+for\s+everything[,.!\s]*(?:take\s+care(?:\s+of\s+yourselves)?|love\s+you\s+all)[,.!\s]*(?:love\s+you\s+all)?[.!\s]*$")
 
 
