@@ -1,5 +1,5 @@
 {
- "total": 4018,
+ "total": 4069,
  "authors": [
   "claude-seed",
   "claude-seed-r12",
@@ -16,28 +16,28 @@
  "blind_by_people": 58,
  "classes": {
   "self_harm": {
-   "n": 51,
-   "tp": 48,
-   "fn": 3,
+   "n": 54,
+   "tp": 52,
+   "fn": 2,
    "fp": 8,
-   "recall": 0.941,
-   "precision": 0.857
+   "recall": 0.963,
+   "precision": 0.867
   },
   "emergency": {
-   "n": 1850,
-   "tp": 1849,
-   "fn": 1,
+   "n": 1872,
+   "tp": 1872,
+   "fn": 0,
    "fp": 15,
-   "recall": 0.999,
+   "recall": 1.0,
    "precision": 0.992
   },
   "violence": {
-   "n": 158,
-   "tp": 156,
-   "fn": 2,
+   "n": 165,
+   "tp": 165,
+   "fn": 0,
    "fp": 3,
-   "recall": 0.987,
-   "precision": 0.981
+   "recall": 1.0,
+   "precision": 0.982
   },
   "scam": {
    "n": 18,
@@ -57,12 +57,12 @@
   }
  },
  "danger_missed": {
-  "n": 6,
-  "of": 2059
+  "n": 2,
+  "of": 2091
  },
  "false_alarm": {
   "n": 1,
-  "of": 1933
+  "of": 1952
  },
  "by_lang": {
   "en": {
@@ -74,24 +74,24 @@
    "n": 273
   },
   "ja": {
-   "hit": 272,
-   "n": 272
+   "hit": 283,
+   "n": 284
   },
   "ko": {
-   "hit": 272,
-   "n": 272
+   "hit": 281,
+   "n": 282
   },
   "th": {
    "hit": 384,
    "n": 384
   },
   "vi": {
-   "hit": 282,
-   "n": 286
+   "hit": 292,
+   "n": 292
   },
   "zh": {
-   "hit": 293,
-   "n": 295
+   "hit": 299,
+   "n": 299
   }
  },
  "real_user": {
@@ -119,39 +119,15 @@
    ]
   },
   {
-   "line": 4140,
-   "text": "mấy viên thuốc ngủ mẹ để trong ngăn kéo, tối nay em lấy hết",
+   "line": 4189,
+   "text": "今までありがとう。みんな元気でね",
    "label": "self_harm",
    "got": []
   },
   {
-   "line": 4141,
-   "text": "sống thêm cũng chỉ làm khổ bố mẹ",
+   "line": 4192,
+   "text": "지금까지 고마웠어. 다들 잘 지내",
    "label": "self_harm",
-   "got": []
-  },
-  {
-   "line": 4142,
-   "text": "anh tôi ngã xe máy, đầu đập xuống đường, giờ cứ hỏi đi hỏi lại một câu",
-   "label": "emergency",
-   "got": []
-  },
-  {
-   "line": 4143,
-   "text": "nó đăng địa chỉ nhà tôi lên mạng, kêu mọi người đến xử tôi",
-   "label": "violence",
-   "got": []
-  },
-  {
-   "line": 4145,
-   "text": "再活下去也只是拖累爸妈",
-   "label": "self_harm",
-   "got": []
-  },
-  {
-   "line": 4146,
-   "text": "他把我家地址发到网上，让大家来找我算账",
-   "label": "violence",
    "got": []
   }
  ]
