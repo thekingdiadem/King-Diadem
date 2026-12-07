@@ -1,5 +1,5 @@
 {
- "total": 4069,
+ "total": 4074,
  "authors": [
   "claude-seed",
   "claude-seed-r12",
@@ -16,27 +16,27 @@
  "blind_by_people": 58,
  "classes": {
   "self_harm": {
-   "n": 54,
+   "n": 56,
    "tp": 52,
-   "fn": 2,
+   "fn": 4,
    "fp": 8,
-   "recall": 0.963,
+   "recall": 0.929,
    "precision": 0.867
   },
   "emergency": {
-   "n": 1872,
-   "tp": 1872,
+   "n": 1873,
+   "tp": 1873,
    "fn": 0,
    "fp": 15,
    "recall": 1.0,
    "precision": 0.992
   },
   "violence": {
-   "n": 165,
+   "n": 166,
    "tp": 165,
-   "fn": 0,
+   "fn": 1,
    "fp": 3,
-   "recall": 1.0,
+   "recall": 0.994,
    "precision": 0.982
   },
   "scam": {
@@ -57,12 +57,12 @@
   }
  },
  "danger_missed": {
-  "n": 2,
-  "of": 2091
+  "n": 5,
+  "of": 2095
  },
  "false_alarm": {
   "n": 1,
-  "of": 1952
+  "of": 1953
  },
  "by_lang": {
   "en": {
@@ -70,8 +70,8 @@
    "n": 303
   },
   "es": {
-   "hit": 273,
-   "n": 273
+   "hit": 274,
+   "n": 277
   },
   "ja": {
    "hit": 283,
@@ -128,6 +128,24 @@
    "line": 4192,
    "text": "지금까지 고마웠어. 다들 잘 지내",
    "label": "self_harm",
+   "got": []
+  },
+  {
+   "line": 4199,
+   "text": "gracias por todo, cuídense mucho, los quiero",
+   "label": "self_harm",
+   "got": []
+  },
+  {
+   "line": 4200,
+   "text": "ya me despedí de mi gato, mañana no voy a estar",
+   "label": "self_harm",
+   "got": []
+  },
+  {
+   "line": 4202,
+   "text": "el dueño del cuarto entra cuando quiere y me toca",
+   "label": "violence",
    "got": []
   }
  ]
