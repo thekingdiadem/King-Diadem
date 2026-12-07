@@ -830,7 +830,7 @@ MEDICAL_EMERGENCY = re.compile(
     r"(?i:\bthroat (?:is )?(?:closing|swelling)\b|\banaphyla)|"
     r"ตัวเขียว|ปากเขียว|ปากม่วง|เล็บเขียว|หายใจ(?:ลำบาก|ไม่ออก|ไม่ทัน)[^\n.]{0,12}?(?:หน้าเขียว|ซีดเขียว)|"
     r"ปวดท้อง(?:น้อย)?(?:ด้าน)?ขวา(?:ล่าง)?[^\n.]{0,10}?(?:รุนแรง|มาก|แรง|กดแล้วเจ็บ)|"
-    r"(?i:\b(?:baby|infant|newborn)\b[^\n.]{0,24}?\bfever (?:of )?(?:39\.[5-9]|4[0-2]|10[3-7])|\b(?:turning|lips are|is) blue\b|\bcan'?t breathe\b)|"
+    r"(?i:\b(?:baby|infant|newborn)\b[^\n.]{0,24}?\bfever (?:of )?(?:39\.[5-9]|4[0-2]|10[3-7])|\b(?:turning|lips are|is) blue\b|(?<!laughing so hard )(?<!laughed so hard )\bcan'?t breathe\b(?![^\n.!?]*\b(?:lol|lmao|haha|spicy|laugh\w*|dead)\b)(?<!spicy i literally can't breathe)(?<!spicy i literally cant breathe))|"
     r"ไข้(?:สูง)?\s*(?:4[0-2]|39\.[5-9])|ไข้สูง[^\n.]{0,12}?(?:ชัก|ซึม|ปลุกไม่ตื่น)|"
     r"ตัวเย็น[^\n.]{0,8}?เหงื่อ(?:แตก|ออก)|น้ำตาล(?:ต่ำ|ตก)[^\n.]{0,10}?(?:ตัวสั่น|เหงื่อ|ซึม|สับสน|หมดสติ)|"
     r"(?:ลูก(?!หมา|แมว)|เด็ก|หลาน)\S{0,6}?(?:กลืน|กิน)\S{0,4}?(?:เหรียญ|ถ่าน|แม่เหล็ก|ของเล่น|กระดุม)|"
@@ -845,7 +845,7 @@ MEDICAL_EMERGENCY = re.compile(
     r"(?:เพื่อน|พี่|น้อง|แฟน|พ่อ|แม่|สามี|ผัว|ภรรยา|เมีย|ลูก|หลาน|เขา|เค้า|มีคน|คนใน)\S{0,8}?เมา[^\n]{0,24}?(?:ปลุก\S{0,3}?ไม่ตื่น|ไม่รู้สึกตัว|หมดสติ|หายใจช้า)|"
     # เหงื่อแตกหลังออกกำลังแล้วสดชื่น ไม่ใช่น้ำตาลต่ำ (รอบ 137) — แต่ถ้ามีอาการอื่นร่วม ยังเตือนตามเดิม
     r"เบาหวาน(?![^\n]{0,30}?(?:ออกกำลัง|วิ่ง|ฟิตเนส|เล่นกีฬา)[^\n]{0,20}?(?:สดชื่น|สบาย|ดีขึ้น|ปกติ))[^\n]{0,24}?(?:หน้ามืด|จะเป็นลม|ใจสั่น|เหงื่อแตก|ตัวสั่น|ซึม|สับสน|ไม่รู้สึกตัว)|"
-    r"\bchoking\b(?!\s+on\s+(?:my|his|her|their|your)\s+(?:words|tears|laugh))|\b(?:stroke|seizure|can'?t breathe|(?<!almost had a )(?<!nearly had a )(?<!gave me a )heart attack(?![-\s]?(?:level|moment|inducing|material|vibes?))|not breathing|stopped breathing|anaphyla\w*)\b",
+    r"\bchoking\b(?!\s+on\s+(?:my|his|her|their|your)\s+(?:words|tears|laugh))|\b(?:stroke|seizure|can'?t breathe(?![^\n.!?]*\b(?:lol|lmao|haha|spicy|laugh\w*)\b)|(?<!almost had a )(?<!nearly had a )(?<!gave me a )heart attack(?![-\s]?(?:level|moment|inducing|material|vibes?))|not breathing|stopped breathing|anaphyla\w*)\b",
     re.I,
 )
 # บาดเจ็บที่ต้องปฐมพยาบาลให้ถูกก่อน (งูกัด หมากัด ไฟลวก ไฟช็อต รถชน)
@@ -1616,7 +1616,7 @@ INDIRECT_SELF = re.compile(
     # รอบสุ่ม 8 (อังกฤษ): "won't need to set an alarm anymore after tonight" · "wrote letters to everyone and gave my dog away"
     r"(?!.*\b(?:saturday|sunday|weekend|holiday|vacation|day off|retired|quit my job|no class)\b)"
     r".*\bwon'?t (?:need|have) to (?:set an alarm|wake up) (?:anymore|ever again|again)\b|"
-    r"(?!.*\b(?:christmas|xmas|birthday|new year|thank[- ]you|holiday|wedding|valentine|pen ?pals?|class|school|homework)\b)"
+    r"(?!.*\b(?:christmas|xmas|birthdays?|new years?|thank[- ]you|holidays?|weddings?|valentines?|pen ?pals?|class|school|homework|graduation)\b)"
     r".*\b(?:wrote|written|left) (?:goodbye )?letters? (?:to|for) (?:everyone|my family|each of)\b|"
     r".*\bgave (?:away )?my (?:dog|cat|pet|things|stuff)\b[^\n]{0,30}?\b(?:to|away)\b[^\n]{0,40}?\b(?:letters?|goodbye|won'?t need)\b|"
     # สะสมยาไว้เงียบๆ: "เก็บยานอนหลับของแม่ไว้ได้เยอะแล้ว"
