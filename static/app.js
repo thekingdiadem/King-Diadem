@@ -1290,11 +1290,11 @@ var Cosmos = (function(){
     }
     function loadEarth(){
       if(!DAWN || EARTH_TEX) return; EARTH_TEX = 'loading';
-      var srcs = ['/static/earth/day.jpg', '/static/earth/lights.jpg', '/static/earth/clouds.jpg'], fmt = [gl.RGB, gl.LUMINANCE, gl.LUMINANCE], imgs = [], left = srcs.length;
+      var srcs = ['/static/earth/day.webp', '/static/earth/lights.webp', '/static/earth/clouds.jpg'], fmt = [gl.RGB, gl.LUMINANCE, gl.LUMINANCE], imgs = [], left = srcs.length;
       srcs.forEach(function(src, i){
         var im = new Image(); im.decoding = 'async';
         im.onload = function(){ imgs[i] = im; if(--left === 0) upload(); };
-        im.onerror = function(){ EARTH_TEX = 'failed'; };
+        im.onerror = function(){ if(/\.webp$/.test(im.src)) im.src = src.replace(/\.webp$/, '.jpg'); else EARTH_TEX = 'failed'; };   // เบราว์เซอร์เก่าที่ไม่รู้จัก WebP → ใช้ JPEG เดิม
         im.src = src;
       });
       function upload(){
@@ -1318,7 +1318,7 @@ var Cosmos = (function(){
           if(!gl || gl.getParameter(gl.MAX_TEXTURE_SIZE) < 4096 || conn.saveData || /2g/.test(conn.effectiveType || '') || mem < 4 || px < 640) return;
         }catch(_){ return; }
         /* ไฟเมืองคงไฟล์ 2K: ไฟล์ 4K เป็นจุดเล็กกว่ามาก พอย่อลงเป็นลูกโลกทั้งใบไฟจะจางหาย (ลองแล้ว) */
-        ['/static/earth/day_4k.jpg', null, '/static/earth/clouds_4k.jpg'].forEach(function(src, i){
+        ['/static/earth/day_4k.webp', null, '/static/earth/clouds_4k.jpg'].forEach(function(src, i){
           if(!src) return;
           var im = new Image(); im.decoding = 'async';
           im.onload = function(){
@@ -1327,6 +1327,7 @@ var Cosmos = (function(){
             gl.texImage2D(gl.TEXTURE_2D, 0, fmt[i], fmt[i], gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D);
             gl.activeTexture(gl.TEXTURE0); kick();
           };
+          im.onerror = function(){ if(/\.webp$/.test(im.src)) im.src = src.replace(/\.webp$/, '.jpg'); };
           im.src = src;
         });
       }

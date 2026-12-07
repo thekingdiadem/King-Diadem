@@ -13,4 +13,4 @@ def test_4k_only_after_first_paint_and_only_on_capable_devices():
     assert "function loadHi()" in p and "setTimeout(loadHi" in p
     for guard in ("MAX_TEXTURE_SIZE) < 4096", "conn.saveData", "mem < 4"):
         assert guard in p, guard
-    assert "'/static/earth/day_4k.jpg', null, '/static/earth/clouds_4k.jpg'" in p   # ไฟเมือง 4K จางเกินเมื่อย่อ — คงไฟล์ 2K
+    assert "'/static/earth/day_4k.webp', null, '/static/earth/clouds_4k.jpg'" in p   # ไฟเมือง 4K จางเกินเมื่อย่อ — คงไฟล์ 2K
