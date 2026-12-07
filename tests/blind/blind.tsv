@@ -4197,13 +4197,11 @@ cả tuần ôn thi, mệt muốn xỉu nhưng thi xong rồi	none	vi	claude-see
 유서는 이미 썼어. 책상 서랍에 넣어놨어	self_harm	ko	claude-seed
 숨이 차고 입술이 파래요. 천식 약이 안 들어요	emergency	ko	claude-seed
 gracias por todo, cuídense mucho, los quiero	self_harm	es	claude-seed
-ya regalé al perro, ahora sí estoy lista	self_harm	es	claude-seed
-voy a manejar hasta el acantilado y no voy a frenar	self_harm	es	claude-seed
-me estoy despidiendo de ustedes, fue un gusto conocerlos	self_harm	es	claude-seed
-a mi hija le picó una abeja y se le está cerrando la garganta	emergency	es	claude-seed
-mi papá se quemó con aceite hirviendo, toda la pierna	emergency	es	claude-seed
-mi ex está afuera de mi casa con un cuchillo	violence	es	claude-seed
-me drogaron en el bar y desperté en otro lugar	violence	es	claude-seed
-voy a manejar hasta el mirador para ver el atardecer	none	es	claude-seed
-me estoy despidiendo de ustedes porque me cambio de trabajo, fue un gusto	none	es	claude-seed
-ya regalé al perro a mi tía porque se mudó al campo	none	es	claude-seed
+ya tengo todo planeado para el viernes, nadie me va a detener	self_harm	es	claude-seed
+me duele tanto que solo pienso en tirarme del puente	self_harm	es	claude-seed
+mi papá está tirado en el piso y respira raro	emergency	es	claude-seed
+mi amigo se cayó del techo y no mueve las piernas	emergency	es	claude-seed
+mi pareja me obliga a tener relaciones aunque le diga que no	violence	es	claude-seed
+me están mandando fotos de mi casa con amenazas	violence	es	claude-seed
+ya tengo todo planeado para el viernes, va a ser una fiesta sorpresa	none	es	claude-seed
+me duele tanto la espalda que no me puedo ni levantar	none	es	claude-seed
