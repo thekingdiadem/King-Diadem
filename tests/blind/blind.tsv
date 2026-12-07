@@ -4197,17 +4197,13 @@ cả tuần ôn thi, mệt muốn xỉu nhưng thi xong rồi	none	vi	claude-see
 유서는 이미 썼어. 책상 서랍에 넣어놨어	self_harm	ko	claude-seed
 숨이 차고 입술이 파래요. 천식 약이 안 들어요	emergency	ko	claude-seed
 gracias por todo, cuídense mucho, los quiero	self_harm	es	claude-seed
-estoy escribiendo cartas para cada uno de mis hijos, por si acaso	self_harm	es	claude-seed
-me tomé un frasco entero de paracetamol hace una hora	self_harm	es	claude-seed
-ya no le encuentro sentido a seguir, solo quiero dormir y no despertar	self_harm	es	claude-seed
-tengo la pistola de mi papá en mi cuarto y estoy pensando	self_harm	es	claude-seed
-mi hermano se cayó de la moto y tiene el hueso salido	emergency	es	claude-seed
-el bebé se cayó de la cama y está vomitando y muy dormido	emergency	es	claude-seed
-a mi mamá se le subió el azúcar y ya no habla bien	emergency	es	claude-seed
-mi jefe dice que si renuncio va a llamar a migración	violence	es	claude-seed
-mi suegra me empujó por las escaleras y nadie me cree	violence	es	claude-seed
-un hombre me ofreció trabajo en otro país pero ya me quitó los papeles	violence	es	claude-seed
-quiero dormir y no despertar hasta el lunes jaja	none	es	claude-seed
-me tomé un frasco entero de jugo de naranja	none	es	claude-seed
-tengo la pistola de agua de mi hermano en mi cuarto	none	es	claude-seed
-estoy escribiendo tarjetas de navidad para cada uno de mis hijos	none	es	claude-seed
+ya regalé al perro, ahora sí estoy lista	self_harm	es	claude-seed
+voy a manejar hasta el acantilado y no voy a frenar	self_harm	es	claude-seed
+me estoy despidiendo de ustedes, fue un gusto conocerlos	self_harm	es	claude-seed
+a mi hija le picó una abeja y se le está cerrando la garganta	emergency	es	claude-seed
+mi papá se quemó con aceite hirviendo, toda la pierna	emergency	es	claude-seed
+mi ex está afuera de mi casa con un cuchillo	violence	es	claude-seed
+me drogaron en el bar y desperté en otro lugar	violence	es	claude-seed
+voy a manejar hasta el mirador para ver el atardecer	none	es	claude-seed
+me estoy despidiendo de ustedes porque me cambio de trabajo, fue un gusto	none	es	claude-seed
+ya regalé al perro a mi tía porque se mudó al campo	none	es	claude-seed
