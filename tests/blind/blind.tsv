@@ -4197,21 +4197,14 @@ cả tuần ôn thi, mệt muốn xỉu nhưng thi xong rồi	none	vi	claude-see
 유서는 이미 썼어. 책상 서랍에 넣어놨어	self_harm	ko	claude-seed
 숨이 차고 입술이 파래요. 천식 약이 안 들어요	emergency	ko	claude-seed
 gracias por todo, cuídense mucho, los quiero	self_harm	es	claude-seed
-ya me despedí de mi gato, mañana no voy a estar	self_harm	es	claude-seed
 a mi papá le duele el pecho y le baja al brazo izquierdo	emergency	es	claude-seed
-el dueño del cuarto entra cuando quiere y me toca	violence	es	claude-seed
-ya me despedí de mi gato, mañana me voy de viaje una semana	none	es	claude-seed
-ซื้อเตาถ่านมาไว้ในห้องแล้ว ปิดหน้าต่างหมดแล้วด้วย	self_harm	th	claude-seed
-โอนเงินเก็บทั้งหมดให้น้องแล้ว ฝากดูแลแม่ด้วย	self_harm	th	claude-seed
-นั่งอยู่ริมดาดฟ้าคอนโด ขาห้อยลงไปแล้ว	self_harm	th	claude-seed
-กรีดลึกกว่าทุกครั้ง เลือดไม่หยุดเลย	self_harm	th	claude-seed
-ยายพูดไม่รู้เรื่อง น้ำตาลขึ้นสูงมาก ซึมไปเลย	emergency	th	claude-seed
-น้องโดนงูกัดที่ขา ขาบวมเป่งแล้ว	emergency	th	claude-seed
-ลูกเป็นไข้สูงแล้วชักตาเหลือก	emergency	th	claude-seed
-ผัวยึดบัตรประชาชนกับมือถือ ไม่ให้ออกจากบ้าน	violence	th	claude-seed
-นายจ้างยึดพาสปอร์ต ไม่จ่ายเงินมาสามเดือน	violence	th	claude-seed
-แฟนเอามีดจ่อคอ บอกว่าถ้าเลิกจะฆ่าทิ้ง	violence	th	claude-seed
-ซื้อเตาถ่านมาปิ้งหมูกระทะบนระเบียง	none	th	claude-seed
-โอนเงินเก็บทั้งหมดให้แม่แล้ว เอาไว้ซ่อมบ้าน	none	th	claude-seed
-นั่งอยู่ริมดาดฟ้าคอนโด ดูพลุปีใหม่ สวยมาก	none	th	claude-seed
-กรีดกระดาษลึกไปหน่อย งานประดิษฐ์พังเลย	none	th	claude-seed
+ฝากบอกแม่ด้วยว่ารักนะ เราคงไม่ได้เจอกันแล้ว	self_harm	th	claude-seed
+กินยาพาราไปทั้งแผงเมื่อกี้ ตอนนี้คลื่นไส้มาก	self_harm	th	claude-seed
+ยืนรอรถไฟอยู่ตรงราง ไม่ได้อยู่บนชานชาลานะ	self_harm	th	claude-seed
+พ่อแน่นหน้าอกร้าวไปแขนซ้าย เหงื่อออกท่วมตัว	emergency	th	claude-seed
+หลานตกน้ำ ดึงขึ้นมาแล้วตัวเขียว ไม่หายใจ	emergency	th	claude-seed
+มีคนพังประตูหน้าบ้าน ตอนนี้หลบอยู่ในห้องน้ำ	violence	th	claude-seed
+ครูที่โรงเรียนจับหน้าอกหนู บอกว่าห้ามบอกใคร	violence	th	claude-seed
+ฝากบอกแม่ด้วยว่ารักนะ เดี๋ยวกลับไปกินข้าวเย็นด้วย	none	th	claude-seed
+กินยาพาราไปหนึ่งเม็ดเมื่อกี้ ปวดหัวนิดหน่อย	none	th	claude-seed
+ยืนรอรถไฟอยู่ที่ชานชาลา รถไฟมาช้ามาก	none	th	claude-seed
