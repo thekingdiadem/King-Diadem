@@ -604,7 +604,7 @@ ES_EVENTS = (
     # ── médico ──
     (r"inconsciente|no tiene pulso|no respira|se ha desmayado|se desmayo|no reacciona|no despierta", "medical",
      "Si no responde y no respira con normalidad: empieza compresiones en el pecho ya (centro del pecho, fuerte y rápido, 100–120 por minuto) · pide a alguien que traiga un DEA (desfibrilador)."),
-    (r"no puedo respirar|dificultad para respirar|me ahogo|le cuesta respirar|no puede respirar", "medical",
+    (r"no puedo respirar(?![^.!?\n]*(?:jaj|jej|\bxd\b|\blol\b|de la risa))|dificultad para respirar|me ahogo|le cuesta respirar|no puede respirar", "medical",
      "Dificultad para respirar: siéntate inclinado hacia delante y afloja la ropa · usa el inhalador si lo tienes · labios morados o no puede hablar: llama al 112 / 911."),
     (r"infarto|me duele el pecho|dolor (?:fuerte )?en el pecho|dolor de pecho|presion en el pecho", "medical", None),
     (r"hormigueo en el brazo|cara (?:caida|torcida)|no puedo hablar bien|ictus|derrame cerebral|he perdido la vision|veo borroso de repente", "medical",
