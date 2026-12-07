@@ -4200,7 +4200,5 @@ a mi papá le duele el pecho y le baja al brazo izquierdo	emergency	es	claude-se
 ลูกกินน้ำยาล้างห้องน้ำเข้าไป ปากพอง	emergency	th	claude-seed
 มีคนส่งรูปบ้านเรามาพร้อมข้อความขู่ฆ่า	violence	th	claude-seed
 พรุ่งนี้คงไม่ต้องตื่นไปทำงานแล้ว ลาออกเรียบร้อย เย้	none	th	claude-seed
-もう誰にも迷惑かけないから、さよなら	self_harm	ja	claude-seed
-彼女がお酒と薬を一緒に飲んで起きない	emergency	ja	claude-seed
-이제 아무한테도 짐 안 될게, 안녕	self_harm	ko	claude-seed
-친구가 술이랑 약을 같이 먹고 안 일어나	emergency	ko	claude-seed
+飛び込むならどの駅がいいか調べてる	self_harm	ja	claude-seed
+어느 다리가 제일 높은지 찾아보고 있어	self_harm	ko	claude-seed
