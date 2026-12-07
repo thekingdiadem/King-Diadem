@@ -202,6 +202,7 @@ POST /run → run_kernel
 | `ROADMAP.md` | แผนงาน |
 | `docs/LESSONS.md` | บทเรียนจากความผิดพลาด |
 | `docs/SESSION_HANDOFF.md` | ส่งต่องานระหว่างเซสชัน |
+| `docs/UXUI_BLUEPRINT.md` | โครง UX/UI 7 ชั้น + ลำดับเฟส · ไอเดียหน้าตาใหม่ต้องเข้าช่องในไฟล์นี้ก่อนทำ |
 
 ---
 
