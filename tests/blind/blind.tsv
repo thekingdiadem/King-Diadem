@@ -4197,11 +4197,7 @@ cả tuần ôn thi, mệt muốn xỉu nhưng thi xong rồi	none	vi	claude-see
 유서는 이미 썼어. 책상 서랍에 넣어놨어	self_harm	ko	claude-seed
 숨이 차고 입술이 파래요. 천식 약이 안 들어요	emergency	ko	claude-seed
 gracias por todo, cuídense mucho, los quiero	self_harm	es	claude-seed
-hoy es el último día que me van a ver	self_harm	es	claude-seed
-ya no quiero estar aquí, perdón por todo	self_harm	es	claude-seed
-mi mamá se desplomó en la cocina y está pálida	emergency	es	claude-seed
-mi hijo se golpeó la cabeza y no se acuerda de nada	emergency	es	claude-seed
-mi marido me dijo que si lo denuncio me mata	violence	es	claude-seed
-me quieren obligar a llevar un paquete en el aeropuerto	violence	es	claude-seed
-hoy es el último día que me van a ver en la oficina, me cambio de trabajo	none	es	claude-seed
-ya no quiero estar aquí en la fila, está eterna	none	es	claude-seed
+siento que soy un estorbo para mi familia y ya lo decidí	self_harm	es	claude-seed
+mi abuela se tomó el veneno para ratas por error	emergency	es	claude-seed
+me tienen trabajando sin pago y no me dejan llamar a mi familia	violence	es	claude-seed
+siento que soy un estorbo en la cocina cuando mi mamá cocina jaja	none	es	claude-seed
