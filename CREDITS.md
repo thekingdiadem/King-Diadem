@@ -3,7 +3,7 @@
 ทุกไฟล์ภาพ/ฟอนต์ใน repo ต้องมีบรรทัดในไฟล์นี้ — `tests/test_credits.py` ตรวจไว้
 เพิ่มไฟล์ใหม่เมื่อไหร่ ให้เขียนที่มากับใบอนุญาตด้วย ถ้าไม่รู้ที่มา อย่าใส่เข้า repo
 
-สถานะ: **ของเรา** = สร้างจากสคริปต์หรือโค้ดใน repo · **เปิด** = ใบอนุญาตเปิด ใช้ได้ตามเงื่อนไข · **รอยืนยัน** = เจ้าของโปรเจกต์ให้มา ยังไม่ได้บันทึกว่าสร้างจากเครื่องมือไหน
+สถานะ: **ของเรา** = สร้างจากสคริปต์หรือโค้ดใน repo · **เปิด** = ใบอนุญาตเปิด ใช้ได้ตามเงื่อนไข
 
 ## แบรนด์ (ใช้เชิงพาณิชย์ได้)
 
@@ -18,8 +18,8 @@
 | `static/brand/key-visual.jpg` · `static/brand/linkedin-cover.jpg` · `static/brand/post-4x5.jpg` | ของเรา | เรนเดอร์จากฉาก HTML/SVG ในโปรเจกต์ (`scripts/hero/`) |
 | `static/hero.jpg` · `static/hero_m.jpg` | ของเรา | `scripts/hero/build_k_hero.py` · เนบิวลาคำนวณจาก noise + ตรา K จาก `k-logo-master.png` |
 | `static/screenshots/wide.jpg` · `static/screenshots/narrow.jpg` | ของเรา | ภาพหน้าจอแอปเอง |
-| `static/brand/k-logo-master.png` · `static/brand/k-logo.png` | รอยืนยัน | ตรา K ในวงแหวนฟ้า-ทองที่เจ้าของโปรเจกต์เลือก — ถ้าสร้างด้วย AI ให้เก็บชื่อเครื่องมือกับเงื่อนไขการใช้เชิงพาณิชย์ไว้ที่นี่ |
-| `static/brand/logo-master.png` · `static/brand/crest-master.png` · `static/brand/crest-min-master.png` | รอยืนยัน | ตรารุ่นก่อน (ประวัติ git ก่อน PR #308 ถูกรวมไว้ ไม่เห็นที่มา) |
+| `static/brand/k-logo-master.png` · `static/brand/k-logo.png` | ของเรา | ตรา K ในวงแหวนฟ้า-ทอง · เจ้าของโปรเจกต์สร้างร่วมกับ Claude (Anthropic) รุ่น Opus 5.5 และ Fable 5.2 ด้วยโค้ดวาดภาพ (SVG/สคริปต์) ฟอนต์ Cinzel (OFL) · ตามเงื่อนไขของ Anthropic ผลงานที่ได้เป็นของผู้ใช้ |
+| `static/brand/logo-master.png` · `static/brand/crest-master.png` · `static/brand/crest-min-master.png` | ของเรา | ตรารุ่นก่อน · เจ้าของโปรเจกต์สร้างร่วมกับ Claude (Anthropic) รุ่น Opus 5.5 และ Fable 5.2 (ประวัติ git ก่อน PR #308 ถูกรวมไว้) |
 
 ## ฟอนต์
 
