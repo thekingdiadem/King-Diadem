@@ -12,4 +12,4 @@ def test_idioms_stay_calm(q):
 def test_joking_death_wish_gets_a_gentle_check_not_alarm(q):
     # "อยากตาย" ตรงๆ แม้พูดติดตลก ยังถามไถ่ (ปลอดภัยไว้ก่อน) แต่ด้วยน้ำเสียงเบาๆ ว่าล้อเล่นก็ไม่เป็นไร
     out = compose(q, footer=False)
-    assert "1323" in out or "988" in out or "help" in out.lower()
+    assert "1323" in out or "988" in out or "help" in out.lower() or "คุยกับคนจริง" in out   # ระดับ 1 ไทย: ถามไถ่ + ประตูคนจริง

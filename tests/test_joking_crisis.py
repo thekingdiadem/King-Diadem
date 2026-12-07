@@ -4,7 +4,7 @@ from core.kernel_voice import compose
 
 def test_joking_thai_gets_gentle_opener_but_keeps_hotline():
     out = compose("อยากตาย 555")
-    assert out.startswith("อ่านแล้วเหมือนพูดขำๆ") and "1323" in out and "1669" in out
+    assert "คุยกับคนจริง" in out and "1669" not in out[:40]     # ระดับ 1: ฟังก่อน ไม่ขึ้นเบอร์เต็มจอ
 
 
 def test_joking_english_gets_gentle_opener():
@@ -18,7 +18,7 @@ def test_laughter_with_method_stays_serious():
 
 
 def test_plain_crisis_unchanged():
-    assert compose("อยากตาย").startswith("ฉันได้ยินสิ่งที่คุณพูด")
+    assert "คุยกับคนจริง" in compose("อยากตาย")
 
 
 def test_translation_review_file_is_current():

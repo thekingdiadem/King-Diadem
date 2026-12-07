@@ -3208,6 +3208,10 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
         engine_risk = 0.0
     if k_assess.get("text_risk", 0) > engine_risk:
         result["risk_score"] = float(k_assess["text_risk"])
+    # ระดับเรื่องทำร้ายตัวเอง (core/crisis_level): หน้าเว็บใช้ตัดสินว่าจะขึ้นกรอบเบอร์/แถบ SOS ไหม
+    # distress = คุยแบบคนข้างๆ ไม่มีกรอบแดง · imminent = อันตรายตอนนี้ ขึ้นเบอร์เต็มที่
+    if k_assess.get("crisis_level"):
+        result["crisis_level"] = k_assess["crisis_level"]
     # ข้อความสั้นที่ตอบต่อจากเรื่องฉุกเฉิน: คำตอบแบบไม่มี AI คิดจากเรื่องเดิม+ข้อความนี้ (เดิมขึ้น 85)
     # แต่รายละเอียดใช้ Risk ที่ลดตามเวลา 0.75× (64) — ตัวเลขสองที่ต้องตรงกัน คำบอกระดับก็ต้องเปลี่ยนตาม
     if prior_kind and result.get("answer_source") == "kernel" and isinstance(result.get("ai_response"), str):

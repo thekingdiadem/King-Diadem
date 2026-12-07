@@ -46,7 +46,7 @@ def test_crisis_and_danger_do_not_wait_for_the_ai(client, fast, slow_ai, text):
     assert r["fast_path"] is True and r["answer_source"] == "kernel"
     assert FAKE_LLM["calls"] == 0
     assert sec < 1.5, sec                                  # AI ช้า 2 วินาที — ต้องไม่รอ
-    assert any(n in r["ai_response"] for n in ("1323", "1669", "191", "110", "119", "112", "911", "109", "findahelpline"))
+    assert any(n in r["ai_response"] for n in ("1323", "1669", "191", "110", "119", "112", "911", "109", "findahelpline", "คุยกับคนจริง"))
 
 
 @pytest.mark.parametrize("text", EVERYDAY)

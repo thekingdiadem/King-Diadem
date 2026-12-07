@@ -638,7 +638,7 @@ function traceOf(d, mode, sentState){
   var p = Object.assign({}, d.human_engine || {}, d.pattern || {}), b = d.belief_audit || {};
   if(d.human_engine && d.human_engine.waterline != null) p.waterline = d.human_engine.waterline;
   return {
-    status: d.status || '', route: d.route || '', persona: d.persona || '', mode: mode,
+    status: d.status || '', route: d.route || '', persona: d.persona || '', mode: mode, cl: d.crisis_level || '',
     risk: d.risk_score != null ? num(d.risk_score, null) : null,
     wl: p.waterline != null ? num(p.waterline, null) : null, hs: p.status || '', pri: p.priority || '',
     flags: Array.isArray(p.flags) ? p.flags.slice(0, 8) : [], canDecide: p.can_decide,
@@ -2406,7 +2406,7 @@ var Cosmos = (function(){
       h += '<h3>' + esc(ROUTE_NAME[ORB[n.orb]] || ORB[n.orb]) + ' · <span style="color:' + n.col + '">' + _t('ความเสี่ยง {n}', {n: t.risk != null ? Math.round(t.risk) : '—'}) + '</span></h3>' +
         '<div class="meta">' + esc(when) + (t.wl != null ? ' · WL ' + Math.round(t.wl) : '') + ' · ' + esc(n.m.p || '') + '</div>' +
         (n.q ? '<p class="q">' + esc(n.q.slice(0, 280)) + '</p>' : '') +
-        '<p class="a">' + fmt(n.m.t.slice(0, 420) + (n.m.t.length > 420 ? '…' : '')) + '</p>' + (t.mode === 'crisis' || /1323|1669/.test(n.m.t) ? crisisCard() : '') +
+        '<p class="a">' + fmt(n.m.t.slice(0, 420) + (n.m.t.length > 420 ? '…' : '')) + '</p>' + (loudCrisis(t, n.m.t) ? crisisCard() : '') +
         '<details><summary>Σ</summary>' + eqHTML(t) + '</details>' +
         '<div style="margin-top:12px"><button type="button" class="btn sm primary" id="u-open">เปิดแชทนี้</button></div>';
     } else {
@@ -2591,6 +2591,10 @@ var Cosmos = (function(){
    RENDER CHAT
    ════════════════════════════════════════════════════════════════ */
 var PNAME = { LYLA:['LYLA','lyla'], VEGA:['VEGA','vega'], COUNCIL:['สภา 6 เสียง','council'], CRISIS:['HALT · ช่วยเหลือฉุกเฉิน','crisis'], DRIFTZERO:['LYLA · DriftZero','dz'], IMAGE:['สร้างภาพ','img'] };
+/* ระดับ 1 (distress): คนที่เหนื่อย หิว โกรธ เห็นกรอบแดงกับเบอร์แล้วรู้สึกถูกตีตรา ไม่กลับมาอีก
+   → ไม่มีกรอบแดง ไม่มีแถบ SOS มีแค่ประตูเงียบๆ "อยากคุยกับคนจริงด้วยเสียงไหม" (และเมนูข้างจอที่อยู่ตลอด) */
+function loudCrisis(t, text){ t = t || {}; if(t.cl === 'distress') return false; return t.mode === 'crisis' || t.cl === 'imminent' || /1323|1669/.test(String(text || '')); }
+function quietDoor(t){ return (t && t.cl === 'distress') ? '<p class="kd-door"><button type="button" class="kd-btn is-quiet" data-realtalk="1">' + _t('อยากคุยกับคนจริงด้วยเสียงไหม · กดดู') + '</button></p>' : ''; }
 function crisisCard(){
   return '<div class="crisis-card"><b>' + _t('ถ้ากำลังอยู่ในอันตราย หรือคิดทำร้ายตัวเอง') + '</b> ' + _t('โทรหาคนที่ช่วยได้ทันที') + '<br>' +
     '<a href="tel:1323">1323</a>' + _t('สายด่วนสุขภาพจิต 24 ชม.') + '<br><a href="tel:1669">1669</a>' + _t('เจ็บป่วยฉุกเฉิน') + ' <a href="tel:191">191</a>' + _t('ตำรวจ') + '</div>';
@@ -2657,13 +2661,13 @@ function msgEl(m){
   var el = document.createElement('div'); el.className = 'm ' + m.r;
   if(m.r === 'u'){ el.innerHTML = '<div class="bubble"></div>'; el.firstChild.textContent = m.t; return el; }
   if(m.r === 'e'){ el.innerHTML = '<div class="who"><span class="crisis">ERROR</span></div><div class="bubble">' + fmt(m.t) + '</div>'; return el; }
-  var t = m.tr || {}, key = (t.mode === 'crisis') ? 'CRISIS' : (PNAME[(m.p || 'LYLA').toUpperCase()] && (m.p || '').toUpperCase() !== 'CRISIS' ? (m.p || 'LYLA').toUpperCase() : 'LYLA');
+  var t = m.tr || {}, key = (t.mode === 'crisis' && t.cl !== 'distress') ? 'CRISIS' : (PNAME[(m.p || 'LYLA').toUpperCase()] && (m.p || '').toUpperCase() !== 'CRISIS' ? (m.p || 'LYLA').toUpperCase() : 'LYLA');
   var pn = PNAME[key], tags = [];
   if(t.route) tags.push(String(t.route).toUpperCase());
-  var crisis = t.mode === 'crisis' || /1323|1669/.test(m.t);
+  var crisis = loudCrisis(t, m.t);
   var star = m.tr ? '<span class="star" style="color:' + riskColor(t.risk) + '" title="' + _t('ดาวของการตัดสินใจนี้') + '"></span>' : '';
   el.innerHTML = '<div class="who">' + star + '<span class="' + pn[1] + '">' + _t(pn[0]) + '</span><span class="tag">' + esc(tags.join(' · ')) + '</span></div>' +
-    '<div class="bubble">' + telify(key === 'COUNCIL' ? councilFmt(m.t) : fmtReply(m.t)) + '</div>' + (m.dz ? dzCard(m.dz) : '') + (m.img ? imgCard(m) : '') + (m.q ? quakeCard(m.q) : '') + (m.hz ? hazardCard(m.hz) : '') + (crisis ? crisisCard() : '') + twCard(t) + helpCard(m.l) + survivalCard(m.s) + companionCard(m.c) +
+    '<div class="bubble">' + telify(key === 'COUNCIL' ? councilFmt(m.t) : fmtReply(m.t)) + '</div>' + (m.dz ? dzCard(m.dz) : '') + (m.img ? imgCard(m) : '') + (m.q ? quakeCard(m.q) : '') + (m.hz ? hazardCard(m.hz) : '') + (crisis ? crisisCard() : quietDoor(t)) + twCard(t) + helpCard(m.l) + survivalCard(m.s) + companionCard(m.c) +
     (m.tr && eqStrip(t) ? '<button type="button" class="eqs">' + eqStrip(t) + '</button>' : '') +
     Live.card(m.u) + (m.tr ? reactRow(m) + voteRow(m) : '');
   var eb = el.querySelector('.eqs'); if(eb) eb.addEventListener('click', function(){ showEq(m); });
@@ -2794,7 +2798,7 @@ function renderMsgs(){
   var c = Chat.cur(), box = $('#msgs'), n = 0, last = c.msgs.length;
   /* กำลังคุยเรื่องด่วน/วิกฤต: ซ่อนของตกแต่งตามเทศกาล (ค้างคาว ฟักทอง) — ไม่ใช่เวลาเล่นสนุก */
   var la = c.msgs.slice().reverse().find(function(m){ return m.r === 'a' && m.tr; });
-  document.documentElement.classList.toggle('kd-hush', !!(la && (la.tr.mode === 'crisis' || (la.tr.risk || 0) >= 75 || /1323|1669/.test(la.t))));
+  document.documentElement.classList.toggle('kd-hush', !!(la && la.tr.cl !== 'distress' && (la.tr.mode === 'crisis' || (la.tr.risk || 0) >= 75 || /1323|1669/.test(la.t))));
   var base = document.documentElement.classList.contains('opening') ? 1800 : 0, formEl = null; box.innerHTML = '';
   c.msgs.forEach(function(m, i){
     var el = msgEl(m), k = c.id + '|' + m.r + (m.ts || 0) + '|' + i;
@@ -2963,7 +2967,7 @@ async function send(textArg){
       born = { r:'a', t: reply || '(ไม่มีข้อความตอบกลับ)', p: d.persona || (mode==='vega' ? 'VEGA' : mode==='council' ? 'COUNCIL' : 'LYLA'), tr: traceOf(d, mode, sentState ? state : null), l: d.help_links, q: d.quakes, hz: d.hazards, c: d.companion, s: d.survival, ts:Date.now() };
       target.msgs.push(born);
       // แถบโทรเต็มจอเฉพาะคำตอบใหม่ที่เซิร์ฟเวอร์ตัดสินว่าฉุกเฉิน — ไม่ใช่แค่คำตอบที่มีเบอร์ 1323/1669 หรือประวัติเก่าที่เปิดซ้ำ
-      if(born.tr && born.tr.mode === 'crisis') showSos();
+      if(born.tr && born.tr.mode === 'crisis' && born.tr.cl !== 'distress') showSos();
       try{ window.dispatchEvent(new CustomEvent('KD:reply', { detail:{ t: born.t, p: born.p } })); }catch(_){}
     }
     Chat.persist(); refreshMe();
@@ -3824,3 +3828,10 @@ function orbitFromFuture(f){
   drawOrbit();
 }
 drawOrbit();
+
+/* คุยกับคนจริง (#realtalk): เมนูข้างจอ + ประตูใต้คำตอบระดับ 1 เปิดแผ่นเดียวกัน */
+document.addEventListener('click', function(e){
+  var sh = document.getElementById('realtalk'); if(!sh) return;
+  if(e.target.closest && e.target.closest('[data-realtalk]')){ sh.hidden = false; setTimeout(function(){ sh.classList.add('is-open'); }, 0); var x = document.getElementById('realtalk-x'); if(x) x.focus(); }
+  else if(e.target.id === 'realtalk-x'){ sh.classList.remove('is-open'); setTimeout(function(){ sh.hidden = true; }, 250); }
+});

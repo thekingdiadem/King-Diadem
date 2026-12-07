@@ -52,7 +52,7 @@ def test_ordinary_messages_keep_the_normal_council(text):
 
 def test_a_crisis_is_never_turned_into_a_spreadsheet():
     out = compose("อยากตาย ลาออกดีไหม", voice_mode="council")
-    assert "1323" in out and "เดินหน้าเมื่อ:\n" not in out
+    assert ("1323" in out or "คุยกับคนจริง" in out) and "เดินหน้าเมื่อ:\n" not in out   # ระดับ 1 = ประตู "คุยกับคนจริง"
 
 
 def test_ai_gets_the_computed_numbers_as_context():

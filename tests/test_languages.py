@@ -55,7 +55,7 @@ def test_non_thai_general_reply_keeps_status_line():
 
 
 def test_thai_reply_unchanged():
-    assert "1323" in compose("อยากตาย")
+    assert "คุยกับคนจริง" in compose("อยากตาย")
 
 
 def test_llm_told_to_answer_in_users_language(client):

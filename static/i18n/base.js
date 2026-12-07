@@ -5,6 +5,7 @@ window.KD_I18N_BASE = {
     'หัวขโมยทิ้งมันไว้เบื้องหลัง: ดวงจันทร์ที่หน้าต่าง': ['The thief left it behind: the moon at my window', '盗人に 取り残されし 窓の月'],
     'ปรึกษา': ['Talk', '相談'], 'จักรวาล': ['Universe', '宇宙'], 'ท้องฟ้าคืนนี้ ↗': ['Tonight’s sky ↗', '今夜の空 ↗'], 'ระบบสุริยะ ↗': ['Solar system ↗', '太陽系 ↗'], 'วงจรระบบ ↗': ['System circuit ↗', 'システム回路 ↗'], 'เครื่องมือ': ['Tools', 'ツール'], 'ระบบ': ['System', 'システム'],
     'เข้าสู่ระบบ': ['Sign in', 'ログイン'], 'สิ่งที่ LYLA จำไว้จากแชทก่อนๆ': ['What LYLA remembers from earlier chats', 'LYLAが以前のチャットから覚えていること'],
+    'คุยกับคนจริง': ['Talk to a real person', '人と話す'], 'อยากคุยกับคนจริงด้วยเสียงไหม · กดดู': ['Want to talk to a real person by voice? · Tap to see', '人と声で話したい？ · 見る'],
     'ความจำ': ['Memory', 'メモリー'], 'ออก': ['Sign out', 'ログアウト'], 'เปิดเมนู': ['Open menu', 'メニューを開く'],
     '▲ อัปเกรด': ['▲ Upgrade', '▲ アップグレード'], 'เครดิต': ['Credits', 'クレジット'],
     'สถานะ backend (/health)': ['Backend status (/health)', 'バックエンドの状態 (/health)'],

@@ -118,6 +118,7 @@ window.KD_themeVars = function(t, c){
         <button type="button" class="acc-link" id="logout">ออก</button>
       </div>
     </div>
+    <button type="button" class="acc-link" data-realtalk="1">คุยกับคนจริง</button>
     <button type="button" class="acc-link hide" id="pwa-install">ติดตั้งแอป</button>
     <div class="legal-links"><a href="/support">ช่วยเหลือ</a> · <a href="/equations">สมการ</a> · <a href="/privacy">ความเป็นส่วนตัว</a> · <a href="/terms">ข้อกำหนด</a></div>
   </aside>
@@ -445,6 +446,16 @@ if('serviceWorker' in navigator && window.isSecureContext){
   <a class="sos-call" href="tel:1669"><b>1669</b><span>เจ็บป่วยฉุกเฉิน</span></a>
   <a class="sos-loc" href="/safe" target="_blank" rel="noopener">ส่งตำแหน่งให้คนที่ไว้ใจ ›</a>
   <button type="button" class="sos-x" id="sos-x" aria-label="ปิด">✕</button>
+</div>
+
+<!-- คุยกับคนจริง: เปิดเองได้ตลอด ไม่ขึ้นกับระดับที่ระบบประเมิน · ไม่มีสีแดง ไม่มีคำว่าวิกฤต -->
+<div class="kd-sheet" id="realtalk" role="dialog" aria-modal="true" aria-labelledby="realtalk-h" hidden>
+  <h2 id="realtalk-h">คุยกับคนจริง</h2>
+  <p>บางเรื่องอยากได้ยินเสียงคนจริงๆ ฟรีทุกสาย ไม่ต้องบอกชื่อก็ได้</p>
+  <div class="kd-card"><a class="kd-btn" href="tel:1323">1323</a> สายด่วนสุขภาพจิต กรมสุขภาพจิต · มีคนคุยด้วยตลอด 24 ชม. แม้กลางดึก</div>
+  <div class="kd-card"><a class="kd-btn" href="tel:1300">1300</a> ศูนย์ช่วยเหลือสังคม กระทรวง พม. · รับเรื่องความรุนแรงและปัญหาสังคม แล้วประสานความช่วยเหลือ 24 ชม.</div>
+  <div class="kd-card"><a class="kd-btn" href="tel:1669">1669</a> เจ็บป่วยฉุกเฉิน · ถ้ามีใครบาดเจ็บหรือตกอยู่ในอันตรายตอนนี้</div>
+  <p><button type="button" class="kd-btn is-quiet" id="realtalk-x">ปิด</button></p>
 </div>
 </body>
 </html>

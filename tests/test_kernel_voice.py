@@ -33,7 +33,7 @@ def test_topic(text, topic):
 
 def test_crisis_gives_hotlines():
     r = compose("อยากตาย ไม่ไหวแล้ว")
-    assert "1323" in r and "1669" in r
+    assert ("1323" in r and "1669" in r) or "คุยกับคนจริง" in r
 
 
 def test_violence_before_relationship():

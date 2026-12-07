@@ -2867,7 +2867,8 @@ def _with_crisis_level(text, a):
         return a
     from core import crisis_level as _cl
     lv = _cl.level(text, a)
-    if lv == "imminent":
+    if lv == "imminent" and "someone" not in (a.get("topics") or []) and not ({"overdose", "health_emergency"} & set(a.get("topics") or []) and not a.get("crisis")):
+        # กินยาเกิน/เจ็บป่วยฉุกเฉินมีทางฉุกเฉินของมันเอง (1669 · 1367) ไม่ต้องดึงไปเป็นคำตอบวิกฤต
         a = dict(a, crisis=True, text_risk=max(a.get("text_risk") or 0, 95),
                  risk=max(a.get("risk") or 0, 95) if isinstance(a.get("risk"), (int, float)) else a.get("risk"))
     a["crisis_level"] = lv
@@ -3886,6 +3887,16 @@ def _compose(text: str, route: str = "general", voice_mode: str = "lyla",
             pass
 
     # ── 1. วิกฤต: ชีวิตมาก่อนทุกอย่าง — ไม่วิเคราะห์ ไม่ให้ตัวเลือกยาว ──
+    from core import crisis_reply as _cr0
+    if _cr0.asks_human(text):
+        return _cr0.REALTALK_TH + "\n\n— LYLA ◈" + tag
+    # ระดับ 1 (distress): คุยแบบคนข้างๆ ไม่ขึ้นเบอร์ — เบอร์อยู่ในเมนู "คุยกับคนจริง" ที่เปิดเองได้ตลอด
+    # ระดับ 2 (imminent): อันตรายตอนนี้ → บอกให้เอาของอันตรายออกห่าง แล้วโทรทันที
+    if (a["crisis"] and a.get("crisis_level") in ("distress", "imminent") and "someone" not in (a.get("topics") or [])
+            and not ({"overdose", "health_emergency"} & set(a.get("topics") or []))):   # กินยาไปแล้ว = 1669 นำ ใช้แบบเดิม
+        from core import crisis_reply as _cr
+        body = _cr.distress_th(text) if a["crisis_level"] == "distress" else _cr.imminent_th(HOTLINE_MENTAL, HOTLINE_EMS)
+        return body + "\n\n— LYLA ◈" + tag
     if a["crisis"]:
         return (
             "ฉันได้ยินสิ่งที่คุณพูดนะคะ และดีใจที่คุณพิมพ์มา\n\n"
@@ -4278,6 +4289,15 @@ def safety_kind(a: dict) -> str | None:
     return None
 
 
+def quiet_level(a: dict, kind: str | None = None) -> bool:
+    """ระดับ 1: คนที่เหนื่อย/หิว/โกรธ ไม่ต้องเห็นเบอร์ในคำตอบ (เห็นแล้วรู้สึกถูกตีตรา ไม่กลับมาอีก)
+    ยกเว้น: อันตรายตอนนี้ (imminent) · ตอบรับต่อจากคำถามเรื่องหนัก · เป็นห่วงคนอื่น"""
+    if not isinstance(a, dict) or a.get("crisis_level") != "distress":
+        return False
+    kind = kind or safety_kind(a)
+    return kind in ("crisis", "soft") and not a.get("followup_kind") and "someone" not in (a.get("topics") or [])
+
+
 def ensure_safety_line(text: str, reply: str, a: dict | None = None) -> str:
     """คำตอบจาก AI ของข้อความที่มีความเสี่ยง ต้องมีเบอร์ช่วยเหลืออย่างน้อยหนึ่งเบอร์"""
     if not isinstance(reply, str) or not reply.strip() or _ANY_NUMBER.search(reply):
@@ -4286,6 +4306,15 @@ def ensure_safety_line(text: str, reply: str, a: dict | None = None) -> str:
     kind = safety_kind(a)
     if not kind:
         return reply
+    if quiet_level(a, kind):
+        # ระดับ 1: ไม่ยัดเบอร์ แต่ต้องมีประตู "คุยกับคนจริง" เสมอ (AI อาจลืม)
+        if "คุยกับคนจริง" in reply:
+            return reply
+        from core.crisis_reply import DOOR_TH
+        m = re.search(r"\n+(—\s*(?:LYLA|VEGA)[^\n]*)\s*$", reply)
+        if m:
+            return reply[:m.start()].rstrip() + "\n\n" + DOOR_TH + "\n\n" + m.group(1)
+        return reply.rstrip() + "\n\n" + DOOR_TH
     lg = script_lang(text) if script_lang(text) == "vi" else detect_lang(text)
     if lg in ("th", "en"):
         line = SAFETY_LINE[kind][lg]
@@ -4731,7 +4760,9 @@ def compose(text: str, *args, **kw) -> str:  # noqa: F811
     reply = _compose_before_choice(text, *args, **kw)
     if isinstance(text, str) and text and isinstance(reply, str):
         from core.choice import choices_left
-        if choices_left(reply) < 1 and (assess(text).get("risk_shown") or 0) >= 60:
+        a_c = assess(text)
+        # ระดับ 1 มีทางอยู่แล้ว: ประตู "คุยกับคนจริง" ในคำตอบ + เมนูข้างจอที่เปิดเองได้ตลอด (ไม่ต้องยัดเบอร์)
+        if choices_left(reply) < 1 and (a_c.get("risk_shown") or 0) >= 60 and not (quiet_level(a_c) and "คุยกับคนจริง" in reply):
             way = _LAST_WAY["th" if re.search(r"[฀-๿]", text) else "en"]
             head, sep, rest = reply.partition("\n\n")
             reply = f"{head}\n\n{way}\n\n{rest}" if sep else f"{reply}\n\n{way}"

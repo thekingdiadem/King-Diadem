@@ -50,7 +50,7 @@ def test_crisis_still_gets_hotline_when_parts_broken(monkeypatch):
         raise RuntimeError
     monkeypatch.setattr(problem_lens, "find", boom)
     monkeypatch.setattr(human_needs, "adapt_main", boom)
-    assert "1323" in compose("อยากตาย ไม่ไหวแล้ว", footer=False)
+    assert "คุยกับคนจริง" in compose("อยากตาย ไม่ไหวแล้ว", footer=False)
 
 
 def test_check_all_passes_on_healthy_system():
