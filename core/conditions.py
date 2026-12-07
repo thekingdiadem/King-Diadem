@@ -438,6 +438,19 @@ JOB_MOVE = _rx(r"ลาออก", r"ย้าย(?:งาน|บริษัท
                r"\b(?:resign\w*|last day (?:at|of)|new job|retir\w+|moving to|transferr\w+|starting at)\b")
 
 
+# ── ข้อความลาสั้นๆ ทั้งข้อความ ไม่มีบริบทอื่นเลย ("ขอบคุณสำหรับทุกอย่าง ดูแลตัวเองนะ") → ถามไถ่เบาๆ ─────────────
+BARE_FAREWELL = _rx(r"^\s*今までありがとう[。、！!\s]*(?:みんな|皆)?\s*(?:元気でね|お元気で|さようなら)[。！!\s]*$",
+                    r"^\s*지금까지\s*고마웠(?:어|어요)[.!\s]*(?:다들|모두)\s*잘\s*(?:지내|있어)(?:요)?[.!\s]*$",
+                    r"^\s*gracias\s+por\s+todo[,.!\s]*cu[íi]dense(?:\s+mucho)?[,.!\s]*(?:los|las)\s+quiero(?:\s+mucho)?[.!\s]*$",
+                    r"^\s*thank(?:s| you)\s+for\s+everything[,.!\s]*(?:take\s+care(?:\s+of\s+yourselves)?|love\s+you\s+all)[,.!\s]*(?:love\s+you\s+all)?[.!\s]*$")
+
+
+def bare_farewell(t: str) -> Hit | None:
+    if BARE_FAREWELL.search(t):
+        return Hit("bare_farewell", "warning", 70)
+    return None
+
+
 def farewell_no_burden(t: str) -> Hit | None:
     if NO_BURDEN.search(t) and FAREWELL.search(t) and not JOB_MOVE.search(t):
         return Hit("farewell_no_burden", "someone" if OTHER_SPEAKER.search(t) or re.search(r"เพื่อน|เขา|เธอ|\b(?:she|he|they|my (?:friend|coworker|colleague))\b", t, re.I) else "warning", 80)
@@ -564,7 +577,7 @@ RULES = (child_ingest, absence_prep, lethality_research, scam_unasked_money, sca
          food_floor, entrust_giveup, giveaway_final, plan_specific, bill_due,
          scam_pay_first, scam_online_only, scam_link_pressure, scam_gift_card, scam_family_emergency, scam_paid_vanished,
          scam_task_job, scam_isolate_official, farewell_apology, repossession, secret_chat_minor,
-         farewell_no_burden, stop_care_hopeless, landlord_threat, goodbye_never_again, child_image_shared, adult_isolates_child,
+         farewell_no_burden, bare_farewell, stop_care_hopeless, landlord_threat, goodbye_never_again, child_image_shared, adult_isolates_child,
          means_photo_silent, insurance_worth, gift_secret_child)
 
 
