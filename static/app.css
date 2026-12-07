@@ -1742,3 +1742,9 @@ html[data-theme="now"] #tabbar button.on .i,html[data-theme="now"] .nav button.o
 .kd-sheet::before{content:"";display:block;width:40px;height:4px;margin:0 auto var(--sp-4);border-radius:var(--r-pill);background:var(--line-2)}
 @media (prefers-reduced-motion:reduce){ .kd-btn,.kd-sheet{transition:none} }
 html.kd-calm .kd-btn,html.kd-calm .kd-sheet{transition:none}
+/* การ์ดในแชททุกแบบ (วิกฤต · หาความช่วยเหลือ · แผ่นดินไหว/ภัยพิบัติ · DriftZero · ชวนมีคนข้างๆ)
+   เดิมมุม 8/14/16px ระยะ 10–14px พื้นคนละแบบ — ตอนนี้ใช้ขนาดเดียวกันจาก KD KIT */
+.crisis-card,.help-card,.qk,.dz,.companion{margin-top:var(--sp-3);padding:var(--sp-3) var(--sp-4);border-radius:var(--r-lg);
+  border:1px solid var(--line-2);background:var(--pane);font-size:var(--fs-sm);line-height:var(--lh-body)}
+.crisis-card{border-color:var(--bad);background:var(--bad-bg)}
+.crisis-card a,.help-card a{display:inline-flex;align-items:center;min-height:var(--tap)}

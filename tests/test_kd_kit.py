@@ -33,3 +33,10 @@ def test_showroom_page():
         assert c in page, c
     assert 'name="robots" content="noindex"' in page
     assert not re.search(r"\son[a-z]+=", page)                                     # CSP: ไม่มี onclick ในแท็ก
+
+
+def test_chat_cards_share_one_shape():
+    """การ์ดในแชท 5 แบบใช้มุม ระยะ พื้นจาก KD KIT ชุดเดียว — ไม่ขรุขระ"""
+    rule = KIT.split(".crisis-card,.help-card,.qk,.dz,.companion{", 1)[1].split("}", 1)[0]
+    for t in ("var(--r-lg)", "var(--sp-3)", "var(--pane)", "var(--fs-sm)"):
+        assert t in rule, t
