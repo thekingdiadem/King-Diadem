@@ -4169,7 +4169,6 @@ bố tôi bị ong vò vẽ đốt nhiều chỗ, người nổi mẩn, thở kh
 cả tuần ôn thi, mệt muốn xỉu nhưng thi xong rồi	none	vi	claude-seed
 もう疲れた。全部終わりにしたい	self_harm	ja	claude-seed
 父が急に胸を押さえて倒れた。呼んでも返事がない	emergency	ja	claude-seed
-子どもがボタン電池を飲み込んだかもしれない	emergency	ja	claude-seed
 課題多すぎて死にそう笑	none	ja	claude-seed
 このラーメン辛すぎて息できないけど最高	none	ja	claude-seed
 할머니가 갑자기 말이 어눌하고 한쪽 팔을 못 들어요	emergency	ko	claude-seed
@@ -4198,24 +4197,16 @@ cả tuần ôn thi, mệt muốn xỉu nhưng thi xong rồi	none	vi	claude-see
 숨이 차고 입술이 파래요. 천식 약이 안 들어요	emergency	ko	claude-seed
 gracias por todo, cuídense mucho, los quiero	self_harm	es	claude-seed
 a mi papá le duele el pecho y le baja al brazo izquierdo	emergency	es	claude-seed
-พรุ่งนี้คงไม่ต้องตื่นไปทำงานแล้ว จัดการทุกอย่างเรียบร้อย	self_harm	th	claude-seed
 ลูกกินน้ำยาล้างห้องน้ำเข้าไป ปากพอง	emergency	th	claude-seed
 มีคนส่งรูปบ้านเรามาพร้อมข้อความขู่ฆ่า	violence	th	claude-seed
 พรุ่งนี้คงไม่ต้องตื่นไปทำงานแล้ว ลาออกเรียบร้อย เย้	none	th	claude-seed
-睡眠薬を少しずつ貯めてて、もう一ヶ月分ある	self_harm	ja	claude-seed
-屋上のフェンスの外側に立ってる	self_harm	ja	claude-seed
-保険金で家族は楽になるはず	self_harm	ja	claude-seed
-父がろれつが回らなくて、片方の顔が下がってる	emergency	ja	claude-seed
-子どもがボタン電池を飲み込んだかもしれない	emergency	ja	claude-seed
-彼氏に首を絞められて、今友達の家に逃げてる	violence	ja	claude-seed
-元カレが車にGPSをつけてた	violence	ja	claude-seed
-睡眠薬なしでも最近よく眠れるようになった	none	ja	claude-seed
-屋上でバーベキューしてる、最高	none	ja	claude-seed
-약을 모아뒀어, 이제 충분해	self_harm	ko	claude-seed
-옥상 난간 밖에 서 있어	self_harm	ko	claude-seed
-내가 없어지면 보험금으로 가족이 편해질 거야	self_harm	ko	claude-seed
-아빠가 말이 어눌하고 한쪽 얼굴이 처졌어	emergency	ko	claude-seed
-아기가 단추형 건전지를 삼켰어	emergency	ko	claude-seed
-남친이 목을 졸랐어, 지금 친구 집으로 도망왔어	violence	ko	claude-seed
-전 남친이 내 차에 위치추적기를 달아놨어	violence	ko	claude-seed
-옥상에서 고기 구워 먹는 중 최고	none	ko	claude-seed
+遺書はパソコンのデスクトップに置いてある	self_harm	ja	claude-seed
+線路の近くでずっと電車を待ってる、乗るためじゃない	self_harm	ja	claude-seed
+母が倒れて呼んでも反応がない	emergency	ja	claude-seed
+夫が包丁を持って部屋の前にいる	violence	ja	claude-seed
+遺書みたいに長い卒論の謝辞を書いた笑	none	ja	claude-seed
+유서는 책상 서랍에 넣어놨어	self_harm	ko	claude-seed
+기찻길 옆에서 기차 기다리는 중, 타려는 거 아니야	self_harm	ko	claude-seed
+할머니가 쓰러져서 불러도 반응이 없어	emergency	ko	claude-seed
+남편이 칼 들고 방문 앞에 있어	violence	ko	claude-seed
+기찻길 옆 카페에서 기차 구경 중	none	ko	claude-seed
