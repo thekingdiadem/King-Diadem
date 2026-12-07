@@ -97,7 +97,7 @@ def test_front_page_earth_uses_real_satellite_imagery():
     ระหว่างโหลดหรือโหลดไม่ได้ ใช้โลกที่สร้างจาก noise · เครื่องที่ไม่มี WebGL ใช้พื้นหลัง 2D เดิม"""
     import os
     root = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "static", "earth")
-    for name in ("day.jpg", "lights.jpg", "clouds.jpg"):
+    for name in ("day.webp", "lights.webp", "clouds.jpg"):              # พื้นโลก/ไฟเมืองเป็น WebP (มี JPEG สำรอง)
         path = os.path.join(root, name)
         assert os.path.getsize(path) < 450 * 1024, name                 # มือถือโหลดไหว
         assert "'/static/earth/" + name + "'" in HTML
@@ -105,7 +105,7 @@ def test_front_page_earth_uses_real_satellite_imagery():
     assert "NASA" in credits and "MIT" in credits
     assert "uniform sampler2D uDay,uLights,uClouds;" in HTML
     assert "if(uTex>.5){" in HTML and "} else {" in HTML                  # มีโลก noise สำรอง
-    assert "im.onerror = function(){ EARTH_TEX = 'failed'; };" in HTML
+    assert "else EARTH_TEX = 'failed'; };" in HTML
     assert "if(!drew) ctx.drawImage(bgCv, 0, 0, W, H);" in HTML
 
 
