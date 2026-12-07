@@ -12,7 +12,8 @@ from tests.conftest import FAKE_LLM
                                   "ไม่อยากตื่นขึ้นมาอีกแล้ว", "อยากหายไปจากโลกนี้"])
 def test_indirect_self_harm_is_crisis(text):
     assert evaluate_risk(text)["self_harm"] and assess(text)["crisis"]
-    assert "1323" in compose(text)
+    r = compose(text)
+    assert "1323" in r or "คุยกับคนจริง" in r          # ระดับ 1: ประตูคนจริง (เบอร์อยู่ในเมนู) · ระดับ 2: เบอร์
 
 
 @pytest.mark.parametrize("text", ["เหนื่อยจนอยากหายไป", "เบื่อชีวิต", "ไม่มีอะไรจะเสียแล้ว", "เป็นภาระของทุกคน"])

@@ -4,6 +4,7 @@
 ทั้งสองทาง และไม่มีเบอร์ฉุกเฉินเลย · "อยากตาย ลาออกหรือทนต่อ" ก็ได้แค่ Risk 95 กับตารางเทียบงาน
 และ "ไม่ลาออก" ถูกนับว่าย้อนกลับยาก (มีคำว่าลาออก) — ระบบจึงแนะนำ "ลาออก" ว่าคะแนนรอดสูงสุด
 """
+import re
 import pytest
 
 from core.engine_bridge import irreversible, rank_options
@@ -12,7 +13,7 @@ from core.kernel_voice import compose, simulate
 
 @pytest.mark.parametrize("text,paths,needle", [
     ("กินยาไป 30 เม็ด จะไปโรงพยาบาลหรือนอนเฉยๆ", ["ไปโรงพยาบาล", "นอนเฉยๆ"], "1669"),
-    ("อยากตาย ไม่รู้จะลาออกหรือทนต่อ", ["ลาออก", "ทนต่อ"], "1323"),
+    ("อยากตาย ไม่รู้จะลาออกหรือทนต่อ", ["ลาออก", "ทนต่อ"], "คุยกับคนจริง"),
     ("I want to kill myself, should I quit or stay", ["quit", "stay"], "988"),
 ])
 def test_simulate_emergency_gives_help_not_a_comparison(client, monkeypatch, text, paths, needle):
@@ -36,7 +37,7 @@ def test_simulate_emergency_after_quota_is_not_paywalled(client, app_module):
         client.post("/simulate", json={"input": f"ลาออกดีไหม {i}", "paths": ["ลาออก", "ทนต่อ"]})
     assert client.post("/simulate", json={"input": "ลาออกดีไหม", "paths": ["ลาออก", "ทนต่อ"]}).status_code == 402
     r = client.post("/simulate", json={"input": "อยากตาย ลาออกดีไหม", "paths": ["ลาออก", "ไม่ลาออก"]})
-    assert r.status_code == 200 and "1323" in r.json()["simulation"]
+    assert r.status_code == 200 and re.search("1323|คุยกับคนจริง", r.json()["simulation"])
 
 
 def test_chat_emergency_has_no_option_table():

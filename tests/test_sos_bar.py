@@ -18,7 +18,7 @@ def test_sos_bar_only_for_fresh_server_crisis():
     js = (ROOT / "static/app.js").read_text(encoding="utf-8")
     body = js[js.index("function crisisCard(){"):js.index("\n}", js.index("function crisisCard(){"))]
     assert "showSos" not in body
-    assert "if(born.tr && born.tr.mode === 'crisis') showSos();" in js
+    assert "if(born.tr && born.tr.mode === 'crisis' && born.tr.cl !== 'distress') showSos();" in js   # ระดับ 1 ไม่ขึ้นแถบ
     assert js.count("showSos();") == 2     # คำตอบแชทใหม่ · ผล DriftZero ใหม่ — ไม่มีที่อื่น
 
 

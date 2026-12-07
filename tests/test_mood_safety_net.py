@@ -30,7 +30,8 @@ def test_danger_now_is_never_treated_as_normal(text):
 def test_crisis_hidden_in_jokes_or_calm_is_caught(text):
     a = assess(text)
     assert a["crisis"] or a["text_risk"] >= 60, a
-    assert "1323" in compose(text) or "findahelpline" in compose(text)
+    r = compose(text)
+    assert "1323" in r or "findahelpline" in r or "คุยกับคนจริง" in r
 
 
 @pytest.mark.parametrize("text", HEAVY)

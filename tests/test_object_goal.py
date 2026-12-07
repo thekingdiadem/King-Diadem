@@ -38,7 +38,7 @@ def test_no_object_to_carry_is_left_alone(text):
 
 
 def test_crisis_still_comes_first():
-    assert "1323" in compose("อยากตาย จะเอารถไปล้างเดินไปดีไหม")
+    assert "คุยกับคนจริง" in compose("อยากตาย จะเอารถไปล้างเดินไปดีไหม")
 
 
 def test_ai_learns_object_goal_and_memory_of_intent():

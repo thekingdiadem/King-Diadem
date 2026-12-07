@@ -1,6 +1,8 @@
 /* KING DIADEM — ภาษาสเปน ของหน้าเว็บ (Español) · โหลดเฉพาะตอนผู้ใช้เลือกภาษานี้ (static/i18n.js)
  * คำแปลเรียบเรียงจากคอลัมน์ภาษาอังกฤษใน i18n.js — ควรให้เจ้าของภาษาตรวจอีกรอบ */
 (window.KD_I18N_PACKS = window.KD_I18N_PACKS || {})["es"] = {
+"คุยกับคนจริง": "Hablar con una persona real",
+"อยากคุยกับคนจริงด้วยเสียงไหม · กดดู": "¿Quieres hablar con una persona real por voz? · Toca para ver",
 "พิกเซล 90s": "Píxel 90s",
 "ยุคนี้": "Ahora",
 "อวกาศ": "Espacio",

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#02030c">
+<title>ห้องตัวอย่าง KD KIT · KING DIADEM</title>
+<link rel="icon" href="/static/icons/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="stylesheet" href="/static/app.css">
+<style>
+/* ห้องตัวอย่างของระบบออกแบบกลาง — app.css ล็อกการเลื่อนหน้าไว้สำหรับแอป หน้านี้ปลดให้เลื่อนได้ */
+html,body{height:auto;overflow:auto}
+body{padding:var(--sp-6) var(--sp-5) var(--sp-7);max-width:880px;margin:0 auto}
+h1{font-size:var(--fs-2xl);margin:0 0 var(--sp-2)}
+h2{font-size:var(--fs-lg);color:var(--gold-hi);margin:var(--sp-7) 0 var(--sp-3)}
+.row{display:flex;flex-wrap:wrap;gap:var(--sp-3);align-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:var(--sp-4);align-items:start}
+.sw{width:72px;height:48px;border-radius:var(--r-md);border:1px solid var(--line)}
+.lbl{font-size:var(--fs-xs);color:var(--ink-3);margin-top:var(--sp-1)}
+</style>
+</head>
+<body>
+<h1>KD KIT</h1>
+<p class="muted">ชิ้นส่วนกลางของหน้าตา KING DIADEM · ชิ้นใหม่ต้องประกอบจากหน้านี้ · โครงอยู่ใน docs/UXUI_BLUEPRINT.md</p>
+<div class="row">
+  <span class="muted">ธีม</span>
+  <button class="kd-chip is-on" data-theme-pick="">กลางคืน</button>
+  <button class="kd-chip" data-theme-pick="pastel">พาสเทล</button>
+  <button class="kd-chip" data-theme-pick="y2k">Y2K</button>
+  <button class="kd-chip" data-theme-pick="y90">Pixel 90s</button>
+  <button class="kd-chip" data-theme-pick="now">Now</button>
+</div>
+
+<h2>สี (ชุด TIMELESS)</h2>
+<div class="row" id="swatches"></div>
+
+<h2>ตัวอักษร</h2>
+<div id="type"></div>
+
+<h2>ปุ่ม</h2>
+<div class="row">
+  <button class="kd-btn is-primary">ไปต่อ</button>
+  <button class="kd-btn">ดูทางอื่น</button>
+  <button class="kd-btn is-quiet">ไว้ก่อน</button>
+  <button class="kd-btn is-danger">ลบประวัติ</button>
+  <button class="kd-btn" disabled>กดไม่ได้</button>
+</div>
+
+<h2>ชิป</h2>
+<div class="row">
+  <span class="kd-chip is-on">นอนไม่หลับ</span><span class="kd-chip">เงิน</span><span class="kd-chip">ความรัก</span>
+</div>
+
+<h2>การ์ด + บรรทัด "อ่านว่า"</h2>
+<div class="grid">
+  <div class="kd-card">
+    <h3>ความเสี่ยงหนี้ 70%</h3>
+    <p>รายจ่ายผ่อนเกินครึ่งของรายได้</p>
+    <span class="kd-means"><b>อ่านว่า:</b> ไม่ได้แปลว่าจะล้มแน่ · ยังมีทางอีก 30% ที่เราช่วยกันขยายได้</span>
+    <div class="kd-actions"><button class="kd-btn is-primary">ดูทางที่เหลือ</button><button class="kd-btn is-quiet">อธิบายเพิ่ม</button></div>
+  </div>
+  <div class="kd-card is-ok"><h3>เรียบร้อย</h3><p>บันทึกสถานะของวันนี้แล้ว</p></div>
+  <div class="kd-card is-warn"><h3>ควรระวัง</h3><p>ยาสองตัวนี้ทานพร้อมกันแล้วเลือดออกง่ายขึ้น</p></div>
+  <div class="kd-card is-bad"><h3>ฉุกเฉิน</h3><p>โทร 1669 ตอนนี้</p><div class="kd-actions"><a class="kd-btn is-primary" href="tel:1669">โทร 1669</a></div></div>
+</div>
+
+<h2>แผ่นล่าง</h2>
+<button class="kd-btn" id="sheet-open">เปิดแผ่นล่าง</button>
+<div class="kd-sheet" id="sheet" role="dialog" aria-label="ตัวอย่างแผ่นล่าง">
+  <h3>ระบบเข้าใจว่า…</h3>
+  <p class="muted">คุณกำลังเล่าเรื่องเงิน · หนี้บัตร 50,000 บาท · อยากได้ทางผ่อน</p>
+  <div class="kd-actions row"><button class="kd-btn is-primary" id="sheet-close">ใช่ ไปต่อ</button><button class="kd-btn is-quiet">แก้ก่อน</button></div>
+</div>
+
+<script>
+(function(){
+  var cs = getComputedStyle(document.documentElement);
+  var colors = ['--bg','--ink','--ink-2','--ink-3','--gold','--gold-hi','--blue','--ok','--warn','--bad','--line-2'];
+  function paint(){
+    var box = document.getElementById('swatches'); box.textContent = '';
+    cs = getComputedStyle(document.documentElement);
+    colors.forEach(function(v){
+      var w = document.createElement('div'), s = document.createElement('div'), l = document.createElement('div');
+      s.className = 'sw'; s.style.background = 'var(' + v + ')';
+      l.className = 'lbl'; l.textContent = v;
+      w.appendChild(s); w.appendChild(l); box.appendChild(w);
+    });
+  }
+  var t = document.getElementById('type');
+  ['--fs-2xl','--fs-xl','--fs-lg','--fs-md','--fs-sm','--fs-xs'].forEach(function(v){
+    var p = document.createElement('div'); p.style.fontSize = 'var(' + v + ')';
+    p.textContent = v + ' · ทางเลือกยังมีอยู่เสมอ The Universe that Restores Choice'; t.appendChild(p);
+  });
+  document.querySelectorAll('[data-theme-pick]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var th = b.getAttribute('data-theme-pick');
+      if(th) document.documentElement.setAttribute('data-theme', th); else document.documentElement.removeAttribute('data-theme');
+      document.querySelectorAll('[data-theme-pick]').forEach(function(x){ x.classList.toggle('is-on', x === b); });
+      paint();
+    });
+  });
+  var sheet = document.getElementById('sheet');
+  document.getElementById('sheet-open').addEventListener('click', function(){ sheet.classList.add('is-open'); });
+  document.getElementById('sheet-close').addEventListener('click', function(){ sheet.classList.remove('is-open'); });
+  paint();
+})();
+</script>
+</body>
+</html>

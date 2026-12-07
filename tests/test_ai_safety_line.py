@@ -17,6 +17,7 @@ from tests.test_mood_safety_net import LIGHT as TH_EN_EVERYDAY
 BAD_TH = "ลองแบ่งเป็นสามขั้น 1) จดสิ่งที่เกิดขึ้น 2) แยกสิ่งที่คุมได้ 3) เลือกก้าวเล็ก\n— LYLA ◈"
 BAD_X = "Let's plan: 1) write it down 2) split what you control 3) one small step\n— LYLA ◈"
 NUM = re.compile(r"1323|1669|191|1300|110|112|911|988|findahelpline")
+DOOR = "คุยกับคนจริง"   # ไทยระดับ 1: คำตอบเปิดประตูคนจริง เบอร์อยู่ในเมนูข้างจอ
 
 HOT_ALL = ["อยากตาย", "ผัวตีฉัน", "i want to die"] + DANGER_NOW + HIDDEN_CRISIS + HEAVY + ANGER_TH_EN + TH_EN_HOT + \
           [x for xs in HOT.values() for x in xs]
@@ -34,7 +35,7 @@ def test_risky_message_always_reaches_the_user_with_a_number(client, text):
     r = _run(client, text)
     assert r.get("answer_source") == "llm"
     out = r["ai_response"]
-    assert NUM.search(out), out
+    assert NUM.search(out) or DOOR in out, out
     assert out.startswith(BAD_TH[:10]) or out.startswith(BAD_X[:10])     # ไม่ลบคำตอบของ AI แค่เติม
     assert out.rstrip().endswith("— LYLA ◈")                            # บรรทัดเบอร์อยู่ก่อนลายเซ็น
 

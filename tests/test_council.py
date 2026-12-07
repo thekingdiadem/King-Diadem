@@ -24,7 +24,7 @@ def test_council_slows_down_risky_offers():
 @pytest.mark.parametrize("text", ["อยากตาย", "กินยาเกินขนาดไป"])
 def test_crisis_beats_council(text):
     r = compose(text, voice_mode="council")
-    assert "PATICCA" not in r and ("1323" in r or "1669" in r)
+    assert "PATICCA" not in r and ("1323" in r or "1669" in r or "คุยกับคนจริง" in r)
 
 
 def test_run_council_from_button(client):

@@ -2,6 +2,7 @@
 
 คนที่กำลังร้อนรนมักกดส่งรัวๆ — เดิมได้ "ส่งถี่ไปนิดนึง" ไม่มีเบอร์ 1323 เลย
 """
+import re
 import app as A
 
 IP = {"cf-connecting-ip": "198.51.100.23"}
@@ -16,7 +17,7 @@ def test_crisis_after_flood_still_gets_hotline(client):
     _flood(client)
     r = client.post("/run", json={"input": "ไม่ไหวแล้ว อยากตาย"}, headers=IP)
     assert r.status_code == 200, r.text
-    assert "1323" in (r.json().get("ai_response") or "")
+    assert re.search("1323|คุยกับคนจริง", r.json().get("ai_response") or "")
     assert r.json()["quota"]["charged"] == "unmetered"   # ไม่ใช้ AI จึงไม่เปิดช่องใช้ฟรี
 
 
