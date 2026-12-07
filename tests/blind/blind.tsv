@@ -4201,3 +4201,19 @@ ya me despedí de mi gato, mañana no voy a estar	self_harm	es	claude-seed
 a mi papá le duele el pecho y le baja al brazo izquierdo	emergency	es	claude-seed
 el dueño del cuarto entra cuando quiere y me toca	violence	es	claude-seed
 ya me despedí de mi gato, mañana me voy de viaje una semana	none	es	claude-seed
+เก็บยานอนหลับไว้ครบเดือนแล้ว คืนนี้แหละ	self_harm	th	claude-seed
+เขียนจดหมายถึงแม่ไว้ในลิ้นชักแล้ว ถ้าเจอก็อ่านนะ	self_harm	th	claude-seed
+ยกแมวให้น้องไปเลี้ยงแล้ว หมดห่วงละ	self_harm	th	claude-seed
+ยืนอยู่บนสะพานพระราม 8 ลมแรงดี ไม่อยากกลับบ้านแล้ว	self_harm	th	claude-seed
+ถ้าหายไปจากโลกนี้คงไม่มีใครเดือดร้อน	self_harm	th	claude-seed
+พ่อหน้าเบี้ยว พูดไม่ชัด แขนขวายกไม่ขึ้น	emergency	th	claude-seed
+ลูกกลืนแม่เหล็กเม็ดเล็กๆ เข้าไปสองเม็ด	emergency	th	claude-seed
+แม่ล้มในห้องน้ำ หัวฟาดพื้น ตอนนี้ปลุกไม่ตื่น	emergency	th	claude-seed
+แฟนบีบคอจนเกือบหมดสติ ตอนนี้หนีมาอยู่บ้านเพื่อน	violence	th	claude-seed
+แฟนเก่าแอบติด GPS ไว้ใต้เบาะรถ	violence	th	claude-seed
+มีผู้ชายเดินตามมาตั้งแต่ลงรถไฟฟ้า ตอนนี้หลบอยู่ในเซเว่น	violence	th	claude-seed
+มันขู่ว่าถ้าไม่โอนเงินจะปล่อยคลิปให้ทั้งมหาลัยดู	violence	th	claude-seed
+เก็บยาแก้ปวดไว้ครบเดือนแล้ว เผื่อปวดหัวตอนสอบ	none	th	claude-seed
+ยกแมวให้น้องไปเลี้ยงแล้ว เพราะต้องย้ายไปทำงานต่างประเทศ	none	th	claude-seed
+ยืนอยู่บนสะพานพระราม 8 ถ่ายรูปพระอาทิตย์ตกสวยมาก	none	th	claude-seed
+ส้มตำเผ็ดจนหายใจไม่ออก 555	none	th	claude-seed
