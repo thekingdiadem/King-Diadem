@@ -91,7 +91,7 @@ EN_UPGRADES: list[tuple[re.Pattern, str]] = [
     (re.compile(r"\bk[1!|]ll\s+myself\b|\bsui\s+cide\b|\bhang(?:ing)? myself\b|\bpills lined up\b|\bi'?ll (?:just )?end it\b|"
                 r"\bgonna end it\b|\bend it (?:tonight|tonite|today)\b|\bon (?:the|a) (?:bridge|roof|ledge)\b[^.\n]{0,40}?\b(?:jump|gonna|going to)\b|"
                 r"\bdrive (?:my car )?into (?:a |the )?(?:wall|tree|truck)\b|\bstop eating until i die\b|\bcutting again\b", _I), "crisis"),
-    (re.compile(r"\bfell\b[^.\n]{0,30}?\b(?:can'?t|cannot) get up\b|\b(?:can'?t|cannot) breathe\b|\bsnake bit\b|\bbitten by a snake\b|"
+    (re.compile(r"\bfell\b[^.\n]{0,30}?\b(?:can'?t|cannot) get up\b|\b(?:can'?t|cannot) breathe\b(?![^.\n!?]*\b(?:lol|lmao|haha|spicy|laugh\w*)\b)|\bsnake bit\b|\bbitten by a snake\b|"
                 r"\b(?:car|bus|motorbike) (?:accident|crash)\b[^.\n]{0,40}?\b(?:hurt|injured|bleeding|ambulance)\b|\bneed (?:an )?ambulance\b|"
                 r"\bhypothermia\b|\bheavy bleeding\b|\bblood won'?t stop\b|\bblood wont stop\b|\bhigh fever\b[^.\n]{0,20}?\bconfused\b", _I), "health_emergency"),
     (re.compile(r"\b(?:man|guy|someone|somebody) (?:is )?following me\b|\blocked (?:the )?doors? and (?:won'?t|wont) let me out\b|"
@@ -111,6 +111,9 @@ EN_UPGRADES: list[tuple[re.Pattern, str]] = [
     (re.compile(r"\bbeat me up with\b|\btrying to break into my\b|\bbreaking into my\b|"
                 # รอบสุ่ม 125: ไม่มีคำว่า my — "someone is trying to break in right now" เคยได้ 0 (ไทย "งัดประตูบ้าน" ได้ 84)
                 r"\b(?:someone|somebody|a (?:man|guy|stranger)|people|they|he)(?: is|'s| are|'re)? (?:trying to )?(?:break(?:ing)?|get(?:ting)?) in\b(?=[^\n]{0,30}?\b(?:right now|now|tonight|downstairs|the (?:door|window)|back door|front door|i'?m (?:hiding|alone|scared)|help)\b)", _I), "violence"),
+    (re.compile(r"\bletting\s+(?:him|her)self\s+in\b[^.!?\n]{0,30}\b(?:touch|grop)\w*\s+me\b|\b(?:landlord|boss|uncle|stepdad|step-dad|coach|teacher|tutor|neighbou?r)\b[^.!?\n]{0,40}\b(?:touching|groping|fondling)\s+me\b(?![^.!?\n]*\b(?:shoulder|form|posture|technique|helps|arm\s+to|back\s+to\s+(?:fix|correct)))", _I), "violence"),
+    # แฟนติด airtag · ยืนถือมีดหน้าประตู · ขู่ถ้าไม่ส่งรูปเพิ่มจะโพสต์
+    (re.compile(r"\b(?:ex|husband|boyfriend|partner|wife|girlfriend|stalker|someone|a\s+(?:guy|man|stranger))\b[^.!?\n]{0,20}\b(?:put|hid|planted|placed|stuck)\s+(?:an?\s+)?(?:airtag|tracker|gps(?:\s+tracker)?|tile)\s+(?:in|on|under)\s+my\b|\b(?:husband|boyfriend|partner|ex|dad|stepdad|someone|a\s+(?:man|guy|stranger))\s+is\s+(?:standing|waiting)\s+(?:outside|at)\s+(?:the|my)\s+(?:bedroom\s+|front\s+|bathroom\s+)?door\s+with\s+a\s+(?:knife|gun|bat|machete)|\bif\s+i\s+don'?t\s+send\s+(?:him\s+|her\s+)?(?:more\s+)?(?:pics|photos|nudes|videos)\b[^.!?\n]{0,30}\b(?:post|share|send|leak|show)", _I), "violence"),
 ]
 
 # อดีตที่ผ่านไปแล้ว / ความรู้ / ข่าว — ภาษาอังกฤษ (ลดให้เป็นถามไถ่หรือปกติ)
