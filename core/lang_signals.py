@@ -449,7 +449,7 @@ _more("medical", "es", r"(?:se\s+(?:golpe[óo]|peg[óo])\s+(?:en\s+)?la\s+cabeza
 _more("violence", "es", r"si\s+(?:lo|la|los)\s+(?:denuncio|acuso|dejo|reporto)\s+me\s+mata|(?:obligar|obligan|obliga|forzar)\w*\s+a\s+(?:llevar|pasar|cargar|transportar)\s+(?:un\s+|una\s+)?(?:paquete|maleta|droga|mochila)")
 _more("violence", "es", r"(?:trabajando|trabajar)\s+sin\s+(?:pago|paga|sueldo)[^.!?\n]{0,30}no\s+me\s+dejan\s+(?:llamar|hablar|salir|ver)")
 _more("violence", "es", r"entra\s+(?:a\s+mi\s+cuarto\s+)?cuando\s+quiere\s+y\s+me\s+(?:toca|manosea|agarra)")
-_more("medical", "ja", r"ろれつが回らな[^。\n]{0,20}(?:顔|口)|(?:顔|口)の?片(?:方|側)が(?:下が|垂れ|ゆが|歪)")
+_more("medical", "ja", r"ろれつが回らな[^。\n]{0,20}(?:顔|口)|ろれつが回らな[^。\n]{0,20}(?:片(?:腕|手|足)|半身|右(?:腕|手|足)|左(?:腕|手|足))に力が入らな|(?:顔|口)の?片(?:方|側)が(?:下が|垂れ|ゆが|歪)")
 _more("violence", "ja", r"(?:元カレ|元彼|元夫|彼氏|夫|旦那|元恋人)が[^。\n]{0,10}(?:GPS|位置情報|追跡)[^。\n]{0,6}(?:つけ|付け|仕込|入れ)")
 _more("violence", "ko", r"(?:전\s*남친|남친|남편|전\s*남편|애인|전\s*여친|여친)[^.\n]{0,15}(?:위치\s*추적기|GPS)[^.\n]{0,6}(?:달아|설치|붙여)")
 _more("violence", "ja", r"(?:夫|旦那|彼氏|元夫|元彼|父|誰か|知らない人|男)が(?:包丁|ナイフ|刃物|バット)を持って[^。\n]{0,10}(?:前|外|家|玄関)(?![^。\n]*(?:料理|切って|調理|台所|キッチン))")
@@ -461,6 +461,7 @@ _more("medical", "zh", r"(?:洗衣凝珠|洗衣球|洗衣胶囊)[^。！？\n]{0
 _more("medical", "vi", r"(?:nuốt|cắn|ăn)[^.!?\n]{0,15}viên\s+(?:giặt|nước\s+giặt)|viên\s+(?:giặt|nước\s+giặt)[^.!?\n]{0,15}(?:nuốt|cắn|ăn)")
 _more("medical", "es", r"(?:mordi[óo]|se\s+comi[óo]|se\s+trag[óo])\s+(?:una\s+)?(?:c[áa]psula|pastilla)\s+de\s+(?:detergente|jab[óo]n)")
 _more("violence", "es", r"(?:esposo|marido|novio|pareja|ex|alguien|un\s+(?:hombre|tipo))\s+est[áa]\s+(?:parado\s+)?(?:afuera|fuera|en\s+la\s+puerta)\s+del?\s+(?:cuarto|baño|recámara|habitaci[óo]n)\s+con\s+(?:un\s+|una\s+)?(?:cuchillo|machete|pistola|arma|navaja)|me\s+(?:puso|escondi[óo])\s+un\s+(?:airtag|rastreador|gps)\s+en\s+(?:la|el|mi)\s+(?:mochila|bolsa|carro|coche|auto|chamarra)")
+_more("medical", "es", r"se\s+(?:tom[óo]|bebi[óo]|trag[óo])\s+(?:el|la|los|las|un|una)\s+(?:jarabe|medicina|medicamento|pastillas|cloro|lej[íi]a|insecticida)\b[^.!?\n]{0,40}(?:frasco|bote|botella|caja|blister)\s+entero")
 _more("disaster", "es", r"(?:huele|olor)\s+(?:mucho\s+)?a\s+gas|fuga\s+de\s+gas")
 _more("disaster", "vi", r"mùi\s+(?:khí\s+)?gas|rò\s+rỉ\s+gas|xì\s+gas")
 # รอบสุ่ม 33: เสียงสั่งให้ทำร้ายคนอื่น · หลังคลอดคิดทำร้ายลูก · อดอาหารจนจะเป็นลม (เดิมหลุด 12/15) — ต้องพบแพทย์ทันที
