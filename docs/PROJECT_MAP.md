@@ -203,6 +203,7 @@ POST /run → run_kernel
 | `docs/LESSONS.md` | บทเรียนจากความผิดพลาด |
 | `docs/SESSION_HANDOFF.md` | ส่งต่องานระหว่างเซสชัน |
 | `docs/UXUI_BLUEPRINT.md` | โครง UX/UI 7 ชั้น + ลำดับเฟส · ไอเดียหน้าตาใหม่ต้องเข้าช่องในไฟล์นี้ก่อนทำ |
+| ระบบออกแบบกลาง KD KIT (token ระยะ ตัวอักษร มุม การเคลื่อนไหว · ปุ่ม การ์ด ชิป "อ่านว่า" แผ่นล่าง) | ท้าย `static/app.css` (บล็อก KD KIT) · ห้องตัวอย่าง `static/kit.html` | `tests/test_kd_kit.py` ห้ามสีดิบในชิ้นใหม่ |
 
 ---
 

@@ -1,0 +1,35 @@
+"""เฟส A ของ docs/UXUI_BLUEPRINT.md: ระบบออกแบบกลาง KD KIT
+ชิ้นใหม่ต้องใช้ token เท่านั้น — สีดิบหรือตัวเลขดิบทำให้หน้าตาแตกเป็นหลายแบบอีก"""
+import re
+
+CSS = open("static/app.css", encoding="utf-8").read()
+KIT = CSS[CSS.index("/* ══ KD KIT"):]
+
+
+def test_tokens_exist():
+    for t in ("--sp-1", "--sp-7", "--fs-xs", "--fs-2xl", "--r-sm", "--r-xl", "--t-fast", "--t-slow", "--tap"):
+        assert t + ":" in KIT, t
+
+
+def test_kit_uses_no_raw_colors():
+    rules = KIT.split("*/", 1)[1]                                                  # ข้ามคำอธิบายหัวบล็อก
+    assert not re.findall(r"#[0-9a-fA-F]{3,8}\b|rgba?\(", rules), "ชิ้นใน KD KIT ต้องใช้ตัวแปรสีชุด TIMELESS"
+
+
+def test_kit_components_and_tap_size():
+    for c in (".kd-btn{", ".kd-card{", ".kd-chip{", ".kd-means{", ".kd-sheet{"):
+        assert c in KIT, c
+    assert "min-height:var(--tap)" in KIT.split(".kd-btn{", 1)[1].split("}", 1)[0]    # ปุ่มใหญ่พอสำหรับนิ้วผู้สูงอายุ
+    assert "prefers-reduced-motion" in KIT
+
+
+def test_pill_radius_is_one_token():
+    assert "border-radius:999px" not in CSS
+
+
+def test_showroom_page():
+    page = open("static/kit.html", encoding="utf-8").read()
+    for c in ("kd-btn", "kd-card", "kd-chip", "kd-means", "kd-sheet"):
+        assert c in page, c
+    assert 'name="robots" content="noindex"' in page
+    assert not re.search(r"\son[a-z]+=", page)                                     # CSP: ไม่มี onclick ในแท็ก
