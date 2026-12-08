@@ -14,6 +14,7 @@ Live demo: https://king-diadem.onrender.com
 | Automated tests | ~650 test files, 3,200+ test functions (~32,000 lines) — the full suite must pass in CI before every merge |
 | Safety core | deterministic: it still answers when the external AI is down, and crisis replies are never behind a quota |
 | Streaming | `/run` supports Server-Sent Events; unreviewed AI text is never streamed to the user |
+| Quantum readiness | honest write-up: why QKD cannot apply to a web app, which parts are already quantum-safe, and the one real risk (TLS key exchange) with its PQC fix — [`SECURITY/QUANTUM_READINESS.md`](SECURITY/QUANTUM_READINESS.md), checked by `tests/test_quantum_readiness.py` |
 | Where to start reading | [`docs/PROJECT_MAP.md`](docs/PROJECT_MAP.md) (which topic lives in which file) · [`KERNEL/dhamma-that-runs.md`](KERNEL/dhamma-that-runs.md) (design principles ↔ code) |
 
 [![Website](https://img.shields.io/badge/Website-king--diadem.onrender.com-181717?style=for-the-badge&logo=render&logoColor=white)](https://king-diadem.onrender.com)
