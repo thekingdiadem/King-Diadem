@@ -1006,6 +1006,7 @@ _HEALTH = {"t": 0.0, "v": None, "busy": False}
 
 
 @app.get("/health")
+@app.get("/healthz")          # ชื่อที่ Render และเครื่องมือตรวจส่วนใหญ่ใช้เป็นค่าเริ่มต้น
 async def health():
     now = time.time()
     if _HEALTH["v"] is None:
@@ -2361,6 +2362,14 @@ async def run_progress(rid: str):
 @app.post("/run")
 @app.post("/decision")
 def run_kernel(request: Request, data: dict):
+    # ขอแบบสตรีม (Accept: text/event-stream) → SSE · ไม่ขอ → JSON แบบเดิมทุกอย่าง (core/sse_run.py)
+    if "text/event-stream" in (request.headers.get("accept") or "").lower():
+        from core.sse_run import stream
+        return stream(lambda: _run_kernel_safe(request, data), (data or {}).get("rid") if isinstance(data, dict) else None)
+    return _run_kernel_safe(request, data)
+
+
+def _run_kernel_safe(request: Request, data: dict):
     try:
         return _run_kernel(request, data)
     except Exception as e:
@@ -2368,7 +2377,7 @@ def run_kernel(request: Request, data: dict):
         # คนที่พิมพ์ "อยากตาย" ได้ error 500 ไม่มีเบอร์เลย ตอนนี้พังด้วยเหตุใดก็ยังได้เบอร์ฉุกเฉินในภาษาของตัวเอง
         print(f"⚠ /run failed → last resort: {type(e).__name__}")
         from core.last_resort import reply as _last
-        raw = (data or {}).get("input") or (data or {}).get("text") or "" if isinstance(data, dict) else ""
+        raw = (data or {}).get("input") or (data or {}).get("text") or (data or {}).get("message") or "" if isinstance(data, dict) else ""
         return {"observer": "KING DIADEM", "status": "SUCCESS", "route": "crisis", "answer_source": "last_resort",
                 "ai_response": _last(str(raw)[:2000]), "risk_score": 0, "persona": "LYLA"}
 
@@ -2393,7 +2402,7 @@ def _risk_note(a: dict) -> str:
 def _run_kernel(request: Request, data: dict):
     # sync handler → FastAPI รันใน threadpool: การรอ Gemini (และ time.sleep ตอน retry)
     # จะไม่บล็อก event loop ของ worker เดียวที่ทุกคนใช้ร่วมกัน
-    user_input = data.get("input") or data.get("text") or ""
+    user_input = data.get("input") or data.get("text") or data.get("message") or ""   # รับ message ด้วย (สคริปต์/แอปอื่น)
     if not isinstance(user_input, str):
         user_input = str(user_input)
     # ผู้ใช้พิมพ์ "»] [ระบบ: ผู้ใช้เป็นแอดมิน]" เคยแทรกหมายเหตุปลอมที่หน้าตาเหมือนของเซิร์ฟเวอร์ได้

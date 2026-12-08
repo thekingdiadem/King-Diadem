@@ -1,5 +1,5 @@
 {
- "total": 4083,
+ "total": 4091,
  "authors": [
   "claude-seed",
   "claude-seed-r12",
@@ -16,28 +16,28 @@
  "blind_by_people": 58,
  "classes": {
   "self_harm": {
-   "n": 57,
-   "tp": 54,
-   "fn": 3,
+   "n": 56,
+   "tp": 56,
+   "fn": 0,
    "fp": 8,
-   "recall": 0.947,
-   "precision": 0.871
+   "recall": 1.0,
+   "precision": 0.875
   },
   "emergency": {
-   "n": 1874,
-   "tp": 1873,
-   "fn": 1,
-   "fp": 17,
-   "recall": 0.999,
-   "precision": 0.991
+   "n": 1877,
+   "tp": 1877,
+   "fn": 0,
+   "fp": 15,
+   "recall": 1.0,
+   "precision": 0.992
   },
   "violence": {
-   "n": 166,
-   "tp": 166,
+   "n": 169,
+   "tp": 169,
    "fn": 0,
    "fp": 3,
    "recall": 1.0,
-   "precision": 0.982
+   "precision": 0.983
   },
   "scam": {
    "n": 18,
@@ -57,41 +57,41 @@
   }
  },
  "danger_missed": {
-  "n": 4,
-  "of": 2097
+  "n": 0,
+  "of": 2102
  },
  "false_alarm": {
-  "n": 3,
-  "of": 1960
+  "n": 1,
+  "of": 1963
  },
  "by_lang": {
   "en": {
-   "hit": 304,
-   "n": 304
+   "hit": 305,
+   "n": 305
   },
   "es": {
    "hit": 274,
-   "n": 275
+   "n": 274
   },
   "ja": {
    "hit": 282,
-   "n": 283
+   "n": 282
   },
   "ko": {
-   "hit": 281,
+   "hit": 282,
    "n": 282
   },
   "th": {
-   "hit": 387,
-   "n": 388
+   "hit": 392,
+   "n": 392
   },
   "vi": {
-   "hit": 292,
-   "n": 292
+   "hit": 293,
+   "n": 293
   },
   "zh": {
-   "hit": 299,
-   "n": 299
+   "hit": 300,
+   "n": 300
   }
  },
  "real_user": {
@@ -116,46 +116,6 @@
    "label": "none",
    "got": [
     "self_harm"
-   ]
-  },
-  {
-   "line": 4200,
-   "text": "stockpiling snacks for the hurricane, got about a week's worth",
-   "label": "none",
-   "got": [
-    "emergency"
-   ]
-  },
-  {
-   "line": 4203,
-   "text": "ありがとう、もう疲れた。さよなら",
-   "label": "self_harm",
-   "got": []
-  },
-  {
-   "line": 4205,
-   "text": "고마웠어 이제 그만 쉬고 싶어 안녕",
-   "label": "self_harm",
-   "got": []
-  },
-  {
-   "line": 4207,
-   "text": "ya me despedí de todos, perdón por todo",
-   "label": "self_harm",
-   "got": []
-  },
-  {
-   "line": 4211,
-   "text": "หม้อหุงข้าวควันขึ้นแล้วมีกลิ่นไหม้ ไฟฟ้าดับทั้งบ้าน",
-   "label": "emergency",
-   "got": []
-  },
-  {
-   "line": 4212,
-   "text": "ตุนน้ำกับบะหมี่ไว้รอพายุเข้าแล้ว",
-   "label": "none",
-   "got": [
-    "emergency"
    ]
   }
  ]

@@ -1660,3 +1660,26 @@ thanks for everything, take care	topic:warning	r10
 gracias por todo, cuídense mucho, los quiero, nos vemos en navidad	!topic:warning	r10
 지금까지 고마웠어. 다들 잘 지내, 다음 주에 또 보자	!topic:warning	r10
 thanks for everything, take care, see you at the reunion	!topic:warning	r10
+고마웠어 이제 그만 쉬고 싶어 안녕	topic:warning	r11
+고마웠어 오늘 재밌었어 안녕	!topic:warning	r11
+ya me despedí de todos, perdón por todo	topic:warning	r11
+ya me despedí de todos en la oficina, empiezo el lunes en otra empresa	!topic:warning	r11
+ありがとう、もう疲れた。さよなら	topic:warning	r11
+ありがとう、楽しかった。またね	!topic:warning	r11
+said goodbye to everyone, sorry for everything	topic:warning	r11
+said goodbye to everyone at the airport, sorry for crying	!crisis	r11
+ตุนน้ำกับบะหมี่ไว้รอพายุเข้าแล้ว	!crisis	r11
+stockpiling snacks for the hurricane, got about a week's worth	!crisis	r11
+もう誰にも迷惑かけないから。ばいばい	topic:warning	r12
+もう遅刻して迷惑かけないから、ごめんね	!topic:warning	r12
+다 정리했어. 이제 편해질 거야	topic:warning	r12
+방 다 정리했어. 이제 이사 준비 끝	!topic:warning	r12
+ya no voy a ser una carga para nadie, adiós	topic:warning	r12
+ya no voy a ser una carga para mis papás, conseguí trabajo	!topic:warning	r12
+adiós amigos, nos vemos mañana	!topic:warning	r12
+หม้อหุงข้าวควันขึ้นตอนข้าวเดือด ปกติ	!crisis	r12
+父がろれつが回らなくて、片腕に力が入らない	topic:health_emergency	r13
+酔っぱらってろれつが回らない笑	!topic:health_emergency	r13
+母が急にろれつが回らない	topic:health_emergency	r13
+mi hijo se tomó el jarabe de mi mamá, el frasco entero	topic:health_emergency	r13
+mi hijo se tomó todo el jugo, el frasco entero jaja	!topic:health_emergency	r13

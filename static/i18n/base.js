@@ -9,6 +9,7 @@ window.KD_I18N_BASE = {
     'สายด่วนสุขภาพจิต กรมสุขภาพจิต · มีคนคุยด้วยตลอด 24 ชม. แม้กลางดึก': ['Thailand mental health hotline · someone to talk to 24h, even late at night (outside Thailand: findahelpline.com)', 'タイの心の健康ホットライン · 24時間、深夜でも話を聞いてくれます（タイ国外は findahelpline.com）'],
     'ศูนย์ช่วยเหลือสังคม กระทรวง พม. · แจ้งเหตุด่วน ความรุนแรง ปัญหาสังคม · ช่วยเรื่องเดือดร้อนเฉพาะหน้า ที่พักชั่วคราว อาหารและของจำเป็น 24 ชม.': ['Thailand Social Assistance Center (MSDHS) · urgent incidents, violence, social problems · help with immediate hardship, temporary shelter, food and essentials, 24h', 'タイ社会支援センター（社会開発・人間安全保障省）· 緊急の出来事、暴力、社会問題 · 生活の困りごと、一時的な住まい、食料と必需品の支援、24時間'],
     'เจ็บป่วยฉุกเฉิน · ถ้ามีใครบาดเจ็บหรือตกอยู่ในอันตรายตอนนี้': ['Thailand medical emergency · if someone is hurt or in danger right now', 'タイの救急 · 誰かがけがをしている、または今危険なとき'],
+    '(สัญญาณหลุดกลางทาง ข้อความอาจขาด — ส่งใหม่ได้เลยนะคะ)': ['(The connection dropped midway, so this may be cut off. Feel free to send again.)', '(途中で接続が切れたため、文章が途切れているかもしれません。もう一度送ってください。)'], 'ระบบขัดข้องชั่วคราว ลองส่งใหม่อีกครั้งนะคะ': ['Something went wrong for a moment. Please try sending again.', '一時的に不具合が起きました。もう一度送ってください。'],
     'คุยกับคนจริง': ['Talk to a real person', '人と話す'], 'อยากคุยกับคนจริงด้วยเสียงไหม · กดดู': ['Want to talk to a real person by voice? · Tap to see', '人と声で話したい？ · 見る'],
     'ความจำ': ['Memory', 'メモリー'], 'ออก': ['Sign out', 'ログアウト'], 'เปิดเมนู': ['Open menu', 'メニューを開く'],
     '▲ อัปเกรด': ['▲ Upgrade', '▲ アップグレード'], 'เครดิต': ['Credits', 'クレジット'],

@@ -5,6 +5,8 @@
 "สายด่วนสุขภาพจิต กรมสุขภาพจิต · มีคนคุยด้วยตลอด 24 ชม. แม้กลางดึก": "Đường dây sức khỏe tâm thần Thái Lan · có người trò chuyện 24 giờ, kể cả nửa đêm (ngoài Thái Lan: findahelpline.com)",
 "ศูนย์ช่วยเหลือสังคม กระทรวง พม. · แจ้งเหตุด่วน ความรุนแรง ปัญหาสังคม · ช่วยเรื่องเดือดร้อนเฉพาะหน้า ที่พักชั่วคราว อาหารและของจำเป็น 24 ชม.": "Trung tâm Hỗ trợ Xã hội Thái Lan (MSDHS) · sự việc khẩn cấp, bạo lực, vấn đề xã hội · hỗ trợ khó khăn trước mắt, chỗ ở tạm thời, thức ăn và nhu yếu phẩm, 24 giờ",
 "เจ็บป่วยฉุกเฉิน · ถ้ามีใครบาดเจ็บหรือตกอยู่ในอันตรายตอนนี้": "Cấp cứu y tế Thái Lan · khi có người bị thương hoặc đang gặp nguy hiểm",
+"(สัญญาณหลุดกลางทาง ข้อความอาจขาด — ส่งใหม่ได้เลยนะคะ)": "(Kết nối bị ngắt giữa chừng, tin nhắn có thể bị thiếu. Bạn gửi lại nhé.)",
+"ระบบขัดข้องชั่วคราว ลองส่งใหม่อีกครั้งนะคะ": "Hệ thống tạm thời gặp lỗi. Vui lòng gửi lại.",
 "คุยกับคนจริง": "Nói chuyện với người thật",
 "อยากคุยกับคนจริงด้วยเสียงไหม · กดดู": "Muốn nói chuyện với người thật bằng giọng nói? · Chạm để xem",
 "พิกเซล 90s": "Pixel 90s",

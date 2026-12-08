@@ -133,6 +133,44 @@ async function readJson(res){
   return data;
 }
 /* retry เฉพาะตอนเน็ตหลุด / เซิร์ฟเวอร์ยังไม่ตื่น — ไม่ retry 429 */
+/* /run แบบสตรีม (core/sse_run.py): ตัวหนังสือทยอยขึ้นในกล่อง "กำลังคิด" ทันทีที่มา
+   คืนผลแบบเดียวกับ JSON ({...metadata, ai_response}) · ใช้ไม่ได้/สายหลุดก่อนได้ข้อความ → คืน null ให้ใช้ JSON เดิม
+   สายหลุดหลังได้ข้อความบางส่วน → ไม่ส่งซ้ำ (กันคิดเงิน/โควตาซ้ำ) บอกผู้ใช้ว่าข้อความขาด ส่งใหม่ได้ */
+async function streamRun(body, th){
+  if(!window.ReadableStream || !window.TextDecoder) return null;
+  var res;
+  try{ res = await fetch('/run', { method:'POST', credentials:'same-origin', headers:{'Content-Type':'application/json', 'Accept':'text/event-stream'}, body: JSON.stringify(body) }); }
+  catch(_){ return null; }
+  if(!res.ok || !/text\/event-stream/.test(res.headers.get('content-type') || '') || !res.body) return null;
+  var rd = res.body.getReader(), dec = new TextDecoder(), buf = '', text = '', meta = null, err = null, box = null;
+  function show(){
+    if(!box){ var dots = th.querySelector('.thinking'); box = document.createElement('div'); box.className = 'bubble'; if(dots) dots.replaceWith(box); else th.appendChild(box); }
+    box.textContent = text; scrollBottom();
+  }
+  try{
+    for(;;){
+      var r = await rd.read(); if(r.done) break;
+      buf += dec.decode(r.value, { stream:true });
+      var cut;
+      while((cut = buf.indexOf('\n\n')) >= 0){
+        var block = buf.slice(0, cut); buf = buf.slice(cut + 2);
+        var ev = '', data = '';
+        block.split('\n').forEach(function(ln){ if(ln.indexOf('event: ') === 0) ev = ln.slice(7); else if(ln.indexOf('data: ') === 0) data += ln.slice(6); });
+        if(!ev || !data) continue;
+        var o; try{ o = JSON.parse(data); }catch(_){ continue; }
+        if(ev === 'token'){ text += String(o.t || ''); show(); }
+        else if(ev === 'metadata') meta = o;
+        else if(ev === 'error') err = o;
+      }
+    }
+  }catch(_){}
+  if(err) return { error: err.error || _t('ระบบขัดข้องชั่วคราว ลองส่งใหม่อีกครั้งนะคะ') };
+  if(!meta){
+    if(!text) return null;
+    return Object.assign({ ai_response: text + '\n\n' + _t('(สัญญาณหลุดกลางทาง ข้อความอาจขาด — ส่งใหม่ได้เลยนะคะ)') }, {});
+  }
+  return Object.assign({}, meta, { ai_response: text });
+}
 async function fetchRetry(url, opts, tries){
   tries = tries || 3;
   for(var i=0; i<tries; i++){
@@ -2958,7 +2996,7 @@ async function send(textArg){
   var liveT0 = Date.now();
   var born = null;
   try{
-    var d = await readJson(await fetchRetry('/run', { method:'POST', credentials:'same-origin', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) }, 3));
+    var d = await streamRun(body, th) || await readJson(await fetchRetry('/run', { method:'POST', credentials:'same-origin', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) }, 3));
     var target = Chat.s.items.find(function(x){ return x.id === sessId; }) || Chat.cur();
     if(d.quota){ Limit.set(d.quota); }
     if(!d.error) window.dispatchEvent(new CustomEvent('KD:response', { detail:{ route: d.route, risk_score: num(d.risk_score, 0), consensus: d.consensus } }));

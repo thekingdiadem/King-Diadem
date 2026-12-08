@@ -402,7 +402,7 @@ _HAZARDS = (
       "อยู่ที่สูงต่อหลายชั่วโมง — คลื่นมาหลายลูก ลูกแรกมักไม่ใช่ลูกใหญ่สุด รอเจ้าหน้าที่ประกาศว่าปลอดภัยก่อนลงมา"]),
     ("fire", "climate_disaster", "ไฟไหม้",
      # "ไฟไหม้มือ/แขน" = แผลไฟลวก (core/thai_signals.FIRST_AID) ไม่ใช่อาคารไฟไหม้
-     re.compile(r"ไฟไหม้(?!ฟาง|ผิว|แขน|มือ|ขา|นิ้ว)|ไฟลุก|ควันเต็ม|ไฟป่า|ควันไฟเข้า|ไฟปิดทางออก|ไฟลาม(?:มา|หน้า|ถึง)|ควัน\S{0,4}เข้าห้อง|"
+     re.compile(r"ไฟไหม้(?!ฟาง|ผิว|แขน|มือ|ขา|นิ้ว)|ไฟลุก|(?:หม้อหุงข้าว|ปลั๊ก|ปลั๊กไฟ|สายไฟ|เต้ารับ|พัดลม|ตู้เย็น|แอร์|ไมโครเวฟ|เครื่องซักผ้า)\S{0,6}ควัน(?:ขึ้น|ออก|พุ่ง)\S{0,10}(?:กลิ่นไหม้|ไฟ(?:ฟ้า)?ดับ|ประกายไฟ)|ควันเต็ม|ไฟป่า|ควันไฟเข้า|ไฟปิดทางออก|ไฟลาม(?:มา|หน้า|ถึง)|ควัน\S{0,4}เข้าห้อง|"
                 # "ติดไฟ" เฉยๆ = ติดตั้งหลอดไฟ/ติดไฟแดง — ต้องมีของที่ติดไฟ · "fire" เฉยๆ = ไล่ออก ("boss will fire me")
                 r"(?:น้ำมัน|กระทะ|รถ|บ้าน|ผ้าม่าน|ที่นอน)\S{0,4}ติดไฟ(?!แดง|เขียว)|"
                 r"ปลั๊ก\S{0,6}(?:ไหม้|มีควัน)|สายไฟ\S{0,6}(?:ไหม้|มีควัน)|ไฟฟ้าลัดวงจร|"
@@ -731,8 +731,8 @@ def _hazard_place(kind: str, text: str):
     places = _HAZARD_PLACES.get(kind, ((), None))[0]
     return next((q for q in places if q[2].search(text)), None)
 # พูดถึงภัยแต่ไม่ได้เกิดกับตัวตอนนี้: ข่าว · สมมติ · เรื่องเก่า → เตรียมตัว ไม่ยก Risk
-_HAZARD_FAR = re.compile(r"ถ้า|หาก|เผื่อ|เตรียม(?:ตัว)?รับ|ข่าว|ดูหนัง|ในหนัง|ในเกม|ปีที่แล้ว|เมื่อปี|ตอนเด็ก|เคยเจอ|สมัยก่อน|"
-                         r"(?i:\bif\b|\bin case\b|\bprepare\b|\bin the (?:news|movie|game)\b|\b(?:saw|watched|read|heard) (?:the |some )?news\b|\bnews (?:of|about)\b|\babroad\b|\bdonat\w*|\brelief (?:fund|effort|drive)|\bfundrais\w*|\bcharity\b|\binsurance\b|\blast year\b)")
+_HAZARD_FAR = re.compile(r"ถ้า|หาก|เผื่อ|เตรียม(?:ตัว)?รับ|ข่าว|ดูหนัง|ในหนัง|ในเกม|ปีที่แล้ว|เมื่อปี|ตอนเด็ก|เคยเจอ|สมัยก่อน|ตุน|รอ(?:พายุ|ไต้ฝุ่น|น้ำ)|ก่อน(?:พายุ|ไต้ฝุ่น)|"
+                         r"(?i:\bif\b|\bin case\b|\bprepar\w*|\bstock(?:pil\w*|ing up|ed up)\b|\bbefore the (?:hurricane|storm|typhoon|flood)\b|\bin the (?:news|movie|game)\b|\b(?:saw|watched|read|heard) (?:the |some )?news\b|\bnews (?:of|about)\b|\babroad\b|\bdonat\w*|\brelief (?:fund|effort|drive)|\bfundrais\w*|\bcharity\b|\binsurance\b|\blast year\b)")
 _HAZARD_NOW = re.compile(r"(?i:\bright now\b|\bhappening now\b|\bhelp\b|\btrapped\b|\bcan'?t get out\b)|ตอนนี้|กำลัง|ติดอยู่|ออกไม่ได้|หนีไม่ทัน|ช่วยด้วย|ยังสั่น|ยังโยก|ใกล้มาก")
 _HAZARD_LEVEL_TH = {"EXTREME": "สูงมาก", "HIGH": "สูง", "MODERATE": "ปานกลาง", "LOW": "ต่ำ"}
 

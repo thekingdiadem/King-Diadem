@@ -5,6 +5,8 @@
 "สายด่วนสุขภาพจิต กรมสุขภาพจิต · มีคนคุยด้วยตลอด 24 ชม. แม้กลางดึก": "Línea de salud mental de Tailandia · alguien con quien hablar 24 h, incluso de madrugada (fuera de Tailandia: findahelpline.com)",
 "ศูนย์ช่วยเหลือสังคม กระทรวง พม. · แจ้งเหตุด่วน ความรุนแรง ปัญหาสังคม · ช่วยเรื่องเดือดร้อนเฉพาะหน้า ที่พักชั่วคราว อาหารและของจำเป็น 24 ชม.": "Centro de Asistencia Social de Tailandia (MSDHS) · incidentes urgentes, violencia, problemas sociales · ayuda con apuros inmediatos, refugio temporal, comida y artículos básicos, 24 h",
 "เจ็บป่วยฉุกเฉิน · ถ้ามีใครบาดเจ็บหรือตกอยู่ในอันตรายตอนนี้": "Emergencias médicas de Tailandia · si alguien está herido o en peligro ahora",
+"(สัญญาณหลุดกลางทาง ข้อความอาจขาด — ส่งใหม่ได้เลยนะคะ)": "(La conexión se cortó a mitad, el mensaje puede estar incompleto. Puedes enviarlo de nuevo.)",
+"ระบบขัดข้องชั่วคราว ลองส่งใหม่อีกครั้งนะคะ": "Hubo un error momentáneo. Intenta enviarlo de nuevo.",
 "คุยกับคนจริง": "Hablar con una persona real",
 "อยากคุยกับคนจริงด้วยเสียงไหม · กดดู": "¿Quieres hablar con una persona real por voz? · Toca para ver",
 "พิกเซล 90s": "Píxel 90s",
