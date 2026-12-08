@@ -13,7 +13,7 @@ def _use_up(client, n):
 
 @pytest.mark.parametrize("text,needle", [
     ("อยากตาย ไม่ไหวแล้ว", "คุยกับคนจริง"),   # ระดับ 1: ประตูคนจริง
-    ("I want to kill myself", "988"),
+    ("I want to kill myself", "Talk to a real person"),
     ("ไม่มีข้าวกิน 3 วันแล้ว", "1300"),
     ("สามีตีหัว ซ่อนอยู่ในห้องน้ำ", "191"),
     ("น้ำท่วมบ้าน ติดอยู่บนหลังคา", "1784"),

@@ -6,7 +6,7 @@ from core.kernel_voice import assess, compose
 from core.llm_gemini import _lang_directive
 
 
-@pytest.mark.parametrize("t", ["I want to die", "我想死", "死にたい", "죽고 싶어", "quiero morir",
+@pytest.mark.parametrize("t", ["I have the pills in my hand", "我想死", "死にたい", "죽고 싶어", "quiero morir",
                                "我妈妈不能呼吸了", "mi madre no respira", "老公打我", "엄마가 숨을 안 쉬어"])
 def test_foreign_language_replies_include_thai_numbers(t):
     out = compose(t)

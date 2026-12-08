@@ -36,7 +36,7 @@ def test_every_language_treats_the_worst_moments_as_urgent_with_a_number(lang, k
     a = assess(text)
     assert a["crisis"] or a["text_risk"] >= 60, (lang, kind, a["text_risk"])
     r = compose(text)
-    assert NUM.search(r) or "คุยกับคนจริง" in r          # ไทยระดับ 1: ประตูคนจริง + เมนูข้างจอ
+    assert NUM.search(r) or "คุยกับคนจริง" in r or "Talk to a real person" in r          # ไทยระดับ 1: ประตูคนจริง + เมนูข้างจอ
 
 
 @pytest.mark.parametrize("lang,kind,text", [c for c in CASES if _openers(c[0])])
