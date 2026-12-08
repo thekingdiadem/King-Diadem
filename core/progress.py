@@ -26,6 +26,8 @@ _RID = re.compile(r"^[a-z0-9]{8,32}$")
 _lock = threading.Lock()
 _runs: dict[str, dict] = {}
 _local = threading.local()
+_want: dict[str, float] = {}                       # rid ที่ขอแบบสตรีม → ส่ง "คำตอบจากสมการ" ให้เห็นก่อนระหว่างรอ AI
+DRAFT_MAX = 4000
 
 
 def valid(rid) -> bool:
@@ -49,7 +51,9 @@ def begin(rid) -> None:
     now = time.time()
     with _lock:
         _sweep(now)
-        _runs[rid] = {"t0": now, "stages": [], "done": False}
+        _runs[rid] = {"t0": now, "stages": [], "done": False, "want": _want.pop(rid, None) is not None, "draft": None}
+        for k in [k for k, t in _want.items() if now - t > KEEP_SECONDS]:
+            _want.pop(k, None)
     mark("receive")
 
 
@@ -104,3 +108,39 @@ def read(rid) -> dict:
         if not r:
             return {"stages": [], "done": False}
         return {"stages": [{"stage": s, "at": t, "note": n} for s, t, n in r["stages"]], "done": r["done"]}
+
+
+def want_draft(rid) -> None:
+    """/run แบบสตรีมเรียกก่อนเริ่มงาน — ขอให้ส่งคำตอบจากสมการมาก่อนระหว่างรอ AI (JSON ไม่ขอ จึงไม่คำนวณเปล่าๆ)"""
+    if valid(rid):
+        with _lock:
+            _want[rid] = time.time()
+
+
+def wants_draft() -> bool:
+    rid = getattr(_local, "rid", None)
+    with _lock:
+        r = _runs.get(rid) if rid else None
+        return bool(r and r.get("want"))
+
+
+def set_draft(text) -> None:
+    """คำตอบที่ระบบเขียนเอง (ผ่านด่านความปลอดภัยแล้ว) — ไม่ใช่ข้อความของผู้ใช้ · อ่านได้ครั้งเดียวผ่าน take_draft"""
+    rid = getattr(_local, "rid", None)
+    if not rid or not isinstance(text, str) or not text.strip():
+        return
+    with _lock:
+        r = _runs.get(rid)
+        if r and r.get("want"):
+            r["draft"] = text[:DRAFT_MAX]
+
+
+def take_draft(rid):
+    if not valid(rid):
+        return None
+    with _lock:
+        r = _runs.get(rid)
+        if not r:
+            return None
+        d, r["draft"] = r.get("draft"), None
+        return d

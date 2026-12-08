@@ -4,7 +4,10 @@
 ตัวกรอง) เหมือน JSON ทุกอย่าง แล้วค่อยทยอยส่งเป็นชิ้น — ไม่มีข้อความที่ยังไม่ผ่านการตรวจหลุดถึงผู้ใช้
 ระหว่างรอ ส่งชื่อขั้นที่ระบบทำอยู่ (core/progress) และ keepalive ทุก 15 วิ กัน proxy ตัดสาย
 
-ลำดับเฟรม: start → progress* → token+ → metadata → done   (ล้ม: start → error → done)
+ขั้นที่ 2: ระหว่างรอ AI ส่งคำตอบจากสมการของระบบ (ผ่านด่านเดียวกับตอน AI ล่ม) เป็นเฟรม draft ให้อ่านไปก่อน
+  แล้วคำตอบสุดท้ายที่ตรวจครบ (token) มาแทนที่ — ข้อความดิบของ AI ที่ยังไม่ตรวจ ไม่ถูกส่งออกไป
+
+ลำดับเฟรม: start → progress* → draft? → progress* → token+ → metadata → done   (ล้ม: start → error → done)
 - ทุกเฟรม data: เป็น JSON บรรทัดเดียว · คั่นด้วย \\n\\n · เฟรม done ปิดท้ายเสมอ
 """
 import json
@@ -60,6 +63,10 @@ def _events(work, rid):
             yield frame("progress", {"stage": st.get("stage"), "note": st.get("note") or ""})
             last = time.monotonic()
         seen = max(seen, len(stages))
+        d = _progress.take_draft(rid) if rid else None
+        if d:                                       # ขั้น 2: คำตอบจากสมการ (ตรวจแล้ว) ขึ้นก่อน AI ตอบเสร็จ
+            yield frame("draft", {"t": d})
+            last = time.monotonic()
         if time.monotonic() - last >= KEEPALIVE_S:     # เงียบนาน proxy อาจตัดสาย — ส่งบรรทัดว่างแบบคอมเมนต์
             yield ": keepalive\n\n"
             last = time.monotonic()

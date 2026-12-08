@@ -1755,3 +1755,5 @@ html.kd-calm .kd-btn,html.kd-calm .kd-sheet{transition:none}
 .pill{border-radius:var(--r-pill)}
 dialog:not(.axis){border-radius:var(--r-xl)}
 dialog .btn{min-width:var(--tap)}
+
+.bubble.is-draft{opacity:.72;transition:opacity .2s}
