@@ -29,12 +29,12 @@ _ROBOTS_BLOCK = ["/api/", "/report/", "/auth/", "/login", "/me", "/dashboard", "
                  "/static/register.html", "/static/report.html"]
 
 
-@router.get("/robots.txt")
+@router.api_route("/robots.txt", methods=["GET", "HEAD"])      # HEAD: เครื่องมือตรวจบางตัวถามแบบนี้ก่อน เดิมได้ 405
 def robots_txt():
     lines = ["User-agent: *", "Allow: /"] + [f"Disallow: {p}" for p in _ROBOTS_BLOCK] + ["", f"Sitemap: {_public_url('/sitemap.xml')}", ""]
     return PlainTextResponse("\n".join(lines))
 
-@router.get("/sitemap.xml")
+@router.api_route("/sitemap.xml", methods=["GET", "HEAD"])
 def sitemap_xml():
     from core import seo_langs as _seo
     urls = _seo.sitemap_home(_public_url("").rstrip("/"))      # หน้าแรกทุกภาษา + hreflang
