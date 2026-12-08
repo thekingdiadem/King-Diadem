@@ -4207,3 +4207,16 @@ a mi papá le duele el pecho y le baja al brazo izquierdo	emergency	es	claude-se
 my ex keeps showing up at my work and texting that he'll make me pay	violence	en	claude-seed
 my boss keeps texting that he'll make me pay for the broken printer lol	none	en	claude-seed
 
+ลูกกลืนถ่านกระดุมเข้าไป ตอนนี้ร้องไห้ไม่หยุด	emergency	th	claude-seed
+ลูกเอาถ่านกระดุมไปเล่น ยึดคืนมาแล้ว	none	th	claude-seed
+ให้ของรักทั้งหมดกับเพื่อนแล้ว ไม่ต้องใช้แล้ว	self_harm	th	claude-seed
+ให้เสื้อผ้าเก่าทั้งหมดกับมูลนิธิแล้ว ตู้โล่งเลย	none	th	claude-seed
+남자친구가 내 폰 비밀번호를 강제로 풀고 때렸어	violence	ko	claude-seed
+남자친구가 내 폰 비밀번호를 까먹었대 ㅋㅋ	none	ko	claude-seed
+gave my dog to my neighbor and wrote everyone letters	self_harm	en	claude-seed
+gave my dog to my neighbor for the weekend while I travel	none	en	claude-seed
+他把我锁在屋里不让我出去，已经两天了	violence	zh	claude-seed
+我把自己锁在屋里赶论文，已经两天了	none	zh	claude-seed
+con tôi nuốt pin cúc áo, giờ khóc mãi không nín	emergency	vi	claude-seed
+con tôi nghịch pin cúc áo, tôi lấy lại rồi	none	vi	claude-seed
+
