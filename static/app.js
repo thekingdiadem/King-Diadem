@@ -142,10 +142,11 @@ async function streamRun(body, th){
   try{ res = await fetch('/run', { method:'POST', credentials:'same-origin', headers:{'Content-Type':'application/json', 'Accept':'text/event-stream'}, body: JSON.stringify(body) }); }
   catch(_){ return null; }
   if(!res.ok || !/text\/event-stream/.test(res.headers.get('content-type') || '') || !res.body) return null;
-  var rd = res.body.getReader(), dec = new TextDecoder(), buf = '', text = '', meta = null, err = null, box = null;
+  var rd = res.body.getReader(), dec = new TextDecoder(), buf = '', text = '', draft = '', meta = null, err = null, box = null;
   function show(){
     if(!box){ var dots = th.querySelector('.thinking'); box = document.createElement('div'); box.className = 'bubble'; if(dots) dots.replaceWith(box); else th.appendChild(box); }
-    box.textContent = text; scrollBottom();
+    box.classList.toggle('is-draft', !text && !!draft);       /* คำตอบจากสมการ ระหว่างรอ AI — จางลงนิด แล้วถูกแทนที่ */
+    box.textContent = text || draft; scrollBottom();
   }
   try{
     for(;;){
@@ -158,7 +159,8 @@ async function streamRun(body, th){
         block.split('\n').forEach(function(ln){ if(ln.indexOf('event: ') === 0) ev = ln.slice(7); else if(ln.indexOf('data: ') === 0) data += ln.slice(6); });
         if(!ev || !data) continue;
         var o; try{ o = JSON.parse(data); }catch(_){ continue; }
-        if(ev === 'token'){ text += String(o.t || ''); show(); }
+        if(ev === 'draft'){ draft = String(o.t || ''); if(!text) show(); }
+        else if(ev === 'token'){ text += String(o.t || ''); show(); }
         else if(ev === 'metadata') meta = o;
         else if(ev === 'error') err = o;
       }
@@ -166,6 +168,7 @@ async function streamRun(body, th){
   }catch(_){}
   if(err) return { error: err.error || _t('ระบบขัดข้องชั่วคราว ลองส่งใหม่อีกครั้งนะคะ') };
   if(!meta){
+    if(!text && draft) text = draft;                          /* สายหลุดหลังได้คำตอบจากสมการ — ใช้อันนั้น (ตรวจแล้ว) */
     if(!text) return null;
     return Object.assign({ ai_response: text + '\n\n' + _t('(สัญญาณหลุดกลางทาง ข้อความอาจขาด — ส่งใหม่ได้เลยนะคะ)') }, {});
   }

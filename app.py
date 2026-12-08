@@ -2365,6 +2365,8 @@ def run_kernel(request: Request, data: dict):
     # ขอแบบสตรีม (Accept: text/event-stream) → SSE · ไม่ขอ → JSON แบบเดิมทุกอย่าง (core/sse_run.py)
     if "text/event-stream" in (request.headers.get("accept") or "").lower():
         from core.sse_run import stream
+        _rid = (data or {}).get("rid") if isinstance(data, dict) else None
+        _progress.want_draft(_rid)
         return stream(lambda: _run_kernel_safe(request, data), (data or {}).get("rid") if isinstance(data, dict) else None)
     return _run_kernel_safe(request, data)
 
@@ -3102,6 +3104,13 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
         print(f"⚠ fast path: {type(e).__name__}")
 
     # ── MAIN DECISION PIPELINE ────────────────────────────────────
+    if not fast_path and kernel_compose and _progress.wants_draft():
+        # สตรีม (core/sse_run ขั้น 2): ให้เห็นคำตอบจากสมการก่อนระหว่างรอ AI — ข้อความเดียวกับที่ใช้ตอน AI ล่ม
+        # ซึ่งผ่านด่านความปลอดภัยของ kernel_voice แล้ว · คำตอบสุดท้ายที่ตรวจครบจะมาแทนที่
+        try:
+            _progress.set_draft(kernel_compose(user_input, route=route, voice_mode=vm))
+        except Exception as e:
+            print(f"⚠ draft: {type(e).__name__}")
     if fast_path:
         result = {"route": route, "fast_path": True}
     elif full_run_decision:
