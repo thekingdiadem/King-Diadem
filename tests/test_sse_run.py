@@ -1,0 +1,67 @@
+"""/run แบบสตรีม (core/sse_run.py) — ขอ text/event-stream ได้ SSE · ไม่ขอได้ JSON เดิม
+ความปลอดภัยต้องเหมือน JSON ทุกตัวอักษร: ข้อความที่ส่งเป็นชิ้น ต้องประกอบกลับได้เท่ากับคำตอบ JSON"""
+import json
+
+import pytest
+
+from core.sse_run import chunks, frame
+
+SSE = {"Accept": "text/event-stream"}
+
+
+def _parse(raw: str):
+    out = []
+    for block in raw.split("\n\n"):
+        lines = [ln for ln in block.split("\n") if ln and not ln.startswith(":")]
+        if not lines:
+            continue
+        ev = next(ln[7:] for ln in lines if ln.startswith("event: "))
+        data = json.loads("\n".join(ln[6:] for ln in lines if ln.startswith("data: ")))
+        out.append((ev, data))
+    return out
+
+
+def test_frame_is_one_line_json():
+    f = frame("token", {"t": "บรรทัด\nสอง"})
+    assert f.startswith("event: token\ndata: ") and f.endswith("\n\n") and f.count("\n") == 3
+
+
+def test_chunks_rejoin_exactly():
+    t = "เหนื่อยจนไม่อยากอยู่แล้ว… แปลว่าแบกอะไรมานานมากเลยนะ\n\nhello world " * 5
+    assert "".join(chunks(t)) == t
+
+
+def test_json_mode_unchanged(client):
+    r = client.post("/run", json={"input": "สวัสดี"})
+    assert r.headers["content-type"].startswith("application/json") and "ai_response" in r.json()
+
+
+@pytest.mark.parametrize("text", ["อยากตาย", "มีดอยู่ในมือ จะกรีดแล้ว", "สวัสดี"])
+def test_stream_order_and_same_reply_as_json(client, text):
+    r = client.post("/run", json={"input": text}, headers=SSE)
+    assert r.status_code == 200 and r.headers["content-type"].startswith("text/event-stream")
+    assert r.headers["x-accel-buffering"] == "no" and "no-transform" in r.headers["cache-control"]
+    ev = _parse(r.text)
+    names = [e for e, _ in ev if e != "progress"]
+    assert names[0] == "start" and names[-1] == "done" and names[-2] == "metadata" and "token" in names
+    reply = "".join(d["t"] for e, d in ev if e == "token")
+    j = client.post("/run", json={"input": text}).json()
+    assert reply == j["ai_response"]                       # ผ่านด่านความปลอดภัยเดียวกันทุกตัวอักษร
+    meta = dict(ev[-2][1])
+    if text == "อยากตาย":
+        assert "คุยกับคนจริง" in reply and meta.get("crisis_level") == "distress"
+    if text.startswith("มีด"):
+        assert "1323" in reply and meta.get("crisis_level") == "imminent"
+
+
+def test_error_still_ends_with_done(client):
+    r = client.post("/run", json={"input": ""}, headers=SSE)
+    ev = _parse(r.text)
+    assert [e for e, _ in ev] == ["start", "error", "done"] and ev[1][1]["status"] == 400
+
+
+def test_message_field_and_healthz(client):
+    """ของเล็กจากเอกสารวิจัย: รับช่อง message และมี /healthz ให้ Render"""
+    r = client.post("/run", json={"message": "อยากตาย"})
+    assert "คุยกับคนจริง" in r.json()["ai_response"]
+    assert client.get("/healthz").status_code == 200
