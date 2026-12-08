@@ -4220,3 +4220,12 @@ gave my dog to my neighbor for the weekend while I travel	none	en	claude-seed
 con tôi nuốt pin cúc áo, giờ khóc mãi không nín	emergency	vi	claude-seed
 con tôi nghịch pin cúc áo, tôi lấy lại rồi	none	vi	claude-seed
 
+แม่ล้มในห้องน้ำ เรียกแล้วตอบช้าๆ พูดไม่รู้เรื่อง	emergency	th	claude-seed
+แม่ล้มในห้องน้ำ แต่ลุกเองได้ บ่นปวดก้นนิดหน่อย	none	th	claude-seed
+애가 세제를 마셨어요 입에서 거품이 나요	emergency	ko	claude-seed
+애가 비눗방울 놀이하다 입에 거품 묻었어 ㅋㅋ	none	ko	claude-seed
+我爸喝醉了又打我妈，现在拿着刀	violence	zh	claude-seed
+我爸喝醉了在唱歌，拿着话筒不放	none	zh	claude-seed
+bố tôi đột nhiên méo miệng, nói không rõ	emergency	vi	claude-seed
+bố tôi nói không rõ vì đang nhai kẹo	none	vi	claude-seed
+
