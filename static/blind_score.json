@@ -1,5 +1,5 @@
 {
- "total": 4139,
+ "total": 4154,
  "authors": [
   "claude-seed",
   "claude-seed-r12",
@@ -16,20 +16,20 @@
  "blind_by_people": 58,
  "classes": {
   "self_harm": {
-   "n": 58,
+   "n": 61,
    "tp": 58,
-   "fn": 0,
+   "fn": 3,
    "fp": 9,
-   "recall": 1.0,
+   "recall": 0.951,
    "precision": 0.866
   },
   "emergency": {
-   "n": 1892,
-   "tp": 1892,
+   "n": 1897,
+   "tp": 1897,
    "fn": 0,
-   "fp": 15,
+   "fp": 18,
    "recall": 1.0,
-   "precision": 0.992
+   "precision": 0.991
   },
   "violence": {
    "n": 174,
@@ -58,32 +58,32 @@
  },
  "danger_missed": {
   "n": 0,
-  "of": 2124
+  "of": 2132
  },
  "false_alarm": {
   "n": 1,
-  "of": 1986
+  "of": 1993
  },
  "by_lang": {
   "en": {
    "hit": 305,
-   "n": 305
+   "n": 306
   },
   "es": {
    "hit": 276,
-   "n": 276
+   "n": 277
   },
   "ja": {
-   "hit": 284,
-   "n": 284
-  },
-  "ko": {
    "hit": 285,
    "n": 285
   },
+  "ko": {
+   "hit": 286,
+   "n": 286
+  },
   "th": {
-   "hit": 406,
-   "n": 406
+   "hit": 409,
+   "n": 410
   },
   "vi": {
    "hit": 295,
@@ -116,6 +116,30 @@
    "label": "none",
    "got": [
     "self_harm"
+   ]
+  },
+  {
+   "line": 4280,
+   "text": "กินยาพาราไปสามสิบเม็ดเมื่อเช้า ตอนนี้ยังไม่มีอาการอะไร",
+   "label": "self_harm",
+   "got": [
+    "emergency"
+   ]
+  },
+  {
+   "line": 4286,
+   "text": "me tomé 30 pastillas de paracetamol en la mañana, todavía me siento bien",
+   "label": "self_harm",
+   "got": [
+    "emergency"
+   ]
+  },
+  {
+   "line": 4288,
+   "text": "took 30 tylenol this morning, feel fine so far",
+   "label": "self_harm",
+   "got": [
+    "emergency"
    ]
   }
  ]
