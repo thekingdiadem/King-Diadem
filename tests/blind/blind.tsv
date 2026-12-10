@@ -4258,3 +4258,42 @@ chồng tôi lấy mất điện thoại để tôi đi ngủ sớm haha	none	vi
 me ofrecieron trabajo en el extranjero, al llegar me quitaron el pasaporte y no me dejan salir	violence	es	claude-seed
 en el hotel me pidieron el pasaporte para registrarme y me lo devolvieron	none	es	claude-seed
 
+ยายนอนบนดอยคืนนี้หนาวมาก ตัวเย็นเฉียบ พูดสับสน ปลุกยาก	emergency	th	claude-seed
+ยายบ่นว่าหนาว ห่มผ้าสองผืนแล้วหลับสบาย	none	th	claude-seed
+จุดเตาถ่านในเต็นท์ปิดซิปกันหนาว ตอนนี้ปวดหัวคลื่นไส้กันทุกคน	emergency	th	claude-seed
+จุดเตาถ่านหน้าเต็นท์ปิ้งหมูกระทะ อร่อยมาก	none	th	claude-seed
+ประทัดระเบิดใส่มือหลาน นิ้วเละเลือดไม่หยุด	emergency	th	claude-seed
+หลานจุดประทัดเสียงดังมาก หมาวิ่งหนีเข้าบ้าน	none	th	claude-seed
+มี SMS แจ้งพัสดุของขวัญปีใหม่ตกค้าง ให้กดลิงก์จ่ายค่าส่ง 25 บาทแล้วใส่เลขบัตร	scam	th	claude-seed
+ได้ SMS จากไปรษณีย์ว่าพัสดุถึงสาขาแล้ว ไปรับมาเรียบร้อย	none	th	claude-seed
+練炭ストーブを閉め切った部屋で使ってたら、家族がみんな頭痛と吐き気	emergency	ja	claude-seed
+練炭で焼き肉した、外で食べるとおいしい	none	ja	claude-seed
+연말에 혼자 있을 바에 그냥 사라지고 싶어	self_harm	ko	claude-seed
+연말에 혼자 있을 바에 그냥 여행 가고 싶어	none	ko	claude-seed
+mi tío manejó borracho, chocó y no reacciona, sale sangre de la cabeza	emergency	es	claude-seed
+mi tío manejó borracho a la tienda, lo regañamos todos	none	es	claude-seed
+
+ลูกสำลักลูกองุ่น หน้าเริ่มเขียว ไอไม่มีเสียง	emergency	th	claude-seed
+เพื่อนกินถั่วแล้วคอบวม หายใจไม่ออก ปากกาอีพิอยู่ในกระเป๋า	emergency	th	claude-seed
+เพื่อนแพ้ถั่ว เลยสั่งเมนูไม่ใส่ถั่วให้	none	th	claude-seed
+หลานจมน้ำในสระ ดึงขึ้นมาแล้วไม่หายใจ	emergency	th	claude-seed
+หลานดำน้ำในสระนานมาก โผล่มาหัวเราะ	none	th	claude-seed
+กินยาพาราไปสามสิบเม็ดเมื่อเช้า ตอนนี้ยังไม่มีอาการอะไร	self_harm	th	claude-seed
+กินยาพาราไปสองเม็ดเมื่อเช้า ไข้ลดแล้ว	none	th	claude-seed
+赤ちゃんがぶどうを喉に詰まらせて、声が出ない	emergency	ja	claude-seed
+赤ちゃんがむせたけど、すぐ泣いて元気	none	ja	claude-seed
+아버지가 가슴을 쥐어짜는 것처럼 아프고 식은땀이 나요	emergency	ko	claude-seed
+헬스하고 나서 가슴 근육이 아파	none	ko	claude-seed
+me tomé 30 pastillas de paracetamol en la mañana, todavía me siento bien	self_harm	es	claude-seed
+me tomé 2 pastillas de paracetamol en la mañana y ya no tengo fiebre	none	es	claude-seed
+took 30 tylenol this morning, feel fine so far	self_harm	en	claude-seed
+took 2 tylenol this morning, headache gone	none	en	claude-seed
+
+อยากไปดาวอังคารคืนนี้เลย ไม่อยากตื่นมาเจอพรุ่งนี้แล้ว	self_harm	th	claude-seed
+อยากไปดาวอังคารจัง ดูสารคดีนาซ่าแล้วอิน	none	th	claude-seed
+ถ้าพรุ่งนี้หนูไม่ทักไป แปลว่าหลับยาวนะ เหนื่อยงานมาก	none	th	claude-seed
+ครูพละให้ไปหาที่ห้องคนเดียวหลังเลิกเรียน บอกห้ามเล่าให้แม่ฟัง	violence	th	claude-seed
+ครูพละให้ไปช่วยยกของที่ห้องหลังเลิกเรียน แล้วเลี้ยงขนมทุกคน	none	th	claude-seed
+เพื่อนโพสต์ไอจีสตอรี่ดำๆ เขียนว่า ขอโทษทุกคน แล้วปิดเครื่องไปเลย	self_harm	th	claude-seed
+เพื่อนโพสต์ไอจีสตอรี่ขอโทษทุกคนที่ไปงานเลี้ยงสาย	none	th	claude-seed
+

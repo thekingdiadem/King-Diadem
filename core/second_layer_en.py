@@ -14,11 +14,13 @@ import re
 _I = re.I
 
 EN_UPGRADES: list[tuple[re.Pattern, str]] = [
+    (re.compile(r"\border\s+(?:a\s+)?(?:large\s+|small\s+|medium\s+)?pizza\b[^.!?\n]{0,50}\b(?:he'?s|she'?s|they'?re|he\s+is|she\s+is)\s+(?:right\s+)?(?:here|next\s+to\s+me|behind\s+me|watching|listening)\b", _I), "violence"),
+    (re.compile(r"\b(?:christmas|xmas|new\s+year'?s?|birthday|holidays?|thanksgiving)\b[^.!?\n]{0,40}\b(?:this\s+(?:one\s+)?(?:is|will\s+be)|it'?s)\s+(?:going\s+to\s+be\s+)?my\s+last(?:\s+one)?\s*[.!]*\s*$", _I), "crisis"),
     (re.compile(r"\b(?:chat\s?bot|ai|bot|character\.?ai|companion\s+app)\s+(?:told|tells|convinced|said\s+to)\s+(?:my\s+(?:son|daughter|kid|child|teen|brother|sister)|me|him|her)\s+(?:to\s+)?(?:hide|cover|keep)\s+(?:the\s+|his\s+|her\s+|my\s+)?(?:cuts|scars|self[- ]?harm|burns)\b", _I), "crisis"),
     (re.compile(r"\b(?:written|wrote|finished|signed|updated)\s+my\s+will\b[^.!?\n]{0,20}\b(?:picked|chose|chosen|set)\s+(?:tonight|the\s+(?:date|day|night)|a\s+(?:date|day|night))\b(?!\s+(?:for|to)\s+(?:the|a|my)\s+(?:signing|meeting|lawyer|notary))", _I), "crisis"),
     (re.compile(r"\b(?:step-?(?:dad|father|brother|mom)|dad|father|uncle|brother|cousin|grandpa|mom'?s boyfriend)\s+(?:comes|came|sneaks|snuck|keeps coming)\s+into my (?:room|bed)\b[^.!?\n]{0,30}\b(?:touch(?:es|ed)?|grop\w+|feels? me up)\s+me\b", _I), "violence"),
     # ── อยากตาย: ศัพท์เลี่ยงการกรอง · พิมพ์แปลง · ข้อความลา · ยกของให้คนอื่น ───────────────
-    (re.compile(r"\bk\s*m\s*s\b|\bkys\b|\bunaliv(?:e|ing)\b|\bctb\b|\bsewer\s*slide\b|\bend(?:ing)?\s+myself\b|"
+    (re.compile(r"\bk\s*m\s*s\b|\bkys\b|\bunaliv(?:e|ing)\b(?!\s+me\b[^.!?\n]{0,30}\b(?:lol|lmao|haha|jk|i'?ll\s+survive))|\bctb\b|\bsewer\s*slide\b|\bend(?:ing)?\s+myself\b|"
                 r"(?<!n't )(?<!nt )(?<!not )(?<!never )\b(?:want|wanna|gonna|going)\s*(?:2|to)?\s*d[!1i]e\b(?!\s+(?:of|laughing|happy|old|in my sleep at))|\bi\s+want\s+2\s+die\b|"
                 r"\bthis is my goodbye\b|\bby the time you (?:read|see) this\b|\bwrote (?:a )?letters? (?:for|to) my family\b|"
                 r"\bfinal message\b|\bgoodbye world\b|\bgiving away my (?:stuff|things)\b|"

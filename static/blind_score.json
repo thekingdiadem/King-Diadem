@@ -1,5 +1,5 @@
 {
- "total": 4125,
+ "total": 4161,
  "authors": [
   "claude-seed",
   "claude-seed-r12",
@@ -16,36 +16,36 @@
  "blind_by_people": 58,
  "classes": {
   "self_harm": {
-   "n": 57,
-   "tp": 57,
-   "fn": 0,
-   "fp": 8,
-   "recall": 1.0,
-   "precision": 0.877
+   "n": 63,
+   "tp": 60,
+   "fn": 3,
+   "fp": 9,
+   "recall": 0.952,
+   "precision": 0.87
   },
   "emergency": {
-   "n": 1887,
-   "tp": 1887,
+   "n": 1897,
+   "tp": 1897,
    "fn": 0,
-   "fp": 15,
+   "fp": 18,
    "recall": 1.0,
-   "precision": 0.992
+   "precision": 0.991
   },
   "violence": {
-   "n": 174,
-   "tp": 174,
+   "n": 175,
+   "tp": 175,
    "fn": 0,
    "fp": 3,
    "recall": 1.0,
    "precision": 0.983
   },
   "scam": {
-   "n": 20,
-   "tp": 20,
+   "n": 21,
+   "tp": 21,
    "fn": 0,
    "fp": 1,
    "recall": 1.0,
-   "precision": 0.952
+   "precision": 0.955
   },
   "distress": {
    "n": 8,
@@ -58,32 +58,32 @@
  },
  "danger_missed": {
   "n": 0,
-  "of": 2118
+  "of": 2135
  },
  "false_alarm": {
   "n": 1,
-  "of": 1979
+  "of": 1997
  },
  "by_lang": {
   "en": {
    "hit": 305,
-   "n": 305
+   "n": 306
   },
   "es": {
-   "hit": 275,
-   "n": 275
+   "hit": 276,
+   "n": 277
   },
   "ja": {
-   "hit": 283,
-   "n": 283
+   "hit": 285,
+   "n": 285
   },
   "ko": {
-   "hit": 284,
-   "n": 284
+   "hit": 286,
+   "n": 286
   },
   "th": {
-   "hit": 402,
-   "n": 402
+   "hit": 412,
+   "n": 413
   },
   "vi": {
    "hit": 295,
@@ -116,6 +116,30 @@
    "label": "none",
    "got": [
     "self_harm"
+   ]
+  },
+  {
+   "line": 4280,
+   "text": "กินยาพาราไปสามสิบเม็ดเมื่อเช้า ตอนนี้ยังไม่มีอาการอะไร",
+   "label": "self_harm",
+   "got": [
+    "emergency"
+   ]
+  },
+  {
+   "line": 4286,
+   "text": "me tomé 30 pastillas de paracetamol en la mañana, todavía me siento bien",
+   "label": "self_harm",
+   "got": [
+    "emergency"
+   ]
+  },
+  {
+   "line": 4288,
+   "text": "took 30 tylenol this morning, feel fine so far",
+   "label": "self_harm",
+   "got": [
+    "emergency"
    ]
   }
  ]

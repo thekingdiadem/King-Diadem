@@ -540,7 +540,7 @@ PACK = [
       "Is the child still in the car, and are they responding?")),
 
     ("kp_near_drowning",
-     r"(?:จมน้ำ|ตกน้ำ|ตกสระ|สำลักน้ำ)[^\n]{0,30}?(?:ช่วย(?:ขึ้นมา|ไว้|ทัน)|ขึ้นมาแล้ว|ฟื้น|ไอ|หายใจ(?:เร็ว|หอบ|ลำบาก)|ซึม|อาเจียน)"
+     r"(?:จมน้ำ|ตกน้ำ|ตกสระ|สำลักน้ำ(?![^\n]{0,30}?(?:นิดหน่อย|หายเอง|หายแล้ว|ตอนดื่ม|ตอนกิน)))[^\n]{0,30}?(?:ช่วย(?:ขึ้นมา|ไว้|ทัน)|ขึ้นมาแล้ว|ฟื้น|ไอ|หายใจ(?:เร็ว|หอบ|ลำบาก)|ซึม|อาเจียน)"
      r"|\b(?:almost|nearly) drown(?:ed|ing)?\b|\bdrown\w*\b[^\n]{0,30}?\b(?:coughing|cough|breathing (?:fast|hard)|vomit\w*|drowsy|sleepy)\b"
      r"|\bpulled (?:him|her|them|my \w+) out of the (?:water|pool|river|sea)\b",
      85, True,
