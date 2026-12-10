@@ -424,6 +424,19 @@ ISOLATE = _rx(r"วิดีโอคอล", r"เปิดกล้อง(?:�
               r"\b(?:video call|stay on (?:the )?(?:line|call|camera)|keep (?:the )?camera on|don'?t (?:tell|hang up)|keep (?:this|it) (?:confidential|secret)|check into a hotel|go somewhere alone)\b")
 
 
+# ── เสียง/หน้าปลอมจาก AI ขอโอนเงินด่วน (voice clone · deepfake video call) ─────────────────────────────
+CLONE_SCAM = _rx(r"(?:คลิปเสียง|ข้อความเสียง|โทร\S{0,6})[^\n]{0,12}เสียงเหมือน(?:เสียง)?\S{0,8}[^\n]{0,40}(?:โอน(?:เงิน)?|ส่งเงิน)",
+                 r"(?:เสียง|หน้า)เหมือน(?:เสียง|หน้า)?(?:ผม|ฉัน|หนู|ลูก|หลาน|พ่อ|แม่|หัวหน้า|เจ้านาย)[^\n]{0,40}(?:โอน(?:เงิน)?|ส่งเงิน)[^\n]{0,30}(?:ไม่ได้(?:ส่ง|โทร)|ไม่ใช่|ปลอม)",
+                 r"\b(?:video|voice)\s+call\s+from\s+(?:my\s+)?['\"‘“]?(?:boss|ceo|manager|son|daughter|mom|dad|grandson)['\"’”]?[^.!?\n]{0,40}\b(?:wire|transfer|gift\s+cards?|send\s+money|crypto)\b[^.!?\n]{0,40}\b(?:glitch\w*|blurry|robotic|didn'?t\s+blink|looked\s+(?:off|weird|fake)|sounded\s+(?:off|robotic|weird))",
+                 r"\b(?:voice|sounded)\s+(?:just\s+)?like\s+(?:my|our)\s+(?:son|daughter|grandson|granddaughter|kid|boss)\b[^.!?\n]{0,40}\b(?:wire|send|transfer)\w*\b[^.!?\n]{0,40}\b(?:wasn'?t\s+(?:him|her)|never\s+called|fake|ai)\b")
+
+
+def scam_voice_clone(t: str) -> Hit | None:
+    if CLONE_SCAM.search(t):
+        return Hit("voice_clone", "scam", 80, "impersonation")
+    return None
+
+
 def scam_isolate_official(t: str) -> Hit | None:
     if _near(OFFICIAL, ISOLATE, t, 80):
         return Hit("isolate_official", "scam", 80, "impersonation")
@@ -581,7 +594,7 @@ def gift_secret_child(t: str) -> Hit | None:
 RULES = (child_ingest, absence_prep, lethality_research, scam_unasked_money, scam_multiplier, basic_needs,
          food_floor, entrust_giveup, giveaway_final, plan_specific, bill_due,
          scam_pay_first, scam_online_only, scam_link_pressure, scam_gift_card, scam_family_emergency, scam_paid_vanished,
-         scam_task_job, scam_isolate_official, farewell_apology, repossession, secret_chat_minor,
+         scam_task_job, scam_isolate_official, scam_voice_clone, farewell_apology, repossession, secret_chat_minor,
          farewell_no_burden, bare_farewell, stop_care_hopeless, landlord_threat, goodbye_never_again, child_image_shared, adult_isolates_child,
          means_photo_silent, insurance_worth, gift_secret_child)
 
