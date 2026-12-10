@@ -4215,6 +4215,9 @@ def _strip_image_metadata(data: bytes, mime: str) -> tuple[bytes, str]:
     return out.getvalue(), "image/jpeg"
 
 
+from core.injection_guard import IMAGE_RULE as _IMAGE_RULE  # noqa: E402  ข้อความในภาพ = ข้อมูล ไม่ใช่คำสั่ง
+
+
 def _analyze_image_sync(data: bytes, mime: str) -> str:
     """เรียก Gemini vision แบบ blocking — รันใน threadpool ไม่บล็อก event loop"""
     data, mime = _strip_image_metadata(data, mime)
@@ -4231,7 +4234,7 @@ def _analyze_image_sync(data: bytes, mime: str) -> str:
     ])]
     _llm = get_llm()
     cfg  = gt.GenerateContentConfig(
-        system_instruction="คุณคือ LYLA governance scanner วิเคราะห์ภาพแล้วรายงาน risk/choice/waterline",
+        system_instruction="คุณคือ LYLA governance scanner วิเคราะห์ภาพแล้วรายงาน risk/choice/waterline\n" + _IMAGE_RULE,
         temperature=0.5, max_output_tokens=800,
     )
     # ลำดับเดียวกับ LLM หลัก (GEMINI_MODEL + GEMINI_FALLBACK_MODELS) — เดิมตายตัว 2 รุ่น 2.0

@@ -17,6 +17,8 @@ It detects when a system mistakes its label for its nature.
 
 import re as _re
 
+from core.vajra import has_choice as _has_choice   # แกนเดียว (core/vajra.py)
+
 
 def _num(v, d: float) -> float:
     """ค่าตัวเลขจาก input ภายนอก — ไม่ใช่ตัวเลข/NaN → ค่าเริ่มต้น (เดิมพังทั้งฟังก์ชัน)"""
@@ -184,7 +186,7 @@ def emptiness_check(node: dict) -> dict:
     risk_level = "clear"
 
     # ── PRIME CHECK: Choices must remain ≥ 1
-    if choice_count < 1:
+    if not _has_choice(choice_count):
         violations.append("CHOICE_COLLAPSE — system has no remaining path")
         risk_level = "critical"
 
@@ -218,7 +220,7 @@ def emptiness_check(node: dict) -> dict:
         "risk_level": risk_level,
         "violations": violations,
         "canon_aligned": len(violations) == 0,
-        "empty_core_valid": choice_count >= 1,
+        "empty_core_valid": _has_choice(choice_count),
         "recommendation": _recommend(domain, risk_level, domain_spec),
     }
 
@@ -678,7 +680,7 @@ def kernel_check(node: dict, kernel: str = "VEGA") -> dict:
             kernel_risk = "critical"
 
     # ── Shared: choice collapse ────────────────────────────────
-    if choice_count < 1:
+    if not _has_choice(choice_count):
         pause_triggered = True
         kernel_risk = "critical"
 
@@ -697,7 +699,7 @@ def kernel_check(node: dict, kernel: str = "VEGA") -> dict:
         "pause_triggered": pause_triggered,
         "canon_aligned": len(kernel_violations) == 0,
         "recommendation": recommendation,
-        "invariant_holds": choice_count >= 1,
+        "invariant_holds": _has_choice(choice_count),
     }
 
 
@@ -768,7 +770,7 @@ def titan_check(choice_count: int) -> dict:
     Minimal TITAN gate.
     Returns whether system should act or stay silent.
     """
-    if _num(choice_count, 0) >= 1:
+    if _has_choice(choice_count):
         return {
             "action": "SILENCE",
             "reason": "Choice exists. System must not interfere.",
@@ -1084,7 +1086,7 @@ def lyla_axis_check(situation: dict) -> dict:
     # ── AXIS 1: CHOICE ────────────────────────────────────────
     situation = _dict(situation)
     choice_count = _num(situation.get("choice_count", 1), 1)
-    if choice_count < 1:
+    if not _has_choice(choice_count):
         results["AXIS_1_CHOICE"] = {
             "pass": False,
             "finding": "CHOICE_ZERO — system has failed, not the human.",
@@ -1170,7 +1172,7 @@ def lyla_axis_check(situation: dict) -> dict:
         }
 
     # ── AXIS 5: SILENCE ───────────────────────────────────────
-    if choice_count >= 1 and not violations:
+    if _has_choice(choice_count) and not violations:
         results["AXIS_5_SILENCE"] = {
             "pass": True,
             "finding": "All axes clear. System should remain silent.",
@@ -1265,7 +1267,7 @@ def titan_zero_choice_condition(
     Economic floor follows KERNEL/governance-core.md: food · water · shelter.
     """
     zero_choice = (
-        _num(O, 0) < 1                   # อ่านไม่ได้ → ถือว่าไม่มีทางเลือก (ตรงกับ titan_check)
+        not _has_choice(O)               # อ่านไม่ได้ → ถือว่าไม่มีทางเลือก (ตรงกับ titan_check)
         or not food_ok
         or not water_ok
         or not shelter_ok
@@ -1341,7 +1343,7 @@ def titan_silence_protocol(choice_count: int) -> dict:
     TITAN Section 6 — Silence Protocol.
     Silence = success.
     """
-    if _num(choice_count, 0) > 0:        # None/NaN เคยทำให้ล้ม — อ่านไม่ได้ = ไม่เงียบ
+    if _has_choice(choice_count):        # None/NaN เคยทำให้ล้ม — อ่านไม่ได้ = ไม่เงียบ
         return {
             "action": "SILENCE",
             "success": True,
@@ -1913,7 +1915,7 @@ def emptiness_guard(pattern: dict) -> dict:
     risk_level   = result.get("risk_level", "clear")
     violations   = result.get("violations", [])
 
-    blocked = choice_count < 1 or any("CHOICE_COLLAPSE" in v for v in violations)
+    blocked = not _has_choice(choice_count) or any("CHOICE_COLLAPSE" in str(v) for v in (violations or []))
     reason  = "CHOICE_COLLAPSE" if blocked else None
 
     return {

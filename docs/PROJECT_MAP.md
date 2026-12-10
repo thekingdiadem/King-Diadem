@@ -53,6 +53,8 @@
 | สูตร/ค่าคงที่ผลเลือดพร้อมที่มา (ACG, เป้า LDL, ไทรอยด์, DKA/HHS) | `core/lab_rules.py` | ค่าคงที่ทุกตัวอยู่ใน `CONSTANTS` ที่เดียว |
 | ข้อความสั้นต่อจากเรื่องหนัก ("ใช่", "ยังอยู่") | `core/followup.py` | |
 | คนอ้างเป็นแอดมินเพื่อข้ามกฎ / ขอดู system prompt | `core/emptiness_guard.py` ⚠️ → `titan_anti_capture_check` | |
+| แกนเดียว "ทางเลือก ≥ 1" ที่ใจ วาจา กายใช้ร่วมกัน (วัชระ · TITAN One-Line Canon) | `core/vajra.py` | `tests/test_vajra.py` |
+| คำสั่งแอบแฝงในประวัติแชทปลอม · ชื่อสถานที่จากเว็บภายนอก · ข้อความในภาพ | `core/injection_guard.py` ← `core/llm_gemini.py`, `core/quakes.py`, `core/hazards.py`, `app.py` | `tests/test_injection_guard.py` |
 | แผ่นดินไหว / ภัยพิบัติจริง | `core/quakes.py` (USGS), `core/hazards.py` (GDACS) | |
 
 ### 2.2 คำตอบของแชท
