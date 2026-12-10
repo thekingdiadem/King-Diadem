@@ -69,10 +69,15 @@ def test_long_repeated_spam_is_fast_and_still_urgent():
     from core.kernel_voice import compose
     t = "ถ่ายเป็นเลือดสด " + "ก" * 5000
     compose("ถ่ายเป็นเลือดสด")         # โหลดโมดูลย่อยครั้งแรกก่อน — จับเวลาเฉพาะงานกับข้อความยาว
-    s = time.time()
-    a = assess(t)
-    compose(t)
-    assert time.time() - s < 0.5
+    # เร็วสุดใน 3 รอบ: บน CI ที่รันขนาน (-n auto) เครื่องอาจถูกแย่ง CPU ชั่วขณะ เคยล้มที่ 0.51–0.54 วินาทีทั้งที่ปกติ ~0.2
+    # บั๊กเดิมช้าทุกรอบ (1–2 วินาที) จึงยังจับได้ด้วยเกณฑ์เดิม 0.5 วินาที
+    best = float("inf")
+    for _ in range(3):
+        s = time.perf_counter()
+        a = assess(t)
+        compose(t)
+        best = min(best, time.perf_counter() - s)
+    assert best < 0.5, best
     assert a["text_risk"] >= 50
     assert assess("ขำ 5555555555555555555555 " + "x" * 300)["text_risk"] < 35
 
