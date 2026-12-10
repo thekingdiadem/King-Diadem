@@ -341,3 +341,34 @@ def llm_note(r: dict) -> str:
             s += f" ห่าง {h['km']:,} กม."
         parts.append(s)
     return "[ข้อมูลจริงตรงจุดที่ผู้ใช้อยู่ (ช่อง ~11 กม.): " + " · ".join(parts) + " — ใช้ข้อมูลนี้เท่านั้น ห้ามเพิ่มตัวเลขอื่น]"
+
+
+# ─── แชท: คำถามที่ข้อมูลตรงจุดช่วยได้ ─────────────────────────────────────────────
+# ใช้ตัดสินว่าแชทควรใช้ตำแหน่งที่ผู้ใช้แชร์ไว้ไหม — ถามเรื่องอื่น (งาน ความรัก หนี้) ไม่ดึงข้อมูลอากาศให้เปลือง
+import re as _re
+
+LOCAL_ASK = _re.compile(
+    r"(?:ฝุ่น|pm\s?2\.?5|ค่าอากาศ|คุณภาพอากาศ|หมอกควัน|ร้อนจัด|ร้อนมาก|อากาศร้อน|ฮีตสโตรก|ลมแดด|ฝนตกหนัก|ฝนจะตก|ฝนตกไหม|พายุ|ลมแรง|ฟ้าผ่า|ฟ้าคะนอง"
+    r"|น้ำท่วม|น้ำป่า|แผ่นดินไหว|สึนามิ|ไฟป่า|ภูเขาไฟ|ภัยพิบัติ|สภาพอากาศ|พยากรณ์อากาศ)"
+    r"|(?:แถวนี้|ที่นี่|ตรงนี้|บ้านฉัน|บ้านเรา)\S{0,12}(?:ปลอดภัย|อันตราย|เสี่ยง|มีภัย)"
+    r"|(?:ออกไป(?:ข้างนอก|วิ่ง|เที่ยว)|ออกจากบ้าน|เดินทาง|ขับรถไป|ไปเที่ยว)\S{0,20}(?:ได้ไหม|ดีไหม|ปลอดภัยไหม|ไหวไหม|เสี่ยงไหม)"
+    r"|\b(?:air quality|aqi|haze|smog|heat ?wave|heatstroke|thunderstorm|lightning|storm|typhoon|cyclone|flood\w*|earthquake|tsunami|wildfire|volcan\w*"
+    r"|weather|forecast|heavy rain)\b"
+    r"|\b(?:safe|ok|okay)\b.{0,25}\b(?:outside|out today|go out|to travel|to drive|around here)\b"
+    r"|(?:空気|大気|PM2\.5|猛暑|熱中症|大雨|台風|地震|津波|洪水|山火事|天気)"
+    r"|(?:空气|雾霾|高温|中暑|暴雨|台风|地震|海啸|洪水|山火|天气)"
+    r"|(?:미세먼지|폭염|열사병|폭우|태풍|지진|쓰나미|홍수|산불|날씨)"
+    r"|\b(?:calor|ola de calor|tormenta|tifón|inundaci\w+|sismo|terremoto|incendio forestal|clima|tiempo hoy|calidad del aire)\b"
+    r"|(?:bụi mịn|nắng nóng|mưa lớn|bão|lũ|động đất|sóng thần|cháy rừng|thời tiết)", _re.I)
+
+
+def wants_local(text: str) -> bool:
+    return bool(LOCAL_ASK.search(str(text or "")[:2000]))
+
+
+def chat_card(r: dict) -> dict | None:
+    """ผลย่อให้การ์ดใต้คำตอบในแชท — ไม่มีพิกัด ไม่มีคำแนะนำยาว (มีที่หน้า /nearby)"""
+    if not r or not r.get("ok"):
+        return None
+    return {"state": r["state"], "level": r["level"], "missing": r["missing"],
+            "hazards": [{k: h[k] for k in ("hazard", "level", "value", "unit", "km") if h.get(k) is not None} for h in r["hazards"][:4]]}

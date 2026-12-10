@@ -492,3 +492,75 @@ def test_privacy_policy_explains_location():
 def test_front_page_links_to_nearby():
     from tests._front import front_page
     assert '<a href="/nearby">ภัยใกล้ตัว</a>' in front_page()
+
+
+# ── แชท: ผู้ใช้แชร์ตำแหน่งเอง แล้วถามเรื่องอากาศ/ภัย ──────────────────────────────────
+
+@pytest.mark.parametrize("text", ["ฝุ่นแถวนี้เยอะไหม", "วันนี้ร้อนจัดไหม", "พรุ่งนี้ขับรถไปเชียงรายปลอดภัยไหม", "แถวนี้ปลอดภัยไหม",
+                                  "is it safe to go out today", "air quality here?", "今日は大雨ですか", "今天有台风吗", "미세먼지 어때요",
+                                  "¿hay tormenta hoy?", "hôm nay có bão không"])
+def test_local_questions_are_recognised(text):
+    assert g.wants_local(text)
+
+
+@pytest.mark.parametrize("text", ["แฟนทิ้งไปแล้ว ทำยังไงดี", "หนี้บัตรเครดิตเยอะมาก", "อยากลาออกจากงาน", "I feel lonely tonight", ""])
+def test_other_questions_do_not_use_location(text):
+    assert not g.wants_local(text)
+
+
+def test_chat_card_has_no_location_and_no_long_advice():
+    r = run(13.756342, 100.501765, a={"pm25_24h": 80})
+    c = g.chat_card(r)
+    text = json.dumps(c)
+    assert "13.8" not in text and "guide" not in text and c["hazards"][0]["hazard"] == "haze"
+    assert g.chat_card({"ok": False}) is None
+
+
+@pytest.fixture
+def chat(client, monkeypatch, stub_sources):
+    monkeypatch.setenv("KD_AI", "off")
+    notes = []
+    real = g.llm_note
+    monkeypatch.setattr(g, "llm_note", lambda r: (notes.append(r), real(r))[1])
+    return client, notes
+
+
+def test_chat_uses_the_shared_cell_for_a_weather_question(chat):
+    client, notes = chat
+    d = client.post("/run", json={"input": "ฝุ่นแถวนี้เยอะไหม", "cell": {"lat": 18.8, "lon": 99.0}}).json()
+    assert d["nearby"]["hazards"][0]["hazard"] == "haze" and "nearby_offer" not in d
+    assert notes and notes[0]["cell"] == {"lat": 18.8, "lon": 99.0}
+
+
+def test_chat_offers_location_when_none_is_shared(chat):
+    client, notes = chat
+    d = client.post("/run", json={"input": "ฝุ่นแถวนี้เยอะไหม"}).json()
+    assert d.get("nearby_offer") is True and "nearby" not in d and not notes
+
+
+def test_chat_ignores_location_for_unrelated_questions(chat):
+    client, notes = chat
+    d = client.post("/run", json={"input": "หนี้บัตรเครดิตเยอะมาก", "cell": {"lat": 18.8, "lon": 99.0}}).json()
+    assert "nearby" not in d and "nearby_offer" not in d and not notes
+
+
+@pytest.mark.parametrize("cell", [{"lat": "x", "lon": 1}, {"lat": 999, "lon": 0}, "18.8,99", [18.8, 99.0], None])
+def test_chat_with_a_bad_cell_falls_back_to_the_offer(chat, cell):
+    client, notes = chat
+    d = client.post("/run", json={"input": "ฝุ่นแถวนี้เยอะไหม", "cell": cell}).json()
+    assert d.get("nearby_offer") is True and not notes
+
+
+def test_chat_cell_is_rounded_even_if_the_client_sends_exact_numbers(chat):
+    client, notes = chat
+    client.post("/run", json={"input": "วันนี้ร้อนจัดไหม", "cell": {"lat": 18.790412, "lon": 98.984731}})
+    assert notes[0]["cell"] == {"lat": 18.8, "lon": 99.0}
+
+
+def test_chat_location_lives_only_in_this_tab():
+    js = open("static/app.js", encoding="utf-8").read()
+    block = js[js.index("var GeoShare = {"):js.index("var NB_NAME")]
+    assert "sessionStorage" in block and "localStorage" not in block
+    assert "Math.round(x * 10) / 10" in block
+    assert "if(cell) body.cell = cell;" in js
+    assert "data-geo-share" in js and "data-geo-stop" in js and "onclick" not in block

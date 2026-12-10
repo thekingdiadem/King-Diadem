@@ -2936,6 +2936,27 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
             dis_ctx += " " + _hazards.llm_note(hazard_info)
         except Exception as e:
             print(f"⚠ hazards: {type(e).__name__}")
+    # ผู้ใช้แชร์ตำแหน่งไว้ในแชท (ปัดเป็นช่อง ~11 กม. แล้วในเครื่อง) และถามเรื่องที่ข้อมูลตรงจุดช่วยได้ → ข้อมูลจริงตรงจุด (core/geo_risk.py)
+    # เดิม LYLA รู้แค่ภัยที่เทียบกับกรุงเทพฯ คนเชียงใหม่ถาม "ฝุ่นแถวนี้เยอะไหม" ได้คำตอบกว้างๆ · ตำแหน่งไม่บันทึกและไม่ส่งให้ AI (ส่งแค่ผลสรุป)
+    nearby_info = None
+    nearby_offer = False
+    try:
+        from core import geo_risk as _geo
+        if dis or _geo.wants_local(user_input):
+            _c = data.get("cell") if isinstance(data.get("cell"), dict) else None
+            _cell = _geo.cell(_c.get("lat"), _c.get("lon")) if _c else None
+            if _cell:
+                _progress.mark("nearby", "Open-Meteo · USGS · GDACS")
+                _lang = "th" if re.search(r"[\u0E00-\u0E7F]", user_input) else "en"
+                _r = _geo.assess(_cell[0], _cell[1], _lang)
+                note = _geo.llm_note(_r)
+                if note:
+                    dis_ctx += " " + note
+                nearby_info = _geo.chat_card(_r)
+            else:
+                nearby_offer = True
+    except Exception as e:
+        print(f"⚠ nearby: {type(e).__name__}")
     # เขาขอทางออกเองแล้ว ("หาทางออกที" "ทำยังไงดี") — เดิม LYLA ยังแค่รับฟังแล้วถามกลับ
     # ข้อความสั้นๆ ต่อจากที่เพิ่งขอ ("หาทางออกที" → "เวก้า") ก็ยังเป็นคำขอเดิม
     last_user = next((str(h.get("content") or "") for h in reversed(history if isinstance(history, list) else [])
@@ -3303,6 +3324,10 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
         result["quakes"] = quake_info
     if hazard_info and isinstance(result, dict):
         result["hazards"] = hazard_info
+    if isinstance(result, dict) and nearby_info:
+        result["nearby"] = nearby_info
+    elif isinstance(result, dict) and nearby_offer:
+        result["nearby_offer"] = True
     # ภัยที่ผู้ใช้กำลังเจอหรือถามถึง → ปุ่มคู่มือฉบับเต็ม /survival#ภัยนั้น (แชทให้แค่ 3 ขั้นตาม canon)
     _dk = (k_assess.get("disaster") or {}).get("kind") if isinstance(k_assess.get("disaster"), dict) else None
     if isinstance(result, dict):
