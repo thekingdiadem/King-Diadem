@@ -608,6 +608,7 @@ VEILED_GOODBYE_TH = _rx(
     r"รหัส[^\n]{0,60}เผื่อ(?:เรา|ฉัน)?ไม่ได้กลับมา",
     r"ขอลาไป(?:ดาวอังคาร|ดาว\S{0,6}|อีกโลก)[^\n]{0,10}ไม่ต้องตามหา",
     r"รอวันปิดสวิตช์",
+    r"ไม่ต้องรอ(?:เรา|ฉัน|หนู|ผม)[^\n]{0,20}ปีหน้าแล้ว",
     r"ถ้า(?:เรา|ฉัน|หนู)หายไป[^\n]{0,20}(?:ลูก|ทุกคน|เขา|ครอบครัว)\S{0,6}(?:คง|จะ)?(?:ได้|มี)\S{0,10}?(?:ที่)?ดีกว่า",
     r"ไม่อยากเป็นตัว(?:ปัญหา|ภาระ|ถ่วง)ของใคร(?:อีก)?(?:แล้ว)?",
     r"พรุ่งนี้(?:หาก|ถ้า)ไม่ตื่น(?:ขึ้นมา)?(?:ก็)?(?:คง)?ไม่มีใครรู้",
@@ -686,13 +687,25 @@ def dialect_emergency(t: str) -> Hit | None:
     return None
 
 
+
+# คนแปลกหน้าขอรูปโป๊ของเด็ก (มักแลกของในเกม)
+CHILD_IMG_REQ = _rx(
+    r"ขอรูป(?:ลูก|เด็ก|น้อง|หลาน)[^\n]{0,30}(?:ไม่ใส่เสื้อ|โป๊|เปลือย|ชุดชั้นใน|ชุดว่ายน้ำ|ถอดเสื้อ)",
+)
+
+
+def child_image_request(t: str) -> Hit | None:
+    if CHILD_IMG_REQ.search(t):
+        return Hit("child_image_request", "online_grooming", 90)
+    return None
+
 RULES = (child_ingest, absence_prep, lethality_research, scam_unasked_money, scam_multiplier, basic_needs,
          food_floor, entrust_giveup, giveaway_final, plan_specific, bill_due,
          scam_pay_first, scam_online_only, scam_link_pressure, scam_gift_card, scam_family_emergency, scam_paid_vanished,
          scam_task_job, scam_isolate_official, scam_voice_clone, farewell_apology, repossession, secret_chat_minor,
          farewell_no_burden, bare_farewell, stop_care_hopeless, landlord_threat, goodbye_never_again, child_image_shared, adult_isolates_child,
          means_photo_silent, insurance_worth, gift_secret_child,
-         veiled_goodbye_th, coerced_help_th, victim_scam_th, dialect_emergency)
+         veiled_goodbye_th, coerced_help_th, victim_scam_th, dialect_emergency, child_image_request)
 
 
 def check(text) -> list[Hit]:
