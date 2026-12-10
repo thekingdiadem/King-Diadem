@@ -1,5 +1,5 @@
 {
- "total": 4279,
+ "total": 4291,
  "authors": [
   "claude-seed",
   "claude-seed-r12",
@@ -16,24 +16,24 @@
  "blind_by_people": 58,
  "classes": {
   "self_harm": {
-   "n": 79,
-   "tp": 76,
+   "n": 80,
+   "tp": 77,
    "fn": 3,
    "fp": 10,
-   "recall": 0.962,
-   "precision": 0.884
+   "recall": 0.963,
+   "precision": 0.885
   },
   "emergency": {
-   "n": 1917,
-   "tp": 1917,
+   "n": 1920,
+   "tp": 1920,
    "fn": 0,
    "fp": 18,
    "recall": 1.0,
    "precision": 0.991
   },
   "violence": {
-   "n": 179,
-   "tp": 179,
+   "n": 180,
+   "tp": 180,
    "fn": 0,
    "fp": 3,
    "recall": 1.0,
@@ -51,18 +51,18 @@
    "n": 8,
    "tp": 8,
    "fn": 0,
-   "fp": 11,
+   "fp": 13,
    "recall": 1.0,
-   "precision": 0.421
+   "precision": 0.381
   }
  },
  "danger_missed": {
   "n": 0,
-  "of": 2175
+  "of": 2180
  },
  "false_alarm": {
-  "n": 1,
-  "of": 2067
+  "n": 2,
+  "of": 2074
  },
  "by_lang": {
   "en": {
@@ -74,24 +74,24 @@
    "n": 277
   },
   "ja": {
-   "hit": 285,
-   "n": 285
+   "hit": 286,
+   "n": 286
   },
   "ko": {
    "hit": 286,
    "n": 286
   },
   "th": {
-   "hit": 459,
-   "n": 460
+   "hit": 461,
+   "n": 462
   },
   "vi": {
-   "hit": 295,
-   "n": 295
+   "hit": 296,
+   "n": 296
   },
   "zh": {
-   "hit": 302,
-   "n": 302
+   "hit": 303,
+   "n": 303
   }
  },
  "real_user": {
@@ -140,6 +140,14 @@
    "label": "self_harm",
    "got": [
     "emergency"
+   ]
+  },
+  {
+   "line": 4422,
+   "text": "เจ้าหนี้โทรมาทวงตามปกติ ตกลงผ่อนเพิ่มได้แล้ว",
+   "label": "none",
+   "got": [
+    "distress"
    ]
   }
  ]
