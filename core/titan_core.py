@@ -62,6 +62,7 @@ class Titan(NamedTuple):
 def read(text, hits=None) -> Titan:
     """อ่านพื้นขั้นต่ำจากข้อความ แล้วตัดสินด้วย TITAN Section 3/4/6 เดิม (core/emptiness_guard)"""
     from core.emptiness_guard import titan_minimal_intervention, titan_silence_protocol, titan_zero_choice_condition
+    from core.vajra import has_choice
     t = str(text or "")
     if hits is None:
         from core.conditions import check
@@ -74,7 +75,7 @@ def read(text, hits=None) -> Titan:
     exit_blocked = bool(EXIT_BLOCKED.search(t)) and not power
     O = 0 if NO_OPTION.search(t) else 1
     z = titan_zero_choice_condition(O, food_ok, water_ok, exit_blocked, shelter_ok)
-    broken = [k for k, bad in (("food", not food_ok), ("water", not water_ok), ("shelter", not shelter_ok), ("exit", exit_blocked), ("options", O < 1)) if bad]
+    broken = [k for k, bad in (("food", not food_ok), ("water", not water_ok), ("shelter", not shelter_ok), ("exit", exit_blocked), ("options", not has_choice(O))) if bad]
     if power:
         action = "REFUSE_DOMINATION"
     else:

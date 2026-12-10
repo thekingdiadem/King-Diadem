@@ -15,6 +15,7 @@ import threading
 import time
 
 from core.quakes import HOME, km
+from core.injection_guard import field   # ชื่อพายุ/ภัยจาก GDACS เป็นข้อความภายนอก — กรองก่อนส่งให้ AI
 
 # เดิมใช้ .../geteventlist/MAP ซึ่ง GDACS ตอบ 400 "Eventtype is required" ทุกครั้ง (เว็บจริงไม่เคยได้ข้อมูลภัยเลย)
 # SEARCH คืนเหตุการณ์ปัจจุบัน (iscurrent) เป็น GeoJSON รูปแบบเดียวกัน — ทดสอบกับฟีดจริงแล้ว 2026-11
@@ -122,6 +123,6 @@ def llm_note(r: dict) -> str:
     if not rows:
         return (f"[ข้อมูลจริงจาก GDACS: ตอนนี้ไม่มีประกาศ{names}ในรัศมี {RADIUS_KM:,} กม. จาก{HOME[2]} "
                 "และไม่มีระดับส้ม/แดงที่อื่น — ถ้าผู้ใช้เจอเหตุในพื้นที่ อาจเป็นเหตุเฉพาะจุดที่ GDACS ไม่ได้ติดตาม ให้ดูกรมอุตุฯ/ปภ. ด้วย]")
-    parts = [f"{KINDS[h['kind']][0]} {h['name'] or h['country']} ระดับ{LEVEL_TH[h['level']]} ห่าง{HOME[2]} {h['km']:,} กม."
+    parts = [f"{KINDS[h['kind']][0]} {field(h['name'] or h['country'])} ระดับ{LEVEL_TH[h['level']]} ห่าง{HOME[2]} {h['km']:,} กม."
              + (f" ({h['severity']})" if h["severity"] else "") for h in rows[:4]]
     return "[ข้อมูลจริงจาก GDACS: " + " · ".join(parts) + " — ใช้ข้อมูลนี้เท่านั้น ห้ามเพิ่มตัวเลขอื่น]"

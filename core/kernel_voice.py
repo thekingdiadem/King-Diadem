@@ -4772,7 +4772,8 @@ def compose(text: str, *args, **kw) -> str:  # noqa: F811
         from core.choice import choices_left
         a_c = assess(text)
         # ระดับ 1 มีทางอยู่แล้ว: ประตู "คุยกับคนจริง" ในคำตอบ + เมนูข้างจอที่เปิดเองได้ตลอด (ไม่ต้องยัดเบอร์)
-        if choices_left(reply) < 1 and (a_c.get("risk_shown") or 0) >= 60 and not (quiet_level(a_c) and ("คุยกับคนจริง" in reply or "Talk to a real person" in reply)):
+        from core.vajra import has_choice    # แกนเดียว: วาจาต้องเหลือทางให้คนเหมือนใจและกาย
+        if not has_choice(choices_left(reply)) and (a_c.get("risk_shown") or 0) >= 60 and not (quiet_level(a_c) and ("คุยกับคนจริง" in reply or "Talk to a real person" in reply)):
             way = _LAST_WAY["th" if re.search(r"[฀-๿]", text) else "en"]
             head, sep, rest = reply.partition("\n\n")
             reply = f"{head}\n\n{way}\n\n{rest}" if sep else f"{reply}\n\n{way}"
