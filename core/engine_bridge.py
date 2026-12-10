@@ -873,7 +873,20 @@ _BIAS_NOTE = {
 }
 
 
+# 3 แรงผลักที่บิดการตัดสินใจ — คนมักเล่าแบบประกาศ ("ลงไปแล้ว 2 แสน ต้องสู้ต่อ") ไม่ได้ถามว่าดีไหม
+# เดิมรอคำว่า "ดีไหม/ควร...ไหม" ก่อน จึงหลุด · ตอนนี้แนบคำถามชวนหยุดคิดทันที (กฎข้อ 9 ใน KD_DNA)
+_PAUSE_KINDS = ("sunk_cost", "ego_face", "reckless_desire")
+
+
 def _bias(text: str) -> dict | None:
+    try:
+        from WORLD_MODEL.human_bias import detect_biases
+        hit = [b for b in detect_biases(text) if b.kind in _PAUSE_KINDS]
+    except Exception:  # pragma: no cover
+        hit = []
+    if hit:
+        lines = [_BIAS_NOTE["loss"] if b.kind == "sunk_cost" else f"{b.th} — {b.question}" for b in hit]
+        return {"lines": lines, "data": {"kind": hit[0].kind}}
     if not _DECIDING.search(text):
         return None
     try:
