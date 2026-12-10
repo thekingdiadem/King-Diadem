@@ -1195,6 +1195,15 @@ async def admin_label_set(request: Request, data: dict):
     return r if r.get("ok") else JSONResponse(r, status_code=400)
 
 
+@app.get("/api/admin/label-summary")
+async def admin_label_summary(request: Request):
+    """ระบบตอนนี้พลาดประโยคจริงที่ติดป้ายแล้วตรงไหน (core/answer_reports.miss_summary)"""
+    if not _can_label(_session_email(request)):
+        return JSONResponse({"error": "not found"}, status_code=404)
+    from core import answer_reports
+    return await run_in_threadpool(answer_reports.miss_summary)
+
+
 @app.get("/api/admin/label-export")
 async def admin_label_export(request: Request):
     email = _session_email(request)

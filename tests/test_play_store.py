@@ -62,3 +62,11 @@ def test_no_buying_inside_the_play_app():
     assert "20 ข้อความ" in note and "เว็บ" not in note and "Stripe" not in note   # ไม่ชี้ไปจ่ายที่อื่น
     wallet = open("static/wallet.html", encoding="utf-8").read()
     assert "sessionStorage.getItem('kd-in-app') === '1'" in wallet
+
+
+def test_play_app_shows_no_upgrade_pill_or_paid_plan_text():
+    """เดิมในแอป Play ยังเห็นปุ่ม "▲ อัปเกรด" และกล่องที่พูดถึงเครดิต/Premium แม้ปุ่มจ่ายจะซ่อนแล้ว"""
+    page = front_page()
+    assert 'id="upgrade-pill" data-buy' in page
+    assert '<p class="up-why" data-buy>' in page
+    assert '<div class="quota mono" data-buy>' in page
