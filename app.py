@@ -4378,10 +4378,14 @@ def _analyze_image_sync(data: bytes, mime: str) -> str:
     chain  = [getattr(_llm, "vision_model", None) or getattr(_llm, "model", None) or "gemini-2.0-flash"]
     chain += list(getattr(_llm, "MODEL_FALLBACK_CHAIN", []) or ["gemini-2.0-flash-lite"])
     models = list(dict.fromkeys(m for m in chain if m))
+    from core.llm_gemini import daily_cap_reached, note_billed
+    if daily_cap_reached("llm"):            # ครบ LLM_DAILY_CAP วันนี้ — ไม่ยิง vision (ผู้เรียกคืนโควตาให้)
+        return _IMAGE_EMPTY
     last = None
     for m in models:
         try:
             resp = _llm.client.models.generate_content(model=m, contents=contents, config=cfg)
+            note_billed("llm")
             break
         except Exception as e:
             last = e

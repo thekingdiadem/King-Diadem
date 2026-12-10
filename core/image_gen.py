@@ -118,10 +118,14 @@ def generate(client, prompt: str, model: str = "") -> tuple[bytes, str]:
     for m in [model or IMAGE_GEN_MODEL] + IMAGE_GEN_FALLBACKS:
         if m and m not in models:
             models.append(m)
+    from core.llm_gemini import daily_cap_reached, note_billed
+    if daily_cap_reached("image"):           # ครบ IMAGE_DAILY_CAP วันนี้ — ไม่ยิงผู้ให้บริการเลย (ผู้เรียกคืนเครดิต)
+        raise ImageGenError("quota", "IMAGE_DAILY_CAP reached")
     last = None
     for m in models:
         try:
             resp = client.models.generate_content(model=m, contents=_GUIDE + prompt, config=cfg)
+            note_billed("image")             # ได้คำตอบกลับ = ถูกคิดเงินแล้ว แม้โมเดลไม่ยอมวาด
         except Exception as e:
             kind = classify(e)
             last = ImageGenError(kind, f"{m}: {type(e).__name__}: {str(e)[:200]}")

@@ -21,7 +21,7 @@
 | 7 | bodhipakkhiya_engine · canon_gate | Pre-execution gate · output validation | 8.1 · A.6 | Art. 15 | มีแล้ว | มีแล้ว | ไม่ส่งเครื่องมือ (tools) ให้โมเดลเลย |
 | 8 | `core/audit_log.py` | Audit trail | A.6.2.8 | Art. 12 · 26(6) | บางส่วน | **มีแล้ว** | append-only + hash chain · `RETENTION_MONTHS = 6` |
 | 9 | Determinism · เทสต์ | Verification & validation | A.6.2.4 | Art. 15 | มีแล้ว (972) | มีแล้ว (5,300+) | `tests/` · ชุดทดสอบปิดตา · ทะเบียนข้อเท็จจริง |
-| 10 | Agent security | Prompt injection · key mgmt · spend limit | A.6 · 8.1 | Art. 15(5) | ยังไม่มี | **บางส่วน** | `tests/test_prompt_injection.py` · หมุน API key · **ยังไม่มี spend limit** |
+| 10 | Agent security | Prompt injection · key mgmt · spend limit | A.6 · 8.1 | Art. 15(5) | ยังไม่มี | **บางส่วน** | `tests/test_prompt_injection.py` · หมุน API key · เพดานต่อวัน `LLM_DAILY_CAP` / `IMAGE_DAILY_CAP` นับทั้งระบบ (`tests/test_llm_count_store.py`) · **ยังต้องตั้งค่าเพดานบน Render** |
 | 11 | Incident reporting | Incident reporting | 10.2 | Art. 73 | ยังไม่มี | **มีแล้ว** | `INCIDENT_RUNBOOK.md` |
 | 12 | Gemini API (vendor) | Supplier management | A.10 | Art. 25 | ยังไม่มี | **มีแล้ว** | `VENDOR_RISK.md` · ตอบจากสมการได้เมื่อ Gemini ล่ม |
 
@@ -35,7 +35,8 @@
 
 ## Gap ที่ต้องปิดต่อ (เรียงตามผลกระทบ)
 
-- [ ] Spend limit: เพดานจำนวนครั้งที่เรียก LLM ต่อวัน เกินแล้วตอบจากสมการแทน (#10)
+- [x] Spend limit ในโค้ด: `LLM_DAILY_CAP` (ข้อความ + วิเคราะห์ภาพ) และ `IMAGE_DAILY_CAP` (สร้างภาพ) นับลงฐานข้อมูล ไม่รีเซ็ตเมื่อเซิร์ฟเวอร์หลับ (#10)
+- [ ] ตั้งค่าเพดานทั้งสองบน Render + budget alert ที่ Google Cloud แล้วเก็บภาพหน้าจอ `/health` เป็นหลักฐาน (#10)
 - [ ] หน้า UI ให้ผู้ดูแลระบบ approve/override และบันทึกลง audit log (#4)
 - [ ] ให้คนตรวจตัวเลขใน registry แล้วเปลี่ยนเป็น verified (ตอนนี้เป็น False ทุกข้อ) — `python scripts/hotline_review.py`
 - [ ] ตรวจเลข clause ISO/IEC 42001 กับตัวมาตรฐานฉบับจริง
