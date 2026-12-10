@@ -862,5 +862,18 @@
 "อ่านคนในเรื่อง":"Đọc về những người trong chuyện",
 "ไล่ทางเลือกที่ยังเหลือ":"Xem các lựa chọn còn lại",
 "เรียบเรียงคำตอบ":"Sắp xếp câu trả lời",
-"เช็กความปลอดภัยก่อนส่ง":"Kiểm tra an toàn trước khi gửi"
+"เช็กความปลอดภัยก่อนส่ง":"Kiểm tra an toàn trước khi gửi",
+"ราคาอาหารล่าสุด (กรมการค้าภายใน)":"Giá thực phẩm mới nhất (Cục Nội thương)",
+"ตอนนี้ดึงราคาจากกรมการค้าภายในไม่ได้ ลองใหม่ภายหลัง":"Hiện không lấy được giá từ Cục Nội thương. Vui lòng thử lại sau.",
+"ดึงข้อมูลใหม่ไม่ได้ — แสดงข้อมูลล่าสุดที่มี":"Không cập nhật được — đang hiển thị dữ liệu mới nhất hiện có",
+"ข้อมูล ณ {d} · ราคาแต่ละตลาดต่างกันได้":"Dữ liệu ngày {d} · giá mỗi chợ có thể khác",
+"ดูทั้งหมด":"Xem tất cả",
+"ขึ้นแรง":"Tăng mạnh",
+"ขึ้น":"Tăng",
+"ทรงตัว":"Ổn định",
+"ลง":"Giảm",
+"ยังเทียบไม่ได้":"Chưa so sánh được",
+"เช็กภัยตรงจุดที่คุณอยู่":"Kiểm tra nguy cơ nơi bạn ở",
+"เช็กราคาอาหารล่าสุด":"Kiểm tra giá thực phẩm mới nhất",
+"ราคาอาหาร":"Giá thực phẩm"
 };

@@ -1164,6 +1164,21 @@ async def get_nearby_places(request: Request, q: str = "", lang: str = "th"):
     return {"ok": ok, "places": rows}
 
 
+# ── หน้า /food: ราคาอาหารจากกรมการค้าภายใน (core/food_prices.py) ─────────────────────────────────────
+# ปลายทางล่ม/ช้า: ตะกร้ามีเส้นตาย 5 วินาที แล้วตอบสถานะตรงๆ (stale / unavailable) ไม่แต่งตัวเลข
+@app.get("/food")
+async def food_page():
+    return FileResponse("static/food.html")
+
+
+@app.get("/api/food-prices")
+async def get_food_prices(request: Request):
+    if not _rate_check("fp|" + _client_ip(request)):
+        return JSONResponse({"ok": False, "error": "rate_limited"}, status_code=429)
+    from core import food_prices
+    return await run_in_threadpool(food_prices.basket)
+
+
 # ── หน้า /give: ส่งประโยคแบบที่คนพิมพ์จริงตอนแย่ๆ → คิวโต๊ะติดป้าย (ชุดทดสอบยังไม่มีข้อความจากผู้ใช้จริงเลย) ──
 @app.get("/give")
 async def give_page():
@@ -2957,6 +2972,18 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
                 nearby_offer = True
     except Exception as e:
         print(f"⚠ nearby: {type(e).__name__}")
+    # ถามเรื่องราคาของกิน/ค่าครองชีพ → ราคาขายปลีกจริงจากกรมการค้าภายใน (core/food_prices.py)
+    # เส้นตายสั้น (CHAT_DEADLINE) — ปลายทางช้าแชทต้องไม่ค้าง · ดึงไม่ได้ก็บอก LYLA ให้ไม่เดาตัวเลข
+    food_info = None
+    try:
+        from core import food_prices as _fp
+        if _fp.wants_food(user_input):
+            _progress.mark("food", "กรมการค้าภายใน")
+            _fr = _fp.basket(deadline=_fp.CHAT_DEADLINE)
+            dis_ctx += " " + _fp.llm_note(_fr)
+            food_info = _fp.chat_card(_fr)
+    except Exception as e:
+        print(f"⚠ food: {type(e).__name__}")
     # เขาขอทางออกเองแล้ว ("หาทางออกที" "ทำยังไงดี") — เดิม LYLA ยังแค่รับฟังแล้วถามกลับ
     # ข้อความสั้นๆ ต่อจากที่เพิ่งขอ ("หาทางออกที" → "เวก้า") ก็ยังเป็นคำขอเดิม
     last_user = next((str(h.get("content") or "") for h in reversed(history if isinstance(history, list) else [])
@@ -3324,6 +3351,8 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
         result["quakes"] = quake_info
     if hazard_info and isinstance(result, dict):
         result["hazards"] = hazard_info
+    if isinstance(result, dict) and food_info:
+        result["food"] = food_info
     if isinstance(result, dict) and nearby_info:
         result["nearby"] = nearby_info
     elif isinstance(result, dict) and nearby_offer:

@@ -862,5 +862,18 @@
 "อ่านคนในเรื่อง":"Leyendo a las personas involucradas",
 "ไล่ทางเลือกที่ยังเหลือ":"Revisando tus opciones",
 "เรียบเรียงคำตอบ":"Armando la respuesta",
-"เช็กความปลอดภัยก่อนส่ง":"Revisión de seguridad antes de enviar"
+"เช็กความปลอดภัยก่อนส่ง":"Revisión de seguridad antes de enviar",
+"ราคาอาหารล่าสุด (กรมการค้าภายใน)":"Precios recientes de alimentos (Depto. de Comercio Interior)",
+"ตอนนี้ดึงราคาจากกรมการค้าภายในไม่ได้ ลองใหม่ภายหลัง":"No se pudieron obtener precios del Depto. de Comercio Interior. Inténtalo más tarde.",
+"ดึงข้อมูลใหม่ไม่ได้ — แสดงข้อมูลล่าสุดที่มี":"No se pudo actualizar — mostrando los últimos datos disponibles",
+"ข้อมูล ณ {d} · ราคาแต่ละตลาดต่างกันได้":"Datos al {d} · los precios varían según el mercado",
+"ดูทั้งหมด":"Ver todo",
+"ขึ้นแรง":"Subida fuerte",
+"ขึ้น":"Sube",
+"ทรงตัว":"Estable",
+"ลง":"Baja",
+"ยังเทียบไม่ได้":"Aún sin comparación",
+"เช็กภัยตรงจุดที่คุณอยู่":"Revisando riesgos donde estás",
+"เช็กราคาอาหารล่าสุด":"Revisando precios de alimentos",
+"ราคาอาหาร":"Precios de alimentos"
 };

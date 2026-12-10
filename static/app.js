@@ -2709,7 +2709,7 @@ function msgEl(m){
   var crisis = loudCrisis(t, m.t);
   var star = m.tr ? '<span class="star" style="color:' + riskColor(t.risk) + '" title="' + _t('ดาวของการตัดสินใจนี้') + '"></span>' : '';
   el.innerHTML = '<div class="who">' + star + '<span class="' + pn[1] + '">' + _t(pn[0]) + '</span><span class="tag">' + esc(tags.join(' · ')) + '</span></div>' +
-    '<div class="bubble">' + telify(key === 'COUNCIL' ? councilFmt(m.t) : fmtReply(m.t)) + '</div>' + (m.dz ? dzCard(m.dz) : '') + (m.img ? imgCard(m) : '') + (m.q ? quakeCard(m.q) : '') + (m.hz ? hazardCard(m.hz) : '') + (m.nb ? nearbyCard(m.nb) : (m.no ? nearbyOffer() : '')) + (crisis ? crisisCard() : quietDoor(t)) + twCard(t) + helpCard(m.l) + survivalCard(m.s) + companionCard(m.c) +
+    '<div class="bubble">' + telify(key === 'COUNCIL' ? councilFmt(m.t) : fmtReply(m.t)) + '</div>' + (m.dz ? dzCard(m.dz) : '') + (m.img ? imgCard(m) : '') + (m.q ? quakeCard(m.q) : '') + (m.hz ? hazardCard(m.hz) : '') + (m.nb ? nearbyCard(m.nb) : (m.no ? nearbyOffer() : '')) + (m.fd ? foodCard(m.fd) : '') + (crisis ? crisisCard() : quietDoor(t)) + twCard(t) + helpCard(m.l) + survivalCard(m.s) + companionCard(m.c) +
     (m.tr && eqStrip(t) ? '<button type="button" class="eqs">' + eqStrip(t) + '</button>' : '') +
     Live.card(m.u) + (m.tr ? reactRow(m) + voteRow(m) : '');
   var eb = el.querySelector('.eqs'); if(eb) eb.addEventListener('click', function(){ showEq(m); });
@@ -3007,7 +3007,7 @@ async function send(textArg){
     if(d.error){ target.msgs.push({ r:'e', t:String(d.error), ts:Date.now() }); toast(String(d.error), true); }
     else{
       var reply = String(d.ai_response || d.pause_reason || d.message || '').replace(/\s*[—–-]+\s*(LYLA\s*[◈✦✧]?|VEGA\s*[◆◇]?|HALT\s*[⬡]?|สภา\s*KING\s*DIADEM\s*✦?)\s*$/gi, '').trim();
-      born = { r:'a', t: reply || '(ไม่มีข้อความตอบกลับ)', p: d.persona || (mode==='vega' ? 'VEGA' : mode==='council' ? 'COUNCIL' : 'LYLA'), tr: traceOf(d, mode, sentState ? state : null), l: d.help_links, q: d.quakes, hz: d.hazards, nb: d.nearby, no: d.nearby_offer === true, c: d.companion, s: d.survival, ts:Date.now() };
+      born = { r:'a', t: reply || '(ไม่มีข้อความตอบกลับ)', p: d.persona || (mode==='vega' ? 'VEGA' : mode==='council' ? 'COUNCIL' : 'LYLA'), tr: traceOf(d, mode, sentState ? state : null), l: d.help_links, q: d.quakes, hz: d.hazards, nb: d.nearby, no: d.nearby_offer === true, fd: d.food, c: d.companion, s: d.survival, ts:Date.now() };
       target.msgs.push(born);
       // แถบโทรเต็มจอเฉพาะคำตอบใหม่ที่เซิร์ฟเวอร์ตัดสินว่าฉุกเฉิน — ไม่ใช่แค่คำตอบที่มีเบอร์ 1323/1669 หรือประวัติเก่าที่เปิดซ้ำ
       if(born.tr && born.tr.mode === 'crisis' && born.tr.cl !== 'distress') showSos();
@@ -3038,7 +3038,7 @@ async function send(textArg){
    คำตอบมาแล้ว ยังเปิดดูย้อนหลังได้ใต้คำตอบ ("ใช้ 5 ขั้น · 2.4 วิ") · ถามไม่ได้ก็เงียบ คำตอบยังมาตามปกติ */
 /* ประกาศแบบ function เพื่อให้ใช้ได้ตั้งแต่ตอนโหลดแชทเก่าจากเครื่อง (ก่อนบรรทัดของ Live จะทำงาน) */
 function liveClean(st){
-  var K = /^(receive|risk|quakes|hazards|numbers|story|people|health|options|ai|safety)$/;
+  var K = /^(receive|risk|quakes|hazards|nearby|food|numbers|story|people|health|options|ai|safety)$/;
   return (Array.isArray(st) ? st : []).filter(function(x){ return x && K.test(x.stage || x.k); }).slice(0, 16).map(function(x){
     return { k: x.stage || x.k, n: String(x.note || x.n || '').slice(0, 80), at: Math.max(0, Math.min(600, +(x.at) || 0)) };
   });
@@ -3046,6 +3046,7 @@ function liveClean(st){
 var Live = {
   STEP: { receive: ['รับเรื่องแล้ว', 'input guard'], risk: ['ดูว่ามีอะไรด่วนไหม', 'kernel_voice'],
           quakes: ['เช็กแผ่นดินไหวล่าสุด', 'quakes'], hazards: ['เช็กภัยพิบัติทั่วโลก', 'hazards'],
+          nearby: ['เช็กภัยตรงจุดที่คุณอยู่', 'Open-Meteo · USGS · GDACS'], food: ['เช็กราคาอาหารล่าสุด', 'กรมการค้าภายใน'],
           numbers: ['คิดตัวเลขให้', 'engine_bridge'], story: ['ทวนเรื่องที่เล่า', 'story_check'], people: ['อ่านคนในเรื่อง', 'person_reading'],
           health: ['ตรวจเรื่องสุขภาพ', 'bio · drug · lab'], options: ['ไล่ทางเลือกที่ยังเหลือ', 'decision engine'],
           ai: ['เรียบเรียงคำตอบ', 'gemini'], safety: ['เช็กความปลอดภัยก่อนส่ง', 'safety line'] },
@@ -3175,6 +3176,26 @@ function nearbyCard(r){
   });
   return h + '<p class="qk-f"><a href="/nearby" target="_blank" rel="noopener">' + esc(_t('ดูทางเลือกและคำแนะนำเต็ม')) + '</a> · ' +
     '<button type="button" class="link-btn" data-geo-stop>' + esc(_t('เลิกใช้ตำแหน่ง')) + '</button></p></div>';
+}
+/* ราคาอาหารจริงจากกรมการค้าภายใน (core/food_prices.py) — ดึงไม่ได้ก็บอกตรงๆ ไม่มีตัวเลขแต่ง */
+var FD_MOVE = { spike: 'ขึ้นแรง', up: 'ขึ้น', steady: 'ทรงตัว', down: 'ลง', unknown: 'ยังเทียบไม่ได้' };
+function foodCard(r){
+  if(!r || typeof r !== 'object') return '';
+  var en = !!(window.KD_I18N && KD_I18N.get() && KD_I18N.get() !== 'th');
+  var h = '<div class="qk fd"><b>' + kdIcon('spark') + ' ' + esc(_t('ราคาอาหารล่าสุด (กรมการค้าภายใน)')) + '</b>';
+  var rows = Array.isArray(r.items) ? r.items : [];
+  if(r.state === 'unavailable' || !rows.length){
+    return h + '<p>' + esc(_t('ตอนนี้ดึงราคาจากกรมการค้าภายในไม่ได้ ลองใหม่ภายหลัง')) + '</p></div>';
+  }
+  if(r.state === 'stale') h += '<p class="qk-f">' + esc(_t('ดึงข้อมูลใหม่ไม่ได้ — แสดงข้อมูลล่าสุดที่มี')) + '</p>';
+  rows.forEach(function(x){
+    var mv = FD_MOVE[x.move] ? x.move : 'unknown';
+    var pct = (typeof x.change_pct === 'number') ? ' ' + (x.change_pct > 0 ? '+' : '') + x.change_pct.toFixed(1) + '%' : '';
+    h += '<div class="qk-r' + (mv === 'spike' ? ' big' : '') + '"><span class="qk-m">•</span><span>' + esc(String(en && x.name_en ? x.name_en : x.name || '')) + ' · ' +
+      esc(Number(x.price).toLocaleString()) + ' ' + esc(String(x.unit || '')) + '<i> · ' + esc(_t(FD_MOVE[mv])) + esc(pct) + '</i></span></div>';
+  });
+  return h + '<p class="qk-f">' + esc(_t('ข้อมูล ณ {d} · ราคาแต่ละตลาดต่างกันได้', { d: String(r.as_of || '') })) +
+    ' · <a href="/food" target="_blank" rel="noopener">' + esc(_t('ดูทั้งหมด')) + '</a></p></div>';
 }
 function nearbyOffer(){
   if(GeoShare.get() || !navigator.geolocation) return '';

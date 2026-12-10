@@ -17,7 +17,7 @@ import threading
 import time
 
 STAGES = ("receive", "risk", "numbers", "people", "options", "ai", "safety")     # 7 ขั้นหลัก (วงแหวน /saturn · ดาวเดินทาง)
-EXTRA = ("quakes", "hazards", "story", "health")   # เครื่องมือที่ใช้เฉพาะบางข้อความ — ขึ้นใต้แชทเมื่อใช้จริงเท่านั้น
+EXTRA = ("quakes", "hazards", "nearby", "food", "story", "health")   # เครื่องมือที่ใช้เฉพาะบางข้อความ — ขึ้นใต้แชทเมื่อใช้จริงเท่านั้น
 KNOWN = STAGES + EXTRA
 NOTE_MAX = 80                                      # หมายเหตุสั้นๆ ที่ระบบเขียนเอง (ไม่ใช่ข้อความของผู้ใช้)
 KEEP_SECONDS = 120
