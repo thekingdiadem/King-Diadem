@@ -1114,6 +1114,56 @@ async def post_answer_report(request: Request, data: dict):
     return r if r.get("ok") else JSONResponse(r, status_code=400)
 
 
+# ── หน้า /nearby: เตือนภัยตรงจุดที่ผู้ใช้อยู่ หรือกำลังจะไป (core/geo_risk.py) ─────────────────────────
+# ตำแหน่งปัดเป็นช่อง 0.1° ก่อนใช้ · ไม่บันทึกลงฐานข้อมูล · ไม่พิมพ์ลง log · ใช้ได้โดยไม่ต้องล็อกอินและไม่มี AI
+@app.get("/nearby")
+async def nearby_page():
+    return FileResponse("static/nearby.html")
+
+
+def _nearby_lang(data: dict) -> str:
+    lang = data.get("lang") if isinstance(data.get("lang"), str) else "th"
+    return lang if lang in ("th", "en", "ja", "zh", "ko", "es", "vi") else "en"
+
+
+@app.post("/api/nearby")
+async def post_nearby(request: Request, data: dict):
+    if not _rate_check("nb|" + _client_ip(request)):
+        return JSONResponse({"ok": False, "error": "rate_limited"}, status_code=429)
+    from core import geo_risk
+    data = data if isinstance(data, dict) else {}
+    r = await run_in_threadpool(geo_risk.assess, data.get("lat"), data.get("lon"), _nearby_lang(data))
+    return r if r.get("ok") else JSONResponse(r, status_code=400)
+
+
+@app.post("/api/nearby/trip")
+async def post_nearby_trip(request: Request, data: dict):
+    """ต้นทาง → ปลายทาง: ภัยของทั้งสองจุด + คำแนะนำหนึ่งอย่าง (ทางที่ย้อนกลับได้มาก่อน)"""
+    if not _rate_check("nb|" + _client_ip(request)):
+        return JSONResponse({"ok": False, "error": "rate_limited"}, status_code=429)
+    from core import geo_risk
+    data = data if isinstance(data, dict) else {}
+    a, b = data.get("from"), data.get("to")
+    if not isinstance(a, dict) or not isinstance(b, dict):
+        return JSONResponse({"ok": False, "error": "bad_location"}, status_code=400)
+    lang = _nearby_lang(data)
+    here = await run_in_threadpool(geo_risk.assess, a.get("lat"), a.get("lon"), lang)
+    there = await run_in_threadpool(geo_risk.assess, b.get("lat"), b.get("lon"), lang)
+    if not (here.get("ok") and there.get("ok")):
+        return JSONResponse({"ok": False, "error": "bad_location"}, status_code=400)
+    return {"ok": True, "here": here, "there": there, "trip": geo_risk.compare(here, there)}
+
+
+@app.get("/api/nearby/places")
+async def get_nearby_places(request: Request, q: str = "", lang: str = "th"):
+    """พิมพ์ชื่อเมืองแทนการเปิด GPS — ส่งต่อไปค้นที่ Open-Meteo (core/local_weather.places)"""
+    if not _rate_check("nb|" + _client_ip(request)):
+        return JSONResponse({"ok": False, "error": "rate_limited"}, status_code=429)
+    from core import local_weather
+    ok, rows = await run_in_threadpool(local_weather.places, q, lang)
+    return {"ok": ok, "places": rows}
+
+
 # ── หน้า /give: ส่งประโยคแบบที่คนพิมพ์จริงตอนแย่ๆ → คิวโต๊ะติดป้าย (ชุดทดสอบยังไม่มีข้อความจากผู้ใช้จริงเลย) ──
 @app.get("/give")
 async def give_page():

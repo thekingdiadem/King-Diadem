@@ -3139,8 +3139,12 @@ function survivalCard(k){
   if(typeof k !== 'string' || !/^[a-z]{2,12}$/.test(k)) return '';
   var en = window.KD_I18N && KD_I18N.get() !== 'th';
   return '<a class="surv" href="/survival' + (en ? '?lang=en' : '') + '#' + k + '" target="_blank" rel="noopener">' + kdIcon('book') + ' ' +
-    esc(_t('คู่มือเอาชีวิตรอดฉบับเต็ม — ก่อน ระหว่าง หลังเกิดภัย')) + '</a>';
+    esc(_t('คู่มือเอาชีวิตรอดฉบับเต็ม — ก่อน ระหว่าง หลังเกิดภัย')) + '</a>' +
+    (NEARBY_HAZ.indexOf(k) >= 0 ? '<a class="surv" href="/nearby" target="_blank" rel="noopener">' + kdIcon('pin') + ' ' +
+      esc(_t('เช็กภัยตรงจุดที่คุณอยู่ หรือกำลังจะไป')) + '</a>' : '');
 }
+/* ภัยที่ขึ้นกับพื้นที่ → ลิงก์หน้า /nearby (core/geo_risk.py) · โรคระบาด สงคราม เอลนีโญ ไม่ขึ้นกับจุดที่ยืน ไม่ต้องโชว์ */
+var NEARBY_HAZ = ['quake', 'tsunami', 'flood', 'storm', 'wildfire', 'heat', 'haze', 'lightning', 'volcano', 'landslide'];
 /* ชวนให้มีคนจริงข้างๆ (core/companion.py) — ขึ้นเมื่อคุยเรื่องหนักใจเรื่องเดิมถี่ผิดปกติ วันละครั้ง */
 function companionCard(c){
   if(!c || !c.th) return '';

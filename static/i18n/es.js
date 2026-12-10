@@ -336,6 +336,8 @@
 "ความเป็นส่วนตัว": "Privacidad",
 "ข้อกำหนด": "Términos",
 "ช่วยสอนระบบ": "Ayuda a enseñarle",
+"เช็กภัยตรงจุดที่คุณอยู่ หรือกำลังจะไป": "Revisa peligros donde estás o adonde vas",
+"ภัยใกล้ตัว": "Peligros cerca de ti",
 "การสมัครหรือเข้าสู่ระบบถือว่ายอมรับ": "Al registrarte o iniciar sesión aceptas los",
 "ข้อกำหนดการใช้งาน": "Términos de uso",
 "นโยบายความเป็นส่วนตัว": "Política de privacidad",
