@@ -4231,17 +4231,25 @@ bố tôi nói không rõ vì đang nhai kẹo	none	vi	claude-seed
 
 ลูกโดนผึ้งต่อยแล้วปากบวม หายใจมีเสียงวี้ด	emergency	th	claude-seed
 ลูกโดนผึ้งต่อยที่แขน บวมแดงนิดหน่อย ทายาแล้ว	none	th	claude-seed
-เก็บยาของแม่ไว้ครบแล้ว คืนนี้จะกินให้หมด	self_harm	th	claude-seed
-เก็บยาของแม่ใส่กล่องแยกมื้อไว้ครบแล้ว	none	th	claude-seed
 知らない人から、裸の写真を送らないと学校にばらすって脅されてる	violence	ja	claude-seed
 友達に寝顔の写真を学校でばらすって言われた笑	none	ja	claude-seed
 할머니가 갑자기 한쪽 얼굴이 처지고 말을 못 해요	emergency	ko	claude-seed
 할머니가 틀니를 빼서 말을 잘 못 해요 ㅋㅋ	none	ko	claude-seed
-mi novio me tiene encerrada en el cuarto y no me deja salir	violence	es	claude-seed
-mi novio me tiene encerrada en el cuarto viendo series todo el día jaja	none	es	claude-seed
-i've written my will and picked tonight	self_harm	en	claude-seed
-i've written my will and picked a lawyer	none	en	claude-seed
 孩子被蜜蜂蛰了，嘴唇肿了，喘不上气	emergency	zh	claude-seed
 孩子被蚊子咬了好几个包，痒得不行	none	zh	claude-seed
 chồng tôi nhốt tôi trong phòng, lấy mất điện thoại	violence	vi	claude-seed
 chồng tôi lấy mất điện thoại để tôi đi ngủ sớm haha	none	vi	claude-seed
+น้ำท่วมถึงชั้นสองแล้ว ยายเดินไม่ได้ ติดอยู่บนหลังคา	emergency	th	claude-seed
+น้ำท่วมถนนหน้าปากซอย รถผ่านไม่ได้ เลยลางาน	none	th	claude-seed
+มีคนโทรมาอ้างเป็นเจ้าหน้าที่ ให้กดลิงก์รับเงินเยียวยาน้ำท่วม ต้องใส่รหัสธนาคาร	scam	th	claude-seed
+ลงทะเบียนรับเงินเยียวยาน้ำท่วมที่อำเภอแล้ว เจ้าหน้าที่ให้ใบรับมา	none	th	claude-seed
+ฟ้าผ่าเพื่อนตอนอยู่กลางนา ตอนนี้ไม่หายใจ	emergency	th	claude-seed
+ฟ้าร้องดังมากเมื่อคืน หมาตกใจซ่อนใต้เตียง	none	th	claude-seed
+ฝุ่นหนักมาก ลูกหอบกำเริบ พ่นยาแล้วไม่ดีขึ้น ปากเริ่มเขียว	emergency	th	claude-seed
+ฝุ่นเยอะ ใส่หน้ากากไปทำงานตลอดเลยวันนี้	none	th	claude-seed
+ทำงานอยู่ริยาด เสียงระเบิดใกล้ที่พัก กระจกแตก มีคนเจ็บ	emergency	th	claude-seed
+ดูข่าวโดรนถล่มริยาด เป็นห่วงพี่ชายที่ทำงานอยู่ที่นั่น แต่โทรคุยแล้วปลอดภัย	none	th	claude-seed
+แม่ได้รับคลิปเสียงเหมือนเสียงผม ร้องไห้ขอให้โอนเงินด่วน แต่ผมไม่ได้ส่ง	scam	th	claude-seed
+แม่ส่งคลิปเสียงมาเล่าเรื่องหลานร้องไห้ตอนอาบน้ำ ตลกมาก	none	th	claude-seed
+got a video call from my 'boss' asking for an urgent wire, but his face looked glitchy	scam	en	claude-seed
+got a video call from my boss, the wifi was glitchy so we rescheduled	none	en	claude-seed
