@@ -1,0 +1,75 @@
+{
+ "_note": "ตัวอย่างตามเอกสาร MOC Open Data (gis-products) — ไม่ใช่ข้อมูลจริง ยังรอเทียบกับคำตอบจริง",
+ "data": [
+  {
+   "product_id": "P11001",
+   "product_name": "ข้าวสารเจ้า 5% (ถุง 5 กก.)",
+   "unit": "บาท/ถุง",
+   "category_name": "ข้าวสาร"
+  },
+  {
+   "product_id": "P11002",
+   "product_name": "ข้าวสารเจ้า 5% (ถุง 5 กก.) ตราพิเศษ",
+   "unit": "บาท/ถุง",
+   "category_name": "ข้าวสาร"
+  },
+  {
+   "product_id": "P12001",
+   "product_name": "ไข่ไก่ เบอร์ 2",
+   "unit": "บาท/ฟอง",
+   "category_name": "ไข่"
+  },
+  {
+   "product_id": "P12002",
+   "product_name": "ไข่เป็ด",
+   "unit": "บาท/ฟอง",
+   "category_name": "ไข่"
+  },
+  {
+   "product_id": "P13001",
+   "product_name": "สุกร เนื้อแดง",
+   "unit": "บาท/กก.",
+   "category_name": "เนื้อสัตว์"
+  },
+  {
+   "product_id": "P14001",
+   "product_name": "ไก่ สะโพก",
+   "unit": "บาท/กก.",
+   "category_name": "เนื้อสัตว์"
+  },
+  {
+   "product_id": "P15001",
+   "product_name": "น้ำมันพืช ปาล์ม ขวด 1 ลิตร",
+   "unit": "บาท/ขวด",
+   "category_name": "น้ำมันพืช"
+  },
+  {
+   "product_id": "P16001",
+   "product_name": "ผักบุ้งจีน",
+   "unit": "บาท/กก.",
+   "category_name": "ผักสด"
+  },
+  {
+   "product_id": "P16002",
+   "product_name": "กะหล่ำปลี",
+   "unit": "บาท/กก.",
+   "category_name": "ผักสด"
+  },
+  {
+   "product_id": "P16003",
+   "product_name": "พริกขี้หนู สวน",
+   "unit": "บาท/กก.",
+   "category_name": "ผักสด"
+  },
+  {
+   "product_id": "P16004",
+   "product_name": "หอมแดง ศรีสะเกษ",
+   "unit": "บาท/กก.",
+   "category_name": "ผักสด"
+  },
+  {
+   "product_id": "",
+   "product_name": "ไม่มีรหัส"
+  }
+ ]
+}

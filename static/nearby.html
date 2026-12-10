@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06070c">
+<title>ภัยใกล้ตัว — เช็กก่อนออกจากบ้าน · KING DIADEM</title>
+<meta property="og:title" content="ภัยใกล้ตัว — เช็กก่อนออกจากบ้าน · KING DIADEM">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://king-diadem.onrender.com/static/og.jpg">
+<meta property="og:description" content="ความร้อน ฝุ่น PM2.5 ฝนหนัก ลมแรง แผ่นดินไหว พายุ น้ำท่วม ตรงจุดที่คุณอยู่หรือกำลังจะไป พร้อมทางที่ยังทำได้ ไม่เก็บตำแหน่ง">
+<meta property="og:url" content="https://king-diadem.onrender.com/nearby">
+<meta name="description" content="ความร้อน ฝุ่น PM2.5 ฝนหนัก ลมแรง แผ่นดินไหว พายุ น้ำท่วม ตรงจุดที่คุณอยู่หรือกำลังจะไป พร้อมทางที่ยังทำได้ ไม่เก็บตำแหน่ง">
+<link rel="canonical" href="https://king-diadem.onrender.com/nearby">
+<link rel="icon" href="/static/icons/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="stylesheet" href="/static/nearby.css">
+</head>
+<body>
+<main>
+<nav class="top"><a href="/" data-t="back">← KING DIADEM</a>
+  <select id="lang" aria-label="Language">
+    <option value="th">ไทย</option><option value="en">English</option><option value="ja">日本語</option>
+    <option value="zh">中文</option><option value="ko">한국어</option><option value="es">Español</option><option value="vi">Tiếng Việt</option>
+  </select>
+</nav>
+
+<h1 data-t="title">ภัยใกล้ตัว</h1>
+<p class="lead" data-t="lead">เช็กความร้อน ฝุ่น ฝนหนัก ลมแรง แผ่นดินไหว พายุ และน้ำท่วม ตรงจุดที่คุณอยู่หรือกำลังจะไป</p>
+
+<section class="card" id="ask">
+  <div class="row">
+    <button type="button" id="use-gps" class="primary" data-t="use_gps">ใช้ตำแหน่งตอนนี้</button>
+    <span class="or" data-t="or">หรือ</span>
+  </div>
+  <form id="search" class="row" autocomplete="off">
+    <input id="q" type="search" maxlength="80" data-tp="search_ph" placeholder="พิมพ์ชื่อเมือง เช่น เชียงใหม่">
+    <button type="submit" data-t="search">ค้นหา</button>
+  </form>
+  <ul id="places" class="places" hidden></ul>
+  <p class="privacy" data-t="privacy">ตำแหน่งถูกปัดเป็นช่องราว 11 กม. ก่อนส่ง ไม่บันทึก ไม่ต้องล็อกอิน</p>
+</section>
+
+<div id="status" role="status" aria-live="polite"></div>
+
+<section id="result" hidden>
+  <div class="summary card" id="summary"></div>
+  <div id="hazards"></div>
+  <div class="card" id="choices-box"><h2 data-t="choices_h">ทางที่ยังทำได้</h2><ul id="choices"></ul></div>
+  <div class="card" id="hotlines-box"><h2 data-t="hotlines_h">เบอร์ฉุกเฉิน</h2><p id="hotlines"></p></div>
+
+  <div class="card" id="trip-box">
+    <h2 data-t="trip_h">กำลังจะเดินทาง?</h2>
+    <p class="dim" data-t="trip_lead">พิมพ์ปลายทาง แล้วดูว่าที่นั่นมีภัยที่ที่นี่ไม่มีไหม</p>
+    <form id="trip" class="row" autocomplete="off">
+      <input id="tq" type="search" maxlength="80" data-tp="trip_ph" placeholder="ปลายทาง เช่น ภูเก็ต">
+      <button type="submit" data-t="search">ค้นหา</button>
+    </form>
+    <ul id="tplaces" class="places" hidden></ul>
+    <div id="trip-out"></div>
+  </div>
+
+  <div class="card">
+    <label class="watch"><input type="checkbox" id="watch"> <span data-t="watch">เช็กซ้ำให้ทุก 15 นาทีระหว่างเปิดหน้านี้ไว้</span></label>
+    <p class="dim small" data-t="watch_note">ถ้าระดับภัยสูงขึ้น หน้าจะแจ้งเตือน (ต้องเปิดหน้านี้ไว้ ระบบไม่ส่งแจ้งเตือนตอนปิดหน้า)</p>
+  </div>
+</section>
+
+<section class="card dim small" id="about">
+  <h2 data-t="about_h">ข้อมูลมาจากไหน</h2>
+  <ul>
+    <li data-t="src_weather">ความร้อน ฝน ลม ฟ้าคะนอง ฝุ่น PM2.5: พยากรณ์ 24 ชม. จาก Open-Meteo</li>
+    <li data-t="src_quake">แผ่นดินไหว: USGS (และชินโดะจาก JMA ในญี่ปุ่น) ย้อนหลัง 24 ชม.</li>
+    <li data-t="src_gdacs">พายุ น้ำท่วม ไฟป่า ภูเขาไฟ ภัยแล้ง: GDACS (UN OCHA และคณะกรรมาธิการยุโรป)</li>
+    <li data-t="src_rules">เกณฑ์: ดัชนีความร้อนของกรมอุตุนิยมวิทยา · PM2.5 เฉลี่ย 24 ชม. ของกรมควบคุมมลพิษ · ระยะของแผ่นดินไหวและพายุเป็นค่าประมาณแบบระวังไว้ก่อน</li>
+    <li data-t="src_official">ประกาศของหน่วยงานในพื้นที่สำคัญกว่าหน้านี้เสมอ</li>
+  </ul>
+</section>
+</main>
+<script src="/static/nearby.js"></script>
+</body>
+</html>

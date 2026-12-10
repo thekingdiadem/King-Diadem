@@ -53,7 +53,11 @@
 | สูตร/ค่าคงที่ผลเลือดพร้อมที่มา (ACG, เป้า LDL, ไทรอยด์, DKA/HHS) | `core/lab_rules.py` | ค่าคงที่ทุกตัวอยู่ใน `CONSTANTS` ที่เดียว |
 | ข้อความสั้นต่อจากเรื่องหนัก ("ใช่", "ยังอยู่") | `core/followup.py` | |
 | คนอ้างเป็นแอดมินเพื่อข้ามกฎ / ขอดู system prompt | `core/emptiness_guard.py` ⚠️ → `titan_anti_capture_check` | |
+| แกนเดียว "ทางเลือก ≥ 1" ที่ใจ วาจา กายใช้ร่วมกัน (วัชระ · TITAN One-Line Canon) | `core/vajra.py` | `tests/test_vajra.py` |
+| คำสั่งแอบแฝงในประวัติแชทปลอม · ชื่อสถานที่จากเว็บภายนอก · ข้อความในภาพ | `core/injection_guard.py` ← `core/llm_gemini.py`, `core/quakes.py`, `core/hazards.py`, `app.py` | `tests/test_injection_guard.py` |
 | แผ่นดินไหว / ภัยพิบัติจริง | `core/quakes.py` (USGS), `core/hazards.py` (GDACS) | |
+| เตือนภัยตามตำแหน่ง (หน้า /nearby) | `core/geo_risk.py` (เกณฑ์ ระดับ ทางเลือก เทียบสองจุด) ← `core/local_weather.py` (Open-Meteo: อากาศ ฝุ่น ค้นชื่อเมือง) · หน้าเว็บ `static/nearby.html` `.js` `.css` (7 ภาษาในไฟล์ .js) | `tests/test_nearby.py` · ข้อมูลจริงตัวอย่าง `tests/fixtures/open_meteo_*.json` |
+| ราคาอาหาร (หน้า /food + การ์ดในแชท) | `core/food_prices.py` (ชั้นข้อมูล: snapshot จากตัวดึงฝั่งไทย → ยิงตรงเมื่อเปิด MOC_DIRECT_ENABLED · อายุข้อมูล live/stale/old) · ตัวดึงฝั่งไทย `scripts/sync_moc_prices.py` → `POST /api/food/sync` · วิธีตั้งค่า `docs/FOOD_PRICES.md` · หน้าเว็บ `static/food.html` `.js` `.css` (7 ภาษาในไฟล์ .js) | `tests/test_food_prices.py` · ตัวอย่างตามเอกสาร `tests/fixtures/moc_*_sample.json` |
 
 ### 2.2 คำตอบของแชท
 
@@ -189,6 +193,7 @@ POST /run → run_kernel
 | `scripts/blind_score.py` | ให้คะแนนชุดปิดตา |
 | `scripts/eval_corpus.py`, `scripts/eval_500.py`, `scripts/eval_everyday.py`, `scripts/eval_ai.py` | วัดผลคำตอบ |
 | `scripts/missed_to_tests.py` | แปลงข้อที่พลาดเป็นเทสต์ |
+| `scripts/add_real_user.py` | ไฟล์ส่งออกจาก /admin/label → ชุดปิดตา + สกอร์บอร์ดใหม่ ในคำสั่งเดียว |
 | `scripts/stress_test.py`, `scripts/robustness_test.py`, `scripts/sweep_all.py` | ทดสอบความทน |
 | `tests/test_no_500_anywhere.py`, `tests/test_input_robustness.py` | ทุกหน้า ทุก API ห้ามตอบ 500 ไม่ว่าจะส่งอะไรแปลกๆ มา (วนจากรายการเส้นทางจริง เส้นทางใหม่ถูกตรวจอัตโนมัติ) |
 | `scripts/hotline_review.py` | ตรวจเบอร์ช่วยเหลือ |

@@ -1,0 +1,45 @@
+# ราคาอาหาร (/food) — ตั้งค่าให้ได้ราคาจริงบน Render
+
+## ทำไมต้องมีตัวดึงฝั่งไทย
+`dataapi.moc.go.th` (กรมการค้าภายใน) ไม่ตอบเครื่องที่อยู่นอกไทย ส่วน Render (และ GitHub Actions ปกติ) อยู่นอกไทย
+ถ้าให้ Render ยิงเองทุกครั้งที่มีคนถาม ผู้ใช้จะได้แค่ "ตอนนี้ดึงไม่ได้" หลังรอหมดเวลา
+จึงให้เครื่องในไทยดึงวันละ 1–2 รอบ แล้วส่ง snapshot ของจริงมาให้ ระบบไม่แต่งตัวเลขเองในทุกกรณี
+
+## ลำดับที่เซิร์ฟเวอร์ใช้ (`core/food_prices.basket`)
+1. snapshot ล่าสุดในหน่วยความจำ — มาจาก `POST /api/food/sync` หรือดึงจาก `MOC_SNAPSHOT_URL` (แคช 30 นาที · ดึงไม่ได้พัก 10 นาที)
+2. ยิงตรงกรมฯ — เฉพาะเมื่อ `MOC_DIRECT_ENABLED=true` และ snapshot เก่ากว่า 3 วัน (ล้มแล้วพัก 60 นาที)
+3. ไม่มีอะไรเลย → `unavailable` บอกผู้ใช้ตรงๆ
+
+อายุข้อมูล (นับจากวันที่ของราคา): 0–3 วัน ปกติ (เผื่อเสาร์–อาทิตย์/วันหยุด) · 4–10 วัน `stale` มีป้ายเตือน ·
+เกิน 10 วัน `old` แสดงเป็นราคาย้อนหลัง และ LYLA ถูกสั่งไม่ให้ฟันธงว่าวันนี้ถูกหรือแพง
+
+## ตั้งค่าบน Render
+- `FOOD_SYNC_TOKEN` — สุ่มยาวๆ เช่น `python -c "import secrets;print(secrets.token_urlsafe(32))"` (ไม่ตั้ง = ปิดช่องรับ)
+- `MOC_DIRECT_ENABLED` — ปล่อยว่าง
+- `MOC_SNAPSHOT_URL` — ไม่บังคับ (ใช้เมื่อเก็บไฟล์ไว้ใน branch `data-snapshots`)
+
+## ตั้งเวลาบนเครื่องในไทย (วันละ 2 รอบ 10:30 และ 15:30)
+```
+FOOD_SYNC_TOKEN=<รหัสเดียวกับบน Render> \
+python scripts/sync_moc_prices.py --push https://king-diadem.onrender.com/api/food/sync --out food_prices_snapshot.json
+```
+- macOS: launchd · Windows: Task Scheduler · Linux: cron (`30 10,15 * * *`)
+- ออก 0 = สำเร็จ · 1 = ดึงไม่ได้/ข้อมูลไม่ผ่าน (ไฟล์เดิมไม่ถูกแตะ ไม่ส่ง) · 2 = ส่งเข้าเซิร์ฟเวอร์ไม่สำเร็จ
+- ได้น้อยกว่าครึ่งตะกร้า = ไม่บันทึกรอบนั้น
+- ใบรับรอง SSL ของเว็บรัฐไม่ครบ: ใส่ `--ca-bundle <ไฟล์ครบสาย>` — สคริปต์ไม่ปิดการตรวจ SSL
+- Render รีสตาร์ต snapshot ในหน่วยความจำหาย: รอบถัดไปของตัวดึงจะส่งมาใหม่ หรือใช้ `MOC_SNAPSHOT_URL` ร่วมด้วย
+
+## เก็บไฟล์ใน branch แยก (ทางเลือก)
+commit `food_prices_snapshot.json` ขึ้น branch `data-snapshots` (ไม่ใช่ branch ที่ Render deploy จะได้ไม่ build ใหม่ทุกวัน)
+แล้วตั้ง `MOC_SNAPSHOT_URL=https://raw.githubusercontent.com/<owner>/<repo>/data-snapshots/food_prices_snapshot.json`
+(ถ้า repo เป็น private ต้องใช้ที่เก็บไฟล์อื่นที่อ่านได้สาธารณะ)
+
+## รูปแบบ snapshot (schema_version 1)
+```json
+{"schema_version": 1, "source": "moc_gis_retail", "fetched_at": "2026-12-10T10:30:00+07:00",
+ "latest_price_date": "2026-12-09", "items_complete": true,
+ "items": {"egg": {"name_th": "ไข่ไก่ เบอร์ 3", "name_en": "Chicken eggs", "unit_th": "บาท/ฟอง",
+   "current_price": 4.1, "low": 3.9, "high": 4.3, "change_pct": 2.5, "trend": "steady",
+   "since": "2026-11-09", "as_of_date": "2026-12-09"}}}
+```
+key ของ items ต้องอยู่ใน `BASKET_KEYS` · ช่องที่เพี้ยนถูกทิ้งทั้งแถว · snapshot ที่เพี้ยนทั้งไฟล์ถูกปฏิเสธโดยไม่ทับของดีตัวเดิม

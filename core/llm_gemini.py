@@ -1093,7 +1093,8 @@ def scrub_secrets(text: str, record: bool = False) -> str:
 
 def _build_contents(history: list, user_input: str, ctx_note: str = "") -> list:
     contents = []
-    history = history if isinstance(history, list) else []
+    from core.injection_guard import clean_history     # ประวัติมาจากเบราว์เซอร์ — ตัดรอบที่มีคำสั่งแอบแฝง
+    history = clean_history(history)
     for turn in history[-8:]:
         if not isinstance(turn, dict) or turn.get("role") not in ("user", "assistant", "model"):
             continue

@@ -81,6 +81,10 @@ TWA_SHA256=<ลายนิ้วมือจาก Play App Signing>,<ลาย
 | ประวัติการซื้อ (Purchase history) | ✔ ยอดเครดิต/แพ็กเกจ ไม่มีเลขบัตร | ✘ (Stripe เป็น service provider) | เลือกได้ | การชำระเงิน |
 | IP address (ใน Device or other IDs) | ✔ นับโควตาฟรี/กันส่งถี่ เก็บระยะสั้น | ✘ | จำเป็น | ป้องกันการใช้งานผิด |
 | App interactions (ปุ่มช่วยได้/ไม่ช่วย · สถิติรายวัน) | ✔ ไม่ระบุตัวตน | ✘ | จำเป็น | วิเคราะห์ |
+| ตำแหน่งโดยประมาณ (Approximate location) — หน้า /nearby | ✔ แต่ **processed ephemerally** (ปัดเป็นช่อง ~11 กม. · ไม่บันทึก) | ✔ ช่องที่ปัดแล้วส่งให้ Open-Meteo (service provider) | เลือกได้ | ฟังก์ชันของแอป (เตือนภัย) |
+
+> ตำแหน่ง: Play ถือว่า "เก็บ" ทุกครั้งที่ข้อมูลออกจากเครื่อง แม้ไม่บันทึก จึงต้องติ๊ก Approximate location และติ๊ก "processed ephemerally" ·
+> ไม่ต้องติ๊ก Precise location เพราะปัดในเครื่องก่อนส่งเสมอ (`static/nearby.js` · `round1`) · ตรวจด้วย `tests/test_nearby.py`
 
 - **Data is encrypted in transit:** ใช่ (HTTPS ทั้งหมด)
 - **Users can request data deletion:** ใช่ — ลบเองในแอป + `https://king-diadem.onrender.com/privacy#delete`
@@ -122,7 +126,8 @@ TWA_SHA256=<ลายนิ้วมือจาก Play App Signing>,<ลาย
 2. ใช้โครงการ **User Choice Billing / alternative billing** ที่ Google เปิดในบางประเทศ (ต้องสมัครแยก)
 3. ต่อ Google Play Billing ผ่าน Digital Goods API (งานโค้ดเพิ่ม)
 
-> ยังไม่ได้ทำในโค้ด — รอเจ้าของโปรเจกต์เลือกทาง
+> **เลือกทาง 1 (แอปฟรีล้วน) แล้ว** — ในแอปซ่อนทุกอย่างที่ติด `data-buy` (การ์ดจ่ายเงิน · ปุ่ม "▲ อัปเกรด" · ข้อความและราคาในกล่องอัปเกรด)
+> หน้า wallet เด้งกลับหน้าแรก · บนเว็บซื้อได้ตามเดิม · ตรวจด้วย `tests/test_play_store.py`
 
 ## หลังเปิดตัว
 

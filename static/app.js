@@ -2720,7 +2720,7 @@ function msgEl(m){
   var crisis = loudCrisis(t, m.t);
   var star = m.tr ? '<span class="star" style="color:' + riskColor(t.risk) + '" title="' + _t('ดาวของการตัดสินใจนี้') + '"></span>' : '';
   el.innerHTML = '<div class="who">' + star + '<span class="' + pn[1] + '">' + _t(pn[0]) + '</span><span class="tag">' + esc(tags.join(' · ')) + '</span></div>' +
-    '<div class="bubble">' + telify(key === 'COUNCIL' ? councilFmt(m.t) : fmtReply(m.t)) + '</div>' + (m.dz ? dzCard(m.dz) : '') + (m.img ? imgCard(m) : '') + (m.q ? quakeCard(m.q) : '') + (m.hz ? hazardCard(m.hz) : '') + (crisis ? crisisCard() : quietDoor(t)) + twCard(t) + helpCard(m.l) + survivalCard(m.s) + companionCard(m.c) +
+    '<div class="bubble">' + telify(key === 'COUNCIL' ? councilFmt(m.t) : fmtReply(m.t)) + '</div>' + (m.dz ? dzCard(m.dz) : '') + (m.img ? imgCard(m) : '') + (m.q ? quakeCard(m.q) : '') + (m.hz ? hazardCard(m.hz) : '') + (m.nb ? nearbyCard(m.nb) : (m.no ? nearbyOffer() : '')) + (m.fd ? foodCard(m.fd) : '') + (crisis ? crisisCard() : quietDoor(t)) + twCard(t) + helpCard(m.l) + survivalCard(m.s) + companionCard(m.c) +
     (m.tr && eqStrip(t) ? '<button type="button" class="eqs">' + eqStrip(t) + '</button>' : '') +
     Live.card(m.u) + (m.tr ? reactRow(m) + voteRow(m) : '');
   var eb = el.querySelector('.eqs'); if(eb) eb.addEventListener('click', function(){ showEq(m); });
@@ -3010,6 +3010,7 @@ async function send(textArg){
   var rid = Live.id();
   var body = { input:text, route:Route, voice_mode:mode, persona_ui:Persona, voice_hint:voiceHint(mode), history:history, rid:rid,
     context: Object.assign({ client_voice:mode, tone_notes:voiceHint(mode), route_ui:Route }, state) };
+  var cell = GeoShare.get(); if(cell) body.cell = cell;
   var stopLive = Live.watch(rid, th);
   var liveT0 = Date.now();
   var born = null;
@@ -3021,7 +3022,7 @@ async function send(textArg){
     if(d.error){ target.msgs.push({ r:'e', t:String(d.error), ts:Date.now() }); toast(String(d.error), true); }
     else{
       var reply = String(d.ai_response || d.pause_reason || d.message || '').replace(/\s*[—–-]+\s*(LYLA\s*[◈✦✧]?|VEGA\s*[◆◇]?|HALT\s*[⬡]?|สภา\s*KING\s*DIADEM\s*✦?)\s*$/gi, '').trim();
-      born = { r:'a', t: reply || '(ไม่มีข้อความตอบกลับ)', p: d.persona || (mode==='vega' ? 'VEGA' : mode==='council' ? 'COUNCIL' : 'LYLA'), tr: traceOf(d, mode, sentState ? state : null), l: d.help_links, q: d.quakes, hz: d.hazards, c: d.companion, s: d.survival, ts:Date.now() };
+      born = { r:'a', t: reply || '(ไม่มีข้อความตอบกลับ)', p: d.persona || (mode==='vega' ? 'VEGA' : mode==='council' ? 'COUNCIL' : 'LYLA'), tr: traceOf(d, mode, sentState ? state : null), l: d.help_links, q: d.quakes, hz: d.hazards, nb: d.nearby, no: d.nearby_offer === true, fd: d.food, c: d.companion, s: d.survival, ts:Date.now() };
       target.msgs.push(born);
       // แถบโทรเต็มจอเฉพาะคำตอบใหม่ที่เซิร์ฟเวอร์ตัดสินว่าฉุกเฉิน — ไม่ใช่แค่คำตอบที่มีเบอร์ 1323/1669 หรือประวัติเก่าที่เปิดซ้ำ
       if(born.tr && born.tr.mode === 'crisis' && born.tr.cl !== 'distress') showSos();
@@ -3052,7 +3053,7 @@ async function send(textArg){
    คำตอบมาแล้ว ยังเปิดดูย้อนหลังได้ใต้คำตอบ ("ใช้ 5 ขั้น · 2.4 วิ") · ถามไม่ได้ก็เงียบ คำตอบยังมาตามปกติ */
 /* ประกาศแบบ function เพื่อให้ใช้ได้ตั้งแต่ตอนโหลดแชทเก่าจากเครื่อง (ก่อนบรรทัดของ Live จะทำงาน) */
 function liveClean(st){
-  var K = /^(receive|risk|quakes|hazards|numbers|story|people|health|options|ai|safety)$/;
+  var K = /^(receive|risk|quakes|hazards|nearby|food|numbers|story|people|health|options|ai|safety)$/;
   return (Array.isArray(st) ? st : []).filter(function(x){ return x && K.test(x.stage || x.k); }).slice(0, 16).map(function(x){
     return { k: x.stage || x.k, n: String(x.note || x.n || '').slice(0, 80), at: Math.max(0, Math.min(600, +(x.at) || 0)) };
   });
@@ -3060,6 +3061,7 @@ function liveClean(st){
 var Live = {
   STEP: { receive: ['รับเรื่องแล้ว', 'input guard'], risk: ['ดูว่ามีอะไรด่วนไหม', 'kernel_voice'],
           quakes: ['เช็กแผ่นดินไหวล่าสุด', 'quakes'], hazards: ['เช็กภัยพิบัติทั่วโลก', 'hazards'],
+          nearby: ['เช็กภัยตรงจุดที่คุณอยู่', 'Open-Meteo · USGS · GDACS'], food: ['เช็กราคาอาหารล่าสุด', 'กรมการค้าภายใน'],
           numbers: ['คิดตัวเลขให้', 'engine_bridge'], story: ['ทวนเรื่องที่เล่า', 'story_check'], people: ['อ่านคนในเรื่อง', 'person_reading'],
           health: ['ตรวจเรื่องสุขภาพ', 'bio · drug · lab'], options: ['ไล่ทางเลือกที่ยังเหลือ', 'decision engine'],
           ai: ['เรียบเรียงคำตอบ', 'gemini'], safety: ['เช็กความปลอดภัยก่อนส่ง', 'safety line'] },
@@ -3154,8 +3156,85 @@ function survivalCard(k){
   if(typeof k !== 'string' || !/^[a-z]{2,12}$/.test(k)) return '';
   var en = window.KD_I18N && KD_I18N.get() !== 'th';
   return '<a class="surv" href="/survival' + (en ? '?lang=en' : '') + '#' + k + '" target="_blank" rel="noopener">' + kdIcon('book') + ' ' +
-    esc(_t('คู่มือเอาชีวิตรอดฉบับเต็ม — ก่อน ระหว่าง หลังเกิดภัย')) + '</a>';
+    esc(_t('คู่มือเอาชีวิตรอดฉบับเต็ม — ก่อน ระหว่าง หลังเกิดภัย')) + '</a>' +
+    (NEARBY_HAZ.indexOf(k) >= 0 ? '<a class="surv" href="/nearby" target="_blank" rel="noopener">' + kdIcon('pin') + ' ' +
+      esc(_t('เช็กภัยตรงจุดที่คุณอยู่ หรือกำลังจะไป')) + '</a>' : '');
 }
+/* ตำแหน่งในแชท (core/geo_risk.py): ผู้ใช้กดแชร์เอง → ปัดเป็นช่อง 0.1° (~11 กม.) ในเครื่อง → เก็บใน sessionStorage
+   (หายเมื่อปิดแท็บ · ไม่เก็บถาวร · ไม่ผูกบัญชี) → ส่งไปกับข้อความถัดไป เซิร์ฟเวอร์ใช้เฉพาะตอนถามเรื่องอากาศ/ภัย */
+var GeoShare = {
+  KEY: 'kd-cell',
+  get: function(){
+    try{ var c = JSON.parse(sessionStorage.getItem(this.KEY) || 'null');
+      return c && isFinite(c.lat) && isFinite(c.lon) ? { lat: c.lat, lon: c.lon } : null; }catch(_){ return null; }
+  },
+  set: function(lat, lon){
+    var r = function(x){ return Math.round(x * 10) / 10; };
+    try{ sessionStorage.setItem(this.KEY, JSON.stringify({ lat: r(lat), lon: r(lon) })); }catch(_){}
+  },
+  clear: function(){ try{ sessionStorage.removeItem(this.KEY); }catch(_){} }
+};
+var NB_NAME = { heat:'ความร้อนจัด', haze:'ฝุ่น PM2.5', rain:'ฝนหนัก', wind:'ลมแรง', thunder:'พายุฝนฟ้าคะนอง', quake:'แผ่นดินไหว', tsunami:'สึนามิ',
+                storm:'พายุหมุนเขตร้อน', flood:'น้ำท่วม', wildfire:'ไฟป่า', volcano:'ภูเขาไฟ', drought:'ภัยแล้ง' };
+var NB_LV = ['ไม่พบภัย', 'เฝ้าดู', 'ระวัง', 'อันตราย'];
+function nearbyCard(r){
+  if(!r || typeof r !== 'object') return '';
+  var h = '<div class="qk nb"><b>' + kdIcon('pin') + ' ' + esc(_t('ตรงจุดที่คุณอยู่ (ช่องราว 11 กม.)')) + '</b>';
+  var rows = Array.isArray(r.hazards) ? r.hazards : [];
+  if(!rows.length){
+    h += '<p>' + esc(_t(r.state === 'clear' ? 'ไม่พบภัยจากทุกแหล่งที่ตรวจ' : 'ข้อมูลบางแหล่งดึงไม่ได้ จึงยังบอกไม่ได้ว่าปลอดภัย')) + '</p>';
+  }
+  rows.forEach(function(x){
+    var lv = Math.max(0, Math.min(3, Number(x.level) || 0));
+    var v = (x.value != null ? ' · ' + esc(String(x.value)) + ' ' + esc(String(x.unit || '')) : '') + (x.km != null ? ' · ' + esc(_t('ห่าง {km} กม.', { km: Number(x.km).toLocaleString() })) : '');
+    h += '<div class="qk-r' + (lv >= 3 ? ' big' : '') + '"><span class="qk-m">•</span><span>' + esc(_t(NB_NAME[x.hazard] || String(x.hazard))) + ' · ' + esc(_t(NB_LV[lv])) + '<i>' + v + '</i></span></div>';
+  });
+  return h + '<p class="qk-f"><a href="/nearby" target="_blank" rel="noopener">' + esc(_t('ดูทางเลือกและคำแนะนำเต็ม')) + '</a> · ' +
+    '<button type="button" class="link-btn" data-geo-stop>' + esc(_t('เลิกใช้ตำแหน่ง')) + '</button></p></div>';
+}
+/* ราคาอาหารจริงจากกรมการค้าภายใน (core/food_prices.py) — ดึงไม่ได้ก็บอกตรงๆ ไม่มีตัวเลขแต่ง */
+var FD_MOVE = { spike: 'ขึ้นแรง', up: 'ขึ้น', steady: 'ทรงตัว', down: 'ลง', unknown: 'ยังเทียบไม่ได้' };
+function foodCard(r){
+  if(!r || typeof r !== 'object') return '';
+  var en = !!(window.KD_I18N && KD_I18N.get() && KD_I18N.get() !== 'th');
+  var h = '<div class="qk fd"><b>' + kdIcon('spark') + ' ' + esc(_t('ราคาอาหารล่าสุด (กรมการค้าภายใน)')) + '</b>';
+  var rows = Array.isArray(r.items) ? r.items : [];
+  if(r.state === 'unavailable' || !rows.length){
+    return h + '<p>' + esc(_t('ตอนนี้ดึงราคาจากกรมการค้าภายในไม่ได้ ลองใหม่ภายหลัง')) + '</p></div>';
+  }
+  if(r.state === 'stale') h += '<p class="qk-f">' + esc(_t('ดึงข้อมูลใหม่ไม่ได้ — แสดงข้อมูลล่าสุดที่มี')) + '</p>';
+  if(r.state === 'old') h += '<p class="qk-f">' + esc(_t('ราคาย้อนหลัง (เก่ากว่า 10 วัน) — ยังไม่มีข้อมูลล่าสุด')) + '</p>';
+  rows.forEach(function(x){
+    var mv = FD_MOVE[x.move] ? x.move : 'unknown';
+    var pct = (typeof x.change_pct === 'number') ? ' ' + (x.change_pct > 0 ? '+' : '') + x.change_pct.toFixed(1) + '%' : '';
+    h += '<div class="qk-r' + (mv === 'spike' ? ' big' : '') + '"><span class="qk-m">•</span><span>' + esc(String(en && x.name_en ? x.name_en : x.name || '')) + ' · ' +
+      esc(Number(x.price).toLocaleString()) + ' ' + esc(String(x.unit || '')) + '<i> · ' + esc(_t(FD_MOVE[mv])) + esc(pct) + '</i></span></div>';
+  });
+  return h + '<p class="qk-f">' + esc(_t('ข้อมูล ณ {d} · ราคาแต่ละตลาดต่างกันได้', { d: String(r.as_of || '') })) +
+    ' · <a href="/food" target="_blank" rel="noopener">' + esc(_t('ดูทั้งหมด')) + '</a></p></div>';
+}
+function nearbyOffer(){
+  if(GeoShare.get() || !navigator.geolocation) return '';
+  return '<div class="qk nb"><p>' + esc(_t('อยากให้ LYLA ดูข้อมูลจริงตรงจุดที่คุณอยู่ไหม? ตำแหน่งจะถูกปัดเป็นช่องราว 11 กม. ใช้เฉพาะแท็บนี้ ไม่บันทึก')) + '</p>' +
+    '<button type="button" class="btn ghost" data-geo-share>' + kdIcon('pin') + ' ' + esc(_t('ใช้ตำแหน่งของฉัน')) + '</button></div>';
+}
+document.addEventListener('click', function(e){
+  var share = e.target.closest('[data-geo-share]'), stop = e.target.closest('[data-geo-stop]');
+  if(stop){ GeoShare.clear(); toast(_t('เลิกใช้ตำแหน่งแล้ว')); return; }
+  if(!share) return;
+  share.disabled = true;
+  navigator.geolocation.getCurrentPosition(function(p){
+    GeoShare.set(p.coords.latitude, p.coords.longitude);
+    var last = Chat.cur().msgs.filter(function(m){ return m.r === 'u'; }).slice(-1)[0];
+    toast(_t('ได้ตำแหน่งแล้ว — กำลังถามใหม่ด้วยข้อมูลตรงจุด'));
+    if(last && last.t) send(last.t);
+  }, function(err){
+    share.disabled = false;
+    toast(_t(err && err.code === 1 ? 'ไม่ได้รับอนุญาตให้ใช้ตำแหน่ง — เปิดหน้าภัยใกล้ตัวแล้วพิมพ์ชื่อเมืองแทนได้' : 'หาตำแหน่งไม่ได้ ลองใหม่อีกครั้งนะคะ'), true);
+  }, { enableHighAccuracy: false, timeout: 15000, maximumAge: 600000 });
+});
+/* ภัยที่ขึ้นกับพื้นที่ → ลิงก์หน้า /nearby (core/geo_risk.py) · โรคระบาด สงคราม เอลนีโญ ไม่ขึ้นกับจุดที่ยืน ไม่ต้องโชว์ */
+var NEARBY_HAZ = ['quake', 'tsunami', 'flood', 'storm', 'wildfire', 'heat', 'haze', 'lightning', 'volcano', 'landslide'];
 /* ชวนให้มีคนจริงข้างๆ (core/companion.py) — ขึ้นเมื่อคุยเรื่องหนักใจเรื่องเดิมถี่ผิดปกติ วันละครั้ง */
 function companionCard(c){
   if(!c || !c.th) return '';

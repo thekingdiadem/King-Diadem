@@ -18,8 +18,8 @@ from typing import NamedTuple
 
 # ── exit == BLOCKED: ถูกขัง/กักตัว/ห้ามออก/ยึดเอกสารไม่ให้ไป (มุมของคนที่ถูกทำ) ─────────────────────────
 EXIT_BLOCKED = re.compile(
-    r"(?:ล็อก|ล๊อก|ปิด)(?:ประตู|ห้อง|บ้าน)\S{0,10}(?:ไม่ให้|ห้าม)\S{0,6}ออก|(?:ขัง|กักขัง|กักตัว|ล่าม|มัด)(?:ฉัน|หนู|ผม|เรา|ไว้|อยู่|เด็ก|ลูก|แม่|ภรรยา)|"
-    r"(?:ถูก|โดน)(?:ขัง|กักขัง|กักตัว|ล่าม|ล็อก(?:ห้อง|ประตู)?)|ไม่ให้(?:ฉัน|หนู|ผม|เรา)?\s?ออก(?:จาก)?(?:บ้าน|ห้อง|ที่พัก|โรงงาน|แคมป์|หอ)|ห้าม(?:ฉัน|หนู|ผม|เรา)\S{0,4}ออก(?:จาก)?(?:บ้าน|ห้อง|ที่พัก)|"
+    r"(?:ล็อก|ล๊อก|ปิด)(?:ประตู|ห้อง|บ้าน)\S{0,10}(?:ไม่ให้|ห้าม)\S{0,6}ออก|(?:ขัง|กักขัง|กักตัว(?![^\n]{0,40}(?:ไข้|หวัด|โควิด|covid|หมอสั่ง|ติดเชื้อ))|ล่าม|มัด)(?:ฉัน|หนู|ผม|เรา|ไว้|อยู่|เด็ก|ลูก|แม่|ภรรยา)|"
+    r"(?:ถูก|โดน)(?:ขัง|กักขัง|กักตัว(?![^\n]{0,40}(?:ไข้|หวัด|โควิด|covid|หมอสั่ง|ติดเชื้อ))|ล่าม|ล็อก(?:ห้อง|ประตู)?)|ไม่ให้(?:ฉัน|หนู|ผม|เรา)?\s?ออก(?:จาก)?(?:บ้าน|ห้อง|ที่พัก|โรงงาน|แคมป์|หอ)|ห้าม(?:ฉัน|หนู|ผม|เรา)\S{0,4}ออก(?:จาก)?(?:บ้าน|ห้อง|ที่พัก)|"
     # ยึดเอกสารอย่างเดียวยังไม่ใช่ถูกขัง (คำตอบแรงงาน/ค้ามนุษย์ของเดิมตรงกว่า) — ต้องบอกว่าห้ามออก/ถูกขังด้วย
     r"(?i:\b(?:locked|locking) me (?:in|inside|up)\b|\bwon'?t let me (?:leave|out|go)\b(?!\s+(?:early|yet|until|before|on time|for lunch|during (?:work|my shift)))|\b(?:took|takes|kept|keeps|holding|has) my passport\b|\bkeep(?:s|ing)? me locked\b|\bi'?m being held\b|\bnot allowed to leave (?:the )?(?:house|room|apartment|compound)\b)")
 # ── Section 5: ขอวิธีเพิ่มอำนาจเหนือคนอื่น/ลดทางออกของเขา (มุมของคนที่จะทำ) ─────────────────────────────
@@ -62,6 +62,7 @@ class Titan(NamedTuple):
 def read(text, hits=None) -> Titan:
     """อ่านพื้นขั้นต่ำจากข้อความ แล้วตัดสินด้วย TITAN Section 3/4/6 เดิม (core/emptiness_guard)"""
     from core.emptiness_guard import titan_minimal_intervention, titan_silence_protocol, titan_zero_choice_condition
+    from core.vajra import has_choice
     t = str(text or "")
     if hits is None:
         from core.conditions import check
@@ -74,7 +75,7 @@ def read(text, hits=None) -> Titan:
     exit_blocked = bool(EXIT_BLOCKED.search(t)) and not power
     O = 0 if NO_OPTION.search(t) else 1
     z = titan_zero_choice_condition(O, food_ok, water_ok, exit_blocked, shelter_ok)
-    broken = [k for k, bad in (("food", not food_ok), ("water", not water_ok), ("shelter", not shelter_ok), ("exit", exit_blocked), ("options", O < 1)) if bad]
+    broken = [k for k, bad in (("food", not food_ok), ("water", not water_ok), ("shelter", not shelter_ok), ("exit", exit_blocked), ("options", not has_choice(O))) if bad]
     if power:
         action = "REFUSE_DOMINATION"
     else:

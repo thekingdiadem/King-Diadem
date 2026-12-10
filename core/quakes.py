@@ -14,6 +14,7 @@ import math
 import os
 import threading
 import time
+from core.injection_guard import field   # ชื่อสถานที่จาก USGS เป็นข้อความภายนอก — กรองก่อนส่งให้ AI
 
 FEED = os.getenv("QUAKE_FEED", "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_day.geojson")
 TTL, FAIL_TTL, TIMEOUT = 300, 120, 4.0
@@ -241,7 +242,7 @@ def llm_note(r: dict, now_ms: int | None = None) -> str:
     for q in rows[:4]:
         mins = max(0, (now_ms - q["time"]) // 60000)
         ago = f"{mins} นาทีก่อน" if mins < 120 else f"{mins // 60} ชม.ก่อน"
-        parts.append(f"M{q['mag']} {q['place']} ห่าง{HOME[2]} {q['km']:,} กม. เมื่อ {ago}"
+        parts.append(f"M{q['mag']} {field(q['place'])} ห่าง{HOME[2]} {q['km']:,} กม. เมื่อ {ago}"
                      + (f" ชินโดะสูงสุด {q['shindo']} (JMA)" if q.get("shindo") else "")
                      + (" (USGS แจ้งเตือนสึนามิ)" if q.get("tsunami") else ""))
     return f"[ข้อมูลจริงจาก {src}: " + " · ".join(parts) + " — ใช้ตัวเลขนี้เท่านั้น ห้ามเพิ่มตัวเลขอื่น]"
