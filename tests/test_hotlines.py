@@ -47,3 +47,15 @@ def test_cut_off_answers_use_utility_numbers():
     assert "1125" in compose("ค้างค่าน้ำสามเดือน การประปาจะมาตัด")
     en = compose("the power company is shutting off our electricity friday")
     assert "211" in en and "payment plan" in en
+
+
+def test_verified_numbers_dec_2026():
+    """ตรวจกับแหล่งทางการ ธ.ค. 2026 — อินเดีย 1091 ใช้ได้แค่บางรัฐ ต้องมี 181 ทั่วประเทศด้วย"""
+    nums = {c: [l.number for l in hl.REGISTRY[c]] for c in ("IN", "AU", "NZ", "VN", "JP", "KR", "CN")}
+    assert "181" in nums["IN"] and "1930" in nums["IN"]
+    assert "13 92 76" in nums["AU"] and "13 11 26" in nums["AU"]
+    assert "0800 764 766" in nums["NZ"] and "0800 611 116" in nums["NZ"]
+    assert {"111", "113", "114", "115"} <= set(nums["VN"])
+    assert "#8139" in nums["JP"] and "050-3816-2787" in nums["JP"]
+    assert {"109", "1345", "123"} <= set(nums["KR"])
+    assert "122" in nums["CN"]
