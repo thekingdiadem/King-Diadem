@@ -164,7 +164,7 @@ def test_request_params_window():
     calls = []
     fp.basket(get=fake_get(calls), today=TODAY, now=1000)
     assert calls[0] == (fp.BASE + "/gis-products", {"sell_type": "retail"})
-    q = [p for u, p in calls if u.endswith("/gis-product-price")][0]
+    q = [p for u, p in calls if u.endswith("/gis-product-prices")][0]
     assert q["from_date"] == "2026-11-05" and q["to_date"] == "2026-12-10"
 
 
@@ -225,7 +225,7 @@ def test_only_missing_items_are_refetched():
     fp.basket(get=fake_get(calls, fail=("P12001",)), today=TODAY, now=1000)
     calls.clear()
     r = fp.basket(get=fake_get(calls), today=TODAY, now=1000 + 200)
-    prices = [p["product_id"] for u, p in calls if u.endswith("/gis-product-price")]
+    prices = [p["product_id"] for u, p in calls if u.endswith("/gis-product-prices")]
     assert prices == ["P12001"] and r["state"] == "live"
 
 
@@ -360,3 +360,11 @@ def test_food_page_translations_complete():
 def test_progress_knows_food_and_nearby_stages():
     from core import progress
     assert {"food", "nearby"} <= set(progress.KNOWN)
+
+
+def test_price_endpoint_is_plural():
+    """เส้นทางจริงคือ /gis-product-prices — แบบเอกพจน์ตอบ 404 ทันที (ทดลองแล้ว 10 ธ.ค. 2026)"""
+    calls = []
+    fp.basket(get=fake_get(calls), today=TODAY, now=1000)
+    urls = {u for u, _ in calls}
+    assert fp.BASE + "/gis-product-prices" in urls and fp.BASE + "/gis-product-price" not in urls

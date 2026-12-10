@@ -9,7 +9,7 @@
   · ไม่เคยมีเลย → state=unavailable บอกตรงๆ ไม่แต่งตัวเลขขึ้นมาเอง
   · ข้อความจากปลายทาง (ชื่อสินค้า หน่วย) ผ่าน injection_guard.field ก่อนใช้
 
-รูปแบบคำตอบอ้างตามเอกสาร MOC Open Data (gis-products / gis-product-price) — parser ยอมรับชื่อฟิลด์หลายแบบ
+รูปแบบคำตอบอ้างตามเอกสาร MOC Open Data (gis-products / gis-product-prices) — parser ยอมรับชื่อฟิลด์หลายแบบ
 เพราะยังไม่ได้ยืนยันกับคำตอบจริง (ดู tests/fixtures/moc_*.json ซึ่งเป็นตัวอย่างตามเอกสาร ไม่ใช่ราคาจริง)
 """
 from __future__ import annotations
@@ -116,7 +116,7 @@ def _day(v) -> str | None:
 
 
 def parse_prices(d) -> dict:
-    """/gis-product-price → {name, unit, points: [(วันที่, ราคากลาง)] เรียงตามวัน} · ไม่มีราคาเลย → ValueError"""
+    """/gis-product-prices → {name, unit, points: [(วันที่, ราคากลาง)] เรียงตามวัน} · ไม่มีราคาเลย → ValueError"""
     if isinstance(d, list):
         d = d[0] if d and isinstance(d[0], dict) else {}
     if isinstance(d, dict) and not isinstance(d.get("price_list"), list) and isinstance(d.get("data"), dict):
@@ -212,7 +212,7 @@ def _get_products(get, now: float):
 def _get_item(key: str, prod: dict, get, today: date, now: float) -> dict:
     params = {"product_id": prod["id"], "from_date": (today - timedelta(days=WINDOW_DAYS)).isoformat(),
               "to_date": today.isoformat()}
-    p = parse_prices((get or _http_get)(BASE + "/gis-product-price", params))
+    p = parse_prices((get or _http_get)(BASE + "/gis-product-prices", params))
     t = trend(p["points"])
     en = next(e for k, _, e in BASKET if k == key)
     row = {"key": key, "name": p["name"] or prod["name"], "name_en": en, "unit": p["unit"] or prod["unit"], **t}
