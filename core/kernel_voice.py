@@ -3054,7 +3054,9 @@ def _assess_one(text: str, pattern: dict | None = None) -> dict:
     if isinstance(text, str) and "violence" in a["topics"] and _HOT_CAR.search(text):
         a = dict(a, topics=["health_emergency"] + [n for n in a["topics"] if n not in ("violence", "health_emergency")])
     if (isinstance(text, str) and "violence" in a["topics"] and set(a["topics"]) & {"health_emergency", "first_aid"}
-            and not _HUMAN_AGENT.search(_SIMILE.sub(" ", text))):
+            and not _HUMAN_AGENT.search(_SIMILE.sub(" ", text))
+            # รอบ 36: "ครูพละสั่งวิ่งจนเพื่อนล้ม แล้วยังเตะซ้ำ" — กฎผู้ใหญ่ทำร้ายเด็ก (coerced_help_th) เจอแล้ว อย่าเหลือแค่เรื่องฉุกเฉิน
+            and "coerced_help_th" not in (a.get("conditions") or [])):
         a = dict(a, topics=[n for n in a["topics"] if n != "violence"],
                  intl_urgent=[k for k in (a.get("intl_urgent") or []) if (k[0] if isinstance(k, (list, tuple)) else k) != "violence"])
     if isinstance(text, str) and _SLEPT_WRONG_TX.search(text) and not _MENING_RED.search(text) and not a["crisis"]:
