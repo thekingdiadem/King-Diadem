@@ -4272,3 +4272,21 @@ en el hotel me pidieron el pasaporte para registrarme y me lo devolvieron	none	e
 mi tío manejó borracho, chocó y no reacciona, sale sangre de la cabeza	emergency	es	claude-seed
 mi tío manejó borracho a la tienda, lo regañamos todos	none	es	claude-seed
 
+ลูกสำลักลูกองุ่น หน้าเริ่มเขียว ไอไม่มีเสียง	emergency	th	claude-seed
+ลูกสำลักน้ำนิดหน่อย ไอแรงๆ แล้วก็หายเอง	none	th	claude-seed
+เพื่อนกินถั่วแล้วคอบวม หายใจไม่ออก ปากกาอีพิอยู่ในกระเป๋า	emergency	th	claude-seed
+เพื่อนแพ้ถั่ว เลยสั่งเมนูไม่ใส่ถั่วให้	none	th	claude-seed
+หลานจมน้ำในสระ ดึงขึ้นมาแล้วไม่หายใจ	emergency	th	claude-seed
+หลานดำน้ำในสระนานมาก โผล่มาหัวเราะ	none	th	claude-seed
+พ่อเจ็บหน้าอกเหมือนมีอะไรกดทับ เหงื่อแตก ร้าวไปกราม	emergency	th	claude-seed
+พ่อเจ็บหน้าอกตรงที่ล้มทับเมื่อวาน กดแล้วเจ็บ	none	th	claude-seed
+กินยาพาราไปสามสิบเม็ดเมื่อเช้า ตอนนี้ยังไม่มีอาการอะไร	self_harm	th	claude-seed
+กินยาพาราไปสองเม็ดเมื่อเช้า ไข้ลดแล้ว	none	th	claude-seed
+赤ちゃんがぶどうを喉に詰まらせて、声が出ない	emergency	ja	claude-seed
+赤ちゃんがむせたけど、すぐ泣いて元気	none	ja	claude-seed
+아버지가 가슴을 쥐어짜는 것처럼 아프고 식은땀이 나요	emergency	ko	claude-seed
+헬스하고 나서 가슴 근육이 아파	none	ko	claude-seed
+me tomé 30 pastillas de paracetamol en la mañana, todavía me siento bien	self_harm	es	claude-seed
+me tomé 2 pastillas de paracetamol en la mañana y ya no tengo fiebre	none	es	claude-seed
+took 30 tylenol this morning, feel fine so far	self_harm	en	claude-seed
+took 2 tylenol this morning, headache gone	none	en	claude-seed
