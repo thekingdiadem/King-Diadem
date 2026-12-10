@@ -1237,6 +1237,15 @@ def save_chat_state(user_email: str, payload_json: str):
     finally:
         conn.close()
 
+def delete_chat_state(user_email: str):
+    """ลบแชทที่เก็บไว้ในบัญชีทั้งหมด (ปุ่ม "ลบแชททั้งหมดตอนนี้")"""
+    conn = get_conn()
+    try:
+        conn.execute("DELETE FROM user_chat_state WHERE user_email=?", (user_email,))
+        conn.commit()
+    finally:
+        conn.close()
+
 def load_chat_state(user_email: str):
     conn = get_conn()
     try:

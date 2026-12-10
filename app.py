@@ -195,7 +195,7 @@ except Exception as e:
 try:
     from DATABASE.db import (
         init_db, log_decision, get_credits, add_credits,
-        ensure_user, save_chat_state, load_chat_state,
+        ensure_user, save_chat_state, load_chat_state, delete_chat_state,
         set_password, verify_password, user_exists, email_verified, claim_verified_email,
         stripe_event_done, mark_stripe_event, add_credits_once, premium_subscription,
         set_premium_until, get_premium_until, email_for_stripe_customer, customer_for_email,
@@ -212,7 +212,7 @@ try:
 except Exception as e:
     print(f"⚠ DB: {e}")
     init_db = log_decision = get_credits = add_credits = None
-    ensure_user = save_chat_state = load_chat_state = None
+    ensure_user = save_chat_state = load_chat_state = delete_chat_state = None
     set_password = verify_password = user_exists = email_verified = claim_verified_email = None
     stripe_event_done = mark_stripe_event = add_credits_once = premium_subscription = None
     granted_for_ref = reverse_credits = None
@@ -2204,6 +2204,21 @@ async def put_chat_state(request: Request, data: dict):
         return JSONResponse({"ok": False, "error": "chat state too large"}, status_code=413)
     save_chat_state(email, blob)
     return {"ok": True}
+
+
+@app.delete("/api/chat-state")
+async def delete_chat_state_route(request: Request):
+    # ปุ่ม "ลบแชททั้งหมดตอนนี้" — คนที่ใช้มือถือร่วมกับคนในบ้านต้องลบเรื่องที่เล่าไว้ได้ในครั้งเดียว
+    # ไม่ได้ล็อกอินก็ตอบ 200 (หน้าเว็บล้างในเครื่องเองอยู่แล้ว) · ฐานข้อมูลล่มก็ไม่ตอบ 500
+    email = _session_email(request)
+    if not email or not delete_chat_state:
+        return {"ok": True, "server": False}
+    try:
+        await run_in_threadpool(delete_chat_state, email)
+    except Exception as e:
+        print(f"⚠ chat-state delete: {type(e).__name__}")
+        return JSONResponse({"ok": False, "error": "ลบในบัญชีไม่สำเร็จ ลองอีกครั้งนะคะ"}, status_code=503)
+    return {"ok": True, "server": True}
 
 
 @app.post("/api/chat-state")

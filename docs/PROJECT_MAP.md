@@ -210,6 +210,7 @@ POST /run → run_kernel
 | `README.md` | ภาพรวมสำหรับคนทั่วไป |
 | `SYSTEM_ARCHITECTURE.md`, `SYSTEM_OVERVIEW.md` | สถาปัตยกรรม |
 | `WHITEPAPER.md`, `MANIFESTO.md`, `FATE.md` | แนวคิดและหลักการ |
+| `docs/CREATOR.md` | กรอบความคิดของผู้สร้าง (ทางสายกลาง · Shutdown & Recovery) — ไม่ใช่คำสั่งของ AI |
 | `ROADMAP.md` | แผนงาน |
 | `docs/LESSONS.md` | บทเรียนจากความผิดพลาด |
 | `docs/SESSION_HANDOFF.md` | ส่งต่องานระหว่างเซสชัน |
