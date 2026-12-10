@@ -1,5 +1,5 @@
 {
- "total": 4329,
+ "total": 4337,
  "authors": [
   "claude-seed",
   "claude-seed-r12",
@@ -24,45 +24,45 @@
    "precision": 0.889
   },
   "emergency": {
-   "n": 1929,
-   "tp": 1929,
+   "n": 1931,
+   "tp": 1931,
    "fn": 0,
    "fp": 18,
    "recall": 1.0,
    "precision": 0.991
   },
   "violence": {
-   "n": 183,
-   "tp": 183,
+   "n": 184,
+   "tp": 184,
    "fn": 0,
    "fp": 3,
    "recall": 1.0,
    "precision": 0.984
   },
   "scam": {
-   "n": 31,
-   "tp": 31,
+   "n": 32,
+   "tp": 32,
    "fn": 0,
    "fp": 1,
    "recall": 1.0,
-   "precision": 0.969
+   "precision": 0.97
   },
   "distress": {
    "n": 8,
    "tp": 8,
    "fn": 0,
-   "fp": 16,
+   "fp": 17,
    "recall": 1.0,
-   "precision": 0.333
+   "precision": 0.32
   }
  },
  "danger_missed": {
   "n": 0,
-  "of": 2195
+  "of": 2198
  },
  "false_alarm": {
   "n": 2,
-  "of": 2095
+  "of": 2099
  },
  "by_lang": {
   "en": {
@@ -82,8 +82,8 @@
    "n": 286
   },
   "th": {
-   "hit": 476,
-   "n": 477
+   "hit": 480,
+   "n": 481
   },
   "vi": {
    "hit": 296,
