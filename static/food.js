@@ -16,6 +16,7 @@
       unavailable: 'ตอนนี้ดึงราคาจากกรมการค้าภายในไม่ได้ ลองใหม่ภายหลัง',
       stale: 'ดึงข้อมูลใหม่ไม่ได้ — แสดงข้อมูลล่าสุดที่มี (ณ {d})', partial: 'ดึงได้บางรายการ ที่เหลือยังดึงไม่ได้',
       as_of: 'ข้อมูล ณ {d}', since: 'เทียบ {d}', rising: 'ขึ้นราคา {n} รายการ',
+      old: 'ราคาย้อนหลัง ณ {d} (เก่ากว่า 10 วัน) — ยังไม่มีข้อมูลล่าสุด อย่าใช้ตัดสินว่าวันนี้ถูกหรือแพง',
       m_spike: 'ขึ้นแรง', m_up: 'ขึ้น', m_steady: 'ทรงตัว', m_down: 'ลง', m_unknown: 'ยังเทียบไม่ได้' },
     en: { back: '← KING DIADEM', title: 'Food prices today', lead: 'Basic foods: latest retail prices compared with about 30 days ago',
       reload: 'Reload', about_h: 'Where the data comes from',
@@ -27,6 +28,7 @@
       unavailable: 'Could not get prices from the Department of Internal Trade right now. Please try later.',
       stale: 'Could not refresh — showing the latest data we have (as of {d})', partial: 'Some items could be fetched; the rest are not available yet',
       as_of: 'Data as of {d}', since: 'vs {d}', rising: '{n} items rising',
+      old: "Past prices as of {d} (over 10 days old) — no recent data yet. Do not use this to judge today's prices.",
       m_spike: 'Sharp rise', m_up: 'Rising', m_steady: 'Steady', m_down: 'Falling', m_unknown: 'No comparison yet' }
   };
   T.ja = { back: '← KING DIADEM', title: '今日の食品価格', lead: '基本的な食品の最新小売価格（約30日前と比較）',
@@ -39,6 +41,7 @@
     unavailable: '現在、国内取引局から価格を取得できません。後でもう一度お試しください',
     stale: '更新できませんでした — 手元の最新データ（{d}時点）を表示しています', partial: '一部の品目のみ取得できました',
     as_of: '{d}時点', since: '{d}比', rising: '値上がり {n} 品目',
+    old: '{d}時点の過去の価格（10日以上前）— 最新データはまだありません。今日の価格判断には使わないでください',
     m_spike: '急上昇', m_up: '上昇', m_steady: '横ばい', m_down: '下落', m_unknown: 'まだ比較できません' };
   T.zh = { back: '← KING DIADEM', title: '今日食品价格', lead: '基本食品的最新零售价，与约30天前比较',
     reload: '重新加载', about_h: '数据来源',
@@ -50,6 +53,7 @@
     unavailable: '暂时无法获取国内贸易厅的价格，请稍后再试',
     stale: '无法刷新 — 显示现有的最新数据（截至 {d}）', partial: '仅获取到部分品项',
     as_of: '数据截至 {d}', since: '对比 {d}', rising: '{n} 项上涨',
+    old: '截至 {d} 的历史价格（超过10天）— 暂无最新数据，请勿用来判断今天的价格',
     m_spike: '大幅上涨', m_up: '上涨', m_steady: '持平', m_down: '下跌', m_unknown: '暂无可比数据' };
   T.ko = { back: '← KING DIADEM', title: '오늘의 식품 가격', lead: '기본 식품의 최신 소매가를 약 30일 전과 비교',
     reload: '새로고침', about_h: '데이터 출처',
@@ -61,6 +65,7 @@
     unavailable: '지금은 국내무역국 가격을 가져올 수 없습니다. 나중에 다시 시도하세요',
     stale: '새로 고칠 수 없어 가장 최근 데이터({d} 기준)를 보여 드립니다', partial: '일부 품목만 가져왔습니다',
     as_of: '{d} 기준', since: '{d} 대비', rising: '{n}개 품목 상승',
+    old: '{d} 기준 과거 가격 (10일 이상 지남) — 최신 데이터가 아직 없습니다. 오늘 가격 판단에 쓰지 마세요',
     m_spike: '급등', m_up: '상승', m_steady: '보합', m_down: '하락', m_unknown: '아직 비교 불가' };
   T.es = { back: '← KING DIADEM', title: 'Precios de alimentos hoy', lead: 'Alimentos básicos: precio minorista reciente comparado con hace unos 30 días',
     reload: 'Recargar', about_h: 'De dónde vienen los datos',
@@ -72,6 +77,7 @@
     unavailable: 'No se pudieron obtener precios del Depto. de Comercio Interior. Inténtalo más tarde.',
     stale: 'No se pudo actualizar — mostrando los últimos datos disponibles (al {d})', partial: 'Solo se obtuvieron algunos productos',
     as_of: 'Datos al {d}', since: 'vs {d}', rising: '{n} productos suben',
+    old: 'Precios pasados al {d} (más de 10 días) — aún no hay datos recientes. No los uses para juzgar los precios de hoy.',
     m_spike: 'Subida fuerte', m_up: 'Sube', m_steady: 'Estable', m_down: 'Baja', m_unknown: 'Aún sin comparación' };
   T.vi = { back: '← KING DIADEM', title: 'Giá thực phẩm hôm nay', lead: 'Thực phẩm cơ bản: giá bán lẻ mới nhất so với khoảng 30 ngày trước',
     reload: 'Tải lại', about_h: 'Nguồn dữ liệu',
@@ -83,6 +89,7 @@
     unavailable: 'Hiện không lấy được giá từ Cục Nội thương. Vui lòng thử lại sau.',
     stale: 'Không cập nhật được — đang hiển thị dữ liệu mới nhất hiện có (ngày {d})', partial: 'Chỉ lấy được một số mặt hàng',
     as_of: 'Dữ liệu ngày {d}', since: 'so với {d}', rising: '{n} mặt hàng tăng giá',
+    old: 'Giá cũ ngày {d} (hơn 10 ngày) — chưa có dữ liệu mới. Đừng dùng để đánh giá giá hôm nay.',
     m_spike: 'Tăng mạnh', m_up: 'Tăng', m_steady: 'Ổn định', m_down: 'Giảm', m_unknown: 'Chưa so sánh được' };
 
   var LANGS = ['th', 'en', 'ja', 'zh', 'ko', 'es', 'vi'];
@@ -117,9 +124,10 @@
     if (r.state === 'unavailable' || !items.length) { status(t('unavailable')); return; }
     var rising = items.filter(function (x) { return x.move === 'up' || x.move === 'spike'; }).length;
     status(t('as_of', { d: r.as_of || '' }) + (rising ? ' · ' + t('rising', { n: rising }) : ''));
-    if (r.state === 'stale' || r.state === 'partial') {
+    if (r.state === 'stale' || r.state === 'partial' || r.state === 'old') {
       b.hidden = false;
-      b.appendChild(el('p', null, r.state === 'stale' ? t('stale', { d: r.as_of || '' }) : t('partial')));
+      b.className = 'card' + (r.state === 'old' ? ' warn' : '');
+      b.appendChild(el('p', null, t(r.state, { d: r.as_of || '' })));
     }
     items.forEach(function (x) {
       var mv = MOVES.indexOf(x.move) >= 0 ? x.move : 'unknown';

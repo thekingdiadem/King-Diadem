@@ -3188,6 +3188,7 @@ function foodCard(r){
     return h + '<p>' + esc(_t('ตอนนี้ดึงราคาจากกรมการค้าภายในไม่ได้ ลองใหม่ภายหลัง')) + '</p></div>';
   }
   if(r.state === 'stale') h += '<p class="qk-f">' + esc(_t('ดึงข้อมูลใหม่ไม่ได้ — แสดงข้อมูลล่าสุดที่มี')) + '</p>';
+  if(r.state === 'old') h += '<p class="qk-f">' + esc(_t('ราคาย้อนหลัง (เก่ากว่า 10 วัน) — ยังไม่มีข้อมูลล่าสุด')) + '</p>';
   rows.forEach(function(x){
     var mv = FD_MOVE[x.move] ? x.move : 'unknown';
     var pct = (typeof x.change_pct === 'number') ? ' ' + (x.change_pct > 0 ? '+' : '') + x.change_pct.toFixed(1) + '%' : '';

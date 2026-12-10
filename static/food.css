@@ -11,3 +11,4 @@
 .mv-down{border-left-color:var(--none)!important} .mv-down .mv{color:var(--none)}
 .mv-unknown{border-left-color:var(--dim)!important}
 #banner p{margin:0}
+#banner.warn{border-color:var(--watch);color:var(--watch)}

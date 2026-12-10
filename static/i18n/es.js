@@ -875,5 +875,6 @@
 "ยังเทียบไม่ได้":"Aún sin comparación",
 "เช็กภัยตรงจุดที่คุณอยู่":"Revisando riesgos donde estás",
 "เช็กราคาอาหารล่าสุด":"Revisando precios de alimentos",
-"ราคาอาหาร":"Precios de alimentos"
+"ราคาอาหาร":"Precios de alimentos",
+"ราคาย้อนหลัง (เก่ากว่า 10 วัน) — ยังไม่มีข้อมูลล่าสุด":"Precios pasados (más de 10 días) — aún no hay datos recientes"
 };

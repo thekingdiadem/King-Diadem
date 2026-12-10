@@ -23,7 +23,7 @@ from concurrent.futures import ThreadPoolExecutor, wait
 from datetime import date, timedelta
 
 BASE = os.getenv("MOC_PRICE_API", "https://dataapi.moc.go.th")
-TTL, FAIL_TTL = 6 * 3600, 120
+TTL, FAIL_TTL = 6 * 3600, 3600   # ยิงตรงล้ม (เช่น IP นอกไทยโดนบล็อก) → พัก 60 นาที ไม่ให้ผู้ใช้รอหมดเวลาซ้ำๆ
 TIMEOUT = 4.0          # ต่อคำขอ
 DEADLINE = 5.0         # ทั้งตะกร้า (หน้า /food)
 CHAT_DEADLINE = 3.0    # ในแชท — สั้นกว่า เพราะคนรอคำตอบอยู่
@@ -183,12 +183,12 @@ class _Store:
         self.lock = threading.Lock()
         self.products = None       # (at, list)
         self.items = {}            # key -> (at, dict)
-        self.failed_at = 0.0
+        self.failed_at = None      # ยังไม่เคยล้ม
         self.wanted = None         # ของในตะกร้าที่รายการของกรมฯ มีจริง (รู้หลังดึงรายการครั้งแรก)
 
     def clear(self):
         with self.lock:
-            self.products, self.items, self.failed_at, self.wanted = None, {}, 0.0, None
+            self.products, self.items, self.failed_at, self.wanted = None, {}, None, None
 
 
 _store = _Store()
@@ -197,6 +197,7 @@ _pool = ThreadPoolExecutor(max_workers=6, thread_name_prefix="food")
 
 def clear_cache() -> None:
     _store.clear()
+    _snap.clear()
 
 
 def _get_products(get, now: float):
@@ -261,8 +262,8 @@ def _refresh(get, today: date, now: float, deadline: float) -> tuple[dict, bool]
     return got, len(got) < len(want)
 
 
-def basket(get=None, today: date | None = None, now: float | None = None, deadline: float = DEADLINE) -> dict:
-    """ตะกร้าของกินพร้อมแนวโน้ม · ไม่โยน error · ไม่รอเกิน deadline
+def direct_basket(get=None, today: date | None = None, now: float | None = None, deadline: float = DEADLINE) -> dict:
+    """ยิงตรงไปกรมการค้าภายใน (ใช้ในสคริปต์ฝั่งไทย หรือเมื่อ MOC_DIRECT_ENABLED) · ไม่โยน error · ไม่รอเกิน deadline
 
     state: live (สดครบ) · partial (สดบางอย่าง) · stale (ข้อมูลเก่าที่เคยดึงได้จริง) · unavailable (ไม่มีเลย)
     """
@@ -274,7 +275,7 @@ def basket(get=None, today: date | None = None, now: float | None = None, deadli
         wanted = _store.wanted if _store.wanted is not None else set(BASKET_KEYS)
     if not wanted <= set(items):
         with _store.lock:
-            cooling = now - _store.failed_at < FAIL_TTL
+            cooling = _store.failed_at is not None and now - _store.failed_at < FAIL_TTL
         if not cooling:
             try:
                 got, failed = _refresh(get, today, now, deadline)
@@ -303,6 +304,139 @@ def basket(get=None, today: date | None = None, now: float | None = None, deadli
 
 def rising(r: dict) -> list:
     return [x for x in r.get("items") or [] if x.get("move") in ("up", "spike")]
+
+
+# ── ชั้นข้อมูล: แคชในเครื่อง → snapshot จากตัวดึงในไทย → ยิงตรง (ปิดไว้เป็นค่าเริ่มต้น) ──────────────────
+# Render อยู่นอกไทย กรมฯ ไม่ตอบ IP นอกไทย — ยิงตรงทุกครั้งที่มีคนถาม = ผู้ใช้รอหมดเวลาฟรีๆ
+# จึงให้เครื่องในไทย (scripts/sync_moc_prices.py) ดึงวันละ 1–2 รอบ แล้วส่ง snapshot ของจริงมาให้
+#   · POST /api/food/sync (มี FOOD_SYNC_TOKEN) → เก็บในหน่วยความจำทันที
+#   · หรือ MOC_SNAPSHOT_URL (เช่น raw ไฟล์ใน branch data-snapshots) → ดึงมาแคชไว้ 30 นาที
+# อายุข้อมูล (นับจากวันที่ของราคา): 0–3 วัน ปกติ (เผื่อเสาร์–อาทิตย์/วันหยุด) · 4–10 วัน stale · เกิน 10 วัน old (แชทไม่ฟันธงถูก/แพง)
+DIRECT = os.getenv("MOC_DIRECT_ENABLED", "").strip().lower() in ("1", "true", "yes", "on")
+SNAPSHOT_URL = os.getenv("MOC_SNAPSHOT_URL", "").strip()
+SNAP_TTL, SNAP_FAIL_TTL, SNAP_TIMEOUT = 1800, 600, 3.0
+FRESH_DAYS, STALE_DAYS = 3, 10
+SCHEMA = 1
+
+
+def to_snapshot(r: dict, fetched_at: str) -> dict:
+    """ผลยิงตรง → ไฟล์ snapshot (รูปแบบที่ตัวดึงฝั่งไทยส่งมา)"""
+    items = {}
+    for x in r.get("items") or []:
+        items[x["key"]] = {"name_th": x["name"], "name_en": x.get("name_en"), "unit_th": x.get("unit") or "",
+                           "current_price": x["price"], "low": x.get("low"), "high": x.get("high"),
+                           "change_pct": x.get("change_pct"), "trend": x.get("move"),
+                           "since": x.get("since"), "as_of_date": x["date"]}
+    return {"schema_version": SCHEMA, "source": "moc_gis_retail", "fetched_at": fetched_at,
+            "latest_price_date": r.get("as_of"), "items_complete": r.get("state") == "live", "items": items}
+
+
+MOVES = ("spike", "up", "steady", "down", "unknown")
+
+
+def from_snapshot(d) -> list:
+    """snapshot → แถวราคา (ตรวจทุกช่อง ข้อมูลเพี้ยนทิ้งทั้งแถว) · ใช้ไม่ได้เลย → ValueError"""
+    if not isinstance(d, dict) or d.get("schema_version") != SCHEMA or not isinstance(d.get("items"), dict):
+        raise ValueError("snapshot")
+    rows = []
+    for key in BASKET_KEYS:
+        x = d["items"].get(key)
+        if not isinstance(x, dict):
+            continue
+        price, day, name = _num(x.get("current_price")), _day(x.get("as_of_date")), _text(x.get("name_th"))
+        if not price or not day or not name:
+            continue
+        c = x.get("change_pct")                    # ติดลบได้ (_num ไม่รับค่าลบ)
+        pct = float(c) if isinstance(c, (int, float)) and not isinstance(c, bool) and math.isfinite(c) else None
+        if pct is not None and not -100 <= pct <= 1000:
+            pct = None
+        move = x.get("trend") if x.get("trend") in MOVES else "unknown"
+        en = next(e for k, _, e in BASKET if k == key)
+        lo, hi = _num(x.get("low")), _num(x.get("high"))
+        rows.append({"key": key, "name": name, "name_en": en, "unit": _text(x.get("unit_th"), 30), "date": day,
+                     "price": round(price, 2), "low": round(lo if lo else price, 2), "high": round(hi if hi else price, 2),
+                     "since": _day(x.get("since")), "change_pct": None if pct is None else round(pct, 1),
+                     "move": move if pct is not None else "unknown"})
+    if not rows:
+        raise ValueError("snapshot: empty")
+    return rows
+
+
+class _Snap:
+    def __init__(self):
+        self.lock = threading.Lock()
+        self.rows = None           # (at, rows) จาก POST /api/food/sync หรือ MOC_SNAPSHOT_URL
+        self.url_at = 0.0          # ดึงจาก URL ล่าสุดเมื่อไหร่ (สำเร็จหรือไม่ก็ตาม)
+
+    def clear(self):
+        with self.lock:
+            self.rows, self.url_at = None, 0.0
+
+
+_snap = _Snap()
+
+
+def accept_snapshot(d, now: float | None = None) -> int:
+    """รับ snapshot จากตัวดึงฝั่งไทย → จำนวนรายการที่ใช้ได้ · เพี้ยน → ValueError (ไม่ทับของดีตัวเดิม)"""
+    rows = from_snapshot(d)
+    with _snap.lock:
+        _snap.rows = (time.time() if now is None else now, rows)
+    return len(rows)
+
+
+def _snapshot_rows(snap_get, now: float):
+    with _snap.lock:
+        have = _snap.rows
+        due = bool(SNAPSHOT_URL) and now - _snap.url_at >= (SNAP_TTL if have else SNAP_FAIL_TTL)
+        if due:
+            _snap.url_at = now
+    if due:
+        try:
+            import httpx
+            raw = snap_get(SNAPSHOT_URL) if snap_get else httpx.get(SNAPSHOT_URL, timeout=SNAP_TIMEOUT).json()
+            accept_snapshot(raw, now)
+        except Exception as e:
+            print(f"⚠ food_prices snapshot: {type(e).__name__}")
+    with _snap.lock:
+        return _snap.rows[1] if _snap.rows else None
+
+
+def _age(rows: list, today: date) -> int | None:
+    latest = max((r["date"] for r in rows), default=None)
+    return (today - date.fromisoformat(latest)).days if latest else None
+
+
+def basket(get=None, today: date | None = None, now: float | None = None, deadline: float = DEADLINE,
+           snap_get=None) -> dict:
+    """ตะกร้าของกินพร้อมแนวโน้ม — ใช้แหล่งที่ใหม่ที่สุดที่มี · ไม่โยน error · ไม่รอเกิน deadline
+
+    state: live · partial · stale (4–10 วัน หรือดึงใหม่ไม่ได้) · old (เกิน 10 วัน) · unavailable
+    """
+    now = time.time() if now is None else now
+    today = today or date.today()
+    best = None
+    try:
+        snap = _snapshot_rows(snap_get, now)
+        if snap:
+            best = {"state": "live", "items": snap, "via": "snapshot"}
+    except Exception as e:
+        print(f"⚠ food_prices: {type(e).__name__}")
+    if DIRECT and (best is None or (_age(best["items"], today) or 0) > FRESH_DAYS):
+        d = direct_basket(get=get, today=today, now=now, deadline=deadline)
+        if d["items"] and (best is None or max(r["date"] for r in d["items"]) >= max(r["date"] for r in best["items"])):
+            best = {"state": d["state"], "items": d["items"], "via": "direct"}
+    if best is None:
+        return {"ok": False, "state": "unavailable", "items": [], "as_of": None, "age_days": None,
+                "source": "กรมการค้าภายใน กระทรวงพาณิชย์ (data.moc.go.th)", "via": None, "checked": int(now)}
+    rows = [r for k in BASKET_KEYS for r in best["items"] if r["key"] == k]
+    age = _age(rows, today)
+    state = best["state"]
+    if age is not None and age > STALE_DAYS:
+        state = "old"
+    elif age is not None and age > FRESH_DAYS:
+        state = "stale"
+    return {"ok": True, "state": state, "items": rows, "as_of": max(r["date"] for r in rows), "age_days": age,
+            "source": "กรมการค้าภายใน กระทรวงพาณิชย์ (data.moc.go.th)", "via": best["via"], "checked": int(now)}
 
 
 # ── แชท: ถามเรื่องราคาของกิน/ค่าครองชีพ ────────────────────────────────────────────────────────
@@ -338,7 +472,11 @@ def llm_note(r: dict) -> str:
     parts = []
     for x in r["items"][:10]:
         ch = "" if x.get("change_pct") is None else f" ({x['change_pct']:+.1f}% เทียบ {x.get('since')})"
-        parts.append(f"{x['name']} {x['price']:g} บาท/{x['unit'] or 'หน่วย'}{ch}")
+        unit = x["unit"] or "บาท"
+        parts.append(f"{x['name']} {x['price']:g} {unit if 'บาท' in unit else 'บาท/' + unit}{ch}")
     stale = " (ข้อมูลเก่า ดึงใหม่ไม่ได้)" if r["state"] == "stale" else ""
+    if r["state"] == "old":
+        stale = (f" (เก่าเกิน {STALE_DAYS} วัน — ห้ามฟันธงว่าตอนนี้ถูกหรือแพง บอกผู้ใช้ว่าเป็นราคาย้อนหลัง"
+                 " และยังไม่มีข้อมูลล่าสุด)")
     return (f"[ราคาขายปลีกจากกรมการค้าภายใน ณ {r.get('as_of')}{stale}: " + "; ".join(parts) +
             " — ใช้เฉพาะตัวเลขนี้ ห้ามแต่งราคาอื่น ราคาจริงแต่ละตลาดต่างกันได้]")
