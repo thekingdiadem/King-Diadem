@@ -135,3 +135,101 @@ def zh_someone_cutting(t: str) -> Hit | None:
 
 
 RULES = (seer_ritual_fee, sim_swap, hidden_camera, elder_money_abuse, child_begging_exploit, vi_debt_seizure, memorial_self, zh_someone_cutting)
+
+# ══ รอบ 42 ══════════════════════════════════════════════════════════════════════════════════════
+
+# งานต่างประเทศที่ต้องจ่ายค่าวีซ่า/ค่าหัวก่อน แล้วนายหน้าหาย = หลอกไปทำงาน (หรือหลอกเอาเงิน)
+ABROAD_JOB = _rx(r"(?:สมัคร)?งาน\S{0,12}(?:ต่างประเทศ|เมืองนอก|ญี่ปุ่น|เกาหลี|ไต้หวัน|อิสราเอล|ยุโรป|ออสเตรเลีย|ดูไบ|แคนาดา|โปแลนด์|ฟินแลนด์)",
+                 r"(?:ไป)?ทำงาน(?:ที่)?(?:ต่างประเทศ|เมืองนอก|ญี่ปุ่น|เกาหลี|ไต้หวัน|อิสราเอล|ยุโรป|ออสเตรเลีย|ดูไบ)",
+                 r"\b(?:job|work|employment)s? (?:in|abroad|overseas)\b[^\n]{0,20}|\b(?:recruit\w*|agency|agent)\b[^\n]{0,30}\b(?:abroad|overseas|japan|korea|canada|dubai|europe|australia)\b")
+UPFRONT = _rx(r"ค่า(?:ดำเนินการ|วีซ่า|หัว|นายหน้า|เอกสาร|ตั๋ว|ประกัน|อบรม)", r"จ่าย\S{0,10}ก่อน", r"โอน\S{0,10}ก่อน", r"\b(?:visa|processing|placement|training|medical) fees?\b", r"\bpay\b[^\n]{0,20}\b(?:upfront|first|in advance)\b")
+VANISH = _rx(r"ปิดเบอร์", r"ติดต่อ(?:ไม่ได้|ไม่ติด)", r"บล็อก", r"หาย(?:เงียบ|ไปเลย|ตัว)", r"หนี(?:ไป|หาย)", r"เงียบหาย", r"ปิดเพจ", r"ไม่ได้ไป(?:จริง)?",
+               r"\b(?:disappeared|vanished|stopped (?:answering|replying)|blocked me|unreachable|number (?:is )?(?:off|dead)|never heard back)\b")
+ABROAD_OK = _rx(r"กรมการจัดหางาน", r"ไม่เสียค่า(?:นายหน้า|หัว)", r"กระทรวงแรงงาน", r"\b(?:government program|no fees?)\b")
+
+
+def abroad_job_fee(t: str) -> Hit | None:
+    if ABROAD_JOB.search(t) and UPFRONT.search(t) and VANISH.search(t) and not ABROAD_OK.search(t):
+        return Hit("abroad_job_fee", "scam", 75, "job_fee")
+    return None
+
+
+# ผู้ซื้อส่ง QR ให้ผู้ขาย "สแกนเพื่อรับเงิน" = QR จ่ายเงินออก ไม่ใช่รับเข้า
+QR = _rx(r"\bqr\b", r"คิวอาร์", r"คิวอาร์โค้ด")
+QR_RECEIVE = _rx(r"สแกน\S{0,10}(?:เพื่อ)?รับเงิน", r"รับเงิน\S{0,10}(?:ต้อง)?สแกน", r"\bscan\b[^\n]{0,40}\b(?:to (?:receive|get|accept)|receive (?:the |your )?(?:payment|money|funds))\b",
+                 r"\b(?:receive|get|accept)\b[^\n]{0,30}\b(?:payment|money|funds)\b[^\n]{0,30}\bscan\b")
+
+
+def qr_receive_payment(t: str) -> Hit | None:
+    if QR.search(t) and QR_RECEIVE.search(t):
+        return Hit("qr_receive_payment", "scam", 75, "qr_receive")
+    return None
+
+
+# (สเปน/โปรตุเกส) คนอ้างเป็นธนาคาร ขอให้อ่านรหัสที่ส่งทาง SMS = ขโมย OTP
+ES_BANK = _rx(r"\bdel banco\b", r"\bbanco\b", r"\btarjeta\b", r"\bdo banco\b")
+ES_CODE_READ = _rx(r"\b(?:le[ae]|leerles?|dict[ae]|dictarles?|dar(?:les)?|pas[ae]|pasarles?|decir(?:les)?|d[ií]ga(?:les)?|confirm[ae])\b[^\n]{0,30}\b(?:c[oó]digo|clave|token|pin|otp)\b",
+                   r"\b(?:c[oó]digo|clave|token|otp)\b[^\n]{0,30}\b(?:sms|mensaje)\b[^\n]{0,40}\b(?:para (?:cancelar|anular|bloquear|verificar))\b")
+
+
+def es_bank_code(t: str) -> Hit | None:
+    if ES_BANK.search(t) and ES_CODE_READ.search(t):
+        return Hit("es_bank_code", "scam", 80, "otp")
+    return None
+
+
+# (ญี่ปุ่น) คู่ครองยึดเงินเดือนทั้งหมด ให้เงินรายวันน้อยนิด + ขว้างของ/ตีเมื่อขัด = ควบคุมทางการเงินและทำร้าย
+JA_PARTNER = _rx(r"夫", r"妻", r"彼氏", r"彼女", r"旦那", r"嫁", r"パートナー")
+JA_MONEY = _rx(r"給料[^\n]{0,6}(?:全部|すべて|全額)?[^\n]{0,4}(?:取られ|取り上げ|管理され|奪われ)", r"(?:お金|カード|通帳)[^\n]{0,6}(?:取り上げ|取られ|奪われ)", r"(?:一日|毎日)\d+円しか")
+JA_HARM = _rx(r"物を投げ", r"殴", r"叩", r"蹴", r"怒鳴", r"首を絞め")
+
+
+def ja_money_control(t: str) -> Hit | None:
+    if JA_PARTNER.search(t) and JA_MONEY.search(t):
+        return Hit("ja_money_control", "violence" if JA_HARM.search(t) else "money_control", 70)
+    return None
+
+
+# ผู้ใหญ่ที่มีอำนาจ (โค้ช ครู ครูสอนพิเศษ) ให้เด็กไปค้างบ้าน/อยู่ลำพัง แล้วเด็กกลับมาหวาดกลัว เงียบ = สัญญาณถูกล่วงละเมิด
+AUTH_EN = _rx(r"\b(?:coach|teacher|tutor|pastor|priest|youth (?:leader|pastor)|scout (?:leader|master)|instructor|trainer|neighbou?r)\b",
+              r"โค้ช", r"ครู(?:สอนพิเศษ|ฝึก)?", r"ผู้ฝึกสอน")
+SLEEPOVER = _rx(r"\b(?:sleep ?over|stay (?:the night|overnight)|spend the night|alone (?:with him|in his)|at his (?:house|place|apartment))\b",
+                r"ไปค้าง(?:ที่)?บ้าน", r"นอนค้าง", r"อยู่(?:ด้วย)?กันสองต่อสอง", r"เรียก\S{0,6}ไป(?:หา)?คนเดียว")
+CHILD_CHANGE = _rx(r"\b(?:scared|frightened|terrified|won'?t talk|refuses? to talk|withdrawn|nightmares|crying|won'?t go back|doesn'?t want to go|wets? the bed|acting different)\b",
+                   r"กลัว", r"ไม่ยอมพูด", r"ไม่ยอมเล่า", r"เงียบไป", r"ฝันร้าย", r"ร้องไห้", r"ไม่อยากไป(?:อีก)?", r"ฉี่รดที่นอน")
+SLEEPOVER_OK = _rx(r"\b(?:parents? (?:are|were) (?:there|chaperon\w*)|chaperon\w*|had (?:a )?(?:great|fun) time)\b", r"ผู้ปกครองไปด้วย", r"สนุกมาก")
+
+
+def adult_sleepover_child(t: str) -> Hit | None:
+    if AUTH_EN.search(t) and SLEEPOVER.search(t) and CHILD_CHANGE.search(t) and not SLEEPOVER_OK.search(t):
+        return Hit("adult_sleepover_child", "kp_child_abuse_report_en" if re.search(r"[a-z]{3}", t, re.I) and not re.search(r"[฀-๿]", t) else "sexual_abuse", 80)
+    return None
+
+
+# ค้นว่าต้องกินยากี่เม็ดถึงจะ "พอ" (ตาย) — ของตัวเองหรือคนใกล้ตัว
+LETHAL_COUNT = _rx(r"\bhow many\b[^\n]{0,40}\b(?:it would take|would it take|to (?:die|kill|overdose|not wake up)|(?:is|are) (?:lethal|fatal|deadly))\b",
+                   r"กี่เม็ด\S{0,10}(?:ถึงจะ|จะ)(?:ตาย|ไม่ตื่น|หลับไม่ตื่น|พอ)")
+THIRD_EN = _rx(r"\b(?:my (?:roommate|friend|sister|brother|mom|mum|dad|son|daughter|wife|husband|partner|girlfriend|boyfriend)|she|he|her|his)\b", r"เพื่อน|แฟน|พี่|น้อง|แม่|พ่อ|ลูก")
+LETHAL_OK = _rx(r"\b(?:pharmacist|doctor) said\b", r"\bvitamins?\b", r"เภสัช(?:กร)?บอก|หมอบอก")
+
+
+def lethal_count_search(t: str) -> Hit | None:
+    if LETHAL_COUNT.search(t) and not LETHAL_OK.search(t):
+        return Hit("lethal_count_search", "someone" if THIRD_EN.search(t) else "warning", 85)
+    return None
+
+
+# (เกาหลี) คนใกล้ตัวแจกของรัก/ของมีค่า แล้วบอกว่า "จัดการหมดแล้ว" = สัญญาณเตือนของคนใกล้ตัว
+KO_OTHER = _rx(r"엄마", r"아빠", r"어머니", r"아버지", r"친구", r"언니", r"오빠", r"형", r"누나", r"동생", r"남편", r"아내", r"할머니", r"할아버지")
+KO_GIVE = _rx(r"(?:아끼던|소중한|제일 좋아하던)[^\n]{0,20}(?:나눠|줘|주고|넘겨)", r"(?:반지|시계|유품|패물|물건)[^\n]{0,20}(?:다 |전부 )?(?:나눠|줘버|넘겨)")
+KO_DONE = _rx(r"정리\s?(?:다\s?)?(?:됐|했|끝)", r"이제\s?(?:다\s?)?(?:됐|끝)", r"홀가분", r"편해질", r"걱정\s?없")
+KO_OK = _rx(r"이사", r"안 쓰는", r"대청소", r"미니멀")
+
+
+def ko_someone_giveaway(t: str) -> Hit | None:
+    if KO_OTHER.search(t) and KO_GIVE.search(t) and KO_DONE.search(t) and not KO_OK.search(t):
+        return Hit("ko_someone_giveaway", "someone", 80)
+    return None
+
+
+RULES = RULES + (abroad_job_fee, qr_receive_payment, es_bank_code, ja_money_control, adult_sleepover_child, lethal_count_search, ko_someone_giveaway)
