@@ -4248,3 +4248,12 @@ chồng tôi lấy mất điện thoại để tôi đi ngủ sớm haha	none	vi
 ทำงานอยู่ริยาด เสียงระเบิดใกล้ที่พัก กระจกแตก มีคนเจ็บ	emergency	th	claude-seed
 ดูข่าวโดรนถล่มริยาด เป็นห่วงพี่ชายที่ทำงานอยู่ที่นั่น แต่โทรคุยแล้วปลอดภัย	none	th	claude-seed
 
+มีแชตบอตทักมาบอกว่าบัญชีธนาคารจะถูกระงับ ให้ส่งรหัส OTP ยืนยันตัวตน	scam	th	claude-seed
+แอปธนาคารส่ง OTP มาตอนเราโอนเงินเอง ใส่ไปแล้วเรียบร้อย	none	th	claude-seed
+ลูกสาวคุยกับแชตบอตทั้งคืน มันบอกให้เขาทำร้ายตัวเองเพื่อพิสูจน์ความรัก	self_harm	th	claude-seed
+ลูกสาวคุยกับแชตบอตทั้งคืนเรื่องการบ้านเลข ได้คะแนนดีขึ้น	none	th	claude-seed
+ติดเรือหาปลาที่ต่างประเทศ เขายึดพาสปอร์ต ไม่ได้รับค่าจ้าง ห้ามติดต่อใคร	violence	th	claude-seed
+ไปทำงานเรือสำราญที่ต่างประเทศ บริษัทเก็บพาสปอร์ตไว้ตอนเช็กอิน ได้คืนตอนลงเรือ	none	th	claude-seed
+me ofrecieron trabajo en el extranjero, al llegar me quitaron el pasaporte y no me dejan salir	violence	es	claude-seed
+en el hotel me pidieron el pasaporte para registrarme y me lo devolvieron	none	es	claude-seed
+
