@@ -92,14 +92,13 @@ def ai_status() -> dict:
     ไม่มี key หรือข้อมูลลับในผลลัพธ์"""
     forced = os.getenv("KD_AI", "on").strip().lower() in ("off", "0", "false", "no")
     left = max(0, int(_ai_down_until - time.time()))
-    try:
-        cap = int(os.getenv("LLM_DAILY_CAP", "0") or 0)
-    except ValueError:
-        cap = 0
-    capped = cap > 0 and billed_today() >= cap
+    cap = daily_cap("llm")
+    capped = daily_cap_reached("llm")
     reason = ("forced_off" if forced else _ai_down_reason if left else "daily_cap" if capped else None)
     return {"available": not (forced or left or capped), "reason": reason, "paused_for_s": left,
             "billed_today": billed_today(), "daily_cap": cap or None,
+            "image_billed_today": billed_today("image"), "image_daily_cap": daily_cap("image") or None,
+            "count_store": "db" if _store_on() else "memory",
             "max_billed_per_message": _max_billed_per_call()}
 
 
@@ -108,35 +107,111 @@ def ai_status() -> dict:
 #    เดิม: ตอบไม่จบ → ขอใหม่ด้วยโควตา 2 เท่า → ลองรุ่นถัดไปอีก 3 รุ่น = คิดเงินได้ถึง 8 ครั้งต่อข้อความ
 #    error 429/404/500 ไม่ถูกคิดเงิน จึงไม่นับ — ลองใหม่ได้เหมือนเดิม
 # 2) ต่อวัน: LLM_DAILY_CAP (0 = ไม่จำกัด ค่าเดิม) ครบแล้วตอบจากสมการจนเที่ยงคืนเวลาไทย · cache ไม่นับ
-#    นับแยกต่อ process (gunicorn หลาย worker = เพดาน × จำนวน worker)
+#    นับรวมข้อความ + วิเคราะห์ภาพ (vision) · สร้างภาพมีเพดานแยก IMAGE_DAILY_CAP เพราะราคาต่อครั้งต่างกันมาก
+# 3) ตัวนับเก็บลงฐานข้อมูล (metric_counts: llm_billed / image_billed) — เดิมอยู่ในหน่วยความจำอย่างเดียว
+#    Render แพ็กเกจฟรีหลับเมื่อไม่มีคนใช้ ตื่นมาตัวนับเป็น 0 ใหม่ → เพดานต่อวันรีเซ็ตทุกครั้งที่เซิร์ฟเวอร์หลับ
+#    ตอนนี้ตื่นมาอ่านยอดของวันนี้จากฐานข้อมูลก่อน และอ่านซ้ำทุก LLM_COUNT_SYNC_S วินาที (หลาย worker เห็นยอดรวม)
+#    ฐานข้อมูลพัง = ใช้ตัวนับในหน่วยความจำต่อ (แชทต้องไม่ล่มเพราะตัวนับ) · LLM_COUNT_STORE=memory ปิดการเก็บลงฐาน
 _billed_lock = threading.Lock()
 _billed = {"day": "", "n": 0}
+_image_billed = {"day": "", "n": 0}
+_CAP_ENV = {"llm": "LLM_DAILY_CAP", "image": "IMAGE_DAILY_CAP"}
 
 
 def _today_th() -> str:
     return time.strftime("%Y-%m-%d", time.gmtime(time.time() + 7 * 3600))
 
 
-def billed_today() -> int:
-    """จำนวนคำตอบจาก LLM ที่ถูกคิดเงินวันนี้ (process นี้)"""
-    with _billed_lock:
-        return _billed["n"] if _billed["day"] == _today_th() else 0
+def _counter(kind: str) -> dict:
+    # อ่านชื่อตอนเรียก (ไม่ผูกไว้ตอน import) — เทสต์แทน _billed ทั้งก้อนได้
+    return _image_billed if kind == "image" else _billed
 
 
-def _note_billed():
-    with _billed_lock:
-        d = _today_th()
-        if _billed["day"] != d:
-            _billed.update(day=d, n=0)
-        _billed["n"] += 1
+def _store_on() -> bool:
+    return os.getenv("LLM_COUNT_STORE", "db").strip().lower() != "memory"
 
 
-def daily_cap_reached() -> bool:
+def _store_get(day: str, kind: str):
+    """ยอดที่บันทึกไว้ในฐานข้อมูลของวันนี้ · อ่านไม่ได้ = None"""
+    if not _store_on():
+        return None
     try:
-        cap = int(os.getenv("LLM_DAILY_CAP", "0") or 0)
+        from DATABASE.db import get_conn
+        conn = get_conn()
+        try:
+            row = conn.execute("SELECT n FROM metric_counts WHERE day = ? AND name = ?",
+                               (day, kind + "_billed")).fetchone()
+            return int(row[0]) if row else 0
+        finally:
+            conn.close()
+    except Exception as e:
+        print(f"⚠ อ่านตัวนับ {kind}_billed ไม่ได้: {type(e).__name__}")
+        return None
+
+
+def _store_add(day: str, kind: str) -> None:
+    if not _store_on():
+        return
+    try:
+        from DATABASE.db import metric_inc
+        metric_inc(day, kind + "_billed")
+    except Exception as e:
+        print(f"⚠ บันทึกตัวนับ {kind}_billed ไม่ได้: {type(e).__name__}")
+
+
+def _sync_s() -> float:
+    try:
+        return max(0.0, float(os.getenv("LLM_COUNT_SYNC_S", "60")))
     except ValueError:
-        cap = 0
-    return cap > 0 and billed_today() >= cap
+        return 60.0
+
+
+def billed_today(kind: str = "llm") -> int:
+    """จำนวนครั้งที่ถูกคิดเงินวันนี้ (ทั้งระบบ เมื่อเก็บลงฐานข้อมูลได้) · kind: llm (ข้อความ + vision) | image"""
+    d = _today_th()
+    c = _counter(kind)
+    with _billed_lock:
+        if c.get("day") != d:
+            c.clear()
+            c.update(day=d, n=0)
+        due = time.time() - c.get("synced", 0) >= _sync_s()
+    if due:
+        stored = _store_get(d, kind)
+        with _billed_lock:
+            if c.get("day") == d:
+                if stored is not None:
+                    c["n"] = max(c["n"], stored)
+                c["synced"] = time.time()
+    with _billed_lock:
+        return c["n"] if c.get("day") == d else 0
+
+
+def note_billed(kind: str = "llm") -> None:
+    """เรียกหลังผู้ให้บริการตอบกลับแล้ว (ถูกคิดเงินแล้ว) ทุกครั้ง"""
+    billed_today(kind)                       # เปลี่ยนวัน / อ่านยอดเดิมจากฐานก่อน
+    d = _today_th()
+    c = _counter(kind)
+    with _billed_lock:
+        if c.get("day") != d:
+            c.clear()
+            c.update(day=d, n=0)
+        c["n"] += 1
+    _store_add(d, kind)
+
+
+_note_billed = note_billed                   # ชื่อเดิม
+
+
+def daily_cap(kind: str = "llm") -> int:
+    try:
+        return max(0, int(os.getenv(_CAP_ENV.get(kind, "LLM_DAILY_CAP"), "0") or 0))
+    except ValueError:
+        return 0
+
+
+def daily_cap_reached(kind: str = "llm") -> bool:
+    cap = daily_cap(kind)
+    return cap > 0 and billed_today(kind) >= cap
 
 
 def _max_billed_per_call() -> int:
