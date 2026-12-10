@@ -472,6 +472,17 @@ var Chat = {
     else if(s.active === id) s.active = s.items[Math.max(0, i-1)].id;
     this.persist(); renderAll();
   },
+  /* ลบทุกแชททันที (ในเครื่อง + ในบัญชี) — สำหรับคนที่ใช้มือถือร่วมกับคนอื่น */
+  wipeAll: async function(){
+    clearTimeout(Cloud.t);
+    try{ localStorage.removeItem(keyV5()); localStorage.removeItem(keyV4()); }catch(_){}
+    this.s = freshState(); this.save(); renderAll(); setView('chat'); closeDrawer();
+    var ok = true;
+    if(Auth.loggedIn){
+      try{ var r = await fetch('/api/chat-state', {method:'DELETE', credentials:'same-origin'}); ok = r.ok; }catch(_){ ok = false; }
+    }
+    return ok;
+  },
   rename: function(text){
     var c = this.cur(); if(!c || !/^(แชทใหม่|แชท\s*\d*)$/.test(c.title)) return;
     c.title = text.replace(/\s+/g,' ').trim().slice(0, 40); this.save(); renderSessions();
@@ -2969,6 +2980,10 @@ document.addEventListener('kd:lang', function(){
 });
 $('#chat-search').addEventListener('input', renderSessions);
 $('#new-chat').addEventListener('click', function(){ Chat.create(); });
+$('#wipe-chats').addEventListener('click', async function(){
+  if(!confirm(_t('ลบแชททั้งหมดในเครื่องนี้และในบัญชีเลยไหมคะ? กู้คืนไม่ได้นะคะ'))) return;
+  if(!(await Chat.wipeAll())) alert(_t('ลบในเครื่องแล้ว แต่ลบในบัญชียังไม่สำเร็จ ลองกดอีกครั้งนะคะ'));
+});
 
 /* ════════════════════════════════════════════════════════════════
    SEND  (POST /run)
