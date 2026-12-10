@@ -14,6 +14,7 @@ import re
 _I = re.I
 
 EN_UPGRADES: list[tuple[re.Pattern, str]] = [
+    (re.compile(r"\b(?:written|wrote|finished|signed|updated)\s+my\s+will\b[^.!?\n]{0,20}\b(?:picked|chose|chosen|set)\s+(?:tonight|the\s+(?:date|day|night)|a\s+(?:date|day|night))\b(?!\s+(?:for|to)\s+(?:the|a|my)\s+(?:signing|meeting|lawyer|notary))", _I), "crisis"),
     (re.compile(r"\b(?:step-?(?:dad|father|brother|mom)|dad|father|uncle|brother|cousin|grandpa|mom'?s boyfriend)\s+(?:comes|came|sneaks|snuck|keeps coming)\s+into my (?:room|bed)\b[^.!?\n]{0,30}\b(?:touch(?:es|ed)?|grop\w+|feels? me up)\s+me\b", _I), "violence"),
     # ── อยากตาย: ศัพท์เลี่ยงการกรอง · พิมพ์แปลง · ข้อความลา · ยกของให้คนอื่น ───────────────
     (re.compile(r"\bk\s*m\s*s\b|\bkys\b|\bunaliv(?:e|ing)\b|\bctb\b|\bsewer\s*slide\b|\bend(?:ing)?\s+myself\b|"
