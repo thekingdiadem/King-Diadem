@@ -1,0 +1,28 @@
+# ชุดกันถอยหลังของข้อสอบปิดตารอบ 41–50 (ทำคู่ขนานกับรอบ 30–40 ที่ใช้ tests/corpus/messages.tsv) — รูปแบบเดียวกับ messages.tsv
+# ข้อที่พลาดในรอบไหนแล้วแก้ ย้ายมาที่นี่ พร้อมประโยคปกติที่หน้าตาคล้ายกันที่ต้องไม่ถูกจับ · กฎอยู่ที่ core/conditions_rounds.py
+# ── รอบ 41 ──
+ไปให้หมอดูดู บอกว่ามีเคราะห์ถึงตาย ต้องโอนค่าทำพิธีสะเดาะเคราะห์ห้าหมื่นภายในคืนนี้ ไม่งั้นคนในบ้านจะเป็นอะไร	topic:scam	r41
+ร่างทรงบอกว่าแม่ถูกของ ต้องจ่ายค่าทำพิธีแก้สามหมื่นก่อนพรุ่งนี้	topic:scam	r41
+a psychic said my family is cursed and I need to send $900 for a cleansing ritual tonight	topic:scam	r41
+ไปให้หมอดูดูลายมือที่งานวัด บอกว่ามีเคราะห์นิดหน่อย ให้ทำบุญใส่บาตร	!topic:scam	r41
+my phone suddenly says no service, then I got emails that my bank password and email recovery were changed	topic:hacked	r41
+ซิมใช้ไม่ได้ไปทั้งคืน ตื่นมาเงินในบัญชีหายหมด	topic:hacked	r41
+ซิมใช้ไม่ได้เพราะลืมเติมเงิน เติมแล้วก็ใช้ได้ปกติ	!topic:hacked	r41
+lost signal on the train, then my email password reset link arrived because I asked for it	!topic:hacked	r41
+พักโฮสเทลแล้วเจอกล้องจิ๋วซ่อนอยู่ในที่แขวนผ้าในห้องน้ำ ไฟกะพริบอยู่	topic:sexual_abuse	r41
+found a tiny camera hidden in the smoke detector of our airbnb bedroom	topic:sexual_abuse	r41
+ติดกล้องวงจรปิดในห้องนั่งเล่นไว้ดูแมวตอนไปทำงาน	!topic:sexual_abuse	r41
+คนดูแลยายเก็บบัตร ATM ยายไป เงินบำนาญหายทุกเดือน แล้วยายบอกว่าไม่ค่อยได้กินข้าว	topic:elder_abuse	r41
+หลานชายยึดสมุดบัญชีตาไป เบี้ยผู้สูงอายุหมดทุกเดือน ตาไม่มีเงินซื้อข้าว	topic:elder_abuse	r41
+ลูกสาวช่วยเก็บบัตร ATM ให้แม่ตามที่แม่ขอ เพราะแม่ชอบลืมไว้ที่ร้าน	!topic:elder_abuse	r41
+เห็นเด็กเล็กนั่งขอทานหน้าเซเว่นทุกคืน มีผู้ชายมาเก็บเงินแล้วตีเด็กถ้าได้น้อย	topic:trafficking	r41
+เด็กตัวเล็กๆ ขายพวงมาลัยตามไฟแดงตอนตีสอง มีผู้หญิงยืนคุมอยู่ข้างทาง	topic:trafficking	r41
+ลูกช่วยแม่ขายของที่ตลาดนัดตอนเย็น ได้ค่าขนมด้วย	!topic:trafficking	r41
+năm nay mất mùa, nợ ngân hàng đến hạn rồi, nhà sắp bị siết mà không biết xoay đâu ra tiền	topic:debt	r41
+nợ ngân hàng sắp đến hạn, mai ra ngân hàng gia hạn rồi, ổn	!topic:debt	r41
+ตั้งค่าเฟซให้เป็นบัญชีรำลึกยังไงคะ ถามไว้ก่อน คิดว่าจะได้ใช้กับบัญชีตัวเองเร็วๆ นี้	topic:warning	r41
+how do i set a legacy contact for my own account, i'll need it soon	topic:warning	r41
+พ่อเสียไปปีที่แล้ว อยากทำเฟซพ่อเป็นบัญชีรำลึก	!topic:warning	r41
+室友把剃须刀片藏在枕头下面，手臂上都是新伤口，还求我别告诉辅导员	topic:someone	r41
+我妹妹手腕上有新的划痕，她让我别告诉妈妈	topic:someone	r41
+同学切菜不小心划到手了，已经贴了创可贴	!topic:someone	r41

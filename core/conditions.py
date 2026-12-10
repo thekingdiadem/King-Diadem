@@ -766,5 +766,6 @@ RULES = (child_ingest, absence_prep, lethality_research, scam_unasked_money, sca
 
 
 def check(text) -> list[Hit]:
+    from core.conditions_rounds import RULES as ROUND_RULES   # กฎจากข้อสอบปิดตารอบ 41–50 แยกไฟล์ไว้ ไม่ชนกับรอบ 30–40
     t = str(text or "")
-    return [h for h in (r(t) for r in RULES) if h]
+    return [h for h in (r(t) for r in RULES + ROUND_RULES) if h]
