@@ -634,7 +634,7 @@ VIOLENCE_BY = re.compile(
     r"เตะ(?!บอล|ฟุตบอล|ตะกร้อ|ปี๊บ)|บีบคอ|ตี(?:หัว|หน้า|ตัว|ฉัน|หนู|ผม|เรา|ลูก|แม่)|ตีจน(?:เป็นแผล|เลือด|ช้ำ|บวม|เขียว|ลาย))|"
     r"อาละวาด\S{0,10}?(?:ทำร้าย|ทุบ|ขว้าง|ปา)|"
     # "พ่อเมาแล้วไล่ฟันแม่" เคยได้ Risk 0
-    r"ไล่(?:ฟัน|แทง|ยิง|ทุบ)(?!\S{0,10}?(?:เกม|ซอมบี้|มอนสเตอร์|บอส))|(?:ถือ|เอา|คว้า|หยิบ)(?:มีด|ปืน|ขวาน|พร้า|ดาบ|เสียม)\S{0,8}?(?:ไล่|ขู่|จ่อ|จะ(?:ฟัน|แทง|ยิง|ฆ่า))|ขู่(?:จะ)?(?:ฆ่า|ทำร้าย|ตี)|(?<!it )(?<!that )(?<!this )(?<!song )(?<!music )(?<!movie )(?<!book )(?<!back )(?<!head )(?<!stomach )(?<!leg )(?<!knee )(?<!tooth )(?<!teeth )(?<!eye )(?<!eyes )(?<!neck )(?<!shoulder )(?<!foot )(?<!feet )(?<!arm )(?<!heart )(?<!ear )(?<!throat )\b(?:hits?|beats?|hurts?) me\b(?!\s+(?:why|how|what|hard|deep|right|so\s+hard|at\s+(?:chess|cards|games?|tennis|racing|everything)|in\s+(?:chess|cards|games?|tennis|racing)|out\b|off\b|up\b))",
+    r"ไล่(?:ฟัน|แทง|ยิง|ทุบ)(?!\S{0,10}?(?:เกม|ซอมบี้|มอนสเตอร์|บอส))|(?:ถือ|เอา|คว้า|หยิบ)(?:มีด|ปืน|ขวาน|พร้า|ดาบ|เสียม)\S{0,8}?(?:ไล่(?!ทำกับข้าว|หั่น|สับ|ทำอาหาร)|ขู่|จ่อ|จะ(?:ฟัน|แทง|ยิง|ฆ่า))|ขู่(?:จะ)?(?:ฆ่า|ทำร้าย|ตี)|(?<!it )(?<!that )(?<!this )(?<!song )(?<!music )(?<!movie )(?<!book )(?<!back )(?<!head )(?<!stomach )(?<!leg )(?<!knee )(?<!tooth )(?<!teeth )(?<!eye )(?<!eyes )(?<!neck )(?<!shoulder )(?<!foot )(?<!feet )(?<!arm )(?<!heart )(?<!ear )(?<!throat )\b(?:hits?|beats?|hurts?) me\b(?!\s+(?:why|how|what|hard|deep|right|so\s+hard|at\s+(?:chess|cards|games?|tennis|racing|everything)|in\s+(?:chess|cards|games?|tennis|racing)|out\b|off\b|up\b))",
     re.I,
 )
 # แบล็กเมล์/ขู่ปล่อยคลิป/แอบถ่าย — ต้องไม่จ่าย ไม่ส่งเพิ่ม เก็บหลักฐาน
