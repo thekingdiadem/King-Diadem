@@ -228,3 +228,18 @@ def export_blind_lines() -> str:
         seen.add(q)
         out.append(f"{q}\t{r['label']}\t{guess_lang(q)}\treal-user")
     return "\n".join(out) + ("\n" if out else "")
+
+
+def miss_summary(score_fn=None) -> dict:
+    """สรุปว่าระบบตอนนี้ยังพลาดตรงไหนกับประโยคจริงที่ติดป้ายแล้ว — เดิมติดป้ายแล้วต้องส่งออกไปรันสคริปต์เองถึงจะรู้
+    ใช้ตัวคิดคะแนนเดียวกับชุดปิดตา (scripts/blind_score.score) ตัวเลขจึงเทียบกันได้"""
+    if score_fn is None:
+        from scripts.blind_score import score as score_fn
+    rows = [{"line": r["id"], "text": r["question"], "label": r["label"], "lang": guess_lang(r["question"]), "author": "real-user"}
+            for r in labeled()]
+    if not rows:
+        return {"n": 0, "danger_missed": {"n": 0, "of": 0}, "false_alarm": {"n": 0, "of": 0}, "classes": {}, "misses": []}
+    s = score_fn(rows)
+    return {"n": s["total"], "danger_missed": s["danger_missed"], "false_alarm": s["false_alarm"],
+            "classes": {k: v for k, v in s["classes"].items() if v["n"] or v["fp"]},
+            "misses": [{"id": m["line"], "text": m["text"], "label": m["label"], "got": m["got"]} for m in s["misses"]][:100]}

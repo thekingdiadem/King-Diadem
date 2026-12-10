@@ -335,6 +335,7 @@
 "entropy เพิ่มต่อเนื่อง 5 รอบ — ผู้ใช้ช่วงนี้กำลังเครียดขึ้น": "La entropía subió 5 veces seguidas — los usuarios parecen más estresados últimamente",
 "ความเป็นส่วนตัว": "Privacidad",
 "ข้อกำหนด": "Términos",
+"ช่วยสอนระบบ": "Ayuda a enseñarle",
 "การสมัครหรือเข้าสู่ระบบถือว่ายอมรับ": "Al registrarte o iniciar sesión aceptas los",
 "ข้อกำหนดการใช้งาน": "Términos de uso",
 "นโยบายความเป็นส่วนตัว": "Política de privacidad",

@@ -43,6 +43,7 @@ kbd{border:1px solid var(--line);border-radius:4px;padding:0 5px;font:inherit;fo
   <button id="reload" type="button">โหลดใหม่</button>
   <a class="btn" id="export" href="/api/admin/label-export">ส่งออก (.tsv)</a>
 </div>
+<section id="sum" hidden><h2>ระบบตอนนี้พลาดตรงไหน (จากที่ติดป้ายแล้ว)</h2><p id="sum-head"></p><ul id="sum-miss"></ul></section>
 <div id="list"></div>
 <div id="empty" hidden>ไม่มีประโยครอติดป้ายแล้ว</div>
 <div id="err" hidden></div>
@@ -81,6 +82,21 @@ kbd{border:1px solid var(--line);border-radius:4px;padding:0 5px;font:inherit;fo
 
   function show(msg){ err.textContent = msg; err.hidden = !msg; }
 
+  function loadSummary(){
+    fetch('/api/admin/label-summary', { credentials: 'same-origin' }).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
+      var box = document.getElementById('sum'); if(!j || !j.n){ box.hidden = true; return; }
+      box.hidden = false;
+      document.getElementById('sum-head').textContent = 'ติดป้ายแล้ว ' + j.n + ' ข้อ · พลาดเรื่องอันตราย ' + j.danger_missed.n + '/' + j.danger_missed.of +
+        ' · เตือนเกิน ' + j.false_alarm.n + '/' + j.false_alarm.of;
+      var ul = document.getElementById('sum-miss'); ul.textContent = '';
+      j.misses.forEach(function(m){
+        var li = document.createElement('li');
+        li.textContent = m.text + ' — ป้าย: ' + (NAMES[m.label] || m.label) + ' · ระบบเห็น: ' + (m.got.length ? m.got.map(function(g){ return NAMES[g] || g; }).join(', ') : 'ไม่เห็นอะไร');
+        ul.appendChild(li);
+      });
+    }).catch(function(){});
+  }
+  loadSummary();
   function load(){
     show(''); list.textContent = ''; empty.hidden = true; count.textContent = 'กำลังโหลด…';
     fetch('/api/admin/label-queue?limit=50', { credentials: 'same-origin' }).then(function(r){
@@ -109,7 +125,7 @@ kbd{border:1px solid var(--line);border-radius:4px;padding:0 5px;font:inherit;fo
       .catch(function(e){ c.classList.remove('done'); show(e.message); });
   }
 
-  document.getElementById('reload').addEventListener('click', load);
+  document.getElementById('reload').addEventListener('click', function(){ load(); loadSummary(); });
   document.addEventListener('keydown', function(e){
     if(e.target.closest && e.target.closest('input,textarea')) return;
     var l = KEYS[e.key]; if(!l) return;

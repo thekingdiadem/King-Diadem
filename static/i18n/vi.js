@@ -335,6 +335,7 @@
 "entropy เพิ่มต่อเนื่อง 5 รอบ — ผู้ใช้ช่วงนี้กำลังเครียดขึ้น": "Entropy tăng 5 lần liên tiếp — người dùng gần đây có vẻ căng thẳng hơn",
 "ความเป็นส่วนตัว": "Quyền riêng tư",
 "ข้อกำหนด": "Điều khoản",
+"ช่วยสอนระบบ": "Giúp hệ thống học",
 "การสมัครหรือเข้าสู่ระบบถือว่ายอมรับ": "Khi đăng ký hoặc đăng nhập, bạn đồng ý với",
 "ข้อกำหนดการใช้งาน": "Điều khoản sử dụng",
 "นโยบายความเป็นส่วนตัว": "Chính sách quyền riêng tư",
