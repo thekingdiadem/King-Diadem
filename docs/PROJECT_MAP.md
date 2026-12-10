@@ -57,6 +57,7 @@
 | คำสั่งแอบแฝงในประวัติแชทปลอม · ชื่อสถานที่จากเว็บภายนอก · ข้อความในภาพ | `core/injection_guard.py` ← `core/llm_gemini.py`, `core/quakes.py`, `core/hazards.py`, `app.py` | `tests/test_injection_guard.py` |
 | แผ่นดินไหว / ภัยพิบัติจริง | `core/quakes.py` (USGS), `core/hazards.py` (GDACS) | |
 | เตือนภัยตามตำแหน่ง (หน้า /nearby) | `core/geo_risk.py` (เกณฑ์ ระดับ ทางเลือก เทียบสองจุด) ← `core/local_weather.py` (Open-Meteo: อากาศ ฝุ่น ค้นชื่อเมือง) · หน้าเว็บ `static/nearby.html` `.js` `.css` (7 ภาษาในไฟล์ .js) | `tests/test_nearby.py` · ข้อมูลจริงตัวอย่าง `tests/fixtures/open_meteo_*.json` |
+| ราคาอาหาร (หน้า /food + การ์ดในแชท) | `core/food_prices.py` (กรมการค้าภายใน dataapi.moc.go.th · เส้นตาย · แคช · stale/unavailable) · หน้าเว็บ `static/food.html` `.js` `.css` (7 ภาษาในไฟล์ .js) | `tests/test_food_prices.py` · ตัวอย่างตามเอกสาร `tests/fixtures/moc_*_sample.json` |
 
 ### 2.2 คำตอบของแชท
 

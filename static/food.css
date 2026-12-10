@@ -1,0 +1,13 @@
+/* หน้า /food — ใช้สีและการ์ดจาก nearby.css */
+.food-list{list-style:none;padding:0;margin:0}
+.food-list li{background:var(--card);border:1px solid var(--line);border-left-width:5px;border-radius:14px;padding:12px 16px;margin:10px 0;display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap}
+.food-list .nm{font-weight:600}
+.food-list .orig{display:block;color:var(--dim);font-size:.82rem;font-weight:400}
+.food-list .pr{font-variant-numeric:tabular-nums;text-align:right;margin-left:auto}
+.food-list .mv{display:block;font-size:.88rem}
+.mv-spike{border-left-color:var(--danger)!important} .mv-spike .mv{color:var(--danger)}
+.mv-up{border-left-color:var(--warn)!important} .mv-up .mv{color:var(--warn)}
+.mv-steady{border-left-color:var(--line)!important}
+.mv-down{border-left-color:var(--none)!important} .mv-down .mv{color:var(--none)}
+.mv-unknown{border-left-color:var(--dim)!important}
+#banner p{margin:0}

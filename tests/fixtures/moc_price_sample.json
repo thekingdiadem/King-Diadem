@@ -1,0 +1,26 @@
+{
+ "_note": "ตัวอย่างตามเอกสาร MOC Open Data (gis-product-price) — ไม่ใช่ราคาจริง",
+ "product_id": "P11001",
+ "product_name": "ข้าวสารเจ้า 5% (ถุง 5 กก.)",
+ "category_name": "ข้าวสาร",
+ "unit": "บาท/ถุง",
+ "price_min_avg": 30,
+ "price_max_avg": 32,
+ "price_list": [
+  {
+   "date": "2026-11-12T00:00:00",
+   "price_min": 30,
+   "price_max": 32
+  },
+  {
+   "date": "2026-11-10T00:00:00",
+   "price_min": 30,
+   "price_max": 32
+  },
+  {
+   "date": "2026-11-11T00:00:00",
+   "price_min": 30,
+   "price_max": 32
+  }
+ ]
+}
