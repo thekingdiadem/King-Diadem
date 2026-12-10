@@ -19,7 +19,10 @@ TODAY = date(2026, 12, 10)
 
 
 @pytest.fixture(autouse=True)
-def _clean():
+def _clean(monkeypatch):
+    # เทสต์ชุดแรกทดสอบการยิงตรง (ตัวดึงฝั่งไทยใช้แบบนี้) — บน Render ค่าเริ่มต้นปิดไว้
+    monkeypatch.setattr(fp, "DIRECT", True)
+    monkeypatch.setattr(fp, "SNAPSHOT_URL", "")
     fp.clear_cache()
     yield
     fp.clear_cache()
@@ -164,7 +167,7 @@ def test_request_params_window():
     calls = []
     fp.basket(get=fake_get(calls), today=TODAY, now=1000)
     assert calls[0] == (fp.BASE + "/gis-products", {"sell_type": "retail"})
-    q = [p for u, p in calls if u.endswith("/gis-product-price")][0]
+    q = [p for u, p in calls if u.endswith("/gis-product-prices")][0]
     assert q["from_date"] == "2026-11-05" and q["to_date"] == "2026-12-10"
 
 
@@ -225,7 +228,7 @@ def test_only_missing_items_are_refetched():
     fp.basket(get=fake_get(calls, fail=("P12001",)), today=TODAY, now=1000)
     calls.clear()
     r = fp.basket(get=fake_get(calls), today=TODAY, now=1000 + 200)
-    prices = [p["product_id"] for u, p in calls if u.endswith("/gis-product-price")]
+    prices = [p["product_id"] for u, p in calls if u.endswith("/gis-product-prices")]
     assert prices == ["P12001"] and r["state"] == "live"
 
 
@@ -360,3 +363,215 @@ def test_food_page_translations_complete():
 def test_progress_knows_food_and_nearby_stages():
     from core import progress
     assert {"food", "nearby"} <= set(progress.KNOWN)
+
+
+def test_price_endpoint_is_plural():
+    """เส้นทางจริงคือ /gis-product-prices — แบบเอกพจน์ตอบ 404 ทันที (ทดลองแล้ว 10 ธ.ค. 2026)"""
+    calls = []
+    fp.basket(get=fake_get(calls), today=TODAY, now=1000)
+    urls = {u for u, _ in calls}
+    assert fp.BASE + "/gis-product-prices" in urls and fp.BASE + "/gis-product-price" not in urls
+
+
+# ── ชั้นข้อมูล: snapshot จากตัวดึงฝั่งไทย · อายุข้อมูล · ปิดยิงตรงบน Render ─────────────────────
+
+def _snap(day="2026-12-09", **over):
+    r = fp.direct_basket(get=fake_get(), today=date.fromisoformat(day), now=1)
+    fp.clear_cache()
+    s = fp.to_snapshot(r, "2026-12-10T10:30:00+07:00")
+    for x in s["items"].values():            # ข้อมูลตัวอย่างลงวันที่ 10 ธ.ค. เสมอ — ย้ายไปเป็นวันที่ต้องการทดสอบ
+        x["as_of_date"] = day
+    s["latest_price_date"] = day
+    s.update(over)
+    return s
+
+
+def test_snapshot_round_trip_keeps_real_numbers():
+    s = _snap()
+    assert s["schema_version"] == 1 and s["source"] == "moc_gis_retail" and s["items_complete"]
+    rows = fp.from_snapshot(json.loads(json.dumps(s)))
+    by = {x["key"]: x for x in rows}
+    assert by["egg"]["move"] == "spike" and by["chicken"]["change_pct"] < 0 and by["rice"]["price"] == 30.0
+
+
+@pytest.mark.parametrize("bad", [None, [], {}, {"schema_version": 2, "items": {}}, {"schema_version": 1, "items": []},
+                                 {"schema_version": 1, "items": {"egg": {"current_price": -1, "as_of_date": "2026-12-09", "name_th": "x"}}},
+                                 {"schema_version": 1, "items": {"egg": {"current_price": 4, "as_of_date": "bad", "name_th": "x"}}},
+                                 {"schema_version": 1, "items": {"nope": {"current_price": 4, "as_of_date": "2026-12-09", "name_th": "x"}}}])
+def test_bad_snapshot_rejected(bad):
+    with pytest.raises(ValueError):
+        fp.from_snapshot(bad)
+
+
+def test_snapshot_sanitizes_fields():
+    s = {"schema_version": 1, "items": {"egg": {"current_price": 4, "as_of_date": "2026-12-09", "name_th": "ไข่ " + "x" * 300,
+                                                 "change_pct": 1e9, "trend": "<script>", "unit_th": True}}}
+    x = fp.from_snapshot(s)[0]
+    assert len(x["name"]) <= 80 and x["change_pct"] is None and x["move"] == "unknown" and x["unit"] == ""
+
+
+def test_render_default_never_calls_moc_directly(monkeypatch):
+    monkeypatch.setattr(fp, "DIRECT", False)
+    calls = []
+    r = fp.basket(get=fake_get(calls), today=TODAY, now=1000)
+    assert not calls and r["state"] == "unavailable"
+
+
+def test_direct_is_off_unless_env_says_so():
+    import importlib
+    src = open(fp.__file__, encoding="utf-8").read()
+    assert 'os.getenv("MOC_DIRECT_ENABLED", "")' in src and fp.FAIL_TTL >= 3600
+    assert importlib.import_module("core.food_prices") is fp
+
+
+def test_pushed_snapshot_is_served_without_moc(monkeypatch):
+    monkeypatch.setattr(fp, "DIRECT", False)
+    assert fp.accept_snapshot(_snap(), now=1000) >= 8
+    r = fp.basket(today=TODAY, now=1001)
+    assert r["state"] == "live" and r["via"] == "snapshot" and r["age_days"] == 1
+
+
+def test_bad_push_keeps_previous_good_snapshot(monkeypatch):
+    monkeypatch.setattr(fp, "DIRECT", False)
+    fp.accept_snapshot(_snap(), now=1000)
+    with pytest.raises(ValueError):
+        fp.accept_snapshot({"schema_version": 1, "items": {}}, now=1001)
+    assert fp.basket(today=TODAY, now=1002)["state"] == "live"
+
+
+@pytest.mark.parametrize("day,state", [("2026-12-10", "live"), ("2026-12-07", "live"), ("2026-12-06", "stale"),
+                                       ("2026-11-30", "stale"), ("2026-11-29", "old")])
+def test_staleness_policy(monkeypatch, day, state):
+    monkeypatch.setattr(fp, "DIRECT", False)
+    fp.accept_snapshot(_snap(day), now=1000)
+    assert fp.basket(today=TODAY, now=1001)["state"] == state
+
+
+def test_old_data_tells_lyla_not_to_judge(monkeypatch):
+    monkeypatch.setattr(fp, "DIRECT", False)
+    fp.accept_snapshot(_snap("2026-11-20"), now=1000)
+    r = fp.basket(today=TODAY, now=1001)
+    assert r["state"] == "old" and "ห้ามฟันธง" in fp.llm_note(r) and fp.chat_card(r)["state"] == "old"
+
+
+def test_note_units_not_doubled():
+    r = fp.basket(get=fake_get(), today=TODAY, now=1000)
+    assert "บาท/บาท" not in fp.llm_note(r)
+
+
+def test_snapshot_url_fetched_and_cached(monkeypatch):
+    monkeypatch.setattr(fp, "DIRECT", False)
+    monkeypatch.setattr(fp, "SNAPSHOT_URL", "https://example.invalid/snap.json")
+    hits = []
+    snap = _snap()
+    g = lambda u: (hits.append(u), snap)[1]
+    assert fp.basket(today=TODAY, now=1000, snap_get=g)["via"] == "snapshot"
+    fp.basket(today=TODAY, now=1000 + 60, snap_get=g)
+    assert len(hits) == 1
+    fp.basket(today=TODAY, now=1000 + fp.SNAP_TTL + 1, snap_get=g)
+    assert len(hits) == 2
+
+
+def test_snapshot_url_down_backs_off(monkeypatch):
+    monkeypatch.setattr(fp, "DIRECT", False)
+    monkeypatch.setattr(fp, "SNAPSHOT_URL", "https://example.invalid/snap.json")
+    hits = []
+
+    def g(u):
+        hits.append(u)
+        raise RuntimeError("down")
+    assert fp.basket(today=TODAY, now=1000, snap_get=g)["state"] == "unavailable"
+    fp.basket(today=TODAY, now=1100, snap_get=g)
+    assert len(hits) == 1
+
+
+def test_direct_used_only_when_snapshot_is_too_old():
+    calls = []
+    fp.accept_snapshot(_snap("2026-12-09"), now=1000)
+    fp.basket(get=fake_get(calls), today=TODAY, now=1001)
+    assert not calls                                            # snapshot ยังใหม่ ไม่ต้องยิงตรง
+    fp.accept_snapshot(_snap("2026-11-20"), now=1002)
+    r = fp.basket(get=fake_get(calls), today=TODAY, now=1003)
+    assert calls and r["via"] == "direct" and r["as_of"] == "2026-12-10"
+
+
+# ── POST /api/food/sync ────────────────────────────────────────────────
+
+def test_sync_disabled_without_token(client, monkeypatch):
+    monkeypatch.delenv("FOOD_SYNC_TOKEN", raising=False)
+    assert client.post("/api/food/sync", json=_snap()).status_code == 404
+
+
+def test_sync_rejects_wrong_token(client, monkeypatch):
+    monkeypatch.setenv("FOOD_SYNC_TOKEN", "s3cret-token-value")
+    for h in ({}, {"Authorization": "Bearer nope"}, {"Authorization": "s3cret-token-value"}):
+        assert client.post("/api/food/sync", json=_snap(), headers=h).status_code == 403
+
+
+def test_sync_accepts_good_snapshot_and_serves_it(client, monkeypatch):
+    monkeypatch.setenv("FOOD_SYNC_TOKEN", "s3cret-token-value")
+    monkeypatch.setattr(fp, "DIRECT", False)
+    r = client.post("/api/food/sync", json=_snap(time.strftime("%Y-%m-%d")), headers={"Authorization": "Bearer s3cret-token-value"})
+    assert r.status_code == 200 and r.json()["items"] >= 8
+    j = client.get("/api/food-prices").json()
+    assert j["via"] == "snapshot" and j["state"] == "live"
+
+
+def test_sync_rejects_bad_and_huge_bodies(client, monkeypatch):
+    monkeypatch.setenv("FOOD_SYNC_TOKEN", "s3cret-token-value")
+    h = {"Authorization": "Bearer s3cret-token-value"}
+    assert client.post("/api/food/sync", content=b"not json", headers=h).status_code == 400
+    assert client.post("/api/food/sync", json={"schema_version": 1, "items": {}}, headers=h).status_code == 400
+    assert client.post("/api/food/sync", content=b"x" * 70_000, headers=h).status_code == 413
+
+
+# ── scripts/sync_moc_prices.py ──────────────────────────────────────────
+
+def test_sync_script_writes_snapshot(tmp_path):
+    from scripts import sync_moc_prices as s
+    out = tmp_path / "snap.json"
+    assert s.main(["--out", str(out)], get=fake_get()) == 0
+    d = json.loads(out.read_text(encoding="utf-8"))
+    assert fp.from_snapshot(d) and d["source"] == "moc_gis_retail"
+
+
+def test_sync_script_never_overwrites_good_file_on_failure(tmp_path):
+    from scripts import sync_moc_prices as s
+    out = tmp_path / "snap.json"
+    out.write_text('{"good": true}', encoding="utf-8")
+    assert s.main(["--out", str(out)], get=fake_get(fail=("all",))) == 1
+    assert json.loads(out.read_text(encoding="utf-8")) == {"good": True}
+
+
+def test_sync_script_rejects_mostly_missing_basket(tmp_path):
+    from scripts import sync_moc_prices as s
+    out = tmp_path / "snap.json"
+    fail = ("P11001", "P12001", "P13001", "P14001", "P15001", "P16001")
+    assert s.main(["--out", str(out)], get=fake_get(fail=fail)) == 1 and not out.exists()
+
+
+def test_sync_script_push(monkeypatch):
+    from scripts import sync_moc_prices as s
+    monkeypatch.setenv("FOOD_SYNC_TOKEN", "tok")
+    sent = []
+
+    class R:
+        status_code = 200
+    post = lambda u, **k: (sent.append((u, k)), R())[1]
+    assert s.main(["--push", "https://x.invalid/api/food/sync"], get=fake_get(), post=post) == 0
+    assert sent[0][1]["headers"]["Authorization"] == "Bearer tok"
+    assert fp.from_snapshot(json.loads(sent[0][1]["content"]))
+
+
+def test_sync_script_push_failure_exit_code(monkeypatch):
+    from scripts import sync_moc_prices as s
+    monkeypatch.setenv("FOOD_SYNC_TOKEN", "tok")
+
+    class R:
+        status_code = 403
+    assert s.main(["--push", "https://x.invalid"], get=fake_get(), post=lambda u, **k: R()) == 2
+
+
+def test_sync_script_keeps_tls_verification():
+    src = open("scripts/sync_moc_prices.py", encoding="utf-8").read()
+    assert "verify=False" not in src and "verify=ca_bundle or True" in src

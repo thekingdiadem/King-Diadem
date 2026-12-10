@@ -1179,6 +1179,30 @@ async def get_food_prices(request: Request):
     return await run_in_threadpool(food_prices.basket)
 
 
+@app.post("/api/food/sync")
+async def post_food_sync(request: Request):
+    """ตัวดึงราคาฝั่งไทย (scripts/sync_moc_prices.py) ส่ง snapshot ของจริงมาให้ — ต้องมี FOOD_SYNC_TOKEN
+    ไม่ได้ตั้ง token = ปิดช่องนี้ · token ผิด = 403 · ข้อมูลเพี้ยน = 400 และไม่ทับของดีตัวเดิม"""
+    import hmac
+    token = os.getenv("FOOD_SYNC_TOKEN", "")
+    if not token:
+        return JSONResponse({"ok": False, "error": "disabled"}, status_code=404)
+    if not _rate_check("fs|" + _client_ip(request)):
+        return JSONResponse({"ok": False, "error": "rate_limited"}, status_code=429)
+    got = request.headers.get("authorization", "")
+    if not hmac.compare_digest(got.encode(), ("Bearer " + token).encode()):
+        return JSONResponse({"ok": False, "error": "forbidden"}, status_code=403)
+    raw = await request.body()
+    if len(raw) > 64_000:
+        return JSONResponse({"ok": False, "error": "too_large"}, status_code=413)
+    from core import food_prices
+    try:
+        n = food_prices.accept_snapshot(json.loads(raw))
+    except Exception:
+        return JSONResponse({"ok": False, "error": "bad_snapshot"}, status_code=400)
+    return {"ok": True, "items": n}
+
+
 # ── หน้า /give: ส่งประโยคแบบที่คนพิมพ์จริงตอนแย่ๆ → คิวโต๊ะติดป้าย (ชุดทดสอบยังไม่มีข้อความจากผู้ใช้จริงเลย) ──
 @app.get("/give")
 async def give_page():

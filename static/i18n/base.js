@@ -664,6 +664,7 @@ window.KD_I18N_BASE = {
     'เช็กภัยตรงจุดที่คุณอยู่': ['Checking hazards where you are', '現在地の危険を確認'],
     'เช็กราคาอาหารล่าสุด': ['Checking latest food prices', '最新の食品価格を確認'],
     'ราคาอาหาร': ['Food prices', '食品価格'],
+    'ราคาย้อนหลัง (เก่ากว่า 10 วัน) — ยังไม่มีข้อมูลล่าสุด': ['Past prices (over 10 days old) — no recent data yet', '過去の価格（10日以上前）— 最新データはまだありません'],
     'เช็กความปลอดภัยก่อนส่ง': ['Safety check before sending', '送る前に安全確認'],
     'ใช้ฟรีได้วันละ 20 ข้อความ — พรุ่งนี้คุยต่อได้อีกค่ะ ถ้ากำลังอันตราย โทร 1669 หรือ 1323 ได้ตลอด': ['Free for 20 messages a day — you can keep talking tomorrow. If you are in danger now, call 1669 or 1323 any time.', '1日20メッセージまで無料です。明日また話せます。今危険な場合は1669または1323にいつでも電話してください。'],
     'อ่านแบบทำนองสรภัญญะ (กาพย์ยานี ๑๑)': ['Reading in Thai chant rhythm (Sarabhanya)', 'タイの詠唱リズムで読み上げ（サラパンヤ）'],
