@@ -50,4 +50,4 @@ def test_icons_are_built_opaque_at_their_sizes():
 
 def test_offline_cache_was_bumped_for_new_icons():
     with open("static/service-worker.js", encoding="utf-8") as f:
-        assert "var CACHE = 'kd-v20';" in f.read()
+        assert "var CACHE = 'kd-v21';" in f.read()
