@@ -66,6 +66,8 @@ Choice(t) ≥ 1 → collapse = False
 
 ---
 
+กรอบความคิดของผู้สร้าง: [docs/CREATOR.md](docs/CREATOR.md)
+
 **Fail Less · Harm Less · Restore Choice**
 
 KING DIADEM — นิธิกร บุญสร้าง · 2026
