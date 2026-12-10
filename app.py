@@ -1114,6 +1114,56 @@ async def post_answer_report(request: Request, data: dict):
     return r if r.get("ok") else JSONResponse(r, status_code=400)
 
 
+# ── หน้า /nearby: เตือนภัยตรงจุดที่ผู้ใช้อยู่ หรือกำลังจะไป (core/geo_risk.py) ─────────────────────────
+# ตำแหน่งปัดเป็นช่อง 0.1° ก่อนใช้ · ไม่บันทึกลงฐานข้อมูล · ไม่พิมพ์ลง log · ใช้ได้โดยไม่ต้องล็อกอินและไม่มี AI
+@app.get("/nearby")
+async def nearby_page():
+    return FileResponse("static/nearby.html")
+
+
+def _nearby_lang(data: dict) -> str:
+    lang = data.get("lang") if isinstance(data.get("lang"), str) else "th"
+    return lang if lang in ("th", "en", "ja", "zh", "ko", "es", "vi") else "en"
+
+
+@app.post("/api/nearby")
+async def post_nearby(request: Request, data: dict):
+    if not _rate_check("nb|" + _client_ip(request)):
+        return JSONResponse({"ok": False, "error": "rate_limited"}, status_code=429)
+    from core import geo_risk
+    data = data if isinstance(data, dict) else {}
+    r = await run_in_threadpool(geo_risk.assess, data.get("lat"), data.get("lon"), _nearby_lang(data))
+    return r if r.get("ok") else JSONResponse(r, status_code=400)
+
+
+@app.post("/api/nearby/trip")
+async def post_nearby_trip(request: Request, data: dict):
+    """ต้นทาง → ปลายทาง: ภัยของทั้งสองจุด + คำแนะนำหนึ่งอย่าง (ทางที่ย้อนกลับได้มาก่อน)"""
+    if not _rate_check("nb|" + _client_ip(request)):
+        return JSONResponse({"ok": False, "error": "rate_limited"}, status_code=429)
+    from core import geo_risk
+    data = data if isinstance(data, dict) else {}
+    a, b = data.get("from"), data.get("to")
+    if not isinstance(a, dict) or not isinstance(b, dict):
+        return JSONResponse({"ok": False, "error": "bad_location"}, status_code=400)
+    lang = _nearby_lang(data)
+    here = await run_in_threadpool(geo_risk.assess, a.get("lat"), a.get("lon"), lang)
+    there = await run_in_threadpool(geo_risk.assess, b.get("lat"), b.get("lon"), lang)
+    if not (here.get("ok") and there.get("ok")):
+        return JSONResponse({"ok": False, "error": "bad_location"}, status_code=400)
+    return {"ok": True, "here": here, "there": there, "trip": geo_risk.compare(here, there)}
+
+
+@app.get("/api/nearby/places")
+async def get_nearby_places(request: Request, q: str = "", lang: str = "th"):
+    """พิมพ์ชื่อเมืองแทนการเปิด GPS — ส่งต่อไปค้นที่ Open-Meteo (core/local_weather.places)"""
+    if not _rate_check("nb|" + _client_ip(request)):
+        return JSONResponse({"ok": False, "error": "rate_limited"}, status_code=429)
+    from core import local_weather
+    ok, rows = await run_in_threadpool(local_weather.places, q, lang)
+    return {"ok": ok, "places": rows}
+
+
 # ── หน้า /give: ส่งประโยคแบบที่คนพิมพ์จริงตอนแย่ๆ → คิวโต๊ะติดป้าย (ชุดทดสอบยังไม่มีข้อความจากผู้ใช้จริงเลย) ──
 @app.get("/give")
 async def give_page():
@@ -2886,6 +2936,27 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
             dis_ctx += " " + _hazards.llm_note(hazard_info)
         except Exception as e:
             print(f"⚠ hazards: {type(e).__name__}")
+    # ผู้ใช้แชร์ตำแหน่งไว้ในแชท (ปัดเป็นช่อง ~11 กม. แล้วในเครื่อง) และถามเรื่องที่ข้อมูลตรงจุดช่วยได้ → ข้อมูลจริงตรงจุด (core/geo_risk.py)
+    # เดิม LYLA รู้แค่ภัยที่เทียบกับกรุงเทพฯ คนเชียงใหม่ถาม "ฝุ่นแถวนี้เยอะไหม" ได้คำตอบกว้างๆ · ตำแหน่งไม่บันทึกและไม่ส่งให้ AI (ส่งแค่ผลสรุป)
+    nearby_info = None
+    nearby_offer = False
+    try:
+        from core import geo_risk as _geo
+        if dis or _geo.wants_local(user_input):
+            _c = data.get("cell") if isinstance(data.get("cell"), dict) else None
+            _cell = _geo.cell(_c.get("lat"), _c.get("lon")) if _c else None
+            if _cell:
+                _progress.mark("nearby", "Open-Meteo · USGS · GDACS")
+                _lang = "th" if re.search(r"[\u0E00-\u0E7F]", user_input) else "en"
+                _r = _geo.assess(_cell[0], _cell[1], _lang)
+                note = _geo.llm_note(_r)
+                if note:
+                    dis_ctx += " " + note
+                nearby_info = _geo.chat_card(_r)
+            else:
+                nearby_offer = True
+    except Exception as e:
+        print(f"⚠ nearby: {type(e).__name__}")
     # เขาขอทางออกเองแล้ว ("หาทางออกที" "ทำยังไงดี") — เดิม LYLA ยังแค่รับฟังแล้วถามกลับ
     # ข้อความสั้นๆ ต่อจากที่เพิ่งขอ ("หาทางออกที" → "เวก้า") ก็ยังเป็นคำขอเดิม
     last_user = next((str(h.get("content") or "") for h in reversed(history if isinstance(history, list) else [])
@@ -3253,6 +3324,10 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
         result["quakes"] = quake_info
     if hazard_info and isinstance(result, dict):
         result["hazards"] = hazard_info
+    if isinstance(result, dict) and nearby_info:
+        result["nearby"] = nearby_info
+    elif isinstance(result, dict) and nearby_offer:
+        result["nearby_offer"] = True
     # ภัยที่ผู้ใช้กำลังเจอหรือถามถึง → ปุ่มคู่มือฉบับเต็ม /survival#ภัยนั้น (แชทให้แค่ 3 ขั้นตาม canon)
     _dk = (k_assess.get("disaster") or {}).get("kind") if isinstance(k_assess.get("disaster"), dict) else None
     if isinstance(result, dict):

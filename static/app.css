@@ -1757,3 +1757,7 @@ dialog:not(.axis){border-radius:var(--r-xl)}
 dialog .btn{min-width:var(--tap)}
 
 .bubble.is-draft{opacity:.72;transition:opacity .2s}
+
+/* แชท: การ์ดภัยตรงจุด (core/geo_risk.py · ผู้ใช้แชร์ตำแหน่งเอง) */
+.qk.nb .btn{margin-top:8px}
+.link-btn{background:none;border:0;padding:0;color:inherit;text-decoration:underline;cursor:pointer;font:inherit}

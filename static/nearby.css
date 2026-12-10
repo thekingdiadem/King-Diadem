@@ -1,0 +1,52 @@
+/* หน้า /nearby — ภัยใกล้ตัว · โทนเดียวกับ /give (ดำอมคราม ทอง) */
+:root{--void:#06070c;--card:#0b0f1c;--gold:#d8b878;--txt:#e6e8ee;--dim:#9aa1b2;--line:rgba(216,184,120,.22);
+  --none:#9fd3b0;--watch:#e9d27a;--warn:#f0a95a;--danger:#ff7a6e;--err:#f0a8a0}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--void);color:var(--txt);font:17px/1.7 "Noto Sans Thai Looped",system-ui,sans-serif}
+main{max-width:680px;margin:0 auto;padding:18px 16px 80px}
+a{color:var(--gold)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.top a{text-decoration:none;font-size:.9rem}
+select,input,button{font:inherit}
+select{background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:6px 10px;min-height:40px}
+h1{color:var(--gold);font-size:1.45rem;margin:0 0 6px}
+h2{font-size:1.02rem;margin:0 0 8px;color:var(--gold)}
+.lead{margin:0 0 16px;color:var(--dim)}
+.dim{color:var(--dim)} .small{font-size:.88rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:14px 0}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row input{flex:1;min-width:180px}
+.or{color:var(--dim);font-size:.9rem}
+input[type=search]{background:#070a14;color:var(--txt);border:1px solid var(--line);border-radius:999px;padding:10px 16px;min-height:44px}
+button{background:transparent;color:var(--gold);border:1px solid var(--gold);border-radius:999px;padding:10px 20px;cursor:pointer;min-height:44px}
+button.primary{background:var(--gold);color:#1a1408;font-weight:600;border-color:var(--gold)}
+button:disabled{opacity:.45;cursor:default}
+#search{margin-top:12px}
+.privacy{font-size:.85rem;color:var(--dim);margin:10px 0 0}
+.places{list-style:none;padding:0;margin:10px 0 0}
+.places li{margin:6px 0}
+.places button{width:100%;text-align:left;border-radius:12px;color:var(--txt);border-color:var(--line)}
+.places small{color:var(--dim);display:block;font-size:.82rem}
+#status{min-height:1.6em;margin:8px 0;color:var(--dim)}
+#status.err{color:var(--err)}
+.summary{border-width:2px}
+.summary .badge{display:inline-block;border-radius:999px;padding:2px 12px;font-weight:600;font-size:.9rem;color:#14100a}
+.summary p{margin:8px 0 0}
+.lv-none{border-color:var(--none)} .lv-none .badge{background:var(--none)}
+.lv-watch{border-color:var(--watch)} .lv-watch .badge{background:var(--watch)}
+.lv-warn{border-color:var(--warn)} .lv-warn .badge{background:var(--warn)}
+.lv-danger{border-color:var(--danger)} .lv-danger .badge{background:var(--danger)}
+.lv-unknown{border-color:var(--dim)} .lv-unknown .badge{background:var(--dim)}
+.haz{border-left-width:5px}
+.haz h3{margin:0;font-size:1rem}
+.haz .meta{color:var(--dim);font-size:.88rem;margin:2px 0 6px}
+.haz ul{margin:6px 0 0;padding-left:1.2em}
+.haz.lv-watch{border-left-color:var(--watch)} .haz.lv-warn{border-left-color:var(--warn)} .haz.lv-danger{border-left-color:var(--danger)}
+#choices{margin:0;padding-left:1.2em}
+#hotlines a{display:inline-block;margin:4px 14px 4px 0;font-weight:600}
+.watch{display:flex;gap:10px;align-items:flex-start}
+.watch input{width:20px;height:20px;margin-top:4px;flex:none}
+#trip-out .verdict{margin-top:12px;padding:10px 12px;border-radius:10px;border:1px solid var(--line)}
+#about ul{padding-left:1.2em;margin:0}
+@media (prefers-reduced-motion:no-preference){.card{transition:border-color .3s}}

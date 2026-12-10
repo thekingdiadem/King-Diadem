@@ -32,4 +32,7 @@ def test_evening_in_november_faces_cygnus_and_midnight_faces_perseus():
 
 def test_falls_back_to_curated_views_if_math_fails():
     assert "SKY_VIEWS[Math.floor(Math.random() * SKY_VIEWS.length)]" in JS
-    assert "getCurrentPosition" not in JS                  # ไม่ขอตำแหน่ง GPS ผู้ใช้
+    # ฟ้าไม่ขอตำแหน่ง GPS ผู้ใช้ — ที่เดียวที่ขอได้คือปุ่ม "แชร์ตำแหน่ง" ในแชท (ผู้ใช้กดเอง)
+    assert JS.count("getCurrentPosition") == 1
+    i = JS.index("getCurrentPosition")
+    assert "data-geo-share" in JS[max(0, i - 1500):i]
