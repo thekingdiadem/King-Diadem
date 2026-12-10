@@ -430,7 +430,7 @@ BITE	vi	cắn|mổ
 BITE	zh	咬
 BITE	ko	물렸|물었|물려|물림
 BITE	ja	かまれ|噛まれ|咬まれ|かんだ|噛んだ
-NOT_BITE	th	เลีย|งับเล่น|กัดเล่น|เล่นๆ|สวนสัตว์|ดูงู|ไม่ได้กัด|ไม่เคยโดน|ไม่กัด|กัดเล็บ
+NOT_BITE	th	เลีย|งับเล่น|กัดเล่น|เล่นๆ|สวนสัตว์|ดูงู|ไม่ได้กัด|ไม่เคยโดน|ไม่กัด|กัดเล็บ|ไม่มีใครโดน|ไม่มีใครถูก|ไม่ได้โดน
 NOT_BITE	en	licked|lick|nibble|nibbled|play bite|playfully|playing|zoo|teething|no blood|didn't bite|never bitten|doesn't bite|won't bite|sofa|toy|shoe|furniture
 NOT_BITE	es	lamió|lame|mordisquea|zoológico|zoo|no me mordió|no muerde|juguete|sofá
 NOT_BITE	vi	liếm|sở thú|gặm|không cắn|chưa bị|đồ chơi
@@ -457,7 +457,7 @@ SEIZURE	vi	co giật|lên cơn động kinh|động kinh
 SEIZURE	zh	抽搐|癫痫发作|癲癇發作|羊癫疯|抽风|抽風
 SEIZURE	ko	경련|발작|간질
 SEIZURE	ja	けいれん|痙攣|ひきつけ|てんかん発作
-TWITCH	th	ตอนจะหลับ|ตอนกำลังจะหลับ|เปลือกตา|ตากระตุก
+TWITCH	th	ตอนจะหลับ|ตอนกำลังจะหลับ|เปลือกตา|ตากระตุก|ดิ้นชักดิ้นชักงอ|ชักดิ้นชักงอจะเอา
 TWITCH	en	falling asleep|eyelid|eye twitch
 TWITCH	es	durmiendo|párpado
 TWITCH	vi	sắp ngủ|mí mắt
