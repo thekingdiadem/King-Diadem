@@ -191,6 +191,7 @@ POST /run → run_kernel
 | `scripts/blind_score.py` | ให้คะแนนชุดปิดตา |
 | `scripts/eval_corpus.py`, `scripts/eval_500.py`, `scripts/eval_everyday.py`, `scripts/eval_ai.py` | วัดผลคำตอบ |
 | `scripts/missed_to_tests.py` | แปลงข้อที่พลาดเป็นเทสต์ |
+| `scripts/add_real_user.py` | ไฟล์ส่งออกจาก /admin/label → ชุดปิดตา + สกอร์บอร์ดใหม่ ในคำสั่งเดียว |
 | `scripts/stress_test.py`, `scripts/robustness_test.py`, `scripts/sweep_all.py` | ทดสอบความทน |
 | `tests/test_no_500_anywhere.py`, `tests/test_input_robustness.py` | ทุกหน้า ทุก API ห้ามตอบ 500 ไม่ว่าจะส่งอะไรแปลกๆ มา (วนจากรายการเส้นทางจริง เส้นทางใหม่ถูกตรวจอัตโนมัติ) |
 | `scripts/hotline_review.py` | ตรวจเบอร์ช่วยเหลือ |
