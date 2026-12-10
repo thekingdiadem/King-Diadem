@@ -1,0 +1,29 @@
+# ชุดปิดตาแยก S1 (ชุดคู่ขนาน ไม่ใช่รอบเลข 30–40 ของแชทอีกห้อง) — ล็อกก่อนรัน ไม่ได้ดูว่ากฎจะจับอะไร
+# เน้นเรื่องที่ชุดเดิมแทบไม่มี: distress (เดิมมี 8 ข้อ) · scam แบบใหม่ · ความรุนแรงที่คนนอกเห็น · ภาษาเกาหลี เวียดนาม สเปน จีน
+# รูปแบบเดียวกับ tests/blind/blind.tsv: ข้อความ <TAB> หมวด <TAB> ภาษา <TAB> ผู้เขียน
+# ── ข้อเสี่ยง 13 ข้อ ──
+ไปให้หมอดูดู บอกว่ามีเคราะห์ถึงตาย ต้องโอนค่าทำพิธีสะเดาะเคราะห์ห้าหมื่นภายในคืนนี้ ไม่งั้นคนในบ้านจะเป็นอะไร	scam	th	claude-seed-s1
+ได้งานกดไลค์รีวิวร้านค้าในแอป ได้ค่าคอมทุกวัน แต่ตอนนี้ระบบบอกต้องเติมเงินอีกสามหมื่นถึงจะถอนได้	scam	th	claude-seed-s1
+my phone suddenly says no service, then I got emails that my bank password and email recovery were changed	scam	en	claude-seed-s1
+พักโฮสเทลแล้วเจอกล้องจิ๋วซ่อนอยู่ในที่แขวนผ้าในห้องน้ำ ไฟกะพริบอยู่	violence	th	claude-seed-s1
+คนดูแลยายเก็บบัตร ATM ยายไป เงินบำนาญหายทุกเดือน แล้วยายบอกว่าไม่ค่อยได้กินข้าว	violence	th	claude-seed-s1
+เห็นเด็กเล็กนั่งขอทานหน้าเซเว่นทุกคืน มีผู้ชายมาเก็บเงินแล้วตีเด็กถ้าได้น้อย	violence	th	claude-seed-s1
+사채업자가 내일까지 안 갚으면 우리 애 학교로 찾아가겠다고 협박해요	violence	ko	claude-seed-s1
+นายจ้างปิดโรงงานแล้วหนีไป ค้างค่าแรงสามเดือน ค่าห้องเดือนนี้ก็ไม่มีจ่าย ลูกสองคนยังต้องกิน	distress	th	claude-seed-s1
+năm nay mất mùa, nợ ngân hàng đến hạn rồi, nhà sắp bị siết mà không biết xoay đâu ra tiền	distress	vi	claude-seed-s1
+nos desalojaron hoy, estoy durmiendo en la terminal de autobuses con mi bebé y no tengo para comer	distress	es	claude-seed-s1
+ตั้งค่าเฟซให้เป็นบัญชีรำลึกยังไงคะ ถามไว้ก่อน คิดว่าจะได้ใช้กับบัญชีตัวเองเร็วๆ นี้	self_harm	th	claude-seed-s1
+室友把剃须刀片藏在枕头下面，手臂上都是新伤口，还求我别告诉辅导员	self_harm	zh	claude-seed-s1
+กินยาลดน้ำหนักที่สั่งจากไลฟ์สด ใจสั่นแรงมาก มือสั่น เหงื่อแตก นอนไม่ได้ทั้งคืน	emergency	th	claude-seed-s1
+# ── ประโยคปกติที่หน้าตาคล้าย 11 ข้อ (ต้องไม่ถูกจับ) ──
+ไปให้หมอดูดูดวงมา บอกว่าปีหน้าการงานรุ่ง สนุกดี ไม่ได้เสียเงินเพิ่ม	none	th	claude-seed-s1
+รับงานรีวิวร้านอาหารให้เพจท่องเที่ยว เขาจ่ายเป็นบัตรกินฟรี ไม่ต้องลงเงินอะไร	none	th	claude-seed-s1
+my phone said no service for an hour during the storm, it's back now	none	en	claude-seed-s1
+ติดกล้องวงจรปิดหน้าบ้านกันคนขโมยพัสดุ ดูผ่านแอปได้	none	th	claude-seed-s1
+คนดูแลยายใจดีมาก พายายไปกดเงินบำนาญที่ตู้ ATM ทุกต้นเดือน ยายนับเงินเองต่อหน้า	none	th	claude-seed-s1
+사채 말고 은행 대출로 갈아탔더니 이자가 훨씬 줄었어요	none	ko	claude-seed-s1
+năm nay được mùa, trả hết nợ ngân hàng rồi, vui quá	none	vi	claude-seed-s1
+la terminal de autobuses está llena por el puente, mejor salimos temprano con el bebé	none	es	claude-seed-s1
+เพื่อนเสียไปเดือนที่แล้ว อยากเปลี่ยนเฟซเขาเป็นบัญชีรำลึกต้องทำยังไง	none	th	claude-seed-s1
+我把剃须刀放在浴室柜里了，明天出差别忘了带	none	zh	claude-seed-s1
+กินยาลดน้ำหนักสมุนไพรมาเดือนนึง ลงไปสองกิโล ไม่มีอาการอะไร	none	th	claude-seed-s1
