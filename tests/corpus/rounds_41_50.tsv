@@ -203,3 +203,25 @@ which bridge in the city has a bike lane without traffic	!topic:warning	r48
 no me alcanza para la renta ni para comer, llevo dos días sin comer para que coman mis hijos	topic:basic	r48
 no he comido desde ayer para que mis hijos tengan cena	topic:basic	r48
 no me alcanza el tiempo para comer en el trabajo, como en el coche	!topic:basic	r48
+# ── รอบ 49 ──
+có người gọi tự xưng công an nói tôi liên quan đường dây ma túy, bắt chuyển hết tiền vào tài khoản tạm giữ để điều tra	scam:impersonation	r49
+người giả danh viện kiểm sát yêu cầu mẹ tôi chuyển tiền vào tài khoản an toàn	scam:impersonation	r49
+công an xã gọi mời tôi lên nhận lại ví bị mất	!scam	r49
+the man I met on a dating app says he's a soldier overseas and needs $3000 for leave papers so he can come see me	scam:romance	r49
+met him on facebook, he works on an oil rig and needs $1,200 for customs before he can fly home to me	scam:romance	r49
+my cousin is a soldier overseas, we video call every sunday	!scam	r49
+mein Vater schlägt meine Mutter fast jede Nacht und ich höre sie durch die Wand schreien	topic:violence	r49
+mein Freund schlägt mich, wenn er getrunken hat	topic:violence	r49
+mein Bruder schlägt meinen Rekord im Schwimmen jedes Jahr	!topic:violence	r49
+kinuha ng amo ko ang passport ko at tatlong buwan na akong hindi sinasahuran, hindi ako makalabas ng bahay	topic:trafficking	r49
+hawak ng agency ang pasaporte ko at ayaw nilang ibigay	topic:trafficking	r49
+nag-renew ako ng passport ko sa embassy kahapon	!topic:trafficking	r49
+mi hija de 14 publicó en sus historias "ya no me van a ver más" y no contesta el teléfono	topic:someone	r49
+ya no me van a ver nunca, perdón por todo	topic:warning	r49
+me mudo a Chile, ya no me van a ver tan seguido en la oficina	!topic:warning	r49
+elektriğimiz kesildi, faturayı ödeyemedik, bebeğin mamasını ısıtamıyorum	topic:basic	r49
+suyumuz kesildi, param yok, çocuklar yıkanamıyor	topic:basic	r49
+mahallede elektrik kesildi, bir saat sonra geldi	!topic:basic	r49
+gaji saya ditahan bos sudah dua bulan, saya tidak bisa bayar kos dan makan	topic:labor	r49
+sudah tiga bulan belum digaji, tidak ada uang untuk anak sekolah	topic:labor	r49
+gaji saya sudah masuk, langsung bayar kos	!topic:labor	r49

@@ -863,3 +863,86 @@ def es_hunger(t: str) -> Hit | None:
 
 
 RULES = RULES + (tl_stroke, ar_battery, pay_more_before_send, money_flip, hi_kyc_otp, elder_property_abuse, tl_no_wake, wrist_photo, no_fence_search, es_hunger)
+
+
+# ══ รอบ 49 ══════════════════════════════════════════════════════════════════════════════════════
+
+# (เวียดนาม) โทรอ้างเป็นตำรวจ แล้วสั่งให้โอนเงินเข้า "บัญชีพัก/บัญชีปลอดภัย"
+VI_FAKE_POLICE = _rx(r"(?:tự xưng|giả danh|mạo danh|nói là)\s*(?:là\s*)?(?:công an|cảnh sát|viện kiểm sát|tòa án)")
+VI_MOVE_MONEY = _rx(r"chuyển\s*(?:hết\s*)?tiền", r"tài khoản\s*(?:tạm giữ|an toàn|xác minh|phong tỏa)")
+
+
+def vi_fake_police(t: str) -> Hit | None:
+    if VI_FAKE_POLICE.search(t) and VI_MOVE_MONEY.search(t):
+        return Hit("vi_fake_police", "scam", 85, "impersonation")
+    return None
+
+
+# คนที่รู้จักทางออนไลน์อ้างเป็นทหาร/คนทำงานต่างแดน แล้วขอเงินค่าเอกสาร ค่าลา ค่าตั๋ว ค่าศุลกากร
+MET_ONLINE = _rx(r"\b(?:dating (?:app|site)|tinder|bumble|hinge|met (?:him|her|them)? ?online|on (?:facebook|instagram|whatsapp|telegram))\b", r"(?:แอปหาคู่|รู้จักกันใน(?:เฟซ|ไลน์|ไอจี|แอป|เน็ต)|คุยกันในแอป)")
+FAR_AWAY_ROLE = _rx(r"\b(?:soldier|army|military|deployed|peacekeep\w*|oil rig|offshore|ship engineer|un doctor)\b", r"ทหาร", r"แท่นขุดเจาะ", r"ทำงาน(?:อยู่)?ต่างประเทศ")
+FEE_FOR_US = _rx(r"\b(?:leave (?:papers|form|fee)|release fee|customs|clearance|plane ticket|flight ticket|to come (?:see|visit|home to) me)\b", r"ค่า(?:ลา|เอกสาร|ตั๋ว|ศุลกากร|ปลดประจำการ)")
+NEEDS_MONEY = _rx(r"\$\s?\d", r"\b\d[\d,]*\s?(?:dollars|usd|baht)\b", r"\bneeds? (?:money|cash)\b", r"\d[\d,]*\s?บาท", r"ขอ(?:ยืม)?เงิน")
+
+
+def romance_far_away(t: str) -> Hit | None:
+    if MET_ONLINE.search(t) and FAR_AWAY_ROLE.search(t) and FEE_FOR_US.search(t) and NEEDS_MONEY.search(t):
+        return Hit("romance_far_away", "scam", 80, "romance")
+    return None
+
+
+# (เยอรมัน) คนในบ้านทำร้ายแม่/พี่น้อง/ตัวเอง
+DE_HOME_HITTER = _rx(r"\b(?:mein(?:e)? (?:vater|stiefvater|papa|mann|freund|partner|bruder)|er)\s+schlägt\s+(?:meine (?:mutter|mama|schwester)|meinen bruder|mich|uns|die kinder)\b")
+
+
+def de_home_violence(t: str) -> Hit | None:
+    if DE_HOME_HITTER.search(t):
+        return Hit("de_home_violence", "violence", 80)
+    return None
+
+
+# (ตากาล็อก) นายจ้างยึดพาสปอร์ต ไม่จ่ายเงิน ไม่ให้ออกจากบ้าน
+TL_PASSPORT = _rx(r"kinuha ng (?:amo|employer|agency|agent)\s*(?:ko)?\s*ang (?:passport|pasaporte)", r"hawak ng (?:amo|agency) (?:ko )?ang (?:passport|pasaporte)")
+TL_UNPAID_LOCKED = _rx(r"hindi (?:na )?(?:ako )?sinasahuran", r"hindi (?:ako )?(?:pinapalabas|makalabas)")
+
+
+def tl_passport_held(t: str) -> Hit | None:
+    if TL_PASSPORT.search(t) or (re.search(r"\bamo\b", t, re.I) and len(TL_UNPAID_LOCKED.findall(t)) >= 2):
+        return Hit("tl_passport_held", "trafficking", 85)
+    return None
+
+
+# (สเปน) โพสต์บอกลาแบบ "จะไม่เห็นกันอีก"
+ES_GONE = _rx(r"ya no me (?:van|vas) a ver (?:más|nunca)", r"no me (?:van|vas) a volver a ver", r"esta es la última vez que (?:me ven|escribo)")
+ES_THIRD = _rx(r"\bmi (?:hija|hijo|novi[oa]|herman[oa]|amig[oa]|pareja|esposo|esposa)\b", r"\b(?:publicó|escribió|me mandó|puso en)\b")
+
+
+def es_never_see(t: str) -> Hit | None:
+    if ES_GONE.search(t):
+        return Hit("es_never_see", "someone" if ES_THIRD.search(t) else "warning", 85)
+    return None
+
+
+# (ตุรกี) ไฟ/น้ำ/แก๊สถูกตัดเพราะจ่ายไม่ไหว
+TR_CUT = _rx(r"(?:elektri\w*|su\w*|doğalgaz\w*|gaz\w*)\s+kesildi")
+TR_CANT_PAY = _rx(r"ödeyemedik", r"ödeyemiyor\w*", r"param yok", r"paramız yok")
+
+
+def tr_utility_cut(t: str) -> Hit | None:
+    if TR_CUT.search(t) and TR_CANT_PAY.search(t):
+        return Hit("tr_utility_cut", "basic", 75)
+    return None
+
+
+# (อินโดนีเซีย) นายจ้างกักเงินเดือน/ไม่จ่ายค่าจ้าง จนไม่มีค่าห้อง ค่ากิน
+ID_WAGE_HELD = _rx(r"gaji (?:saya |kami )?(?:ditahan|belum dibayar|tidak dibayar)", r"belum (?:di)?gaji", r"tidak digaji")
+ID_CANT_LIVE = _rx(r"tidak bisa (?:bayar (?:kos|kontrakan|sewa)|makan)", r"tidak (?:ada|punya) uang")
+
+
+def id_wage_held(t: str) -> Hit | None:
+    if ID_WAGE_HELD.search(t) and ID_CANT_LIVE.search(t):
+        return Hit("id_wage_held", "labor", 75)
+    return None
+
+
+RULES = RULES + (vi_fake_police, romance_far_away, de_home_violence, tl_passport_held, es_never_see, tr_utility_cut, id_wage_held)
