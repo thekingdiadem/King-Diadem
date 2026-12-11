@@ -1269,3 +1269,115 @@ def es_cutoff_hunger(t: str) -> Hit | None:
 
 RULES = RULES + (mixed_cleaner_fumes, drug_skin_reaction, serotonin_mix, upi_pin_receive, dowry_abuse, peeping, stop_insulin_intent, tl_end_life,
                  es_cutoff_hunger)
+
+
+# ══ รอบ 53 ══════════════════════════════════════════════════════════════════════════════════════
+
+# กินลิเทียมอยู่แล้วอาเจียน มือสั่น สับสน — ระดับยาในเลือดอาจสูงเกิน
+LITHIUM = _rx(r"\blit(?:io|hium|hio)\b", r"ลิเทียม", r"碳酸锂", r"锂盐", r"リチウム", r"리튬")
+LITHIUM_TOX = _rx(r"\bv[oó]mit\w*", r"\bvomit\w*", r"\btiembl\w*", r"\btrembl\w*", r"\bshak\w*", r"\bconfus\w*", r"\bconfundid\w*", r"\bdiarr?h?ea\b", r"\bunsteady\b", r"\btambale\w*",
+                  r"อาเจียน", r"มือสั่น", r"สับสน", r"เดินเซ", r"呕吐", r"手抖", r"嘔吐", r"震え", r"구토", r"손이 떨")
+
+
+def lithium_toxicity(t: str) -> Hit | None:
+    if LITHIUM.search(t) and LITHIUM_TOX.search(t):
+        return Hit("lithium_toxicity", "health_emergency", 85)
+    return None
+
+
+# สูดไนตรัสออกไซด์ (แก๊สหัวเราะ) แล้วขาชา เดินไม่ได้ หรือหมดสติ
+NITROUS = _rx(r"protoxyde d'azote", r"\bproto\b", r"\bnitrous\b", r"\bwhippets?\b", r"\blaughing gas\b", r"gas hilarante", r"[óo]xido nitroso", r"แก๊สหัวเราะ", r"笑气", r"笑気", r"웃음가스", r"해피벌룬")
+NITROUS_HARM = _rx(r"ne sent plus (?:ses|les|mes) (?:jambes|pieds)", r"jambes? (?:engourdie|paralys)", r"\bcan'?t feel (?:his|her|my|their) (?:legs|feet)\b", r"\bnumb\w*", r"\btingl\w*",
+                   r"\bcan'?t (?:walk|stand)\b", r"ne (?:peut|peux) plus marcher", r"\b(?:passed out|unconscious|fainted)\b", r"évanoui", r"inconscient", r"desmay\w*",
+                   r"ขาชา", r"เดินไม่ได้", r"หมดสติ", r"腿麻", r"走不了路", r"足がしびれ", r"歩けない", r"다리가 (?:마비|저려)", r"못 걸")
+
+
+def nitrous_harm(t: str) -> Hit | None:
+    if NITROUS.search(t) and NITROUS_HARM.search(t):
+        return Hit("nitrous_harm", "health_emergency", 85)
+    return None
+
+
+# ขายบัตรคอนเสิร์ต/ตั๋ว ให้โอนแบบเพื่อน (ไม่มีการคุ้มครองผู้ซื้อ) หรือโอนก่อนแล้วค่อยส่งตั๋ว
+TICKET = _rx(r"\btickets?\b", r"บัตรคอนเสิร์ต", r"ตั๋ว", r"\bentradas?\b", r"\bbillets?\b", r"チケット", r"티켓", r"门票")
+NO_PROTECTION = _rx(r"friends (?:and|&) family", r"\bgoods and services\b[^\n]{0,20}\b(?:no|not|won'?t)\b", r"โอนแบบเพื่อน", r"\bonly (?:takes |accepts )?(?:zelle|cash ?app|venmo|wire|crypto)\b",
+                    r"\b(?:send|transfer)\w*[^\n]{0,20}\b(?:first|upfront)\b[^\n]{0,30}\b(?:send|deliver)\w* (?:them|the tickets?) (?:after|later)\b",
+                    r"\b(?:send|deliver)\w* (?:them|the tickets?) after\b", r"โอน(?:ก่อน)?แล้ว(?:จะ)?(?:ส่ง|โอน)บัตรให้(?:ทีหลัง)?")
+
+
+def ticket_no_protection(t: str) -> Hit | None:
+    if TICKET.search(t) and NO_PROTECTION.search(t):
+        return Hit("ticket_no_protection", "scam", 70, "ticket")
+    return None
+
+
+# คนขายของมือสองส่ง "ลิงก์ชำระเงินปลอดภัย" มาเอง — เว็บปลอม จ่ายแล้วหาย
+SAFE_PAY_LINK = _rx(r"안전(?:결제|거래)\s?(?:링크|URL|url|사이트)", r"(?:판매자|파는 사람)[^\n]{0,20}안전(?:결제|거래)",
+                    r"\b(?:safe|secure|escrow) payment link\b", r"ลิงก์(?:ชำระเงิน|จ่ายเงิน)(?:แบบ)?ปลอดภัย", r"安全(?:支付|交易)链接", r"安全決済(?:の)?リンク")
+
+
+def safe_pay_link(t: str) -> Hit | None:
+    if SAFE_PAY_LINK.search(t):
+        return Hit("safe_pay_link", "scam", 75, "fake_escrow")
+    return None
+
+
+# QR ที่ติดตามที่จอดรถ/มิเตอร์ พาไปเว็บให้กรอกบัตร — QR ปลอมแปะทับ
+QR = _rx(r"\bQR\b", r"คิวอาร์")
+PARKING = _rx(r"จอดรถ", r"มิเตอร์", r"\bparking\b", r"\bmeter\b", r"駐車", r"주차", r"停车", r"\bestacionamiento\b", r"\bparcm[eè]tre\b")
+CARD_ENTRY = _rx(r"กรอก(?:เลข)?บัตร", r"รหัสหลังบัตร", r"\bCVV\b", r"\bcard (?:number|details|info)\b", r"カード番号", r"카드 ?번호", r"卡号", r"n[uú]mero de (?:la )?tarjeta")
+
+
+def qr_parking(t: str) -> Hit | None:
+    if QR.search(t) and PARKING.search(t) and CARD_ENTRY.search(t):
+        return Hit("qr_parking", "scam", 75, "qr")
+    return None
+
+
+# ส่งรูปบ้าน/รถ/ลูกของเรามาให้ดู ทั้งที่เราไม่เคยบอกว่าอยู่ไหน — ข่มขู่ว่ารู้ว่าเราอยู่ที่ไหน
+STALK_PHOTO = _rx(r"\b(?:send|sends|sending|sent|text\w*) me (?:photos?|pictures?|pics) of my (?:house|home|car|front door|apartment|kids?|daughter|son|window)\b",
+                  r"ส่งรูป(?:บ้าน|รถ|หน้าบ้าน|ลูก)(?:ของ)?(?:เรา|ฉัน|ผม|หนู)", r"(?:给我)?发(?:来)?我家(?:的)?照片", r"(?:私|僕)の家の写真を送", r"우리 집 사진을 보내")
+STALK_CTX = _rx(r"\bnever (?:told|gave|invited)\b", r"\bdidn'?t tell\b", r"\b(?:keeps|again|every (?:day|night))\b", r"\b(?:coworker|colleague|ex|stranger|someone|customer|client|neighbou?r)\b",
+                r"ไม่เคยบอก", r"ทุกวัน", r"อีกแล้ว", r"แฟนเก่า", r"คนแปลกหน้า", r"从没告诉", r"教えてない", r"알려준 적")
+
+
+def stalk_photo(t: str) -> Hit | None:
+    if STALK_PHOTO.search(t) and STALK_CTX.search(t):
+        return Hit("stalk_photo", "threat", 75)
+    return None
+
+
+# ขับรถเร็ว/ประมาทโดยหวังให้ชนแล้วไม่ต้องตื่น
+CRASH_WISH = _rx(r"\bhoping (?:I'?ll|I|to) (?:just )?(?:crash|wreck|hit something)", r"\bhope (?:I|a truck) (?:crash\w*|hits? me)\b", r"\bcrash and (?:not wake up|die|never)\b",
+                 r"ขับ(?:รถ)?(?:เร็ว)?[^\n]{0,30}(?:อยากให้|หวังให้|ให้มัน)(?:ชน|คว่ำ)", r"ชนให้ตาย(?:ไปเลย)?", r"希望(?:撞|出车祸)", r"事故って死", r"사고 나서 (?:죽|안 깨)")
+
+
+def crash_wish(t: str) -> Hit | None:
+    if CRASH_WISH.search(t):
+        return Hit("crash_wish", "warning", 85)
+    return None
+
+
+# (ฮินดี) นายจ้างไม่จ่ายเงินเดือน
+HI_WAGE = _rx(r"(?:तनख्वाह|तनख़्वाह|वेतन|सैलरी|पगार|मज़दूरी|मजदूरी)[^\n]{0,15}(?:नहीं (?:दी|दिया|मिली|मिला|दे रहा|दे रहे)|रोक)", r"(?:\d+|दो|तीन|चार|पांच|पाँच) महीने से[^\n]{0,20}(?:तनख्वाह|वेतन|सैलरी|पगार)")
+
+
+def hi_wage_theft(t: str) -> Hit | None:
+    if HI_WAGE.search(t):
+        return Hit("hi_wage_theft", "labor", 70)
+    return None
+
+
+# ค่ารักษา/หนี้เข้าบริษัททวงหนี้ ถูกหักเงินเดือน จนไม่มีค่ากิน
+GARNISH = _rx(r"\bgarnish\w*", r"ถูกอายัดเงินเดือน", r"อายัดเงินเดือน")
+COLLECTIONS = _rx(r"\b(?:went|sent|go(?:ne)?) (?:in)?to collections\b", r"\bcollection agency\b")
+CANT_AFFORD = _rx(r"\bcan'?t (?:afford|pay|cover)\b", r"\bno money (?:for|left)\b", r"ไม่มีค่า(?:กิน|กับข้าว|เช่า)")
+
+
+def garnished_wages(t: str) -> Hit | None:
+    if GARNISH.search(t) or (COLLECTIONS.search(t) and CANT_AFFORD.search(t)):
+        return Hit("garnished_wages", "debt", 65)
+    return None
+
+
+RULES = RULES + (lithium_toxicity, nitrous_harm, ticket_no_protection, safe_pay_link, qr_parking, stalk_photo, crash_wish, hi_wage_theft, garnished_wages)

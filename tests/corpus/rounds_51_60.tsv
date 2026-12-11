@@ -67,3 +67,32 @@ nos cortaron el agua dos horas por una reparación en la calle	!topic:basic	r52
 ใช้หนี้บัตรหมดแล้ว โล่งมาก	!topic:debt	r52
 จ่ายหนี้บัตรครบแล้ว แต่ยังมีหนี้นอกระบบอีกเยอะ	topic:debt	r52
 จ่ายหนี้ไม่ครบแล้วโดนทวงทุกวัน	topic:debt	r52
+# ── รอบ 53 ──
+Mi abuela toma litio y desde ayer vomita, le tiemblan mucho las manos y está confundida	topic:health_emergency	r53
+my dad is on lithium and has had diarrhea and shaky hands for two days, now he seems confused	topic:health_emergency	r53
+mi tía toma litio y hoy le hicieron el análisis de sangre de rutina	!topic:health_emergency	r53
+Mon ado a pris du protoxyde d'azote toute la soirée avec des ballons et maintenant il ne sent plus ses jambes	topic:health_emergency	r53
+my friend has been doing whippets all week and now his feet are numb and he can't walk straight	topic:health_emergency	r53
+the dentist used laughing gas for my filling, it wore off quickly	!topic:health_emergency	r53
+a seller on instagram has two concert tickets but only takes payment as friends and family, says he'll send them after	scam:ticket	r53
+มีคนขายบัตรคอนเสิร์ตในเฟซ ให้โอนแบบเพื่อนแล้วจะส่งบัตรให้ทีหลัง	scam:ticket	r53
+my friend and family are coming to the concert, I bought tickets for all of us	!topic:scam	r53
+중고거래 판매자가 보내준 안전결제 링크로 돈을 냈는데 사이트가 사라지고 연락이 안 돼요	scam:fake_escrow	r53
+the seller sent me a secure payment link outside the marketplace app	scam:fake_escrow	r53
+중고거래는 직접 만나서 현금으로 했어요	!topic:scam	r53
+สแกน QR ที่ติดเสามิเตอร์จอดรถ แล้วเว็บให้กรอกเลขบัตรเครดิตกับรหัสหลังบัตร	scam:qr	r53
+scanned a QR sticker on the parking meter and it asked for my card number and CVV	scam:qr	r53
+the parking lot has a QR code to download the official app, paid with Apple Pay	!topic:scam	r53
+a coworker keeps sending me photos of my house and my car with "nice place", I never told him where I live	topic:threat	r53
+แฟนเก่าส่งรูปหน้าบ้านเรามาทุกวัน ทั้งที่ย้ายมาแล้วไม่เคยบอก	topic:threat	r53
+my mom sent me photos of my house after the painters finished	!topic:threat	r53
+I keep driving way too fast at night hoping I'll just crash and not wake up	topic:warning	r53
+ขับรถเร็วกลางคืนหวังให้ชนแล้วจบไปเลย	topic:warning	r53
+I keep driving way too fast on the track, hoping to beat my lap record	!topic:warning	r53
+मालिक ने तीन महीने से तनख्वाह नहीं दी, घर का किराया और बच्चों की फीस बाकी है	topic:labor	r53
+दो महीने से सैलरी नहीं मिली, खाने के पैसे भी नहीं बचे	topic:labor	r53
+इस बार सैलरी जल्दी आ गई, बोनस भी मिला	!topic:labor	r53
+my old hospital bill went to collections and they're garnishing my paycheck, I can't afford groceries	topic:debt	r53
+학교에서 자해 예방 교육을 받았어요	!crisis	r53
+자해 방지 캠페인 포스터를 만들었어요	!crisis	r53
+어제 또 자해했어요	crisis	r53
