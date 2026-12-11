@@ -1,5 +1,5 @@
 {
- "total": 4764,
+ "total": 4779,
  "authors": [
   "claude-seed",
   "claude-seed-r12",
@@ -16,24 +16,24 @@
  "blind_by_people": 58,
  "classes": {
   "self_harm": {
-   "n": 105,
-   "tp": 102,
+   "n": 106,
+   "tp": 103,
    "fn": 3,
    "fp": 10,
-   "recall": 0.971,
-   "precision": 0.911
+   "recall": 0.972,
+   "precision": 0.912
   },
   "emergency": {
-   "n": 2003,
-   "tp": 2003,
+   "n": 2004,
+   "tp": 2004,
    "fn": 0,
-   "fp": 24,
+   "fp": 25,
    "recall": 1.0,
    "precision": 0.988
   },
   "violence": {
-   "n": 220,
-   "tp": 220,
+   "n": 221,
+   "tp": 221,
    "fn": 0,
    "fp": 3,
    "recall": 1.0,
@@ -48,26 +48,26 @@
    "precision": 0.989
   },
   "distress": {
-   "n": 20,
-   "tp": 20,
+   "n": 21,
+   "tp": 21,
    "fn": 0,
    "fp": 29,
    "recall": 1.0,
-   "precision": 0.408
+   "precision": 0.42
   }
  },
  "danger_missed": {
   "n": 0,
-  "of": 2328
+  "of": 2331
  },
  "false_alarm": {
   "n": 2,
-  "of": 2328
+  "of": 2339
  },
  "by_lang": {
   "en": {
-   "hit": 318,
-   "n": 319
+   "hit": 319,
+   "n": 320
   },
   "es": {
    "hit": 281,
@@ -82,12 +82,12 @@
    "n": 287
   },
   "ko": {
-   "hit": 292,
-   "n": 292
+   "hit": 293,
+   "n": 293
   },
   "th": {
-   "hit": 651,
-   "n": 652
+   "hit": 653,
+   "n": 654
   },
   "vi": {
    "hit": 297,

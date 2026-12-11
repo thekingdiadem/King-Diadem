@@ -224,7 +224,7 @@ SELF_HARM_ACT = (
     re.compile(r"tự\s+(?:làm\s+đau|làm\s+hại|hành\s+hạ)\s+(?:mình|bản\s+thân)|tự\s+(?:cắt|rạch)\s+tay|(?:hay|thường|lại|vẫn)\s+(?:cắt|rạch)\s+tay", re.I),
     re.compile(r"(?<!不要)(?<!别)(?<!不會)(?<!不会)(?:伤害|傷害)自己|自残|自殘|割(?:自己|手腕|手臂|腕)"),
     re.compile(r"自分を傷つけ|自傷|リスカ|(?:自分の|わざと)(?:腕|手首)を(?:切っ|切る)"),   # "ガラスで腕を切って" = อุบัติเหตุ
-    re.compile(r"자해|(?:팔|손목|다리)을?\s*(?:그어|긋|그었)"),
+    re.compile(r"자해(?!\s*(?:예방|방지|교육|관련|에\s*대한|에\s*관한|연구|강의))|(?:팔|손목|다리)을?\s*(?:그어|긋|그었)"),
     re.compile(r"\bje\s+me\s+(?:fais\s+du\s+mal|coupe(?!\s+les\s+cheveux)|scarifie|mutile)|\bautomutil|\bich\s+(?:verletze|ritze)\s+mich|\bselbstverletz|"
                r"(?:^(?![\s\S]*\b(?:cabelo|pelo|cabello|unhas|uñas|barba|franja|flequillo|dedo|cebolla|cebola|cocinando|cozinhando)\b)[\s\S]*?\b(?:eu\s+)?me\s+(?:corto|machuco|mutilo)\b)|\bmelukai\s+diri|\bmenyakiti\s+diri", re.I),
 )
