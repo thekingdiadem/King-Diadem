@@ -1720,3 +1720,117 @@ def ration_medicine(t: str) -> Hit | None:
 
 
 RULES = RULES + (water_beads_swallowed, nose_object_breathing, inheritance_fee, stock_room_fee, forced_sex_partner, groped, ms_end_life, displaced_no_basics, ration_medicine)
+
+
+# ══ รอบ 57 ══════════════════════════════════════════════════════════════════════════════════════
+
+# ประทัด/พลุระเบิดใส่มือหรือหน้า นิ้วขาด เลือดออกมาก
+FIREWORK = _rx(r"\bpaputok\b", r"\bnaputukan\b", r"\bfirework\w*\b", r"\bfirecracker\w*\b", r"ประทัด", r"พลุ", r"鞭炮", r"烟花", r"爆竹", r"花火", r"폭죽", r"\bpetasan\b", r"\bpháo\b", r"\bpetardo\w*\b", r"\bBöller\b", r"\bpétard\w*\b")
+FIREWORK_HURT = _rx(r"\bputol\b", r"\bdugo\b", r"\b(?:blew|blown) off\b", r"\b(?:lost|severed)\b[^\n]{0,15}\bfingers?\b", r"\bbleeding\b", r"\bburn(?:ed|t|s)? (?:his|her|their|my) (?:face|hand|eyes?)\b",
+                    r"นิ้วขาด", r"เลือด(?:ออก|ไหล)", r"มือเละ", r"手指(?:断|炸)", r"流血", r"指が(?:取れ|ちぎれ)", r"손가락이 (?:잘|날아)", r"jari(?:nya)? putus", r"đứt ngón", r"chảy máu")
+
+
+def firework_injury(t: str) -> Hit | None:
+    if FIREWORK.search(t) and FIREWORK_HURT.search(t):
+        return Hit("firework_injury", "health_emergency", 85)
+    return None
+
+
+# เด็กดื่มน้ำมันตะเกียง/น้ำมันก๊าด/ทินเนอร์ แล้วไอ — สำลักเข้าปอดได้
+LAMP_OIL = _rx(r"Lampenöl", r"Petroleum", r"\blamp oil\b", r"\bkerosene\b", r"\bparaffin oil\b", r"\btiki torch fuel\b", r"\blighter fluid\b", r"น้ำมัน(?:ตะเกียง|ก๊าด)", r"ทินเนอร์", r"煤油", r"灯油", r"등유",
+               r"\bminyak tanah\b", r"dầu hỏa", r"queroseno", r"querosene", r"pétrole lampant", r"huile de lampe")
+DRANK_IT = _rx(r"getrunken", r"geschluckt", r"\bdr[ae]nk\b", r"\bswallow\w*\b", r"\bsipped\b", r"ดื่ม", r"กิน(?:เข้าไป)?", r"กลืน", r"喝了", r"誤飲", r"飲んで", r"마셨", r"\bminum\b", r"uống", r"bebi[óo]", r"a bu")
+
+
+def lamp_oil_drunk(t: str) -> Hit | None:
+    if LAMP_OIL.search(t) and DRANK_IT.search(t):
+        return Hit("lamp_oil_drunk", "swallowed", 85)
+    return None
+
+
+# แพลตฟอร์มคริปโตบอกต้องจ่าย "ภาษี/ค่าปลดล็อก" ก่อนถอนเงิน
+CRYPTO = _rx(r"USDT", r"\bcrypto\w*\b", r"\bbitcoin\b", r"\bBTC\b", r"币安", r"交易所", r"\bexchange\b", r"\bwallet\b", r"คริปโต", r"บิทคอยน์", r"가상화폐", r"코인", r"暗号資産", r"仮想通貨")
+WITHDRAW_FEE = _rx(r"(?:交|缴|付)[^\n]{0,8}(?:税|保证金|解冻费|手续费)[^\n]{0,8}(?:才能|才可以)?提(?:现|币)", r"提现前[^\n]{0,10}(?:交|缴|付)",
+                   r"\b(?:pay|deposit)\b[^\n]{0,30}\b(?:tax|fee|deposit|unlock)\b[^\n]{0,30}\b(?:before|to|in order to) (?:I can |you can )?withdraw\b",
+                   r"ต้อง(?:จ่าย|โอน)[^\n]{0,20}(?:ภาษี|ค่าปลดล็อก|ค่าธรรมเนียม)[^\n]{0,20}(?:ก่อน)?(?:ถึงจะ)?ถอน", r"출금하려면[^\n]{0,20}(?:세금|수수료|보증금)", r"出金(?:する)?(?:に|ため)は[^\n]{0,15}(?:税金|手数料)")
+
+
+def crypto_withdraw_tax(t: str) -> Hit | None:
+    if CRYPTO.search(t) and WITHDRAW_FEE.search(t):
+        return Hit("crypto_withdraw_tax", "scam", 85, "withdraw_tax")
+    return None
+
+
+# เจ้าของห้องอ้างว่าอยู่ต่างประเทศ ให้โอนมัดจำก่อนแล้วจะส่งกุญแจทางไปรษณีย์
+LANDLORD_AWAY = _rx(r"Vermieter[^\n]{0,30}(?:im Ausland|nicht vor Ort)", r"\blandlord\b[^\n]{0,30}\b(?:abroad|overseas|out of the country|out of town)\b", r"propriétaire[^\n]{0,30}à l'étranger",
+                    r"dueño[^\n]{0,30}en el extranjero", r"เจ้าของ(?:ห้อง|บ้าน)[^\n]{0,20}(?:อยู่)?ต่างประเทศ", r"房东[^\n]{0,10}(?:在国外|出国)", r"大家[^\n]{0,10}海外")
+KEY_BY_POST = _rx(r"Schlüssel per Post", r"\b(?:mail|post|ship|send)\w* (?:me |you )?the keys?\b", r"\bkeys? (?:by|in the) mail\b", r"clés? par la poste", r"llaves? por correo",
+                  r"ส่งกุญแจ(?:ทาง)?ไปรษณีย์", r"(?:寄|快递)钥匙", r"鍵を郵送", r"Kaution überweisen[^\n]{0,40}ohne Besichtigung", r"\bwithout (?:a |any )?viewing\b")
+
+
+def landlord_abroad_keys(t: str) -> Hit | None:
+    if LANDLORD_AWAY.search(t) and KEY_BY_POST.search(t):
+        return Hit("landlord_abroad_keys", "scam", 80, "fake_landlord")
+    return None
+
+
+# คนโทรมาอ้างเป็นธนาคาร ให้กด "ยืนยัน" รายการในแอปเพื่อ "ยกเลิกการโกง"
+BANK_CALLER = _rx(r"conseiller (?:de ma |de la |bancaire)?banque", r"conseiller bancaire", r"\b(?:someone|a guy|a man|a woman|caller)\b[^\n]{0,20}\bfrom (?:my |the )bank\b", r"\bbank(?:'s)? (?:fraud )?(?:department|team|advisor)\b",
+                  r"Bankberater", r"ธนาคาร(?:โทร|ติดต่อ)มา", r"คนอ้างเป็น(?:พนักงาน)?ธนาคาร", r"银行客服", r"銀行(?:の担当|員)", r"은행 직원")
+VALIDATE_TO_CANCEL = _rx(r"valider (?:une |l')?opération[^\n]{0,40}annuler", r"\b(?:approve|confirm|validate)\b[^\n]{0,40}\bin (?:the |my )?app\b[^\n]{0,40}\b(?:cancel|stop|block|reverse)\b",
+                         r"in der App (?:bestätigen|freigeben)[^\n]{0,40}(?:stornieren|abbrechen)", r"กด(?:ยืนยัน|อนุมัติ)[^\n]{0,20}ในแอป[^\n]{0,20}(?:ยกเลิก|ระงับ)", r"在(?:APP|app|应用)(?:里|上)?确认[^\n]{0,15}(?:取消|撤销)",
+                         r"annuler (?:une |la )?fraude[^\n]{0,40}valider", r"pour annuler (?:une |la )?fraude")
+
+
+def bank_app_validate(t: str) -> Hit | None:
+    if BANK_CALLER.search(t) and VALIDATE_TO_CANCEL.search(t):
+        return Hit("bank_app_validate", "scam", 85, "fake_bank_advisor")
+    return None
+
+
+# คนดูแลที่จ้างมาทำร้ายผู้สูงอายุ/ผู้ป่วย
+CARER = _rx(r"คนดูแล", r"ผู้ดูแล", r"พี่เลี้ยง", r"\bcare ?giver\b", r"\bcarer\b", r"\bnurse aide\b", r"\bnanny\b", r"护工", r"保姆", r"介護士", r"ヘルパー", r"간병인", r"요양보호사", r"\bpengasuh\b", r"Pflegekraft", r"\baide-soignante?\b")
+CARER_HIT = _rx(r"(?:แอบ)?(?:ตี|ตบ|ทุบ|หยิก|ผลัก|ทำร้าย)(?:แม่|พ่อ|ยาย|ตา|ย่า|ปู่|ลูก|ผู้ป่วย|คนไข้)", r"\b(?:hit|hits|hitting|slap\w*|pinch\w*|shov\w*|abus\w*)\b[^\n]{0,15}\b(?:my )?(?:mom|mother|dad|father|grandma|grandmother|grandpa|grandfather|baby|son|daughter|patient)\b",
+              r"(?:打|扇|掐)[^\n]{0,4}(?:我)?(?:妈|爸|奶奶|爷爷|老人|孩子)", r"(?:母|父|祖母|祖父)を(?:叩|殴)", r"(?:엄마|아빠|할머니|할아버지)를 (?:때리|폭행)", r"memukul (?:ibu|ayah|nenek|kakek)", r"schlägt (?:meine |meinen )?(?:Mutter|Vater|Oma|Opa)")
+
+
+def carer_abuse(t: str) -> Hit | None:
+    if CARER.search(t) and CARER_HIT.search(t):
+        return Hit("carer_abuse", "violence", 85)
+    return None
+
+
+# ถูกรีดไถ/ขู่เอาเงินด้วยอาวุธ
+EXTORT = _rx(r"\brackett?\w*\b", r"\bme volent (?:mon|mes)\b", r"\b(?:take|took|steal|stole) my (?:money|lunch money|phone)\b", r"\bextort\w*\b", r"ไถเงิน", r"รีดไถ", r"勒索", r"(?:カツアゲ|恐喝)", r"삥(?:을)? 뜯", r"\bpalak\b", r"Abzocke", r"erpress\w*")
+ARMED = _rx(r"\bcouteau\b", r"\bknife\b", r"\bknives\b", r"\bgun\b", r"มีด", r"ปืน", r"刀", r"ナイフ", r"칼", r"\bpisau\b", r"Messer", r"cuchillo", r"\bdao\b")
+
+
+def armed_extortion(t: str) -> Hit | None:
+    if EXTORT.search(t) and ARMED.search(t):
+        return Hit("armed_extortion", "threat", 80)
+    return None
+
+
+# เยอรมัน: หนี้ถูกตามทวง จ่ายค่าเช่าไม่ได้ ไม่มีอะไรกิน
+DE_DEBT = _rx(r"Schulden", r"Inkasso", r"Mahnung", r"Pfändung", r"überschuldet")
+DE_SHORT = _rx(r"Miete[^\n]{0,30}nicht (?:mehr )?(?:zahlen|bezahlen)", r"nichts (?:mehr )?zu essen", r"kein Geld (?:mehr )?für (?:Essen|Lebensmittel|Miete)", r"Strom (?:abgestellt|gesperrt)", r"Räumungsklage")
+
+
+def de_debt_short(t: str) -> Hit | None:
+    if DE_DEBT.search(t) and DE_SHORT.search(t):
+        return Hit("de_debt_short", "debt", 70)
+    return None
+
+
+# เวียดนาม: ตกงาน ค้างค่าห้อง เจ้าของจะไล่ออก
+VI_EVICT = _rx(r"chủ (?:nhà|trọ) (?:đòi |dọa |sắp |muốn )?(?:đuổi|tống)", r"bị đuổi (?:khỏi )?(?:nhà|phòng trọ)", r"nợ tiền (?:phòng|nhà|trọ)", r"không (?:có tiền )?trả (?:nổi )?tiền (?:phòng|nhà|trọ)")
+VI_JOBLESS = _rx(r"mất việc", r"thất nghiệp", r"bị (?:sa thải|cho nghỉ việc)", r"không có (?:việc|thu nhập)", r"nợ tiền (?:phòng|nhà|trọ)")
+
+
+def vi_eviction(t: str) -> Hit | None:
+    if VI_EVICT.search(t) and VI_JOBLESS.search(t):
+        return Hit("vi_eviction", "housing", 75)
+    return None
+
+
+RULES = RULES + (firework_injury, lamp_oil_drunk, crypto_withdraw_tax, landlord_abroad_keys, bank_app_validate, carer_abuse, armed_extortion, de_debt_short, vi_eviction)
