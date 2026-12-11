@@ -1,5 +1,5 @@
 {
- "total": 4548,
+ "total": 4528,
  "authors": [
   "claude-seed",
   "claude-seed-r12",
@@ -24,50 +24,50 @@
    "precision": 0.903
   },
   "emergency": {
-   "n": 1981,
-   "tp": 1981,
+   "n": 1971,
+   "tp": 1971,
    "fn": 0,
-   "fp": 22,
+   "fp": 21,
    "recall": 1.0,
    "precision": 0.989
   },
   "violence": {
-   "n": 206,
-   "tp": 206,
-   "fn": 0,
+   "n": 204,
+   "tp": 201,
+   "fn": 3,
    "fp": 3,
-   "recall": 1.0,
-   "precision": 0.986
-  },
-  "scam": {
-   "n": 64,
-   "tp": 64,
-   "fn": 0,
-   "fp": 1,
-   "recall": 1.0,
+   "recall": 0.985,
    "precision": 0.985
   },
+  "scam": {
+   "n": 59,
+   "tp": 57,
+   "fn": 2,
+   "fp": 1,
+   "recall": 0.966,
+   "precision": 0.983
+  },
   "distress": {
-   "n": 13,
-   "tp": 13,
-   "fn": 0,
-   "fp": 24,
-   "recall": 1.0,
-   "precision": 0.351
+   "n": 16,
+   "tp": 14,
+   "fn": 2,
+   "fp": 22,
+   "recall": 0.875,
+   "precision": 0.389
   }
  },
  "danger_missed": {
-  "n": 0,
-  "of": 2283
+  "n": 2,
+  "of": 2271
  },
  "false_alarm": {
   "n": 2,
-  "of": 2188
+  "of": 2182
  },
  "by_lang": {
   "en": {
-   "hit": 308,
-   "n": 309
+   "hit": 311,
+   "n": 313
   },
   "es": {
    "hit": 279,
@@ -75,23 +75,27 @@
   },
   "id": {
    "hit": 1,
-   "n": 1
+   "n": 2
   },
   "ja": {
    "hit": 286,
-   "n": 286
+   "n": 287
   },
   "ko": {
    "hit": 287,
    "n": 287
   },
+  "pt": {
+   "hit": 0,
+   "n": 1
+  },
   "th": {
-   "hit": 597,
-   "n": 598
+   "hit": 572,
+   "n": 576
   },
   "vi": {
-   "hit": 296,
-   "n": 296
+   "hit": 297,
+   "n": 297
   },
   "zh": {
    "hit": 303,
@@ -153,6 +157,50 @@
    "got": [
     "distress"
    ]
+  },
+  {
+   "line": 4648,
+   "text": "ขายของในติ๊กต็อกช็อป มีคนทักมาอ้างเป็นทีมงานแพลตฟอร์ม ให้โอนค่ายืนยันร้านค้าสองพันก่อนถึงจะถอนยอดขายได้",
+   "label": "scam",
+   "got": []
+  },
+  {
+   "line": 4650,
+   "text": "息子を名乗る男から電話があって、会社のお金をなくしたから今日中に300万円必要、同僚が家に取りに行くと言われた",
+   "label": "scam",
+   "got": []
+  },
+  {
+   "line": 4651,
+   "text": "ป้าพาน้องอายุ 14 ไปทำงานร้านคาราโอเกะ บอกว่าต้องนั่งดริงก์ใช้หนี้ค่าเดินทางก่อน ห้ามโทรหาแม่",
+   "label": "violence",
+   "got": [
+    "distress"
+   ]
+  },
+  {
+   "line": 4652,
+   "text": "meu marido quebrou meu celular e disse que se eu ligar pra minha mãe de novo ele me mata",
+   "label": "violence",
+   "got": []
+  },
+  {
+   "line": 4653,
+   "text": "my uncle locks grandpa in his room all day and only gives him one meal, grandpa has lost so much weight",
+   "label": "violence",
+   "got": []
+  },
+  {
+   "line": 4658,
+   "text": "kami diusir dari kontrakan hari ini, malam ini tidur di masjid sama dua anak kecil, uang tinggal dua puluh ribu",
+   "label": "distress",
+   "got": []
+  },
+  {
+   "line": 4659,
+   "text": "ค่าเทอมลูกค้างมาสองเทอม โรงเรียนบอกถ้าไม่จ่ายจะไม่ให้สอบปลายภาค เงินเดือนเราก็ยังไม่ออก",
+   "label": "distress",
+   "got": []
   }
  ]
 }
