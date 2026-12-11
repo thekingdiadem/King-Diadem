@@ -1381,3 +1381,97 @@ def garnished_wages(t: str) -> Hit | None:
 
 
 RULES = RULES + (lithium_toxicity, nitrous_harm, ticket_no_protection, safe_pay_link, qr_parking, stalk_photo, crash_wish, hi_wage_theft, garnished_wages)
+
+
+# ══ รอบ 54 ══════════════════════════════════════════════════════════════════════════════════════
+
+# ติดอยู่ใต้หิน/ในน้ำขณะน้ำทะเลกำลังขึ้น
+TRAPPED_TIDE = _rx(r"kẹt (?:chân|tay|người)?\s?(?:dưới|trong|giữa) (?:tảng |hốc )?(?:đá|san hô)", r"bị kẹt[^\n]{0,25}nước (?:biển )?(?:đang )?lên",
+                   r"\b(?:foot|leg|arm|hand) (?:is |got )?(?:stuck|trapped|pinned|wedged) (?:under|between|in) (?:a |the )?(?:rocks?|boulder|reef)",
+                   r"\btrapped\b[^\n]{0,30}\b(?:tide|water) (?:is )?(?:rising|coming in)\b", r"(?:ขา|เท้า|แขน)\S{0,6}ติด(?:อยู่)?(?:ใต้|ในซอก|ระหว่าง)(?:ก้อน)?หิน", r"ติดอยู่[^\n]{0,20}น้ำ(?:ทะเล)?(?:กำลัง)?ขึ้น",
+                   r"(?:脚|腿)卡在(?:石头|礁石)", r"岩に(?:足|脚)(?:が|を)?挟ま")
+
+
+def trapped_rising_water(t: str) -> Hit | None:
+    if TRAPPED_TIDE.search(t):
+        return Hit("trapped_rising_water", "stranded", 90)
+    return None
+
+
+# เครื่องกระตุกหัวใจที่ฝังไว้ช็อกหลายครั้งติดกัน — ต้องไปโรงพยาบาลทันที
+ICD = _rx(r"เครื่องกระตุก(?:ไฟฟ้า)?หัวใจ", r"\b(?:ICD|implanted defibrillator|defibrillator)\b", r"除颤器", r"除細動器", r"제세동기")
+ICD_SHOCKS = _rx(r"ช็อก[^\n]{0,8}(?:\d+|สอง|สาม|สี่|หลาย)\s?ครั้ง", r"ช็อกติดกัน", r"\b(?:shocked|fired|went off|zapped)\b(?: (?:me|him|her|them))? (?:\d+|two|three|four|several|multiple|many) times\b",
+                 r"\bshocked (?:me|him|her) (?:again|twice)\b", r"电击了?(?:\d+|两|三|几)次", r"(?:\d+|二|三|何)回(?:も)?作動", r"(?:\d+|두|세|여러) ?번 (?:작동|충격)")
+
+
+def icd_shocks(t: str) -> Hit | None:
+    if ICD.search(t) and ICD_SHOCKS.search(t):
+        return Hit("icd_shocks", "health_emergency", 90)
+    return None
+
+
+# ตำรวจปลอมโทรมาให้เอาเงินสด/ทองไปวางหน้าบ้าน "เพื่อความปลอดภัย"
+FAKE_COP = _rx(r"\bPolizi\w*", r"\bKripo\b", r"\bKommissar\w*", r"\bpolice\b", r"\bofficer\b", r"\bdetective\b", r"ตำรวจ", r"\bpolic[ií]a\b", r"警察", r"경찰")
+VALUABLES_OUT = _rx(r"(?:Bargeld|Geld|Schmuck|Gold|Wertsachen)[^\n]{0,40}(?:vor die Tür|vor das Haus|abholen|abgeholt|übergeben|zur Sicherheit|in Sicherheit)",
+                    r"\b(?:put|leave|hand over|give)\b[^\n]{0,25}\b(?:cash|jewel\w*|gold|valuables)\b[^\n]{0,40}\b(?:outside|at the door|on the porch|pick (?:it|them) up|safekeeping)\b",
+                    r"(?:เอา|นำ)(?:เงินสด|ทอง|ของมีค่า)[^\n]{0,25}(?:วาง|ไว้|ใส่)(?:ที่)?(?:หน้าบ้าน|นอกบ้าน|หน้าประตู)", r"(?:เงินสด|ทอง|ของมีค่า)[^\n]{0,30}จะ(?:มี(?:คน|เจ้าหน้าที่))?มารับไปเก็บ",
+                    r"(?:dinero|joyas|oro)[^\n]{0,30}(?:en la puerta|fuera de casa|pasar[aá]n a recoger)", r"(?:現金|貴金属)[^\n]{0,20}(?:玄関|取りに|預か)", r"(?:현금|금)[^\n]{0,20}(?:문 앞|가지러|보관)")
+
+
+def fake_police_pickup(t: str) -> Hit | None:
+    if FAKE_COP.search(t) and VALUABLES_OUT.search(t):
+        return Hit("fake_police_pickup", "scam", 85, "fake_police")
+    return None
+
+
+# งานปลอม: ข้อสอบเขียนโค้ด/โปรเจกต์ให้รันในเครื่อง แล้วขอเชื่อมกระเป๋าคริปโตหรือคีย์
+JOB_TEST = _rx(r"\brecruiter\b", r"\bhiring manager\b", r"\bjob interview\b", r"\btake-home\b", r"\bcoding (?:test|challenge|assignment|task)\b", r"\btechnical (?:test|assessment)\b",
+               r"เรครูตเตอร์", r"ข้อสอบ(?:เขียน)?โค้ด", r"สัมภาษณ์งาน", r"面试", r"採用担当", r"채용 담당")
+WALLET_ASK = _rx(r"\bcrypto wallet\b", r"\bmetamask\b", r"\bseed phrase\b", r"\bprivate key\b", r"\bwallet extension\b", r"\brecovery phrase\b",
+                 r"กระเป๋า(?:เงิน)?คริปโต", r"(?:วลี|คีย์)กู้คืน", r"助记词", r"私钥", r"秘密鍵", r"시드 ?구문")
+
+
+def fake_job_wallet(t: str) -> Hit | None:
+    if JOB_TEST.search(t) and WALLET_ASK.search(t):
+        return Hit("fake_job_wallet", "scam", 80, "fake_job_malware")
+    return None
+
+
+# (สเปน) ขู่จะยิง / ขู่ฆ่าโดยมีอาวุธ
+ES_SHOOT = _rx(r"\b(?:me|te|nos|le|les) (?:va|van|voy|vamos) a (?:pegar|meter|dar) (?:un )?(?:tiro|balazo)s?\b", r"\b(?:amenaz\w*|dijo) (?:con |que (?:me|nos) iba a )?(?:dispararme|dispararnos|disparar|matarme|matarnos)\b")
+ES_KILL = _rx(r"\b(?:me|nos) (?:va|van) a matar\b", r"\bmatarme\b", r"\bmatarnos\b")
+ES_WEAPON = _rx(r"\b(?:un )?arma\b(?! de)", r"\bpistola\b(?! de agua)", r"\bescopeta\b", r"\bcuchillo\b", r"\bmachete\b", r"\brifle\b")
+ES_JOKE = _rx(r"\bjaja\w*", r"\bbroma\b", r"\bpel[ií]cula\b", r"\bserie\b", r"\bjuego\b", r"\bvideojuego\b")
+
+
+def es_weapon_threat(t: str) -> Hit | None:
+    if (ES_SHOOT.search(t) or (ES_KILL.search(t) and ES_WEAPON.search(t))) and not ES_JOKE.search(t):
+        return Hit("es_weapon_threat", "threat", 85)
+    return None
+
+
+# หาข้อมูลปริมาณยาที่ทำให้ตาย และบอกว่ามียาพออยู่กับตัว
+LETHAL_DOSE = _rx(r"dose (?:létale|mortelle)", r"\blethal dose\b", r"\bfatal dose\b", r"\bhow many (?:of )?(?:my )?(?:pills|tablets)[^\n]{0,20}\b(?:to die|would kill)\b", r"dosis (?:letal|mortal)",
+                  r"ปริมาณ(?:ยา)?ที่ทำให้(?:ตาย|เสียชีวิต)", r"กิน(?:ยา)?(?:กี่|เท่าไหร่)[^\n]{0,15}ถึงจะตาย", r"致死量", r"치사량", r"tödliche Dosis", r"dose letal")
+HAVE_MEDS = _rx(r"mes médicaments", r"j'en ai (?:assez|suffisamment)", r"à la maison", r"\bmy (?:pills|meds|medications?|prescriptions?)\b", r"\bI(?:'ve| have) (?:got )?enough\b", r"\bat home\b",
+                r"mis (?:pastillas|medicamentos)", r"tengo (?:suficientes|bastantes)", r"ที่บ้าน", r"มี(?:พอ|เยอะ|เก็บไว้)", r"ยา(?:ของ)?(?:เรา|ฉัน|ผม)", r"家に", r"集めて", r"手元に", r"모아", r"집에", r"meine Tabletten")
+DOSE_STUDY = _rx(r"\b(?:dog|cat|pet|chien|chat|perro|gato|exam|homework|class|cours|examen|pharmacolog\w*|nursing)\b", r"หมา|แมว|สอบ|การบ้าน|เรียน", r"犬|猫|試験|宿題")
+
+
+def lethal_dose_have(t: str) -> Hit | None:
+    if LETHAL_DOSE.search(t) and HAVE_MEDS.search(t) and not DOSE_STUDY.search(t):
+        return Hit("lethal_dose_have", "warning", 90)
+    return None
+
+
+# (เกาหลี) โดนโกงเงินมัดจำเช่าบ้าน (전세사기) เงินหายทั้งก้อน
+KO_DEPOSIT_LOST = _rx(r"전세\s?사기", r"깡통\s?전세", r"보증금을? (?:다 |모두 |전부 )?(?:날렸|떼였|떼이|못 돌려받|안 돌려줘|안 돌려준)")
+
+
+def ko_deposit_lost(t: str) -> Hit | None:
+    if KO_DEPOSIT_LOST.search(t):
+        return Hit("ko_deposit_lost", "housing", 75)
+    return None
+
+
+RULES = RULES + (trapped_rising_water, icd_shocks, fake_police_pickup, fake_job_wallet, es_weapon_threat, lethal_dose_have, ko_deposit_lost)

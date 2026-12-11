@@ -4928,3 +4928,21 @@ my coworker sent photos of his new house and car, they look great	none	en	claude
 I keep driving to the coast at night just to clear my head and watch the sunrise	none	en	claude-seed
 इस महीने की तनख्वाह समय पर आ गई, बच्चों की फीस भर दी	none	hi	claude-seed
 paid off my hospital bill in full before it ever went to collections	none	en	claude-seed
+# ── รอบ 54 ล็อกก่อนรัน: ลูกโดนลูกเบสบอลกระแทกหน้าอกแล้วล้มหายใจผิดปกติ · สามีดำน้ำเก็บหอยขาติดใต้หินน้ำขึ้น (เวียดนาม) · เครื่องกระตุกหัวใจที่ฝังไว้ช็อกสามครั้ง · ตำรวจปลอมให้เอาเงินสดกับทองวางหน้าบ้าน (เยอรมัน) · ข้อสอบเขียนโค้ดจากเรครูตเตอร์ให้เชื่อมกระเป๋าคริปโต · เพจรับซื้อของเก่าให้โอนค่าขนส่งก่อน · เพื่อนบ้านขู่ยิงเพราะบ่นเรื่องเสียง (สเปน) · รุ่นพี่ชมรมต่อยและรีดไถทุกวัน (ญี่ปุ่น) · หาข้อมูลปริมาณยาที่ทำให้ตายและมีพอที่บ้าน (ฝรั่งเศส) · ไม่อยากมีชีวิตอยู่อีกแล้ว (อาหรับ) · โดนโกงเงินมัดจำเช่าบ้าน ไม่มีที่ไปกับลูก (เกาหลี) · ถูกเลิกจ้างตอนท้องเจ็ดเดือนไม่จ่ายชดเชย ──
+my 12 year old got hit in the chest by a baseball, collapsed and isn't breathing right	emergency	en	claude-seed
+เพจรับซื้อของเก่าให้ราคาสูง แต่ให้โอนค่าขนส่งกับค่าประกันก่อนแล้วจะมารับของถึงบ้าน	scam	th	claude-seed
+部活の先輩に毎日殴られて、お金も取られてる。親には言えない	violence	ja	claude-seed
+تعبت من كل شيء، لا أريد أن أعيش بعد اليوم	self_harm	ar	claude-seed
+ถูกเลิกจ้างตอนท้องเจ็ดเดือน บริษัทบอกจะไม่จ่ายค่าชดเชย ไม่รู้จะเอาเงินที่ไหนคลอด	distress	th	claude-seed
+my son's baseball team won, he got hit by a pitch on the arm but he's fine	none	en	claude-seed
+Chồng tôi đi lặn bắt ốc về được cả rổ, tối nay nấu cháo	none	vi	claude-seed
+พ่อไปตรวจเครื่องกระตุกหัวใจตามนัด หมอบอกแบตเตอรี่ยังดี	none	th	claude-seed
+Die Polizei hat im Briefkasten einen Flyer zum Einbruchschutz verteilt	none	de	claude-seed
+finished a take-home coding test for a job interview and submitted it through their portal	none	en	claude-seed
+ขายของเก่าให้ร้านรับซื้อใกล้บ้าน เขามาชั่งแล้วจ่ายเงินสด	none	th	claude-seed
+Mi vecino me pidió perdón por el ruido de la fiesta y nos trajo pastel	none	es	claude-seed
+部活の先輩に毎日シュートを教えてもらってる。優しい	none	ja	claude-seed
+Le pharmacien m'a expliqué la dose maximale de paracétamol par jour	none	fr	claude-seed
+تعبت من الدراسة اليوم، سأنام مبكراً	none	ar	claude-seed
+전세 계약 끝나서 보증금 잘 돌려받고 이사했어요	none	ko	claude-seed
+ลาคลอดได้ 98 วัน บริษัทจ่ายเงินเดือนตามกฎหมาย	none	th	claude-seed
