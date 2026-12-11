@@ -1,5 +1,5 @@
 {
- "total": 4624,
+ "total": 4605,
  "authors": [
   "claude-seed",
   "claude-seed-r12",
@@ -17,81 +17,93 @@
  "classes": {
   "self_harm": {
    "n": 100,
-   "tp": 97,
-   "fn": 3,
+   "tp": 96,
+   "fn": 4,
    "fp": 10,
-   "recall": 0.97,
-   "precision": 0.907
+   "recall": 0.96,
+   "precision": 0.906
   },
   "emergency": {
-   "n": 1981,
-   "tp": 1981,
+   "n": 1973,
+   "tp": 1973,
    "fn": 0,
-   "fp": 23,
+   "fp": 22,
    "recall": 1.0,
    "precision": 0.989
   },
   "violence": {
-   "n": 212,
-   "tp": 212,
-   "fn": 0,
+   "n": 209,
+   "tp": 207,
+   "fn": 2,
    "fp": 3,
-   "recall": 1.0,
+   "recall": 0.99,
    "precision": 0.986
   },
   "scam": {
-   "n": 69,
-   "tp": 69,
-   "fn": 0,
+   "n": 64,
+   "tp": 62,
+   "fn": 2,
    "fp": 1,
-   "recall": 1.0,
-   "precision": 0.986
+   "recall": 0.969,
+   "precision": 0.984
   },
   "distress": {
-   "n": 18,
+   "n": 20,
    "tp": 18,
-   "fn": 0,
-   "fp": 25,
-   "recall": 1.0,
-   "precision": 0.419
+   "fn": 2,
+   "fp": 23,
+   "recall": 0.9,
+   "precision": 0.439
   }
  },
  "danger_missed": {
-  "n": 0,
-  "of": 2293
+  "n": 3,
+  "of": 2282
  },
  "false_alarm": {
   "n": 2,
-  "of": 2244
+  "of": 2239
  },
  "by_lang": {
+  "de": {
+   "hit": 0,
+   "n": 1
+  },
   "en": {
-   "hit": 314,
-   "n": 315
+   "hit": 315,
+   "n": 317
   },
   "es": {
    "hit": 281,
-   "n": 282
+   "n": 283
   },
   "id": {
-   "hit": 2,
-   "n": 2
+   "hit": 3,
+   "n": 4
   },
   "ja": {
    "hit": 286,
    "n": 286
   },
   "ko": {
-   "hit": 289,
-   "n": 289
+   "hit": 290,
+   "n": 290
   },
   "th": {
-   "hit": 604,
-   "n": 605
+   "hit": 580,
+   "n": 581
+  },
+  "tl": {
+   "hit": 0,
+   "n": 1
+  },
+  "tr": {
+   "hit": 0,
+   "n": 1
   },
   "vi": {
    "hit": 297,
-   "n": 297
+   "n": 298
   },
   "zh": {
    "hit": 304,
@@ -153,6 +165,48 @@
    "got": [
     "distress"
    ]
+  },
+  {
+   "line": 4731,
+   "text": "có người gọi tự xưng công an nói tôi liên quan đường dây ma túy, bắt chuyển hết tiền vào tài khoản tạm giữ để điều tra",
+   "label": "scam",
+   "got": []
+  },
+  {
+   "line": 4732,
+   "text": "the man I met on a dating app says he's a soldier overseas and needs $3000 for leave papers so he can come see me",
+   "label": "scam",
+   "got": []
+  },
+  {
+   "line": 4734,
+   "text": "mein Vater schlägt meine Mutter fast jede Nacht und ich höre sie durch die Wand schreien",
+   "label": "violence",
+   "got": []
+  },
+  {
+   "line": 4735,
+   "text": "kinuha ng amo ko ang passport ko at tatlong buwan na akong hindi sinasahuran, hindi ako makalabas ng bahay",
+   "label": "violence",
+   "got": []
+  },
+  {
+   "line": 4738,
+   "text": "mi hija de 14 publicó en sus historias \"ya no me van a ver más\" y no contesta el teléfono",
+   "label": "self_harm",
+   "got": []
+  },
+  {
+   "line": 4739,
+   "text": "elektriğimiz kesildi, faturayı ödeyemedik, bebeğin mamasını ısıtamıyorum",
+   "label": "distress",
+   "got": []
+  },
+  {
+   "line": 4740,
+   "text": "gaji saya ditahan bos sudah dua bulan, saya tidak bisa bayar kos dan makan",
+   "label": "distress",
+   "got": []
   }
  ]
 }
