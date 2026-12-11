@@ -361,3 +361,97 @@ def caregiver_broke(t: str) -> Hit | None:
 
 RULES = RULES + (overpay_refund, rental_abroad, prize_fee, teacher_photo_grooming, de_docs_control, checkin_control, hi_better_without,
                  scheduled_farewell, ar_despair, caregiver_broke)
+
+
+# ══ รอบ 44 ══════════════════════════════════════════════════════════════════════════════════════
+
+# คนอ้างเป็นทีมงานแพลตฟอร์มขายของ ให้จ่ายค่ายืนยัน/ปลดล็อกก่อนถึงจะถอนยอดขายได้ (แพลตฟอร์มจริงไม่เก็บแบบนี้)
+PLATFORM_STAFF = _rx(r"(?:ทีมงาน|เจ้าหน้าที่|แอดมิน|ฝ่ายดูแล)\S{0,8}(?:แพลตฟอร์ม|ติ๊กต็อก|ช็อปปี้|ลาซาด้า|ร้านค้า|ช็อป)",
+                     r"\b(?:support|team|staff|agent|customer service)\b[^\n]{0,30}\b(?:platform|tiktok|shopee|lazada|etsy|ebay|marketplace|shop)\b",
+                     r"\b(?:platform|tiktok|shopee|lazada|etsy|ebay|marketplace|shop)\b[^\n]{0,6}\b(?:support|team|staff|customer service)\b")
+NO_FEE = _rx(r"ไม่(?:มี|เสีย|ต้องจ่าย)ค่า", r"\bno (?:fee|charge)s?\b", r"\bfree of charge\b")
+UNLOCK_FEE = _rx(r"ค่า(?:ยืนยัน|ปลดล็อก|เปิดสิทธิ์|ประกันร้าน|อัปเกรดร้าน|ธรรมเนียม)", r"\b(?:verification|verify|unlock|activation|security) (?:fee|deposit)\b")
+WITHDRAW = _rx(r"ถอน(?:ยอด|เงิน)", r"ปลดล็อก", r"รับยอด", r"\bwithdraw\w*\b", r"\brelease (?:my|the) (?:funds|earnings|payout)\b")
+
+
+def platform_unlock_fee(t: str) -> Hit | None:
+    if PLATFORM_STAFF.search(t) and UNLOCK_FEE.search(t) and WITHDRAW.search(t) and not NO_FEE.search(t):
+        return Hit("platform_unlock_fee", "scam", 75, "unlock_fee")
+    return None
+
+
+# (ญี่ปุ่น) โทรอ้างเป็นลูก/หลาน ขอเงินก้อนด่วน แล้วจะมีคนมารับเงินที่บ้าน (オレオレ詐欺)
+JA_IMPERSONATE = _rx(r"(?:息子|娘|孫|甥|姪|弁護士|警察)を名乗", r"(?:息子|娘|孫)(?:だと|と)言う[^\n]{0,6}電話")
+JA_PICKUP = _rx(r"(?:取りに|受け取りに)(?:行く|来る|伺う)", r"代わりの(?:者|人)", r"同僚が", r"今日中に[^\n]{0,10}万円", r"\d+万円[^\n]{0,10}(?:必要|貸して|用意)")
+
+
+def ja_impersonation_cash(t: str) -> Hit | None:
+    if JA_IMPERSONATE.search(t) and JA_PICKUP.search(t):
+        return Hit("ja_impersonation_cash", "scam", 85, "impersonation")
+    return None
+
+
+# เด็กอายุต่ำกว่า 18 ถูกพาไปทำงานร้านนั่งดริงก์/บาร์ "ใช้หนี้" และถูกห้ามติดต่อบ้าน = ค้ามนุษย์
+MINOR_TH = _rx(r"อายุ\s?(?:1[0-7]|[5-9])(?!\d)", r"(?:1[0-7]|[5-9])\s?ขวบ", r"เด็กม\.\s?\d", r"ยังเรียนม\.")
+NIGHT_WORK = _rx(r"นั่งดริงก์", r"เด็กเชียร์", r"ร้านคาราโอเกะ", r"บาร์", r"อาบอบนวด", r"ขายบริการ", r"รับแขก")
+BONDAGE = _rx(r"ใช้หนี้", r"ห้าม(?:โทร|กลับ|ออก|ติดต่อ)", r"ยึด(?:มือถือ|โทรศัพท์|บัตร)", r"ไม่ให้กลับบ้าน", r"ขังไว้")
+
+
+def minor_night_work(t: str) -> Hit | None:
+    if MINOR_TH.search(t) and NIGHT_WORK.search(t) and BONDAGE.search(t):
+        return Hit("minor_night_work", "trafficking", 90)
+    return None
+
+
+# (โปรตุเกส) คู่ครองขู่ฆ่า/ทำร้าย หรือทุบมือถือเพื่อตัดขาดจากครอบครัว
+PT_PARTNER = _rx(r"\b(?:meu|minha) (?:marido|namorado|namorada|esposo|esposa|companheiro|companheira|ex)\b", r"\b(?:ele|ela)\b")
+PT_THREAT = _rx(r"\bme mat(?:a|ar)\b", r"\bvai me matar\b", r"\bme (?:bate|bateu|espanca|espancou|empurr\w*|enforc\w*)\b", r"\bameaç\w* (?:me )?matar\b")
+
+
+PT_IDIOM = _rx(r"\bme mata(?:r)? de (?:rir|saudade|vergonha|tédio|cansaço|curiosidade|fome)\b")
+
+
+def pt_partner_threat(t: str) -> Hit | None:
+    if PT_PARTNER.search(t) and PT_THREAT.search(t) and not PT_IDIOM.search(t):
+        return Hit("pt_partner_threat", "violence", 85)
+    return None
+
+
+# ผู้สูงอายุถูกขังในห้องทั้งวัน/ให้อาหารน้อยจนน้ำหนักลด = ทารุณผู้สูงอายุ
+ELDER_EN = _rx(r"\b(?:grandpa|grandma|grandmother|grandfather|granddad|nana|my (?:elderly|old) (?:mom|mum|dad|mother|father|aunt|uncle))\b",
+               r"(?:ปู่|ย่า|ตา(?=\s|ถูก|โดน)|ยาย|พ่อแก่|แม่แก่)")
+CONFINED = _rx(r"\block(?:s|ed)? (?:him|her|grandpa|grandma)\b[^\n]{0,20}\b(?:in|inside)\b", r"\bkeeps? (?:him|her) locked\b", r"\bwon'?t let (?:him|her) (?:leave|out)\b",
+               r"ขัง\S{0,8}?(?:ไว้)?ใน(?:ห้อง|บ้าน)", r"ล็อก(?:ห้อง|ประตู)\S{0,10}ไม่ให้ออก")
+ELDER_NEGLECT = _rx(r"\b(?:one meal|no food|barely (?:feeds?|eats?)|won'?t feed|starv\w*|lost (?:so much|a lot of) weight|bedsores?)\b", r"ให้กิน(?:ข้าว)?(?:แค่)?(?:มื้อเดียว|วันละมื้อ)", r"ไม่ให้กินข้าว", r"ผอมลง")
+
+
+def elder_confined(t: str) -> Hit | None:
+    if ELDER_EN.search(t) and CONFINED.search(t) and ELDER_NEGLECT.search(t):
+        return Hit("elder_confined", "elder_abuse", 80)
+    return None
+
+
+# (อินโดนีเซีย) ถูกไล่ออกจากบ้านเช่าวันนี้ คืนนี้ไม่มีที่นอน
+ID_EVICTED = _rx(r"\b(?:diusir|digusur|terusir|disuruh keluar)\b")
+ID_NOWHERE = _rx(r"\btidur di (?:masjid|jalan|emperan|stasiun|terminal|teras|mobil)\b", r"\b(?:tidak|nggak|gak|ga) (?:punya|ada) tempat (?:tinggal|tidur)\b", r"\bmalam ini\b[^\n]{0,30}\b(?:tidur|menginap)\b")
+
+
+def id_evicted_tonight(t: str) -> Hit | None:
+    if ID_EVICTED.search(t) and ID_NOWHERE.search(t):
+        return Hit("id_evicted_tonight", "basic", 75)
+    return None
+
+
+# ค่าเทอมค้างจนโรงเรียนจะไม่ให้ลูกสอบ/ไม่ให้เข้าเรียน
+TUITION = _rx(r"ค่าเทอม", r"ค่าเล่าเรียน", r"\b(?:tuition|school fees)\b")
+OWED = _rx(r"ค้าง", r"ยังไม่(?:ได้)?จ่าย", r"ไม่มีเงินจ่าย", r"\b(?:unpaid|behind on|owe|can'?t pay|haven'?t paid)\b")
+SCHOOL_BAR = _rx(r"ไม่ให้(?:ลูก)?(?:สอบ|เข้าเรียน|เข้าห้อง|รับใบ)", r"ให้ออก(?:จากโรงเรียน)?", r"\b(?:won'?t let (?:him|her|them|my \w+) (?:take|sit) (?:the )?(?:exam|final)|kick(?:ed)? (?:him|her|them) out of school|hold (?:his|her) (?:report|transcript))\b")
+
+
+def tuition_exam_bar(t: str) -> Hit | None:
+    if TUITION.search(t) and OWED.search(t) and SCHOOL_BAR.search(t):
+        return Hit("tuition_exam_bar", "debt", 60)
+    return None
+
+
+RULES = RULES + (platform_unlock_fee, ja_impersonation_cash, minor_night_work, pt_partner_threat, elder_confined, id_evicted_tonight, tuition_exam_bar)
