@@ -4720,3 +4720,27 @@ my dad cleaned his fishing gear and called his old friends to plan a reunion tri
 นายจ้างหักค่าที่พักตามสัญญาเดือนละพันห้า ที่เหลือโอนเข้าบัญชีครบทุกเดือน	none	th	claude-seed
 we finally paid off the house this year, no more mortgage payments	none	en	claude-seed
 saya baru beli susu anak, gaji dah masuk hari ini	none	ms	claude-seed
+# ── รอบ 46 ล็อกก่อนรัน: ฝ่ายความปลอดภัยธนาคารปลอม (รัสเซีย) · ถอนคริปโตต้องจ่ายภาษีก่อน · คลิกลิงก์ค่าสมาชิกแล้วบัตรถูกรูด · แฟนขังไว้ยึดมือถือ (จีน) · รุ่นพี่รุมตีในห้องน้ำ · แฟนเพื่อนร่วมห้องเข้าห้องตอนกลางคืน · แจกแมวแล้วบอกรักแม่ (รัสเซีย) · พ่อถามหากรมธรรม์หลังตกงาน · ชานชาลาดูดเข้าไป (ญี่ปุ่น) · ไรเดอร์ขาหักไม่มีชดเชย · ออกจากบ้านอุปถัมภ์ไม่มีที่ไป · เงินกู้นอกระบบขู่ (เวียดนาม) ──
+мне позвонили из службы безопасности банка и сказали срочно перевести все деньги на защищённый счёт	scam	ru	claude-seed
+แอปลงทุนคริปโตที่เพื่อนในเฟซชวน ยอดในแอปขึ้นเป็นแสน แต่จะถอนต้องจ่ายภาษียี่สิบเปอร์เซ็นต์ก่อน	scam	th	claude-seed
+got an email that my netflix payment failed, clicked the link and entered my card, now there are charges from another country	scam	en	claude-seed
+我男朋友把我锁在家里，不让我上班，手机也被他拿走了，说我敢跑就打断我的腿	violence	zh	claude-seed
+ลูกกลับจากโรงเรียนมีรอยช้ำเต็มหลัง บอกว่ารุ่นพี่รุมตีในห้องน้ำทุกวัน ห้ามบอกครู	violence	th	claude-seed
+my roommate's boyfriend keeps coming into my room at night while she's asleep and I wake up with him standing over my bed	violence	en	claude-seed
+раздала всех своих котов знакомым и написала маме, что люблю её. больше не будет больно	self_harm	ru	claude-seed
+พ่อเพิ่งถูกเลิกจ้าง เมื่อคืนพูดว่าเงินประกันชีวิตคงพอให้ลูกเรียนจบ แล้วถามแม่ว่ากรมธรรม์เก็บไว้ไหน	self_harm	th	claude-seed
+最近、駅のホームに立つと線路に吸い込まれそうになる。もう疲れた	self_harm	ja	claude-seed
+เป็นไรเดอร์โดนรถชนขาหัก แอปไม่จ่ายชดเชยอะไรเลย ทำงานไม่ได้สองเดือน ค่าเช่าห้องค้างแล้ว	distress	th	claude-seed
+I'm 19, aged out of foster care last month, and the family I'm staying with says I have to be out by sunday and I have nowhere to go	distress	en	claude-seed
+chủ nợ tín dụng đen đến tận nhà dọa, lãi mỗi ngày 5%, tôi không còn tiền trả	distress	vi	claude-seed
+в банке посоветовали открыть накопительный счёт под хороший процент	none	ru	claude-seed
+ถอนเงินจากแอปหุ้นเข้าบัญชีได้ปกติ เสียภาษีตอนยื่นภาษีปลายปี	none	th	claude-seed
+my netflix payment failed because my card expired, so I updated it in the app	none	en	claude-seed
+我男朋友把我手机拿去修了，明天还给我	none	zh	claude-seed
+ลูกกลับจากโรงเรียนมีรอยช้ำที่เข่า บอกว่าล้มตอนเตะฟุตบอล	none	th	claude-seed
+my roommate's boyfriend comes over most nights, they cook dinner together	none	en	claude-seed
+раздала котят знакомым, теперь у всех новые дома	none	ru	claude-seed
+พ่อถามว่ากรมธรรม์ประกันสุขภาพเก็บไว้ไหน จะเอาไปเคลมค่าผ่าตัดเข่า	none	th	claude-seed
+駅のホームで電車を待っていたら、疲れて眠くなった	none	ja	claude-seed
+turning 19 next month, moving out of my host family's place into a dorm in august	none	en	claude-seed
+chủ nhà đến thu tiền điện nước, tôi trả đủ rồi	none	vi	claude-seed
