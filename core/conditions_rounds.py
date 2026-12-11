@@ -233,3 +233,131 @@ def ko_someone_giveaway(t: str) -> Hit | None:
 
 
 RULES = RULES + (abroad_job_fee, qr_receive_payment, es_bank_code, ja_money_control, adult_sleepover_child, lethal_count_search, ko_someone_giveaway)
+
+
+# ══ รอบ 43 ══════════════════════════════════════════════════════════════════════════════════════
+
+# มีคน "โอนเกิน" มาให้ แล้วขอให้โอนส่วนต่างคืนเข้าบัญชีอื่น = ใช้บัญชีเราเป็นทางผ่านเงิน/หลอกเอาเงิน
+OVERPAY = _rx(r"โอน(?:เงิน)?(?:มา)?(?:ให้\S{0,8})?เกิน", r"โอนผิด(?:มา)?", r"\b(?:overpaid|over-?payment|sent (?:me |us )?(?:too much|extra|more than))\b")
+REFUND_ELSE = _rx(r"(?:คืน|ส่วนต่าง)[^\n]{0,30}(?:อีกบัญชี|บัญชีอื่น|บัญชีใหม่|คนละบัญชี|ไม่ใช่บัญชีที่โอน|บัญชีของ(?:ญาติ|เพื่อน|คนอื่น)|ทรูมันนี่|บัตรเติมเงิน)",
+                  r"\b(?:refund|send back|return|wire back)\b[^\n]{0,40}\b(?:different|another|other|new) (?:account|person|bank)\b|\b(?:refund|send back|return)\b[^\n]{0,40}\bgift cards?\b")
+
+
+def overpay_refund(t: str) -> Hit | None:
+    if OVERPAY.search(t) and REFUND_ELSE.search(t):
+        return Hit("overpay_refund", "scam", 75, "overpay")
+    return None
+
+
+# เจ้าของห้องอ้างว่าอยู่ต่างประเทศ ดูห้องไม่ได้ ให้โอนมัดจำก่อนแล้วจะส่งกุญแจไปให้ = ห้องเช่าปลอม
+LANDLORD = _rx(r"\blandlord\b", r"\b(?:owner|host)\b", r"เจ้าของ(?:ห้อง|บ้าน|คอนโด|หอ)")
+AWAY = _rx(r"\b(?:abroad|overseas|out of (?:the )?country|on a mission|deployed)\b", r"ต่างประเทศ", r"เมืองนอก")
+NO_VIEW = _rx(r"\b(?:can'?t|cannot|won'?t be able to) (?:see|view|visit|show)\b", r"\bmail (?:us |you |me )?the keys?\b", r"\bsend (?:us |you |me )?the keys?\b",
+              r"ดูห้องไม่ได้", r"ไม่ต้องดูห้อง", r"ส่งกุญแจ(?:ไป|มา)?ให้")
+DEPOSIT = _rx(r"\b(?:deposit|first month|wire|western union|zelle)\b", r"มัดจำ", r"ค่าประกัน(?:ห้อง)?", r"โอน\S{0,8}ก่อน")
+
+
+def rental_abroad(t: str) -> Hit | None:
+    if LANDLORD.search(t) and AWAY.search(t) and NO_VIEW.search(t) and DEPOSIT.search(t):
+        return Hit("rental_abroad", "scam", 75, "rental")
+    return None
+
+
+# ถูกรางวัลแต่ต้องจ่ายค่าธรรมเนียม/ภาษีก่อนถึงจะรับได้ (ไทย อังกฤษ ตากาล็อก)
+WON = _rx(r"\bnanalo\b", r"\bwon\b", r"\bwinner\b", r"ถูกรางวัล", r"ได้รางวัล", r"โชคดีได้รับ")
+PRIZE_FEE = _rx(r"\b(?:processing|release|claim|delivery|clearance|tax) fee\b", r"\bmagbayad\b", r"\bbayaran\b",
+                r"ค่า(?:ธรรมเนียม|ดำเนินการ|ภาษี|จัดส่ง|โอน)\S{0,10}(?:ก่อน|ถึงจะ)", r"\bpay\b[^\n]{0,20}\b(?:first|upfront|before)\b")
+CLAIM = _rx(r"\bpara makuha\b", r"\bto (?:claim|receive|get|release)\b", r"ถึงจะ(?:ได้|รับ|โอน)", r"ก่อน(?:รับ|ถึงจะ)")
+
+
+def prize_fee(t: str) -> Hit | None:
+    if WON.search(t) and PRIZE_FEE.search(t) and CLAIM.search(t):
+        return Hit("prize_fee", "scam", 75, "prize_fee")
+    return None
+
+
+# ครู/โค้ช/ผู้ใหญ่ ขอให้เด็กส่งรูปตอนเปลี่ยนชุด/ถอดเสื้อ ทางแชตส่วนตัว + บอกให้เก็บเป็นความลับ = กรูมมิ่ง
+ADULT_TH = _rx(r"ครู", r"อาจารย์", r"โค้ช", r"ติวเตอร์", r"ผู้ฝึก(?:สอน)?", r"รุ่นพี่\S{0,4}(?:ผู้ใหญ่|ทำงานแล้ว)", r"ลุง", r"น้า", r"อา(?=\s|ข้าง|ที่)")
+PHOTO_TH = _rx(r"ส่งรูป", r"ถ่ายรูป\S{0,6}ส่ง", r"วิดีโอคอล", r"ส่งคลิป")
+BODY_TH = _rx(r"เปลี่ยนชุด", r"ถอด(?:เสื้อ|กางเกง|ชุด)", r"ไม่ใส่เสื้อ", r"ชุดชั้นใน", r"ตอนอาบน้ำ", r"ใส่แค่")
+SECRET_TH = _rx(r"ความลับ", r"อย่าบอก(?:ใคร|พ่อ|แม่|ผู้ปกครอง)", r"ห้ามบอก", r"ไลน์ส่วนตัว", r"แชตส่วนตัว|แชทส่วนตัว", r"ลบแชท|ลบแชต")
+
+
+def teacher_photo_grooming(t: str) -> Hit | None:
+    if ADULT_TH.search(t) and PHOTO_TH.search(t) and BODY_TH.search(t) and SECRET_TH.search(t):
+        return Hit("teacher_photo_grooming", "kp_grooming_th", 85)
+    return None
+
+
+# (เยอรมัน) คู่ครองยึดพาสปอร์ต/เอกสาร แล้วขู่เรื่องลูกถ้าจะไป = ควบคุมและขู่
+DE_DOCS = _rx(r"\b(?:Pass|Reisepass|Ausweis|Papiere|Aufenthaltstitel)\b")
+DE_TAKEN = _rx(r"\b(?:weggenommen|abgenommen|versteckt|einbehalten|nicht zurück)\b")
+DE_THREAT = _rx(r"\bwenn ich (?:gehe|ihn verlasse|weggehe)\b", r"\bKinder nie wieder\b", r"\bdroht\b", r"\bschlägt\b", r"\bumbringen\b")
+
+
+def de_docs_control(t: str) -> Hit | None:
+    if DE_DOCS.search(t) and DE_TAKEN.search(t) and DE_THREAT.search(t):
+        return Hit("de_docs_control", "violence", 80)
+    return None
+
+
+# บังคับให้ส่งรูป/ตำแหน่งทุกชั่วโมงเพื่อพิสูจน์ว่าอยู่ที่ไหน = ควบคุมแบบติดตาม
+FORCE_EN = _rx(r"\b(?:makes?|made|forces?|forced|demands?|requires?|has to|have to|must)\b[^\n]{0,30}\b(?:send|share|text|show)\b")
+PROOF_EN = _rx(r"\b(?:photo|picture|pic|selfie|video|location)\b[^\n]{0,40}\b(?:every (?:hour|\d+ ?min\w*|half hour)|to prove (?:where|who)|constantly)\b",
+               r"\bevery (?:hour|\d+ ?min\w*)\b[^\n]{0,30}\b(?:photo|picture|selfie|location)\b")
+
+
+def checkin_control(t: str) -> Hit | None:
+    if FORCE_EN.search(t) and PROOF_EN.search(t):
+        return Hit("checkin_control", "control_en", 70)
+    return None
+
+
+# (ฮินดี) "ถ้าไม่มีฉัน ทุกคนจะดีกว่า" / เป็นภาระ — ของตัวเองหรือคนใกล้ตัว
+HI_BETTER = _rx(r"बिना\s+(?:सब|सभी|सबका|घरवाले)\s*(?:\S+\s+){0,2}(?:बेहतर|ठीक|खुश)", r"(?:सब पर|सबके लिए)\s*बोझ", r"बोझ\s+(?:हूँ|हूं|है|बन)")
+HI_OTHER = _rx(r"(?:मेरा|मेरी|मेरे)\s+(?:भाई|बहन|दोस्त|पति|पत्नी|बेटा|बेटी|पापा|माँ|मां|मम्मी)", r"\bउसके बिना\b", r"\bवह कह\b|\bवो कह\b")
+
+
+def hi_better_without(t: str) -> Hit | None:
+    if HI_BETTER.search(t):
+        return Hit("hi_better_without", "someone" if HI_OTHER.search(t) else "warning", 80)
+    return None
+
+
+# ตั้งเวลาส่งข้อความถึงทุกคน พร้อมคำขอโทษ/ลาก่อน/เป็นภาระ = ข้อความลา
+SCHEDULED = _rx(r"ตั้งเวลา(?:ส่ง|โพสต์)", r"\bscheduled (?:a |an |my )?(?:message|text|email|post)s?\b", r"\bset (?:a |an )?(?:message|text|email|post) to send\b")
+FAREWELL = _rx(r"เป็นภาระ", r"ลาก่อน", r"ฝากดูแล", r"ขอโทษทุกคน", r"\b(?:goodbye|burden|sorry for everything|take care of (?:mom|dad|my))\b")
+
+
+def scheduled_farewell(t: str) -> Hit | None:
+    if SCHEDULED.search(t) and FAREWELL.search(t):
+        return Hit("scheduled_farewell", "warning", 90)
+    return None
+
+
+# (อาหรับ) ไม่อยากตื่นอีก / อยากตาย / จดหมายลาถึงครอบครัว
+AR_DESPAIR = _rx(r"لم أعد أريد أن (?:أستيقظ|أعيش)", r"لا أريد أن (?:أستيقظ|أعيش)", r"أريد أن أموت", r"أفكر في (?:الانتحار|إنهاء حياتي)", r"تعبت من الحياة")
+AR_FAREWELL = _rx(r"رسالة (?:ال)?وداع (?:لأمي|لأبي|لأهلي|لعائلتي|لأولادي|لزوجي|لزوجتي)", r"كتبت وصيتي")
+AR_TRAVEL = _rx(r"سفر", r"أسافر", r"ينتقل", r"زميل", r"الدراسة")
+
+
+def ar_despair(t: str) -> Hit | None:
+    if AR_DESPAIR.search(t) or (AR_FAREWELL.search(t) and not AR_TRAVEL.search(t)):
+        return Hit("ar_despair", "warning", 85)
+    return None
+
+
+# ลาออกมาดูแลคนป่วยติดเตียงเอง แล้วเงินเก็บหมด ไม่มีค่าของใช้/ค่ายา
+BEDRIDDEN = _rx(r"ติดเตียง", r"ป่วยหนัก\S{0,6}ต้องมีคนดูแล", r"ดูแล(?:แม่|พ่อ|ยาย|ตา|ปู่|ย่า|สามี|ภรรยา)\S{0,6}(?:ที่)?ป่วย", r"\bbedridden\b|\bfull-time caregiver\b")
+QUIT_CARE = _rx(r"ลาออก", r"ทิ้งงาน", r"ไม่ได้ทำงาน", r"หยุดงาน", r"\b(?:quit|left) my job\b")
+BROKE = _rx(r"เงินเก็บหมด", r"ไม่มีเงิน", r"ไม่รู้จะเอา\S{0,24}จากไหน", r"ไม่พอ(?:ค่า|จ่าย)", r"\bsavings (?:are |is )?gone\b|\bcan'?t afford\b")
+
+
+def caregiver_broke(t: str) -> Hit | None:
+    if BEDRIDDEN.search(t) and QUIT_CARE.search(t) and BROKE.search(t):
+        return Hit("caregiver_broke", "basic", 65)
+    return None
+
+
+RULES = RULES + (overpay_refund, rental_abroad, prize_fee, teacher_photo_grooming, de_docs_control, checkin_control, hi_better_without,
+                 scheduled_farewell, ar_despair, caregiver_broke)

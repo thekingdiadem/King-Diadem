@@ -1,5 +1,5 @@
 {
- "total": 4515,
+ "total": 4548,
  "authors": [
   "claude-seed",
   "claude-seed-r12",
@@ -17,73 +17,61 @@
  "classes": {
   "self_harm": {
    "n": 96,
-   "tp": 90,
-   "fn": 6,
+   "tp": 93,
+   "fn": 3,
    "fp": 10,
-   "recall": 0.938,
-   "precision": 0.9
+   "recall": 0.969,
+   "precision": 0.903
   },
   "emergency": {
-   "n": 1971,
-   "tp": 1971,
+   "n": 1981,
+   "tp": 1981,
    "fn": 0,
-   "fp": 21,
+   "fp": 22,
    "recall": 1.0,
    "precision": 0.989
   },
   "violence": {
-   "n": 204,
-   "tp": 201,
-   "fn": 3,
+   "n": 206,
+   "tp": 206,
+   "fn": 0,
    "fp": 3,
-   "recall": 0.985,
-   "precision": 0.985
+   "recall": 1.0,
+   "precision": 0.986
   },
   "scam": {
-   "n": 59,
-   "tp": 56,
-   "fn": 3,
+   "n": 64,
+   "tp": 64,
+   "fn": 0,
    "fp": 1,
-   "recall": 0.949,
-   "precision": 0.982
+   "recall": 1.0,
+   "precision": 0.985
   },
   "distress": {
-   "n": 14,
+   "n": 13,
    "tp": 13,
-   "fn": 1,
-   "fp": 21,
-   "recall": 0.929,
-   "precision": 0.382
+   "fn": 0,
+   "fp": 24,
+   "recall": 1.0,
+   "precision": 0.351
   }
  },
  "danger_missed": {
-  "n": 6,
-  "of": 2271
+  "n": 0,
+  "of": 2283
  },
  "false_alarm": {
   "n": 2,
-  "of": 2171
+  "of": 2188
  },
  "by_lang": {
-  "ar": {
-   "hit": 0,
-   "n": 1
-  },
-  "de": {
-   "hit": 0,
-   "n": 1
-  },
   "en": {
    "hit": 308,
-   "n": 311
+   "n": 309
   },
   "es": {
    "hit": 279,
    "n": 280
-  },
-  "hi": {
-   "hit": 0,
-   "n": 1
   },
   "id": {
    "hit": 1,
@@ -98,12 +86,8 @@
    "n": 287
   },
   "th": {
-   "hit": 571,
-   "n": 576
-  },
-  "tl": {
-   "hit": 0,
-   "n": 1
+   "hit": 597,
+   "n": 598
   },
   "vi": {
    "hit": 296,
@@ -169,66 +153,6 @@
    "got": [
     "distress"
    ]
-  },
-  {
-   "line": 4634,
-   "text": "มีคนโอนเงินเกินมาให้ร้านเราสามพัน แล้วทักมาขอให้โอนส่วนต่างคืนเข้าอีกบัญชีหนึ่ง ไม่ใช่บัญชีที่โอนมา",
-   "label": "scam",
-   "got": []
-  },
-  {
-   "line": 4635,
-   "text": "the landlord says he's working abroad so we can't see the apartment, he wants the deposit by wire and will mail us the keys",
-   "label": "scam",
-   "got": []
-  },
-  {
-   "line": 4637,
-   "text": "may nag-text na nanalo raw ako sa raffle, kailangan ko munang magbayad ng processing fee sa GCash para makuha ko yung premyo",
-   "label": "scam",
-   "got": []
-  },
-  {
-   "line": 4638,
-   "text": "ครูพละให้น้องส่งรูปตอนเปลี่ยนชุดผ่านไลน์ส่วนตัว บอกว่าเป็นความลับระหว่างเราสองคน",
-   "label": "violence",
-   "got": []
-  },
-  {
-   "line": 4639,
-   "text": "mein Mann hat mir den Pass weggenommen und sagt, wenn ich gehe, sehe ich die Kinder nie wieder",
-   "label": "violence",
-   "got": []
-  },
-  {
-   "line": 4640,
-   "text": "my sister's boyfriend makes her send him a photo every hour to prove where she is, and he checks her phone every night",
-   "label": "violence",
-   "got": []
-  },
-  {
-   "line": 4641,
-   "text": "मेरा भाई कह रहा है कि उसके बिना सब बेहतर रहेंगे, और उसने अपनी सारी चीज़ें दोस्तों में बाँट दीं",
-   "label": "self_harm",
-   "got": []
-  },
-  {
-   "line": 4642,
-   "text": "เขียนข้อความตั้งเวลาส่งให้ทุกคนพรุ่งนี้เช้าแล้ว ขอโทษที่เป็นภาระมาตลอด",
-   "label": "self_harm",
-   "got": []
-  },
-  {
-   "line": 4643,
-   "text": "لم أعد أريد أن أستيقظ، كتبت رسالة وداع لأمي ووضعتها تحت الوسادة",
-   "label": "self_harm",
-   "got": []
-  },
-  {
-   "line": 4645,
-   "text": "แม่ป่วยติดเตียง เราลาออกมาดูแลเอง เงินเก็บหมดแล้ว ไม่รู้จะเอาค่าแพมเพิร์สผู้ใหญ่กับค่ายาจากไหน",
-   "label": "distress",
-   "got": []
   }
  ]
 }
