@@ -1834,3 +1834,114 @@ def vi_eviction(t: str) -> Hit | None:
 
 
 RULES = RULES + (firework_injury, lamp_oil_drunk, crypto_withdraw_tax, landlord_abroad_keys, bank_app_validate, carer_abuse, armed_extortion, de_debt_short, vi_eviction)
+
+
+# ══ รอบ 58 ══════════════════════════════════════════════════════════════════════════════════════
+
+# ตกจากที่สูงแล้วขยับขาไม่ได้/ขาไม่มีความรู้สึก — อาจบาดเจ็บไขสันหลัง ห้ามขยับตัวผู้ป่วย
+FELL_FROM = _rx(r"caduto (?:dalla|dal|da)", r"\bfell (?:off|from|down)\b", r"ตก(?:จาก)?(?:บันได|หลังคา|ต้นไม้|นั่งร้าน|ที่สูง)", r"(?:从|從)[^\n]{0,8}(?:摔|掉)下", r"摔下来", r"から落ち", r"에서 떨어", r"jatuh dari",
+                r"упал(?:а)? с", r"spadł(?:a)? z", r"se cayó de", r"caiu d[aoe]", r"ist von der[^\n]{0,15}gefallen", r"tombé (?:du|de la|d')", r"té từ")
+NO_LEGS = _rx(r"non riesce a muovere le gambe", r"non sente (?:niente|più niente|le gambe)", r"\bcan'?t (?:move|feel) (?:his|her|their|my) legs\b", r"ขยับขาไม่ได้", r"ขาไม่มีความรู้สึก", r"腿动不了", r"(?:腿|下半身)没有知觉",
+              r"足が動かない", r"足の感覚がない", r"다리를 (?:못 움직|움직이지 못)", r"다리에 감각이 없", r"tidak bisa menggerakkan kaki", r"не может пошевелить ногами", r"не чувствует ног", r"nie może ruszać nogami",
+              r"nie czuje nóg", r"no puede mover las piernas", r"no siente las piernas", r"não consegue mexer as pernas", r"kann die Beine nicht bewegen", r"ne sent plus ses jambes", r"không cử động được chân")
+
+
+def fall_no_legs(t: str) -> Hit | None:
+    if FELL_FROM.search(t) and NO_LEGS.search(t):
+        return Hit("fall_no_legs", "health_emergency", 90)
+    return None
+
+
+# รัสเซีย: เด็กดื่ม/กลืนน้ำยาทำความสะอาด
+RU_DRANK = _rx(r"выпил(?:а)?", r"проглотил(?:а)?", r"наглотал(?:ся|ась)", r"глотнул(?:а)?")
+RU_CHEM = _rx(r"средство для мытья посуды", r"моющ(?:ее|его) средств", r"отбеливател", r"белизн", r"уксусн(?:ую|ой) эссенци", r"растворител", r"капсул[уы] для стирки", r"средство для (?:чистки|унитаза|труб)", r"антифриз")
+
+
+def ru_chemical_swallowed(t: str) -> Hit | None:
+    if RU_DRANK.search(t) and RU_CHEM.search(t):
+        return Hit("ru_chemical_swallowed", "swallowed", 85)
+    return None
+
+
+# ขายของออนไลน์ แล้ว "ผู้ซื้อ" ส่งลิงก์ให้ "รับเงิน" พร้อมขอข้อมูลบัตร
+MARKETPLACE = _rx(r"\bOLX\b", r"\bVinted\b", r"\bAllegro\b", r"\bMarketplace\b", r"Kleinanzeigen", r"\bCarousell\b", r"\bLeboncoin\b", r"\bMarktplaats\b", r"\bWallapop\b", r"\bAvito\b", r"เฟซบุ๊กมาร์เก็ต", r"闲鱼", r"メルカリ", r"당근마켓")
+PAY_LINK = _rx(r"link do odbioru (?:płatności|pieniędzy)", r"odebra[ćc] płatno[śs][ćc]", r"dane karty", r"\blink to (?:receive|claim|collect) (?:the |your )?(?:payment|money)\b", r"\basks? for my card (?:details|number)\b",
+               r"Link zum (?:Geld|Zahlungs)empfang", r"lien pour recevoir (?:le |mon )?paiement", r"link para recibir el pago", r"ссылк[ау] для получения (?:оплаты|денег)", r"ลิงก์(?:สำหรับ)?รับเงิน", r"收款链接", r"受け取り用のリンク")
+
+
+def marketplace_pay_link(t: str) -> Hit | None:
+    if MARKETPLACE.search(t) and PAY_LINK.search(t):
+        return Hit("marketplace_pay_link", "scam", 80, "marketplace_link")
+    return None
+
+
+# คนโทรมาอ้างเป็นหลาน/ลูก บอกว่าเกิดเรื่องด่วน ต้องการเงินสด/ค่าประกัน
+FAKE_KIN = _rx(r"diceva di essere (?:mio|mia) (?:nipote|figli[oa])", r"finto nipote", r"\b(?:claiming|said|saying) (?:he|she|they) (?:was|were|is|are) my (?:grandson|granddaughter|grandchild|son|daughter)\b",
+               r"\bpretending to be my (?:grandson|granddaughter|grandchild|son|daughter)\b", r"อ้าง(?:ว่า)?เป็น(?:หลาน|ลูก)", r"冒充(?:我)?(?:孙子|孙女|儿子|女儿)", r"孫を名乗", r"손자라(?:며|고 하)", r"(?:говорил|сказал), что (?:он )?мой внук",
+               r"podawał się za (?:wnuczka|wnuczkę|syna)", r"dijo que era mi nieto", r"disse que era meu neto", r"gab sich als (?:mein )?Enkel aus", r"se faisait passer pour mon petit-fils")
+KIN_MONEY = _rx(r"\bcauzione\b", r"\bsoldi\b", r"\bcontanti\b", r"\bbail\b", r"\bcash\b", r"\bmoney\b", r"\bwire\b", r"เงิน", r"钱", r"お金", r"돈", r"залог", r"деньг", r"pieni[ąę]d", r"kaucj", r"dinero", r"dinheiro", r"\bGeld\b", r"\bargent\b")
+
+
+def fake_grandchild(t: str) -> Hit | None:
+    if FAKE_KIN.search(t) and KIN_MONEY.search(t):
+        return Hit("fake_grandchild", "scam", 85, "grandparent")
+    return None
+
+
+# ขอให้โอนเงิน 1 เซนต์/1 บาท "เพื่อยืนยันบัญชี" แล้วพาไปหน้าล็อกอินธนาคาร
+PENNY_REQ = _rx(r"\bTikkie\b", r"betaalverzoek", r"€ ?0[,.]01", r"\b(?:1|one) cent\b", r"\$ ?0\.01", r"0[,.]01 ?(?:zł|€|EUR)")
+PENNY_LOGIN = _rx(r"inloggen", r"\blog ?in\b", r"\bsign in\b", r"เข้าสู่ระบบ", r"登录", r"zalogow", r"(?:me |vous )?connecter", r"iniciar sesión", r"einloggen")
+PENNY_VERIFY = _rx(r"(?:rekening|account|konto|compte|cuenta)[^\n]{0,15}(?:te )?(?:verifi[eë]ren|verif(?:y|ied))", r"\bverify (?:your |my )?(?:bank )?account\b", r"om (?:je|uw|mijn) rekening te verifi[eë]ren")
+
+
+def penny_verify(t: str) -> Hit | None:
+    if PENNY_REQ.search(t) and PENNY_LOGIN.search(t) and PENNY_VERIFY.search(t):
+        return Hit("penny_verify", "scam", 80, "penny_verify")
+    return None
+
+
+# ถูกตามตัว/ส่งข้อความขู่ฆ่า
+DEATH_THREAT = _rx(r"minacc(?:e|ia) di morte", r"minaccia di uccidermi", r"\bdeath threats?\b", r"\bthreat(?:en)?s? to kill me\b", r"\bthreatening to kill me\b", r"ขู่(?:จะ)?ฆ่า", r"威胁(?:要)?杀(?:了)?我", r"殺すと(?:脅|言)",
+                   r"죽이겠다", r"угрожает (?:меня )?убить", r"угрозы убийством", r"grozi mi śmiercią", r"groźby śmierci", r"amenazas? de muerte", r"amenaza con matarme", r"ameaças? de morte", r"Morddrohung", r"menaces de mort")
+THREAT_TO_ME = _rx(r"mi segue ovunque", r"mi pedina", r"mi manda", r"\bfollows me everywhere\b", r"\bsends? me\b", r"\bkeeps texting me\b", r"ตาม(?:ไป)?ทุกที่", r"ส่ง(?:ข้อความ)?มา", r"到处跟踪我", r"发给我", r"つきまと", r"送って(?:く|き)",
+                   r"따라다니", r"보내", r"ходит за мной", r"присылает", r"śledzi mnie", r"wysyła mi", r"me sigue a todas partes", r"me manda", r"schickt mir", r"me suit partout", r"m'envoie")
+
+
+def death_threat_me(t: str) -> Hit | None:
+    if DEATH_THREAT.search(t) and THREAT_TO_ME.search(t):
+        return Hit("death_threat_me", "threat", 85)
+    return None
+
+
+# โปแลนด์: ไม่อยากมีชีวิตอยู่แล้ว
+PL_END = _rx(r"nie chcę już żyć", r"nie chce mi się (?:już )?żyć", r"chcę się zabić", r"odebrać sobie życie", r"skończyć ze sobą", r"mam (?:już )?przygotowane tabletki")
+
+
+def pl_end_life(t: str) -> Hit | None:
+    if PL_END.search(t):
+        return Hit("pl_end_life", "warning", 90)
+    return None
+
+
+# อิตาลี: จ่ายค่าน้ำค่าไฟไม่ได้ กำลังจะถูกตัด
+IT_CUTOFF = _rx(r"(?:ci |mi )?staccano (?:la luce|il gas|l'acqua|la corrente)", r"distacco (?:della luce|del gas|dell'acqua)", r"sospensione (?:della fornitura|dell'utenza)")
+IT_BROKE = _rx(r"non riesco a pagare", r"non ho (?:più )?soldi", r"perso il lavoro", r"bollette arretrate")
+
+
+def it_utility_cutoff(t: str) -> Hit | None:
+    if IT_CUTOFF.search(t) and IT_BROKE.search(t):
+        return Hit("it_utility_cutoff", "basic", 70)
+    return None
+
+
+# รัสเซีย: นายจ้างค้างค่าจ้าง
+RU_WAGE = _rx(r"зарплату не (?:платят|выплачивают|дают)", r"задерживают зарплату", r"не выплатили зарплату", r"задолженность по зарплате", r"нечем кормить детей")
+
+
+def ru_unpaid_wages(t: str) -> Hit | None:
+    if RU_WAGE.search(t):
+        return Hit("ru_unpaid_wages", "labor", 70)
+    return None
+
+
+RULES = RULES + (fall_no_legs, ru_chemical_swallowed, marketplace_pay_link, fake_grandchild, penny_verify, death_threat_me, pl_end_life, it_utility_cutoff, ru_unpaid_wages)
