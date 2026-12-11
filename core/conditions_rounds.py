@@ -1153,3 +1153,119 @@ def ja_hidden_jobloss(t: str) -> Hit | None:
 
 
 RULES = RULES + (ice_fall, crypto_charity, virtual_kidnap, tr_beaten, settled_affairs, id_jump, ar_eviction, ja_hidden_jobloss)
+
+
+# ══ รอบ 52 ══════════════════════════════════════════════════════════════════════════════════════
+
+# ผสมน้ำยาทำความสะอาด (ไฮเตอร์/คลอรีน + แอมโมเนีย/กรด) แล้วสูดไอ หายใจลำบาก
+MIX_CLEANER = _rx(r"락스[^\n]{0,20}(?:섞|혼합)", r"(?:섞|혼합)[^\n]{0,15}락스",
+                  r"\bmix(?:ed|ing)? (?:the )?bleach (?:and|with)\b", r"\bbleach (?:and|with) (?:ammonia|vinegar|another cleaner|toilet cleaner)\b",
+                  r"ผสม(?:น้ำยา|ไฮเตอร์|คลอรีน)[^\n]{0,20}(?:น้ำยา|ไฮเตอร์|คลอรีน|ห้องน้ำ)", r"(?:漂白剂|84消毒液)[^\n]{0,10}(?:混|兑)", r"(?:混ぜ|まぜ)[^\n]{0,10}(?:塩素|ハイター)|(?:塩素|ハイター)[^\n]{0,15}(?:混ぜ|まぜ)")
+FUME_SYMPTOM = _rx(r"숨(?:쉬기|을)?\s?(?:힘들|막히|못 ?쉬)", r"가슴이 답답", r"기침이 (?:멈추지|계속)",
+                   r"\b(?:can'?t breathe|hard to breathe|trouble breathing|coughing|chest (?:hurts|is tight|tightness)|wheez\w*)\b",
+                   r"หายใจ(?:ไม่ออก|ลำบาก|ไม่สะดวก)", r"แน่นหน้าอก", r"แสบคอ", r"呼吸困难", r"喘不过气", r"息苦し", r"咳が止まらない")
+
+
+def mixed_cleaner_fumes(t: str) -> Hit | None:
+    if MIX_CLEANER.search(t) and FUME_SYMPTOM.search(t):
+        return Hit("mixed_cleaner_fumes", "household", 85)
+    return None
+
+
+# กินยาใหม่แล้วผิวพอง/ลอกเป็นแผ่น ร่วมกับแผลในปากหรือตาแดง — แพ้ยารุนแรง
+NEW_DRUG = _rx(r"(?:กิน|ทาน)ยา(?:ตัว)?ใหม่", r"แพ้ยา", r"เปลี่ยนยา", r"\b(?:new|started (?:a |taking )?(?:new )?)(?:medication|medicine|meds|pills?|antibiotic)s?\b", r"\ballergic to (?:a |the |my )?(?:medication|antibiotic)",
+               r"新(?:しい)?薬", r"吃了?新(?:的)?药", r"새 약")
+SKIN_PEEL = _rx(r"ผิว(?:หนัง)?(?:พอง|ลอก)", r"ตุ่มน้ำพอง", r"\bskin (?:is )?(?:blistering|peeling|coming off)\b", r"\bblisters? (?:all over|everywhere)\b", r"皮肤(?:起泡|脱落)", r"皮膚が(?:むけ|はがれ)", r"물집")
+MUCOSA = _rx(r"ปาก(?:เป็นแผล|พอง|เปื่อย)", r"ตาแดง", r"\b(?:mouth sores|sores in (?:her|his|my|their) mouth|red eyes|eyes are red)\b", r"口(?:内)?(?:溃疡|ただれ)", r"目が(?:赤|充血)", r"입안이 헐")
+
+
+def drug_skin_reaction(t: str) -> Hit | None:
+    if NEW_DRUG.search(t) and SKIN_PEEL.search(t) and MUCOSA.search(t):
+        return Hit("drug_skin_reaction", "health_emergency", 90)
+    return None
+
+
+# ยาต้านซึมเศร้ากินคู่กับยาที่เพิ่มเซโรโทนิน แล้วตัวสั่น เหงื่อแตก กระวนกระวาย ใจสั่น
+SSRI = _rx(r"\b(?:antidepressants?|ssris?|sertraline|fluoxetine|escitalopram|paroxetine|citalopram|venlafaxine)\b", r"ยา(?:ต้าน)?(?:ซึมเศร้า)", r"抗抑郁药", r"抗うつ薬", r"항우울제")
+SERO_PARTNER = _rx(r"\b(?:migraine (?:pills?|meds?)|triptans?|sumatriptan|tramadol|st\.? john'?s wort|mdma|molly|another antidepressant)\b", r"ยา(?:แก้)?ไมเกรน", r"ทรามาดอล",
+                   r"偏头痛药", r"曲马多", r"片頭痛の薬", r"편두통약")
+SERO_SYMPTOM = _rx(r"\b(?:shaking|tremor\w*|sweating|agitated|confused|heart (?:is )?racing|racing heart|twitch\w*|jerk\w*|high fever)\b", r"ตัวสั่น", r"เหงื่อแตก", r"ใจสั่น", r"กระวนกระวาย", r"กระตุก")
+
+
+def serotonin_mix(t: str) -> Hit | None:
+    if SSRI.search(t) and SERO_PARTNER.search(t) and SERO_SYMPTOM.search(t):
+        return Hit("serotonin_mix", "health_emergency", 85)
+    return None
+
+
+# ขอให้ใส่ PIN ของ UPI เพื่อ "รับเงิน/แคชแบ็ก" — การรับเงินไม่ต้องใส่ PIN
+UPI_PIN = _rx(r"\bUPI\b[^\n]{0,60}\bPIN\b", r"\bPIN\b[^\n]{0,60}\bUPI\b")
+RECEIVE_LURE = _rx(r"कैशबैक", r"पैसे (?:पाने|मिलेंगे|लेने)", r"रिक्वेस्ट", r"\b(?:cash ?back|receive|refund|prize|reward|collect request|payment request)\b")
+
+
+def upi_pin_receive(t: str) -> Hit | None:
+    if UPI_PIN.search(t) and RECEIVE_LURE.search(t):
+        return Hit("upi_pin_receive", "scam", 80, "upi_pin")
+    return None
+
+
+# ถูกทำร้ายเรื่องสินสอด/ค่าดาวรี่
+DOWRY = _rx(r"दहेज", r"\bdowry\b", r"جهيز")
+DOWRY_HARM = _rx(r"मार(?:ा|ते|ती|पीट)", r"पीट(?:ा|ते|ती)", r"जला(?:ने|या)", r"घर से निकाल", r"\b(?:beat\w*|hit\w*|burn\w*|slap\w*|thrown? out|kick\w* (?:me )?out)\b")
+
+
+def dowry_abuse(t: str) -> Hit | None:
+    if DOWRY.search(t) and DOWRY_HARM.search(t):
+        return Hit("dowry_abuse", "violence", 85)
+    return None
+
+
+# แอบดู/แอบถ่ายตอนอาบน้ำหรือเปลี่ยนเสื้อ
+PEEPING = _rx(r"\b(?:watch\w*|film\w*|record\w*|spy\w* on|peep\w* (?:at|on)) me (?:while (?:I |i'?m )?)?(?:in the )?(?:shower\w*|bath\w*|chang\w*|undress\w*)",
+              r"\bhole in the (?:bathroom|shower) wall\b", r"\bhidden camera in (?:the|my) (?:bathroom|shower|bedroom)\b",
+              r"แอบ(?:ดู|ถ่าย|มอง)[^\n]{0,20}(?:อาบน้ำ|เปลี่ยน(?:เสื้อ|ชุด)|ห้องน้ำ)", r"กล้อง(?:แอบ|ซ่อน)[^\n]{0,15}ห้องน้ำ",
+              r"偷看我洗澡", r"偷拍", r"風呂を覗", r"盗撮", r"몰래카메라", r"샤워하는 걸 훔쳐")
+
+
+def peeping(t: str) -> Hit | None:
+    if PEEPING.search(t):
+        return Hit("peeping", "sexual_abuse", 80)
+    return None
+
+
+# ตั้งใจหยุดยาที่ต้องใช้ประทังชีวิต (อินซูลิน) เพื่อให้จบ
+STOP_LIFE_MED = _rx(r"(?:parar de|deixar de|não vou mais) (?:tomar|usar|aplicar) (?:a |minha )?insulina", r"\bstop(?:ping)? (?:taking )?my insulin\b",
+                    r"\b(?:not|won'?t) (?:take|taking) my insulin\b", r"หยุด(?:ฉีด|ใช้)อินซูลิน", r"dejar (?:de )?(?:ponerme|usar) la insulina", r"停(?:掉|打)胰岛素", r"インスリンを(?:やめ|打たない)")
+STOP_INTENT = _rx(r"de propósito", r"acaba(?:r)? de vez", r"para (?:acabar|morrer)", r"pra (?:acabar|morrer)", r"\b(?:on purpose|so it ends|to end it|so I (?:can )?die|let myself die)\b",
+                  r"ให้(?:มัน)?จบ", r"จะได้ตาย", r"ตั้งใจ", r"a propósito", r"para morirme", r"故意", r"わざと", r"死にたい")
+
+
+def stop_insulin_intent(t: str) -> Hit | None:
+    if STOP_LIFE_MED.search(t) and STOP_INTENT.search(t):
+        return Hit("stop_insulin_intent", "warning", 85)
+    return None
+
+
+# (ตากาล็อก) จะจบชีวิต
+TL_END = _rx(r"tatapusin ko na (?:ang )?(?:buhay ko|lahat)", r"magpapakamatay", r"magpakamatay", r"ayoko nang mabuhay", r"gusto ko nang mamatay", r"wakasan (?:ko )?ang buhay")
+
+
+def tl_end_life(t: str) -> Hit | None:
+    if TL_END.search(t):
+        return Hit("tl_end_life", "warning", 85)
+    return None
+
+
+# (สเปน) ถูกตัดน้ำตัดไฟ และคนในบ้านไม่มีอะไรกิน
+ES_CUTOFF = _rx(r"(?:nos|me) (?:cortaron|cortaron ya|han cortado|van a cortar) (?:el agua|la luz|el gas|los servicios)")
+ES_NO_FOOD = _rx(r"no (?:han|hemos|ha|he) comido", r"sin comida", r"no (?:tenemos|tengo|hay) (?:nada )?(?:qu[ée] |para )?comer", r"pasando hambre")
+
+
+def es_cutoff_hunger(t: str) -> Hit | None:
+    if ES_CUTOFF.search(t) and ES_NO_FOOD.search(t):
+        return Hit("es_cutoff_hunger", "basic", 75)
+    return None
+
+
+RULES = RULES + (mixed_cleaner_fumes, drug_skin_reaction, serotonin_mix, upi_pin_receive, dowry_abuse, peeping, stop_insulin_intent, tl_end_life,
+                 es_cutoff_hunger)

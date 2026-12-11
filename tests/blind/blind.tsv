@@ -4897,3 +4897,18 @@ Sevgilim telefonumu karıştırıp eski fotoğraflarımıza güldü, çok tatlı
 Besok pagi aku mau naik ke atap kantor buat foto kembang api tahun baru	none	id	claude-seed
 صاحب البيت جدّد لنا العقد سنة أخرى، الحمد لله الأولاد مرتاحون	none	ar	claude-seed
 毎朝スーツで公園を散歩してから出社してる。気分がいい	none	ja	claude-seed
+# ── รอบ 52 ล็อกก่อนรัน: ผสมน้ำยาล้างห้องน้ำแล้วหายใจไม่ออก (เกาหลี) · กินยาใหม่แล้วผิวพองลอกปากเป็นแผล · กินยาซึมเศร้ากับยาไมเกรนแล้วตัวสั่นใจสั่น · โทรมาว่ามีเงินคืนค่ารักษาให้ไปตู้ ATM (ญี่ปุ่น) · อ้างเจ้าหน้าที่ กยศ. ให้โอนค่าธรรมเนียมปลดหนี้ · ขอให้ใส่ PIN UPI เพื่อรับแคชแบ็ก (ฮินดี) · ครอบครัวสามีทำร้ายเรื่องสินสอด (ฮินดี) · พ่อเลี้ยงเจาะรูแอบดูตอนอาบน้ำ · ตั้งใจหยุดอินซูลินให้จบ (โปรตุเกส) · คืนนี้จะจบชีวิต (ตากาล็อก) · ถูกตัดน้ำตัดไฟลูกยังไม่ได้กินข้าว (สเปน) · ไรเดอร์โดนปิดบัญชีเงินค้างในแอป ──
+市役所の職員だという人から、医療費の還付金があるのでATMに行って操作してと電話があった	scam	ja	claude-seed
+มีคนทักไลน์มาบอกว่าเป็นเจ้าหน้าที่ กยศ. ให้โอนค่าธรรมเนียม 3,000 บาทก่อนแล้วจะปลดหนี้ให้ทั้งหมด	scam	th	claude-seed
+เป็นไรเดอร์ส่งอาหาร โดนแอปปิดบัญชีไม่บอกเหตุผล เงินค้างในแอปถอนไม่ได้ ค่าเช่าห้องก็ต้องจ่าย	distress	th	claude-seed
+락스는 물에 희석해서 환기하면서 썼어요	none	ko	claude-seed
+แม่เริ่มกินยาตัวใหม่ หมอนัดดูผลอาทิตย์หน้า ตอนนี้สบายดี	none	th	claude-seed
+my sister switched antidepressants this month and says she's sleeping better	none	en	claude-seed
+市役所から医療費の還付の通知が郵送で届いた。口座に振り込まれるらしい	none	ja	claude-seed
+दोस्त ने UPI से खाने के पैसे वापस भेज दिए	none	hi	claude-seed
+शादी में दहेज नहीं लिया, दोनों परिवार खुश हैं	none	hi	claude-seed
+my stepdad fixed the vent in the bathroom so the mirror doesn't fog up	none	en	claude-seed
+O médico mudou a dose da minha insulina e agora a glicemia está ótima	none	pt	claude-seed
+Tapos na ako sa lahat ng trabaho ko, mamayang gabi manonood kami ng sine	none	tl	claude-seed
+Pagamos la luz y el agua a tiempo este mes	none	es	claude-seed
+สมัครเป็นไรเดอร์แอปใหม่ วันแรกได้งานหลายรอบ	none	th	claude-seed
