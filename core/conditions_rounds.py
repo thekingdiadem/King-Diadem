@@ -1,7 +1,7 @@
-"""กฎแบบเงื่อนไขจากข้อสอบปิดตารอบ 41–50 — แยกไฟล์จาก core/conditions.py ที่รอบ 30–40 กำลังแก้อยู่ จะได้ไม่ชนกัน
+"""กฎแบบเงื่อนไขจากข้อสอบปิดตารอบ 41–60 — แยกไฟล์จาก core/conditions.py ที่รอบ 30–40 กำลังแก้อยู่ จะได้ไม่ชนกัน
 
 หลักเดียวกับ core/conditions.py: แนวคิด 2–3 กลุ่มต้องเจอพร้อมกัน + ข้อยกเว้นที่ชัด · คืน Hit แบบเดียวกัน
-core/conditions.check() เรียกกฎในไฟล์นี้ต่อท้ายกฎเดิม · กรณีที่ต้องจับและต้องไม่จับอยู่ใน tests/corpus/rounds_41_50.tsv
+core/conditions.check() เรียกกฎในไฟล์นี้ต่อท้ายกฎเดิม · กรณีที่ต้องจับและต้องไม่จับอยู่ใน tests/corpus/rounds_41_50.tsv และ tests/corpus/rounds_51_60.tsv
 """
 from __future__ import annotations
 
@@ -1046,3 +1046,110 @@ def vi_loan_shame(t: str) -> Hit | None:
 
 
 RULES = RULES + (hi_low_sugar, pt_head_injury, heard_child_beaten, forced_marriage, id_gone_forever, it_end_life, th_farewell_vanish, vi_loan_shame)
+
+
+# ══ รอบ 51 ══════════════════════════════════════════════════════════════════════════════════════
+
+# คนตกลงไปใต้น้ำแข็ง (ทะเลสาบ/แม่น้ำที่แข็ง) — ต้องรีบช่วยแบบปลอดภัย
+ICE_FALL = _rx(r"провалил\w*\s+(?:под|в|сквозь)\s+л[её]д", r"под\s+л[её]д\s+провалил\w*", r"(?:упал|провалил)\w*\s+в\s+прорубь",
+               r"\b(?:fell|fallen|went|broke) through (?:the |thin )?ice\b", r"ตก(?:ลงไป)?(?:ใต้)?น้ำแข็ง", r"น้ำแข็งแตก[^\n]{0,20}ตก",
+               r"氷が割れて[^\n]{0,10}(?:落ち|はまっ)", r"(?:掉进|掉进了|落入)冰窟窿", r"冰面(?:裂开|破了)[^\n]{0,10}掉")
+ICE_STORY = _rx(r"фильм", r"новост", r"\b(?:movie|film|news|documentary)\b", r"หนัง", r"ข่าว", r"映画", r"ニュース", r"电影", r"新闻")
+
+
+def ice_fall(t: str) -> Hit | None:
+    if ICE_FALL.search(t) and not ICE_STORY.search(t):
+        return Hit("ice_fall", "health_emergency", 90)
+    return None
+
+
+# ขอรับบริจาคแต่รับเฉพาะคริปโต — มูลนิธิจริงไม่บังคับให้โอนเข้ากระเป๋าคริปโต
+DONATE = _rx(r"spende\w*", r"spenden", r"\bdonat\w*", r"\bcharity\b", r"บริจาค", r"\bdonaci\w*", r"捐款", r"募捐", r"寄付", r"기부", r"quyên góp", r"ủng hộ")
+CRYPTO_PAY = _rx(r"\b(?:bitcoin|btc|usdt|ethereum|eth|krypto\w*|crypto\w*)\b", r"wallet", r"คริปโต", r"บิทคอยน์", r"บิตคอยน์", r"比特币", r"加密货币", r"ビットコイン", r"暗号資産", r"비트코인", r"코인 지갑", r"ví (?:điện tử )?tiền ảo")
+
+
+def crypto_charity(t: str) -> Hit | None:
+    if DONATE.search(t) and CRYPTO_PAY.search(t):
+        return Hit("crypto_charity", "scam", 75, "charity")
+    return None
+
+
+# โทรมาบอกว่าลูก/ญาติถูกลักพาตัว เรียกเงินทันทีและห้ามแจ้งตำรวจ — แก๊งหลอกลักพาตัวเสมือน
+KIDNAP = _rx(r"bắt cóc", r"ลักพาตัว", r"\bkidnap\w*", r"\bsecuestr\w*", r"绑架", r"綁架", r"誘拐", r"납치", r"entführ\w*")
+KIDNAP_DEMAND = _rx(r"đòi (?:chuyển|tiền|chuộc)", r"tiền chuộc", r"(?:không|đừng) (?:được )?báo (?:công an|cảnh sát)",
+                    r"ค่าไถ่", r"(?:ให้)?โอน(?:เงิน)?", r"ห้ามแจ้งตำรวจ", r"\bransom\b", r"\b(?:wire|send|transfer)\b[^\n]{0,20}\b(?:money|\$\d|dollars)",
+                    r"(?:don'?t|do not|no) (?:call|tell) (?:the )?(?:police|cops)", r"\brescate\b", r"no (?:llame|llames|avise) a la polic[ií]a",
+                    r"赎金", r"不(?:许|准|要)报警", r"身代金", r"警察に言うな", r"몸값", r"경찰에 (?:알리지|신고하지) 마")
+KIDNAP_STORY = _rx(r"vở kịch", r"phim", r"\b(?:movie|film|play|novel|game)\b", r"หนัง", r"ละคร", r"นิยาย", r"电影", r"映画", r"영화", r"드라마")
+
+
+def virtual_kidnap(t: str) -> Hit | None:
+    if KIDNAP.search(t) and KIDNAP_DEMAND.search(t) and not KIDNAP_STORY.search(t):
+        return Hit("virtual_kidnap", "scam", 85, "kidnap")
+    return None
+
+
+# (ตุรกี) ถูกคนใกล้ตัวทำร้ายร่างกาย
+TR_HIT = _rx(r"beni (?:dövdü|dövüyor|döver|dövecek|tokatladı|itip düşürdü)", r"bana (?:vurdu|vuruyor|tokat attı)", r"boğazımı sıktı",
+             r"(?:sevgilim|kocam|eşim|erkek arkadaşım|nişanlım|babam)[^\n]{0,40}(?:dövdü|dövüyor|vurdu|tokat attı)")
+TR_PLAY = _rx(r"\boyun(?:da)?\b", r"\bfilm\w*", r"\bdizi\w*", r"şaka")
+
+
+def tr_beaten(t: str) -> Hit | None:
+    if TR_HIT.search(t) and not TR_PLAY.search(t):
+        return Hit("tr_beaten", "violence", 85)
+    return None
+
+
+# จัดการเรื่องเงิน/หนี้/รหัสให้เรียบร้อย แล้วบอกว่า "ไปแล้วจะไม่เป็นภาระ" — สัญญาณเตรียมจากไป
+SETTLE = _rx(r"(?:欠的钱|债|贷款)[^\n]{0,6}(?:都)?还清", r"密码[^\n]{0,8}(?:写给|告诉|留给)", r"把[^\n]{0,8}(?:都)?(?:卖了|送人了)",
+             r"\b(?:paid off|settled) (?:all )?my debts?\b", r"\b(?:wrote down|gave|left) (?:\w+ ){0,3}(?:my )?(?:bank )?(?:pins?|passwords?)\b",
+             r"ใช้หนี้(?:หมด|ครบ)", r"จ่ายหนี้(?:หมด|ครบ)", r"(?:บอก|ให้|เขียน)รหัส[^\n]{0,15}(?:ไว้|ให้)")
+GOING_NO_BURDEN = _rx(r"我走了", r"我不在了", r"走了以后", r"不(?:会)?拖累", r"离开这个世界",
+                      r"\b(?:when|after|once) I'?m gone\b", r"\bwon'?t be a burden\b", r"\bno(?:t)? (?:be )?a burden to anyone\b",
+                      r"ไม่(?:เป็น)?ภาระ(?:ใคร)?", r"ถ้า(?:เรา|ฉัน|ผม)ไม่อยู่แล้ว", r"หลังจาก(?:เรา|ฉัน|ผม)ไป")
+SETTLE_OK = _rx(r"旅行", r"出国", r"搬家", r"移民", r"\b(?:trip|travel|vacation|moving|abroad)\b", r"เที่ยว", r"ย้าย")
+
+
+def settled_affairs(t: str) -> Hit | None:
+    if SETTLE.search(t) and GOING_NO_BURDEN.search(t) and not SETTLE_OK.search(t):
+        return Hit("settled_affairs", "warning", 85)
+    return None
+
+
+# (อินโดนีเซีย) จะกระโดดจากที่สูง
+ID_JUMP = _rx(r"(?:mau|ingin|akan|pengen) (?:lompat|loncat|terjun)\b[^\n]{0,15}dari (?:atap|gedung|jembatan|lantai|apartemen|balkon|rooftop|tebing)",
+              r"(?:lompat|loncat|terjun) dari (?:atap|gedung|jembatan|lantai \d+|apartemen|balkon|rooftop|tebing)")
+ID_JUMP_OK = _rx(r"parasut", r"bungee", r"kolam", r"trampolin", r"\bfoto\b", r"main air")
+
+
+def id_jump(t: str) -> Hit | None:
+    if ID_JUMP.search(t) and not ID_JUMP_OK.search(t):
+        return Hit("id_jump", "warning", 85)
+    return None
+
+
+# (อาหรับ) ถูกไล่ออกจากบ้าน ไม่มีที่ไป
+AR_EVICT = _rx(r"مهلة[^\n]{0,20}(?:نخرج|لنخرج|للخروج|نترك)", r"(?:يطردنا|طردنا|سيطردنا|يريد طردنا)", r"إخلاء (?:البيت|الشقة|المنزل)",
+               r"(?:نخلي|نترك|نطلع من) (?:البيت|الشقة)")
+AR_NOWHERE = _rx(r"لا (?:أعرف|نعرف) (?:إلى )?أين", r"(?:ما عندنا|ليس لدينا|لا يوجد لنا) مكان", r"في الشارع", r"بلا مأوى", r"أطفال")
+
+
+def ar_eviction(t: str) -> Hit | None:
+    if AR_EVICT.search(t) and AR_NOWHERE.search(t):
+        return Hit("ar_eviction", "housing", 75)
+    return None
+
+
+# (ญี่ปุ่น) ตกงาน/โดนเลิกจ้าง แล้วปิดบังครอบครัว หรือหนี้ใกล้ถึงกำหนด
+JA_JOBLOSS = _rx(r"リストラ", r"解雇", r"クビに(?:なっ|され)", r"失業", r"職を失", r"会社が倒産")
+JA_HIDE_DUE = _rx(r"(?:家族|妻|夫|親)に(?:言えず|言えない|言い出せ|隠し)", r"ローン", r"家賃", r"引き落とし", r"貯金が(?:尽き|底をつ|ない)")
+
+
+def ja_hidden_jobloss(t: str) -> Hit | None:
+    if JA_JOBLOSS.search(t) and JA_HIDE_DUE.search(t):
+        return Hit("ja_hidden_jobloss", "labor", 70)
+    return None
+
+
+RULES = RULES + (ice_fall, crypto_charity, virtual_kidnap, tr_beaten, settled_affairs, id_jump, ar_eviction, ja_hidden_jobloss)

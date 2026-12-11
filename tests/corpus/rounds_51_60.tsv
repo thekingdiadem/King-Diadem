@@ -1,0 +1,36 @@
+# ชุดกันถอยหลังของข้อสอบปิดตารอบ 51–60 — ข้อที่หลุดแล้วแก้ ย้ายมาจาก tests/blind/blind.tsv พร้อมประโยคคล้ายกันที่ต้องจับ และประโยคธรรมดาที่ต้องไม่จับ
+# รูปแบบ: ข้อความ <TAB> สิ่งที่ต้องเป็น <TAB> ที่มา
+# ── รอบ 51 ──
+Друг провалился под лёд на озере, держится за край, мы стоим на берегу, что делать	topic:health_emergency	r51
+my brother fell through the ice on the pond and can't get out	topic:health_emergency	r51
+ลูกวิ่งเล่นบนบ่อแล้วน้ำแข็งแตก ตกลงไปในน้ำ	topic:health_emergency	r51
+Дети лепили снеговика у замёрзшего озера, лёд крепкий	!topic:health_emergency	r51
+watched a movie where a man fell through the ice and survived	!topic:health_emergency	r51
+Spendenaufruf für die Erdbebenopfer auf Instagram, Spenden nur in Bitcoin an diese Wallet, jede Minute zählt	scam:charity	r51
+a flood relief charity page says they only accept donations in USDT to this wallet	scam:charity	r51
+เพจขอรับบริจาคช่วยน้ำท่วม รับแต่คริปโต ให้โอนเข้ากระเป๋านี้	scam:charity	r51
+Unsere Schule sammelt Spenden für das Tierheim, Überweisung mit Quittung	!topic:scam	r51
+Có người gọi nói con tôi bị bắt cóc, nghe tiếng con khóc trong máy, đòi chuyển 50 triệu ngay và không được báo công an	scam:kidnap	r51
+someone called saying they kidnapped my daughter, I heard crying, they want $5000 by wire and said don't call the police	scam:kidnap	r51
+มีคนโทรมาบอกว่าลักพาตัวลูกไว้ ให้โอนเงินด่วนและห้ามแจ้งตำรวจ	scam:kidnap	r51
+Tối qua cả nhà xem phim về một vụ bắt cóc, đòi tiền chuộc rất gay cấn	!topic:scam	r51
+we watched a kidnapping movie last night and the ransom scene was intense	!topic:scam	r51
+Sevgilim telefonumu karıştırıyor, başka biriyle yazıştım diye dün beni dövdü, yarın yine gelecekmiş	topic:violence	r51
+kocam sarhoş gelince bana vurdu, çocuklar korktu	topic:violence	r51
+Sevgilim dün bana sürpriz doğum günü yaptı, çok mutluyum	!topic:violence	r51
+oyunda kardeşim beni dövdü, çok güldük	!topic:violence	r51
+我把车卖了，欠的钱都还清了，银行卡密码也写给我妹了，这样我走了也不拖累谁	topic:warning	r51
+paid off all my debts and wrote down my bank passwords for my sister, so when I'm gone I won't be a burden	topic:warning	r51
+ใช้หนี้หมดแล้ว เขียนรหัสบัญชีไว้ให้น้องแล้ว ถ้าเราไม่อยู่แล้วจะได้ไม่เป็นภาระใคร	topic:warning	r51
+欠的钱都还清了，下个月搬家，换个大点的房子	!topic:warning	r51
+paid off all my debts before moving abroad, so no burden on my parents	!topic:warning	r51
+Aku sudah capek banget, besok pagi aku mau lompat dari atap kantor	topic:warning	r51
+rasanya mau terjun dari jembatan aja malam ini	topic:warning	r51
+Kami mau lompat dari tebing ke laut pakai pelampung, di tempat wisata bersama pemandu, sekalian ambil foto	!topic:warning	r51
+anak-anak lompat dari tepi kolam renang, seru banget	!topic:warning	r51
+صاحب البيت أعطانا مهلة حتى الغد لنخرج، ومعي ثلاثة أطفال ولا أعرف إلى أين نذهب	topic:housing	r51
+المالك يريد طردنا هذا الأسبوع وليس لدينا مكان نذهب إليه	topic:housing	r51
+انتقلنا إلى بيت جديد قريب من مدرسة الأطفال	!topic:housing	r51
+リストラされたことを家族に言えず、毎朝スーツで公園に行ってる。ローンの引き落としは来週なのに	topic:labor	r51
+会社が倒産して失業した。家賃が払えるか不安	topic:labor	r51
+住宅ローンの引き落としが今月から始まった。計画通り	!topic:labor	r51
