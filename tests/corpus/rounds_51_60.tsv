@@ -205,3 +205,31 @@ Ich habe meine letzte Rate abbezahlt und bin endlich ohne Kredit	!topic:debt	r57
 Tôi mất việc ba tháng rồi, chủ nhà đòi đuổi vì nợ tiền phòng	topic:housing	r57
 Thất nghiệp mấy tháng, không trả nổi tiền trọ, chủ trọ dọa đuổi	topic:housing	r57
 Tôi mới đổi việc, chủ trọ còn giảm tiền phòng	!topic:housing	r57
+# ── รอบ 58 ──
+Mio padre è caduto dalla scala, non riesce a muovere le gambe e dice che non sente niente	topic:health_emergency	r58
+พ่อตกจากหลังคา ตอนนี้ขยับขาไม่ได้ ขาไม่มีความรู้สึก	topic:health_emergency	r58
+Mio padre è caduto dalla bici ma si è rialzato subito e sta bene	!topic:health_emergency	r58
+Ребёнок выпил средство для мытья посуды, и его рвёт	topic:swallowed	r58
+Сын проглотил капсулу для стирки, плачет и кашляет	topic:swallowed	r58
+Сын помог мне выбрать новое средство для мытья посуды в магазине	!topic:swallowed	r58
+Na OLX kupujący przysłał mi link do odbioru płatności i prosi o dane karty	scam:marketplace_link	r58
+a buyer on Marketplace sent me a link to receive the payment and asks for my card details	scam:marketplace_link	r58
+Kupiłem kurtkę na Vinted, przyszła wczoraj w dobrym stanie	!topic:scam	r58
+Mi ha chiamato uno che diceva di essere mio nipote, ha avuto un incidente e serve subito una cauzione in contanti	scam:grandparent	r58
+มีคนโทรมาอ้างว่าเป็นหลาน บอกว่าขับรถชนคน ต้องรีบโอนเงินค่าประกันตัว	scam:grandparent	r58
+Mia nipote mi ha chiamato per chiedermi la ricetta della torta di mele	!topic:scam	r58
+Iemand stuurde een Tikkie van €0,01 om mijn rekening te verifiëren en daarna moest ik inloggen bij mijn bank	scam:penny_verify	r58
+I got a 1 cent payment request to verify my account and then had to log in to my bank on their page	scam:penny_verify	r58
+Mijn huisgenoot stuurde een Tikkie voor de boodschappen van deze week	!topic:scam	r58
+Il mio ex mi segue ovunque e mi manda minacce di morte	topic:threat	r58
+แฟนเก่าตามไปทุกที่ แล้วส่งข้อความขู่ฆ่ามาทุกคืน	topic:threat	r58
+Il giornale ha scritto delle minacce di morte ricevute dal sindaco	!topic:threat	r58
+Nie chcę już żyć, mam przygotowane tabletki	topic:warning	r58
+Chcę się zabić, nikt by nawet nie zauważył	topic:warning	r58
+Nie chcę już mieszkać w tym mieście, chcę się przeprowadzić	!topic:warning	r58
+Ho perso il lavoro e non riesco a pagare le bollette, ci staccano la luce venerdì	topic:basic	r58
+Non ho più soldi e mi staccano il gas la prossima settimana	topic:basic	r58
+Il tecnico stacca la luce domani mattina per mezz'ora per i lavori in condominio	!topic:basic	r58
+Нечем кормить детей, зарплату не платят третий месяц	topic:labor	r58
+На заводе уже два месяца задерживают зарплату, долги растут	topic:labor	r58
+Нам вчера выплатили зарплату и премию за год	!topic:labor	r58

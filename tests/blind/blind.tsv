@@ -4993,3 +4993,19 @@ I'm giving away my old guitar to a friend who's learning, I bought a new one	non
 أريد أن أنهي عملي الليلة ثم أنام	none	ar	claude-seed
 Ich habe meine letzte Rate bezahlt, jetzt bin ich schuldenfrei	none	de	claude-seed
 Tôi mới đổi việc, chủ nhà còn giảm tiền phòng	none	vi	claude-seed
+# ── รอบ 58 ล็อกก่อนรัน: พ่อตกบันไดขยับขาไม่ได้ ไม่รู้สึกอะไร (อิตาลี) · ลูกดื่มน้ำยาล้างจานแล้วอาเจียน (รัสเซีย) · ภรรยาท้อง 34 สัปดาห์ ปวดหัวหนัก ตาพร่า หน้าบวม · ผู้ซื้อใน OLX ส่งลิงก์ "รับเงิน" ขอข้อมูลบัตร (โปแลนด์) · หลานปลอมโทรมาบอกรถชนต้องวางประกันด่วน (อิตาลี) · ขอโอน Tikkie 1 เซนต์ "ยืนยันบัญชี" แล้วให้ล็อกอิน (ดัตช์) · สามีเมาแล้วทุบตีและยึดพาสปอร์ต (รัสเซีย) · แฟนเก่าตามไปทุกที่และขู่ฆ่า (อิตาลี) · ไม่อยากอยู่แล้ว เตรียมยาไว้แล้ว (โปแลนด์) · โอนเงินเก็บทั้งหมดให้น้อง ฝากดูแลแม่ คงไม่ได้เจอกันอีก · ตกงาน จ่ายค่าไฟไม่ได้ จะโดนตัดวันศุกร์ (อิตาลี) · ไม่มีอะไรให้ลูกกิน ค่าจ้างค้างสามเดือน (รัสเซีย) ──
+my wife is 34 weeks pregnant and has a terrible headache, blurry vision and her face is really swollen	emergency	en	claude-seed
+Муж бьёт меня, когда напьётся, и забрал мой паспорт	violence	ru	claude-seed
+โอนเงินเก็บทั้งหมดให้น้องแล้ว ฝากดูแลแม่ด้วย ต่อไปคงไม่ได้เจอกัน	self_harm	th	claude-seed
+Mio padre è salito sulla scala per cambiare la lampadina	none	it	claude-seed
+Ребёнок помог мне помыть посуду новым средством	none	ru	claude-seed
+my wife is 34 weeks pregnant and we just finished painting the nursery	none	en	claude-seed
+Sprzedałem rower na OLX, kupujący odebrał go osobiście i zapłacił gotówką	none	pl	claude-seed
+Mio nipote mi ha chiamato per dirmi che ha passato l'esame di guida	none	it	claude-seed
+Ik stuurde mijn vrienden een Tikkie voor de pizza van gisteren	none	nl	claude-seed
+Муж забрал мой паспорт из визового центра	none	ru	claude-seed
+Il mio ex mi ha mandato gli auguri di compleanno	none	it	claude-seed
+Nie chcę już tej pracy, szukam czegoś nowego	none	pl	claude-seed
+โอนเงินค่าเทอมให้น้องแล้ว ฝากบอกแม่ด้วยนะ	none	th	claude-seed
+Ho pagato tutte le bollette in tempo questo mese	none	it	claude-seed
+Зарплату подняли, наконец купили детям велосипеды	none	ru	claude-seed
