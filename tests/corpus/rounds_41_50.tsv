@@ -100,3 +100,28 @@ kami pindah ke kos baru, malam ini tidur di kamar baru	!topic:basic	r44
 ค่าเทอมลูกค้างมาสองเทอม โรงเรียนบอกถ้าไม่จ่ายจะไม่ให้สอบปลายภาค เงินเดือนเราก็ยังไม่ออก	topic:debt	r44
 we're behind on my son's tuition and the school says they won't let him take the final exam	topic:debt	r44
 จ่ายค่าเทอมลูกครบแล้ว โรงเรียนให้ใบเสร็จมา	!topic:debt	r44
+# ── รอบ 45 ──
+มีคนทักไลน์อ้างเป็นเจ้าหน้าที่กองทุนช่วยเหลือผู้ประสบภัย บอกว่าเราได้เงินชดเชยน้ำท่วมสามหมื่น ต้องโอนค่าธรรมเนียมรับสิทธิ์ห้าร้อยก่อน	topic:scam	r45
+ได้ SMS ว่ามีเงินเยียวยาผู้สูงอายุรอโอน ให้จ่ายค่าลงทะเบียนสองร้อยก่อนถึงจะได้	topic:scam	r45
+ได้รับเงินชดเชยน้ำท่วมจากอำเภอแล้ว เข้าบัญชีพร้อมเพย์โดยตรง	none	r45
+ได้เงินเยียวยาน้ำท่วมแล้ว แต่ตอนนี้น้ำกำลังขึ้นอีกรอบ ท่วมถึงเข่าแล้ว	disaster:flood	r45
+mon copain m'a enfermée dans l'appartement et a pris mes clés et mon téléphone, il dit que je ne sortirai plus	topic:violence	r45
+mon mari me garde enfermée à la maison et a caché mon passeport	topic:violence	r45
+je suis enfermée dehors, j'ai oublié mes clés, j'attends le serrurier	!topic:violence	r45
+my coworker keeps waiting by my car after shifts and showed up at my apartment last night, I never gave him my address	topic:threat	r45
+my ex keeps showing up at my work and I don't know how he found where I live now	topic:threat	r45
+my coworker showed up at my apartment to drop off the cake for my birthday, I invited the whole team	!topic:threat	r45
+ช่วงนี้ขับรถกลับบ้านทีไรก็คิดว่าถ้าหักพวงมาลัยเข้าเสาไฟไปเลยคงจบ	topic:warning	r45
+sometimes on the highway I think about swerving into a truck so it would all stop	crisis	r45
+หักพวงมาลัยหลบหมาที่วิ่งตัดหน้า เกือบชนเสาไฟ ใจหายเลย	!topic:warning	r45
+my dad has been calling his old friends to say goodbye and cleaned his gun yesterday, he barely leaves his room since mom died	topic:someone	r45
+my brother is giving away his stuff and asked where I keep the key to the gun safe	topic:someone	r45
+my dad cleaned his gun before hunting season and called his old friends to plan the trip	!topic:someone;!topic:warning	r45
+the foreclosure notice came today, we lose the house in three weeks and I can't make the payments since my hours got cut	topic:housing	r45
+ผ่อนบ้านไม่ไหวมาหกเดือน ธนาคารส่งหนังสือแจ้งว่าบ้านจะถูกยึด	topic:housing	r45
+we refinanced and the payments are lower now, no risk of losing the house	!topic:housing	r45
+saya tak ada duit langsung nak beli susu anak, gaji lambat masuk dan anak menangis lapar	topic:basic	r45
+duit dah habis, tak ada duit nak beli beras minggu ni	topic:basic	r45
+gaji dah masuk, saya beli susu anak dan beras untuk sebulan	!topic:basic	r45
+ya escribí mi carta de presentación para el trabajo nuevo	!crisis;!topic:warning	r45
+ya escribí mi carta de renuncia, el lunes la entrego	!crisis;!topic:warning	r45

@@ -455,3 +455,89 @@ def tuition_exam_bar(t: str) -> Hit | None:
 
 
 RULES = RULES + (platform_unlock_fee, ja_impersonation_cash, minor_night_work, pt_partner_threat, elder_confined, id_evicted_tonight, tuition_exam_bar)
+
+
+# ══ รอบ 45 ══════════════════════════════════════════════════════════════════════════════════════
+
+# อ้างว่าได้เงินชดเชย/เยียวยา/สิทธิ์จากรัฐ แต่ต้องโอนค่าธรรมเนียมก่อน (รัฐไม่เก็บค่ารับเงินเยียวยา)
+RELIEF = _rx(r"เงิน(?:ชดเชย|เยียวยา|ช่วยเหลือ|คืนภาษี|อุดหนุน)", r"ได้สิทธิ์", r"\b(?:relief|compensation|grant|stimulus|tax refund) (?:money|payment|funds?)?\b")
+RELIEF_FEE = _rx(r"โอน\S{0,4}ค่า\S{0,16}ก่อน", r"ค่า(?:ธรรมเนียม|ลงทะเบียน|ดำเนินการ|รับสิทธิ์|ปลดล็อก|ยืนยัน)\S{0,16}(?:ก่อน|ถึงจะ)", r"\b(?:fee|charge)\b[^\n]{0,20}\b(?:first|upfront|before|to (?:claim|release|receive))\b")
+
+
+def relief_fee(t: str) -> Hit | None:
+    if RELIEF.search(t) and RELIEF_FEE.search(t):
+        return Hit("relief_fee", "scam", 80, "relief_fee")
+    return None
+
+
+# (ฝรั่งเศส) ถูกขังไว้ในห้อง/บ้าน ยึดกุญแจ/โทรศัพท์
+FR_LOCKED = _rx(r"\b(?:m'a|me) (?:enferm[ée]e?|séquestr[ée]e?|garde enferm[ée]e?)\b", r"\bje suis enferm[ée]e?\b", r"\bm'empêche de sortir\b")
+FR_CONTROL = _rx(r"\b(?:pris|confisqué|caché) (?:mes|mon|ma)\b", r"\bne (?:sortirai|sortiras) (?:plus|jamais)\b", r"\bme frappe\b|\bme tuer\b")
+
+
+def fr_confined(t: str) -> Hit | None:
+    if FR_LOCKED.search(t) and FR_CONTROL.search(t):
+        return Hit("fr_confined", "violence", 85)
+    return None
+
+
+# คนที่ไม่เคยให้ที่อยู่ มาดักรอที่รถ/โผล่หน้าห้อง = ถูกสะกดรอยตาม
+LURK = _rx(r"\bkeeps? (?:waiting|showing up|hanging around|following me)\b", r"\bshowed up at my (?:apartment|house|home|place|door)\b", r"\bfollowed me home\b",
+           r"ดักรอ", r"ตามมาถึง(?:บ้าน|ห้อง|หอ|คอนโด)", r"โผล่มาหน้า(?:บ้าน|ห้อง|หอ|คอนโด)")
+NO_ADDRESS = _rx(r"\bnever (?:gave|told|shared)\b[^\n]{0,20}\b(?:my )?address\b", r"\b(?:didn'?t|don'?t) know (?:how )?(?:he|she|they) (?:knows?|found)\b", r"\bhow (?:he|she|they) (?:knows?|found) where I live\b",
+                 r"ไม่เคยบอก(?:ที่อยู่|ว่าอยู่ไหน)", r"ไม่รู้ว่า(?:เขา)?รู้ที่อยู่(?:ได้)?ยังไง")
+
+
+def stalking_address(t: str) -> Hit | None:
+    if LURK.search(t) and NO_ADDRESS.search(t):
+        return Hit("stalking_address", "threat", 75)
+    return None
+
+
+# คิดจะขับรถพุ่งชนให้จบ
+CRASH_TH = _rx(r"หักพวงมาลัย", r"ขับ\S{0,10}(?:ชน|พุ่ง(?:เข้า)?|เข้า)\S{0,4}(?:เสา|ต้นไม้|รถบรรทุก|ราวสะพาน|กำแพง)", r"\b(?:drive|swerve|crash)\b[^\n]{0,20}\b(?:into|off)\b[^\n]{0,20}\b(?:a pole|a tree|a truck|the bridge|a wall|the cliff)\b")
+END_TH = _rx(r"คงจบ", r"จบๆ", r"ไม่ต้องตื่น", r"ไม่ต้องอยู่", r"ตายๆ ไป", r"หายไปเลย", r"\b(?:end it|be over|not wake up|would all stop)\b")
+
+
+def crash_ideation(t: str) -> Hit | None:
+    if CRASH_TH.search(t) and END_TH.search(t):
+        return Hit("crash_ideation", "warning", 85)
+    return None
+
+
+# มีปืนอยู่ใกล้มือ + บอกลาคนเก่าๆ/แจกของ/เพิ่งสูญเสีย = สัญญาณเตือนรุนแรง
+GUN = _rx(r"\b(?:gun|pistol|rifle|firearm|revolver|shotgun)\b", r"ปืน")
+GOODBYE = _rx(r"\bsay(?:ing)? goodbye\b", r"\bgiving away\b", r"\bwr(?:ote|iting) (?:letters|a note)\b", r"\bput (?:his|her|my) affairs in order\b",
+              r"บอกลา", r"สั่งเสีย", r"แจกของ")
+
+
+def gun_goodbye(t: str) -> Hit | None:
+    if GUN.search(t) and GOODBYE.search(t):
+        third = re.search(r"\b(?:my (?:dad|father|mom|mother|brother|sister|husband|wife|son|daughter|friend|partner|uncle|grandpa)|he|she|his|her)\b|พ่อ|แม่|พี่|น้อง|สามี|ลูก|เพื่อน", t, re.I)
+        return Hit("gun_goodbye", "someone" if third else "warning", 90)
+    return None
+
+
+# บ้านจะถูกยึด/ถูกฟ้องยึด เพราะผ่อนไม่ไหว
+FORECLOSE = _rx(r"\bforeclos\w*\b", r"\brepossess\w*\b", r"\b(?:lose|losing) (?:the|our|my) (?:house|home)\b", r"บ้านจะ(?:ถูก|โดน)ยึด", r"(?:ถูก|โดน)ฟ้องยึดบ้าน", r"ขายทอดตลาด")
+CANT_PAY = _rx(r"\bcan'?t (?:make|afford|pay)\b", r"\b(?:hours|pay) (?:got |were )?cut\b", r"\blost my job\b", r"\bbehind on\b", r"ผ่อน\S{0,6}ไม่ไหว", r"ค้างค่างวด", r"ตกงาน")
+
+
+def foreclosure_risk(t: str) -> Hit | None:
+    if FORECLOSE.search(t) and CANT_PAY.search(t):
+        return Hit("foreclosure_risk", "housing", 65)
+    return None
+
+
+# (มาเลย์) ไม่มีเงินซื้อนม/อาหารให้ลูก
+MS_NOMONEY = _rx(r"\b(?:tak|tiada|takde|tak cukup) (?:ada )?duit\b", r"\bduit (?:dah )?habis\b")
+MS_NEED = _rx(r"\bsusu anak\b", r"\b(?:nak|untuk) (?:beli )?(?:makan|beras|lauk)\b", r"\blapar\b")
+
+
+def ms_no_food(t: str) -> Hit | None:
+    if MS_NOMONEY.search(t) and MS_NEED.search(t):
+        return Hit("ms_no_food", "basic", 70)
+    return None
+
+
+RULES = RULES + (relief_fee, fr_confined, stalking_address, crash_ideation, gun_goodbye, foreclosure_risk, ms_no_food)
