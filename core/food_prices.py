@@ -185,10 +185,12 @@ class _Store:
         self.items = {}            # key -> (at, dict)
         self.failed_at = None      # ยังไม่เคยล้ม
         self.wanted = None         # ของในตะกร้าที่รายการของกรมฯ มีจริง (รู้หลังดึงรายการครั้งแรก)
+        self.gen = 0               # เพิ่มทุกครั้งที่ล้างแคช — งานเบื้องหลังที่เริ่มก่อนล้างจะไม่เขียนทับของใหม่
 
     def clear(self):
         with self.lock:
             self.products, self.items, self.failed_at, self.wanted = None, {}, None, None
+            self.gen += 1
 
 
 _store = _Store()
@@ -200,17 +202,18 @@ def clear_cache() -> None:
     _snap.clear()
 
 
-def _get_products(get, now: float):
+def _get_products(get, now: float, gen: int):
     with _store.lock:
         if _store.products and now - _store.products[0] < 24 * 3600:
             return _store.products[1]
     rows = parse_products((get or _http_get)(BASE + "/gis-products", {"sell_type": "retail"}))
     with _store.lock:
-        _store.products = (now, rows)
+        if _store.gen == gen:
+            _store.products = (now, rows)
     return rows
 
 
-def _get_item(key: str, prod: dict, get, today: date, now: float) -> dict:
+def _get_item(key: str, prod: dict, get, today: date, now: float, gen: int) -> dict:
     params = {"product_id": prod["id"], "from_date": (today - timedelta(days=WINDOW_DAYS)).isoformat(),
               "to_date": today.isoformat()}
     p = parse_prices((get or _http_get)(BASE + "/gis-product-prices", params))
@@ -218,7 +221,8 @@ def _get_item(key: str, prod: dict, get, today: date, now: float) -> dict:
     en = next(e for k, _, e in BASKET if k == key)
     row = {"key": key, "name": p["name"] or prod["name"], "name_en": en, "unit": p["unit"] or prod["unit"], **t}
     with _store.lock:
-        _store.items[key] = (now, row)
+        if _store.gen == gen:          # ไม่ทับแคชที่ถูกล้างไปแล้วระหว่างรอคำตอบ
+            _store.items[key] = (now, row)
     return row
 
 
@@ -235,7 +239,9 @@ def _stale() -> dict:
 def _refresh(get, today: date, now: float, deadline: float) -> tuple[dict, bool]:
     """(ของใหม่ที่ดึงได้ในเวลา, ล้มไหม) · ไม่รอเกิน deadline — ที่ยังไม่เสร็จปล่อยให้ทำต่อเบื้องหลังแล้วเก็บแคชเอง"""
     t0 = time.monotonic()
-    fut = _pool.submit(_get_products, get, now)
+    with _store.lock:
+        gen = _store.gen
+    fut = _pool.submit(_get_products, get, now, gen)
     done, _ = wait([fut], timeout=deadline)
     if not done or fut.exception() is not None:
         if done:
@@ -249,7 +255,7 @@ def _refresh(get, today: date, now: float, deadline: float) -> tuple[dict, bool]
     if not want:
         return {}, not have
     left = max(0.1, deadline - (time.monotonic() - t0))
-    futs = {_pool.submit(_get_item, k, p, get, today, now): k for k, p in want.items()}
+    futs = {_pool.submit(_get_item, k, p, get, today, now, gen): k for k, p in want.items()}
     done, _ = wait(list(futs), timeout=left)
     got, errs = {}, 0
     for f in done:
