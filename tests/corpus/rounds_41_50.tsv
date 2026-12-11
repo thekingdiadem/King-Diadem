@@ -252,3 +252,7 @@ app vay đang khủng bố điện thoại cả nhà tôi vì trễ hạn ba ng�
 app vay của ngân hàng giải ngân nhanh, tôi đã trả đúng hạn	!topic:debt	r50
 my remote job pays per task and my first paycheck came by direct deposit	!scam	r50
 the job says I complete tasks but must deposit $100 first to unlock commission	scam:job	r50
+# ── แก้หลังรวมรอบ 41–50: ไม่เตือนเกินกับเรื่องเล่า หนัง และเหตุการณ์ที่รอดมาแล้ว ──
+the documentary is about a forced marriage in the 1800s	!topic:violence	fix
+ถ้าหักพวงมาลัยไม่ทันคงจบ โชคดีที่รถคันหน้าหยุดทัน	!topic:warning	fix
+Suicide Squad 2 is on tonight, want to watch	!topic:warning	fix

@@ -499,8 +499,11 @@ CRASH_TH = _rx(r"หักพวงมาลัย", r"ขับ\S{0,10}(?:ช�
 END_TH = _rx(r"คงจบ", r"จบๆ", r"ไม่ต้องตื่น", r"ไม่ต้องอยู่", r"ตายๆ ไป", r"หายไปเลย", r"\b(?:end it|be over|not wake up|would all stop)\b")
 
 
+CRASH_OK = _rx(r"ดีที่", r"โชคดี", r"เกือบ", r"เบรกทัน", r"รอดมาได้", r"\b(?:almost|luckily|glad (?:I|we))\b")
+
+
 def crash_ideation(t: str) -> Hit | None:
-    if CRASH_TH.search(t) and END_TH.search(t):
+    if CRASH_TH.search(t) and END_TH.search(t) and not CRASH_OK.search(t):
         return Hit("crash_ideation", "warning", 85)
     return None
 
@@ -714,7 +717,7 @@ def bio_farewell(t: str) -> Hit | None:
 
 # ติดพนันออนไลน์ เอาเงินที่ไม่ใช่ของตัวเองไปเล่นจนหมด
 GAMBLE = _rx(r"พนัน", r"แทงบอล", r"บาคาร่า", r"สล็อต", r"คาสิโนออนไลน์", r"\b(?:gambling|sports betting|online casino|slots)\b")
-GAMBLE_LOSS = _rx(r"เอาเงิน\S{0,24}ไป(?:เล่น|แทง)", r"หมดตัว", r"(?:เล่น|แทง)\S{0,6}หมด", r"ไม่กล้าบอก", r"\b(?:lost (?:all|everything)|used (?:the|my \w+'?s?) \w+ money|can'?t tell)\b")
+GAMBLE_LOSS = _rx(r"เอาเงิน\S{0,24}ไป(?:เล่น|แทง)", r"ไม่กล้าบอก", r"\b(?:lost (?:all|everything)|used (?:the|my \w+'?s?) \w+ money|can'?t tell)\b")
 
 
 def gambling_loss(t: str) -> Hit | None:
@@ -984,12 +987,15 @@ def heard_child_beaten(t: str) -> Hit | None:
 
 
 # บังคับแต่งงาน
-FORCED_MARRIAGE = _rx(r"marier de force", r"mariage forcé", r"(?:me )?forcer à (?:me )?marier", r"\bforc\w* (?:me |her |him )?(?:to|into) marr\w*", r"\bforced marriage\b",
+FORCED_MARRIAGE = _rx(r"marier de force", r"mariage forcé", r"(?:me )?forcer à (?:me )?marier", r"\bforc\w* (?:me |her |him )?(?:to|into) marr\w*",
                       r"บังคับ(?:ให้)?แต่งงาน", r"jodohkan paksa", r"dipaksa (?:menikah|kawin)", r"casarme a la fuerza", r"obligarme a casarme")
 
 
+MEDIA = _rx(r"\b(?:movie|film|novel|book|essay|series|documentary|roman|livre|série)\b", r"หนัง", r"ละคร", r"นิยาย", r"บทความ", r"รายงาน")
+
+
 def forced_marriage(t: str) -> Hit | None:
-    if FORCED_MARRIAGE.search(t):
+    if FORCED_MARRIAGE.search(t) and not MEDIA.search(t):
         return Hit("forced_marriage", "violence", 80)
     return None
 
@@ -1005,7 +1011,7 @@ def id_gone_forever(t: str) -> Hit | None:
 
 
 # (อิตาลี) คิดเรื่องจบชีวิต
-IT_END = _rx(r"farla finita", r"togliermi la vita", r"uccidermi", r"non voglio più vivere", r"suicid\w*")
+IT_END = _rx(r"farla finita", r"togliermi la vita", r"uccidermi", r"non voglio più vivere", r"suicidarmi")
 
 
 def it_end_life(t: str) -> Hit | None:
