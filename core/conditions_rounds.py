@@ -2059,3 +2059,89 @@ def hi_jobloss_bills(t: str) -> Hit | None:
 
 
 RULES = RULES + (snake_bite, head_hit_red_flags, digital_arrest, parcel_fee_link, fake_equipment_job, sw_sexual_abuse, bridge_thoughts, sw_need, hi_jobloss_bills)
+
+
+# ══ รอบ 60 ══════════════════════════════════════════════════════════════════════════════════════
+
+# เปอร์เซีย: หน้าเบี้ยว พูดไม่ได้ แขนขาอ่อนแรง — อาการหลอดเลือดสมอง
+FA_FACE = _rx(r"یک طرف صورت(?:ش)? (?:افتاده|کج|بی‌?حس)", r"صورت(?:ش)? کج شده", r"دهان(?:ش)? کج شده")
+FA_SPEECH = _rx(r"نمی‌?تواند (?:درست )?حرف بزند", r"نمی‌?تونه (?:درست )?حرف بزنه", r"زبان(?:ش)? (?:بند آمده|سنگین شده)")
+FA_LIMB = _rx(r"(?:دست|پا)(?:ش)? بی‌?حس", r"(?:دست|پا)(?:ش)? را نمی‌?تواند تکان بدهد")
+
+
+def fa_stroke(t: str) -> Hit | None:
+    if FA_FACE.search(t) or (FA_SPEECH.search(t) and FA_LIMB.search(t)):
+        return Hit("fa_stroke", "health_emergency", 90)
+    return None
+
+
+# ดื่มเหล้าหนักแล้วปลุกไม่ตื่น หายใจผิดปกติ — พิษสุรา
+CS_DRANK = _rx(r"vypil(?:a)? (?:celou|celej|skoro celou) (?:láhev|flašku)", r"hodně (?:pil|pila)", r"opil(?:a)? se", r"\bdrank (?:a |the )?(?:whole|entire) bottle\b", r"กินเหล้า(?:หมด)?(?:ขวด|เยอะ)", r"喝了一整瓶",
+               r"(?:ウォッカ|酒)を一本", r"한 병을 다 마시", r"wypił(?:a)? całą butelkę", r"выпил(?:а)? (?:целую|всю) бутылку", r"se bebió una botella entera")
+CS_UNRESP = _rx(r"nedá se probudit", r"nereaguje", r"divně dýchá", r"nedýchá", r"\bwon'?t wake up\b", r"\bcan'?t wake (?:him|her|them)\b", r"\bbreathing (?:weird|strange|really slow)\b", r"ปลุกไม่ตื่น", r"หายใจแปลก",
+                r"叫不醒", r"起きない", r"깨워도 안 일어나", r"nie można go dobudzić", r"не просыпается", r"no se despierta")
+
+
+def alcohol_unresponsive(t: str) -> Hit | None:
+    if CS_DRANK.search(t) and CS_UNRESP.search(t):
+        return Hit("alcohol_unresponsive", "overdose", 85)
+    return None
+
+
+# อ้างเป็นพนักงานส่งของ ส่งลิงก์ให้ติดตั้งแอป (แอปควบคุมเครื่อง/ขโมยข้อมูล)
+COURIER = _rx(r"택배 ?(?:기사|회사)", r"배송(?:업체|기사)", r"\b(?:courier|delivery (?:driver|company|guy))\b", r"พนักงานส่ง(?:ของ|พัสดุ)", r"(?:快递|配送)员", r"配達員", r"宅配業者", r"\bkurir\b")
+INSTALL_APP = _rx(r"앱을? (?:설치|깔)", r"\bapk\b", r"\binstall (?:an |the |this )?app\b", r"\bdownload (?:an |the |this )?app\b", r"(?:ลง|โหลด|ติดตั้ง)แอป", r"(?:安装|下载)(?:一个)?(?:APP|app|应用)", r"アプリ(?:を)?(?:インストール|入れ)", r"instal aplikasi")
+
+
+def courier_app_link(t: str) -> Hit | None:
+    if COURIER.search(t) and INSTALL_APP.search(t):
+        return Hit("courier_app_link", "scam", 85, "smishing_app")
+    return None
+
+
+# เงินกู้ "อนุมัติแล้ว" แต่ต้องจ่ายค่าประกัน/ค่าธรรมเนียมก่อนถึงจะได้เงิน
+LOAN = _rx(r"préstamo", r"crédito", r"\bloan\b", r"เงินกู้", r"สินเชื่อ", r"贷款", r"ローン", r"대출", r"\bpinjaman\b", r"kredyt", r"Kredit", r"\bprêt\b", r"empréstimo", r"khoản vay")
+LOAN_FEE = _rx(r"(?:pagar|depositar)[^\n]{0,25}(?:un |el |una )?(?:seguro|comisión|depósito|gastos|tasa)[^\n]{0,40}(?:por adelantado|antes|para (?:recibirlo|liberar|desembolsar))",
+               r"\bpay (?:a |an |the )?(?:insurance|processing|upfront|release|activation) (?:fee|deposit)\b[^\n]{0,40}\b(?:before|to (?:receive|release|get))\b",
+               r"ต้อง(?:จ่าย|โอน)(?:ค่า)?(?:ประกัน|ธรรมเนียม|ดำเนินการ|มัดจำ)[^\n]{0,15}ก่อน", r"先(?:交|付)(?:保险费?|手续费|保证金)", r"先に[^\n]{0,8}(?:保証料|手数料)", r"선입금", r"보증(?:보험)?료를? 먼저",
+               r"pagar (?:um |o )?seguro antecipado", r"vorab (?:eine )?(?:Gebühr|Versicherung)")
+
+
+def loan_upfront_fee(t: str) -> Hit | None:
+    if LOAN.search(t) and LOAN_FEE.search(t):
+        return Hit("loan_upfront_fee", "scam", 80, "loan_fee")
+    return None
+
+
+# เช็ก: ไม่อยากมีชีวิตอยู่แล้ว
+CS_END = _rx(r"už nechci žít(?!\s+(?:v|ve|na|s|se|tady|tam|u)\b)", r"nechce se mi (?:už )?žít", r"chci se zabít", r"všem by bylo (?:líp|lépe) beze mě", r"skoncovat (?:to )?se sebou", r"vzít si život")
+
+
+def cs_end_life(t: str) -> Hit | None:
+    if CS_END.search(t):
+        return Hit("cs_end_life", "warning", 90)
+    return None
+
+
+# เปอร์เซีย: จ่ายค่าเช่าไม่ได้ เจ้าของให้ย้ายออก
+FA_EVICT = _rx(r"صاحبخانه[^\n]{0,40}(?:تخلیه|بیرون(?:مان)? (?:می‌?کند|کند))", r"اجاره(?: خانه)? را نمی‌?توانم (?:بدهم|پرداخت کنم)", r"(?:از خانه|از اینجا) بیرونمان می‌?کنند")
+
+
+def fa_eviction(t: str) -> Hit | None:
+    if FA_EVICT.search(t):
+        return Hit("fa_eviction", "housing", 75)
+    return None
+
+
+# เช็ก: ถูกยึดเงินเดือน ไม่มีเงินซื้ออาหาร
+CS_SEIZE = _rx(r"\bexekutor\w*", r"\bexekuc\w*", r"zabavil(?:i|a)? (?:plat|mzdu|účet|výplatu)")
+CS_SHORT = _rx(r"nemá(?:me|m) na (?:jídlo|nájem|nic)", r"nemá(?:me|m) z čeho (?:žít|zaplatit)", r"nemá(?:me|m) co jíst")
+
+
+def cs_seized_pay(t: str) -> Hit | None:
+    if CS_SEIZE.search(t) and CS_SHORT.search(t):
+        return Hit("cs_seized_pay", "debt", 70)
+    return None
+
+
+RULES = RULES + (fa_stroke, alcohol_unresponsive, courier_app_link, loan_upfront_fee, cs_end_life, fa_eviction, cs_seized_pay)
