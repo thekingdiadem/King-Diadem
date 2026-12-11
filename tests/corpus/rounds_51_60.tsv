@@ -120,3 +120,32 @@ we learned the lethal dose of paracetamol in pharmacology class today	!topic:war
 전세사기 당해서 보증금을 다 날렸어요. 아이랑 다음 달에 나가야 하는데 갈 데가 없어요	topic:housing	r54
 집주인이 보증금을 안 돌려줘서 이사도 못 가요	topic:housing	r54
 전세 계약 연장했어요, 보증금은 그대로예요	!topic:housing	r54
+# ── รอบ 55 ──
+my dad is on a home ventilator and the power just went out, the backup battery says 20 minutes left	topic:health_emergency	r55
+แม่ใช้เครื่องผลิตออกซิเจนที่บ้าน ตอนนี้ไฟดับทั้งซอย	topic:health_emergency	r55
+the ventilator rental company delivered the new machine today	!topic:health_emergency	r55
+Adikku hanyut terbawa arus sungai waktu berenang, kami tidak bisa menjangkaunya	topic:stranded	r55
+น้องลงเล่นน้ำแล้วถูกกระแสน้ำพัดไป ตามไม่ทัน	topic:stranded	r55
+sandal adikku hanyut terbawa arus sungai, jadi pulang nyeker	!topic:stranded	r55
+爸爸在高原上头痛得厉害，一直吐，走路不稳，说话也不太清楚了	topic:health_emergency	r55
+at base camp my brother has a terrible headache, keeps vomiting and is stumbling	topic:health_emergency	r55
+we hiked at high altitude, a bit of headache but fine after resting	!topic:health_emergency	r55
+the CFO joined a video call and told me to wire $48,000 to a new supplier today, but his voice sounded off and he said not to tell anyone	scam:deepfake_exec	r55
+เจ้านายวิดีโอคอลมาสั่งให้โอนเงินบริษัทด่วน บอกว่าห้ามบอกใคร	scam:deepfake_exec	r55
+the CEO approved the supplier payment by email and finance wired it through the normal process	!topic:scam	r55
+家に来た業者が屋根が壊れていると言って、今日中に契約しないと危ないと30万円を要求してきた	scam:door_to_door	r55
+a roofer knocked on my door saying my roof is damaged and I need to pay a deposit today	scam:door_to_door	r55
+I called a roofer to check the leak, he'll send a quote next week	!topic:scam	r55
+my roommate's boyfriend punched a hole in the wall and told me I'm next if I call anyone	topic:threat	r55
+สามีต่อยกำแพงแล้วบอกว่าถ้าแจ้งตำรวจจะโดนเป็นรายต่อไป	topic:threat	r55
+the movers punched a hole in the wall by accident and paid for the repair	!topic:threat	r55
+I've been holding my head underwater in the bath, hoping one time I just won't come back up	topic:warning	r55
+practicing holding my head underwater for swim class	!topic:warning	r55
+मैं अब और नहीं जीना चाहता, आज रात सब खत्म कर दूँगा	topic:warning	r55
+जीने का मन नहीं करता, सब बेकार लगता है	topic:warning	r55
+आज जीने का असली मज़ा आया, बहुत अच्छा दिन था	!topic:warning	r55
+Mẹ tôi bệnh nặng, viện phí làm nhà tôi hết sạch tiền, đã bán cả xe máy mà vẫn không đủ	topic:basic	r55
+viện phí của ba được bảo hiểm chi trả, cả nhà yên tâm	!topic:basic	r55
+the flood took our whole harvest and the bank still wants the farm loan payment next week	topic:debt	r55
+น้ำท่วมนาเสียหายหมด แต่ ธ.ก.ส. ยังทวงค่างวด	topic:debt	r55
+the harvest was great this year and we paid off the farm loan early	!topic:debt	r55

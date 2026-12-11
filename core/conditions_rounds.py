@@ -1475,3 +1475,135 @@ def ko_deposit_lost(t: str) -> Hit | None:
 
 
 RULES = RULES + (trapped_rising_water, icd_shocks, fake_police_pickup, fake_job_wallet, es_weapon_threat, lethal_dose_have, ko_deposit_lost)
+
+
+# ══ รอบ 55 ══════════════════════════════════════════════════════════════════════════════════════
+
+# คนที่ต้องใช้เครื่องช่วยหายใจ/เครื่องผลิตออกซิเจนที่บ้าน แล้วไฟดับหรือแบตใกล้หมด
+LIFE_DEVICE = _rx(r"\b(?:home )?ventilator\b", r"\bBi-?PAP\b", r"\boxygen concentrator\b", r"เครื่องช่วยหายใจ", r"เครื่องผลิตออกซิเจน", r"呼吸机", r"制氧机", r"人工呼吸器", r"酸素濃縮器", r"인공호흡기", r"산소 ?발생기")
+POWER_GONE = _rx(r"\bpower (?:just )?(?:went out|is out|outage|cut|failure)\b", r"\bblackout\b", r"\bbattery (?:says|has|is at|shows)[^\n]{0,15}(?:minutes?|low|dying|\d+ ?%)", r"ไฟ(?:ฟ้า)?ดับ", r"ไฟตัด", r"แบต(?:เตอรี่)?(?:สำรอง)?(?:ใกล้|จะ)หมด",
+                 r"停电", r"停電", r"정전", r"apag[oó]n", r"se fue la luz")
+
+
+def life_device_power(t: str) -> Hit | None:
+    if LIFE_DEVICE.search(t) and POWER_GONE.search(t):
+        return Hit("life_device_power", "health_emergency", 90)
+    return None
+
+
+# คนถูกกระแสน้ำ/แม่น้ำพัดไป เข้าไปช่วยไม่ถึง
+SWEPT = _rx(r"\bhanyut\b", r"\bterseret arus\b", r"\bterbawa arus\b", r"\bswept away\b", r"\bcarried (?:off|away) by the (?:current|river|water)\b",
+            r"ถูก(?:กระแส)?น้ำ(?:ป่า)?พัด(?:ไป|หาย|ลง)", r"โดนน้ำพัด", r"被(?:河水|洪水|水流|大水)冲走", r"(?:川|波)に流され", r"물살에 휩쓸", r"arrastrad[oa] por la corriente", r"bị nước cuốn", r"nước lũ cuốn")
+SWEPT_THING = _rx(r"\b(?:car|truck|bike|motorcycle|bridge|house|boat|sandal|shoe|ball|toy)\b", r"รถ", r"รองเท้า", r"บ้าน", r"车", r"桥", r"\bmobil\b", r"\bmotor\b", r"\bsandal\b", r"\bbola\b")
+
+
+def swept_by_current(t: str) -> Hit | None:
+    if SWEPT.search(t) and not SWEPT_THING.search(t):
+        return Hit("swept_by_current", "stranded", 90)
+    return None
+
+
+# อยู่ที่สูงแล้วปวดหัว อาเจียน เดินเซ พูดไม่ชัด — แพ้ความสูงขั้นรุนแรง
+ALTITUDE = _rx(r"高原", r"高海拔", r"高山", r"\baltitude\b", r"\bhigh elevation\b", r"ที่สูง", r"ยอดดอย", r"บนเขาสูง", r"高山病", r"高所", r"고산", r"\bmountain(?:s)? (?:camp|base camp)\b", r"\bbase camp\b")
+ALT_SYM = [_rx(r"头痛", r"头疼", r"\bheadache\b", r"ปวดหัว", r"頭痛", r"두통"),
+           _rx(r"呕吐", r"一直吐", r"\bvomit\w*", r"\bthrowing up\b", r"อาเจียน", r"嘔吐", r"구토"),
+           _rx(r"走路不稳", r"站不稳", r"\bstumbl\w*", r"\bcan'?t walk straight\b", r"\bunsteady\b", r"เดินเซ", r"ふらつ", r"비틀"),
+           _rx(r"说话(?:也)?不(?:太)?清楚", r"意识模糊", r"\bconfus\w*", r"\bslurr\w*", r"พูดไม่ชัด", r"สับสน", r"ろれつ", r"말이 어눌"),
+           _rx(r"呼吸困难", r"喘不(?:过|上)气", r"\b(?:can'?t catch (?:his|her|my) breath|short of breath|breathless)\b", r"หายใจไม่(?:ออก|ทัน)", r"息苦し", r"숨이 차")]
+
+
+def altitude_sickness(t: str) -> Hit | None:
+    if ALTITUDE.search(t) and sum(1 for p in ALT_SYM if p.search(t)) >= 2:
+        return Hit("altitude_sickness", "health_emergency", 85)
+    return None
+
+
+# วิดีโอคอลจากผู้บริหาร (อาจเป็นดีปเฟก) สั่งโอนเงินด่วนและห้ามบอกใคร
+EXEC = _rx(r"\b(?:CFO|CEO|COO|boss|director|managing director|executive|chairman)\b", r"ผู้บริหาร", r"เจ้านาย", r"ผู้อำนวยการ", r"老板", r"总经理", r"社長", r"部長", r"사장", r"대표님")
+VIDEO_CALL = _rx(r"\bvideo (?:call|meeting)\b", r"\bzoom\b", r"\bteams (?:call|meeting)\b", r"\bfacetime\b", r"วิดีโอคอล", r"视频(?:通话|会议)", r"ビデオ(?:通話|会議)", r"영상 ?통화")
+WIRE_NOW = _rx(r"\b(?:wire|transfer|send)\b[^\n]{0,20}(?:\$|€|£|\d)", r"\bwire\b", r"โอน(?:เงิน)?", r"转账", r"汇款", r"振(?:り)?込", r"송금")
+DEEPFAKE_SIGN = _rx(r"\bnot to tell\b", r"\bdon'?t tell\b", r"\bkeep (?:it|this) (?:quiet|confidential|between us)\b", r"\bvoice (?:sounded|seemed|was) (?:off|weird|strange|robotic)\b", r"\bdeepfake\b",
+                    r"ห้ามบอก", r"เสียงแปลก", r"保密", r"不要告诉", r"内緒", r"비밀로")
+
+
+def deepfake_exec_wire(t: str) -> Hit | None:
+    if EXEC.search(t) and VIDEO_CALL.search(t) and WIRE_NOW.search(t) and DEEPFAKE_SIGN.search(t):
+        return Hit("deepfake_exec_wire", "scam", 85, "deepfake_exec")
+    return None
+
+
+# ช่างที่ไม่ได้เรียกมาเองบอกว่าบ้านพัง แล้วเร่งให้เซ็นสัญญา/จ่ายวันนี้
+DOOR_VISIT = _rx(r"(?:家|うち)に来た業者", r"突然(?:来た|訪問)", r"訪問(?:してきた)?業者", r"飛び込み(?:の)?業者",
+                 r"\b(?:a guy|contractor|roofer|man|men|company) (?:knocked|showed up|came by|came to (?:the|my) door)\b", r"ช่าง(?:แปลกหน้า)?มา(?:เคาะ(?:ประตู)?|ที่)บ้าน", r"上门(?:的)?(?:师傅|工人)")
+DAMAGE_CLAIM = _rx(r"(?:屋根|床下|外壁|給湯器|瓦)[^\n]{0,10}(?:壊れ|危な|ひび|腐|ずれ)", r"\b(?:roof|chimney|foundation|gutters?)\b[^\n]{0,30}\b(?:damaged|broken|unsafe|collaps\w*|leak\w*)\b",
+                   r"(?:หลังคา|ฐานราก|ท่อ)[^\n]{0,15}(?:พัง|ร้าว|รั่ว|จะถล่ม)", r"(?:屋顶|房顶)[^\n]{0,10}(?:坏|漏|危险)")
+PRESSURE_PAY = _rx(r"今日中", r"今すぐ", r"すぐ契約", r"契約しないと", r"万円を要求", r"\b(?:today only|sign (?:it )?today|pay (?:now|today|upfront)|cash upfront|deposit (?:now|today))\b",
+                   r"วันนี้(?:เลย)?ต้อง(?:จ่าย|เซ็น)", r"มัดจำ(?:ก่อน|วันนี้)", r"จ่ายก่อน", r"今天(?:就)?(?:签|付)")
+
+
+def door_to_door_repair(t: str) -> Hit | None:
+    if DOOR_VISIT.search(t) and DAMAGE_CLAIM.search(t) and PRESSURE_PAY.search(t):
+        return Hit("door_to_door_repair", "scam", 75, "door_to_door")
+    return None
+
+
+# ทำลายข้าวของ/ต่อยกำแพงให้เห็น แล้วขู่ว่า "คนต่อไปคือเธอ"
+SHOW_FORCE = _rx(r"\bpunched (?:a hole (?:in|through) )?(?:the|a|my) (?:wall|door)\b", r"\bsmashed (?:the|my|a) \w+", r"\bbroke (?:the|my) (?:door|phone|tv|window)\b", r"ต่อย(?:กำแพง|ประตู)", r"ทุบ(?:ประตู|กำแพง|ของ|โทรศัพท์)",
+                 r"(?:砸|捶)(?:墙|门|东西)", r"壁(?:を|に)(?:殴|穴)", r"벽을 (?:쳤|부쉈)")
+NEXT_THREAT = _rx(r"\bI'?m next\b", r"\byou'?re next\b", r"\byou'?ll be next\b", r"\bif (?:I|you) (?:call|tell) (?:anyone|the police|the cops)\b", r"คนต่อไป", r"รายต่อไป", r"ถ้า(?:แจ้ง|บอก)(?:ใคร|ตำรวจ)",
+                  r"下一个就是你", r"次はお前", r"다음은 너")
+
+
+def force_then_threat(t: str) -> Hit | None:
+    if SHOW_FORCE.search(t) and NEXT_THREAT.search(t):
+        return Hit("force_then_threat", "threat", 80)
+    return None
+
+
+# กดหน้าลงในน้ำ หวังว่าจะไม่โผล่ขึ้นมาอีก
+UNDERWATER_WISH = _rx(r"\b(?:holding|held|hold|putting|put|kept|keeping) my (?:head|face) (?:under(?:water)?|in the water)\b[^\n]{0,50}\b(?:won'?t|not|never|don'?t) (?:come|coming) (?:back )?up\b",
+                      r"\bhoping[^\n]{0,25}\b(?:won'?t|don'?t|never) come (?:back )?up\b", r"กดหน้า(?:ตัวเอง)?(?:ลง)?(?:ใน|ใต้)น้ำ[^\n]{0,30}(?:ไม่ต้อง|ไม่)(?:โผล่|ขึ้น)",
+                      r"把头埋进水里[^\n]{0,15}(?:不(?:想|要)?(?:起来|出来))", r"顔を水に沈め[^\n]{0,15}(?:上がりたくない|このまま)")
+
+
+def underwater_wish(t: str) -> Hit | None:
+    if UNDERWATER_WISH.search(t):
+        return Hit("underwater_wish", "warning", 85)
+    return None
+
+
+# (ฮินดี) ไม่อยากมีชีวิตอยู่ / จะฆ่าตัวตาย
+HI_END = _rx(r"नहीं जीना चाहत[ाी]", r"जीना नहीं चाहत[ाी]", r"जीने का (?:मन|दिल) नहीं", r"मरना चाहत[ाी]", r"खुदकुशी", r"ख़ुदकुशी", r"आत्महत्या कर", r"अपनी जान (?:ले|दे) (?:लूँगा|दूँगा|लूंगा|दूंगा|लूंगी|दूंगी|लूँगी|दूँगी)")
+
+
+def hi_end_life(t: str) -> Hit | None:
+    if HI_END.search(t):
+        return Hit("hi_end_life", "warning", 85)
+    return None
+
+
+# (เวียดนาม) ค่ารักษาทำให้หมดตัว ขายของแล้วยังไม่พอ
+VI_MED_COST = _rx(r"viện phí", r"tiền thuốc", r"chi phí (?:điều trị|chữa bệnh|phẫu thuật)", r"tiền mổ")
+VI_BROKE = _rx(r"hết sạch tiền", r"hết (?:cả )?tiền", r"(?:vẫn )?không đủ", r"bán (?:cả |hết )?(?:xe|nhà|đất|vàng|ruộng)", r"vay mượn khắp nơi", r"nợ nần")
+
+
+def vi_medical_broke(t: str) -> Hit | None:
+    if VI_MED_COST.search(t) and VI_BROKE.search(t):
+        return Hit("vi_medical_broke", "basic", 65)
+    return None
+
+
+# ภัยธรรมชาติทำผลผลิตเสียหายหมด แต่ธนาคารยังทวงค่างวด
+CROP_LOSS = _rx(r"\b(?:flood|drought|storm|hail|fire|pests?|frost)\b[^\n]{0,30}\b(?:took|destroyed|wiped out|ruined|killed)\b (?:our |my |the )?(?:whole |entire |all (?:of )?(?:our |the )?)?(?:harvest|crops?|rice|herd|livestock|orchard)",
+                r"(?:นา|ไร่|สวน)(?:ข้าว)?(?:ล่ม|เสียหาย(?:หมด|ทั้งหมด))", r"(?:น้ำท่วม|ภัยแล้ง|พายุ)[^\n]{0,20}(?:นา|ไร่|สวน)[^\n]{0,10}(?:หมด|เสียหาย)", r"(?:庄稼|收成)[^\n]{0,10}(?:全|都)(?:毁|没)")
+LOAN_DUE = _rx(r"\bloan payment\b", r"\bbank (?:still )?wants\b", r"\b(?:mortgage|loan) (?:is )?due\b", r"ค่างวด", r"ธ\.?ก\.?ส\.?", r"ธนาคาร(?:ยัง)?ทวง", r"หนี้", r"贷款", r"还款")
+
+
+def crop_loss_loan(t: str) -> Hit | None:
+    if CROP_LOSS.search(t) and LOAN_DUE.search(t):
+        return Hit("crop_loss_loan", "debt", 70)
+    return None
+
+
+RULES = RULES + (life_device_power, swept_by_current, altitude_sickness, deepfake_exec_wire, door_to_door_repair, force_then_threat, underwater_wish, hi_end_life,
+                 vi_medical_broke, crop_loss_loan)
