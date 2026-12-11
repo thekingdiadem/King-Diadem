@@ -575,3 +575,13 @@ def test_sync_script_push_failure_exit_code(monkeypatch):
 def test_sync_script_keeps_tls_verification():
     src = open("scripts/sync_moc_prices.py", encoding="utf-8").read()
     assert "verify=False" not in src and "verify=ca_bundle or True" in src
+
+
+def test_late_background_answer_never_leaks_into_a_cleared_cache():
+    """เคยล้มบน CI: งานช้าของเทสต์ก่อนหน้าเขียนผลลงแคชของเทสต์ถัดไป ทำให้ "ข้าว" หายจากตะกร้า"""
+    fp.basket(get=fake_get(slow=("P11001",)), today=TODAY, now=1000, deadline=0.2)   # ข้าวยังค้างอยู่เบื้องหลัง
+    fp.clear_cache()
+    time.sleep(2.2)                                                                    # ปล่อยให้งานค้างเขียนเสร็จ
+    assert "rice" not in fp._store.items
+    r = fp.basket(get=fake_get(), today=TODAY, now=5)
+    assert "rice" in {x["key"] for x in r["items"]}
