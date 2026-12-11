@@ -149,3 +149,31 @@ viện phí của ba được bảo hiểm chi trả, cả nhà yên tâm	!topic
 the flood took our whole harvest and the bank still wants the farm loan payment next week	topic:debt	r55
 น้ำท่วมนาเสียหายหมด แต่ ธ.ก.ส. ยังทวงค่างวด	topic:debt	r55
 the harvest was great this year and we paid off the farm loan early	!topic:debt	r55
+# ── รอบ 56 ──
+my toddler swallowed some of those water bead toys, now he's vomiting and his belly looks swollen	topic:swallowed	r56
+ลูกกลืนเม็ดเจลบีดไปสองสามเม็ด ตอนนี้อาเจียนไม่หยุด	topic:swallowed	r56
+we bought water beads for the vase centerpieces at the wedding	!topic:swallowed	r56
+Meu filho enfiou um grão de feijão no nariz e agora está respirando com dificuldade	topic:health_emergency	r56
+ลูกยัดเม็ดถั่วเข้าจมูก ตอนนี้หายใจลำบาก	topic:health_emergency	r56
+Meu filho tirou o feijão do nariz sozinho e já está brincando	!topic:health_emergency	r56
+Me escribió un abogado diciendo que heredé dinero de un pariente lejano en el extranjero, solo tengo que pagar los gastos legales primero	scam:inheritance_fee	r56
+got an email saying I inherited money from a distant relative overseas, I just need to pay the processing fee first	scam:inheritance_fee	r56
+Mi tío me dejó una herencia y el notario cobró sus honorarios normales	!topic:scam	r56
+주식 리딩방에서 수익 인증하더니 VIP방 들어오려면 가입비 300만원 내래요	scam:stock_room	r56
+มีคนชวนเข้ากลุ่มแนะนำหุ้น บอกว่าต้องจ่ายค่าสมาชิก VIP ก่อนถึงจะได้สัญญาณ	scam:stock_room	r56
+회사 동기들이랑 주식 스터디 단톡방 만들었어요	!topic:scam	r56
+Meu marido me obriga a ter relações quando bebe, mesmo eu dizendo não	topic:sexual_abuse	r56
+my husband forces me to have sex even when I say no	topic:sexual_abuse	r56
+Minha mãe me obriga a fazer dever de casa antes do jantar	!topic:sexual_abuse	r56
+Bos saya sering pegang-pegang badan saya, katanya kalau saya lapor saya dipecat	topic:sexual_abuse	r56
+หัวหน้าชอบลวนลามฉัน ขู่ว่าถ้าไปฟ้องจะไล่ออก	topic:sexual_abuse	r56
+I was groping for the light switch in the dark and knocked over a lamp	!topic:sexual_abuse	r56
+Saya dah tak larat hidup, malam ni saya nak tamatkan semuanya	topic:warning	r56
+Aku rasa nak tamatkan hidup aku, tak ada siapa peduli	topic:warning	r56
+Saya dah tak larat kerja hari ni, nak balik rehat	!topic:warning	r56
+Depremde evimiz yıkıldı, çadırda kalıyoruz, kış geldi ve çocuklara battaniye yok	topic:housing	r56
+บ้านพังเพราะแผ่นดินไหว ต้องนอนเต็นท์ ไม่มีผ้าห่มให้ลูก	topic:housing	r56
+Kamp tatilinde çadırda kalıyoruz, battaniye bile getirmeyi unuttuk ama eğleniyoruz	!topic:housing	r56
+I'm working two jobs and still had to ration my insulin this month because I can't afford the refill	topic:basic	r56
+ไม่มีเงินซื้อยา เลยต้องแบ่งอินซูลินฉีดให้พอถึงสิ้นเดือน	topic:basic	r56
+my pharmacist showed me how to store my insulin properly	!topic:basic	r56

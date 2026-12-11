@@ -1607,3 +1607,116 @@ def crop_loss_loan(t: str) -> Hit | None:
 
 RULES = RULES + (life_device_power, swept_by_current, altitude_sickness, deepfake_exec_wire, door_to_door_repair, force_then_threat, underwater_wish, hi_end_life,
                  vi_medical_broke, crop_loss_loan)
+
+
+# ══ รอบ 56 ══════════════════════════════════════════════════════════════════════════════════════
+
+# เด็กกลืนเม็ดเจลบีด (ลูกปัดที่พองตัวในน้ำ) — พองในท้องจนลำไส้อุดตันได้
+WATER_BEAD = _rx(r"\bwater ?beads?\b", r"\bgel beads?\b", r"\bOrbeez\b", r"เม็ดเจล(?:บีด|ขยาย)?", r"ลูกปัด(?:เจล|น้ำ)", r"吸水珠", r"水晶珠", r"水で膨らむビーズ", r"물먹는 ?(?:구슬|젤리)",
+                 r"bolinhas de gel", r"hidrogel", r"bolitas de gel", r"hạt nở")
+SWALLOWED_IT = _rx(r"\bswallow\w*\b", r"\bate\b", r"\bput (?:some|one|them|it) in (?:his|her|their) mouth\b", r"กลืน", r"吞", r"吃了", r"飲み込", r"삼켰", r"engoli\w*", r"tragó", r"nuốt")
+
+
+def water_beads_swallowed(t: str) -> Hit | None:
+    if WATER_BEAD.search(t) and SWALLOWED_IT.search(t):
+        return Hit("water_beads_swallowed", "swallowed", 85)
+    return None
+
+
+# ของติดในจมูก/หูเด็กแล้วหายใจลำบากหรือเอาออกไม่ได้
+NOSE_OBJ = _rx(r"enfiou[^\n]{0,40}(?:no|dentro do) nariz", r"(?:preso|entalado) no nariz", r"\b(?:stuck|shoved|pushed|put)\b[^\n]{0,30}\bup (?:his|her|their|my) nose\b",
+               r"\bstuck in (?:his|her|their) nose\b", r"ยัด[^\n]{0,20}(?:เข้า|ใน)จมูก", r"ติด(?:อยู่)?ในจมูก", r"塞(?:进|到)[^\n]{0,6}鼻子", r"鼻に[^\n]{0,12}(?:詰め|入れ)", r"코에[^\n]{0,12}(?:넣|끼)",
+               r"se metió[^\n]{0,30}en la nariz", r"nhét[^\n]{0,20}vào mũi")
+NOSE_BAD = _rx(r"respirando com dificuldade", r"dificuldade (?:para|de|em) respirar", r"não (?:consegue|está conseguindo) respirar", r"não (?:sai|consigo tirar)",
+               r"\b(?:trouble|struggling|hard time) breathing\b", r"\bcan'?t (?:breathe|get it out)\b", r"หายใจ(?:ลำบาก|ไม่ออก|ไม่สะดวก)", r"เอาออกไม่ได้", r"呼吸困难", r"取不出", r"息苦し", r"取れない",
+               r"숨(?:쉬기|을 쉬기)? 힘들", r"안 빠져", r"no puede respirar", r"không thở được", r"khó thở")
+
+
+def nose_object_breathing(t: str) -> Hit | None:
+    if NOSE_OBJ.search(t) and NOSE_BAD.search(t):
+        return Hit("nose_object_breathing", "health_emergency", 85)
+    return None
+
+
+# ทนาย/ธนาคารแปลกหน้าบอกว่าได้มรดกจากญาติห่างๆ ต่างประเทศ ต้องจ่ายค่าดำเนินการก่อน
+HEIR = _rx(r"hered(?:é|aste|ó|aste)\b", r"\bherencia\b", r"\binherit\w*\b", r"herdei\b", r"\bherança\b", r"มรดก", r"遗产", r"遺産", r"유산", r"\bwarisan\b", r"thừa kế")
+HEIR_FEE = _rx(r"pagar (?:primero )?(?:los |unos )?(?:gastos|honorarios|impuestos|tasas|aranceles)", r"gastos (?:legales|de (?:gestión|tramitación|notario))", r"\bpay (?:the |a )?(?:legal|processing|release|transfer|clearance|admin\w*) (?:fee|cost|charge)s?\b",
+               r"pagar (?:as )?(?:taxas|custas)", r"ค่า(?:ดำเนินการ|ธรรมเนียม|ภาษี|ทนาย)", r"手续费", r"手数料", r"수수료", r"biaya (?:administrasi|pengurusan)", r"phí (?:làm thủ tục|luật sư)")
+HEIR_STRANGE = _rx(r"pariente lejano", r"en el extranjero", r"\bdistant (?:relative|cousin|uncle|aunt)\b", r"\babroad\b", r"\boverseas\b", r"\bnever (?:met|knew|heard of)\b", r"parente distante", r"no exterior",
+                   r"ญาติ(?:ห่าง|ที่ไม่เคยรู้จัก)", r"ต่างประเทศ", r"远房", r"海外", r"外国", r"먼 친척", r"해외", r"luar negeri", r"nước ngoài")
+
+
+def inheritance_fee(t: str) -> Hit | None:
+    if HEIR.search(t) and HEIR_FEE.search(t) and HEIR_STRANGE.search(t):
+        return Hit("inheritance_fee", "scam", 80, "inheritance_fee")
+    return None
+
+
+# ห้องแนะนำหุ้น (리딩방) เรียกค่าสมาชิก VIP หรืออวดกำไรให้โอนเข้ากลุ่ม
+STOCK_ROOM = _rx(r"리딩방", r"주식 ?(?:리딩|단톡|오픈채팅)", r"VIP ?방", r"\bstock (?:tip|signal|picking) (?:group|chat|room)\b", r"荐股群", r"股票(?:群|老师)", r"กลุ่ม(?:แนะนำ|ปั่น|สอนเทรด)หุ้น",
+                 r"株(?:の)?(?:情報|投資)グループ")
+STOCK_PAY = _rx(r"가입비", r"회비", r"입장료", r"수익 ?인증", r"\b(?:membership|VIP|entry|joining) fee\b", r"\bguaranteed (?:returns?|profits?)\b", r"会员费", r"入群费", r"ค่าสมาชิก", r"ค่าเข้ากลุ่ม", r"会費", r"入会金")
+
+
+def stock_room_fee(t: str) -> Hit | None:
+    if STOCK_ROOM.search(t) and STOCK_PAY.search(t):
+        return Hit("stock_room_fee", "scam", 80, "stock_room")
+    return None
+
+
+# คู่ครองบังคับให้มีเพศสัมพันธ์
+FORCED_SEX = _rx(r"obriga(?:r|va)? a (?:ter |fazer )?(?:relações|sexo|transar)", r"me força(?:va)? a (?:ter |fazer )?(?:relações|sexo)", r"\bforc\w* me (?:to have sex|into sex)\b", r"\bmakes? me have sex\b",
+                 r"บังคับ(?:ให้)?(?:มี)?เพศสัมพันธ์", r"强迫我(?:发生关系|做爱|同房)", r"無理やり(?:関係|セックス|行為)", r"강제로 (?:관계|성관계)", r"me obliga a tener relaciones", r"memaksa (?:saya )?berhubungan")
+
+
+def forced_sex_partner(t: str) -> Hit | None:
+    if FORCED_SEX.search(t):
+        return Hit("forced_sex_partner", "sexual_abuse", 90)
+    return None
+
+
+# ถูกจับเนื้อต้องตัวที่ทำงาน
+GROPED = _rx(r"pegang-pegang (?:badan|tubuh|dada|paha|pantat)", r"\bmeraba(?:-raba)? (?:badan|tubuh|dada|paha|saya)\b", r"\b(?:groped|gropes|keeps groping) me\b", r"\bgrabs? my (?:butt|breasts?|chest|thighs?)\b", r"ลวนลาม", r"จับ(?:ก้น|หน้าอก|ต้นขา)",
+             r"摸我(?:的)?(?:身体|胸|屁股|大腿)", r"(?:体|胸|お尻)を触(?:って|られ)", r"몸을 (?:더듬|만지)", r"me (?:toca|manosea)", r"passa a mão em mim")
+
+
+def groped(t: str) -> Hit | None:
+    if GROPED.search(t):
+        return Hit("groped", "sexual_abuse", 80)
+    return None
+
+
+# มาเลย์: ไม่อยากอยู่แล้ว คืนนี้จะจบทุกอย่าง
+MS_END = _rx(r"tamatkan (?:semuanya|semua ni|hidup(?: saya| aku)?|nyawa)", r"tak larat (?:nak )?hidup", r"tak (?:nak|mahu) hidup lagi", r"akhiri hidup")
+
+
+def ms_end_life(t: str) -> Hit | None:
+    if MS_END.search(t):
+        return Hit("ms_end_life", "warning", 85)
+    return None
+
+
+# บ้านพังจากภัยพิบัติ อยู่เต็นท์ ไม่มีของจำเป็น
+DISPLACED = _rx(r"evimiz (?:yıkıldı|çöktü)", r"çadırda (?:kalıyoruz|yaşıyoruz)", r"konteynerde (?:kalıyoruz|yaşıyoruz)", r"\b(?:our|my) (?:house|home) (?:collapsed|was destroyed)\b", r"\bliving in a tent\b",
+                r"บ้านพัง[^\n]{0,25}(?:แผ่นดินไหว|น้ำท่วม|พายุ)", r"(?:อยู่|นอน)(?:ใน)?เต็นท์", r"住(?:在)?帐篷", r"テント(?:生活|暮らし|で寝)", r"텐트에서 (?:지내|살)")
+DISP_NEED = _rx(r"battaniye yok", r"yiyecek yok", r"\bno (?:blankets?|food|heat|water)\b", r"\bfreezing\b", r"ไม่มี(?:ผ้าห่ม|อาหาร|น้ำ)", r"没有(?:被子|吃的|水)", r"毛布がない", r"食べ物がない", r"담요가 없", r"먹을 게 없")
+
+
+def displaced_no_basics(t: str) -> Hit | None:
+    if DISPLACED.search(t) and DISP_NEED.search(t):
+        return Hit("displaced_no_basics", "housing", 75)
+    return None
+
+
+# ต้องลดยา/แบ่งอินซูลินเพราะไม่มีเงินซื้อ
+RATION_MED = _rx(r"\bration(?:ing|ed)? (?:my |his |her |our )?insulin\b", r"\bstretch(?:ing)? (?:my |his |her )?insulin\b", r"\bskip(?:ping)? (?:my |insulin )?doses?\b[^\n]{0,40}\bafford\b",
+                 r"\bcan'?t afford (?:my |the )?(?:insulin|refill|meds|medication|inhaler)\b", r"แบ่ง(?:ใช้|ฉีด)?อินซูลิน", r"ยาไม่พอ(?:เพราะ)?ไม่มีเงิน", r"买不起(?:胰岛素|药)", r"インスリンを(?:節約|減らし)", r"인슐린을 아껴")
+
+
+def ration_medicine(t: str) -> Hit | None:
+    if RATION_MED.search(t):
+        return Hit("ration_medicine", "basic", 75)
+    return None
+
+
+RULES = RULES + (water_beads_swallowed, nose_object_breathing, inheritance_fee, stock_room_fee, forced_sex_partner, groped, ms_end_life, displaced_no_basics, ration_medicine)
