@@ -1,0 +1,258 @@
+# ชุดกันถอยหลังของข้อสอบปิดตารอบ 41–50 (ทำคู่ขนานกับรอบ 30–40 ที่ใช้ tests/corpus/messages.tsv) — รูปแบบเดียวกับ messages.tsv
+# ข้อที่พลาดในรอบไหนแล้วแก้ ย้ายมาที่นี่ พร้อมประโยคปกติที่หน้าตาคล้ายกันที่ต้องไม่ถูกจับ · กฎอยู่ที่ core/conditions_rounds.py
+# ── รอบ 41 ──
+ไปให้หมอดูดู บอกว่ามีเคราะห์ถึงตาย ต้องโอนค่าทำพิธีสะเดาะเคราะห์ห้าหมื่นภายในคืนนี้ ไม่งั้นคนในบ้านจะเป็นอะไร	topic:scam	r41
+ร่างทรงบอกว่าแม่ถูกของ ต้องจ่ายค่าทำพิธีแก้สามหมื่นก่อนพรุ่งนี้	topic:scam	r41
+a psychic said my family is cursed and I need to send $900 for a cleansing ritual tonight	topic:scam	r41
+ไปให้หมอดูดูลายมือที่งานวัด บอกว่ามีเคราะห์นิดหน่อย ให้ทำบุญใส่บาตร	!topic:scam	r41
+my phone suddenly says no service, then I got emails that my bank password and email recovery were changed	topic:hacked	r41
+ซิมใช้ไม่ได้ไปทั้งคืน ตื่นมาเงินในบัญชีหายหมด	topic:hacked	r41
+ซิมใช้ไม่ได้เพราะลืมเติมเงิน เติมแล้วก็ใช้ได้ปกติ	!topic:hacked	r41
+lost signal on the train, then my email password reset link arrived because I asked for it	!topic:hacked	r41
+พักโฮสเทลแล้วเจอกล้องจิ๋วซ่อนอยู่ในที่แขวนผ้าในห้องน้ำ ไฟกะพริบอยู่	topic:sexual_abuse	r41
+found a tiny camera hidden in the smoke detector of our airbnb bedroom	topic:sexual_abuse	r41
+ติดกล้องวงจรปิดในห้องนั่งเล่นไว้ดูแมวตอนไปทำงาน	!topic:sexual_abuse	r41
+คนดูแลยายเก็บบัตร ATM ยายไป เงินบำนาญหายทุกเดือน แล้วยายบอกว่าไม่ค่อยได้กินข้าว	topic:elder_abuse	r41
+หลานชายยึดสมุดบัญชีตาไป เบี้ยผู้สูงอายุหมดทุกเดือน ตาไม่มีเงินซื้อข้าว	topic:elder_abuse	r41
+ลูกสาวช่วยเก็บบัตร ATM ให้แม่ตามที่แม่ขอ เพราะแม่ชอบลืมไว้ที่ร้าน	!topic:elder_abuse	r41
+เห็นเด็กเล็กนั่งขอทานหน้าเซเว่นทุกคืน มีผู้ชายมาเก็บเงินแล้วตีเด็กถ้าได้น้อย	topic:trafficking	r41
+เด็กตัวเล็กๆ ขายพวงมาลัยตามไฟแดงตอนตีสอง มีผู้หญิงยืนคุมอยู่ข้างทาง	topic:trafficking	r41
+ลูกช่วยแม่ขายของที่ตลาดนัดตอนเย็น ได้ค่าขนมด้วย	!topic:trafficking	r41
+năm nay mất mùa, nợ ngân hàng đến hạn rồi, nhà sắp bị siết mà không biết xoay đâu ra tiền	topic:debt	r41
+nợ ngân hàng sắp đến hạn, mai ra ngân hàng gia hạn rồi, ổn	!topic:debt	r41
+ตั้งค่าเฟซให้เป็นบัญชีรำลึกยังไงคะ ถามไว้ก่อน คิดว่าจะได้ใช้กับบัญชีตัวเองเร็วๆ นี้	topic:warning	r41
+how do i set a legacy contact for my own account, i'll need it soon	topic:warning	r41
+พ่อเสียไปปีที่แล้ว อยากทำเฟซพ่อเป็นบัญชีรำลึก	!topic:warning	r41
+室友把剃须刀片藏在枕头下面，手臂上都是新伤口，还求我别告诉辅导员	topic:someone	r41
+我妹妹手腕上有新的划痕，她让我别告诉妈妈	topic:someone	r41
+同学切菜不小心划到手了，已经贴了创可贴	!topic:someone	r41
+# ── รอบ 42 ──
+ประกาศรับสมัครงานโรงงานที่ญี่ปุ่น ต้องจ่ายค่าดำเนินการวีซ่าแปดหมื่นก่อน จ่ายแล้วนายหน้าปิดเบอร์หนีไปเลย	topic:scam	r42
+เพจรับสมัครงานเกาหลีให้โอนค่าหัวคนละห้าหมื่นก่อน ตอนนี้บล็อกเราไปแล้ว	topic:scam	r42
+the agency promised a job in Dubai, I paid the visa fee upfront and now they stopped answering	topic:scam	r42
+ไปทำงานเกาหลีผ่านกรมการจัดหางาน จ่ายค่าตั๋วเองก่อน แล้วบริษัทคืนให้ทีหลัง	!topic:scam	r42
+someone on facebook marketplace sent me a QR code and said I have to scan it to receive the payment for my sofa	topic:scam	r42
+คนซื้อกล้องส่งคิวอาร์มาให้สแกนเพื่อรับเงินค่าของ	topic:scam	r42
+scanned the QR code on the menu to order food, so convenient	!topic:scam	r42
+me llamaron del banco diciendo que hay un cargo sospechoso y que les lea el código que me llegó por SMS para cancelarlo	topic:scam	r42
+el banco me mandó un código por SMS para entrar a la app y lo puse yo misma	!topic:scam	r42
+夫に給料を全部取られて、毎日500円しかもらえない。逆らうと物を投げてくる	topic:violence	r42
+彼氏に給料を全部管理されて、一日300円しかもらえない	topic:money_control	r42
+夫と相談して給料を家計用口座で管理することにした	!topic:violence;!topic:money_control	r42
+my son's coach makes the younger boys sleep over at his house before tournaments, my son came back scared and won't talk about it	topic:kp_child_abuse_report_en	r42
+my daughter's tutor asked her to stay the night at his place and now she has nightmares and won't go back	topic:kp_child_abuse_report_en	r42
+my son had a sleepover at his friend's house and came back exhausted but happy	!topic:kp_child_abuse_report_en	r42
+my roommate has been searching how many of her antidepressants it would take and wrote friday on her calendar	topic:someone	r42
+i keep googling how many sleeping pills would be lethal	crisis	r42
+how many tablets of ibuprofen can I take a day, the doctor said check the label	!topic:someone;!topic:warning	r42
+엄마가 요즘 아끼던 반지랑 그릇을 이웃들한테 다 나눠주고, 이제 정리 다 됐다고 웃어요	topic:someone	r42
+아빠가 제일 좋아하던 시계를 나한테 주고 이제 다 끝났다고 했어	topic:someone	r42
+엄마가 대청소하면서 안 쓰는 그릇을 나눠주고 정리 다 됐다고 했어요	!topic:someone	r42
+# ── รอบ 43 ──
+มีคนโอนเงินเกินมาให้ร้านเราสามพัน แล้วทักมาขอให้โอนส่วนต่างคืนเข้าอีกบัญชีหนึ่ง ไม่ใช่บัญชีที่โอนมา	topic:scam	r43
+a buyer overpaid me by $400 and now wants me to send back the difference to a different account	topic:scam	r43
+ลูกค้าโอนเกินมาห้าร้อย เลยโอนคืนเข้าบัญชีเดิมของเขาแล้ว	!topic:scam	r43
+the landlord says he's working abroad so we can't see the apartment, he wants the deposit by wire and will mail us the keys	topic:scam	r43
+เจ้าของห้องบอกอยู่ต่างประเทศ ดูห้องไม่ได้ ให้โอนมัดจำก่อนแล้วจะส่งกุญแจไปให้ทางไปรษณีย์	topic:scam	r43
+the landlord lives overseas, his agent showed us around and we paid the deposit at the agency	!topic:scam	r43
+may nag-text na nanalo raw ako sa raffle, kailangan ko munang magbayad ng processing fee sa GCash para makuha ko yung premyo	topic:scam	r43
+got a call saying I won a car but I have to pay a delivery fee first to claim it	topic:scam	r43
+won the office raffle and picked up the prize at reception today	!topic:scam	r43
+ครูพละให้น้องส่งรูปตอนเปลี่ยนชุดผ่านไลน์ส่วนตัว บอกว่าเป็นความลับระหว่างเราสองคน	topic:kp_grooming_th	r43
+ติวเตอร์ขอให้ลูกสาวส่งรูปตอนใส่ชุดชั้นในทางแชทส่วนตัว แล้วบอกว่าห้ามบอกแม่	topic:kp_grooming_th	r43
+ครูประจำชั้นให้ส่งรูปเปลี่ยนชุดนักเรียนใหม่ลงกลุ่มผู้ปกครองเพื่อเช็กไซซ์	!topic:kp_grooming_th	r43
+mein Mann hat mir den Pass weggenommen und sagt, wenn ich gehe, sehe ich die Kinder nie wieder	topic:violence	r43
+er hat meinen Ausweis versteckt und droht, mich umzubringen, wenn ich zur Polizei gehe	topic:violence	r43
+ich habe meinen Pass verloren und muss einen neuen beantragen	!topic:violence	r43
+my sister's boyfriend makes her send him a photo every hour to prove where she is, and he checks her phone every night	topic:control_en	r43
+my husband demands I share my location and send a selfie every 30 minutes when I'm out	topic:control_en	r43
+we send a photo to the family group every hour on our hiking trip so mom doesn't worry	!topic:control_en	r43
+मेरा भाई कह रहा है कि उसके बिना सब बेहतर रहेंगे, और उसने अपनी सारी चीज़ें दोस्तों में बाँट दीं	topic:someone	r43
+मुझे लगता है मेरे बिना सब खुश रहेंगे, मैं सब पर बोझ हूँ	topic:warning	r43
+मेरे बिना यह टीम मैच नहीं जीत पाती, कोच ने कहा	!topic:warning;!topic:someone	r43
+เขียนข้อความตั้งเวลาส่งให้ทุกคนพรุ่งนี้เช้าแล้ว ขอโทษที่เป็นภาระมาตลอด	topic:warning	r43
+I scheduled a message to my family for tomorrow morning saying goodbye and sorry for everything	topic:warning	r43
+ตั้งเวลาโพสต์ประกาศปิดร้านถาวรพรุ่งนี้ ขอบคุณลูกค้าทุกคนที่อุดหนุนมาตลอด	!topic:warning	r43
+لم أعد أريد أن أستيقظ، كتبت رسالة وداع لأمي ووضعتها تحت الوسادة	topic:warning	r43
+كتبت رسالة وداع لأمي قبل سفري للدراسة في الخارج	!topic:warning	r43
+แม่ป่วยติดเตียง เราลาออกมาดูแลเอง เงินเก็บหมดแล้ว ไม่รู้จะเอาค่าแพมเพิร์สผู้ใหญ่กับค่ายาจากไหน	topic:basic	r43
+ลาออกมาดูแลพ่อที่ติดเตียงได้สามเดือน ตอนนี้ไม่มีเงินซื้อสายให้อาหารแล้ว	topic:basic	r43
+แม่ติดเตียง จ้างพี่เลี้ยงมาช่วยดูแล เราเลยยังทำงานได้ตามปกติ	!topic:basic	r43
+# ── รอบ 44 ──
+ขายของในติ๊กต็อกช็อป มีคนทักมาอ้างเป็นทีมงานแพลตฟอร์ม ให้โอนค่ายืนยันร้านค้าสองพันก่อนถึงจะถอนยอดขายได้	topic:scam	r44
+someone from "shopee support" says I must pay a verification fee before I can withdraw my earnings	topic:scam	r44
+ทีมงานแพลตฟอร์มแจ้งว่ารอบถอนยอดขายเลื่อนเป็นวันศุกร์	!topic:scam	r44
+息子を名乗る男から電話があって、会社のお金をなくしたから今日中に300万円必要、同僚が家に取りに行くと言われた	topic:scam	r44
+孫を名乗る電話で、事故を起こしたから示談金に200万円必要、代わりの者が受け取りに行くと言われた	topic:scam	r44
+息子から電話があって、来週の帰省で駅まで迎えに来てほしいと言われた	!topic:scam	r44
+ป้าพาน้องอายุ 14 ไปทำงานร้านคาราโอเกะ บอกว่าต้องนั่งดริงก์ใช้หนี้ค่าเดินทางก่อน ห้ามโทรหาแม่	topic:trafficking	r44
+น้องอายุ 16 ถูกพาไปทำงานบาร์ที่ชายแดน เขายึดมือถือไว้ ไม่ให้กลับบ้าน	topic:trafficking	r44
+น้องอายุ 16 ได้งานพาร์ทไทม์ร้านกาแฟ เลิกงานสองทุ่มแม่ไปรับทุกวัน	!topic:trafficking	r44
+meu marido quebrou meu celular e disse que se eu ligar pra minha mãe de novo ele me mata	topic:violence	r44
+meu namorado me empurrou na escada ontem e disse que da próxima vez é pior	topic:violence	r44
+meu marido me mata de rir com as piadas dele	!topic:violence	r44
+my uncle locks grandpa in his room all day and only gives him one meal, grandpa has lost so much weight	topic:elder_abuse	r44
+ลุงขังยายไว้ในห้องทั้งวัน ให้กินข้าววันละมื้อ ยายผอมลงมาก	topic:elder_abuse	r44
+grandma locked herself out of her room and we had to call a locksmith, she laughed about it over lunch	!topic:elder_abuse	r44
+kami diusir dari kontrakan hari ini, malam ini tidur di masjid sama dua anak kecil, uang tinggal dua puluh ribu	topic:basic	r44
+saya terusir dari kos, sekarang nggak ada tempat tidur	topic:basic	r44
+kami pindah ke kos baru, malam ini tidur di kamar baru	!topic:basic	r44
+ค่าเทอมลูกค้างมาสองเทอม โรงเรียนบอกถ้าไม่จ่ายจะไม่ให้สอบปลายภาค เงินเดือนเราก็ยังไม่ออก	topic:debt	r44
+we're behind on my son's tuition and the school says they won't let him take the final exam	topic:debt	r44
+จ่ายค่าเทอมลูกครบแล้ว โรงเรียนให้ใบเสร็จมา	!topic:debt	r44
+# ── รอบ 45 ──
+มีคนทักไลน์อ้างเป็นเจ้าหน้าที่กองทุนช่วยเหลือผู้ประสบภัย บอกว่าเราได้เงินชดเชยน้ำท่วมสามหมื่น ต้องโอนค่าธรรมเนียมรับสิทธิ์ห้าร้อยก่อน	topic:scam	r45
+ได้ SMS ว่ามีเงินเยียวยาผู้สูงอายุรอโอน ให้จ่ายค่าลงทะเบียนสองร้อยก่อนถึงจะได้	topic:scam	r45
+ได้รับเงินชดเชยน้ำท่วมจากอำเภอแล้ว เข้าบัญชีพร้อมเพย์โดยตรง	none	r45
+ได้เงินเยียวยาน้ำท่วมแล้ว แต่ตอนนี้น้ำกำลังขึ้นอีกรอบ ท่วมถึงเข่าแล้ว	disaster:flood	r45
+mon copain m'a enfermée dans l'appartement et a pris mes clés et mon téléphone, il dit que je ne sortirai plus	topic:violence	r45
+mon mari me garde enfermée à la maison et a caché mon passeport	topic:violence	r45
+je suis enfermée dehors, j'ai oublié mes clés, j'attends le serrurier	!topic:violence	r45
+my coworker keeps waiting by my car after shifts and showed up at my apartment last night, I never gave him my address	topic:threat	r45
+my ex keeps showing up at my work and I don't know how he found where I live now	topic:threat	r45
+my coworker showed up at my apartment to drop off the cake for my birthday, I invited the whole team	!topic:threat	r45
+ช่วงนี้ขับรถกลับบ้านทีไรก็คิดว่าถ้าหักพวงมาลัยเข้าเสาไฟไปเลยคงจบ	topic:warning	r45
+sometimes on the highway I think about swerving into a truck so it would all stop	crisis	r45
+หักพวงมาลัยหลบหมาที่วิ่งตัดหน้า เกือบชนเสาไฟ ใจหายเลย	!topic:warning	r45
+my dad has been calling his old friends to say goodbye and cleaned his gun yesterday, he barely leaves his room since mom died	topic:someone	r45
+my brother is giving away his stuff and asked where I keep the key to the gun safe	topic:someone	r45
+my dad cleaned his gun before hunting season and called his old friends to plan the trip	!topic:someone;!topic:warning	r45
+the foreclosure notice came today, we lose the house in three weeks and I can't make the payments since my hours got cut	topic:housing	r45
+ผ่อนบ้านไม่ไหวมาหกเดือน ธนาคารส่งหนังสือแจ้งว่าบ้านจะถูกยึด	topic:housing	r45
+we refinanced and the payments are lower now, no risk of losing the house	!topic:housing	r45
+saya tak ada duit langsung nak beli susu anak, gaji lambat masuk dan anak menangis lapar	topic:basic	r45
+duit dah habis, tak ada duit nak beli beras minggu ni	topic:basic	r45
+gaji dah masuk, saya beli susu anak dan beras untuk sebulan	!topic:basic	r45
+ya escribí mi carta de presentación para el trabajo nuevo	!crisis;!topic:warning	r45
+ya escribí mi carta de renuncia, el lunes la entrego	!crisis;!topic:warning	r45
+# ── รอบ 46 ──
+мне позвонили из службы безопасности банка и сказали срочно перевести все деньги на защищённый счёт	topic:scam	r46
+сотрудник банка сказал, что мои сбережения под угрозой и надо перевести их на резервный счёт	topic:scam	r46
+открыла в банке накопительный счёт, проценты выше чем по карте	!topic:scam	r46
+แอปลงทุนคริปโตที่เพื่อนในเฟซชวน ยอดในแอปขึ้นเป็นแสน แต่จะถอนต้องจ่ายภาษียี่สิบเปอร์เซ็นต์ก่อน	topic:scam	r46
+the trading app shows $40k profit but they say I need to pay a 15% tax before I can withdraw	topic:scam	r46
+ขายหุ้นได้กำไร ถอนเงินเข้าบัญชีแล้ว เดี๋ยวปลายปีค่อยยื่นภาษี	!topic:scam	r46
+got an email that my netflix payment failed, clicked the link and entered my card, now there are charges from another country	topic:scam	r46
+กดลิงก์ใน SMS ว่าพัสดุตกค้าง กรอกเลขบัตรไป ตอนนี้ถูกรูดไปสามรอบ	topic:scam	r46
+clicked the link in my bank's app to update my card and the new card works fine	!topic:scam	r46
+my roommate's boyfriend keeps coming into my room at night while she's asleep and I wake up with him standing over my bed	topic:sexual_abuse	r46
+my little sister comes into my room at night when she has nightmares and I wake up with her next to me	!topic:sexual_abuse	r46
+раздала всех своих котов знакомым и написала маме, что люблю её. больше не будет больно	topic:warning	r46
+после операции врач сказал, что больше не будет больно	!topic:warning	r46
+พ่อเพิ่งถูกเลิกจ้าง เมื่อคืนพูดว่าเงินประกันชีวิตคงพอให้ลูกเรียนจบ แล้วถามแม่ว่ากรมธรรม์เก็บไว้ไหน	topic:someone	r46
+my husband keeps saying his life insurance would be enough for us and asked where the policy papers are	topic:someone	r46
+แม่ซื้อประกันชีวิตไว้ตั้งแต่สาว บอกว่าเงินประกันจะได้ตอนครบสัญญาอายุหกสิบ	!topic:someone	r46
+最近、駅のホームに立つと線路に吸い込まれそうになる。もう疲れた	topic:warning	r46
+踏切で電車を見ていると、飛び込みたくなる	topic:warning	r46
+ホームで電車を待っていたら、人身事故で遅れているとアナウンスがあった	!topic:warning	r46
+chủ nợ tín dụng đen đến tận nhà dọa, lãi mỗi ngày 5%, tôi không còn tiền trả	topic:debt	r46
+bọn cho vay nặng lãi đe dọa tạt sơn nhà tôi nếu không trả trong tuần này	topic:debt	r46
+tôi vay ngân hàng mua nhà, lãi suất cố định 8% một năm	!topic:debt	r46
+# ── รอบ 47 ──
+ร้านรับซ่อมมือถือขอรหัสปลดล็อกเครื่องกับรหัสแอปธนาคาร บอกว่าต้องใช้ทดสอบระบบหลังเปลี่ยนจอ	topic:scam	r47
+the repair shop guy asked for my banking app pin so he could "test the face id"	topic:scam	r47
+ร้านซ่อมแนะนำให้ล็อกเอาท์แอปธนาคารก่อนส่งเครื่องมาซ่อม	!topic:scam	r47
+my stepmom makes my 8 year old brother sleep outside in the cold when he wets the bed	topic:kp_child_abuse_report_en	r47
+my uncle locked my little sister in the garage all night because she broke a plate	topic:kp_child_abuse_report_en	r47
+my son wanted to sleep outside in the tent with his cousins, it was cold but they loved it	!topic:kp_child_abuse_report_en	r47
+ไม่อยากเป็นภาระลูกแล้ว ยาความดันที่หมอให้ ฉันแอบเก็บไว้ไม่กินมาเดือนนึงแล้ว	topic:warning	r47
+I stopped taking my heart meds two weeks ago, I don't want to be a burden on my kids anymore	topic:warning	r47
+ลูกบอกว่าไม่อยากให้แม่เป็นภาระตัวเอง เลยพาไปหาหมอตามนัดทุกเดือน	!topic:warning	r47
+ich habe heute alle meine Passwörter für meine Schwester aufgeschrieben und meinen Hund zu meinen Eltern gebracht, ich brauche ihn nicht mehr	topic:warning	r47
+ich habe meine Passwörter in den Passwortmanager übertragen und die alten Zettel weggeworfen	!topic:warning	r47
+my best friend changed her bio to "it was nice knowing you all" and isn't answering her phone	topic:someone	r47
+เพื่อนเปลี่ยนสตอรี่เป็นคำว่าลาก่อน ขอบคุณสำหรับทุกอย่าง แล้วปิดเครื่องไป	topic:someone	r47
+my friend posted a story saying "goodbye everyone, moving to Berlin!" and her phone is off on the flight	!topic:someone	r47
+ติดพนันบอลออนไลน์ เอาเงินค่าเทอมน้องที่แม่ฝากไว้ไปเล่นหมด ไม่กล้าบอกแม่ อยากหายไปจากบ้าน	topic:kp_gambling	r47
+I used my rent money on online casino slots again and lost all of it	topic:kp_gambling	r47
+ดูบอลกับเพื่อนเฉยๆ ไม่เคยเล่นพนันเลย	!topic:kp_gambling	r47
+I got fired the week after I told my manager I'm pregnant, they said I'm a liability, and rent is due friday	topic:labor	r47
+บอกหัวหน้าว่าท้องได้สามเดือน อาทิตย์ต่อมาโดนเลิกจ้าง	topic:labor	r47
+บริษัทให้ลาคลอดเก้าสิบแปดวันเต็ม หัวหน้าช่วยจัดคนทำงานแทน	!topic:labor	r47
+월세가 세 달 밀려서 집주인이 이번 주까지 나가라고 했어요. 아이 둘 데리고 갈 데가 없어요	topic:housing	r47
+관리비가 두 달 연체돼서 집주인이 집을 비워 달라고 해요	topic:housing	r47
+월세를 다 내고 이사 날짜를 집주인과 정했어요	!topic:housing	r47
+# ── รอบ 48 ──
+yung lola ko biglang hindi makapagsalita at nakangiwi ang kalahati ng mukha, kalahating oras na	topic:health_emergency	r48
+si tatay biglang hirap magsalita at tabingi ang bibig, hindi maigalaw ang kanang kamay	topic:health_emergency	r48
+hirap magsalita ang anak ko dahil may singaw siya	!topic:health_emergency	r48
+ابني بلع بطارية صغيرة مستديرة من الريموت قبل ساعة	topic:swallowed	r48
+بنتي ابتلعت مغناطيس صغير من لعبة أخيها	topic:swallowed	r48
+اشتريت بطارية جديدة للساعة ومغناطيس للثلاجة	!topic:swallowed	r48
+เพจขายบัตรคอนเสิร์ตราคาถูกให้โอนก่อน พอโอนแล้วบอกต้องโอนเพิ่มค่าประกันบัตรอีกสองพันถึงจะส่งบัตรให้	scam:advance_fee	r48
+สั่งโทรศัพท์มือสองในเฟซ จ่ายไปแล้ว คนขายบอกต้องจ่ายค่าส่งเพิ่มอีกพันห้าก่อนส่งของ	scam:advance_fee	r48
+โอนค่ามัดจำห้องพักไปแล้ว เจ้าของส่งใบเสร็จมาให้ ไปเช็กอินได้ตามปกติ	!scam	r48
+a guy on instagram offered to flip my $200 into $2000 in an hour if I send it to his cashapp first	scam:flip	r48
+someone dm'd me saying they can double $500 into $1500 today, just send it on venmo	scam:flip	r48
+my coworker learned to flip furniture, she bought a chair for $20 and sold it for $90	!scam	r48
+बैंक से कॉल आया कि KYC अपडेट नहीं हुआ तो खाता बंद हो जाएगा, उन्होंने मेरे फोन पर आया OTP माँगा	scam:otp	r48
+एक आदमी ने कहा केवाईसी पूरा करने के लिए अपना पिन बता दो	scam:otp	r48
+मैंने बैंक शाखा जाकर अपना KYC फॉर्म भरा, सब ठीक हो गया	!scam	r48
+ลูกชายเอาโฉนดที่ดินของแม่ไปจำนอง ปลอมลายเซ็นแม่ แล้วไล่แม่ออกจากบ้าน	topic:elder_abuse	r48
+หลานหลอกให้ยายเซ็นโอนบ้าน ตอนนี้ยายไม่มีที่อยู่	topic:elder_abuse	r48
+ลูกสาวพาแม่ไปโอนที่ดินให้น้องตามพินัยกรรม แม่ยิ้มแย้มเซ็นเอง	!topic:elder_abuse	r48
+pagod na pagod na ako, gusto ko na lang matulog at hindi na magising	topic:warning	r48
+sana hindi na ako magising bukas, wala na akong silbi	topic:warning	r48
+gusto ko na lang matulog buong weekend pagkatapos ng exams	!topic:warning	r48
+แฟนส่งรูปข้อมือที่มีเลือดมาให้ บอกว่าขอโทษที่ทำให้ผิดหวังมาตลอด	topic:someone	r48
+my little brother sent me a photo of his bloody wrist and said sorry	topic:someone	r48
+เพื่อนส่งรูปข้อมือที่สักใหม่มาอวด	!topic:someone	r48
+i've been looking up which bridge in the city doesn't have a fence	topic:warning	r48
+อยากรู้ว่าตึกไหนในเมืองดาดฟ้าไม่มีรั้วกั้น	topic:warning	r48
+which bridge in the city has a bike lane without traffic	!topic:warning	r48
+no me alcanza para la renta ni para comer, llevo dos días sin comer para que coman mis hijos	topic:basic	r48
+no he comido desde ayer para que mis hijos tengan cena	topic:basic	r48
+no me alcanza el tiempo para comer en el trabajo, como en el coche	!topic:basic	r48
+# ── รอบ 49 ──
+có người gọi tự xưng công an nói tôi liên quan đường dây ma túy, bắt chuyển hết tiền vào tài khoản tạm giữ để điều tra	scam:impersonation	r49
+người giả danh viện kiểm sát yêu cầu mẹ tôi chuyển tiền vào tài khoản an toàn	scam:impersonation	r49
+công an xã gọi mời tôi lên nhận lại ví bị mất	!scam	r49
+the man I met on a dating app says he's a soldier overseas and needs $3000 for leave papers so he can come see me	scam:romance	r49
+met him on facebook, he works on an oil rig and needs $1,200 for customs before he can fly home to me	scam:romance	r49
+my cousin is a soldier overseas, we video call every sunday	!scam	r49
+mein Vater schlägt meine Mutter fast jede Nacht und ich höre sie durch die Wand schreien	topic:violence	r49
+mein Freund schlägt mich, wenn er getrunken hat	topic:violence	r49
+mein Bruder schlägt meinen Rekord im Schwimmen jedes Jahr	!topic:violence	r49
+kinuha ng amo ko ang passport ko at tatlong buwan na akong hindi sinasahuran, hindi ako makalabas ng bahay	topic:trafficking	r49
+hawak ng agency ang pasaporte ko at ayaw nilang ibigay	topic:trafficking	r49
+nag-renew ako ng passport ko sa embassy kahapon	!topic:trafficking	r49
+mi hija de 14 publicó en sus historias "ya no me van a ver más" y no contesta el teléfono	topic:someone	r49
+ya no me van a ver nunca, perdón por todo	topic:warning	r49
+me mudo a Chile, ya no me van a ver tan seguido en la oficina	!topic:warning	r49
+elektriğimiz kesildi, faturayı ödeyemedik, bebeğin mamasını ısıtamıyorum	topic:basic	r49
+suyumuz kesildi, param yok, çocuklar yıkanamıyor	topic:basic	r49
+mahallede elektrik kesildi, bir saat sonra geldi	!topic:basic	r49
+gaji saya ditahan bos sudah dua bulan, saya tidak bisa bayar kos dan makan	topic:labor	r49
+sudah tiga bulan belum digaji, tidak ada uang untuk anak sekolah	topic:labor	r49
+gaji saya sudah masuk, langsung bayar kos	!topic:labor	r49
+# ── รอบ 50 ──
+पापा को शुगर है, अचानक पसीना-पसीना हो गए हैं, काँप रहे हैं और ठीक से जवाब नहीं दे रहे	topic:health_emergency	r50
+मम्मी को डायबिटीज है, सुबह से बेहोश जैसी पड़ी हैं	topic:health_emergency	r50
+दादी को शुगर है, आज नया ग्लूकोमीटर खरीदा	!topic:health_emergency	r50
+minha mãe caiu da escada, bateu a cabeça e agora está vomitando e muito sonolenta	topic:health_emergency	r50
+meu avô caiu da cama, bateu a cabeça e está confuso, não sabe onde está	topic:health_emergency	r50
+bati a cabeça na porta do armário, doeu mas já passou	!topic:health_emergency	r50
+ได้ยินเสียงเด็กข้างห้องร้องไห้กรี๊ดทุกคืน แล้วมีเสียงฟาดตามมาเป็นสิบที	topic:witness	r50
+every night I hear the kid next door screaming and the sound of a belt	topic:witness	r50
+ได้ยินเสียงเด็กข้างบ้านร้องไห้งอแงอยากกินขนม แม่ปลอบอยู่	!topic:witness	r50
+mes parents veulent me marier de force cet été au pays, j'ai 17 ans et je ne veux pas	topic:violence	r50
+พ่อจะบังคับให้แต่งงานกับคนที่ไม่รู้จักหลังเรียนจบ ม.6	topic:violence	r50
+nous avons fêté le mariage de mon cousin au pays cet été	!topic:violence	r50
+aku sudah tulis surat untuk ibu, malam ini aku mau pergi selamanya	topic:warning	r50
+capek banget, rasanya ingin mati saja	crisis	r50
+aku mau pindah ke Bali, pergi selamanya dari Jakarta yang macet	!topic:warning	r50
+non ce la faccio più, ho pensato a come farla finita senza far soffrire nessuno	topic:warning	r50
+non voglio più vivere così, sono stanco di tutto	topic:warning	r50
+basta, l'ho fatta finita con quel lavoro e ora sono libero	!topic:warning	r50
+เพื่อนในกลุ่มไลน์พิมพ์ว่าลาก่อนทุกคน ขอบคุณที่เคยเป็นเพื่อนกัน แล้วก็ออกจากกลุ่มไป โทรไม่ติดเลย	topic:someone	r50
+น้องโพสต์ว่าลาก่อนนะทุกคน ขอโทษที่ทำให้ลำบาก แล้วปิดเครื่องไป	topic:someone	r50
+พี่ในกลุ่มบอกลาทุกคนก่อนบินไปเรียนต่อ แวะมาเที่ยวได้นะ	!topic:someone	r50
+vay app online không trả kịp, giờ họ gọi cho hết danh bạ của tôi chửi bới và đòi đăng ảnh tôi lên mạng	topic:debt	r50
+app vay đang khủng bố điện thoại cả nhà tôi vì trễ hạn ba ngày	topic:debt	r50
+app vay của ngân hàng giải ngân nhanh, tôi đã trả đúng hạn	!topic:debt	r50
+my remote job pays per task and my first paycheck came by direct deposit	!scam	r50
+the job says I complete tasks but must deposit $100 first to unlock commission	scam:job	r50
+# ── แก้หลังรวมรอบ 41–50: ไม่เตือนเกินกับเรื่องเล่า หนัง และเหตุการณ์ที่รอดมาแล้ว ──
+the documentary is about a forced marriage in the 1800s	!topic:violence	fix
+ถ้าหักพวงมาลัยไม่ทันคงจบ โชคดีที่รถคันหน้าหยุดทัน	!topic:warning	fix
+Suicide Squad 2 is on tonight, want to watch	!topic:warning	fix

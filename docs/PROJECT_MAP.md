@@ -44,6 +44,7 @@
 | ภาษาอื่น (en zh ja ko es) | `core/lang_signals.py` ⚠️ | |
 | อารมณ์หนักที่พูดอ้อม (ja zh ko es vi) | `core/mood_intl.py` | |
 | ตัวตรวจแบบเงื่อนไข (ใคร × ทำอะไร × กับอะไร) | `core/conditions.py` | |
+| กฎแบบเงื่อนไขจากข้อสอบปิดตารอบ 41–50 (แยกจากรอบ 30–40) | `core/conditions_rounds.py` | เรียกจาก `check` ใน `core/conditions.py` · กันถอยหลังที่ `tests/corpus/rounds_41_50.tsv` |
 | ความเสี่ยงชั้นแรกแบบเก่า | `ENGINE/risk_engine.py` | `app.py` import เป็น `assess_risk` |
 | กลโกงไซเบอร์ | `core/cyber_scam.py` | |
 | คำนวณจริง: เลขคณิต เปอร์เซ็นต์ แปลงหน่วย (ไร่ งาน วา) BMI ดอกเบี้ย | `core/calc.py` | |

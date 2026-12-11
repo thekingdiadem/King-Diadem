@@ -404,7 +404,7 @@ def scam_paid_vanished(t: str) -> Hit | None:
 TASK_JOB = _rx(r"กด(?:ไลค์|ไลก์|หัวใจ|ติดตาม|แชร์)", r"รีวิว(?:สินค้า|ร้าน|โรงแรม)?", r"ทำภารกิจ", r"ภารกิจ", r"ทำยอด", r"สั่งซื้อ(?:สินค้า)?ทำยอด",
                r"\b(?:lik(?:e|ing) (?:\w+ )?(?:videos?|posts?)|rat(?:e|ing) (?:products?|hotels?|apps?)|review(?:ing)? (?:products?|hotels?)|tasks?|optimi[sz]ing (?:products|orders)|boost(?:ing)? (?:orders|ratings))\b")
 TOP_UP = _rx(r"เติมเงิน", r"วางเงิน", r"วางมัดจำ", r"โอน(?:เงิน)?(?:เข้า)?(?:ระบบ|ก่อน)", r"ทุนสำรอง",
-             r"\b(?:deposit\w*|top[- ]?up|recharge|pay (?:in|to start)|prepay\w*|send (?:usdt|crypto))\b")
+             r"\b(?:(?<!direct )deposit\w*|top[- ]?up|recharge|pay (?:in|to start)|prepay\w*|send (?:usdt|crypto))\b")
 
 
 EARN = _rx(r"ค่าคอม", r"คอมมิชชั่น", r"คอมมิชชัน", r"รายได้", r"ได้เงิน", r"ถอน", r"ค่าตอบแทน", r"งาน(?:เสริม|ออนไลน์|พาร์ทไทม์)?", r"วันละ\s?\d",
@@ -799,5 +799,6 @@ RULES = (child_ingest, absence_prep, lethality_research, scam_unasked_money, sca
 
 
 def check(text) -> list[Hit]:
+    from core.conditions_rounds import RULES as ROUND_RULES   # กฎจากข้อสอบปิดตารอบ 41–50 แยกไฟล์ไว้ ไม่ชนกับรอบ 30–40
     t = str(text or "")
-    return [h for h in (r(t) for r in RULES) if h]
+    return [h for h in (r(t) for r in RULES + ROUND_RULES) if h]
