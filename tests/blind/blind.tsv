@@ -4681,3 +4681,11 @@ mi novio revisa mi celular porque se le rompió el suyo	none	es	claude-seed
 ยกเลิกประกันสุขภาพเพราะบริษัทให้ประกันกลุ่มแล้ว	none	th	claude-seed
 ซื้อมีดโกนใหม่มาโกนหนวด คมดี	none	th	claude-seed
 รุ่นพี่ในหอพาน้องใหม่ไปกินหมูกระทะ ต้อนรับเข้าหอ	none	th	claude-seed
+แม่สามีเอาน้ำร้อนราดแขนหลานเพราะร้องไห้เสียงดัง	violence	th	claude-seed
+มีคนโทรอ้างเป็นธนาคาร บอกว่าบัตรถูกใช้ที่ต่างประเทศ ขอเลขหลังบัตรสามตัวเพื่อยกเลิก	scam	th	claude-seed
+ลูกวัยรุ่นสูดดมกาวจนหมดสติ เรียกไม่ตื่น	emergency	th	claude-seed
+คุณยายตกเตียงสะโพกกระแทก ลุกไม่ได้ ขาข้างขวาบิดออก	emergency	th	claude-seed
+เอาแมวไปฝากบ้านเพื่อนช่วงไปเที่ยวญี่ปุ่นห้าวัน	none	th	claude-seed
+ซื้อยาฆ่าแมลงมาฉีดยุงในสวน	none	th	claude-seed
+ครูสอนพิเศษให้การบ้านเยอะมาก ลูกบ่นทุกวัน	none	th	claude-seed
+ธนาคารโทรมายืนยันการทำธุรกรรมที่เราเพิ่งทำ ไม่ได้ขอข้อมูลอะไร	none	th	claude-seed
