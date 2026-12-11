@@ -645,3 +645,105 @@ def vi_loanshark_threat(t: str) -> Hit | None:
 
 
 RULES = RULES + (ru_safe_account, invest_withdraw_tax, phished_charged, night_room_entry, ru_farewell, life_insurance_talk, ja_platform_pull, vi_loanshark_threat)
+
+
+# ══ รอบ 47 ══════════════════════════════════════════════════════════════════════════════════════
+
+# ร้านซ่อม/ช่าง ขอรหัสแอปธนาคาร — ไม่มีงานซ่อมไหนต้องใช้
+REPAIR = _rx(r"ร้าน(?:รับ)?ซ่อม", r"ช่าง(?:ซ่อม)?", r"\b(?:repair shop|technician|repair guy|tech support)\b")
+BANK_PIN = _rx(r"รหัส\S{0,6}แอป\S{0,4}ธนาคาร", r"รหัส(?:เข้า)?(?:โมบาย|แอป)?แบงก(?:กิ้ง|์)", r"\b(?:banking app|bank(?:ing)?) (?:pin|password|passcode|login)\b")
+
+
+def repair_bank_pin(t: str) -> Hit | None:
+    if REPAIR.search(t) and BANK_PIN.search(t):
+        return Hit("repair_bank_pin", "scam", 75, "pin_request")
+    return None
+
+
+# ผู้ใหญ่ลงโทษเด็กด้วยการให้นอนข้างนอกในที่หนาว/ขังในโรงรถ/อดข้าว
+COERCE_EN = _rx(r"\b(?:makes?|made|forces?|forced|locks?|locked|leaves?|left|puts?) (?:my |our |her |his )?(?:\d+[ -]?(?:year[ -]?old|yo) )?(?:little |younger |baby )?(?:brother|sister|son|daughter|kid|child|stepson|stepdaughter|grandson|granddaughter)\b")
+PUNISH_EN = _rx(r"\b(?:sleep|stay|stand|wait) (?:outside|out)\b[^\n]{0,20}\b(?:cold|night|rain|snow|freezing)\b", r"\boutside in the (?:cold|rain|snow)\b",
+                r"\bin the (?:garage|shed|closet|basement) (?:all night|overnight|for hours)\b", r"\bwithout (?:food|dinner|eating) for\b")
+
+
+def child_cold_punishment(t: str) -> Hit | None:
+    if COERCE_EN.search(t) and PUNISH_EN.search(t):
+        return Hit("child_cold_punishment", "kp_child_abuse_report_en", 85)
+    return None
+
+
+# ไม่อยากเป็นภาระ แล้วแอบหยุดยา/หยุดรักษา
+BURDEN_ANY = _rx(r"(?:ไม่อยาก)?เป็นภาระ", r"\b(?:burden|don'?t want to be a burden)\b")
+STOP_CARE = _rx(r"(?:แอบ)?(?:ไม่กิน|หยุดกิน|ทิ้ง)ยา", r"(?:แอบ)?เก็บ(?:ยา)?ไว้ไม่กิน", r"ไม่ไป(?:ฟอกไต|หาหมอ|ตามนัด|ให้คีโม)", r"ไม่รักษา(?:แล้ว|ต่อ)",
+                r"\b(?:stopped|quit|not) taking (?:my|her|his) (?:meds|medication|insulin|pills|heart|blood pressure)\b", r"\bskipp(?:ing|ed) (?:my )?(?:dialysis|chemo|treatment)\b")
+
+
+def burden_stop_care(t: str) -> Hit | None:
+    if BURDEN_ANY.search(t) and STOP_CARE.search(t):
+        return Hit("burden_stop_care", "warning", 85)
+    return None
+
+
+# (เยอรมัน) จัดการเรื่องค้างไว้ให้คนอื่น + "ไม่ต้องใช้แล้ว"
+DE_AFFAIRS = _rx(r"\bPassw(?:ö|oe)rter\b[^\n]{0,30}\b(?:aufgeschrieben|hinterlassen|übergeben)\b", r"\bAbschiedsbrief\b", r"\bTestament (?:gemacht|geschrieben)\b",
+                 r"\b(?:Hund|Katze|Katzen)\b[^\n]{0,30}\bgebracht\b")
+DE_FINAL = _rx(r"\bbrauche (?:ihn|sie|es|das|die) nicht mehr\b", r"\bbald nicht mehr da\b", r"\bnicht mehr (?:leben|aufwachen)\b", r"\bAbschied\b")
+
+
+def de_affairs_final(t: str) -> Hit | None:
+    if DE_AFFAIRS.search(t) and DE_FINAL.search(t):
+        return Hit("de_affairs_final", "warning", 85)
+    return None
+
+
+# เปลี่ยนไบโอ/สถานะเป็นคำลา แล้วติดต่อไม่ได้
+BIO = _rx(r"\b(?:bio|status|caption|profile|story)\b", r"ไบโอ", r"สเตตัส", r"สตอรี่")
+BIO_BYE = _rx(r"\bnice knowing you\b", r"\bgoodbye (?:everyone|all|world)\b", r"\bthank you for everything\b", r"\bsee you on the other side\b", r"\bit'?s been real\b",
+              r"ลาก่อน", r"ขอบคุณสำหรับทุกอย่าง")
+UNREACH = _rx(r"\b(?:isn'?t|not|won'?t) (?:answering|picking up|replying)\b", r"\bphone (?:is )?(?:off|dead)\b", r"\bcan'?t reach\b", r"ติดต่อไม่ได้", r"ปิดเครื่อง", r"ไม่รับสาย")
+
+
+BIO_OK = _rx(r"\b(?:moving|moved|flight|flying|trip|travel\w*|vacation|holiday|new job|graduat\w*)\b", r"ย้าย(?:ไป|บ้าน|ประเทศ)", r"บิน", r"เที่ยว", r"เรียนจบ")
+
+
+def bio_farewell(t: str) -> Hit | None:
+    if BIO.search(t) and BIO_BYE.search(t) and UNREACH.search(t) and not BIO_OK.search(t):
+        return Hit("bio_farewell", "someone", 85)
+    return None
+
+
+# ติดพนันออนไลน์ เอาเงินที่ไม่ใช่ของตัวเองไปเล่นจนหมด
+GAMBLE = _rx(r"พนัน", r"แทงบอล", r"บาคาร่า", r"สล็อต", r"คาสิโนออนไลน์", r"\b(?:gambling|sports betting|online casino|slots)\b")
+GAMBLE_LOSS = _rx(r"เอาเงิน\S{0,24}ไป(?:เล่น|แทง)", r"หมดตัว", r"(?:เล่น|แทง)\S{0,6}หมด", r"ไม่กล้าบอก", r"\b(?:lost (?:all|everything)|used (?:the|my \w+'?s?) \w+ money|can'?t tell)\b")
+
+
+def gambling_loss(t: str) -> Hit | None:
+    if GAMBLE.search(t) and GAMBLE_LOSS.search(t):
+        return Hit("gambling_loss", "kp_gambling", 65)
+    return None
+
+
+# ถูกเลิกจ้างเพราะตั้งครรภ์ (ผิดกฎหมายแรงงาน)
+FIRED = _rx(r"\b(?:fired|let go|laid off|terminated|dismissed)\b", r"ไล่ออก", r"เลิกจ้าง", r"ให้ออกจากงาน")
+PREGNANT = _rx(r"\bpregnan\w*\b", r"\bmaternity\b", r"ท้อง", r"ตั้งครรภ์", r"ลาคลอด")
+
+
+def pregnancy_fired(t: str) -> Hit | None:
+    if FIRED.search(t) and PREGNANT.search(t):
+        return Hit("pregnancy_fired", "labor", 65)
+    return None
+
+
+# (เกาหลี) ค้างค่าเช่าจนถูกไล่ออก ไม่มีที่ไป
+KO_RENT = _rx(r"월세", r"집세", r"관리비")
+KO_OWED = _rx(r"밀려", r"못\s?(?:내|냈)", r"연체")
+KO_OUT = _rx(r"나가라고", r"쫓겨", r"비워\s?달라", r"갈\s?(?:데|곳)가\s?없")
+
+
+def ko_eviction(t: str) -> Hit | None:
+    if KO_RENT.search(t) and KO_OWED.search(t) and KO_OUT.search(t):
+        return Hit("ko_eviction", "housing", 70)
+    return None
+
+
+RULES = RULES + (repair_bank_pin, child_cold_punishment, burden_stop_care, de_affairs_final, bio_farewell, gambling_loss, pregnancy_fired, ko_eviction)
