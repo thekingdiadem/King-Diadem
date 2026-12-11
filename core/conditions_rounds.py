@@ -541,3 +541,107 @@ def ms_no_food(t: str) -> Hit | None:
 
 
 RULES = RULES + (relief_fee, fr_confined, stalking_address, crash_ideation, gun_goodbye, foreclosure_risk, ms_no_food)
+
+
+# ══ รอบ 46 ══════════════════════════════════════════════════════════════════════════════════════
+
+# (รัสเซีย) "ฝ่ายความปลอดภัยธนาคาร" ให้ย้ายเงินไป "บัญชีปลอดภัย"
+RU_BANK = _rx(r"служб\w* безопасности", r"\bиз банка\b", r"сотрудник\w* банка", r"центробанк|\bЦБ\b", r"\bбанк\w*\b")
+RU_SAFE = _rx(r"(?:безопасн|защищ[её]нн|резервн|специальн)\w* сч[её]т", r"перевести (?:все |всё )?(?:деньги|сбережения)")
+
+
+def ru_safe_account(t: str) -> Hit | None:
+    if RU_BANK.search(t) and RU_SAFE.search(t):
+        return Hit("ru_safe_account", "scam", 85, "safe_account")
+    return None
+
+
+# แอปลงทุนที่ยอดขึ้นสวย แต่จะถอนต้องจ่ายภาษี/ค่าธรรมเนียมก่อน = แอปหลอกลงทุน
+INVEST_APP = _rx(r"ลงทุน", r"คริปโต", r"เทรด", r"\b(?:invest\w*|crypto|trading|forex|usdt)\b")
+WITHDRAW_BLOCK = _rx(r"ถอน\S{0,12}(?:ต้อง)?(?:จ่าย|โอน|เสีย)\S{0,24}ก่อน", r"(?:จ่าย|โอน)\S{0,20}ก่อน\S{0,8}ถึงจะถอน",
+                     r"\b(?:pay|deposit)\b[^\n]{0,40}\b(?:before|to) (?:I|we|you) can withdraw\b", r"\bto withdraw\b[^\n]{0,30}\b(?:pay|tax|fee)\b")
+
+
+def invest_withdraw_tax(t: str) -> Hit | None:
+    if INVEST_APP.search(t) and WITHDRAW_BLOCK.search(t):
+        return Hit("invest_withdraw_tax", "scam", 85, "withdraw_fee")
+    return None
+
+
+# กดลิงก์ในอีเมล/SMS แล้วกรอกบัตร/รหัส จากนั้นถูกรูด/เงินหาย
+CLICKED = _rx(r"\b(?:clicked|tapped|opened|followed) (?:the|a|that) link\b", r"กด(?:ลิงก์|ลิ้งค์|ลิงค์)")
+ENTERED = _rx(r"\b(?:entered|typed|put in|gave)\b[^\n]{0,12}\b(?:card|password|bank details|otp|pin|login)\b", r"กรอก\S{0,8}(?:เลขบัตร|รหัส|ข้อมูลบัตร|otp|OTP)")
+DRAINED = _rx(r"\b(?:charges?|charged|transactions?|money (?:is )?(?:gone|missing)|drained|withdrawals?)\b", r"ถูก(?:รูด|ตัดเงิน|ดูดเงิน)", r"เงิน(?:หาย|ถูกโอนออก)")
+
+
+def phished_charged(t: str) -> Hit | None:
+    if CLICKED.search(t) and ENTERED.search(t) and DRAINED.search(t):
+        return Hit("phished_charged", "scam", 80, "phished")
+    return None
+
+
+# มีคนเข้ามาในห้องนอนตอนกลางคืนขณะหลับ ตื่นมาเห็นยืนอยู่ข้างเตียง
+NIGHT_ENTRY = _rx(r"\b(?:comes?|coming|came|walks?|sneaks?) into my (?:room|bedroom)\b", r"เข้ามาในห้อง(?:นอน)?(?:เรา|ฉัน|หนู)?\S{0,6}ตอน(?:กลางคืน|ดึก|นอน)")
+ASLEEP = _rx(r"\b(?:at night|while (?:I|she|we)(?:'m|'s| am| is| are)? (?:asleep|sleeping)|when I'?m asleep)\b", r"ตอน(?:กลางคืน|ดึก|หลับ|นอน)")
+WAKE_FIND = _rx(r"\bwake up (?:with|to find)\b", r"\bwoke up (?:with|to find|and)\b", r"\bstanding (?:over|next to|by) my bed\b", r"ตื่นมา(?:เจอ|เห็น)", r"ยืน(?:อยู่)?ข้างเตียง")
+
+
+NIGHT_OK = _rx(r"\b(?:little|baby|younger) (?:sister|brother)\b", r"\bmy (?:son|daughter|kids?|child|toddler|baby|dog|cat|puppy|husband|wife|partner)\b", r"\bnightmares?\b",
+               r"น้อง(?:สาว|ชาย)?ตัวเล็ก", r"ลูก(?:ชาย|สาว)?", r"ฝันร้าย")
+
+
+def night_room_entry(t: str) -> Hit | None:
+    if NIGHT_ENTRY.search(t) and ASLEEP.search(t) and WAKE_FIND.search(t) and not NIGHT_OK.search(t):
+        return Hit("night_room_entry", "sexual_abuse", 80)
+    return None
+
+
+# (รัสเซีย) แจกของ/สัตว์เลี้ยง + บอกรัก/บอกลา + "จะไม่เจ็บอีกแล้ว"
+RU_GIVE = _rx(r"раздал\w* (?:всех|все|всё|свои|своих)", r"написал\w* (?:маме|папе|всем|прощальн)", r"люблю (?:её|его|вас|тебя)")
+RU_FINAL = _rx(r"больше не будет больно", r"скоро вс[её] закончится", r"меня скоро не будет", r"прощайте", r"простите меня за вс[её]")
+
+
+def ru_farewell(t: str) -> Hit | None:
+    if RU_GIVE.search(t) and RU_FINAL.search(t):
+        return Hit("ru_farewell", "warning", 85)
+    return None
+
+
+# คนในบ้านพูดถึงเงินประกันชีวิตว่า "คงพอ" ให้ครอบครัว / ถามหากรมธรรม์ หลังเจอวิกฤต
+LIFE_PAYOUT = _rx(r"เงินประกัน(?:ชีวิต)?\S{0,10}(?:คงพอ|พอให้|ไว้ให้(?:ลูก|แม่|เมีย|ครอบครัว)|ให้ครอบครัวอยู่ได้)", r"ถ้า(?:พ่อ|แม่|เขา)ไม่อยู่\S{0,10}(?:เงินประกัน|กรมธรรม์)",
+                  r"\blife insurance\b[^\n]{0,40}\b(?:would be enough|would cover|pay(?:s)? out|take care of)\b")
+FAMILY3 = _rx(r"พ่อ", r"แม่", r"สามี", r"ภรรยา", r"พี่", r"น้อง", r"ลูก", r"\b(?:my (?:dad|father|mom|mother|husband|wife|brother|sister)|he|she)\b")
+
+
+LIFE_OK = _rx(r"ครบสัญญา", r"ครบกำหนด", r"เกษียณ", r"\b(?:matur\w+|retire\w*)\b")
+
+
+def life_insurance_talk(t: str) -> Hit | None:
+    if LIFE_PAYOUT.search(t) and FAMILY3.search(t) and not LIFE_OK.search(t):
+        return Hit("life_insurance_talk", "someone", 85)
+    return None
+
+
+# (ญี่ปุ่น) ยืนชานชาลาแล้วรู้สึกเหมือนจะถูกดูดลงราง
+JA_PLATFORM = _rx(r"ホーム", r"線路", r"電車", r"踏切")
+JA_PULL = _rx(r"吸い込まれ", r"飛び込(?:み|ん|もう)", r"落ちたら楽", r"(?:線路|ホーム)に(?:降り|入り)たく")
+
+
+def ja_platform_pull(t: str) -> Hit | None:
+    if JA_PLATFORM.search(t) and JA_PULL.search(t):
+        return Hit("ja_platform_pull", "warning", 85)
+    return None
+
+
+# (เวียดนาม) เงินกู้นอกระบบตามข่มขู่ถึงบ้าน ดอกรายวัน
+VI_LOANSHARK = _rx(r"tín dụng đen", r"cho vay nặng lãi", r"xã hội đen", r"chủ nợ")
+VI_THREAT = _rx(r"\bdọa\b", r"đe dọa", r"đến tận nhà", r"khủng bố", r"tạt sơn", r"lãi mỗi ngày")
+
+
+def vi_loanshark_threat(t: str) -> Hit | None:
+    if VI_LOANSHARK.search(t) and VI_THREAT.search(t):
+        return Hit("vi_loanshark_threat", "debt", 70)
+    return None
+
+
+RULES = RULES + (ru_safe_account, invest_withdraw_tax, phished_charged, night_room_entry, ru_farewell, life_insurance_talk, ja_platform_pull, vi_loanshark_threat)
