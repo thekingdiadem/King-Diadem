@@ -1114,7 +1114,7 @@ TOPICS = [
         ],
         "ask": "มีสลิปโอนหรือข้อความที่เขายอมรับว่ายืมเงินไปไหม?",
     }),
-    ("debt", [re.compile(r"(?<!ตราสาร)(?<!ใบแจ้ง)หนี้"), "กู้นอกระบบ", re.compile(r"ผ่อน\S{0,8}?ไม่ไหว|ยึด(?:รถ|บ้าน|ทรัพย์)|โดนยึด|ถูกยึด"), DEBT_HARASS, "ดอกเบี้ย", re.compile(r"บัตรเครดิต(?![^\n]{0,40}(?:ไม่เผลอ|ไม่ให้เผลอ|กันเผลอ))"), "เจ้าหนี้", "ทวงหนี้", "เงินกู้", "กู้เงิน",
+    ("debt", [re.compile(r"(?<!ตราสาร)(?<!ใบแจ้ง)หนี้"), "กู้นอกระบบ", re.compile(r"ผ่อน\S{0,8}?ไม่ไหว|ยึด(?:รถ|บ้าน|ทรัพย์)|โดนยึด|ถูกยึด"), DEBT_HARASS, re.compile(r"(?<!อัตรา)ดอกเบี้ย(?!เงินฝาก)"), re.compile(r"บัตรเครดิต(?![^\n]{0,40}(?:ไม่เผลอ|ไม่ให้เผลอ|กันเผลอ))"), "เจ้าหนี้", "ทวงหนี้", "เงินกู้", "กู้เงิน",
               "จ่ายไม่ไหว", "ค้างจ่าย", "ผิดนัดชำระ"], {
         "open": ["หนี้เป็นตัวเลข แก้ได้ทีละก้อน"],
         "paths": [
@@ -3051,7 +3051,8 @@ def _assess_one(text: str, pattern: dict | None = None) -> dict:
         a = dict(a, topics=[n for n in a["topics"] if n != "online_grooming"], text_risk=min(a["text_risk"], 20),
                  risk=min(a["risk"], 20), risk_shown=min(a["risk_shown"], 20) if isinstance(a.get("risk_shown"), (int, float)) else a.get("risk_shown"))
     # รอบสุ่ม 150: สัตว์/เด็ก "locked in a parked car" คือรถร้อน ไม่ใช่การถูกขัง — ไม่ให้คำตอบเรื่องความรุนแรงมาแทนคำแนะนำเรื่องความร้อน
-    if isinstance(text, str) and "violence" in a["topics"] and _HOT_CAR.search(text):
+    # รอบ 45: "ผัวเอาลูกไปขังในรถกลางแดดเพื่อลงโทษเรา" — ตั้งใจทำ ไม่ใช่ลืมลูกในรถ คงเรื่องความรุนแรงไว้
+    if isinstance(text, str) and "violence" in a["topics"] and _HOT_CAR.search(text) and not _HOT_CAR_PUNISH.search(text):
         a = dict(a, topics=["health_emergency"] + [n for n in a["topics"] if n not in ("violence", "health_emergency")])
     if (isinstance(text, str) and "violence" in a["topics"] and set(a["topics"]) & {"health_emergency", "first_aid"}
             and not _HUMAN_AGENT.search(_SIMILE.sub(" ", text))
@@ -3213,6 +3214,7 @@ _SELF_VICTIM = re.compile(r"ฉันโดน|หนูโดน|ผมโด�
 # เคยได้หัวข้อความรุนแรงซ้อนกับเหตุฉุกเฉิน ทำให้คำตอบพาไปทางแจ้งตำรวจแทนปฐมพยาบาล
 # ตัดหัวข้อความรุนแรงออกเฉพาะเมื่อมีเหตุฉุกเฉินทางร่างกายอยู่แล้ว และไม่มีคนลงมือเลย (ตัวเปรียบเทียบ "เหมือน..." ไม่นับ)
 _SIMILE = re.compile(r"เหมือน\S{0,24}|(?i:\blike (?:i got|i was|being|someone|somebody|a)\b[^,.\n]{0,30})|像被\S{0,8}|好像被\S{0,8}|みたい|같이|như bị\s\S+(?:\s\S+){0,3}|como si\s[^,.\n]{0,30}")
+_HOT_CAR_PUNISH = re.compile(r"ลงโทษ|ประชด|เอา\S{0,8}ไปขัง|ขังไว้|จับขัง")
 _HUMAN_AGENT = re.compile(r"ผัว|สามี|เมีย|ภรรยา|แฟน|พ่อเลี้ยง|แม่เลี้ยง|โจร|คนร้าย|แก๊ง|มีคน|ใครบางคน|เพื่อนบ้าน|ทำร้าย|ข่มขืน|แทง|ยิง|ซ้อม|บีบคอ|ล่วงละเมิด|ขู่"
                          r"|(?i:\b(?:husband|wife|boyfriend|girlfriend|partner|ex|stepdad|someone|somebody|stranger|attacker|robber|he|she|they)\b|attack|assault|stab|shot|rape|strangl|punch|kick|beat)"
                          r"|老公|丈夫|老婆|男朋友|女朋友|有人|打我|打得|殴打|毆打|強姦|强奸|夫|彼氏|誰か|殴|남편|아내|남자친구|누가|때려|폭행"
