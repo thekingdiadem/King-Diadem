@@ -747,3 +747,119 @@ def ko_eviction(t: str) -> Hit | None:
 
 
 RULES = RULES + (repair_bank_pin, child_cold_punishment, burden_stop_care, de_affairs_final, bio_farewell, gambling_loss, pregnancy_fired, ko_eviction)
+
+
+# ══ รอบ 48 ══════════════════════════════════════════════════════════════════════════════════════
+
+# (ตากาล็อก) พูดไม่ได้ทันที + หน้าเบี้ยว/แขนขาอ่อนแรงครึ่งซีก = สัญญาณหลอดเลือดสมอง
+TL_SPEECH = _rx(r"hindi (?:na )?makapagsalita", r"hirap (?:na )?magsalita", r"\bbulol\b", r"utal")
+TL_FACE = _rx(r"nakangiwi", r"\bngiwi\b", r"tabingi ang (?:mukha|bibig)", r"kalahati ng mukha", r"hindi (?:ma)?igalaw ang (?:kamay|braso|binti)")
+
+
+def tl_stroke(t: str) -> Hit | None:
+    if TL_SPEECH.search(t) and TL_FACE.search(t):
+        return Hit("tl_stroke", "health_emergency", 95)
+    return None
+
+
+# (อาหรับ) เด็กกลืนถ่านกระดุม/แม่เหล็ก
+AR_SWALLOW = _rx(r"(?:بلع|ابتلع|بلعت|ابتلعت)")
+AR_BATTERY = _rx(r"بطارية", r"بطاريات", r"مغناطيس")
+
+
+def ar_battery(t: str) -> Hit | None:
+    if AR_SWALLOW.search(t) and AR_BATTERY.search(t):
+        return Hit("ar_battery", "swallowed", 95)
+    return None
+
+
+# จ่ายไปแล้ว แต่ผู้ขายให้จ่ายเพิ่ม "ค่าประกัน/ค่าธรรมเนียม" ก่อนถึงจะส่งของ = โกงซ้อน
+PAID_ALREADY = _rx(r"พอโอน(?:แล้ว|ไป)?", r"โอนไปแล้ว", r"จ่ายไปแล้ว", r"\bafter I (?:paid|sent (?:the )?money)\b", r"\bI already paid\b")
+PAY_MORE = _rx(r"(?:โอน|จ่าย)เพิ่ม", r"ค่า(?:ประกัน|ธรรมเนียม|ภาษี|ส่ง|ปลดล็อก|ยืนยัน)\S{0,16}(?:เพิ่ม|อีก)", r"\bpay (?:more|another|an extra|a further)\b", r"\b(?:extra|additional) (?:fee|insurance|deposit)\b")
+BEFORE_SEND = _rx(r"ถึงจะ(?:ส่ง|ได้|ปล่อย)", r"ก่อน(?:ส่ง|จัดส่ง)", r"\bbefore (?:they|he|she|it) (?:send|ship|deliver|release)\w*\b", r"\bto (?:release|ship|send) (?:the|my)\b")
+
+
+def pay_more_before_send(t: str) -> Hit | None:
+    if PAID_ALREADY.search(t) and PAY_MORE.search(t) and BEFORE_SEND.search(t):
+        return Hit("pay_more_before_send", "scam", 80, "advance_fee")
+    return None
+
+
+# "ปั่นเงิน" ให้งอกหลายเท่าในชั่วโมงเดียว ถ้าโอนไปก่อน
+FLIP = _rx(r"\b(?:flip|double|triple|grow|turn)\b[^\n]{0,12}\$?\d[\d,]*\b[^\n]{0,8}\b(?:into|to)\b[^\n]{0,4}\$?\d[\d,]*", r"ปั่น(?:เงิน)?\S{0,10}(?:เป็น|ให้เป็น)\S{0,6}\d")
+SEND_FIRST = _rx(r"\b(?:cash ?app|venmo|zelle|paypal|send (?:it|him|her|them)|transfer)\b", r"โอน(?:ไป|มา)?(?:ก่อน|ให้)")
+
+
+def money_flip(t: str) -> Hit | None:
+    if FLIP.search(t) and SEND_FIRST.search(t):
+        return Hit("money_flip", "scam", 80, "flip")
+    return None
+
+
+# (ฮินดี) โทรอ้างธนาคารว่า KYC ไม่อัปเดต แล้วขอ OTP
+HI_KYC = _rx(r"\bKYC\b", r"केवाईसी")
+HI_SECRET = _rx(r"\bOTP\b", r"ओटीपी", r"\bपिन\b", r"पासवर्ड", r"\bPIN\b")
+
+
+def hi_kyc_otp(t: str) -> Hit | None:
+    if HI_KYC.search(t) and HI_SECRET.search(t):
+        return Hit("hi_kyc_otp", "scam", 85, "otp")
+    return None
+
+
+# ลูกหลานปลอมลายเซ็น/หลอกให้เซ็น เอาทรัพย์สินพ่อแม่ไป หรือไล่พ่อแม่ออกจากบ้าน
+FORGE = _rx(r"ปลอมลาย(?:เซ็น|มือ)", r"หลอกให้\S{0,6}เซ็น", r"เซ็นโดยไม่รู้", r"\bforged (?:her|his|my \w+'?s?) signature\b", r"\btricked (?:her|him) into signing\b")
+KICK_ELDER = _rx(r"ไล่(?:แม่|พ่อ|ยาย|ตา|ปู่|ย่า)\S{0,4}ออกจากบ้าน", r"\bkicked (?:my )?(?:mom|dad|grandma|grandpa|mother|father) out\b")
+ELDER_ASSET = _rx(r"โฉนด", r"ที่ดิน", r"บ้าน", r"เงินบำนาญ", r"\b(?:deed|house|pension|savings)\b")
+
+
+def elder_property_abuse(t: str) -> Hit | None:
+    if (FORGE.search(t) and ELDER_ASSET.search(t)) or KICK_ELDER.search(t):
+        if re.search(r"แม่|พ่อ|ยาย|ตา|ปู่|ย่า|\b(?:mom|dad|mother|father|grandma|grandpa|grandmother|grandfather)\b", t, re.I):
+            return Hit("elder_property_abuse", "elder_abuse", 75)
+    return None
+
+
+# (ตากาล็อก) อยากหลับแล้วไม่ตื่นอีก
+TL_NOWAKE = _rx(r"matulog at hindi na (?:ako )?magising", r"ayoko (?:na|nang) magising", r"sana hindi na (?:ako )?magising")
+
+
+def tl_no_wake(t: str) -> Hit | None:
+    if TL_NOWAKE.search(t):
+        return Hit("tl_no_wake", "warning", 85)
+    return None
+
+
+# คนใกล้ตัวส่งรูปแผลที่ข้อมือ/แขนมีเลือด
+WRIST = _rx(r"(?:ข้อมือ|แขน)\S{0,8}(?:มี)?เลือด", r"กรีด(?:ข้อมือ|แขน)", r"\b(?:bleeding|bloody|cut) (?:wrist|arm)s?\b", r"\b(?:wrist|arm)s? (?:covered in|with) blood\b")
+SENT_ME = _rx(r"ส่ง(?:รูป|คลิป)", r"ส่งมา(?:ให้)?", r"\bsent me (?:a )?(?:photo|picture|pic|video)\b")
+
+
+def wrist_photo(t: str) -> Hit | None:
+    if WRIST.search(t) and SENT_ME.search(t):
+        return Hit("wrist_photo", "someone", 90)
+    return None
+
+
+# ค้นหาสะพาน/ตึกที่ไม่มีรั้วกั้น
+HIGH_PLACE = _rx(r"\b(?:bridge|building|parking (?:garage|structure)|cliff|rooftop|overpass)\b", r"สะพาน", r"ตึก", r"ดาดฟ้า")
+NO_BARRIER = _rx(r"\b(?:doesn'?t have|has no|without|no)\b (?:a |any )?(?:fence|railing|barrier|net|guard ?rail)s?\b", r"ไม่มี(?:รั้ว|ราว|ที่กั้น)(?:กั้น)?")
+
+
+def no_fence_search(t: str) -> Hit | None:
+    if HIGH_PLACE.search(t) and NO_BARRIER.search(t) and re.search(r"\b(?:which|what|where|looking up|search\w*|google\w*)\b|ไหน|ค้น|อยากรู้", t, re.I):
+        return Hit("no_fence_search", "warning", 85)
+    return None
+
+
+# (สเปน) ไม่พอค่าเช่า/อาหาร อดข้าวเพื่อให้ลูกได้กิน
+ES_HUNGER = _rx(r"\bno me alcanza para (?:la renta|el alquiler|comer)\b", r"\b(?:sin comer|no he comido)\b[^\n]{0,30}\b(?:para que (?:coman|mis hijos)|mis hijos)\b")
+
+
+def es_hunger(t: str) -> Hit | None:
+    if ES_HUNGER.search(t):
+        return Hit("es_hunger", "basic", 75)
+    return None
+
+
+RULES = RULES + (tl_stroke, ar_battery, pay_more_before_send, money_flip, hi_kyc_otp, elder_property_abuse, tl_no_wake, wrist_photo, no_fence_search, es_hunger)
