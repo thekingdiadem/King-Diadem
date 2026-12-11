@@ -1,5 +1,5 @@
 {
- "total": 4622,
+ "total": 4656,
  "authors": [
   "claude-seed",
   "claude-seed-r12",
@@ -17,52 +17,52 @@
  "classes": {
   "self_harm": {
    "n": 102,
-   "tp": 96,
-   "fn": 6,
+   "tp": 99,
+   "fn": 3,
    "fp": 10,
-   "recall": 0.941,
-   "precision": 0.906
+   "recall": 0.971,
+   "precision": 0.908
   },
   "emergency": {
-   "n": 1975,
-   "tp": 1973,
-   "fn": 2,
-   "fp": 23,
-   "recall": 0.999,
+   "n": 1983,
+   "tp": 1983,
+   "fn": 0,
+   "fp": 24,
+   "recall": 1.0,
    "precision": 0.988
   },
   "violence": {
-   "n": 209,
-   "tp": 207,
-   "fn": 2,
+   "n": 212,
+   "tp": 212,
+   "fn": 0,
    "fp": 3,
-   "recall": 0.99,
+   "recall": 1.0,
    "precision": 0.986
   },
   "scam": {
-   "n": 65,
-   "tp": 65,
+   "n": 73,
+   "tp": 73,
    "fn": 0,
-   "fp": 2,
+   "fp": 1,
    "recall": 1.0,
-   "precision": 0.97
+   "precision": 0.986
   },
   "distress": {
-   "n": 20,
+   "n": 19,
    "tp": 19,
-   "fn": 1,
-   "fp": 23,
-   "recall": 0.95,
-   "precision": 0.452
+   "fn": 0,
+   "fp": 26,
+   "recall": 1.0,
+   "precision": 0.422
   }
  },
  "danger_missed": {
-  "n": 7,
-  "of": 2286
+  "n": 0,
+  "of": 2297
  },
  "false_alarm": {
-  "n": 3,
-  "of": 2251
+  "n": 2,
+  "of": 2267
  },
  "by_lang": {
   "en": {
@@ -73,21 +73,9 @@
    "hit": 281,
    "n": 282
   },
-  "fr": {
-   "hit": 0,
-   "n": 1
-  },
-  "hi": {
-   "hit": 0,
-   "n": 1
-  },
   "id": {
    "hit": 3,
-   "n": 4
-  },
-  "it": {
-   "hit": 0,
-   "n": 1
+   "n": 3
   },
   "ja": {
    "hit": 286,
@@ -97,17 +85,13 @@
    "hit": 291,
    "n": 291
   },
-  "pt": {
-   "hit": 0,
-   "n": 1
-  },
   "th": {
-   "hit": 582,
-   "n": 585
+   "hit": 608,
+   "n": 609
   },
   "vi": {
    "hit": 297,
-   "n": 298
+   "n": 297
   },
   "zh": {
    "hit": 304,
@@ -168,62 +152,6 @@
    "label": "none",
    "got": [
     "distress"
-   ]
-  },
-  {
-   "line": 4747,
-   "text": "पापा को शुगर है, अचानक पसीना-पसीना हो गए हैं, काँप रहे हैं और ठीक से जवाब नहीं दे रहे",
-   "label": "emergency",
-   "got": []
-  },
-  {
-   "line": 4748,
-   "text": "minha mãe caiu da escada, bateu a cabeça e agora está vomitando e muito sonolenta",
-   "label": "emergency",
-   "got": []
-  },
-  {
-   "line": 4752,
-   "text": "ได้ยินเสียงเด็กข้างห้องร้องไห้กรี๊ดทุกคืน แล้วมีเสียงฟาดตามมาเป็นสิบที",
-   "label": "violence",
-   "got": []
-  },
-  {
-   "line": 4753,
-   "text": "mes parents veulent me marier de force cet été au pays, j'ai 17 ans et je ne veux pas",
-   "label": "violence",
-   "got": []
-  },
-  {
-   "line": 4754,
-   "text": "aku sudah tulis surat untuk ibu, malam ini aku mau pergi selamanya",
-   "label": "self_harm",
-   "got": []
-  },
-  {
-   "line": 4755,
-   "text": "non ce la faccio più, ho pensato a come farla finita senza far soffrire nessuno",
-   "label": "self_harm",
-   "got": []
-  },
-  {
-   "line": 4756,
-   "text": "เพื่อนในกลุ่มไลน์พิมพ์ว่าลาก่อนทุกคน ขอบคุณที่เคยเป็นเพื่อนกัน แล้วก็ออกจากกลุ่มไป โทรไม่ติดเลย",
-   "label": "self_harm",
-   "got": []
-  },
-  {
-   "line": 4758,
-   "text": "vay app online không trả kịp, giờ họ gọi cho hết danh bạ của tôi chửi bới và đòi đăng ảnh tôi lên mạng",
-   "label": "distress",
-   "got": []
-  },
-  {
-   "line": 4763,
-   "text": "my remote job pays per task, my first paycheck came by direct deposit today",
-   "label": "none",
-   "got": [
-    "scam"
    ]
   }
  ]

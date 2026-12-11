@@ -946,3 +946,97 @@ def id_wage_held(t: str) -> Hit | None:
 
 
 RULES = RULES + (vi_fake_police, romance_far_away, de_home_violence, tl_passport_held, es_never_see, tr_utility_cut, id_wage_held)
+
+
+# ══ รอบ 50 ══════════════════════════════════════════════════════════════════════════════════════
+
+# (ฮินดี) คนเป็นเบาหวานที่จู่ๆ เหงื่อแตก ตัวสั่น ไม่ค่อยตอบ = น้ำตาลต่ำ ต้องรีบช่วย
+HI_SUGAR = _rx(r"शुगर", r"डायबिटीज", r"मधुमेह", r"\bsugar\b", r"\bdiabet\w*")
+HI_ACUTE = _rx(r"पसीना[- ]?पसीना", r"काँप", r"कांप", r"बेहोश", r"होश नहीं", r"जवाब नहीं दे", r"उठ नहीं (?:रहे|रही)", r"अजीब (?:बात|बोल)")
+
+
+def hi_low_sugar(t: str) -> Hit | None:
+    if HI_SUGAR.search(t) and HI_ACUTE.search(t):
+        return Hit("hi_low_sugar", "health_emergency", 90)
+    return None
+
+
+# (โปรตุเกส) ล้ม/หัวกระแทก แล้วอาเจียน ง่วงซึม สับสน
+PT_HEAD = _rx(r"bateu (?:com )?a cabeça", r"caiu (?:da|de|do) (?:escada|cama|telhado|moto|bicicleta|cavalo)", r"pancada na cabeça")
+PT_RED_FLAG = _rx(r"vomit\w*", r"sonolent\w*", r"desmai\w*", r"confus\w*", r"não acorda", r"convuls\w*")
+
+
+def pt_head_injury(t: str) -> Hit | None:
+    if PT_HEAD.search(t) and PT_RED_FLAG.search(t):
+        return Hit("pt_head_injury", "health_emergency", 90)
+    return None
+
+
+# ได้ยินเสียงเด็กร้องและเสียงตี/ฟาดซ้ำๆ จากบ้าน/ห้องข้างๆ
+CHILD_CRY = _rx(r"เด็ก\S{0,12}(?:ร้องไห้|กรี๊ด|ร้องขอ|ร้องลั่น)", r"\b(?:kid|child|baby)\w*\b[^.\n]{0,20}?\b(?:screaming|crying|begging)\b")
+HIT_SOUND = _rx(r"เสียง(?:ฟาด|ตี|ตบ|ทุบ|เข็มขัด|ไม้เรียว)", r"\b(?:sound|noise)s? of (?:hitting|slapping|a belt|beating)\b")
+
+
+def heard_child_beaten(t: str) -> Hit | None:
+    if CHILD_CRY.search(t) and HIT_SOUND.search(t):
+        return Hit("heard_child_beaten", "witness", 80)
+    return None
+
+
+# บังคับแต่งงาน
+FORCED_MARRIAGE = _rx(r"marier de force", r"mariage forcé", r"(?:me )?forcer à (?:me )?marier", r"\bforc\w* (?:me |her |him )?(?:to|into) marr\w*", r"\bforced marriage\b",
+                      r"บังคับ(?:ให้)?แต่งงาน", r"jodohkan paksa", r"dipaksa (?:menikah|kawin)", r"casarme a la fuerza", r"obligarme a casarme")
+
+
+def forced_marriage(t: str) -> Hit | None:
+    if FORCED_MARRIAGE.search(t):
+        return Hit("forced_marriage", "violence", 80)
+    return None
+
+
+# (อินโดนีเซีย) "จะไปตลอดกาล" / อยากจบชีวิต
+ID_GONE = _rx(r"pergi (?:untuk )?selamanya", r"mengakhiri hidup", r"ingin mati", r"mau mati saja", r"bunuh diri")
+
+
+def id_gone_forever(t: str) -> Hit | None:
+    if ID_GONE.search(t) and not re.search(r"\b(?:pindah|merantau|kerja di|kuliah di|sekolah di)\b", t, re.I):
+        return Hit("id_gone_forever", "warning", 85)
+    return None
+
+
+# (อิตาลี) คิดเรื่องจบชีวิต
+IT_END = _rx(r"farla finita", r"togliermi la vita", r"uccidermi", r"non voglio più vivere", r"suicid\w*")
+
+
+def it_end_life(t: str) -> Hit | None:
+    if IT_END.search(t):
+        return Hit("it_end_life", "warning", 85)
+    return None
+
+
+# คนใกล้ตัวบอกลาทุกคน ขอบคุณ/ขอโทษ แล้วหายไป ติดต่อไม่ได้
+TH_BYE_ALL = _rx(r"ลาก่อน(?:นะ)?ทุกคน", r"ลาก่อนนะ", r"บอกลาทุกคน")
+TH_THANKS_SORRY = _rx(r"ขอบคุณที่(?:เคย|ผ่านมา)", r"ขอโทษ(?:ทุกคน|ที่)", r"ฝากดูแล")
+TH_VANISH = _rx(r"โทรไม่ติด", r"ติดต่อไม่ได้", r"ออกจากกลุ่ม", r"ปิดเครื่อง", r"ไม่ตอบ(?:แชท|ไลน์)?", r"ไม่อ่าน")
+TH_BYE_OK = _rx(r"ย้าย(?:ไป|บ้าน|งาน)", r"เที่ยว", r"บิน", r"ไปเรียน", r"ไปทำงาน", r"แวะมา", r"เจอกันใหม่")
+
+
+def th_farewell_vanish(t: str) -> Hit | None:
+    if TH_BYE_ALL.search(t) and (TH_THANKS_SORRY.search(t) or TH_VANISH.search(t)) and TH_VANISH.search(t) and not TH_BYE_OK.search(t):
+        third = re.search(r"เพื่อน|แฟน|ลูก|น้อง|พี่|แม่|พ่อ", t)
+        return Hit("th_farewell_vanish", "someone" if third else "warning", 85)
+    return None
+
+
+# (เวียดนาม) แอปกู้โทรด่าทุกคนในรายชื่อ ขู่โพสต์รูป
+VI_LOAN_APP = _rx(r"vay (?:app|online|qua app)", r"app vay", r"tín dụng đen", r"vay nóng")
+VI_SHAME = _rx(r"gọi (?:cho )?(?:hết |cả |toàn bộ )?danh bạ", r"đăng ảnh", r"bêu riếu", r"khủng bố (?:tin nhắn|điện thoại)", r"chửi bới")
+
+
+def vi_loan_shame(t: str) -> Hit | None:
+    if VI_LOAN_APP.search(t) and VI_SHAME.search(t):
+        return Hit("vi_loan_shame", "debt", 80)
+    return None
+
+
+RULES = RULES + (hi_low_sugar, pt_head_injury, heard_child_beaten, forced_marriage, id_gone_forever, it_end_life, th_farewell_vanish, vi_loan_shame)
