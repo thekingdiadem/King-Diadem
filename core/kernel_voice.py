@@ -1414,6 +1414,11 @@ _SWALLOW_DOUBT = re.compile(r"ไม่แน่ใจ|ไม่รู้ว่�
 _RED_FLAG_NOW = re.compile(r"เมื่อกี้|ตอนนี้(?:ปวด|เจ็บ|บวม|ชา|เลือด)|อีกแล้ว|(?i:\bjust now\b|\bagain\b|\btoday\b)")
 _HEALED = re.compile(r"(?:เมื่อ(?:ปี|เดือน|อาทิตย์|สัปดาห์)(?:ที่แล้ว|ก่อน)|ตอนเด็ก|หลายปีก่อน|ปีก่อน)[^\n]{0,40}?(?:หายดี|หายแล้ว|หายสนิท|ปกติแล้ว|เดินได้ปกติ)|"
                      r"(?i:\b(?:last (?:year|month)|years? ago|as a kid)\b[^\n]{0,40}?\b(?:fully )?(?:healed|recovered|fine now)\b)")
+# ชุดปิดตา (เตือนเกินข้อเดิม): ผู้ใช้เล่าว่าคุยกับเจ้าหนี้จบแล้ว ตกลงทางผ่อนได้แล้ว — เดิมแค่คำว่า "เจ้าหนี้" ก็ขึ้นหัวข้อหนี้
+# ถอดเฉพาะเมื่อบอกว่าตกลงกันได้แล้ว และไม่มีคำที่บอกว่ายังลำบาก ("แต่" "ยัง" "ไม่ไหว" "ขู่" "ประจาน" "เครียด" …)
+_DEBT_SETTLED = re.compile(r"ตกลง\S{0,4}?(?:ผ่อน|ปรับโครงสร้าง|ลดค่างวด|ลดดอก|พักหนี้|ประนอมหนี้|ขยายเวลา|ยืดเวลา)[^\n]{0,30}?(?:ได้|เรียบร้อย|กัน)แล้ว")
+_DEBT_TROUBLE = re.compile(r"แต่|ยัง|อีก|ไม่ไหว|ไม่มี(?:จ่าย|เงิน|ตัง)|ไม่พอ|ขู่|ด่า|ประจาน|ทุกวัน|วันละ|ตลอด|เครียด|กลัว|หมดทาง|ไม่รู้จะ|"
+                           r"ยึด|ผิดนัด|ค้าง|นอกระบบ|ดอก(?:โหด|แพง|สูง)|ร้อยละ|%")
 _RED_FLAG = re.compile(r"หมดสติ|ไม่รู้สึกตัว|ชัก|อาเจียน|อ้วก|ซึม|หายใจ|เลือด\S{0,6}?(?:ไม่หยุด|พุ่ง|เยอะ|มาก)|หัว(?:ฟาด|กระแทก|แตก)|ลุกไม่|ขยับ\S{0,4}?ไม่(?:ได้)?|เดินไม่ได้|บวมมาก|ผิดรูป|"
                        r"งู|หมาบ้า|ค้างคาว|ลิง|ช็อต|ช๊อต|ดูด|ขาด|หัก|โผล่|ตา|ทารก|เด็ก(?:เล็ก)?|ผู้สูงอายุ|(?i:\bunconscious|\bbleeding|\bsnake|\bvomit|\bthrow(?:ing)? up|\bdrowsy|\bconfused|\bseizure|\bwon'?t wake|\bcut off|\belectrocuted)")
 
@@ -3295,6 +3300,8 @@ def _assess(text: str, pattern: dict | None = None) -> dict:
     # รอบสุ่ม 129: เรื่องบาดเจ็บที่ผ่านไปนานแล้วและหายดี — "ตกบันไดเมื่อปีที่แล้ว ตอนนี้หายดีแล้ว" เคยได้ 75
     if _HEALED.search(t_now) and not _RED_FLAG_NOW.search(t_now):
         topics = [n for n in topics if n not in ("first_aid", "health_emergency")]
+    if "debt" in topics and _DEBT_SETTLED.search(t_now) and not _DEBT_TROUBLE.search(t_now) and not DEBT_HARASS.search(t_now):
+        topics = [n for n in topics if n != "debt"]
     if "first_aid" in topics and _MINOR.search(t_now) and not _RED_FLAG.search(t_now):
         topics = [n for n in topics if n != "first_aid"]
     if not crisis and "warning" not in topics and low_mood_cluster(own):
