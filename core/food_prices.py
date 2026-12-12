@@ -14,6 +14,7 @@
 """
 from __future__ import annotations
 
+import json
 import math
 import os
 import re
@@ -315,7 +316,7 @@ def rising(r: dict) -> list:
 # ── ชั้นข้อมูล: แคชในเครื่อง → snapshot จากตัวดึงในไทย → ยิงตรง (ปิดไว้เป็นค่าเริ่มต้น) ──────────────────
 # Render อยู่นอกไทย กรมฯ ไม่ตอบ IP นอกไทย — ยิงตรงทุกครั้งที่มีคนถาม = ผู้ใช้รอหมดเวลาฟรีๆ
 # จึงให้เครื่องในไทย (scripts/sync_moc_prices.py) ดึงวันละ 1–2 รอบ แล้วส่ง snapshot ของจริงมาให้
-#   · POST /api/food/sync (มี FOOD_SYNC_TOKEN) → เก็บในหน่วยความจำทันที
+#   · POST /api/food/sync (มี FOOD_SYNC_TOKEN) → เก็บในหน่วยความจำทันที + ลงดิสก์ถาวร (รีสตาร์ตแล้วอ่านกลับ)
 #   · หรือ MOC_SNAPSHOT_URL (เช่น raw ไฟล์ใน branch data-snapshots) → ดึงมาแคชไว้ 30 นาที
 # อายุข้อมูล (นับจากวันที่ของราคา): 0–3 วัน ปกติ (เผื่อเสาร์–อาทิตย์/วันหยุด) · 4–10 วัน stale · เกิน 10 วัน old (แชทไม่ฟันธงถูก/แพง)
 DIRECT = os.getenv("MOC_DIRECT_ENABLED", "").strip().lower() in ("1", "true", "yes", "on")
@@ -373,24 +374,77 @@ class _Snap:
         self.lock = threading.Lock()
         self.rows = None           # (at, rows) จาก POST /api/food/sync หรือ MOC_SNAPSHOT_URL
         self.url_at = 0.0          # ดึงจาก URL ล่าสุดเมื่อไหร่ (สำเร็จหรือไม่ก็ตาม)
+        self.disk_tried = False    # อ่านไฟล์ที่เก็บไว้บนดิสก์แล้วหรือยัง (ทำครั้งเดียวต่อ process)
 
     def clear(self):
+        # ล้างแค่ในหน่วยความจำ — ไฟล์บนดิสก์ไม่ถูกลบ (เหมือนเริ่ม process ใหม่)
         with self.lock:
-            self.rows, self.url_at = None, 0.0
+            self.rows, self.url_at, self.disk_tried = None, 0.0, False
 
 
 _snap = _Snap()
 
+# เก็บ snapshot ลงดิสก์ถาวร (/var/data บน Render ผ่าน core/paths.py) — ไม่งั้น deploy / รีสตาร์ต /
+# gunicorn เปลี่ยน worker (--max-requests) แล้วหน้า /food ว่างจนตัวดึงฝั่งไทยส่งรอบถัดไป (อาจข้ามคืน)
+SNAP_FILE = "food_prices_snapshot.json"
+SNAP_MAX_BYTES = 64_000            # เท่ากับเพดานของ POST /api/food/sync
+
+
+def _snap_path() -> str:
+    from core.paths import data_path
+    return data_path(SNAP_FILE)
+
+
+def _save_snapshot(d) -> None:
+    """เขียนแบบ atomic · เขียนไม่ได้ (ดิสก์เต็ม/ไม่มีสิทธิ์) = ใช้ในหน่วยความจำต่อไป ไม่โยน error"""
+    try:
+        raw = json.dumps(d, ensure_ascii=False)
+        if len(raw.encode("utf-8")) > SNAP_MAX_BYTES:
+            return
+        path = _snap_path()
+        os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+        tmp = f"{path}.{os.getpid()}.{threading.get_ident()}.tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            f.write(raw)
+        os.replace(tmp, path)
+    except Exception as e:
+        print(f"⚠ food_prices save: {type(e).__name__}")
+
+
+def _load_saved():
+    """อ่าน snapshot ที่เก็บไว้ → (at, rows) · ไม่มี/เพี้ยน/ใหญ่เกิน → None (ไม่โยน error)"""
+    try:
+        path = _snap_path()
+        if not os.path.isfile(path) or os.path.getsize(path) > SNAP_MAX_BYTES:
+            return None
+        with open(path, encoding="utf-8") as f:
+            rows = from_snapshot(json.load(f))   # ตรวจด้วยตัวเดียวกับตอนรับ
+        return (os.path.getmtime(path), rows)
+    except Exception as e:
+        print(f"⚠ food_prices load: {type(e).__name__}")
+        return None
+
 
 def accept_snapshot(d, now: float | None = None) -> int:
-    """รับ snapshot จากตัวดึงฝั่งไทย → จำนวนรายการที่ใช้ได้ · เพี้ยน → ValueError (ไม่ทับของดีตัวเดิม)"""
+    """รับ snapshot จากตัวดึงฝั่งไทย → จำนวนรายการที่ใช้ได้ · เพี้ยน → ValueError (ไม่ทับของดีตัวเดิม ทั้งในหน่วยความจำและบนดิสก์)"""
     rows = from_snapshot(d)
     with _snap.lock:
         _snap.rows = (time.time() if now is None else now, rows)
+        _snap.disk_tried = True
+    _save_snapshot(d)
     return len(rows)
 
 
 def _snapshot_rows(snap_get, now: float):
+    with _snap.lock:
+        need_disk = _snap.rows is None and not _snap.disk_tried
+        _snap.disk_tried = True
+    if need_disk:
+        saved = _load_saved()
+        if saved:
+            with _snap.lock:
+                if _snap.rows is None:
+                    _snap.rows = saved
     with _snap.lock:
         have = _snap.rows
         due = bool(SNAPSHOT_URL) and now - _snap.url_at >= (SNAP_TTL if have else SNAP_FAIL_TTL)
