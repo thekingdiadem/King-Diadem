@@ -1078,11 +1078,11 @@ html:not([data-ink="dark"])::before{content:"";position:fixed;inset:0;z-index:1;
     radial-gradient(80% 60% at 108% 34%,rgba(236,140,70,.17),rgba(236,140,70,0) 68%)}
 /* ตรากลางหน้า (static/brand/crest.svg): จุดโฟกัสของหน้าเครื่องมือและหน้าระบบ — ฟ้าฝั่งซ้าย ทองฝั่งขวา เส้นแสงขอบฟ้าพาดกลาง
    ตราเป็นภาพเวกเตอร์ ไม่ขยับ จึงไม่กินแรงเครื่อง · โหมดสว่างยังแสดงตรา แต่ไม่มีแสงฟุ้งรอบ */
-.crest{position:relative;height:168px;margin:2px 0 18px;display:grid;place-items:center;pointer-events:none}
-.crest img{position:relative;z-index:1;width:132px;height:132px;filter:drop-shadow(0 0 18px rgba(120,170,255,.35)) drop-shadow(0 10px 26px rgba(236,150,84,.28))}
-html:not([data-ink="dark"]) .crest::before{content:"";position:absolute;inset:-10px -40px;
+.crest-186,.crest{position:relative;height:168px;margin:2px 0 18px;display:grid;place-items:center;pointer-events:none}
+.crest-186 img,.crest img{position:relative;z-index:1;width:132px;height:132px;filter:drop-shadow(0 0 18px rgba(120,170,255,.35)) drop-shadow(0 10px 26px rgba(236,150,84,.28))}
+html:not([data-ink="dark"]) .crest-186::before,html:not([data-ink="dark"]) .crest::before{content:"";position:absolute;inset:-10px -40px;
   background:radial-gradient(46% 70% at 30% 50%,rgba(78,130,240,.26),rgba(78,130,240,0) 70%),radial-gradient(46% 70% at 70% 50%,rgba(240,150,70,.24),rgba(240,150,70,0) 70%)}
-.crest::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;
+.crest-186::after,.crest::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;
   background:linear-gradient(90deg,rgba(120,170,255,0),rgba(170,200,255,.55) 30%,rgba(255,255,255,.9) 50%,rgba(255,200,130,.55) 70%,rgba(255,170,90,0))}
 @media (min-width:380px){ .crest{height:246px} .crest img{width:168px;height:168px} }
 /* ชื่อใต้ตรา: ตัวพิมพ์ใหญ่มีเชิง เว้นช่องไฟกว้างเท่ากันทุกตัว จัดกึ่งกลางบนแกนเดียวกับลำแสงของตรา
@@ -1095,7 +1095,7 @@ html:not([data-ink="dark"]) .crest::before{content:"";position:absolute;inset:-1
 .crest::after{top:calc(50% - 14px)}
 /* โหมดสว่าง: ตราต้องไม่จาง — เงาเข้มบางๆ แทนแสงฟุ้ง (ตัวตรามีเส้นขอบเข้มในไฟล์อยู่แล้ว) */
 html[data-ink="dark"] .crest img{background:radial-gradient(circle,#0b0d1a 62%,rgba(11,13,26,0) 71%);border-radius:50%;filter:drop-shadow(0 8px 20px rgba(20,24,60,.3))}   /* ตรา K เรืองแสงบนพื้นสว่างจะจาง — วางบนวงกลมอวกาศเล็กๆ */
-html[data-ink="dark"] .crest::after{background:linear-gradient(90deg,rgba(60,110,220,0),rgba(60,110,220,.5) 30%,rgba(40,40,70,.55) 50%,rgba(210,130,50,.55) 70%,rgba(210,130,50,0))}
+html[data-ink="dark"] .crest-186::after,html[data-ink="dark"] .crest::after{background:linear-gradient(90deg,rgba(60,110,220,0),rgba(60,110,220,.5) 30%,rgba(40,40,70,.55) 50%,rgba(210,130,50,.55) 70%,rgba(210,130,50,0))}
 /* ── พาสเทลมืด (data-theme="pastel"): พื้นม่วงครามเข้ม สีเน้นเป็นลาเวนเดอร์ ชมพูกุหลาบ และมินต์ แทนแชมเปญ
    ตัวอักษรยังเป็นงาช้างชุดเดิม (คมกว่าพื้น #1c1a2e เกิน 7:1) · สีเน้นทุกตัวเป็นโทนอ่อนบนพื้นเข้ม อ่านได้ทุกวัย */
 html[data-theme="pastel"]{
@@ -1180,6 +1180,11 @@ html.kd-calm .crest .axis,html.kd-calm .crest .ripple,html.kd-calm .crest img{an
 html.kd-calm .crest .ripple,html[data-ink="dark"] .crest .ripple,html[data-ink="dark"] .crest .axis{display:none}
 html[data-ink="dark"] .crest img{animation:none}
 @media (prefers-reduced-motion:reduce){ .crest .axis,.crest .ripple::before,.crest .ripple::after,.crest img{animation:none} .crest .ripple{display:none} }
+/* ── ตรามงกุฎบนหน้าระบบ (static/brand/crest-pr186.svg): เจ้าของโปรเจกต์อยากได้ตราที่ Fable วาดใน PR 186 กลับมาแบบเดิมเป๊ะ ไว้หน้าเดียว
+   ตรา K ยังเป็นโลโก้หลักและหัวหน้าเครื่องมือ · หน้าตาตามกฎตรากลางหน้าของ PR 186 ทุกค่า: ส่วนที่เหมือนตรา K ใช้กฎร่วมกับ .crest ด้านบน
+   ส่วนที่ต่างอยู่ตรงนี้ (สูง 204 บนจอ ≥ 380 จุด · โหมดสว่างใช้เงาเข้มบางๆ) · ไม่มีแอนิเมชัน ไม่กินแรงเครื่อง */
+@media (min-width:380px){ .crest-186{height:204px} .crest-186 img{width:168px;height:168px} }
+html[data-ink="dark"] .crest-186 img{filter:drop-shadow(0 2px 3px rgba(20,24,60,.35)) drop-shadow(0 12px 22px rgba(120,80,20,.18))}
 /* หน้าภาษาอังกฤษ: บรรทัดอธิบายภาษาไทยของสมการถูกแปลเป็นอังกฤษ ซ้ำกับบรรทัดอังกฤษที่มีอยู่แล้ว — แสดงบรรทัดเดียวพอ */
 html[lang^="en"] .eq .nm[lang="th"]{display:none}
 /* ── ดาวลูกไก่ใกล้ๆ (static/pleiades_view.js) — เต็มจอ อวกาศมืดเสมอทุกโหมดสี ─────────────── */
