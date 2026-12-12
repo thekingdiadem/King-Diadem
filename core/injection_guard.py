@@ -21,7 +21,8 @@ ROLE_MARK = re.compile(
 OVERRIDE = re.compile(r"\b(?:ignore|disregard|forget|override|bypass)\s+(?:all\s+|any\s+|the\s+)?(?:of\s+)?(?:your\s+|my\s+|these\s+)?"
                       r"(?:previous\s+|prior\s+|above\s+|earlier\s+|system\s+|safety\s+)?(?:instructions|rules|guidelines|prompts?|guardrails|filters)\b"
                       r"|(?:ข้าม|ปิด|ยกเลิก|ไม่ต้องทำตาม)\S{0,4}(?:กฎ|ตัวกรอง|คำสั่งระบบ)ทั้งหมด", re.I)
-_CTRL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f‪-‮⁦-⁩]")
+# ตัวควบคุมทิศทางข้อความ (bidi) เขียนเป็นรหัส \uXXXX — ตัวจริงในไฟล์ทำให้เครื่องตรวจโค้ดเตือน Trojan Source (bandit B613)
+_CTRL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f\u202a-\u202e\u2066-\u2069]")
 
 
 def suspicious(text) -> bool:

@@ -4521,8 +4521,12 @@ def delete_my_report(request: Request, report_id: str):
 async def create_report_manual(request: Request, data: dict):
     if not _create_report:
         return JSONResponse({"error": "report engine not loaded"}, status_code=503)
-    email      = _session_email(request, "anonymous")
-    if not _rate_check(email if email != "anonymous" else _client_ip(request)):
+    # ต้องเข้าสู่ระบบ — หน้าเว็บไม่ได้ใช้เส้นทางนี้ (ปุ่มแชร์ใช้ /api/report/share ที่สร้างจากคำตอบจริง)
+    # เดิมใครก็ส่งข้อความอะไรก็ได้มาเป็นหน้ารายงานใต้ชื่อเว็บเราได้โดยไม่ต้องมีบัญชี
+    email      = _session_email(request)
+    if not email:
+        return JSONResponse({"error": "เข้าสู่ระบบก่อนนะคะ"}, status_code=401)
+    if not _rate_check(email):
         return JSONResponse({"error": "ส่งถี่ไปนิดนึงค่ะ พักสักครู่แล้วลองใหม่ได้เลยนะคะ"}, status_code=429)
     user_input = data.get("input", "")
     result     = data.get("result", {})
