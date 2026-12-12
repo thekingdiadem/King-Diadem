@@ -6,7 +6,8 @@
 จึงให้เครื่องในไทยดึงวันละ 1–2 รอบ แล้วส่ง snapshot ของจริงมาให้ ระบบไม่แต่งตัวเลขเองในทุกกรณี
 
 ## ลำดับที่เซิร์ฟเวอร์ใช้ (`core/food_prices.basket`)
-1. snapshot ล่าสุดในหน่วยความจำ — มาจาก `POST /api/food/sync` หรือดึงจาก `MOC_SNAPSHOT_URL` (แคช 30 นาที · ดึงไม่ได้พัก 10 นาที)
+1. snapshot ล่าสุด — มาจาก `POST /api/food/sync` หรือดึงจาก `MOC_SNAPSHOT_URL` (แคช 30 นาที · ดึงไม่ได้พัก 10 นาที)
+   เก็บทั้งในหน่วยความจำและไฟล์ `food_prices_snapshot.json` ในดิสก์ถาวร (`core/paths.py` → `/var/data` บน Render) · เริ่ม process ใหม่แล้วอ่านไฟล์กลับครั้งเดียว · ไฟล์เพี้ยน = ไม่ใช้
 2. ยิงตรงกรมฯ — เฉพาะเมื่อ `MOC_DIRECT_ENABLED=true` และ snapshot เก่ากว่า 3 วัน (ล้มแล้วพัก 60 นาที)
 3. ไม่มีอะไรเลย → `unavailable` บอกผู้ใช้ตรงๆ
 
@@ -27,7 +28,7 @@ python scripts/sync_moc_prices.py --push https://king-diadem.onrender.com/api/fo
 - ออก 0 = สำเร็จ · 1 = ดึงไม่ได้/ข้อมูลไม่ผ่าน (ไฟล์เดิมไม่ถูกแตะ ไม่ส่ง) · 2 = ส่งเข้าเซิร์ฟเวอร์ไม่สำเร็จ
 - ได้น้อยกว่าครึ่งตะกร้า = ไม่บันทึกรอบนั้น
 - ใบรับรอง SSL ของเว็บรัฐไม่ครบ: ใส่ `--ca-bundle <ไฟล์ครบสาย>` — สคริปต์ไม่ปิดการตรวจ SSL
-- Render รีสตาร์ต snapshot ในหน่วยความจำหาย: รอบถัดไปของตัวดึงจะส่งมาใหม่ หรือใช้ `MOC_SNAPSHOT_URL` ร่วมด้วย
+- Render deploy / รีสตาร์ต / gunicorn เปลี่ยน worker: ระบบอ่าน snapshot ล่าสุดจากดิสก์ `/var/data` กลับมาเอง ไม่ต้องรอตัวดึงรอบถัดไป
 
 ## เก็บไฟล์ใน branch แยก (ทางเลือก)
 commit `food_prices_snapshot.json` ขึ้น branch `data-snapshots` (ไม่ใช่ branch ที่ Render deploy จะได้ไม่ build ใหม่ทุกวัน)

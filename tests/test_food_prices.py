@@ -19,9 +19,10 @@ TODAY = date(2026, 12, 10)
 
 
 @pytest.fixture(autouse=True)
-def _clean(monkeypatch):
+def _clean(monkeypatch, tmp_path):
     # เทสต์ชุดแรกทดสอบการยิงตรง (ตัวดึงฝั่งไทยใช้แบบนี้) — บน Render ค่าเริ่มต้นปิดไว้
     monkeypatch.setattr(fp, "DIRECT", True)
+    monkeypatch.setenv("KD_DATA_DIR", str(tmp_path))   # snapshot บนดิสก์แยกต่อเทสต์ ไม่ลามข้ามกัน
     monkeypatch.setattr(fp, "SNAPSHOT_URL", "")
     fp.clear_cache()
     yield
@@ -439,6 +440,69 @@ def test_bad_push_keeps_previous_good_snapshot(monkeypatch):
     assert fp.basket(today=TODAY, now=1002)["state"] == "live"
 
 
+# ── snapshot บนดิสก์: deploy / รีสตาร์ต / gunicorn เปลี่ยน worker แล้วราคาต้องไม่หาย ────────────────
+
+def test_pushed_snapshot_survives_restart(monkeypatch):
+    monkeypatch.setattr(fp, "DIRECT", False)
+    fp.accept_snapshot(_snap(), now=1000)
+    assert Path(fp._snap_path()).is_file()
+    fp.clear_cache()                                   # เหมือน process ใหม่: หน่วยความจำว่าง ไฟล์ยังอยู่
+    r = fp.basket(today=TODAY, now=2000)
+    assert r["state"] == "live" and r["via"] == "snapshot" and len(r["items"]) >= 8
+
+
+def test_restart_without_saved_file_is_unavailable(monkeypatch):
+    monkeypatch.setattr(fp, "DIRECT", False)
+    assert fp.basket(today=TODAY, now=1000)["state"] == "unavailable"
+
+
+@pytest.mark.parametrize("junk", ["not json", "{}", '{"schema_version": 1, "items": {}}', "[1,2,3]"])
+def test_corrupt_saved_file_is_ignored_not_crash(monkeypatch, junk):
+    monkeypatch.setattr(fp, "DIRECT", False)
+    Path(fp._snap_path()).write_text(junk, encoding="utf-8")
+    assert fp.basket(today=TODAY, now=1000)["state"] == "unavailable"
+
+
+def test_bad_push_does_not_overwrite_saved_file(monkeypatch):
+    monkeypatch.setattr(fp, "DIRECT", False)
+    fp.accept_snapshot(_snap(), now=1000)
+    before = Path(fp._snap_path()).read_text(encoding="utf-8")
+    with pytest.raises(ValueError):
+        fp.accept_snapshot({"schema_version": 1, "items": {}}, now=1001)
+    assert Path(fp._snap_path()).read_text(encoding="utf-8") == before
+    fp.clear_cache()
+    assert fp.basket(today=TODAY, now=1002)["state"] == "live"
+
+
+def test_unwritable_disk_still_serves_from_memory(monkeypatch, tmp_path):
+    monkeypatch.setattr(fp, "DIRECT", False)
+    blocker = tmp_path / "blocker"
+    blocker.write_text("x")                            # ทำให้สร้างโฟลเดอร์ไม่ได้
+    monkeypatch.setattr(fp, "_snap_path", lambda: str(blocker / "sub" / fp.SNAP_FILE))
+    assert fp.accept_snapshot(_snap(), now=1000) >= 8
+    assert fp.basket(today=TODAY, now=1001)["state"] == "live"
+
+
+def test_newer_push_replaces_saved_file(monkeypatch):
+    monkeypatch.setattr(fp, "DIRECT", False)
+    fp.accept_snapshot(_snap("2026-12-01"), now=1000)
+    fp.accept_snapshot(_snap("2026-12-09"), now=2000)
+    fp.clear_cache()
+    assert fp.basket(today=TODAY, now=3000)["as_of"] == "2026-12-09"
+
+
+def test_saved_file_read_once_per_process(monkeypatch):
+    monkeypatch.setattr(fp, "DIRECT", False)
+    fp.accept_snapshot(_snap(), now=1000)
+    fp.clear_cache()
+    calls = []
+    real = fp._load_saved
+    monkeypatch.setattr(fp, "_load_saved", lambda: calls.append(1) or real())
+    for i in range(3):
+        fp.basket(today=TODAY, now=2000 + i)
+    assert calls == [1]
+
+
 @pytest.mark.parametrize("day,state", [("2026-12-10", "live"), ("2026-12-07", "live"), ("2026-12-06", "stale"),
                                        ("2026-11-30", "stale"), ("2026-11-29", "old")])
 def test_staleness_policy(monkeypatch, day, state):
@@ -513,6 +577,9 @@ def test_sync_accepts_good_snapshot_and_serves_it(client, monkeypatch):
     monkeypatch.setattr(fp, "DIRECT", False)
     r = client.post("/api/food/sync", json=_snap(time.strftime("%Y-%m-%d")), headers={"Authorization": "Bearer s3cret-token-value"})
     assert r.status_code == 200 and r.json()["items"] >= 8
+    j = client.get("/api/food-prices").json()
+    assert j["via"] == "snapshot" and j["state"] == "live"
+    fp.clear_cache()                                   # Render รีสตาร์ต → อ่านจากดิสก์กลับมา
     j = client.get("/api/food-prices").json()
     assert j["via"] == "snapshot" and j["state"] == "live"
 
