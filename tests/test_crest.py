@@ -26,8 +26,8 @@ def test_crest_has_the_focal_light_drop_and_blue_gold_halo():
 
 
 def test_crest_heads_tools_and_system_without_inline_handlers():
-    # เจ้าของโปรเจกต์เปลี่ยนโลโก้เป็นตรา K (static/brand/k-logo.png) — หน้าแรกไม่ใช้ตรีศูลเก่าแล้ว
-    assert PAGE.count('<div class="crest" aria-hidden="true"><img src="/static/brand/k-logo.png" alt=""') == 2
+    # เจ้าของโปรเจกต์เปลี่ยนโลโก้เป็นตรา K (static/brand/k-logo.png) — หัวหน้าเครื่องมือใช้ตรา K · หน้าระบบใช้ตรามงกุฎ PR #186 (เทสต์ด้านล่าง)
+    assert PAGE.count('<div class="crest" aria-hidden="true"><img src="/static/brand/k-logo.png" alt=""') == 1
     assert "/static/brand/crest.svg" not in PAGE
     assert ".crest{" in PAGE and ".crest::after{" in PAGE
     i = PAGE.index(".crest{")
@@ -52,7 +52,7 @@ def test_crest_is_symmetric_jewellery_not_cartoon():
 
 
 def test_wordmark_is_optically_centred():
-    assert PAGE.count('<span class="crest-word" data-i18n-skip>KING DIADEM</span>') == 2
+    assert PAGE.count('<span class="crest-word" data-i18n-skip>KING DIADEM</span>') == 1
     assert "letter-spacing:.56em;padding-left:.56em" in PAGE    # ชดเชยช่องไฟหลังตัวสุดท้าย คำจึงอยู่กึ่งกลางพอดี
 
 
@@ -66,7 +66,27 @@ def test_home_scene_is_quiet():
 
 def test_eternal_drop_plays_once_and_respects_reduced_motion():
     """แกนแสงลงจากฟ้าที่ตรา แล้วหยดแสงกระจายเป็นวงคลื่น — จากภาพอ้างอิงของเจ้าของโปรเจกต์ (Cosmic Axis → Crown Kernel)"""
-    assert PAGE.count('<b class="axis"></b><s class="ripple"></s>') == 2
+    assert PAGE.count('<b class="axis"></b><s class="ripple"></s>') == 1
     assert "animation:kd-axis 2.2s" in PAGE and "infinite" not in PAGE[PAGE.index("Eternal Drop"):PAGE.index("kd-crest-lit{")]
     assert "@media (prefers-reduced-motion:reduce){ .crest .axis,.crest .ripple::before,.crest .ripple::after,.crest img{animation:none}" in PAGE
     assert "html.kd-calm .crest .axis,html.kd-calm .crest .ripple,html.kd-calm .crest img{animation:none}" in PAGE
+
+
+def test_system_page_shows_the_pr186_crown_exactly_as_it_was():
+    """เจ้าของโปรเจกต์: อยากได้ตรามงกุฎที่ Fable ทำใน PR #186 "แบบนั้นเป๊ะๆ" ไว้หน้าหนึ่ง ให้ตรา K ไม่ซ้ำทุกหน้า
+    ไฟล์ต้องเหมือนไฟล์ static/brand/crest.svg ในคอมมิต 00c37e9 (หัวของ PR #186) ทุกไบต์ — ห้ามวาดใหม่หรือปรับสี"""
+    import hashlib
+    raw = (ROOT / "static/brand/crest-pr186.svg").read_bytes()
+    assert hashlib.sha256(raw).hexdigest() == "b83e59b9e1e7117f02ed5bb940bb8da23ee847ffb9a176623bda7cadc8928b8b"
+    tag = '<div class="crest-186" aria-hidden="true"><img src="/static/brand/crest-pr186.svg" alt="" width="132" height="132" decoding="async"></div>'
+    assert PAGE.count(tag) == 1
+    sys_view = PAGE[PAGE.index('<section class="view" id="view-system"'):]
+    assert sys_view.index(tag) < sys_view.index('<div class="sys-hero">')        # อยู่หัวหน้าระบบ แทนตรา K
+    assert "k-logo.png" not in sys_view[:sys_view.index('<div class="sys-hero">')]
+    # หน้าตาตามกฎของ PR #186: 132 จุด (จอ ≥ 380 จุดเป็น 168) แสงฟ้า/ทองรอบตรา และไม่มีแอนิเมชัน
+    assert ".crest-186 img,.crest img{position:relative;z-index:1;width:132px;height:132px;filter:drop-shadow(0 0 18px rgba(120,170,255,.35)) drop-shadow(0 10px 26px rgba(236,150,84,.28))}" in PAGE
+    assert ".crest-186,.crest{position:relative;height:168px;margin:2px 0 18px;display:grid;place-items:center;pointer-events:none}" in PAGE
+    assert 'html[data-ink="dark"] .crest-186 img{filter:drop-shadow(0 2px 3px rgba(20,24,60,.35)) drop-shadow(0 12px 22px rgba(120,80,20,.18))}' in PAGE
+    assert "@media (min-width:380px){ .crest-186{height:204px} .crest-186 img{width:168px;height:168px} }" in PAGE
+    i = PAGE.index("ตรามงกุฎบนหน้าระบบ")
+    assert "animation" not in PAGE[i:PAGE.index("rgba(120,80,20,.18))}", i)]
