@@ -111,6 +111,6 @@ def test_malformed_signed_stripe_event_is_acknowledged_not_retried(client, app_m
     assert r.status_code == 200 and r.json()["status"] == "ignored"
 
 
-def test_report_create_rejects_non_text_input(client):
-    r = client.post("/api/report/create", json={"input": ["x"], "result": {"a": 1}})
+def test_report_create_rejects_non_text_input(user):
+    r = user.post("/api/report/create", json={"input": ["x"], "result": {"a": 1}})
     assert r.status_code == 400

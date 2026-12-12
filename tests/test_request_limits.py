@@ -52,10 +52,10 @@ def test_llm_contents_cap_each_turn():
     assert len(contents[0].parts[0].text) == 2000
 
 
-def test_infinite_numbers_do_not_break_a_report(client):
+def test_infinite_numbers_do_not_break_a_report(user, client):
     """เดิม risk_score / governance เป็น 1e309 แล้วรายงานนั้นเปิดไม่ได้ถาวร (500)"""
     raw = '{"input":"x","result":{"route":"risk","risk_score":1e309,"governance":{"w":1e309,"l":[1e309]},"ai_response":"ok"}}'
-    r = client.post("/api/report/create", content=raw, headers={"content-type": "application/json"})
+    r = user.post("/api/report/create", content=raw, headers={"content-type": "application/json"})
     assert r.status_code == 200
     rid = r.json()["report_id"]
     g = client.get(f"/api/report/{rid}")

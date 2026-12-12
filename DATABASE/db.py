@@ -1238,13 +1238,22 @@ def save_chat_state(user_email: str, payload_json: str):
         conn.close()
 
 def delete_chat_state(user_email: str):
-    """ลบแชทที่เก็บไว้ในบัญชีทั้งหมด (ปุ่ม "ลบแชททั้งหมดตอนนี้")"""
+    """ลบแชทที่เก็บไว้ในบัญชีทั้งหมด (ปุ่ม "ลบแชททั้งหมดตอนนี้")
+
+    ปุ่มบอกผู้ใช้ว่า "ลบทุกแชทในเครื่องนี้และในบัญชี" — เดิมลบแค่ user_chat_state
+    ข้อความที่พิมพ์กับคำตอบยังอยู่ใน decision_log (ดาวน์โหลดได้จาก /api/history/export)
+    และความจำของ LYLA ที่สรุปจากแชทก็ยังอยู่ คนในบ้านที่หยิบมือถือไปจึงยังเปิดอ่านได้
+    ตอนนี้ลบทั้งสามที่ · ค่าเปิด/ปิดความจำคงไว้ตามที่ผู้ใช้ตั้ง"""
+    if not user_email or user_email in ("anonymous", "guest"):
+        return
     conn = get_conn()
     try:
         conn.execute("DELETE FROM user_chat_state WHERE user_email=?", (user_email,))
+        conn.execute("DELETE FROM decision_log WHERE user_email=?", (user_email,))
         conn.commit()
     finally:
         conn.close()
+    clear_memory(user_email)
 
 def load_chat_state(user_email: str):
     conn = get_conn()

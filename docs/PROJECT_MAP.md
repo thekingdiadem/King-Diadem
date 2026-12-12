@@ -107,6 +107,7 @@
 | อยากแก้ | ไฟล์หลัก |
 |---|---|
 | CSP, จำกัดขนาด body, security headers | `core/http_guard.py` |
+| ผลตรวจความปลอดภัยทั้งระบบ (ตารางคะแนน A–I) | `docs/SECURITY_REVIEW.md` + `docs/security/scoreboard.svg` · เทสต์ `tests/test_security_scoreboard.py` |
 | 2FA (TOTP) | `core/totp.py` + route `/api/2fa*` ใน `app.py` |
 | สิทธิ์แอดมิน | `core/admin_access.py` + `static/admin_security.html` |
 | บันทึกการตัดสินใจแบบร้อย hash | `core/audit_log.py` |
