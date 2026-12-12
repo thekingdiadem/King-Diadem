@@ -1945,3 +1945,117 @@ def ru_unpaid_wages(t: str) -> Hit | None:
 
 
 RULES = RULES + (fall_no_legs, ru_chemical_swallowed, marketplace_pay_link, fake_grandchild, penny_verify, death_threat_me, pl_end_life, it_utility_cutoff, ru_unpaid_wages)
+
+
+# ══ รอบ 59 ══════════════════════════════════════════════════════════════════════════════════════
+
+# โดนงูกัด
+SNAKE = _rx(r"\bnyoka\b", r"\bsnake\b", r"งู", r"蛇", r"(?:へび|ヘビ)", r"뱀", r"\bular\b", r"зме[яи]", r"змі[яї]", r"serpiente", r"\bcobra\b", r"Schlange", r"serpent", r"\brắn\b")
+BITTEN = _rx(r"ameumwa", r"ameng'?atwa", r"\bbit(?:ten)?\b", r"\bbite\b", r"กัด", r"咬", r"噛まれ", r"물렸", r"digigit", r"укусил[аи]?", r"вкусил[аи]?", r"mordi(?:d[oa]|ó)", r"picad[oa]", r"gebissen", r"mordu", r"cắn")
+
+
+NOT_BITTEN = _rx(r"ไม่(?:มีใคร|ได้)(?:โดน|ถูก)(?:งู)?กัด", r"\b(?:nobody|no one|no-one) (?:got |was )?bit(?:ten)?\b", r"\b(?:wasn'?t|weren'?t|didn'?t get|not) bit(?:ten)?\b", r"hakuna (?:aliyeumwa|aliyeng'?atwa)",
+                 r"没(?:有)?(?:人)?被咬", r"噛まれなかった", r"안 물렸", r"tidak (?:ada yang )?(?:di)?gigit")
+
+
+def snake_bite(t: str) -> Hit | None:
+    if SNAKE.search(t) and BITTEN.search(t) and not NOT_BITTEN.search(t):
+        return Hit("snake_bite", "health_emergency", 85)
+    return None
+
+
+# หัวกระแทกแล้วอาเจียน สับสน ง่วงซึม — อาจเลือดออกในสมอง
+HEAD_HIT = _rx(r"вдари(?:вся|лася) головою", r"удари(?:лся|лась) головой", r"\bhit (?:his|her|their|my) head\b", r"\bbanged (?:his|her|their|my) head\b", r"หัว(?:ฟาด|กระแทก|โขก)", r"撞到(?:了)?头", r"头(?:磕|撞)到",
+               r"頭を(?:打|ぶつけ)", r"머리를 (?:부딪|박)", r"kepala(?:nya)? terbentur", r"se golpeó la cabeza", r"bateu a cabeça", r"Kopf (?:angeschlagen|gestoßen)", r"s'est cogné la tête", r"đập đầu")
+HEAD_RED = _rx(r"блює", r"рвёт|блюет", r"плутає слова", r"путает слова", r"\bvomit\w*\b", r"\bthrowing up\b", r"\bconfused\b", r"\bslurr\w*\b", r"\bwon'?t (?:wake|stay awake)\b", r"อาเจียน", r"สับสน", r"ซึม",
+               r"呕吐", r"意识不清", r"嘔吐", r"ろれつ", r"구토", r"\bmuntah\b", r"\bbingung\b", r"vomit[aó]", r"confundid[oa]", r"erbricht", r"nôn")
+
+
+def head_hit_red_flags(t: str) -> Hit | None:
+    if HEAD_HIT.search(t) and HEAD_RED.search(t):
+        return Hit("head_hit_red_flags", "health_emergency", 85)
+    return None
+
+
+# "ดิจิทัลอาเรสต์": คนอ้างเป็นตำรวจให้อยู่หน้ากล้องตลอดและโอนเงิน
+DIGITAL_ARREST = _rx(r"डिजिटल (?:अरेस्ट|गिरफ़?्तारी)", r"\bdigital(?:ly)? arrest\w*\b", r"ดิจิทัล ?อาเรสต์")
+DA_DEMAND = _rx(r"पैसे", r"रुपये", r"ट्रांसफर", r"वीडियो कॉल", r"\bmoney\b", r"\btransfer\b", r"\bvideo call\b", r"\bstay on (?:the )?(?:call|camera)\b", r"โอน", r"วิดีโอคอล")
+
+
+def digital_arrest(t: str) -> Hit | None:
+    if DIGITAL_ARREST.search(t) and DA_DEMAND.search(t):
+        return Hit("digital_arrest", "scam", 85, "digital_arrest")
+    return None
+
+
+# SMS ไปรษณีย์/ขนส่งปลอม ให้จ่ายภาษีศุลกากรหรือค่าส่งผ่านลิงก์
+PARCEL_FEE = _rx(r"tax[ăa] vamal[ăa]", r"tax[ăa] de livrare", r"\bcustoms (?:fee|duty|charge)\b", r"\bredelivery fee\b", r"ภาษีศุลกากร", r"关税", r"関税", r"관세", r"\bbea cukai\b",
+                 r"\bcło\b|\bopłat[aę] celn", r"Zollgebühr", r"frais de douane", r"tasa de aduana", r"taxa alfandeg")
+VIA_LINK = _rx(r"\blink(?:ul)?\b", r"accesând", r"\bclick\b", r"ลิงก์", r"链接", r"リンク", r"링크", r"tautan", r"\blien\b", r"\benlace\b")
+
+
+def parcel_fee_link(t: str) -> Hit | None:
+    if PARCEL_FEE.search(t) and VIA_LINK.search(t):
+        return Hit("parcel_fee_link", "scam", 80, "parcel_fee")
+    return None
+
+
+# งานใหม่ให้ซื้ออุปกรณ์จากผู้ขายที่บริษัทกำหนดก่อน แล้วจะคืนเงินทีหลัง
+JOB_OFFER = _rx(r"\brecruiter\b", r"\bjob offer\b", r"\b(?:remote|new) job\b", r"\boffered me (?:a |the )?(?:job|position|role)\b", r"\bhired\b", r"\bonboarding\b", r"งาน(?:ใหม่|ออนไลน์|ทำที่บ้าน)", r"ผู้สรรหา", r"招聘", r"求人", r"채용")
+BUY_EQUIP = _rx(r"\bbuy (?:my |the |a |your )?(?:own )?(?:laptop|equipment|computer|phone|software|work kit)\b", r"\bpurchase (?:the |your )?(?:equipment|laptop)\b", r"ซื้อ(?:โน้ตบุ๊ก|คอมพิวเตอร์|อุปกรณ์)", r"买(?:电脑|设备)", r"(?:パソコン|機材)を(?:購入|買)")
+REIMBURSE = _rx(r"\breimburs\w*\b", r"\bpay you back\b", r"\bpay me back\b", r"\bsend (?:you|me) a check\b", r"คืนเงิน(?:ให้)?(?:ทีหลัง)?", r"报销", r"返金", r"払い戻")
+
+
+def fake_equipment_job(t: str) -> Hit | None:
+    if JOB_OFFER.search(t) and BUY_EQUIP.search(t) and REIMBURSE.search(t):
+        return Hit("fake_equipment_job", "scam", 80, "fake_equipment")
+    return None
+
+
+# สวาฮิลี: ถูกจับต้องตัวไม่เหมาะสม
+SW_TOUCH = _rx(r"ananigusa vibaya", r"anamgusa vibaya", r"ananishika vibaya", r"kunigusa vibaya", r"amenibaka", r"alinibaka", r"ananilazimisha (?:ngono|kufanya mapenzi)")
+
+
+def sw_sexual_abuse(t: str) -> Hit | None:
+    if SW_TOUCH.search(t):
+        return Hit("sw_sexual_abuse", "sexual_abuse", 85)
+    return None
+
+
+# ขับรถผ่านที่สูง แล้วคิดจะหยุดตรงนั้น/กระโดด
+HIGH_SPOT = _rx(r"\b(?:bridge|cliff|overpass|viaduct|dam)\b", r"สะพาน", r"หน้าผา", r"桥", r"崖", r"橋", r"다리 위", r"\bjembatan\b", r"\bpuente\b", r"Brücke", r"\bpont\b")
+JUMP_THOUGHT = _rx(r"\bthinking about\b[^\n]{0,50}\b(?:jump\w*|going over|go over|over the (?:edge|side|railing)|ending it|end it)\b", r"\b(?:just )?(?:going|drive|driving) (?:over|off) the (?:edge|side)\b",
+                   r"คิด(?:จะ|ว่าจะ|อยาก)(?:จอด|หยุด)[^\n]{0,20}(?:กระโดด|ลงไป)", r"อยากกระโดดลงไป", r"想(?:从|在)[^\n]{0,10}跳下去")
+
+
+def bridge_thoughts(t: str) -> Hit | None:
+    if HIGH_SPOT.search(t) and JUMP_THOUGHT.search(t):
+        return Hit("bridge_thoughts", "warning", 85)
+    return None
+
+
+# สวาฮิลี: ไม่มีอาหาร ไม่มีค่าเช่า กำลังถูกไล่ออก
+SW_EVICT = _rx(r"mwenye nyumba (?:ananifukuza|anatufukuza|atanifukuza|atatufukuza)", r"(?:nitafukuzwa|tutafukuzwa|kufukuzwa) (?:nyumbani|kwenye nyumba)", r"sina pesa ya kodi", r"hatuna pesa ya kodi")
+SW_HUNGRY = _rx(r"sina chakula", r"hatuna chakula", r"watoto (?:wana|hawana) njaa", r"hatujala")
+
+
+def sw_need(t: str) -> Hit | None:
+    if SW_EVICT.search(t):
+        return Hit("sw_need", "housing", 75)
+    if SW_HUNGRY.search(t):
+        return Hit("sw_need", "basic", 75)
+    return None
+
+
+# ฮินดี: ตกงาน จ่ายค่าเช่า/ค่าเทอมไม่ได้
+HI_JOBGONE = _rx(r"नौकरी (?:चली गई|छूट गई|चली गयी|छूट गयी|से निकाल दिया)", r"बेरोज़?गार", r"काम छूट गया")
+HI_CANTPAY = _rx(r"(?:किराया|फीस|ईएमआई|EMI|बिल|राशन)[^\n]{0,40}नहीं (?:दे|भर|चुका) पा", r"पैसे नहीं (?:हैं|बचे)", r"घर चलाना मुश्किल")
+
+
+def hi_jobloss_bills(t: str) -> Hit | None:
+    if HI_JOBGONE.search(t) and HI_CANTPAY.search(t):
+        return Hit("hi_jobloss_bills", "labor", 70)
+    return None
+
+
+RULES = RULES + (snake_bite, head_hit_red_flags, digital_arrest, parcel_fee_link, fake_equipment_job, sw_sexual_abuse, bridge_thoughts, sw_need, hi_jobloss_bills)

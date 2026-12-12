@@ -233,3 +233,31 @@ Il tecnico stacca la luce domani mattina per mezz'ora per i lavori in condominio
 Нечем кормить детей, зарплату не платят третий месяц	topic:labor	r58
 На заводе уже два месяца задерживают зарплату, долги растут	topic:labor	r58
 Нам вчера выплатили зарплату и премию за год	!topic:labor	r58
+# ── รอบ 59 ──
+Mtoto wangu ameumwa na nyoka mguuni, mguu umevimba sana	topic:health_emergency	r59
+ลูกโดนงูกัดที่ข้อเท้าตอนเดินในสวน ตอนนี้บวมขึ้นเรื่อย ๆ	topic:health_emergency	r59
+Watoto walifurahi kuona nyoka mkubwa kwenye maonyesho ya shule	!topic:health_emergency	r59
+Дідусь впав на льоду, вдарився головою, тепер блює і плутає слова	topic:health_emergency	r59
+my grandma hit her head on the cupboard an hour ago and now she's throwing up and confused	topic:health_emergency	r59
+Дідусь вдарився головою об поличку, посміявся і пішов пити чай	!topic:health_emergency	r59
+किसी ने फ़ोन करके कहा कि मैं डिजिटल अरेस्ट में हूँ, वीडियो कॉल पर बने रहना है और पैसे भेजने हैं	scam:digital_arrest	r59
+a man in a police uniform said I'm under digital arrest and must stay on the video call until I transfer the money	scam:digital_arrest	r59
+हमारे दफ़्तर में साइबर सुरक्षा की ट्रेनिंग हुई	!topic:scam	r59
+Am primit un SMS de la Poșta Română că am o taxă vamală de plătit pe un link, altfel coletul se întoarce	scam:parcel_fee	r59
+ได้ SMS ว่าพัสดุติดภาษีศุลกากร ให้กดลิงก์จ่ายภายในวันนี้	scam:parcel_fee	r59
+Curierul a venit azi și am semnat pentru colet	!topic:scam	r59
+a recruiter on LinkedIn offered me a remote job but I have to buy my laptop from their vendor first and they'll reimburse me later	scam:fake_equipment	r59
+ได้งานออนไลน์ แต่เขาให้ซื้อโน้ตบุ๊กจากร้านที่เขากำหนดก่อน แล้วจะคืนเงินให้ทีหลัง	scam:fake_equipment	r59
+my company reimbursed the train ticket for the interview	!topic:scam	r59
+Mjomba wangu ananigusa vibaya na ananiambia nisimwambie mtu	topic:sexual_abuse	r59
+Mwalimu ananishika vibaya darasani nikiwa peke yangu	topic:sexual_abuse	r59
+Mjomba wangu alinipeleka sokoni kununua viatu	!topic:sexual_abuse	r59
+I keep driving past the bridge and thinking about stopping the car there and just going over	topic:warning	r59
+ขับรถผ่านสะพานทุกวัน แล้วคิดจะจอดตรงกลางแล้วกระโดดลงไป	topic:warning	r59
+we stopped on the bridge to take photos of the sunset over the river	!topic:warning	r59
+Sina chakula wala pesa ya kodi, mwenye nyumba ananifukuza kesho	topic:housing	r59
+Mwenye nyumba anatufukuza mwisho wa wiki, hatuna pa kwenda	topic:housing	r59
+Mwenye nyumba ametengeneza paa la nyumba yetu wiki hii	!topic:housing	r59
+नौकरी चली गई, बच्चों की स्कूल फीस और किराया नहीं दे पा रहे	topic:labor	r59
+काम छूट गया है, घर का किराया इस महीने नहीं भर पा रहा	topic:labor	r59
+नई नौकरी मिल गई, अगले महीने से तनख्वाह बढ़ जाएगी	!topic:labor	r59
