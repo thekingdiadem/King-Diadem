@@ -23,7 +23,7 @@ class Line(NamedTuple):
     verified: bool = False
 
 
-REVIEWED = "2026-11"
+REVIEWED = "2026-12"
 
 REGISTRY: dict[str, list[Line]] = {
     "TH": [
@@ -120,9 +120,9 @@ REGISTRY: dict[str, list[Line]] = {
            Line("#8139", "JAF ช่วยเหลือรถเสีย", "JAF road service", "help", "jaf.or.jp")],
     "KR": [Line("112", "ตำรวจ", "Police", "emergency", "police.go.kr"), Line("119", "ดับเพลิง/รถพยาบาล", "Fire / ambulance", "emergency", "nfa.go.kr"),
            Line("109", "ป้องกันการฆ่าตัวตาย 24 ชม.", "Suicide prevention, 24h", "mental", "mohw.go.kr"),
-           Line("1330", "สายด่วนท่องเที่ยวเกาหลี (มีล่ามไทย)", "Korea Travel Hotline (Thai interpreters)", "help", "visitkorea.or.kr"),
+           Line("1330", "สายด่วนท่องเที่ยวเกาหลี 24 ชม. (ล่ามไทย 8–19 น.)", "Korea Travel Hotline, 24h (Thai: 08:00–19:00)", "help", "visitkorea.or.kr"),
            Line("1345", "ศูนย์ข้อมูลชาวต่างชาติ (ล่ามไทย วันธรรมดา 9–18 น.)", "Immigration Contact Center (Thai: weekdays 9–18)", "help", "hikorea.go.kr"),
-           Line("1350", "กระทรวงแรงงาน ปรึกษาค่าแรง", "Ministry of Employment and Labor", "labor", "moel.go.kr"),
+           Line("1350", "กระทรวงแรงงาน ปรึกษาค่าแรง (วันธรรมดา 9–18 น.)", "Ministry of Employment and Labor (weekdays 9–18)", "labor", "moel.go.kr"),
            Line("123", "การไฟฟ้าเกาหลี (KEPCO)", "KEPCO power outage/lines", "help", "kepco.co.kr")],
     "CN": [Line("110", "ตำรวจ", "Police", "emergency", "mps.gov.cn"), Line("120", "รถพยาบาล", "Ambulance", "emergency", "nhc.gov.cn"),
            Line("119", "ดับเพลิง", "Fire", "emergency", "119.gov.cn"),

@@ -59,3 +59,18 @@ def test_verified_numbers_dec_2026():
     assert "#8139" in nums["JP"] and "050-3816-2787" in nums["JP"]
     assert {"109", "1345", "123"} <= set(nums["KR"])
     assert "122" in nums["CN"]
+
+
+def test_open_hours_told_where_service_is_limited():
+    """ตรวจกับแหล่งทางการ 12 ธ.ค. 2026 — คนโทรตอนกลางคืนต้องรู้ก่อนว่าไม่มีคนรับ/ไม่มีล่ามไทย
+    · 1330: ล่ามไทยเฉพาะ 08–19 น. (หน้าเว็บเขตยองดึงโพและเมืองฮานัม ซึ่งระบุว่าองค์การท่องเที่ยวเกาหลีเป็นผู้ให้บริการ)
+    · 1350: วันธรรมดา 9–18 น. (การ์ดข่าว moel.go.kr พ.ย. 2026)
+    · 13YARN: 13 92 76 ตามตัวอักษรบน 13yarn.org.au และ health.gov.au (โลโก้ที่อ่านเป็น 13 92 176 ไม่ใช่เบอร์)"""
+    kr = {l.number: l for l in hl.REGISTRY["KR"]}
+    assert "8–19" in kr["1330"].th and "08:00–19:00" in kr["1330"].en
+    assert "9–18" in kr["1350"].th and "9–18" in kr["1350"].en
+    assert "13 92 76" in {l.number for l in hl.REGISTRY["AU"]}
+    from core import first_aid_intl as fa
+    text = Path(fa.__file__).read_text(encoding="utf-8")
+    assert all("오전 8시~오후 7시" in seg[:40] for seg in text.split("1330(관광통역안내")[1:])
+    assert "1350(평일 9~18시)" in text
