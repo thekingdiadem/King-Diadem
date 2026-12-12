@@ -87,8 +87,12 @@ def app_module():
 
 
 @pytest.fixture
-def client():
-    """ผู้ใช้ใหม่ทุกเทสต์ (IP ไม่ซ้ำ) — โควตา/rate limit/สถานะอารมณ์ไม่ปนกัน"""
+def client(monkeypatch):
+    """ผู้ใช้ใหม่ทุกเทสต์ (IP ไม่ซ้ำ) — โควตา/rate limit/สถานะอารมณ์ไม่ปนกัน
+    วันของโควตาถูกตรึงไว้ตลอดเทสต์ เพราะวันใหม่เริ่มเที่ยงคืนเวลาไทย (17:00 UTC)
+    ถ้า CI รันคร่อมเวลานั้น โควตาจะรีเซ็ตกลางเทสต์"""
+    day = _app._today()
+    monkeypatch.setattr(_app, "_today", lambda: day)
     ip = "10.%d.%d.%d" % tuple(uuid.uuid4().bytes[:3])
     return TestClient(_app.app, base_url="https://testserver", headers={"cf-connecting-ip": ip})
 
