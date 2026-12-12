@@ -1761,3 +1761,14 @@ dialog .btn{min-width:var(--tap)}
 /* แชท: การ์ดภัยตรงจุด (core/geo_risk.py · ผู้ใช้แชร์ตำแหน่งเอง) */
 .qk.nb .btn{margin-top:8px}
 .link-btn{background:none;border:0;padding:0;color:inherit;text-decoration:underline;cursor:pointer;font:inherit}
+
+/* ── มือถือ: เมนูข้าง (☰) และแถบแท็บล่างต้องทึบ ──────────────────────────────
+   เดิมทั้งสองชิ้นเป็นกระจกโปร่ง พอเครื่องปิดเบลอ (kd-lite) หรือเบราว์เซอร์ไม่เบลอ
+   ข้อความแชท สูตร และปุ่มข้างหลังจะโผล่ทะลุมาซ้อนกับเมนู อ่านไม่ออก
+   ตอนนี้วางพื้นเที่ยงคืนทึบไว้ใต้กระจกเดิม หน้าตาเท่าเดิมแต่ไม่เห็นของข้างหลังแล้ว
+   (:root ทำให้ชนะ html.kd-lite #tabbar · โหมดพื้นสว่างยังใช้ --paper ของธีมตามเดิม) */
+@media (max-width:899px){
+  html:root body #sidebar{background:var(--pane),var(--bg);border-right:1px solid var(--line-2)}
+  html:root body #tabbar{background:var(--pane),var(--bg)}
+  html[data-ink="dark"] body:not([data-view="universe"]) :is(#tabbar,#sidebar){background:var(--paper)}
+}
