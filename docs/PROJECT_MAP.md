@@ -212,7 +212,7 @@ POST /run → run_kernel
 | `README.md` | ภาพรวมสำหรับคนทั่วไป |
 | `SYSTEM_ARCHITECTURE.md`, `SYSTEM_OVERVIEW.md` | สถาปัตยกรรม |
 | `WHITEPAPER.md`, `MANIFESTO.md`, `FATE.md` | แนวคิดและหลักการ |
-| `docs/CREATOR.md` | กรอบความคิดของผู้สร้าง (ทางสายกลาง · Shutdown & Recovery) — ไม่ใช่คำสั่งของ AI |
+| `docs/CREATOR.md` | กรอบความคิดของผู้สร้าง (ทางสายกลาง · Shutdown & Recovery · ลำดับความสำคัญ · เงื่อนไขหยุด) — ไม่ใช่บทของ LYLA/VEGA |
 | `docs/BANG_YAI_UTURN.md` | เรื่องยูเทิร์นบางใหญ่ตอนอายุ 17 + หลักคลายทางตัน 6 ขั้น · การถนอมแรงคือปัญญา |
 | `ROADMAP.md` | แผนงาน |
 | `docs/LESSONS.md` | บทเรียนจากความผิดพลาด |
