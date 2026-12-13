@@ -1,0 +1,49 @@
+# ดึงข้อมูลโลกวันละครั้ง (เอลนีโญ · ราคาอาหารโลก) แล้ว commit ลง branch data-snapshots
+# ระบบจึงรู้เรื่องโลกเองทุกวัน ไม่ต้องมีใครป้อน · เว็บอ่านไฟล์นี้ผ่าน core/world_watch.py
+# ไม่ commit ลง King-Diadem เพราะ Render จะ deploy ใหม่ทุกวันโดยไม่จำเป็น
+# commit ทุกวันยังนับเป็นความเคลื่อนไหวของ repo ทำให้ GitHub ไม่ปิดงานตามเวลานี้เองหลัง 60 วัน
+name: world-sync
+
+on:
+  schedule:
+    - cron: "41 23 * * *"     # ทุกวัน 06:41 เวลาไทย
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: world-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: เปิด branch data-snapshots (ยังไม่มี = สร้างใหม่แบบว่าง)
+        run: |
+          if git ls-remote --exit-code --heads origin data-snapshots >/dev/null; then
+            git fetch --depth 1 origin data-snapshots
+            git worktree add snap FETCH_HEAD
+            git -C snap checkout -B data-snapshots
+          else
+            git worktree add --detach snap
+            git -C snap checkout --orphan data-snapshots
+            git -C snap rm -rf --quiet .
+          fi
+      - name: ดึงข้อมูล (แหล่งไหนล้ม ใช้ค่าเดิม)
+        run: python scripts/world_sync.py --prev snap/world/latest.json --out snap/world/latest.json --daily-dir snap/world/daily
+      - name: commit
+        run: |
+          cd snap
+          git config user.name "kd-world-sync"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add world
+          git diff --cached --quiet && exit 0
+          git commit -q -m "ข้อมูลโลก $(date -u +%F)"
+          git push origin HEAD:data-snapshots
