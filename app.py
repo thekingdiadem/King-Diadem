@@ -3032,6 +3032,18 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
             food_info = _fp.chat_card(_fr)
     except Exception as e:
         print(f"⚠ food: {type(e).__name__}")
+    # ถามเรื่องเอลนีโญ ภัยแล้ง ราคาอาหารโลก → ข้อมูลจริงที่ตัวดึงรายวันเก็บไว้ (core/world_watch.py · NOAA CPC + FAO)
+    # อ่านจากแคช 30 นาที ไม่เพิ่มโควตา ไม่เพิ่มค่าใช้จ่าย · ดึงไม่ได้ก็บอก LYLA ให้ไม่เดา
+    world_info = None
+    try:
+        from core import world_watch as _ww
+        if not dis and _ww.wants_world(user_input):      # กำลังเจอภัยอยู่: ให้ขั้นช่วยชีวิตก่อน ไม่แทรกภาพใหญ่ของโลก
+            _progress.mark("world", "NOAA · FAO")
+            _wr = _ww.snapshot()
+            dis_ctx += " " + _ww.llm_note(_wr)
+            world_info = _ww.chat_card(_wr)
+    except Exception as e:
+        print(f"⚠ world: {type(e).__name__}")
     # เขาขอทางออกเองแล้ว ("หาทางออกที" "ทำยังไงดี") — เดิม LYLA ยังแค่รับฟังแล้วถามกลับ
     # ข้อความสั้นๆ ต่อจากที่เพิ่งขอ ("หาทางออกที" → "เวก้า") ก็ยังเป็นคำขอเดิม
     last_user = next((str(h.get("content") or "") for h in reversed(history if isinstance(history, list) else [])
@@ -3401,6 +3413,8 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
         result["hazards"] = hazard_info
     if isinstance(result, dict) and food_info:
         result["food"] = food_info
+    if isinstance(result, dict) and world_info:
+        result["world"] = world_info
     if isinstance(result, dict) and nearby_info:
         result["nearby"] = nearby_info
     elif isinstance(result, dict) and nearby_offer:
