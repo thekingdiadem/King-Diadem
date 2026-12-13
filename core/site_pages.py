@@ -23,7 +23,7 @@ def _public_url(path: str) -> str:
 # sitemap.xml บอก Google ว่ามีหน้าสาธารณะอะไรบ้าง — เดิมไม่มีทั้งสองไฟล์
 SITEMAP_PAGES = [("/", "1.0", "daily"), ("/safe", "0.9", "monthly"), ("/guide", "0.8", "weekly"), ("/learn", "0.8", "weekly"), ("/survival", "0.9", "weekly"), ("/nearby", "0.8", "daily"), ("/food", "0.7", "daily"), ("/ask", "0.7", "weekly"), ("/kidney", "0.9", "monthly"),
                  ("/sky", "0.9", "daily"), ("/pregnancy", "0.8", "monthly"), ("/universe", "0.8", "weekly"), ("/equations", "0.8", "monthly"),
-                 ("/architecture", "0.6", "weekly"), ("/circuit", "0.6", "weekly"), ("/give", "0.5", "monthly"), ("/letter", "0.6", "monthly"), ("/support", "0.5", "monthly"),
+                 ("/architecture", "0.6", "weekly"), ("/circuit", "0.6", "weekly"), ("/saturn", "0.5", "monthly"), ("/static/planets.html", "0.6", "monthly"), ("/give", "0.5", "monthly"), ("/letter", "0.6", "monthly"), ("/support", "0.5", "monthly"),
                  ("/privacy", "0.3", "yearly"), ("/terms", "0.3", "yearly"), ("/refund", "0.3", "yearly")]
 _ROBOTS_BLOCK = ["/api/", "/report/", "/auth/", "/login", "/me", "/dashboard", "/wallet", "/credits", "/static/login.html",
                  "/static/register.html", "/static/report.html"]

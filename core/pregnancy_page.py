@@ -33,6 +33,14 @@ def render() -> str:
 <link rel="canonical" href="https://king-diadem.onrender.com/pregnancy">
 <link rel="icon" href="/static/icons/favicon-48.png" sizes="48x48" type="image/png">
 <meta name="description" content="สัญญาณอันตรายตอนตั้งครรภ์ที่ต้องไปโรงพยาบาลทันที แผนสำหรับคุณแม่ที่อยู่คนเดียว การฝากครรภ์ การกินอยู่ สิทธิ์และเบอร์ช่วยเหลือ — อ่านเก็บไว้ก่อนวันที่ต้องใช้">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="KING DIADEM">
+<meta property="og:title" content="คู่มือคุณแม่ตั้งครรภ์ (อยู่คนเดียวก็ปลอดภัย) · KING DIADEM">
+<meta property="og:description" content="สัญญาณอันตรายตอนตั้งครรภ์ที่ต้องไปโรงพยาบาลทันที แผนสำหรับคุณแม่ที่อยู่คนเดียว การฝากครรภ์ การกินอยู่ สิทธิ์และเบอร์ช่วยเหลือ — อ่านเก็บไว้ก่อนวันที่ต้องใช้">
+<meta property="og:url" content="https://king-diadem.onrender.com/pregnancy">
+<meta property="og:image" content="https://king-diadem.onrender.com/static/og.jpg">
+<meta property="og:locale" content="th_TH">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai+Looped:wght@400;600&display=swap">
 <style>{_CSS}</style>

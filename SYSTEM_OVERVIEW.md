@@ -45,11 +45,11 @@ Human Input
     ↓
 FATE™ Decision Engine
     ↓
-Multi-AI Council (LYLA · VEGA · TITAN · PATICCA · COSMOS)
+สภา 6 เสียง (LYLA · VEGA · PATICCA · TITAN · COSMOS · CIVIL)
     ↓
 Waterline Assessment
     ↓
-Choice Output — อย่างน้อย 1 ทาง เสมอ
+Choice Output — อย่างน้อย 1 ทาง เสมอ · เรื่องที่ขอให้ช่วยตัดสินใจ ≥ 2 ทาง (HUMAN PROTOCOL: core/human_protocol.py) · ไม่เกิน 3
 ```
 
 ### 4 ชั้นหลัก
@@ -60,8 +60,8 @@ Logic Over Persona · Rule Over Authority · Human Final Authority
 **ENGINE** — ประมวลผลจริง
 Decision Engine · Collapse Predictor · Risk Engine · Paticcasamuppada Engine · Survivor Engine
 
-**AI COUNCIL** — วิเคราะห์หลายมุมมองพร้อมกัน
-LYLA (อบอุ่น รับรู้) · VEGA (ตรรกะ ระยะยาว) · TITAN · PATICCA · COSMOS
+**สภา 6 เสียง** — วิเคราะห์หลายมุมมองพร้อมกัน (`core/kernel_voice.py`, `core/decision_brief.py`)
+LYLA ใจ · VEGA ความเสี่ยง · PATICCA ต้นเหตุ · TITAN ทางรอดวันนี้ · COSMOS ภาพยาว · CIVIL แรงกระเพื่อม
 
 **DATABASE + MEMORY** — จำข้ามแชท เรียนรู้จาก pattern
 
@@ -69,7 +69,7 @@ LYLA (อบอุ่น รับรู้) · VEGA (ตรรกะ ระย�
 
 ## Tech Stack
 
-FastAPI · Python · Gemini 2.0 Flash Lite · SQLite · Stripe · Google OAuth · Render · Canvas API · PWA
+FastAPI · Python · Gemini (มีรุ่นสำรอง · ไม่มี AI ก็ตอบจากสมการ) · SQLite / Turso · Stripe · Google OAuth · Render · Canvas API · PWA
 
 ---
 

@@ -10,8 +10,8 @@ Live demo: https://king-diadem.onrender.com
 
 | | |
 |---|---|
-| Application code | ~60,000 lines of Python (FastAPI) in `app.py`, `core/`, `ENGINE/`, `AI_KERNEL/` · ~14,000 lines of JavaScript in `static/` |
-| Automated tests | ~650 test files, 3,200+ test functions (~32,000 lines) — the full suite must pass in CI before every merge |
+| Application code | ~55,000 lines of Python (FastAPI) in `app.py`, `core/`, `ENGINE/`, `AI_KERNEL/` · ~15,000 lines of JavaScript in `static/` |
+| Automated tests | 660+ test files, 3,400+ test functions (~34,000 lines) — the full suite must pass in CI before every merge |
 | Safety core | deterministic: it still answers when the external AI is down, and crisis replies are never behind a quota |
 | Streaming | `/run` supports Server-Sent Events; unreviewed AI text is never streamed to the user |
 | Quantum readiness | honest write-up: why QKD cannot apply to a web app, which parts are already quantum-safe, and the one real risk (TLS key exchange) with its PQC fix — [`SECURITY/QUANTUM_READINESS.md`](SECURITY/QUANTUM_READINESS.md), checked by `tests/test_quantum_readiness.py` |
@@ -30,6 +30,8 @@ Live demo: https://king-diadem.onrender.com
 - เห็น **อริยสัจ 4** ของเรื่องก่อน แล้วตรวจทางที่เลือกด้วย **มรรค 8** · จับมิจฉาชีพและเหตุฉุกเฉิน พร้อมเบอร์ 1669 · 191 · 1323 · 1441
 - หน้าเว็บ 7 ภาษา: ไทย · English · 日本語 · 中文 · 한국어 · Español · Tiếng Việt
 - ดูแลไต เบาหวาน ความดัน ไขมัน จากค่าเลือดของตัวเอง ที่ `/kidney` หรือพิมพ์ค่าในแชทได้เลย
+- เตือนภัยตรงจุดที่อยู่ ที่ `/nearby` (ความร้อน ฝุ่น ฝน ลม แผ่นดินไหว พายุ น้ำท่วม) · ตำแหน่งปัดหยาบและไม่บันทึก
+- ราคาอาหารที่ `/food` พร้อมการ์ดเอลนีโญและดัชนีราคาอาหารโลก (FAO) ที่ระบบดึงเองวันละครั้ง
 - เรื่องหนักใจตอบ 2 ระดับ: เศร้า/ท้อ → คุยด้วยก่อน พร้อมปุ่ม "คุยกับคนจริง" ข้างจอ (มีเบอร์ 1323 · 1300 · 1669) · มีสัญญาณอันตรายเฉพาะหน้า → ให้เบอร์ทันที (ไทยและอังกฤษ)
 - ที่มาของหลักคิดในโค้ด (พระสูตรอ้างอิง และเหตุที่รันได้จริง): [`KERNEL/dhamma-that-runs.md`](KERNEL/dhamma-that-runs.md)
 - ระบบไม่ตัดสินใจแทนคน — **คุณเป็นคนตัดสินใจเสมอ**
@@ -83,6 +85,9 @@ This repository is not a blank prototype. It contains a working decision-support
 - fixes panic typos on the Thai keyboard: adjacent keys, swapped letters, and messages typed with no vowel/tone marks (`core/thai_typo.py`)
 - recognises veiled goodbyes and preparation (giving things away, "everything is arranged, don't be sad", rope or charcoal already bought) and asks gently instead of raising a full alarm when a message could also be a party or a trip
 - chronic-care plans for kidney disease, diabetes, blood pressure and cholesterol (`core/chronic_care.py`)
+- HUMAN PROTOCOL after every AI answer (`core/human_protocol.py`): when the user asked for help deciding, the answer must still offer at least 2 real options and must not decide for them; crisis replies are exempt because safety steps come first
+- location-based alerts at `/nearby` (Open-Meteo weather and air, USGS/JMA earthquakes, GDACS disasters; location is rounded to 0.1° and not saved or logged) — `core/geo_risk.py`, `core/local_weather.py`
+- food prices at `/food` (`core/food_prices.py`) and a daily world watch — El Niño status and the FAO Food Price Index, fetched by `scripts/world_sync.py` and read by `core/world_watch.py` (`/api/world-watch`)
 - lab-value reading, drug-interaction checks, cyber-scam detection
 - voice input and read-aloud
 - Google OAuth login and session management
@@ -118,7 +123,7 @@ The codebase is organized around real system layers rather than a toy app struct
 app.py                  # FastAPI app, routes, auth, payments, safety middleware
 core/                   # core decision logic, language signals, route logic, kernel response generation
 ENGINE/                 # decision engine, risk engine, collapse predictor, survivor logic, bridge logic
-AI/                     # AI intent and advisory behavior
+AI/                     # AI intent and advisory behavior (HUMAN PROTOCOL itself lives in core/human_protocol.py)
 AI_KERNEL/              # governance / enforcement / belief checks
 DATABASE/               # SQLite persistence, user accounts, memory, transactions
 DOMAINS/                # domain-specific reasoning and context engines
@@ -157,11 +162,19 @@ The application includes pages and APIs with concrete functions:
 | `/guide` | user guidance and instructions |
 | `/kidney` | personal kidney / diabetes / BP / cholesterol plan |
 | `/pregnancy` | pregnancy guide and danger signs |
-| `/survival` | survival guide for disasters |
+| `/survival` | survival guide for disasters (Thai and English) |
+| `/nearby` | alerts for where you are now (weather, air, quakes, disasters) |
+| `/food` | food prices, El Niño and world food price card |
+| `/safe` | "not safe right now": quick call and share your location with someone you trust |
+| `/sky` | live night sky |
 | `/universe` | interactive sky and decision constellation |
 | `/learn` | how the system thinks (equations explained) |
+| `/equations` | the system's equations |
+| `/circuit` · `/saturn` | system diagrams |
+| `/give` | send a real sentence for LYLA to learn from |
 | `/letter` | narrative / founder letter |
 | `/architecture` | architecture and repo map |
+| `/privacy` · `/terms` · `/refund` · `/support` | legal and contact pages |
 | `/wallet` | credit, premium, account payment state |
 | `/report/<id>` | shareable generated reports |
 | `/health` | system health status |
@@ -179,6 +192,8 @@ It also includes API routes for:
 - `/api/feedback`
 - `/api/chronic-care`
 - `/api/report/share`
+- `/api/food-prices`
+- `/api/world-watch`
 
 ---
 
@@ -205,6 +220,7 @@ The codebase explicitly includes:
 - user-safe handling for potentially dangerous situations
 - server-side validation of third-party payment events
 - report lifecycle and temporary share-token handling
+- search and sharing: `robots.txt` and `sitemap.xml` (`core/site_pages.py`), front-page titles and descriptions in 54 languages with hreflang (`core/seo_langs.py`), and canonical, Open Graph and JSON-LD on every public page (checked by `tests/test_seo_every_page.py`)
 
 ---
 
@@ -216,10 +232,10 @@ Numbers as of December 2026 (counted from the code):
 
 | | |
 |---|---|
-| Pull requests | 390+ |
-| Test files · test functions | 657 · 3,200+ (the full suite must pass before every commit) |
-| Blind (held-out) set | 4,044 messages · dangerous messages missed entirely **4 / 2,073** · false alarms **1 / 1,945** |
-| Regression corpus | 1,290+ labelled messages that must keep their answer forever |
+| Pull requests | 480+ merged |
+| Test files · test functions | 664 · 3,400+ (the full suite must pass before every commit) |
+| Blind (held-out) set | 4,887 messages · dangerous messages missed entirely **0 / 2,350** · false alarms **2 / 2,423** (`python scripts/blind_score.py`) |
+| Regression corpus | 2,400+ labelled messages that must keep their answer forever (`tests/corpus/`) |
 | Languages | 7 (web UI and replies) |
 
 How the blind set is kept honest: new held-out messages are committed **before** any rule is written; once a message is fixed it moves to the regression corpus and fresh unseen messages replace it. In the December 2026 Chinese + Vietnamese rounds the system typically caught only 2–4 of every 8 brand-new messages before the fix — that is the real "unseen" accuracy for veiled phrasing, and it is reported as-is.
@@ -347,8 +363,10 @@ Since the June 2026 roadmap, Phase 4 (crisis simulation) is complete, Phase 6 (w
 Phase 7 exceeded its language goal (7 languages instead of 3), and three areas that were not on the original roadmap were built:
 an emergency detector across 7 languages, chronic-care health tools, and voice.
 
-Remaining: real-user evaluation data (labeling tool ready at `/admin/label`), medical review of health text, app-store release,
-food-price / supply-chain feeds and location-based alerts. See [ROADMAP.md](ROADMAP.md).
+Food prices (`/food`) and location-based alerts (`/nearby`) are now built too.
+
+Remaining: real-user evaluation data (labeling tool ready at `/admin/label`), medical review of health text (paused until a doctor
+or pharmacist is available), Play Store release, and supply-chain feeds. See [ROADMAP.md](ROADMAP.md).
 
 ---
 
