@@ -2720,7 +2720,7 @@ function msgEl(m){
   var crisis = loudCrisis(t, m.t);
   var star = m.tr ? '<span class="star" style="color:' + riskColor(t.risk) + '" title="' + _t('ดาวของการตัดสินใจนี้') + '"></span>' : '';
   el.innerHTML = '<div class="who">' + star + '<span class="' + pn[1] + '">' + _t(pn[0]) + '</span><span class="tag">' + esc(tags.join(' · ')) + '</span></div>' +
-    '<div class="bubble">' + telify(key === 'COUNCIL' ? councilFmt(m.t) : fmtReply(m.t)) + '</div>' + (m.dz ? dzCard(m.dz) : '') + (m.img ? imgCard(m) : '') + (m.q ? quakeCard(m.q) : '') + (m.hz ? hazardCard(m.hz) : '') + (m.nb ? nearbyCard(m.nb) : (m.no ? nearbyOffer() : '')) + (m.fd ? foodCard(m.fd) : '') + (crisis ? crisisCard() : quietDoor(t)) + twCard(t) + helpCard(m.l) + survivalCard(m.s) + companionCard(m.c) +
+    '<div class="bubble">' + telify(key === 'COUNCIL' ? councilFmt(m.t) : fmtReply(m.t)) + '</div>' + (m.dz ? dzCard(m.dz) : '') + (m.img ? imgCard(m) : '') + (m.q ? quakeCard(m.q) : '') + (m.hz ? hazardCard(m.hz) : '') + (m.nb ? nearbyCard(m.nb) : (m.no ? nearbyOffer() : '')) + (m.fd ? foodCard(m.fd) : '') + (m.ww ? worldCard(m.ww) : '') + (crisis ? crisisCard() : quietDoor(t)) + twCard(t) + helpCard(m.l) + survivalCard(m.s) + companionCard(m.c) +
     (m.tr && eqStrip(t) ? '<button type="button" class="eqs">' + eqStrip(t) + '</button>' : '') +
     Live.card(m.u) + (m.tr ? reactRow(m) + voteRow(m) : '');
   var eb = el.querySelector('.eqs'); if(eb) eb.addEventListener('click', function(){ showEq(m); });
@@ -3022,7 +3022,7 @@ async function send(textArg){
     if(d.error){ target.msgs.push({ r:'e', t:String(d.error), ts:Date.now() }); toast(String(d.error), true); }
     else{
       var reply = String(d.ai_response || d.pause_reason || d.message || '').replace(/\s*[—–-]+\s*(LYLA\s*[◈✦✧]?|VEGA\s*[◆◇]?|HALT\s*[⬡]?|สภา\s*KING\s*DIADEM\s*✦?)\s*$/gi, '').trim();
-      born = { r:'a', t: reply || '(ไม่มีข้อความตอบกลับ)', p: d.persona || (mode==='vega' ? 'VEGA' : mode==='council' ? 'COUNCIL' : 'LYLA'), tr: traceOf(d, mode, sentState ? state : null), l: d.help_links, q: d.quakes, hz: d.hazards, nb: d.nearby, no: d.nearby_offer === true, fd: d.food, c: d.companion, s: d.survival, ts:Date.now() };
+      born = { r:'a', t: reply || '(ไม่มีข้อความตอบกลับ)', p: d.persona || (mode==='vega' ? 'VEGA' : mode==='council' ? 'COUNCIL' : 'LYLA'), tr: traceOf(d, mode, sentState ? state : null), l: d.help_links, q: d.quakes, hz: d.hazards, nb: d.nearby, no: d.nearby_offer === true, fd: d.food, ww: d.world, c: d.companion, s: d.survival, ts:Date.now() };
       target.msgs.push(born);
       // แถบโทรเต็มจอเฉพาะคำตอบใหม่ที่เซิร์ฟเวอร์ตัดสินว่าฉุกเฉิน — ไม่ใช่แค่คำตอบที่มีเบอร์ 1323/1669 หรือประวัติเก่าที่เปิดซ้ำ
       if(born.tr && born.tr.mode === 'crisis' && born.tr.cl !== 'distress') showSos();
@@ -3053,7 +3053,7 @@ async function send(textArg){
    คำตอบมาแล้ว ยังเปิดดูย้อนหลังได้ใต้คำตอบ ("ใช้ 5 ขั้น · 2.4 วิ") · ถามไม่ได้ก็เงียบ คำตอบยังมาตามปกติ */
 /* ประกาศแบบ function เพื่อให้ใช้ได้ตั้งแต่ตอนโหลดแชทเก่าจากเครื่อง (ก่อนบรรทัดของ Live จะทำงาน) */
 function liveClean(st){
-  var K = /^(receive|risk|quakes|hazards|nearby|food|numbers|story|people|health|options|ai|safety)$/;
+  var K = /^(receive|risk|quakes|hazards|nearby|food|world|numbers|story|people|health|options|ai|safety)$/;
   return (Array.isArray(st) ? st : []).filter(function(x){ return x && K.test(x.stage || x.k); }).slice(0, 16).map(function(x){
     return { k: x.stage || x.k, n: String(x.note || x.n || '').slice(0, 80), at: Math.max(0, Math.min(600, +(x.at) || 0)) };
   });
@@ -3061,7 +3061,7 @@ function liveClean(st){
 var Live = {
   STEP: { receive: ['รับเรื่องแล้ว', 'input guard'], risk: ['ดูว่ามีอะไรด่วนไหม', 'kernel_voice'],
           quakes: ['เช็กแผ่นดินไหวล่าสุด', 'quakes'], hazards: ['เช็กภัยพิบัติทั่วโลก', 'hazards'],
-          nearby: ['เช็กภัยตรงจุดที่คุณอยู่', 'Open-Meteo · USGS · GDACS'], food: ['เช็กราคาอาหารล่าสุด', 'กรมการค้าภายใน'],
+          nearby: ['เช็กภัยตรงจุดที่คุณอยู่', 'Open-Meteo · USGS · GDACS'], food: ['เช็กราคาอาหารล่าสุด', 'กรมการค้าภายใน'], world: ['เช็กเอลนีโญและราคาอาหารโลก', 'NOAA · FAO'],
           numbers: ['คิดตัวเลขให้', 'engine_bridge'], story: ['ทวนเรื่องที่เล่า', 'story_check'], people: ['อ่านคนในเรื่อง', 'person_reading'],
           health: ['ตรวจเรื่องสุขภาพ', 'bio · drug · lab'], options: ['ไล่ทางเลือกที่ยังเหลือ', 'decision engine'],
           ai: ['เรียบเรียงคำตอบ', 'gemini'], safety: ['เช็กความปลอดภัยก่อนส่ง', 'safety line'] },
@@ -3212,6 +3212,38 @@ function foodCard(r){
   });
   return h + '<p class="qk-f">' + esc(_t('ข้อมูล ณ {d} · ราคาแต่ละตลาดต่างกันได้', { d: String(r.as_of || '') })) +
     ' · <a href="/food" target="_blank" rel="noopener">' + esc(_t('ดูทั้งหมด')) + '</a></p></div>';
+}
+/* เอลนีโญ/ลานีญา + ราคาอาหารโลกจากข้อมูลที่ระบบดึงเองทุกวัน (core/world_watch.py) — บอกแค่ ตอนนี้เป็นยังไง มีผลกับเรายังไง ทำอะไรได้ */
+var WW_STATUS = { el_nino_advisory: 'เอลนีโญกำลังเกิดอยู่', el_nino_watch: 'เฝ้าระวัง อาจเกิดเอลนีโญ', final_el_nino_advisory: 'เอลนีโญเพิ่งจบ',
+  la_nina_advisory: 'ลานีญากำลังเกิดอยู่', la_nina_watch: 'เฝ้าระวัง อาจเกิดลานีญา', final_la_nina_advisory: 'ลานีญาเพิ่งจบ', not_active: 'ปกติ ไม่มีเอลนีโญหรือลานีญา' };
+var WW_LV = { very_strong: 'แรงมาก', strong: 'แรง', moderate: 'ปานกลาง', weak: 'อ่อน', neutral: 'ใกล้ปกติ' };
+var WW_FX = { el: 'กับไทย ฝนมักน้อยกว่าปกติ เสี่ยงแล้ง ข้าวและมันสำปะหลังโดนก่อน', la: 'กับไทย ฝนมักมากกว่าปกติ เสี่ยงน้ำท่วม' };
+var WW_DO = { el: ['ใช้น้ำประหยัด และสำรองน้ำไว้ก่อนหน้าแล้ง', 'ถ้าทำเกษตร ปรึกษาเกษตรอำเภอเรื่องน้ำก่อนปลูกรอบหน้า'],
+  la: ['เคลียร์ทางระบายน้ำรอบบ้าน', 'ติดตามประกาศกรมอุตุนิยมวิทยาและ ปภ.'] };
+function wwPct(v){ return (typeof v === 'number' && isFinite(v)) ? (v > 0 ? '+' : '') + v.toFixed(1) + '%' : ''; }
+function worldCard(r){
+  if(!r || typeof r !== 'object') return '';
+  var h = '<div class="qk ww"><b>' + kdIcon('spark') + ' ' + esc(_t('เอลนีโญกับราคาอาหารโลก')) + '</b>';
+  var e = r.enso && WW_STATUS[r.enso.status] ? r.enso : null, f = r.ffpi && typeof r.ffpi.food === 'number' ? r.ffpi : null;
+  if(r.state === 'unavailable' || (!e && !f)) return h + '<p>' + esc(_t('ตอนนี้ดึงข้อมูลโลกไม่ได้ ลองใหม่ภายหลัง')) + '</p></div>';
+  if(r.state === 'old') h += '<p class="qk-f">' + esc(_t('ข้อมูลเมื่อ {d} ยังไม่ใช่ล่าสุด', { d: String(r.date || '') })) + '</p>';
+  function row(txt, sub, big){ return '<div class="qk-r' + (big ? ' big' : '') + '"><span class="qk-m">•</span><span>' + txt + (sub ? '<i> · ' + sub + '</i>' : '') + '</span></div>'; }
+  var ph = e && e.status.indexOf('final_') !== 0 && (e.phase === 'el' || e.phase === 'la') ? e.phase : '';
+  if(e){
+    var sub = WW_LV[e.strength] ? esc(_t(WW_LV[e.strength])) : '';
+    if(typeof e.oni === 'number') sub += (sub ? ' · ' : '') + 'ONI ' + esc(wwPct(e.oni).replace('%', '')) + ' ' + esc(_t('องศา'));
+    h += row(esc(_t(WW_STATUS[e.status])), sub, e.strength === 'very_strong' || e.strength === 'strong');
+    if(ph) h += row(esc(_t(WW_FX[ph])), '', false);
+  }
+  if(f){
+    var m = String(f.month || '').split('-'), ch = [];
+    if(wwPct(f.change_pct)) ch.push(_t('{p} จากเดือนก่อน', { p: wwPct(f.change_pct) }));
+    if(wwPct(f.year_change_pct)) ch.push(_t('{p} จากปีก่อน', { p: wwPct(f.year_change_pct) }));
+    h += row(esc(_t('ราคาอาหารโลก (FAO) เดือน {m}', { m: m.length === 2 ? m[1] + '/' + m[0] : '' })) + ' ' + esc(f.food.toFixed(1)), esc(ch.join(' · ')), false);
+  }
+  if(ph) h += '<p><b>' + esc(_t('ทำได้เลย')) + '</b></p>' + WW_DO[ph].map(function(x){ return row(esc(_t(x)), '', false); }).join('');
+  return h + '<p class="qk-f">' + esc(_t('ข้อมูลจาก NOAA CPC และ FAO · ระบบอัปเดตเองทุกวัน')) +
+    ' · <a href="/food" target="_blank" rel="noopener">' + esc(_t('ราคาของกินในไทย')) + '</a></p></div>';
 }
 function nearbyOffer(){
   if(GeoShare.get() || !navigator.geolocation) return '';

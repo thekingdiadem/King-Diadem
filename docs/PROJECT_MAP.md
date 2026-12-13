@@ -60,7 +60,7 @@
 | แผ่นดินไหว / ภัยพิบัติจริง | `core/quakes.py` (USGS), `core/hazards.py` (GDACS) | |
 | เตือนภัยตามตำแหน่ง (หน้า /nearby) | `core/geo_risk.py` (เกณฑ์ ระดับ ทางเลือก เทียบสองจุด) ← `core/local_weather.py` (Open-Meteo: อากาศ ฝุ่น ค้นชื่อเมือง) · หน้าเว็บ `static/nearby.html` `.js` `.css` (7 ภาษาในไฟล์ .js) | `tests/test_nearby.py` · ข้อมูลจริงตัวอย่าง `tests/fixtures/open_meteo_*.json` |
 | ราคาอาหาร (หน้า /food + การ์ดในแชท) | `core/food_prices.py` (ชั้นข้อมูล: snapshot จากตัวดึงฝั่งไทย เก็บลงดิสก์ถาวรด้วย → ยิงตรงเมื่อเปิด MOC_DIRECT_ENABLED · อายุข้อมูล live/stale/old) · ตัวดึงฝั่งไทย `scripts/sync_moc_prices.py` → `POST /api/food/sync` · วิธีตั้งค่า `docs/FOOD_PRICES.md` · หน้าเว็บ `static/food.html` `.js` `.css` (7 ภาษาในไฟล์ .js) | `tests/test_food_prices.py` · ตัวอย่างตามเอกสาร `tests/fixtures/moc_*_sample.json` |
-| ข้อมูลโลกรายวัน (เอลนีโญ · ราคาอาหารโลก FAO) อัปเดตเองไม่ต้องมีคนป้อน | ตัวดึง `scripts/world_sync.py` ← `.github/workflows/world-sync.yml` (วันละครั้ง commit ลง branch data-snapshots) → ตัวอ่าน `core/world_watch.py` (WORLD_SNAPSHOT_URL แคช 30 นาที · เก่าเกิน 3 วัน = old) → `GET /api/world-watch` → การ์ดเอลนีโญในหน้า `static/food.js` | `tests/test_world_watch.py` |
+| ข้อมูลโลกรายวัน (เอลนีโญ · ราคาอาหารโลก FAO) อัปเดตเองไม่ต้องมีคนป้อน | ตัวดึง `scripts/world_sync.py` ← `.github/workflows/world-sync.yml` (วันละครั้ง commit ลง branch data-snapshots) → ตัวอ่าน `core/world_watch.py` (WORLD_SNAPSHOT_URL แคช 30 นาที · เก่าเกิน 3 วัน = old) → `GET /api/world-watch` → การ์ดเอลนีโญในหน้า `static/food.js` · แชทถามเรื่องเอลนีโญ ภัยแล้ง ราคาอาหารโลก (`wants_world` → บริบทแบ่งส่วนให้ LYLA + การ์ด `worldCard` ใน `static/app.js`) | `tests/test_world_watch.py` |
 
 ### 2.2 คำตอบของแชท
 

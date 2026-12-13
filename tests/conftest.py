@@ -29,6 +29,7 @@ os.environ.update({
     "LLM_COUNT_STORE": "memory",
     # ทางด่วนเรื่องวิกฤต (app.py · fast_path) เปิดอยู่ในเว็บจริง — เทสต์เดิมตรวจสิ่งที่ส่งให้ AI ในเรื่องวิกฤต
     # จึงปิดไว้เป็นค่าเริ่มต้น เพื่อให้ทาง AI (ใช้เมื่อปิดทางด่วน) ยังถูกคุ้มครอง · tests/test_fast_path.py เปิดแล้วตรวจของจริง
+    "WORLD_SNAPSHOT_URL": "off",        # ข้อมูลโลก (core/world_watch.py) ไม่ยิงเน็ตจริงระหว่างเทสต์ · tests/test_world_watch.py ส่งข้อมูลเอง
     "KD_FAST_PATH": "0",                # ไม่เปิดเธรดสำรองฐานข้อมูลระหว่างเทสต์ (tests/test_db_backup.py ทดสอบเอง)
 })
 os.environ.pop("KD_AI", None)

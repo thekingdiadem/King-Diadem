@@ -155,3 +155,117 @@ def snapshot(get=None, now: float | None = None, today: date | None = None) -> d
         return {"state": "unavailable", "enso": None, "ffpi": None}
     age = (today - date.fromisoformat(data["generated_at"])).days
     return {"state": "live" if age <= FRESH_DAYS else "old", **data}
+
+
+# ── แชท: ถามเรื่องเอลนีโญ ภัยแล้ง ราคาอาหารโลก ─────────────────────────────────────────────────────
+# ฝุ่น/อากาศตรงจุดที่อยู่ ใช้ core/geo_risk.py · ราคาของกินในไทย ใช้ core/food_prices.py
+# ที่นี่ตอบภาพใหญ่ของโลก: เอลนีโญ/ลานีญาตอนนี้แรงแค่ไหน และราคาอาหารโลกกำลังขึ้นหรือลง
+WORLD_ASK = re.compile(
+    r"เอล\s?นี[โญ]ญ?|เอล\s?นิโญ|ลา\s?นี[ญน]า|ลา\s?นิญา"
+    r"|ภัยแล้ง|หน้าแล้ง|แล้ง(?:หนัก|นาน|ไหม|มั้ย|มั๊ย|แค่ไหน|อีก)|(?:จะ|ปีนี้|ปีหน้า|ปี\s?\d{2,4})\S{0,4}แล้ง|ฝนทิ้งช่วง|ฝนน้อยกว่าปกติ"
+    r"|ราคาอาหารโลก|อาหารโลก\S{0,8}(?:แพง|ราคา|ขึ้น|ลง)|โลกร้อน\S{0,15}(?:ข้าว|อาหาร|ราคา|ของแพง|แล้ง)"
+    r"|(?:ของแพง|ข้าวแพง|ราคาอาหาร|ค่าครองชีพ|ของกินแพง)\S{0,15}(?:ทำไม|เพราะอะไร|เพราะ|สาเหตุ|ปีหน้า|จะขึ้นอีก|อีกไหม|อีกนานไหม)"
+    r"|(?:ทำไม|เพราะอะไร)\S{0,10}(?:ของแพง|ข้าวแพง|ของกินแพง|ราคาอาหารขึ้น)"
+    r"|\bdroughts?\b|\b(?:world|global|fao)\s+food\s+(?:price|prices|index)\b",
+    re.I,
+)
+# "el niño / la niña" ภาษาสเปนแปลว่า "เด็กผู้ชาย / เด็กผู้หญิง" ("el niño tiene fiebre" = ลูกเป็นไข้)
+# จึงนับว่าถามเรื่องภูมิอากาศเมื่อมีคำเรื่องฝน ฟ้า อากาศ ปี ผลกระทบ อยู่ด้วยเท่านั้น
+ENSO_NAME = re.compile(r"\b(?:el\s?ni[ñn]o|la\s?ni[ñn]a|enso)\b", re.I)
+ENSO_CONTEXT = re.compile(
+    r"\b(?:rain\w*|drought|weather|climate|season|year|forecast|food|price\w*|crops?|rice|farm\w*|heat|hot|flood\w*"
+    r"|ocean|pacific|thailand|asia|impact|effect|prepare|what is|strong|coming|lluvia\w*|sequ[íi]a|clima|año|temporada"
+    r"|cosecha|calor|inundaci\w*|fen[óo]meno|20\d\d)\b|[\u0E00-\u0E7F]",
+    re.I,
+)
+
+_EL = ("el_nino_advisory", "el_nino_watch", "final_el_nino_advisory")
+_LA = ("la_nina_advisory", "la_nina_watch", "final_la_nina_advisory")
+_TH_STATUS = {
+    "el_nino_advisory": "เอลนีโญกำลังเกิดอยู่", "el_nino_watch": "มีแนวโน้มจะเกิดเอลนีโญ (เฝ้าระวัง)",
+    "final_el_nino_advisory": "เอลนีโญเพิ่งจบ", "la_nina_advisory": "ลานีญากำลังเกิดอยู่",
+    "la_nina_watch": "มีแนวโน้มจะเกิดลานีญา (เฝ้าระวัง)", "final_la_nina_advisory": "ลานีญาเพิ่งจบ",
+    "not_active": "ไม่มีเอลนีโญหรือลานีญา (ปกติ)",
+}
+
+
+def wants_world(text: str) -> bool:
+    t = str(text or "")[:2000]
+    return bool(WORLD_ASK.search(t) or (ENSO_NAME.search(t) and ENSO_CONTEXT.search(t)))
+
+
+def strength(anom) -> str | None:
+    """ระดับความแรงจากค่า ONI (เกณฑ์ที่ใช้กันทั่วไป: 0.5 อ่อน · 1.0 ปานกลาง · 1.5 แรง · 2.0 แรงมาก)"""
+    if not isinstance(anom, (int, float)) or isinstance(anom, bool) or math.isnan(anom):
+        return None
+    a = abs(anom)
+    return ("very_strong" if a >= 2.0 else "strong" if a >= 1.5 else "moderate" if a >= 1.0
+            else "weak" if a >= 0.5 else "neutral")
+
+
+def phase(status) -> str:
+    return "el" if status in _EL else "la" if status in _LA else "none"
+
+
+def chat_card(r: dict) -> dict | None:
+    """ผลย่อให้การ์ดใต้คำตอบในแชท — มีแต่สถานะที่รู้จักและตัวเลขที่ตรวจแล้ว"""
+    if not isinstance(r, dict):
+        return None
+    if r.get("state") not in ("live", "old"):
+        return {"state": "unavailable"}
+    out = {"state": r["state"], "date": r.get("generated_at")}
+    e = r.get("enso")
+    if isinstance(e, dict):
+        o = e.get("oni") or {}
+        out["enso"] = {"status": e["status"], "phase": phase(e["status"]), "issued": e.get("issued"),
+                       "oni": o.get("anom"), "season": f"{o['season']} {o['year']}" if o else None,
+                       "strength": strength(o.get("anom")) if o else None}
+    f = r.get("ffpi")
+    if isinstance(f, dict):
+        out["ffpi"] = {k: f.get(k) for k in ("month", "food", "change_pct", "year_change_pct", "cereals", "oils")}
+    return out
+
+
+_DO = {
+    "el": "ใช้น้ำประหยัดและสำรองน้ำไว้ก่อนหน้าแล้ง · ถ้าทำเกษตร ปรึกษาเกษตรอำเภอเรื่องน้ำก่อนลงปลูกรอบหน้า · วางงบค่าอาหารเผื่อไว้",
+    "la": "เคลียร์ทางระบายน้ำรอบบ้าน · ติดตามประกาศกรมอุตุนิยมวิทยาและ ปภ. · เก็บเอกสารสำคัญไว้ที่สูง",
+}
+
+
+def llm_note(r: dict) -> str:
+    """บริบทให้ LYLA (ภาษาไทย) แบ่งเป็นส่วน: ตัวเลขจริง · ผลต่อไทย · ทำอะไรได้ · กติกา — มีแต่ตัวเลขที่ดึงมาได้จริง"""
+    if not isinstance(r, dict) or r.get("state") not in ("live", "old"):
+        return ("[ข้อมูลโลก (เอลนีโญ/ราคาอาหารโลก) | สถานะ: ตอนนี้ดึงไม่ได้ | กติกา: อย่าเดาว่ามีเอลนีโญหรือไม่ "
+                "ห้ามแต่งตัวเลข บอกผู้ใช้ตรงๆ ว่ายังไม่มีข้อมูลล่าสุด]")
+    facts, effect, todo = [], "", ""
+    e = r.get("enso")
+    if isinstance(e, dict):
+        s = f"NOAA CPC ประกาศ {e.get('issued') or '(ไม่ทราบวัน)'}: {_TH_STATUS[e['status']]}"
+        o = e.get("oni")
+        if o:
+            lv = {"very_strong": "แรงมาก", "strong": "แรง", "moderate": "ปานกลาง", "weak": "อ่อน",
+                  "neutral": "ใกล้ปกติ"}[strength(o["anom"])]
+            s += f" · ONI ช่วง {o['season']} {o['year']} = {o['anom']:+.2f} องศา ({lv})"
+        facts.append(s)
+        p = phase(e["status"]) if not e["status"].startswith("final_") else "none"   # เพิ่งจบ: ไม่เตือนต่อ
+        effect = {"el": "ฝนมักน้อยกว่าปกติ เสี่ยงแล้ง ข้าวและมันสำปะหลังได้รับผลก่อน",
+                  "la": "ฝนมักมากกว่าปกติ เสี่ยงน้ำท่วม"}.get(p, "")
+        todo = _DO.get(p, "")
+    f = r.get("ffpi")
+    if isinstance(f, dict):
+        s = f"ดัชนีราคาอาหารโลก FAO เดือน {f['month']} = {f['food']:.1f}"
+        ch = []
+        if f.get("change_pct") is not None:
+            ch.append(f"{f['change_pct']:+.1f}% เทียบ {f['prev_month']}")
+        if f.get("year_change_pct") is not None:
+            ch.append(f"{f['year_change_pct']:+.1f}% เทียบ {f['year_ago_month']}")
+        facts.append(s + (f" ({', '.join(ch)})" if ch else "") + " — ราคาตลาดโลก ไม่ใช่ราคาตลาดในไทยโดยตรง")
+    old = (f" (ข้อมูลเมื่อ {r.get('generated_at')} เก่ากว่า {FRESH_DAYS} วัน — บอกผู้ใช้ว่าอาจไม่ใช่ล่าสุด)"
+           if r.get("state") == "old" else "")
+    out = "[ข้อมูลโลกจริง" + old + " | ตัวเลข: " + "; ".join(facts)
+    if effect:
+        out += " | ผลที่มักเกิดกับไทย: " + effect
+    if todo:
+        out += " | ทำได้เลย: " + todo
+    return out + (" | กติกา: ใช้เฉพาะตัวเลขนี้ ห้ามแต่งตัวเลขหรือพยากรณ์เอง ตอบภาษาง่าย สั้น "
+                  "เลือกสิ่งที่ทำได้ที่ตรงกับเรื่องของผู้ใช้ 1-2 ข้อ]")

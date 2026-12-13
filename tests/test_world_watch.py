@@ -256,3 +256,130 @@ def test_workflow_runs_daily_and_writes_to_data_branch():
     wf = open(".github/workflows/world-sync.yml", encoding="utf-8").read()
     assert "schedule:" in wf and "scripts/world_sync.py" in wf and "HEAD:data-snapshots" in wf
     assert "King-Diadem" not in wf.split("jobs:")[1]                   # ไม่ commit ลง branch ที่ Render deploy
+
+
+# ── แชท: ถามเรื่องเอลนีโญ ภัยแล้ง ราคาอาหารโลก ───────────────────────────────────────────────
+
+@pytest.mark.parametrize("text", ["ปีนี้จะแล้งไหม", "เอลนีโญคืออะไร", "ลานีญามาแล้ว บ้านอยู่ริมแม่น้ำ", "หน้าแล้งนี้ทำนาได้ไหม",
+                                  "ของแพงเพราะอะไร", "ทำไมช่วงนี้ของแพงจัง", "ราคาอาหารโลกขึ้นไหม", "โลกร้อนทำให้ข้าวแพงไหม",
+                                  "El Nino this year what to prepare", "will el nino affect rice prices", "la nina flood",
+                                  "El Niño llega este año, qué hago", "is a drought coming", "world food prices"])
+def test_wants_world(text):
+    assert ww.wants_world(text)
+
+
+@pytest.mark.parametrize("text", ["el niño tiene fiebre", "La niña está enferma", "ใจแห้งแล้ง", "ฉันรู้สึกแห้งแล้ง",
+                                  "เด็กชายนีโญ่", "ไข่ราคาเท่าไหร่", "ทะเลาะกับแฟนมา", "", None])
+def test_not_world_questions(text):
+    assert not ww.wants_world(text)                # "el niño" ภาษาสเปน = เด็กผู้ชาย ไม่ใช่ภูมิอากาศ
+
+
+def test_strength_bands():
+    assert [ww.strength(x) for x in (2.73, -1.6, 1.0, 0.5, 0.2)] == ["very_strong", "strong", "moderate", "weak", "neutral"]
+    assert ww.strength(None) is None and ww.strength(True) is None and ww.strength(float("nan")) is None
+
+
+def _live():
+    return ww.snapshot(get=lambda url: SNAP, now=1000, today=date(2026, 12, 13))
+
+
+def test_note_is_sectioned_with_real_numbers_only():
+    note = ww.llm_note(_live())
+    for part in ("| ตัวเลข:", "| ผลที่มักเกิดกับไทย:", "| ทำได้เลย:", "| กติกา:"):
+        assert part in note
+    assert "2026-12-10" in note and "+2.31" in note and "แรงมาก" in note
+    assert "132.0" in note and "-1.3%" in note and "+5.6%" in note and "ไม่ใช่ราคาตลาดในไทยโดยตรง" in note
+    assert "ห้ามแต่ง" in note and "ข้าวและมันสำปะหลัง" in note
+
+
+def test_note_and_card_when_down_say_so():
+    r = {"state": "unavailable", "enso": None, "ffpi": None}
+    assert "ดึงไม่ได้" in ww.llm_note(r) and "อย่าเดา" in ww.llm_note(r)
+    assert ww.chat_card(r) == {"state": "unavailable"} and ww.chat_card(None) is None
+
+
+def test_note_when_old_tells_user_not_latest():
+    r = ww.snapshot(get=lambda url: SNAP, now=1000, today=date(2026, 12, 20))
+    assert "อาจไม่ใช่ล่าสุด" in ww.llm_note(r) and ww.chat_card(r)["state"] == "old"
+
+
+@pytest.mark.parametrize("status,effect,todo", [
+    ("la_nina_advisory", "เสี่ยงน้ำท่วม", "ทางระบายน้ำ"),
+    ("not_active", None, None),
+    ("final_el_nino_advisory", None, None),        # เพิ่งจบ: ไม่เตือนให้ตกใจต่อ
+])
+def test_note_effects_follow_status(status, effect, todo):
+    r = _live()
+    r["enso"] = {**r["enso"], "status": status}
+    note = ww.llm_note(r)
+    if effect:
+        assert effect in note and todo in note
+    else:
+        assert "ผลที่มักเกิดกับไทย" not in note and "ทำได้เลย" not in note
+
+
+def test_chat_card_keeps_only_checked_fields():
+    c = ww.chat_card(_live())
+    assert c["state"] == "live" and c["date"] == "2026-12-13"
+    assert c["enso"] == {"status": "el_nino_advisory", "phase": "el", "issued": "2026-12-10", "oni": 2.31,
+                         "season": "ASO 2026", "strength": "very_strong"}
+    assert set(c["ffpi"]) == {"month", "food", "change_pct", "year_change_pct", "cereals", "oils"}
+
+
+@pytest.fixture
+def world_chat(client, monkeypatch):
+    monkeypatch.setenv("KD_AI", "off")
+    seen = []
+    real = ww.snapshot
+    monkeypatch.setattr(ww, "snapshot", lambda: (seen.append(1), real(get=lambda url: SNAP, now=1000,
+                                                                    today=date(2026, 12, 13)))[1])
+    return client, seen
+
+
+def test_chat_world_question_gets_card(world_chat):
+    client, seen = world_chat
+    d = client.post("/run", json={"input": "ปีหน้าจะแล้งไหม ราคาข้าวจะขึ้นอีกไหม"}).json()
+    assert seen and d["world"]["state"] == "live" and d["world"]["enso"]["status"] == "el_nino_advisory"
+
+
+def test_chat_world_note_reaches_lyla(client, monkeypatch):
+    from tests.conftest import FAKE_LLM
+    real = ww.snapshot
+    monkeypatch.setattr(ww, "snapshot", lambda: real(get=lambda url: SNAP, now=1000, today=date(2026, 12, 13)))
+    FAKE_LLM["prompts"].clear()
+    FAKE_LLM["systems"].clear()
+    client.post("/run", json={"input": "เอลนีโญปีนี้จะมีผลกับชาวนาไหม"})
+    sent = " ".join(FAKE_LLM["prompts"] + FAKE_LLM["systems"])
+    assert "ข้อมูลโลกจริง" in sent and "+2.31" in sent
+
+
+def test_chat_other_topics_do_not_read_world(world_chat):
+    client, seen = world_chat
+    d = client.post("/run", json={"input": "ทะเลาะกับแฟนมา"}).json()
+    assert not seen and "world" not in d
+
+
+def test_chat_world_down_says_so_not_made_up(client, monkeypatch):
+    monkeypatch.setenv("KD_AI", "off")
+    monkeypatch.setattr(ww, "snapshot", lambda: {"state": "unavailable", "enso": None, "ffpi": None})
+    d = client.post("/run", json={"input": "เอลนีโญปีนี้แรงไหม"}).json()
+    assert d["world"] == {"state": "unavailable"}
+
+
+def test_chat_world_crash_never_breaks_chat(client, monkeypatch):
+    monkeypatch.setenv("KD_AI", "off")
+    monkeypatch.setattr(ww, "snapshot", lambda: 1 / 0)
+    r = client.post("/run", json={"input": "ภัยแล้งปีนี้หนักไหม"})
+    assert r.status_code == 200 and "world" not in r.json()
+
+
+def test_progress_and_chat_ui_know_world_stage():
+    from pathlib import Path
+    from core import progress
+    assert "world" in progress.KNOWN
+    js = (Path(__file__).resolve().parent.parent / "static" / "app.js").read_text(encoding="utf-8")
+    assert "world: ['เช็กเอลนีโญและราคาอาหารโลก'" in js and "|food|world|" in js
+    assert "ww: d.world" in js and "worldCard(m.ww)" in js and "function worldCard" in js
+    for lang in ("base", "zh", "es", "ko", "vi"):
+        pack = (Path(__file__).resolve().parent.parent / "static" / "i18n" / f"{lang}.js").read_text(encoding="utf-8")
+        assert "เอลนีโญกับราคาอาหารโลก" in pack and "ทำได้เลย" in pack
