@@ -1203,6 +1203,15 @@ async def post_food_sync(request: Request):
     return {"ok": True, "items": n}
 
 
+# ── ข้อมูลโลกรายวัน (เอลนีโญ · ราคาอาหารโลก) จากตัวดึงบน GitHub Actions (core/world_watch.py) ──────────
+@app.get("/api/world-watch")
+async def get_world_watch(request: Request):
+    if not _rate_check("ww|" + _client_ip(request)):
+        return JSONResponse({"ok": False, "error": "rate_limited"}, status_code=429)
+    from core import world_watch
+    return await run_in_threadpool(world_watch.snapshot)
+
+
 # ── หน้า /give: ส่งประโยคแบบที่คนพิมพ์จริงตอนแย่ๆ → คิวโต๊ะติดป้าย (ชุดทดสอบยังไม่มีข้อความจากผู้ใช้จริงเลย) ──
 @app.get("/give")
 async def give_page():

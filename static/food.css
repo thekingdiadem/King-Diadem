@@ -12,3 +12,4 @@
 .mv-unknown{border-left-color:var(--dim)!important}
 #banner p{margin:0}
 #banner.warn{border-color:var(--watch);color:var(--watch)}
+#world p{margin:4px 0} #world h2{margin-top:6px} #world [hidden]{display:none}
