@@ -14,11 +14,11 @@
 
 | ส่วน | ที่อยู่ | หน้าที่ |
 |---|---|---|
-| เซิร์ฟเวอร์ | `app.py` ⚠️ (~4,400 บรรทัด) | FastAPI ทุก route, ลำดับการตอบแชท `/run`, ระบบบัญชี, Stripe |
+| เซิร์ฟเวอร์ | `app.py` ⚠️ (~4,600 บรรทัด) | FastAPI ทุก route, ลำดับการตอบแชท `/run`, ระบบบัญชี, Stripe |
 | สมองแบบไม่ใช้ AI | `core/` | ตัวจับภัย, คำตอบสำรอง, ความรู้, ความปลอดภัย (ส่วนใหญ่เป็นกฎ ผลเหมือนเดิมทุกครั้ง) |
 | เครื่องยนต์เก่า | `ENGINE/`, `AI_KERNEL/` | ประเมินความเสี่ยงชั้นแรก, หนี้, ความสัมพันธ์, DriftZero, สภา AI |
 | หน้าเว็บ | `static/` | หน้าแรก, หน้าโลก/จักรวาล, หน้าแอดมิน, หน้าคู่มือ |
-| เทสต์ | `tests/` (600+ ไฟล์) | รัน `python -m pytest -n auto` |
+| เทสต์ | `tests/` (660+ ไฟล์) | รัน `python -m pytest -n auto` |
 | สคริปต์ | `scripts/` | สร้างข้อมูลแผนที่ดาว/โลก, วัดผล, stress test |
 | เอกสารแนวคิด | `*.md` ที่ root, `KERNEL/`, `INTERFACE/`, `docs/` | ปรัชญา, whitepaper, roadmap |
 | ธรรมะที่รันได้ | `KERNEL/dhamma-that-runs.md` | หลักธรรมสมัยพุทธกาล (พระสูตรอ้างอิง) ↔ โค้ดที่ใช้จริง และเหตุที่รันได้ |
@@ -108,6 +108,7 @@
 | อยากแก้ | ไฟล์หลัก |
 |---|---|
 | CSP, จำกัดขนาด body, security headers | `core/http_guard.py` |
+| SEO: robots.txt · sitemap.xml · หน้ากฎหมาย | `core/site_pages.py` (`SITEMAP_PAGES`) · หัวข้อค้นหาหน้าแรก 54 ภาษา + hreflang `core/seo_langs.py` · ป้ายแชร์ (canonical · Open Graph · JSON-LD) อยู่ใน `<head>` ของแต่ละหน้าใน `static/` — เพิ่มหน้าสาธารณะใหม่ ให้ใส่ชื่อใน `PUBLIC` ของ `tests/test_seo_every_page.py` |
 | ผลตรวจความปลอดภัยทั้งระบบ (ตารางคะแนน A–I) | `docs/SECURITY_REVIEW.md` + `docs/security/scoreboard.svg` · เทสต์ `tests/test_security_scoreboard.py` |
 | 2FA (TOTP) | `core/totp.py` + route `/api/2fa*` ใน `app.py` |
 | สิทธิ์แอดมิน | `core/admin_access.py` + `static/admin_security.html` |

@@ -37,7 +37,11 @@ Human Input — static/index.html (แอปหน้าเดียว)
 เสียง — core/llm_gemini.py (Gemini) ── ล้ม/ไม่มี key ──► core/kernel_voice.py (คำตอบจากสมการ)
     │
     ▼
-ประตูหลัง — ทางเลือก ≤ 3 (มาตรา 11) · core/cosmic_latte_canon.py · AI_KERNEL/belief_core.py (enforce)
+ประตูหลัง — core/kernel_voice.py (ensure_safety_line: เติมเบอร์ช่วยเหลือถ้า AI ลืม)
+            · core/middle_path.py (เติมด้านที่ขาด ไม่เชียร์/ไม่ห้ามเกิน)
+            · core/human_protocol.py (HUMAN PROTOCOL: เรื่องที่ขอให้ช่วยตัดสินใจ ต้องเหลือทางเลือก ≥ 2 · ไม่สรุปแทนผู้ใช้
+              · ไม่แตะเรื่องวิกฤต/ด่วน เพราะขั้นตอนปลอดภัยมาก่อน)
+            · ทางเลือก ≤ 3 (มาตรา 11) · core/cosmic_latte_canon.py · AI_KERNEL/belief_core.py (enforce)
     │
     ▼
 บันทึก — AI/civilization_engine.py (ไม่มีข้อความ) · AI/freedom_signal.py · report_engine.py (/report/<id>) · DATABASE/db.py
@@ -68,11 +72,14 @@ Layer E3  Stabilize First   — นิ่งก่อนค่อยพัฒน
 
 ```
 Backend    FastAPI · Python · Gunicorn
-AI         Gemini 2.0 Flash Lite (free tier · key rotation)
-Database   SQLite (DATABASE/db.py)
+AI         Gemini (ค่าเริ่มต้น gemini-2.0-flash-lite · เปลี่ยนได้ด้วย GEMINI_MODEL · สำรองหลายรุ่น · key rotation)
+           + ผู้ให้บริการรายที่ 2 แบบ OpenAI-compatible (core/llm_openai_compat.py) · ไม่มี AI = ตอบจากสมการ
+Database   SQLite (DATABASE/db.py) · Turso ผ่าน HTTPS เมื่อตั้ง TURSO_URL (DATABASE/turso.py)
 Auth       Google OAuth · Authlib · Session Cookie
 Payment    Stripe
-Frontend   Vanilla JS · Canvas API · PWA
+Frontend   Vanilla JS · Canvas API · PWA · CSP ไม่มี 'unsafe-inline' (core/http_guard.py)
+SEO        robots.txt · sitemap.xml (core/site_pages.py) · หน้าแรก 54 ภาษา + hreflang (core/seo_langs.py)
+           · canonical / Open Graph / JSON-LD ทุกหน้าสาธารณะ (tests/test_seo_every_page.py)
 Deploy     Render.com (free tier)
 ```
 

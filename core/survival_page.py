@@ -119,6 +119,14 @@ def render(lang: str = "th") -> str:
 <link rel="alternate" hreflang="x-default" href="https://king-diadem.onrender.com/survival?lang=en">
 <link rel="icon" href="/static/icons/favicon-48.png" sizes="48x48" type="image/png">
 <meta name="description" content="{e(t["desc"])}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="KING DIADEM">
+<meta property="og:title" content="{e(t["title"])} · KING DIADEM">
+<meta property="og:description" content="{e(t["desc"])}">
+<meta property="og:url" content="https://king-diadem.onrender.com/survival{"?lang=en" if lang == "en" else ""}">
+<meta property="og:image" content="https://king-diadem.onrender.com/static/og.jpg">
+<meta property="og:locale" content="{"en_US" if lang == "en" else "th_TH"}">
+<meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{_ld(lang, t, g)}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai+Looped:wght@400;600&display=swap">
