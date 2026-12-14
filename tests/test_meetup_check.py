@@ -32,6 +32,11 @@ SIGNS = {
     "rush": ["รีบๆ ตัดสินใจนะ โอกาสสุดท้าย", "hurry, today only"],
     "late_night": ["เจอกันตีสองนะ", "meet me after midnight"],
     "fast_love": ["ไม่เคยรู้สึกแบบนี้กับใครเลย", "you're my soulmate"],
+    "repay_promise": ["โอนให้ก่อนนะ เดี๋ยวคืนให้ตอนเจอ", "i'll pay you back as soon as we meet"],
+    "too_good": ["ปันผลทุกสัปดาห์ รับประกันไม่ขาดทุน", "returns of 3% a day, risk-free"],
+    "hide_location": ["ไม่ต้องแชร์โลเคชันให้ใครนะ", "don't share your location with anyone"],
+    "isolate": ["ครอบครัวเธอไม่เข้าใจเราหรอก", "your family will never understand us"],
+    "isolated": ["เจอกันที่ตึกร้างข้างตลาดนะ", "meet me at the abandoned warehouse"],
 }
 
 EVERYDAY = [
@@ -44,6 +49,10 @@ EVERYDAY = [
     "let's meet at the mall food court saturday noon",
     "text me when you get home safe",
     "ไปดูหนังรอบหกโมงเย็นนะ",
+    # บอกว่าโอนให้แล้ว (ไม่ใช่การขอ) · เก็บเป็นความลับเพื่อเซอร์ไพรส์
+    "โอนค่าเทอมให้แล้วนะลูก",
+    "อย่าบอกพ่อนะ จะเซอร์ไพรส์วันเกิด",
+    "i already paid for the tickets, see you there",
 ]
 
 
