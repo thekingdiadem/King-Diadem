@@ -202,3 +202,17 @@ def test_script_loaded_by_another_script_counts_as_web():
     from build_system_map import static_refs
     files = ["static/universe_sky.js", "static/sky_astro.js"]
     assert "sky_astro.js" in static_refs(files)
+
+
+def test_live_pill_is_quiet_and_never_stuck_loading():
+    """ป้ายตัวเลขสดเหลือแค่จุดกับ commit (คำเต็มอยู่ใน title) และไม่ค้าง "กำลังโหลด" เมื่อเซิร์ฟเวอร์ตอบช้าหรือวาดพัง"""
+    html = open(sm.INDEX, encoding="utf-8").read()
+    js = open(sm.INDEX.replace("index.html", "app.js"), encoding="utf-8").read()
+    tag = html[html.index('<div id="sys-live"'):]
+    tag = tag[:tag.index("</div>")]
+    assert 'title="กำลังโหลดตัวเลขสด…"' in tag and "<span>" not in tag      # ไม่มีคำยาวบนจอแล้ว
+    assert "pill.title = _t(said); pill.setAttribute('aria-label', _t(said));" in js
+    assert "pill.innerHTML = '<i></i>' + (MAP.commit ?" in js
+    assert "getJ('/api/system_map', { cache: 'no-cache' }, 20000)" in js       # รอได้ไม่เกิน 20 วิ
+    assert ".then(done, done);" in js                                          # พังก็ยังปลดสถานะโหลด
+    assert "try { if(window.Cosmos) Cosmos.setMap(d); } catch(e){}" in js
