@@ -396,6 +396,8 @@ def _options(kinds: set[str], level: str, lang: str) -> list[str]:
                      if th else "Don't send money, OTPs, passwords or ID photos before you've met in person. Money can always wait — a real person can wait too."),
         "invest": (f"ก่อนโอนเพื่อลงทุน เช็กชื่อบริษัทหรือแพลตฟอร์มกับ ก.ล.ต. โทร {_hl('1207', 'th')} ถ้าโอนไปแล้วและถอนไม่ได้ อย่าโอนค่าปลดล็อกเพิ่ม แจ้ง {_hl('1441', 'th')}"
                    if th else f"Before investing, check the company or platform with Thailand's SEC, {_hl('1207', 'en')}. If you already paid and can't withdraw, don't pay any 'unlock' fee — report it to {_hl('1441', 'en')}."),
+        "job": (f"งานจริงจ่ายเงินให้เรา ไม่ให้เราจ่ายก่อน ยังไม่โอนค่าสมัคร ค่ามัดจำ หรือเติมเงินเข้าระบบ เช็กบริษัทกับ {_hl('1694', 'th')} ถ้าโอนไปแล้ว อย่าโอนเพิ่มเพื่อขอถอนคืน แจ้ง {_hl('1441', 'th')}"
+                if th else f"A real job pays you, not the other way round. Don't pay a sign-up fee, deposit or top-up. Check the company with {_hl('1694', 'en')}. If you already paid, don't pay more to get it back — report it to {_hl('1441', 'en')}."),
         "threat": (f"ไม่ต้องจ่ายและไม่ต้องตอบโต้ แคปแชทและชื่อบัญชีเก็บไว้ แจ้ง {_hl('1441', 'th')} · ถ้าเขารู้ที่อยู่และคุณกลัวว่าจะมาหา โทร {_hl('191', 'th')}"
                    if th else f"Don't pay and don't argue back. Screenshot the chat and the account name, and report to {_hl('1441', 'en')}. If they know where you live and you fear they'll come, call {_hl('191', 'en')}."),
         "video": ("ขอวิดีโอคอลสั้นๆ ก่อนตัดสินใจเจอหรือช่วยเงิน คนจริงที่ตั้งใจจะเจอกันมักไม่ปฏิเสธ"
@@ -417,7 +419,10 @@ def _options(kinds: set[str], level: str, lang: str) -> list[str]:
     else:
         if "threat" in kinds:
             pick.append("threat")
-        if kinds & {"invest", "unlock_fee", "too_good", "task_job", "pay_to_work"}:
+        job = bool(kinds & {"task_job", "pay_to_work"})
+        if job:
+            pick.append("job")
+        if kinds & {"invest", "unlock_fee"} or ("too_good" in kinds and not job):
             pick.append("invest")
         if kinds & {"money_before", "money_ask", "personal_data", "sob_story", "invest", "unlock_fee", "repay_promise", "too_good", "pay_to_work", "task_job", "authority"}:
             pick.append("no_money")
@@ -492,6 +497,21 @@ def check(text) -> dict:
                           "line": line_no, "quote": quote})
     if any(f["kind"] == "money_before" for f in found):
         found = [f for f in found if f["kind"] != "money_ask"]
+    # ค่าสมัครงานเป็นเงินของงาน ไม่ใช่เงินก่อนได้เจอตัว: บรรทัดเดียวกับ pay_to_work ไม่ขึ้นป้ายเงินซ้อน
+    # ถ้ามีขอเงินบรรทัดอื่นด้วย ยังขึ้นตามบรรทัดนั้น
+    job_lines = {f["line"] for f in found if f["kind"] == "pay_to_work"}
+    if job_lines:
+        rest = ["" if i + 1 in job_lines else ln for i, ln in enumerate(lines)]
+        by_kind = {sig.kind: sig for sig in SIGNALS}
+        kept = []
+        for f in found:
+            if f["kind"] in ("money_before", "money_ask") and f["line"] in job_lines:
+                hit = _find(by_kind[f["kind"]], rest)
+                if not hit:
+                    continue
+                f = {**f, "line": hit[0], "quote": hit[1]}
+            kept.append(f)
+        found = kept
     now = _danger_now(lines)
     if now:
         found.insert(0, {"kind": "danger_now", "weight": 5,
