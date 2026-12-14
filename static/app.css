@@ -1777,3 +1777,13 @@ dialog .btn{min-width:var(--tap)}
   html:root body #tabbar{background:var(--pane),var(--bg)}
   html[data-ink="dark"] body:not([data-view="universe"]) :is(#tabbar,#sidebar){background:var(--paper)}
 }
+/* เช็กก่อนนัดเจอ (#card-meet) — ใช้ token ของ KD KIT ทั้งหมด ไม่มีสีดิบ */
+.meet-note{margin:var(--sp-2) 0 var(--sp-3);font-size:var(--fs-sm)}
+.out.meet-res{white-space:normal}
+.meet-urgent{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-2);padding:var(--sp-2) var(--sp-3);margin-bottom:var(--sp-3);border:1px solid var(--bad);border-radius:var(--r-md);background:var(--bad-bg)}
+.meet-head{margin:0 0 var(--sp-2);font-weight:600}
+.meet-h{margin:var(--sp-3) 0 var(--sp-1);font-size:var(--fs-sm);color:var(--ink-3)}
+.meet-list{margin:0;padding-left:var(--sp-5)}
+.meet-list li{margin:0 0 var(--sp-2)}
+.meet-q{display:inline-block;margin-top:var(--sp-1);padding-left:var(--sp-2);border-left:2px solid var(--warn);color:var(--ink-2)}
+.meet-foot{margin:var(--sp-3) 0 0;font-size:var(--fs-xs)}

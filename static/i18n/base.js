@@ -749,4 +749,20 @@ window.KD_I18N_BASE = {
     'ได้รับรายงานแล้ว ขอบคุณที่ช่วยดูแลกันนะคะ': ['Report received — thank you for looking out for others', '報告を受け取りました。ご協力ありがとうございます'],
     'ส่งไม่สำเร็จ ลองใหม่อีกครั้งนะคะ': ['Could not send — please try again', '送信できませんでした。もう一度お試しください'],
     'มีคนรายงานคำตอบ {n} รายการ — อ่านได้ที่ /api/admin/reports': ['{n} answers reported — read them at /api/admin/reports', '回答の報告 {n} 件 — /api/admin/reports で確認'],
+    /* เช็กก่อนนัดเจอ (#card-meet) */
+    'เช็กก่อนนัดเจอ': ['Check before you meet', '会う前にチェック'],
+    'ล่อซื้อ · หลอกให้รัก · หลอกโอน': ['Set-ups · romance scams · money scams', 'おびき出し · ロマンス詐欺 · 送金詐欺'],
+    'แชทที่ได้รับ': ['The chat you received', '受け取ったチャット'],
+    'วางแชทกับคนที่จะนัดเจอ หรือคนที่ขอให้โอนเงินหรือลงทุน': ['Paste the chat with someone you plan to meet, or who asks you to send money or invest', '会う予定の相手、または送金や投資を求める相手とのチャットを貼り付けてください'],
+    'ไม่ส่งให้ AI และไม่เก็บข้อความ · ถ้ากำลังมีอันตรายตอนนี้ โทร 191': ['Not sent to AI and not stored · If you are in danger right now, call 191', 'AIには送らず保存もしません · 今危険な状況なら191へ電話を'],
+    'ตรวจแชทนี้': ['Check this chat', 'このチャットを確認'],
+    'โทรได้ตอนนี้': ['Call now', '今すぐ電話できます'],
+    'ทางที่ยังเลือกได้': ['Options you still have', 'まだ選べる道'],
+    'สัญญาณที่เจอ': ['Warning signs found', '見つかった注意サイン'],
+    'บรรทัด {n}': ['line {n}', '{n}行目'],
+    'วางแชทก่อนนะคะ': ['Paste the chat first', 'まずチャットを貼り付けてください'],
+    'อันตรายตอนนี้': ['Danger now', '今危険'],
+    'ระวังมาก': ['High risk', '要警戒'],
+    'สังเกตไว้': ['Keep an eye on it', '様子を見て'],
+    'ไม่เจอสัญญาณ': ['No signs found', 'サインなし']
 };

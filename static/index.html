@@ -236,6 +236,15 @@ window.KD_themeVars = function(t, c){
             <div class="out empty" id="sim-out">—</div>
           </div>
         </div>
+        <div class="card glass" id="card-meet">
+          <div class="card-h"><h2>เช็กก่อนนัดเจอ</h2><p class="mono">ล่อซื้อ · หลอกให้รัก · หลอกโอน</p></div>
+          <div class="card-b">
+            <label class="field"><span>แชทที่ได้รับ</span><textarea class="inp" id="meet-input" rows="4" maxlength="8000" placeholder="วางแชทกับคนที่จะนัดเจอ หรือคนที่ขอให้โอนเงินหรือลงทุน"></textarea></label>
+            <p class="muted meet-note">ไม่ส่งให้ AI และไม่เก็บข้อความ · ถ้ากำลังมีอันตรายตอนนี้ โทร 191</p>
+            <button type="button" class="btn primary" id="meet-run">ตรวจแชทนี้</button>
+            <div class="out empty" id="meet-out" aria-live="polite" data-i18n-skip>—</div>
+          </div>
+        </div>
         <div class="card glass" id="card-img">
           <div class="card-h"><h2>วิเคราะห์ภาพ</h2><p class="mono">jpeg · png · webp ≤ 10MB</p></div>
           <div class="card-b">

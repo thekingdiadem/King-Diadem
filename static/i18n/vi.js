@@ -909,5 +909,20 @@
 "ราคาอาหารโลก (FAO) เดือน {m}":"Giá lương thực thế giới (FAO) tháng {m}",
 "ทำได้เลย":"Việc làm được ngay",
 "ข้อมูลจาก NOAA CPC และ FAO · ระบบอัปเดตเองทุกวัน":"Dữ liệu từ NOAA CPC và FAO · tự cập nhật mỗi ngày",
-"ราคาของกินในไทย":"Giá thực phẩm ở Thái Lan"
+"ราคาของกินในไทย":"Giá thực phẩm ở Thái Lan",
+"เช็กก่อนนัดเจอ":"Kiểm tra trước khi gặp",
+"ล่อซื้อ · หลอกให้รัก · หลอกโอน":"Gài bẫy · lừa tình · lừa chuyển tiền",
+"แชทที่ได้รับ":"Đoạn chat bạn nhận được",
+"วางแชทกับคนที่จะนัดเจอ หรือคนที่ขอให้โอนเงินหรือลงทุน":"Dán đoạn chat với người bạn định gặp, hoặc người nhờ bạn chuyển tiền hay đầu tư",
+"ไม่ส่งให้ AI และไม่เก็บข้อความ · ถ้ากำลังมีอันตรายตอนนี้ โทร 191":"Không gửi cho AI và không lưu lại · Nếu bạn đang gặp nguy hiểm, hãy gọi 191",
+"ตรวจแชทนี้":"Kiểm tra đoạn chat này",
+"โทรได้ตอนนี้":"Có thể gọi ngay",
+"ทางที่ยังเลือกได้":"Những lựa chọn bạn vẫn còn",
+"สัญญาณที่เจอ":"Dấu hiệu cảnh báo tìm thấy",
+"บรรทัด {n}":"dòng {n}",
+"วางแชทก่อนนะคะ":"Hãy dán đoạn chat trước",
+"อันตรายตอนนี้":"Đang nguy hiểm",
+"ระวังมาก":"Rủi ro cao",
+"สังเกตไว้":"Hãy để ý",
+"ไม่เจอสัญญาณ":"Không thấy dấu hiệu"
 };
