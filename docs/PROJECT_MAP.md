@@ -158,6 +158,7 @@ POST /run → run_kernel
 | หน้า | ไฟล์ | หมายเหตุ |
 |---|---|---|
 | หน้าแรก / แชท | `static/index.html` (โครง) + `static/app.css` (หน้าตา, ชุดสี TIMELESS ท้ายไฟล์) + `static/app.js` ⚠️ (สคริปต์ ~3,800 บรรทัด) | เทสต์อ่านผ่าน `tests/_front.py` |
+| แถบบนกับเมนูกลาง (ทุกหน้า ยกเว้นหน้าแรก หน้าแอดมิน และคู่มือ /survival · /pregnancy ที่ตั้งใจไม่มีสคริปต์) · รายชื่อหน้าทั้งหมดอยู่ที่ `GROUPS` ที่เดียว · หน้าเต็มจอใช้ปุ่มลอย `data-mode="float"` | `static/kd_nav.js` | `tests/test_shared_nav.py` เพิ่มหน้าใหม่ต้องเพิ่มในเมนูด้วย |
 | หน้าโลก / จักรวาล | `static/king_diadem_universe.html` ⚠️ + `static/cockpit_earth.js` ⚠️ | ตัวหนังสือ hero ใช้ `--hero-a` และคลาส `kd-touch` |
 | ฉากดาว / กาแล็กซี | `static/universe_sky.js`, `static/galaxy.js`, `static/big_bang.js`, `static/big_bang_gl.js`, `static/warp_intro.js`, `static/sky_view.js`, `static/sky_astro.js` | |
 | ข้อมูลโลก/ดาว | `static/earth/`, `static/sky/` | สร้างจาก `scripts/build_earth_*.py`, `scripts/build_sky_*.py` |

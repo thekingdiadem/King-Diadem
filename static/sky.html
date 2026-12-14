@@ -32,6 +32,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 .bar-btn{position:fixed;z-index:5;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;color:var(--ink-2)}
 .bar-btn:hover,.bar-btn:focus-visible{color:var(--ink);background:rgba(255,255,255,.06);outline:none}
 #sky-home{top:calc(14px + env(safe-area-inset-top));left:14px}
+body.kdn-on #sky-home{display:none}
 #sky-find{top:calc(14px + env(safe-area-inset-top));right:14px}
 #sky-layers{bottom:calc(16px + env(safe-area-inset-bottom));left:14px}
 #sky-aim{bottom:calc(16px + env(safe-area-inset-bottom));left:70px}
@@ -147,5 +148,6 @@ html.sky-red{--ink:#ff8a7a;--ink-2:rgba(255,120,100,.8);--ink-3:rgba(255,120,100
 </div>
 
 <script src="/static/sky_view.js" defer></script>
+<script src="/static/kd_nav.js" data-mode="float" data-pos="tl" defer></script>
 </body>
 </html>

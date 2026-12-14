@@ -198,6 +198,7 @@ body::after{content:"";position:fixed;inset:-120px;z-index:90;pointer-events:non
 .hud-track i{position:absolute;top:2px;width:24px;margin-left:-12px;text-align:center;font:500 9px/1 var(--f-mono);letter-spacing:.1em;color:rgba(214,224,255,.55);font-style:normal}
 .hud::after{content:"";position:absolute;left:50%;bottom:0;width:1px;height:7px;background:linear-gradient(#ffd39a,transparent);transform:translateX(-50%)}
 .hud-deg{position:fixed;top:calc(38px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:20;pointer-events:none;font:400 8.5px/1 var(--f-mono);letter-spacing:.2em;color:rgba(255,211,154,.5)}
+body.kdn-on .kdn-float{top:calc(56px + env(safe-area-inset-top,0px))}   /* ปุ่มกลับบ้าน+เมนู (kd_nav.js) อยู่ใต้แถบองศา ไม่ทับกัน */
 
 /* hero: ชื่อเรื่องลอยบนฟ้า ไม่มีลำแสงชี้จุดกลาง */
 .hero-badge{font-size:9px;color:rgba(214,224,255,.6);border-color:rgba(214,224,255,.16);background:rgba(8,10,24,.35);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
@@ -1416,5 +1417,6 @@ setTimeout(function(){
 }, 600);
 </script>
 
+<script src="/static/kd_nav.js" data-mode="float" data-pos="tl" defer></script>
 </body>
 </html>
