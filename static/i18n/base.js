@@ -728,6 +728,7 @@ window.KD_I18N_BASE = {
     'กำลังสร้างภาพ…': ['Creating image…', '画像を作成中…'],
     'ช่วยเหลือ': ['Help', 'ヘルプ'],
     'ติดตั้งแอป': ['Install app', 'アプリをインストール'],
+    'หน้าทั้งหมด': ['All pages', 'すべてのページ'],
     'บน iPhone: แตะปุ่มแชร์ แล้วเลือก “เพิ่มไปยังหน้าจอโฮม”': ['On iPhone: tap Share, then “Add to Home Screen”', 'iPhoneでは：共有ボタン →「ホーム画面に追加」'],
     'ติดตั้งแล้ว — เปิดจากหน้าจอโฮมได้เลย': ['Installed — open it from your home screen', 'インストールしました — ホーム画面から開けます'],
     'การยกเลิกและคืนเงิน': ['Cancellation & refunds', '解約と返金'],
