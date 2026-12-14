@@ -909,5 +909,20 @@
 "ราคาอาหารโลก (FAO) เดือน {m}":"Precios mundiales de alimentos (FAO), {m}",
 "ทำได้เลย":"Lo que puedes hacer ya",
 "ข้อมูลจาก NOAA CPC และ FAO · ระบบอัปเดตเองทุกวัน":"Datos de NOAA CPC y FAO · se actualiza solo cada día",
-"ราคาของกินในไทย":"Precios de alimentos en Tailandia"
+"ราคาของกินในไทย":"Precios de alimentos en Tailandia",
+"เช็กก่อนนัดเจอ":"Revisa antes de quedar",
+"ล่อซื้อ · หลอกให้รัก · หลอกโอน":"Encerronas · estafas románticas · estafas de dinero",
+"แชทที่ได้รับ":"El chat que recibiste",
+"วางแชทกับคนที่จะนัดเจอ หรือคนที่ขอให้โอนเงินหรือลงทุน":"Pega el chat con alguien con quien vas a quedar, o que te pide enviar dinero o invertir",
+"ไม่ส่งให้ AI และไม่เก็บข้อความ · ถ้ากำลังมีอันตรายตอนนี้ โทร 191":"No se envía a la IA ni se guarda · Si estás en peligro ahora, llama al 191",
+"ตรวจแชทนี้":"Revisar este chat",
+"โทรได้ตอนนี้":"Puedes llamar ahora",
+"ทางที่ยังเลือกได้":"Opciones que aún tienes",
+"สัญญาณที่เจอ":"Señales de alerta encontradas",
+"บรรทัด {n}":"línea {n}",
+"วางแชทก่อนนะคะ":"Primero pega el chat",
+"อันตรายตอนนี้":"Peligro ahora",
+"ระวังมาก":"Riesgo alto",
+"สังเกตไว้":"Mantente atento",
+"ไม่เจอสัญญาณ":"Sin señales"
 };

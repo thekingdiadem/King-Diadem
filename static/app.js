@@ -3488,6 +3488,42 @@ $('#sim-run').addEventListener('click', async function(){
   }catch(e){ out.className = 'out'; out.textContent = '⚠ ' + e.message; drawFuture(null); }
   finally{ btn.disabled = false; }
 });
+/* ── เช็กก่อนนัดเจอ (core/meetup_check · /api/meetup-check) — กฎล้วน ไม่ใช้ AI · ไม่เก็บข้อความ
+   ลำดับที่แสดง: เบอร์ที่โทรได้ (ถ้ามี) → หัวข้อ → ทางที่ยังเลือกได้ → สัญญาณพร้อมบรรทัด → หมายเหตุ
+   ทางเลือกขึ้นก่อนสัญญาณ เพราะสิ่งที่คนต้องการตอนนั้นคือ "ทำอะไรได้บ้าง" ไม่ใช่รายการความผิดของอีกฝ่าย */
+var MEET_LEVEL = { now:'bad', high:'bad', watch:'warn', low:'info', clear:'ok' };
+var MEET_WORD = { now:'อันตรายตอนนี้', high:'ระวังมาก', watch:'ควรระวัง', low:'สังเกตไว้', clear:'ไม่เจอสัญญาณ' };
+function meetRender(d){
+  var h = '';
+  var urg = Array.isArray(d.urgent) ? d.urgent : [];
+  if(urg.length){
+    h += '<div class="meet-urgent"><b>' + esc(_t('โทรได้ตอนนี้')) + '</b> ' + urg.map(function(u){
+      var n = String(u && u.number || '').replace(/[^0-9]/g, '');
+      return n ? '<a class="kd-chip" href="tel:' + n + '">' + esc(n) + ' · ' + esc(u.name || '') + '</a>' : '';
+    }).join(' ') + '</div>';
+  }
+  h += '<p class="meet-head"><span class="badge ' + (MEET_LEVEL[d.level] || 'info') + '">' + esc(MEET_WORD[d.level] ? _t(MEET_WORD[d.level]) : '—') + '</span> ' + esc(d.headline || '') + '</p>';
+  var opts = Array.isArray(d.options) ? d.options : [];
+  if(opts.length) h += '<p class="meet-h">' + esc(_t('ทางที่ยังเลือกได้')) + '</p><ol class="meet-list">' + opts.map(function(o){ return '<li>' + esc(o) + '</li>'; }).join('') + '</ol>';
+  var sig = Array.isArray(d.signals) ? d.signals : [];
+  if(sig.length) h += '<p class="meet-h">' + esc(_t('สัญญาณที่เจอ')) + '</p><ul class="meet-list">' + sig.map(function(g){
+    return '<li><b>' + esc(g.label || '') + '</b> <span class="muted">' + esc(_t('บรรทัด {n}', { n: g.line })) + '</span><br>'
+      + '<q class="meet-q">' + esc(g.quote || '') + '</q><br><span class="muted">' + esc(g.why || '') + '</span></li>';
+  }).join('') + '</ul>';
+  if(d.note) h += '<p class="muted meet-foot">' + esc(d.note) + '</p>';
+  return h;
+}
+$('#meet-run').addEventListener('click', async function(){
+  var btn = this, out = $('#meet-out'), text = $('#meet-input').value;
+  if(!text.trim()){ out.className = 'out empty'; out.textContent = _t('วางแชทก่อนนะคะ'); $('#meet-input').focus(); return; }
+  btn.disabled = true; out.className = 'out empty'; out.textContent = _t('กำลังตรวจ…');
+  try{
+    var d = await readJson(await fetchRetry('/api/meetup-check', { method:'POST', credentials:'same-origin', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ text: text }) }, 2));
+    if(!d || d.ok === false || d.error) throw new Error((d && d.error) || _t('ส่งไม่สำเร็จ ลองใหม่อีกครั้งนะคะ'));
+    out.className = 'out meet-res'; out.innerHTML = meetRender(d);
+  }catch(e){ out.className = 'out'; out.textContent = '⚠ ' + e.message; }
+  finally{ btn.disabled = false; }
+});
 /* ── ภาพจำลองอนาคต 12 เดือน (core/future_paths) — เส้น = ค่ากลาง · แถบ = p10–p90 ── */
 function drawFuture(f){
   var box = $('#sim-future');
