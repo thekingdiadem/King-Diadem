@@ -182,6 +182,7 @@ POST /run → run_kernel
 | รันทั้งหมด | `python -m pytest -n auto` |
 | รันเฉพาะเรื่อง | `python -m pytest -n auto tests/test_frames.py` |
 | ข้อสอบปิดตา (ห้ามแก้หลังเขียนกฎ) | `tests/blind/blind.tsv` + `tests/test_blind_score.py`, `tests/test_blind_weak_spots.py` |
+| ข้อสอบปิดตาของตัวตรวจก่อนนัดเจอ | `tests/blind/meetup_blind.tsv` + `tests/test_meetup_blind.py` · ข้อที่พลาดแล้วแก้อยู่ `tests/corpus/meetup_regress.tsv` |
 | ข้อที่เคยพลาดแล้วแก้แล้ว | `tests/corpus/messages.tsv` |
 | อ่านหน้าแรกเป็นหน้าเดียว | `tests/_front.py` → `front_page` |
 | ตรวจ CSP inline | `tests/test_csp_inline.py` |
@@ -197,6 +198,7 @@ POST /run → run_kernel
 | สคริปต์ | ทำอะไร |
 |---|---|
 | `scripts/blind_score.py` | ให้คะแนนชุดปิดตา |
+| `scripts/meetup_blind_score.py` | ให้คะแนนชุดปิดตาของตัวตรวจก่อนนัดเจอ (จับได้ · เตือนผิด · ข้อที่พลาด) |
 | `scripts/eval_corpus.py`, `scripts/eval_500.py`, `scripts/eval_everyday.py`, `scripts/eval_ai.py` | วัดผลคำตอบ |
 | `scripts/missed_to_tests.py` | แปลงข้อที่พลาดเป็นเทสต์ |
 | `scripts/add_real_user.py` | ไฟล์ส่งออกจาก /admin/label → ชุดปิดตา + สกอร์บอร์ดใหม่ ในคำสั่งเดียว |
