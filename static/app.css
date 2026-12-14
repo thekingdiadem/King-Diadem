@@ -796,6 +796,8 @@ dialog.axis[open]{animation:kd-fade .8s ease both}
   font:600 12.5px/1.2 var(--f-body);color:#2bcfb4;background:rgba(43,207,180,.12);border:1px solid rgba(43,207,180,.45)}
 .live-pill i{width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 0 0 rgba(43,207,180,.6);animation:livePulse 1.8s ease-out infinite}
 .live-pill small{font:500 11px/1 var(--f-mono);opacity:.75}
+/* ป้ายแบบโล่ง: เหลือจุดกับ commit — คำเต็มอยู่ใน title */
+.live-pill{padding:4px 10px 4px 9px;gap:6px;cursor:help}
 .live-pill.old,.live-pill.wait{color:var(--ink-3);background:rgba(255,255,255,.05);border-color:var(--line)}
 .live-pill.old i,.live-pill.wait i{animation:none;box-shadow:none}
 @keyframes livePulse{0%{box-shadow:0 0 0 0 rgba(43,207,180,.55)}70%{box-shadow:0 0 0 8px rgba(43,207,180,0)}100%{box-shadow:0 0 0 0 rgba(43,207,180,0)}}

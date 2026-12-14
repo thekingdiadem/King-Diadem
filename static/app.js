@@ -3653,17 +3653,24 @@ function loadLiveMap(){
   function got(d, live){
     if(!d || !d.files || !d.files.length) return false;
     MAP = d; mapLive = live;
-    if(window.Cosmos) Cosmos.setMap(d);
-    if(sysBuilt){ sysStats(); renderFiles(); }
+    /* วาดพังที่จุดใดก็ไม่ให้ลากป้ายค้าง "กำลังโหลด" ไปด้วย */
+    try { if(window.Cosmos) Cosmos.setMap(d); } catch(e){}
+    try { if(sysBuilt){ sysStats(); renderFiles(); } } catch(e){}
     if($('#nav-files')) $('#nav-files').textContent = MAP.files.length;
     return true;
   }
-  function getJ(u, opt){ return fetch(u, opt).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }); }
+  /* ตัวเลขสดรอได้ไม่เกิน 20 วินาที (เซิร์ฟเวอร์ฟรีตื่นช้า) — เกินแล้วใช้ชุดที่ฝังไว้ ป้ายไม่ค้าง */
+  function getJ(u, opt, ms){
+    var t, req = fetch(u, opt).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; });
+    if(!ms) return req;
+    return Promise.race([req, new Promise(function(ok){ t = setTimeout(function(){ ok(null); }, ms); })]).then(function(d){ clearTimeout(t); return d; });
+  }
+  function done(){ mapLoading = false; if(sysBuilt) sysStats(); }
   /* ชุดที่สร้างไว้ (แคชได้) ขึ้นภาพก่อน แล้วค่อยแทนด้วยตัวเลขสดจากเซิร์ฟเวอร์ */
   getJ('/static/system_map.json').then(function(d){ if(!mapLive) got(d, false); })
-    .then(function(){ return getJ('/api/system_map', { cache: 'no-cache' }); })
+    .then(function(){ return getJ('/api/system_map', { cache: 'no-cache' }, 20000); })
     .then(function(d){ got(d, true); })
-    .then(function(){ mapLoading = false; if(sysBuilt) sysStats(); });
+    .then(done, done);
 }
 function sysStats(){
   var F = MAP.files || [], counts = {}, lines = 0, py = 0;
@@ -3672,9 +3679,11 @@ function sysStats(){
   $('#sys-commit').textContent = MAP.commit || '—';
   var pill = $('#sys-live');
   if(pill){
+    /* ป้ายเหลือแค่จุดสีกับ commit ให้หน้าดูโล่ง — คำเต็มอยู่ใน title/aria-label (แตะค้างหรือโปรแกรมอ่านจอยังได้ยิน) */
+    var said = mapLive ? 'สด · นับจากโค้ดที่รันอยู่จริง' : mapLoading ? 'กำลังโหลดตัวเลขสด…' : 'ชุดที่ฝังไว้ · ยังโหลดตัวเลขสดไม่ได้';
     pill.className = 'live-pill ' + (mapLive ? 'on' : mapLoading ? 'wait' : 'old');
-    pill.innerHTML = '<i></i><span>' + (mapLive ? 'สด · นับจากโค้ดที่รันอยู่จริง' : mapLoading ? 'กำลังโหลดตัวเลขสด…' : 'ชุดที่ฝังไว้ · ยังโหลดตัวเลขสดไม่ได้') + '</span>' +
-      (MAP.commit ? ' <small>' + esc(MAP.commit) + '</small>' : '');
+    pill.title = _t(said); pill.setAttribute('aria-label', _t(said));
+    pill.innerHTML = '<i></i>' + (MAP.commit ? '<small>' + esc(MAP.commit) + '</small>' : '');
   }
   $('#sys-commit').title = mapLive ? _t('นับจากไฟล์ที่เซิร์ฟเวอร์รันอยู่จริง') + (MAP.built_at ? ' · ' + MAP.built_at : '') : _t('ยังโหลดแผนผังสดไม่ได้ — แสดงชุดที่ฝังไว้ตอน commit');
   var live = (counts.boot || 0) + (counts.request || 0);
