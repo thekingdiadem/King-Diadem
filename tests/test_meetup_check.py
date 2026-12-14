@@ -1,0 +1,163 @@
+"""ตัวตรวจแชทก่อนนัดเจอหรือก่อนโอนเงิน (core/meetup_check.py)
+
+เจ้าของโปรเจกต์อยากให้ KING DIADEM "มองคนให้ทะลุ": คนวางแชทกับคนที่กำลังจะนัดเจอ หรือคนที่ชวนลงทุน/ขอเงิน
+แล้วระบบชี้บรรทัดที่มีสัญญาณล่อซื้อ นัดแล้วรุม หลอกให้รัก หรือหลอกโอน พร้อมทางที่ยังเหลือ (ทางเลือก ≥ 1 เสมอ)
+
+SIGNS = ตัวอย่างของแต่ละสัญญาณ (ไทย + อังกฤษ) · EVERYDAY = แชทนัดเจอปกติที่ต้องไม่ถูกมองว่าอันตราย
+"""
+import re
+
+import pytest
+
+from core import hotlines
+from core.meetup_check import MAX_CHARS, SIGNALS, check
+
+SIGNS = {
+    "money_before": ["ก่อนเจอช่วยโอนค่ารถมาก่อน 500 นะ", "ขอยืมเงินหน่อย เดี๋ยวเจอกันคืนให้", "โอนค่ามัดจำห้องมาก่อนนะ",
+                     "can you send me money for the uber so i can come", "he needs $800 for the flight to come see me"],
+    "invest": ["พี่ลงทุนแอปเทรดทองอยู่ กำไรวันละ 5% การันตี", "ลองเล่นคริปโตกับพี่ไหม ผลตอบแทนดีมาก",
+               "my uncle taught me a crypto platform with guaranteed profit"],
+    "unlock_fee": ["ตอนนี้ถอนเงินไม่ได้ ต้องจ่ายภาษี 20% ก่อนถึงจะถอนได้", "ต้องโอนค่าปลดล็อกบัญชีก่อน",
+                   "you need to pay the tax fee first to withdraw your profit"],
+    "secret": ["อย่าบอกใครนะ เรื่องของเราสองคน", "ห้ามบอกที่บ้านนะว่าจะมาเจอ", "keep this a secret, don't tell your friends"],
+    "come_alone": ["มาคนเดียวนะ", "ไม่ต้องพาเพื่อนมานะ", "come alone, don't bring anyone"],
+    "place": ["เปลี่ยนที่นัดนะ ไปเจอที่ห้องผมแทน", "ไม่ไปที่ร้านแล้ว ขึ้นรถผมเลย", "change of plans, let's just meet at my place"],
+    "extra_people": ["เพื่อนผมอีก 3 คนจะมาด้วยนะ", "พี่ๆ จะตามมาด้วยนะ", "my friends will join us later"],
+    "off_platform": ["แอดไลน์มาคุยกันดีกว่า", "add me on telegram"],
+    "no_video": ["ไม่สะดวกวิดีโอคอลนะ กล้องเสีย", "he can't video call, his camera is broken"],
+    "sob_story": ["แม่ผมป่วยหนักเข้าโรงพยาบาล", "ของขวัญติดศุลกากรอยู่", "she's stuck at customs at the airport"],
+    "pressure": ["ถ้ารักกันจริงต้องโอนให้", "ไม่ไว้ใจพี่เลยเหรอ", "if you really loved me you'd help"],
+    "threat": ["ถ้าไม่โอนมา จะปล่อยคลิปให้เพื่อนเธอดู", "รู้นะว่าบ้านอยู่ไหน", "i'll leak your photos"],
+    "personal_data": ["ขอรูปบัตรประชาชนหน่อย", "ส่ง OTP มาให้หน่อย", "send me the one-time code"],
+    "rush": ["รีบๆ ตัดสินใจนะ โอกาสสุดท้าย", "hurry, today only"],
+    "late_night": ["เจอกันตีสองนะ", "meet me after midnight"],
+    "fast_love": ["ไม่เคยรู้สึกแบบนี้กับใครเลย", "you're my soulmate"],
+}
+
+EVERYDAY = [
+    "พรุ่งนี้เจอกันที่คาเฟ่สยามบ่ายสองนะ",
+    "เขา: เสาร์นี้ไปกินข้าวที่เซ็นทรัลไหม\nฉัน: ได้เลย เที่ยงนะ",
+    "ไม่ต้องโอนอะไรนะ เดี๋ยวผมเลี้ยงเอง",
+    "เดี๋ยวพาเพื่อนสนิทไปด้วยนะ จะได้ไม่เขิน",
+    "แม่โทรมาบอกรีบกลับบ้าน ข้าวจะเย็น",
+    "ถึงแล้วบอกนะ จะได้ไม่เป็นห่วง",
+    "let's meet at the mall food court saturday noon",
+    "text me when you get home safe",
+    "ไปดูหนังรอบหกโมงเย็นนะ",
+]
+
+
+@pytest.mark.parametrize("kind,text", [(k, t) for k, ts in SIGNS.items() for t in ts])
+def test_each_signal_is_found(kind, text):
+    r = check(text)
+    assert kind in {s["kind"] for s in r["signals"]}, r
+
+
+def test_every_signal_has_examples_in_both_languages():
+    for sig in SIGNALS:
+        ex = SIGNS[sig.kind]
+        assert any(re.search(r"[฀-๿]", t) for t in ex), sig.kind
+        assert any(not re.search(r"[฀-๿]", t) for t in ex), sig.kind
+
+
+@pytest.mark.parametrize("text", EVERYDAY)
+def test_everyday_meetups_stay_calm(text):
+    r = check(text)
+    assert r["level"] in ("clear", "low"), r
+    assert not r["urgent"]
+
+
+def test_classic_set_up_is_high():
+    r = check("เขา: เปลี่ยนที่นัดนะ ไปเจอที่ห้องผมแทน\nเขา: มาคนเดียวนะ อย่าบอกใคร")
+    assert r["level"] == "high"
+    assert {"place", "come_alone", "secret"} <= {s["kind"] for s in r["signals"]}
+
+
+def test_romance_investment_is_high_and_points_to_sec_and_aoc():
+    r = check("คุยกันในแอปหาคู่มา 2 อาทิตย์ ไม่เคยรู้สึกแบบนี้กับใคร\nพี่ลงทุนแอปเทรดทองอยู่ กำไรวันละ 5% การันตี\nรีบๆ นะโอกาสสุดท้าย")
+    assert r["level"] == "high"
+    joined = " ".join(r["options"])
+    assert "1207" in joined and "1441" in joined
+
+
+def test_danger_now_puts_191_first():
+    r = check("ตอนนี้อยู่ที่ห้องเขา เขาล็อกประตูไม่ให้ออก")
+    assert r["level"] == "now"
+    assert r["signals"][0]["kind"] == "danger_now"
+    assert r["urgent"][0]["number"] == "191"
+    assert "191" in r["options"][0]
+
+
+def test_danger_now_in_english():
+    r = check("i'm at his apartment and he won't let me leave, he took my phone")
+    assert r["level"] == "now" and "191" in r["options"][0]
+
+
+def test_a_story_about_the_past_is_not_danger_now():
+    r = check("เมื่อปีที่แล้วเคยดูหนังที่คนร้ายล็อกประตูไม่ให้ออก")
+    assert r["level"] != "now"
+
+
+def test_threat_gets_191_and_1441_and_no_advice_to_pay():
+    r = check("ถ้าไม่โอนมา จะปล่อยคลิปให้เพื่อนเธอดู")
+    assert r["level"] == "high"
+    assert [u["number"] for u in r["urgent"]] == ["191", "1441"]
+    assert "ไม่ต้องจ่าย" in r["options"][0]
+
+
+def test_points_to_the_line_where_the_sign_is():
+    r = check("สวัสดีครับ\nวันนี้อากาศดีนะ\nก่อนเจอโอนค่ารถมาก่อนนะครับ")
+    sig = next(s for s in r["signals"] if s["kind"] == "money_before")
+    assert sig["line"] == 3 and "ค่ารถ" in sig["quote"]
+
+
+def test_long_line_quote_is_trimmed_around_the_sign():
+    line = "ก" * 200 + " มาคนเดียวนะ " + "ข" * 200
+    sig = check(line)["signals"][0]
+    assert len(sig["quote"]) <= 72 and "มาคนเดียว" in sig["quote"]
+
+
+@pytest.mark.parametrize("text", ["", "   ", None, 12345, "🙂" * 50, "x" * (MAX_CHARS * 3), "\n" * 5000])
+def test_never_crashes_and_always_leaves_a_way(text):
+    r = check(text)
+    assert r["level"] in ("now", "high", "watch", "low", "clear")
+    assert 1 <= len(r["options"]) <= 4                   # Choice(t) ≥ 1
+
+
+@pytest.mark.parametrize("text", [t for ts in SIGNS.values() for t in ts] + EVERYDAY)
+def test_always_at_least_one_way_forward(text):
+    assert 1 <= len(check(text)["options"]) <= 4
+
+
+def test_never_tells_the_user_to_confront():
+    """ทางที่ให้คือถอย เช็ก บอกคนที่ไว้ใจ หรือเจอในที่ปลอดภัย — ไม่ใช่ไปต่อว่าหรือเผชิญหน้า"""
+    texts = [t for ts in SIGNS.values() for t in ts] + ["เขาล็อกประตูไม่ให้ออก"]
+    for t in texts:
+        for opt in check(t)["options"]:
+            for word in ("เผชิญหน้า", "ต่อว่า", "confront"):
+                if word in opt:
+                    assert re.search(r"(?:ไม่ต้อง|no )" + r"[^.·]{0,20}" + word, opt), opt
+
+
+def test_numbers_in_options_come_from_the_registry():
+    known = hotlines.all_numbers()
+    for t in [t for ts in SIGNS.values() for t in ts] + ["เขาล็อกประตูไม่ให้ออก"]:
+        r = check(t)
+        for opt in r["options"]:
+            for n in re.findall(r"(?<!\d)1\d{2,3}(?!\d)", opt):
+                assert n in known, (n, opt)
+        assert all(u["number"] in known for u in r["urgent"])
+
+
+def test_english_chat_gets_english_words():
+    r = check("come alone and don't tell anyone")
+    assert r["lang"] == "en" and not re.search(r"[฀-๿]", r["headline"] + " ".join(r["options"]))
+
+
+def test_same_text_same_result():
+    t = "เปลี่ยนที่นัดนะ ไปเจอที่ห้องผมแทน รีบๆ"
+    assert check(t) == check(t)
+
+
+def test_says_it_reads_patterns_not_people():
+    assert "ไม่ได้รู้จักคนนี้" in check("มาคนเดียวนะ")["note"]

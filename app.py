@@ -1085,6 +1085,21 @@ async def post_chronic_care(request: Request, data: dict):
     return await run_in_threadpool(chronic_care.plan, prof, str(data.get("lang") or "th"))
 
 
+@app.post("/api/meetup-check")
+async def post_meetup_check(request: Request, data: dict):
+    """ตรวจแชทก่อนนัดเจอหรือก่อนโอนเงิน: ชี้บรรทัดที่มีสัญญาณ + ทางที่ยังเลือกได้
+    (core/meetup_check.py — กฎล้วน ไม่ใช้ AI · ไม่เก็บข้อความ ไม่เขียนลง log)"""
+    if not _rate_check("mc|" + _client_ip(request)):
+        return JSONResponse({"ok": False, "error": "ส่งถี่ไปนิดนึงค่ะ พักสักครู่นะคะ"}, status_code=429)
+    data = data if isinstance(data, dict) else {}
+    text = data.get("text")
+    if not isinstance(text, str) or not text.strip():
+        return JSONResponse({"ok": False, "error": "วางแชทก่อนนะคะ"}, status_code=400)
+    from core import meetup_check
+    r = await run_in_threadpool(meetup_check.check, text)
+    return {"ok": True, **r}
+
+
 @app.post("/api/feedback")
 async def post_feedback(request: Request, data: dict):
     if not feedback_loop:
