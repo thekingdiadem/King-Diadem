@@ -50,9 +50,10 @@ SIGNALS: tuple[Signal, ...] = (
            "คนที่ตั้งใจจะเจอกันจริง ไม่จำเป็นต้องให้อีกฝ่ายโอนค่ารถ ค่าตั๋ว ค่าห้อง หรือมัดจำก่อน",
            "Asks for money before you meet",
            "Someone who really wants to meet rarely needs you to pay fares, rooms or a deposit first.",
-           _rx(r"(?:โอน|ส่ง|จ่าย|ยืม|ขอ)(?:เงิน)?" + _G + r"{0,12}?(?:ค่ารถ|ค่าเดินทาง|ค่าตั๋ว|ค่าน้ำมัน|ค่าแท็กซี่|ค่าวิน|ค่าห้อง|ค่าโรงแรม|ค่าที่พัก|"
+           _rx(r"(?:โอน|ส่ง|จ่าย|ยืม|ขอ|เติม|ฝาก|ช่วย(?:ออก)?)(?:เงิน)?" + _G + r"{0,12}?(?:ค่ารถ|ค่าเดินทาง|ค่าตั๋ว|ค่าน้ำมัน|ค่าแท็กซี่|ค่าวิน|ค่าห้อง|ค่าโรงแรม|ค่าที่พัก|"
                r"(?:ค่า)?มัดจำ|ค่าตัว|ค่าจอง|ค่าประกัน|ค่าดำเนินการ|ค่าธรรมเนียม|ค่าส่ง(?:ของ)?|ค่าวีซ่า|ค่าเอกสาร|ค่ายืนยันตัวตน|"
-               r"(?:ค่า)?ภาษี|ค่าศุลกากร|ค่าเคลียร์(?:ของ|พัสดุ)?|ค่าปรับ|ค่าหมอ|ค่ารักษา|ค่ายา|ค่าโรงพยาบาล|ค่าผ่าตัด|ค่าประกันตัว)",
+               r"(?:ค่า)?ภาษี|ค่าศุลกากร|ค่าเคลียร์(?:ของ|พัสดุ)?|ค่าปรับ|ค่าหมอ|ค่ารักษา|ค่ายา|ค่าโรงพยาบาล|ค่าผ่าตัด|ค่าประกันตัว|ค่าสมัคร|ค่านม)",
+               r"(?:ค่ารถ|ค่าเดินทาง|ค่าตั๋ว|ค่าน้ำมัน|ค่าแท็กซี่|ค่าห้อง|ค่าโรงแรม|ค่าที่พัก|มัดจำ|ค่าจอง|ค่าสมัคร)" + _G + r"{0,25}?(?:โอน|เติม|ส่ง|จ่าย)(?:ให้|มา)" + _G + r"{0,12}?(?:ก่อน|หน่อย|นะ)",
                r"ขอยืม\s*\d",
                r"(?:โอน|ส่ง)(?:เงิน)?(?:มา)?(?:ให้)?(?:ก่อน|มาก่อน)",
                r"(?:ขอ)?ยืมเงิน(?:หน่อย|ก่อน|ได้ไหม|ได้มั้ย)?",
@@ -60,13 +61,51 @@ SIGNALS: tuple[Signal, ...] = (
                r"(?:เติม|ซื้อ)บัตร(?:ของขวัญ|เติมเงิน|กิฟต์|ทรู|ไอทูนส์)",
                r"\b(?:send|transfer|wire|lend|pay|venmo|zelle)\b" + _G + r"{0,25}?\b(?:money|cash|a deposit|deposit|the fare|fare|gas money|ticket|fee|for (?:the|my|a) (?:room|hotel|flight|uber|taxi|visa|ticket|gas))\b",
                r"\b(?:buy|get)\b" + _G + r"{0,10}?\bgift ?cards?\b",
-               r"\bcan (?:you|u) (?:lend|send|spot) me\b",
+               r"\bcan (?:you|u) (?:lend|spot) me\b", r"\bcan (?:you|u) send me\b" + _G + r"{0,8}?\b(?:money|cash|bucks|usd|baht|\$\s?\d[\d,]*|\d[\d,]*\s?(?:usd|baht|bucks|dollars|k))\b",
                r"\bhelp (?:me )?(?:with|pay|cover)\b" + _G + r"{0,25}?\b(?:fee|tax|customs|fare|ticket|bill|deposit)s?\b",
                r"\bneeds?\b" + _G + r"{0,12}?(?:\bmoney\b|\bcash\b|\$\s?\d[\d,]*)" + _G + r"{0,70}?\b(?:(?:come|visit|see|fly to) (?:me|you)|for (?:the|a|my) (?:flight|ticket|fare|trip|visa))\b"),
            # คนบอกว่าตัวเองโอนให้แล้ว (ค่าห้อง ค่าเทอม) คือรายงาน ไม่ใช่การขอ — ถ้าบรรทัดนั้นไม่มีคำขอหรือคำว่า "ก่อน"
            skip=re.compile(r"^(?!.*(?:ก่อน|ขอ|ยืม|ช่วย)).*(?:โอน|จ่าย|ส่ง)" + _G + r"{0,20}?แล้ว(?!ค่อย|จะ|ถึง)"
                            r"|(?:โอน|จ่าย|ส่ง)(?:เงิน)?คืน" + _G + r"{0,20}?แล้ว(?!ค่อย|จะ|ถึง)"
                            r"|\b(?:already (?:sent|paid|transferred)|(?:sent|paid|transferred) (?:it |you )?already)\b", re.I)),
+    Signal("money_ask", 2, "ขอให้โอน ยืม หรือซื้อบัตรเติมเงินให้",
+           "ขอเงินคนเดียวอาจเป็นเรื่องปกติระหว่างคนรู้จัก แต่ถ้ามาพร้อมคำหวาน เรื่องฉุกเฉิน การเร่ง หรือความลับ คือแบบที่พบบ่อยที่สุดของการหลอกเงิน",
+           "Asks you to send, lend or buy cards",
+           "Asking for money can be normal between people who know each other, but with sweet talk, an emergency, hurry or secrecy it is the most common money scam.",
+           _rx(r"(?:โอน|ส่ง|เติม|จ่าย)(?:เงิน|ตัง|ตังค์)?(?:มา)?(?:ให้)?(?:พี่|ผม|เค้า|เรา|หน่อย|ก่อน|ซัก|สัก|ด่วน)",
+               r"(?:ขอ)?ยืม" + _G + r"{0,12}?(?:\d|ร้อย|พัน|หมื่น|แสน|เงิน|ตัง)",
+               r"ช่วย(?:โอน|ส่งเงิน|ออกเงิน|ออกค่า|จ่ายค่า)",
+               r"(?:ช่วย|สมทบ)" + _G + r"{0,15}?(?:แค่)?\s*(?:\d[\d,]*|ร้อย|พัน|หมื่น|แสน)\S{0,4}?(?:เดียว|เอง|บาท)",
+               r"(?:สำรอง|ฝาก|เติม)เงิน(?:เข้า)?(?:ระบบ|บัญชี|แพลตฟอร์ม|เว็บ)",
+               r"(?:ซื้อ|เติม)บัตร(?:สตีม|เติมเกม|กูเกิล|แอปเปิ้ล|ไอจูน)",
+               r"\b(?:can|could|would|pls|please)\s+(?:u|you|ya)\b" + _G + r"{0,15}?\b(?:wire|lend|loan|spot|cashapp|venmo|zelle|paypal)\b",
+               r"\b(?:can|could|would|pls|please)\s+(?:u|you|ya)\b" + _G + r"{0,15}?\b(?:send|transfer|cover|buy)\b" + _G + r"{0,15}?\b(?:money|cash|bucks|usd|baht|\$\s?\d[\d,]*|\d[\d,]*\s?(?:usd|baht|bucks|dollars|k))\b",
+               r"\b(?:send|wire|transfer|lend)\s+(?:me|it|the money|money|cash)\b",
+               r"\b(?:steam|itunes|apple|google ?play|amazon|razer|ebay)\s*(?:gift\s*)?cards?\b"),
+           skip=re.compile(r"จ่ายเอง|(?:พี่|ผม|เรา|ฉัน)เลี้ยง|ไม่ต้องเสีย|\b(?:i'?ll pay|my treat|on me)\b"
+                           r"|^(?!.*(?:ก่อน|ขอ|ยืม|ช่วย)).*(?:โอน|จ่าย|ส่ง)" + _G + r"{0,20}?แล้ว(?!ค่อย|จะ|ถึง)"
+                           r"|\b(?:already (?:sent|paid|transferred)|(?:sent|paid|transferred) (?:it |you |the \w+ )?already|i sent the)\b", re.I)),
+    Signal("pay_to_work", 3, "ต้องจ่ายหรือฝากเงินก่อนถึงจะได้งานหรือได้เงิน",
+           "งานจริงจ่ายเงินให้เรา ไม่ใช่ให้เราจ่ายก่อน — ค่าสมัคร ค่าสำรองเงิน หรือเติมเงินเข้าระบบ คือรูปแบบหลักของงานออนไลน์หลอกลวง",
+           "You must pay or deposit first to get the job or the money",
+           "Real jobs pay you, not the other way round. Sign-up fees and 'deposits into the system' are the core of fake online jobs.",
+           _rx(r"(?:งาน|รายได้|ค่าคอม|คอมมิชชั่น|ได้วันละ|ภารกิจ|ออเดอร์|ปั่นยอด|กดไลค์|กดไลก์)" + _G + r"{0,60}?(?:ค่าสมัคร|สำรองเงิน|ค่าลงทะเบียน|ค่าอุปกรณ์|ค่าชุดฟอร์ม|(?:ฝาก|เติม|โอน)(?:เงิน)?(?:เข้า)?(?:ระบบ|ก่อน))",
+               r"(?:ค่าสมัคร|สำรองเงิน|ค่าลงทะเบียน|(?:ฝาก|เติม|โอน)(?:เงิน)?(?:เข้า)?ระบบ)" + _G + r"{0,60}?(?:งาน|รายได้|ค่าคอม|ได้วันละ|ภารกิจ|ออเดอร์)",
+               r"\b(?:job|task|work|commission|earn\w*)\b" + _G + r"{0,60}?\b(?:registration fee|sign[- ]?up fee|deposit first|top ?up (?:first|your account)|pay (?:a|the) (?:fee|deposit) first)\b"), neg_flips=False),
+    Signal("task_job", 3, "งานกดไลค์ ปั่นยอด หรือทำภารกิจออนไลน์ ได้เงินง่าย",
+           "งานกดไลค์ รีวิว หรือปั่นยอดที่ได้ค่าคอมสูง มักเริ่มจากจ่ายจริงเล็กน้อย แล้วให้เติมเงินเพื่อทำภารกิจต่อ",
+           "Easy money for liking, reviewing or 'tasks'",
+           "Like, review or 'task' jobs with big commissions usually pay a little at first, then ask you to top up to continue.",
+           _rx(r"(?:ปั่นยอด|ทำภารกิจ|กด(?:ไลค์|ไลก์|ใจ|ฟอล|ติดตาม)|รีวิวสินค้า|รีวิวโรงแรม|ดูคลิปได้เงิน)" + _G + r"{0,40}?(?:ได้(?:วันละ|ครั้งละ|เดือนละ|ชั่วโมงละ)|ค่าคอม|คอมมิชชั่น|รายได้|\d+\s*%|ค่าตอบแทน)",
+               r"(?:ได้(?:วันละ|ครั้งละ)|ค่าคอม|คอมมิชชั่น)" + _G + r"{0,40}?(?:ปั่นยอด|ทำภารกิจ|กด(?:ไลค์|ไลก์|ใจ|ฟอล))",
+               r"\b(?:like|rate|review|follow)\w*\b" + _G + r"{0,30}?\b(?:tasks?|videos|products|hotels)\b" + _G + r"{0,30}?\b(?:commission|earn|\$\s?\d+ (?:a|per) (?:day|task))\b")),
+    Signal("authority", 2, "อ้างเป็นตำรวจ เจ้าหน้าที่ หรือคนที่มียศ",
+           "คนที่อ้างตำแหน่งแล้วขอเงิน ขอให้เก็บเป็นความลับ หรือให้มาเจอ คือรูปแบบของแก๊งแอบอ้างเจ้าหน้าที่ — หน่วยงานจริงไม่ให้โอนเงินไป \"ตรวจสอบ\"",
+           "Claims to be police, an official or someone with rank",
+           "Someone who claims authority and then asks for money, secrecy or a meeting is the classic impersonation scam. Real agencies never ask you to transfer money to be 'checked'.",
+           _rx(r"(?:ตำรวจ|DSI|ดีเอสไอ|ป\.?ป\.?ง\.?|ศาล|อัยการ|สรรพากร|ศุลกากร|เจ้าหน้าที่(?:ธนาคาร|รัฐ|ตำรวจ)?)" + _G + r"{0,40}?(?:บัญชี(?:คุณ|ของคุณ)?|คดี|ฟอกเงิน|หมายจับ|อายัด|พัสดุผิดกฎหมาย|ยาเสพติด)",
+               r"(?:ผม|พี่|ฉัน|เรา)เป็น(?:ตำรวจ|ทหาร|หมอ|เจ้าหน้าที่|ทนาย)" + _G + r"{0,20}?(?:ไม่ต้องกลัว|ไว้ใจได้|เชื่อใจได้|ปลอดภัย)",
+               r"\b(?:police|officer|agent|irs|customs|fbi|interpol)\b" + _G + r"{0,40}?\b(?:your account|case|warrant|money laundering|frozen|suspended|arrest)\b"), neg_flips=False),
     Signal("repay_promise", 2, "สัญญาว่าจะคืนเงินตอนได้เจอ",
            "\"เดี๋ยวเจอกันแล้วคืน\" ทำให้การโอนก่อนดูไม่เสี่ยง แต่ถ้าไม่ได้เจอ เงินก็ไม่กลับมา",
            "Promises to pay you back when you meet",
@@ -78,7 +117,7 @@ SIGNALS: tuple[Signal, ...] = (
            "คนรู้จักทางออนไลน์ที่ชวนลงทุนในแพลตฟอร์มหรือแอปที่เขาแนะนำ คือรูปแบบหลักของหลอกให้รักแล้วหลอกลงทุน",
            "Invites you to invest or trade with talk of profit",
            "An online contact steering you to a platform they recommend is the classic romance-investment scam.",
-           _rx(r"(?:ลงทุน|เทรด|เว็บเทรด|แอปเทรด|แอพเทรด|คริปโต|บิทคอยน์|บิตคอยน์|USDT|ฟอเร็กซ์|forex|หุ้นต่างประเทศ|ทองออนไลน์|แพลตฟอร์ม|ขุดเหรียญ)" + _G + r"{0,40}?"
+           _rx(r"(?:ลงทุน|เทรด|กลุ่มเทรด|เว็บเทรด|แอปเทรด|แอพเทรด|คริปโต|บิทคอยน์|บิตคอยน์|USDT|ฟอเร็กซ์|forex|หุ้นต่างประเทศ|ทองออนไลน์|แพลตฟอร์ม|ขุดเหรียญ)" + _G + r"{0,40}?"
                r"(?:กำไร|ผลตอบแทน|การันตี|ปันผล|ได้คืน|โบนัส|รวย|รายได้|เปอร์เซ็นต์|\d+\s*%|เท่าตัว|ทุนคืน|ได้(?:วันละ|เดือนละ|อาทิตย์ละ|สัปดาห์ละ))",
                r"(?:กำไร|ผลตอบแทน|การันตี|ปันผล|รวย|รายได้)" + _G + r"{0,40}?(?:ลงทุน|เทรด|คริปโต|บิทคอยน์|บิตคอยน์|USDT|ฟอเร็กซ์|แพลตฟอร์ม|แอปเทรด|แอพเทรด|เว็บเทรด)",
                r"\b(?:invest\w*|trading|crypto|bitcoin|usdt|forex|platform|mining pool)\b" + _G + r"{0,40}?\b(?:profit\w*|returns?|guarantee\w*|earn\w*|\d+\s*%|double)\b",
@@ -89,14 +128,16 @@ SIGNALS: tuple[Signal, ...] = (
            "Real investments never guarantee profit, and nobody earns several percent a day for long.",
            _rx(r"(?:กำไร|ผลตอบแทน|ปันผล)(?:ได้)?\s*(?:วันละ|ทุกวัน|ต่อวัน|สัปดาห์ละ|ทุกสัปดาห์|ต่อสัปดาห์|อาทิตย์ละ|เดือนละ\s*\d{2,})",
                r"\d+\s*%\s*(?:ต่อ|ทุก)?\s*(?:วัน|สัปดาห์|อาทิตย์)", r"(?:รับประกัน|การันตี)(?:ว่า)?(?:ไม่)?(?:ขาดทุน|กำไร|ได้คืน|ทุนคืน)",
-               r"ไม่มีทางขาดทุน", r"ได้(?:วันละ|เดือนละ|อาทิตย์ละ)" + _G + r"{0,20}?ลง(?:ทุน)?(?:แค่|เพียง)", r"ลง(?:ทุน)?(?:แค่|เพียง)" + _G + r"{0,20}?ได้(?:วันละ|เดือนละ|อาทิตย์ละ)", r"(?:ได้|คืน)(?:เงิน)?\s*(?:2|3|สอง|สาม|หลาย)\s*เท่า(?:ตัว)?\s*(?:ใน|ภายใน)",
+               r"ไม่มี(?:ทาง)?ขาดทุน", r"ไม่ขาดทุน(?:แน่|ชัวร์)", r"ลง(?:ทุน)?(?:แค่|เพียง)?\s*\d[\d,]*" + _G + r"{0,30}?ได้(?:คืน)?\s*\d[\d,]*" + _G + r"{0,10}?(?:ชัวร์|แน่นอน|แน่ๆ|100\s*%)", r"ได้(?:วันละ|เดือนละ|อาทิตย์ละ)" + _G + r"{0,20}?ลง(?:ทุน)?(?:แค่|เพียง)", r"ลง(?:ทุน)?(?:แค่|เพียง)" + _G + r"{0,20}?ได้(?:วันละ|เดือนละ|อาทิตย์ละ)", r"(?:ได้|คืน)(?:เงิน)?\s*(?:2|3|สอง|สาม|หลาย)\s*เท่า(?:ตัว)?\s*(?:ใน|ภายใน)",
                r"\bguarantee\w*\b" + _G + r"{0,25}?\b(?:returns?|profit\w*|income|no loss|\d+\s*%)",
                r"\b\d+\s*%\s*(?:a |per |each |every )?(?:day|daily|week|weekly)\b", r"\b(?:risk[- ]free|can'?t lose|no risk)\b")),
     Signal("unlock_fee", 3, "ถอนไม่ได้จนกว่าจะจ่ายค่าธรรมเนียมหรือภาษีก่อน",
            "แพลตฟอร์มจริงหักค่าธรรมเนียมจากยอดที่ถอนได้ ไม่ต้องโอนเพิ่มเพื่อ \"ปลดล็อก\" — โอนเพิ่มคือเสียเพิ่ม",
            "You can't withdraw until you pay a fee or tax first",
            "Real platforms deduct fees from the balance. Paying more to 'unlock' it only loses more.",
-           _rx(r"ถอน(?:เงิน)?(?:ออก)?ไม่ได้" + _G + r"{0,40}?(?:ต้อง)?(?:จ่าย|โอน|เติม)",
+           _rx(r"ถอน" + _G + r"{0,14}?ไม่ได้" + _G + r"{0,60}?(?:ต้อง)?(?:จ่าย|โอน|เติม|ฝาก)",
+               r"(?:ฝาก|เติม|โอน|จ่าย)(?:เงิน)?เพิ่ม" + _G + r"{0,40}?(?:ถอน|พิสูจน์|ยืนยัน(?:ตัวตน|บัญชี)|ปลดล็อก)",
+               r"\b(?:withdraw\w*|cash out)\b" + _G + r"{0,40}?\b(?:need|must|have) to (?:deposit|pay|top up|add)\b",
                r"(?:ต้อง)?(?:จ่าย|โอน|เติม)(?:เงิน)?" + _G + r"{0,12}?(?:ภาษี|ค่าธรรมเนียม|ค่าปลดล็อก|ค่ายืนยัน|ค่าปลดบัญชี|ค่าความเสี่ยง)" + _G + r"{0,20}?(?:ก่อน)?" + _G + r"{0,10}?(?:ถึงจะ|จึงจะ|ค่อย)?ถอน",
                r"ค่าปลดล็อก(?:บัญชี)?",
                r"(?:จ่าย|โอน|เติม)(?:เงิน)?" + _G + r"{0,40}?(?:ถึงจะ|จึงจะ|แล้วค่อย|ค่อย)ถอน(?:ได้|ออก)?",
@@ -107,13 +148,16 @@ SIGNALS: tuple[Signal, ...] = (
            "คนที่หวังดีไม่จำเป็นต้องตัดคุณออกจากเพื่อนหรือครอบครัว ความลับทำให้ไม่มีใครช่วยเช็กให้",
            "Asks you to keep it secret",
            "Someone with good intentions has no need to cut you off from friends or family. Secrecy removes the people who could check.",
-           _rx(r"(?:อย่า|ห้าม|ไม่ต้อง)(?:ไป)?(?:บอก|เล่า(?:ให้)?)(?:ใคร|เพื่อน|แฟน|พ่อ|แม่|ที่บ้าน|ครอบครัว|คนอื่น|ผู้ปกครอง)",
+           _rx(r"(?:อย่า|ห้าม|ไม่ต้อง)(?:ไป)?(?:บอก|เล่า|แจ้ง|พูด)(?:ให้|กับ)?" + _G + r"{0,4}?(?:ใคร|เพื่อน|แฟน|พ่อ|แม่|ที่บ้าน|ครอบครัว|คนอื่น|ผู้ปกครอง)",
+               r"บอก(?:พ่อแม่|ใคร|ที่บ้าน|เพื่อน|ครอบครัว)(?:ทำไม|ไปทำไม)", r"ลบ(?:แชท|ข้อความ)(?:ทิ้ง)?(?:ด้วย|นะ|เลย|หลัง)",
+               r"\b(?:dont|don'?t|do not|pls dont|please dont|no need to)\s+(?:tell|mention)\b" + _G + r"{0,15}?\b(?:anyone|anybody|ur|your|yr|ppl|people|family|parents|friends)\b",
+               r"\bnobody (?:needs|has) to know\b", r"\bdelete (?:our|the|this|these|all|ur|your) (?:chats?|messages|msgs|convos?|texts|dms)\b",
                r"(?:อย่า|ห้าม|ไม่ต้อง)(?:บอก|แจ้ง)(?:พนักงาน|รปภ|ยาม|ข้างล่าง|ล็อบบี้|เจ้าหน้าที่|ฟรอนต์)",
                r"\b(?:don'?t|do not|please don'?t)\b" + _G + r"{0,8}?\b(?:tell|mention)\b" + _G + r"{0,12}?\bto (?:anyone|anybody|your (?:friends?|family|parents))\b",
                r"เก็บ(?:ไว้)?เป็นความลับ", r"ความลับ(?:ของเรา|ระหว่างเรา)", r"รู้กัน(?:แค่)?สองคน",
                r"\bdon'?t tell (?:anyone|anybody|your (?:friends?|family|parents|mom|mum|dad|wife|husband))\b",
                r"\bkeep (?:this|it) (?:a )?secret\b", r"\b(?:our (?:little )?secret|just between (?:us|you and me))\b"), neg_flips=False,
-           skip=re.compile(r"เซอร์ไพร(?:ส์|ซ์|ส)|วันเกิด|\b(?:surprise|birthday)\b", re.I)),
+           skip=re.compile(r"เซอร์ไพร(?:ส์|ซ์|ส)|วันเกิด|ประกาศเอง|งานแต่ง|\b(?:surprise|birthday|announce|party)\b", re.I)),
     Signal("hide_location", 3, "ขอให้ไม่บอกหรือไม่แชร์ว่าคุณอยู่ที่ไหน",
            "การแชร์ตำแหน่งให้คนที่ไว้ใจคือสิ่งที่ช่วยคุณได้ คนที่หวังดีไม่ขอให้ปิด",
            "Asks you not to share where you are",
@@ -125,7 +169,9 @@ SIGNALS: tuple[Signal, ...] = (
            "การทำให้คนรอบตัวดูเป็นฝ่ายตรงข้าม ทำให้เราไม่กล้าเล่าให้ใครช่วยดู",
            "Says your family or friends won't understand",
            "Making the people around you seem like the enemy keeps you from asking them to check.",
-           _rx(r"(?:พ่อแม่|ครอบครัว|ที่บ้าน|เพื่อน)(?:คุณ|เธอ|น้อง)?" + _G + r"{0,12}?(?:ไม่เข้าใจ(?:เรา|ความรัก)|ไม่หวังดี|อิจฉา(?:เรา)?|ไม่อยากให้เรา)",
+           _rx(r"(?:พ่อแม่|ครอบครัว|ที่บ้าน|เพื่อน)(?:คุณ|เธอ|น้อง)?" + _G + r"{0,12}?(?:ไม่เข้าใจ(?:เรา|ความรัก|หรอก)|ไม่หวังดี|อิจฉา(?:เรา)?|ไม่อยากให้เรา|ชอบยุ่ง|ขัดขวาง)",
+               r"(?:ผู้ใหญ่|พวกนั้น|คนอื่น)(?:เขา|เค้า)?(?:ไม่เข้าใจ(?:เรา|หรอก)|ชอบยุ่ง|อิจฉา)",
+               r"\b(?:family|friends|parents|folks|they)\b" + _G + r"{0,12}?\b(?:would|will|'d|wd)\s*(?:judge|not understand|never understand)\b",
                r"\b(?:your )?(?:family|friends|parents)\b" + _G + r"{0,12}?\b(?:won'?t|don'?t|will never|wouldn'?t)\b" + _G + r"{0,6}?\bunderstand (?:us|our)\b",
                r"(?:เขา|พวกเขา|ใคร)(?:ก็)?(?:จะ)?ไม่(?:มีวัน)?เข้าใจ(?:ความรัก(?:ของเรา)?|เรา(?:สองคน)?)",
                r"\bthey(?:'re| are) (?:just )?jealous of us\b"), neg_flips=False),
@@ -134,25 +180,31 @@ SIGNALS: tuple[Signal, ...] = (
            "Tells you to come alone",
            "Keeping friends away means nobody is with you if something goes wrong.",
            _rx(r"มาคนเดียว", r"(?:อย่า|ห้าม|ไม่ต้อง)(?:พา|เอา|ชวน)(?:ใคร|เพื่อน|คนอื่น|แฟน)(?:มา|ไป)?",
-               r"\bcome (?:by )?(?:yourself|alone)\b", r"\b(?:don'?t|do not) bring (?:anyone|anybody|a friend|friends|your friends?)\b"), neg_flips=False),
+               r"\bcome (?:by )?(?:yourself|alone|solo)\b", r"\b(?:don'?t|dont|do not|no need to) bring (?:anyone|anybody|any1|a friend|friends|ur|your|ya|ppl|people|mates|buddies)\b"), neg_flips=False),
     Signal("place", 2, "เปลี่ยนที่นัดกะทันหัน หรือย้ายไปที่ลับตาคน",
            "ที่สาธารณะคือสิ่งที่ปกป้องคุณ การย้ายไปห้อง คอนโด โรงแรม รถ หรือที่เปลี่ยว ทำให้ช่วยตัวเองได้ยากขึ้น",
            "Changes the meeting place suddenly, or moves it somewhere private",
            "A public place protects you. A room, hotel, car or empty spot makes it harder to get help.",
            _rx(r"(?:เปลี่ยน|ย้าย)(?:ที่|สถานที่|จุด)(?:นัด|เจอ)?",
                r"ไม่(?:ไป|เจอ)(?:ที่)?(?:ร้าน|ห้าง|คาเฟ่)" + _G + r"{0,12}?แล้ว",
-               r"(?:ไป|มา)?(?:เจอ|หา|นั่ง|ต่อ|คุย)(?:กัน)?(?:ที่)?(?:ห้อง|คอนโด|หอ|บ้าน(?:ผม|พี่|เพื่อน|เค้า|เขา)|โรงแรม|ที่พัก|รีสอร์ต|ม่านรูด|ในรถ)",
+               r"(?:ไป|มา)?(?:เจอ|หา|นั่ง|นอน|ค้าง|พัก|ต่อ|คุย|ชิล|ชิว|ดื่ม)(?:เล่น|กัน|ต่อ)?(?:ที่)?(?:ห้อง|คอนโด|หอ|บ้าน(?:ผม|พี่|เพื่อน|เค้า|เขา)|โรงแรม|ที่พัก|รีสอร์ต|ม่านรูด|ในรถ)",
                r"ขึ้นรถ(?:ผม|พี่|มา|เลย|ไป)", r"เดี๋ยว(?:ไป|มา)?รับ(?:ที่)?(?:บ้าน|หอ|ห้อง|คอนโด)",
-               r"ให้(?:น้อง|เพื่อน|คน|ลูกน้อง|คนขับ)" + _G + r"{0,10}?(?:ไป|มา)รับ(?:ต่อ)?", r"(?:พา|ไปรับ)(?:ไป)?ต่อ(?:ที่อื่น)?",
-               r"\b(?:my )?(?:friend|cousin|brother|driver)\b" + _G + r"{0,12}?\b(?:will )?pick you up\b",
-               r"(?:ที่|ซอย|ทาง)เปลี่ยว", r"(?:ลาน)?จอดรถ(?:ชั้น)?ใต้ดิน", r"\b(?:underground|basement) (?:car ?park|parking)\b",
+               r"(?:พา|ไปรับ)(?:ไป)?ต่อ(?:ที่อื่น)?",
+               r"(?:ที่|ซอย|ทาง)เปลี่ยว", r"(?:ที่|ตรง(?:นั้น|นี้)?)เงียบ(?:ๆ|ดี)", r"ประตูหลัง(?:ร้าน|ตึก|ห้าง)?", r"ไม่มี(?:ใคร|คน)เห็น", r"ไม่มีกล้อง",
+               r"\bbehind the (?:gas station|building|store|mall|shop|club|bar)\b", r"\bno (?:cameras|cctv)\b", r"\bnobody (?:around|will see)\b", r"(?:ลาน)?จอดรถ(?:ชั้น)?ใต้ดิน", r"\b(?:underground|basement) (?:car ?park|parking)\b",
                r"\bchange of plans?\b", r"\b(?:let'?s|we can|we could|just)\b" + _G + r"{0,12}?\b(?:meet|hang out|chill|go)\b" + _G + r"{0,12}?\b(?:at|to) my (?:place|room|apartment|flat|house|hotel)\b",
                r"\bmy (?:place|room|hotel|car) instead\b", r"\bget in (?:my|the) car\b", r"\b(?:hotel room|somewhere quiet|somewhere private)\b")),
+    Signal("other_pickup", 3, "ให้คนอื่นมารับแทนตัวเอง",
+           "ขึ้นรถคนที่ไม่เคยเจอ ทำให้คุณไม่ได้เลือกเองว่าจะไปที่ไหน และกลับเองไม่ได้",
+           "Someone else will pick you up instead of them",
+           "Getting into a stranger's car means you no longer choose where you go, or how you get back.",
+           _rx(r"ให้(?:น้อง|เพื่อน|คน|ลูกน้อง|คนขับ|พี่)" + _G + r"{0,12}?(?:ไป|มา|ขับรถไป|ขับรถมา)รับ(?:ต่อ)?",
+               r"\b(?:my )?(?:friend|cousin|brother|driver|bro|homie)\b" + _G + r"{0,12}?\b(?:will |gonna |is gonna )?pick (?:you|u) up\b")),
     Signal("isolated", 3, "นัดในที่ร้างหรือที่ไม่มีคน",
            "ไม่มีเหตุผลที่ต้องเจอคนที่เพิ่งรู้จักในอาคารร้างหรือที่ไม่มีคน ถ้าเกิดอะไรขึ้นจะไม่มีใครเห็น",
            "Meeting in an abandoned or empty place",
            "There's no need to meet someone new in an abandoned building or an empty spot. Nobody would see if something happened.",
-           _rx(r"(?:บ้าน|ตึก|อาคาร|โกดัง|โรงงาน|ห้อง|ไซต์)ร้าง", r"ที่ลับตาคน", r"ไม่มีคน(?:อยู่|ผ่าน|เดิน)",
+           _rx(r"(?:บ้าน|ตึก|อาคาร|โกดัง|โรงงาน|ห้อง|ไซต์|ปั๊ม|ลาน|ร้าน|โรงแรม|สวน)ร้าง", r"(?:โกดัง|โรงงาน|ตึก)เก่า", r"ที่ลับตาคน", r"ไม่มีคน(?:อยู่|ผ่าน|เดิน)",
                r"\babandoned (?:house|building|warehouse|factory|lot|site)\b", r"\b(?:empty|vacant) (?:lot|building|warehouse)\b")),
     Signal("extra_people", 3, "มีคนอื่นมาด้วยโดยไม่ได้ตกลงกันก่อน",
            "นัดสองคนแล้วกลายเป็นหลายคน คือรูปแบบของนัดแล้วรุมหรือรีดไถ — ถ้าไม่ได้ตกลงกันไว้ก่อน ยกเลิกได้",
@@ -160,17 +212,18 @@ SIGNALS: tuple[Signal, ...] = (
            "A one-on-one meet that becomes a group is how set-ups and robberies start. You can call it off.",
            # "พาเพื่อนสนิทไปด้วย" ของฝั่งผู้ใช้เองคือสิ่งที่ช่วยให้ปลอดภัย — นับเฉพาะเพื่อนของอีกฝ่าย หรือมาเป็นกลุ่ม
            _rx(r"(?:เพื่อน(?:ผม|พี่|เค้า|เขา|ของผม|ของพี่|ของเค้า)|พี่ๆ|น้องๆ|พวก(?:ผม|พี่|เรา)|ลูกน้อง)" + _G + r"{0,14}?(?:จะ)?(?:มา|ไป|ตาม(?:มา|ไป)|รอ(?:อยู่)?)(?:นั่ง|กิน|เที่ยว|เจอ|แจม|จอย|ร่วม)?ด้วย",
-               r"(?:พา|มี)(?:เพื่อน|คน)(?:อีก)?\s*(?:\d+|สอง|สาม|สี่|หลาย)\s*คน(?:มา|ไป)?(?:ด้วย)?",
+               r"(?:พา|มี|ให้|เดี๋ยว)(?:เพื่อน|คน|น้อง|พี่)(?:ผม|พี่|เรา)?(?:อีก)?\s*(?:\d+|สอง|สาม|สี่|ห้า|หลาย)(?:\s*-?\s*(?:\d+|สาม|สี่|ห้า))?\s*คน" + _G + r"{0,10}?(?:มา|ไป|แวะ|ตาม|จอย|แจม|ด้วย)",
                r"\bmy (?:friends?|buddies|boys|cousins?|brothers?)\b" + _G + r"{0,15}?\b(?:will|are going to|gonna|might)\b" + _G + r"{0,8}?\b(?:come|join|be there|tag along)\b",
-               r"\bbring(?:ing)? (?:some|a few|my) (?:friends|buddies|boys)\b")),
+               r"\bbring(?:ing)? (?:some|a few|my) (?:friends|buddies|boys|bros)\b", r"\bmy (?:boys|bros|homies|crew)\b" + _G + r"{0,15}?\b(?:coming|gonna come|will come|tag(?:ging)? along|joining)\b")),
     Signal("off_platform", 1, "ชวนย้ายไปคุยแอปอื่น",
            "เกิดได้ในแชทปกติ แต่ถ้ามาพร้อมสัญญาณอื่น การย้ายแอปทำให้แพลตฟอร์มเดิมช่วยตรวจหรือบล็อกไม่ได้",
            "Moves the chat to another app",
            "Common on its own, but with other signs it takes you away from the app that could flag or block them.",
            _rx(r"(?:แอด|add)\s*(?:ไลน์|line|ไอดี|id)", r"(?:ไป|ย้ายไป|มา)?คุย(?:กัน)?(?:ต่อ)?(?:ใน|ทาง)\s*(?:ไลน์|line|เทเลแกรม|telegram|วอท?ส์?แอ(?:พ|ป)|whatsapp|signal|วีแชท|wechat)",
-               r"\badd me on (?:line|telegram|whatsapp|signal|wechat|kik|snap\w*)\b",
+               r"\badd me on (?:line|telegram|whatsapp|signal|wechat|kik|snap\w*)\b", r"ทัก(?:มา)?(?:ทาง|ใน)?\s*(?:ไลน์|line|เทเลแกรม|เทเล|telegram|วอท?ส์?แอ(?:พ|ป)|whatsapp|signal|วีแชท|wechat)",
+               r"\b(?:continue|talk|chat|text|msg|message|hmu)\b" + _G + r"{0,6}?\b(?:on|in|over|via) (?:whatsapp|telegram|line|signal|wechat|kik|snap)\b",
                r"\b(?:move|switch|talk|chat)\b" + _G + r"{0,10}?\b(?:to|on) (?:telegram|whatsapp|line|signal|wechat|kik)\b")),
-    Signal("no_video", 2, "เลี่ยงวิดีโอคอล ไม่ยอมให้เห็นหน้า",
+    Signal("no_video", 3, "เลี่ยงวิดีโอคอล ไม่ยอมให้เห็นหน้า",
            "คนที่ใช้รูปคนอื่นมักมีเหตุผลเสมอว่าทำไมเปิดกล้องไม่ได้",
            "Avoids video calls or showing their face",
            "People using someone else's photos always have a reason the camera can't work.",
@@ -178,13 +231,18 @@ SIGNALS: tuple[Signal, ...] = (
                r"กล้อง(?:มือถือ|โทรศัพท์|หน้า)?(?:ผม|พี่|ฉัน|เค้า|เขา)?(?:เสีย|พัง|ใช้ไม่ได้)", r"ไม่(?:ยอม)?(?:ให้)?เห็นหน้า",
                r"(?:วิดีโอ|วีดีโอ|วีดิโอ)\s*คอล(?:ไม่ได้|ไม่ติด)",
                r"\b(?:can'?t|cannot|won'?t|doesn'?t|refuses? to|never)\b" + _G + r"{0,8}?\b(?:video ?call|facetime|video chat|turn on (?:the|my|his|her) camera|show (?:his|her|my) face)\b",
-               r"\bcamera (?:is )?(?:broken|not working|doesn'?t work)\b"), neg_flips=False),
+               r"\bcamera (?:is )?(?:broken|not working|doesn'?t work)\b", r"\bcam(?:era)?\b" + _G + r"{0,15}?\b(?:broken|busted|f\S*cked|dead|died|not working|isn'?t working|doesn'?t work)\b",
+               r"\bvoice only\b", r"\bno video(?: calls?)?\b", r"กล้อง" + _G + r"{0,12}?(?:เสีย|พัง|เจ๊ง|ใช้ไม่ได้|ไม่ติด)", r"(?:คอล|โทร)(?:ได้)?แค่เสียง"), neg_flips=False),
     Signal("sob_story", 2, "มีเรื่องฉุกเฉินที่ต้องใช้เงินกะทันหัน",
            "ญาติป่วย ติดด่าน ของติดศุลกากร หรืองานอยู่ต่างแดน เป็นเรื่องที่ทำให้เราอยากช่วยจนลืมเช็ก",
            "A sudden emergency that needs money",
            "A sick relative, being stuck at customs or working far away makes us want to help before we check.",
            _rx(r"(?:แม่|พ่อ|ลูก|ยาย|ย่า|ญาติ|น้อง)(?:ผม|ฉัน|พี่|เค้า|เขา)?" + _G + r"{0,6}?(?:ป่วย(?:หนัก)?|เข้าโรงพยาบาล|ผ่าตัด|ประสบอุบัติเหตุ)",
-               r"ติด(?:ด่าน|ศุลกากร|ภาษีนำเข้า)", r"(?:พัสดุ|ของขวัญ|กล่อง)(?:ติด|ค้าง)(?:อยู่)?(?:ที่)?(?:ด่าน|ศุลกากร|สนามบิน)",
+               r"ติด(?:ด่าน|ศุลกากร|ภาษีนำเข้า)", r"(?:เพิ่ง)?คลอด" + _G + r"{0,20}?ไม่มี(?:เงิน|ค่า)", r"ไม่มีค่า(?:นม|เทอม|ยา|ข้าว|เช่า|หมอ)",
+               r"บัตร(?:เอทีเอ็ม|ATM|เดบิต|เครดิต)?(?:หาย|โดนอายัด|ถูกอายัด|โดนล็อก|ใช้ไม่ได้)", r"กระเป๋า(?:ตัง|เงิน|สตางค์)(?:หาย|โดนขโมย|โดนล้วง)",
+               r"\b(?:my )?card (?:got |is |was )?(?:blocked|frozen|declined)\b", r"\blost my (?:wallet|purse|card)\b",
+               r"\b(?:petroleum|offshore|army|military|un|navy)\b" + _G + r"{0,20}?\b(?:engineer|doctor|nurse|surgeon|officer|general|contractor)\b",
+               r"\b(?:nurse|doctor|soldier|engineer)\b" + _G + r"{0,25}?\b(?:syria|yemen|afghanistan|iraq|offshore|oil rig|the un)\b", r"(?:พัสดุ|ของขวัญ|กล่อง)(?:ติด|ค้าง)(?:อยู่)?(?:ที่)?(?:ด่าน|ศุลกากร|สนามบิน)",
                r"โดน(?:กัก(?:ตัว)?|ยึด(?:พาสปอร์ต|หนังสือเดินทาง)|อายัด)",
                r"(?:ทหาร|หมอ|วิศวกร|กัปตัน)" + _G + r"{0,12}?(?:ต่างประเทศ|แท่นขุดเจาะ|เรือ|ภารกิจ|สหประชาชาติ)",
                r"\b(?:stuck|held|detained)\b" + _G + r"{0,10}?\b(?:at|in) (?:customs|the airport|immigration)\b",
@@ -192,7 +250,8 @@ SIGNALS: tuple[Signal, ...] = (
                r"\bneed\w*\b" + _G + r"{0,10}?\b(?:money|cash)\b" + _G + r"{0,10}?\bfor (?:surgery|the hospital|customs|a visa|my visa|a flight|the flight)\b",
                r"\b(?:oil rig|deployed|peacekeeping|un mission)\b",
                r"\b(?:package|parcel|shipment|consignment|gold|diamonds?)\b" + _G + r"{0,20}?\b(?:customs|release fee|clearance|stuck|held|seized)\b",
-               r"\b(?:release|clearance|customs) fee\b",
+               r"\b(?:release|clearance|customs) fee\b", r"(?:ส่ง|ฝาก)(?:กล่อง|พัสดุ|ของขวัญ)(?:เงินสด|เงิน|ทอง)?" + _G + r"{0,10}?มาให้", r"กล่องเงินสด",
+               r"\b(?:send|ship) you (?:my )?(?:savings|money|gold|inheritance|cash|a (?:package|parcel|box))\b",
                r"\b(?:clear|release|get)\b" + _G + r"{0,6}?\b(?:luggage|baggage|package|parcel|bags?)\b" + _G + r"{0,20}?\b(?:airport|customs)\b",
                r"(?:กระเป๋า|สัมภาระ)(?:ติด|ค้าง)" + _G + r"{0,10}?(?:สนามบิน|ด่าน|ศุลกากร)")),
     Signal("pressure", 2, "กดดันให้พิสูจน์ความรักหรือความไว้ใจ",
@@ -200,7 +259,7 @@ SIGNALS: tuple[Signal, ...] = (
            "Pressures you to prove love or trust",
            "'If you really loved me…' makes saying no feel wrong. Saying no is your right.",
            _rx(r"ถ้า(?:รัก|ไว้ใจ|จริงใจ|แคร์)(?:กัน|ผม|พี่|เรา)?(?:จริง)?" + _G + r"{0,15}?(?:ต้อง|ก็|จะ|คง)",
-               r"ไม่ไว้ใจ(?:กัน|ผม|พี่|เรา)(?:เลย)?(?:เหรอ|หรอ|หรือ|เลยหรอ)",
+               r"ไม่ไว้ใจ(?:กัน|ผม|พี่|เรา)(?:เลย)?(?:เหรอ|หรอ|หรือ|เลยหรอ)", r"ทำไม(?:ถึง)?ไม่(?:ไว้ใจ|เชื่อใจ)",
                r"ไม่งั้น(?:เลิก|จบ|ไม่ต้อง|ก็ไม่ต้อง)",
                r"\bif you (?:really |truly )?(?:loved|love|trusted|trust|cared about) me\b", r"\bdon'?t you trust me\b",
                r"\bprove (?:it|that you love me|you love me|you trust me)\b"), neg_flips=False),
@@ -210,7 +269,10 @@ SIGNALS: tuple[Signal, ...] = (
            "A threat of any kind is not your fault, and paying rarely ends it.",
            _rx(r"(?:จะ)?(?:ปล่อย|แฉ|ส่ง|โพสต์|แชร์)(?:รูป|คลิป|ภาพ|แชท)(?:โป๊|ลับ|ของ(?:เธอ|คุณ|มึง|แก))?(?:ให้|ไป)?",
                r"(?:รูป|คลิป|ภาพ|แชท)" + _G + r"{0,8}?(?:จะ)?(?:ถูก|โดน)?(?:ปล่อย|ส่ง|โพสต์|แชร์|แฉ)(?:ไป)?(?:ให้)?(?:ทุกคน|เพื่อน|ครอบครัว|ที่ทำงาน|ใน(?:เฟ|ไลน์|กลุ่ม))",
-               r"ถ้าไม่(?:โอน|จ่าย|ส่งเงิน)" + _G + r"{0,30}?(?:จะ|เดี๋ยว)(?:ส่ง|ปล่อย|แฉ|โพสต์|ไปหา|เจอดี)",
+               r"ถ้าไม่(?:โอน|จ่าย|ส่งเงิน)" + _G + r"{0,40}?(?:จะ|เดี๋ยว)(?:ส่ง|ปล่อย|แฉ|โพสต์|ไปหา|เจอดี)",
+               r"(?:รูป|คลิป|ภาพ|แชท|วิดีโอ)" + _G + r"{0,50}?(?:ส่ง|ปล่อย|โพสต์|แชร์|แฉ)" + _G + r"{0,15}?(?:กลุ่ม|ที่ทำงาน|เพื่อน|ครอบครัว|พ่อแม่|แฟน|ทุกคน|เฟส|ไลน์|ติ๊กต็อก)",
+               r"\bor (?:else )?i'?(?:ll| will|m gonna|m going to) (?:send|post|leak|share|expose)\b",
+               r"\b(?:pics?|photos?|vids?|videos?|clips?)\b" + _G + r"{0,40}?\b(?:send|post|leak|share)\w*\b" + _G + r"{0,15}?\b(?:your|ur) (?:family|friends|boss|work|followers|contacts|wife|husband)\b",
                r"รู้(?:นะ)?(?:ว่า)?(?:บ้าน|ที่อยู่|ที่ทำงาน)(?:อยู่)?(?:ไหน|ที่ไหน)",
                r"(?:ถ้าไม่" + _G + r"{0,20}?)?(?:จะ)?(?:ไปหา|ตามไป)(?:ถึง)?(?:บ้าน|ที่ทำงาน|ที่เรียน)",
                r"(?:เจ็บตัว|เอาให้ตาย|ทำร้าย|เล่นงาน)",
@@ -221,13 +283,17 @@ SIGNALS: tuple[Signal, ...] = (
            "Asks for an OTP, password or ID card photo",
            "An OTP or password opens your accounts. Someone you're meeting never needs it.",
            _rx(r"รหัส(?:ATM|เอทีเอ็ม|บัตร(?:เครดิต|เดบิต)?)", r"(?:ขอ|ส่ง|บอก|ถ่าย)(?:รูป)?(?:มา)?(?:หน่อย)?" + _G + r"{0,14}?(?:บัตรประชาชน|เลขบัตรประชาชน|OTP|โอทีพี|รหัส(?:ผ่าน|ATM|เอทีเอ็ม|ยืนยัน|หกหลัก|6\s*หลัก)|พาสเวิร์ด|หน้าบัตร)",
-               r"\b(?:send|give|tell|share)\b" + _G + r"{0,10}?\b(?:otp|one[- ]time code|verification code|password|pin|id card|passport (?:photo|picture))\b")),
+               r"\b(?:send|give|tell|share)\b" + _G + r"{0,10}?\b(?:otp|one[- ]time code|verification code|password|pin|id card|passport (?:photo|picture))\b",
+               r"(?:ส่ง|บอก|ขอ|แจ้ง|พิมพ์|อ่าน)(?:มา)?" + _G + r"{0,10}?(?:โค้ด|โค๊ด|โอทีพี|OTP|รหัส)" + _G + r"{0,15}?(?:(?:4|6|สี่|หก)\s*หลัก|ที่(?:เด้ง|ส่ง(?:ไป|เข้า)|ได้รับ|ขึ้น))",
+               r"เลข(?:หลังบัตร|สามตัวหลัง(?:บัตร)?|CVV|ซีวีวี)", r"รหัส(?:เข้า)?(?:แอป|แอพ)?(?:ธนาคาร|แบงก์|โมบายแบงก์กิ้ง)",
+               r"\bbank (?:login|password|pin|app password)\b", r"\b(?:online|internet|mobile) banking (?:login|password|details)\b", r"\bcvv\b", r"\b(?:3|three) digits? on the back\b",
+               r"\b(?:code|otp)\b" + _G + r"{0,20}?\b(?:you (?:just )?(?:got|received)|sent to (?:your|ur) phone|on (?:your|ur) phone)\b")),
     Signal("rush", 1, "เร่งให้รีบตัดสินใจ",
            "ถ้ามีอย่างเดียวมักเป็นเรื่องปกติ แต่การเร่งคือสิ่งที่ทำให้คนไม่ได้หยุดเช็ก",
            "Rushes you to decide",
            "Fine on its own, but hurry is what stops people from checking.",
            _rx(r"รีบ(?:ๆ|หน่อย|เลย|โอน|ตัดสินใจ)", r"ด่วน(?:มาก|เลย|ๆ)?", r"ตอนนี้เลย", r"เดี๋ยวนี้",
-               r"ภายใน(?:วันนี้|คืนนี้|\s*\d+\s*(?:นาที|ชั่วโมง|ชม))", r"หมดเขต", r"โอกาส(?:สุดท้าย|มีจำกัด|ไม่มีอีกแล้ว)", r"(?:รอ|รับ)ไม่ได้แล้ว",
+               r"ภายใน(?:วันนี้|คืนนี้|\s*\d+\s*(?:นาที|ชั่วโมง|ชม))", r"หมดเขต", r"ไม่งั้น(?:สิทธิ์|โอกาส|โปร)?(?:หลุด|หมด|พลาด)", r"(?:โอน|จ่าย|ตัดสินใจ)(?:ภายใน)?(?:วันนี้|คืนนี้)", r"โอกาส(?:สุดท้าย|มีจำกัด|ไม่มีอีกแล้ว)", r"(?:รอ|รับ)ไม่ได้แล้ว",
                r"\bhurry\b", r"\bright now\b", r"\basap\b", r"\btoday only\b", r"\blast chance\b", r"\bbefore it'?s too late\b",
                r"\blimited (?:time|spots|offer)\b"), neg_flips=False),
     Signal("late_night", 1, "นัดดึกมาก",
@@ -235,13 +301,21 @@ SIGNALS: tuple[Signal, ...] = (
            "Very late meeting time",
            "Late on its own is fine, but with a private place or coming alone the risk climbs fast.",
            _rx(r"ตี\s*(?:1|2|3|4|หนึ่ง|สอง|สาม|สี่)(?!\d)", r"(?:หลัง)?เที่ยงคืน", r"ดึกๆ",
-               r"\b(?:after )?midnight\b", r"\b(?:1|2|3|4)\s?(?:am|a\.m\.)\b", r"\blate at night\b"), neg_flips=False),
-    Signal("fast_love", 1, "ผูกพันเร็วเกินจริง",
+               r"\b(?:after )?midnight\b", r"ห้าทุ่ม|หกทุ่ม", r"\b(?:11|12)\s?(?:pm|p\.m\.)\b", r"\b(?:1|2|3|4)\s?(?:am|a\.m\.)\b", r"\blate at night\b"), neg_flips=False),
+    Signal("fast_love", 2, "ผูกพันเร็วเกินจริง",
            "ไม่กี่วันก็บอกว่าเป็นเนื้อคู่หรือจะแต่งงานด้วย เป็นวิธีเร่งความไว้ใจก่อนขอเงิน",
            "Falls in love unusually fast",
            "'Soulmate' or marriage talk within days is a way to build trust before asking for money.",
            _rx(r"เนื้อคู่", r"คู่ชีวิต", r"คู่แท้", r"รักแรกพบ", r"รัก(?:คุณ|เธอ|น้อง)?ตั้งแต่(?:วันแรก|แรกเห็น|ครั้งแรก|ที่เริ่มคุย)", r"ไม่เคยรู้สึกแบบนี้กับใคร", r"อยากแต่งงาน(?:กับ|ด้วย)",
-               r"\bsoul ?mate\b", r"\bnever felt this way (?:about|with) anyone\b", r"\b(?:want to|wanna) marry you\b"), neg_flips=False),
+               r"เหมือน(?:รู้จัก|คุยกัน)(?:กัน)?มา(?:ทั้งชีวิต|ทั้งชาติ|ชาติที่แล้ว|นานแล้ว)", r"อยากใช้ชีวิต(?:ที่เหลือ)?(?:กับ|ด้วย)",
+               r"\bsoul ?mate\b", r"\b(?:feel like )?i'?ve known you (?:my whole life|forever|all my life)\b", r"\bnever felt this way (?:about|with) anyone\b", r"\b(?:want to|wanna) marry you\b"), neg_flips=False),
+    Signal("too_soon", 1, "เพิ่งรู้จักกันไม่นาน",
+           "เพิ่งคุยกันไม่กี่วันไม่ผิด แต่ถ้ามาพร้อมคำรักลึกซึ้งหรือขอเงิน ความเร็วคือสิ่งที่ควรสังเกต",
+           "You've only known each other a short time",
+           "Being new is fine, but with deep love talk or money requests the speed is what to notice.",
+           _rx(r"เพิ่ง(?:คุย|รู้จัก)(?:กัน)?" + _G + r"{0,8}?(?:\d+|หนึ่ง|สอง|สาม|ไม่กี่)?\s*(?:วัน|อาทิตย์|สัปดาห์)?",
+               r"คุยกัน(?:มา)?(?:ได้)?(?:แค่)?\s*(?:\d+|หนึ่ง|สอง|สาม|ไม่กี่|ไม่ถึง)\s*(?:วัน|อาทิตย์|สัปดาห์)",
+               r"\bonly (?:been talking|known (?:each other|you)|talked)\b" + _G + r"{0,12}?\b(?:days?|weeks?)\b", r"\bwe (?:just|only just) met\b"), neg_flips=False),
 )
 _BY_KIND = {s.kind: s for s in SIGNALS}
 
@@ -255,7 +329,9 @@ DANGER_NOW = _rx(r"ไม่(?:ยอม)?ให้(?:ฉัน|ผม|หนู
                  r"(?:กำลัง)?(?:มี(?:คน|รถ))?(?:ตาม|สะกดรอย)(?:มา|อยู่)(?:ตลอด)?",
                  r"\b(?:won'?t|will not|doesn'?t|isn'?t) let(?:ting)? me (?:leave|go|out|get out)\b", r"\blocked (?:the|me in the|me in) (?:door|room)\b|\blocked me in\b",
                  r"\b(?:took|grabbed|snatched|has) my (?:phone|bag|passport|keys)\b", r"\bwith me (?:still )?in the car\b", r"\b(?:someone|a car|they)(?:'s| is| are) following me\b",
-                 r"\bi'?m (?:being )?(?:held|trapped)\b")
+                 r"\bi'?m (?:being )?(?:held|trapped)\b",
+                 r"ไม่(?:ยอม)?(?:จอด|หยุด)(?:รถ)?" + _G + r"{0,30}?(?:ขับ|พา|ออกนอก)", r"ขับ(?:รถ)?(?:พา)?(?:ออก)?(?:นอกเมือง|ไปเรื่อยๆ)",
+                 r"\bwon'?t (?:stop|pull over)(?: the car)?\b", r"\b(?:he|she|they)'?s? (?:got|taken|took) my (?:phone|keys|bag|passport)\b|\bhes got my\b")
 _PAST_OR_STORY = re.compile(r"(?:เมื่อ(?:วาน|ปี|เดือน|สัปดาห์)|เคย|ตอนนั้น|ข่าว|ในหนัง|ในซีรีส์|นิยาย|\byears? ago\b|\blast (?:year|month)\b|\bin (?:a|the) (?:movie|show|novel)\b)", re.I)
 
 
@@ -341,13 +417,13 @@ def _options(kinds: set[str], level: str, lang: str) -> list[str]:
     else:
         if "threat" in kinds:
             pick.append("threat")
-        if kinds & {"invest", "unlock_fee", "too_good"}:
+        if kinds & {"invest", "unlock_fee", "too_good", "task_job", "pay_to_work"}:
             pick.append("invest")
-        if kinds & {"money_before", "personal_data", "sob_story", "invest", "unlock_fee", "repay_promise", "too_good"}:
+        if kinds & {"money_before", "money_ask", "personal_data", "sob_story", "invest", "unlock_fee", "repay_promise", "too_good", "pay_to_work", "task_job", "authority"}:
             pick.append("no_money")
-        if "no_video" in kinds or (kinds & {"money_before", "sob_story", "fast_love"} and level in ("watch", "high")):
+        if "no_video" in kinds or (kinds & {"money_before", "money_ask", "sob_story", "fast_love"} and level in ("watch", "high")):
             pick.append("video")
-        if kinds & {"place", "come_alone", "extra_people", "late_night", "secret", "hide_location", "isolated", "isolate"} or level in ("clear", "low"):
+        if kinds & {"place", "come_alone", "extra_people", "late_night", "secret", "hide_location", "isolated", "isolate", "other_pickup"} or level in ("clear", "low"):
             pick += ["public", "tell"]
         if level in ("watch", "high"):
             pick.append("back_out")
@@ -371,7 +447,24 @@ _HEAD = {
 _NOTE = ("ระบบอ่านจากรูปประโยค ไม่ได้รู้จักคนนี้ · ไม่เจอสัญญาณไม่ได้แปลว่าปลอดภัยแน่นอน · ถ้าใจคุณบอกว่าแปลก ถอยได้เลย ไม่ต้องมีเหตุผล",
          "The system reads sentence patterns; it doesn't know this person. No signs doesn't mean certainly safe. If it feels off, you can step back without a reason.")
 # สัญญาณที่เจอเมื่อไหร่ก็ยกระดับเป็น "สูง" ทันที — แทบไม่เคยเกิดในการนัดเจอปกติ
-_ALWAYS_HIGH = {"threat", "unlock_fee", "personal_data", "isolated"}
+_ALWAYS_HIGH = {"threat", "unlock_fee", "personal_data", "isolated", "pay_to_work"}
+_RANK = {"clear": 0, "low": 1, "watch": 2, "high": 3, "now": 4}
+_MONEY = {"money_before", "money_ask", "unlock_fee", "pay_to_work"}
+# คู่ของการกระทำ — เจอทั้งสองฝั่งในแชทเดียวกัน ยกระดับเป็นค่าที่กำหนด (ดูจากชนิดการกระทำ ไม่ใช่คำ)
+_COMBOS = (
+    (_MONEY, {"fast_love", "too_soon", "pressure", "sob_story", "secret", "isolate", "rush", "repay_promise", "authority",
+              "off_platform", "no_video", "invest", "too_good", "task_job", "hide_location", "come_alone", "place", "other_pickup", "romance"}, "high"),
+    ({"authority"}, {"secret", "rush", "place"}, "high"),
+    ({"late_night"}, {"place", "come_alone", "isolated", "secret", "other_pickup"}, "high"),
+    ({"off_platform"}, {"invest", "too_good", "task_job", "secret", "isolate"}, "high"),
+    ({"secret"}, {"fast_love", "romance", "isolate", "hide_location", "off_platform", "too_soon"}, "high"),
+    ({"authority"}, {"meet"}, "watch"),
+)
+# คำบอกบริบท ไม่แสดงเป็นสัญญาณ ใช้ประกอบคู่การกระทำเท่านั้น
+_CONTEXT = {
+    "romance": _rx(r"ที่รัก|จุ๊บ|คิดถึง(?:นะ|มาก)|รักนะ|เบบี๋|\b(?:babe|baby|honey|hun|darling|sweetheart|my love|love you|ily)\b"),
+    "meet": _rx(r"(?:มา|ไป)?(?:เจอ|หา)กัน|นัด(?:เจอ|กัน)?|มาเจอ|\b(?:meet|see you|come over|come see)\b"),
+}
 
 
 def check(text) -> dict:
@@ -397,6 +490,8 @@ def check(text) -> dict:
             found.append({"kind": sig.kind, "weight": sig.weight,
                           "label": sig.th if th else sig.en, "why": sig.th_why if th else sig.en_why,
                           "line": line_no, "quote": quote})
+    if any(f["kind"] == "money_before" for f in found):
+        found = [f for f in found if f["kind"] != "money_ask"]
     now = _danger_now(lines)
     if now:
         found.insert(0, {"kind": "danger_now", "weight": 5,
@@ -406,6 +501,8 @@ def check(text) -> dict:
                          "line": now[0], "quote": now[1]})
     kinds = {f["kind"] for f in found}
     score = sum(f["weight"] for f in found if f["kind"] != "danger_now")
+    ctx = kinds | {k for k, rx in _CONTEXT.items() if any(rx.search(ln) for ln in lines)}
+    combo = max((lvl for a, b, lvl in _COMBOS if ctx & a and ctx & b), key=_RANK.get, default="clear")
     if now:
         level = "now"
     elif kinds & _ALWAYS_HIGH or score >= 5:
@@ -416,11 +513,13 @@ def check(text) -> dict:
         level = "low"
     else:
         level = "clear"
+    if level != "now" and _RANK[combo] > _RANK[level]:
+        level = combo
     found.sort(key=lambda f: (-f["weight"], f["line"]))
     urgent = []
     if level == "now" or "threat" in kinds:
         urgent.append({"number": "191", "name": hotlines.th("191").th if th else hotlines.th("191").en})
-    if kinds & {"threat", "unlock_fee", "invest", "too_good", "personal_data"} and level != "now":
+    if kinds & {"threat", "unlock_fee", "invest", "too_good", "personal_data", "pay_to_work", "task_job", "authority"} and level != "now":
         urgent.append({"number": "1441", "name": hotlines.th("1441").th if th else hotlines.th("1441").en})
     return {
         "level": level,

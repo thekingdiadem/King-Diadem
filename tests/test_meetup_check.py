@@ -37,6 +37,12 @@ SIGNS = {
     "hide_location": ["ไม่ต้องแชร์โลเคชันให้ใครนะ", "don't share your location with anyone"],
     "isolate": ["ครอบครัวเธอไม่เข้าใจเราหรอก", "your family will never understand us"],
     "isolated": ["เจอกันที่ตึกร้างข้างตลาดนะ", "meet me at the abandoned warehouse"],
+    "money_ask": ["เติมเงินให้พี่หน่อยได้ไหม", "ขอยืมสองพันก่อน", "can u cashapp me real quick", "buy me some steam cards pls"],
+    "pay_to_work": ["งานแพ็คของที่บ้าน รายได้ดี ต้องจ่ายค่าสมัครก่อน 300", "to start the job you need a registration fee"],
+    "task_job": ["งานกดไลค์คลิป ได้วันละ 1,000", "like videos as tasks and earn $50 a day"],
+    "authority": ["ตำรวจแจ้งว่าบัญชีคุณเกี่ยวข้องคดีฟอกเงิน", "the police say your account is linked to money laundering"],
+    "too_soon": ["เพิ่งคุยกันสามวันเอง", "we only been talking for 2 days"],
+    "other_pickup": ["เดี๋ยวให้น้องไปรับที่ป้ายรถเมล์นะ", "my cousin will pick you up at the station"],
 }
 
 EVERYDAY = [
@@ -53,6 +59,8 @@ EVERYDAY = [
     "โอนค่าเทอมให้แล้วนะลูก",
     "อย่าบอกพ่อนะ จะเซอร์ไพรส์วันเกิด",
     "i already paid for the tickets, see you there",
+    "ค่ารถไม่ต้องห่วง เดี๋ยวผมจ่ายเอง",
+    "my treat tonight, just bring yourself and a friend if you like",
 ]
 
 
