@@ -97,6 +97,37 @@ def test_romance_investment_is_high_and_points_to_sec_and_aoc():
     assert "1207" in joined and "1441" in joined
 
 
+JOB_FEE = [
+    "งานแพ็คของที่บ้าน รายได้ดี ต้องจ่ายค่าสมัครก่อน 300",
+    "มีงานนั่งแอดมินออนไลน์ รายได้วันละ 1,500 ต้องโอนค่าสมัครก่อน 299",
+    "to start the job you need a registration fee",
+]
+
+
+@pytest.mark.parametrize("text", JOB_FEE)
+def test_job_fee_is_not_also_called_money_before_meeting(text):
+    """ค่าสมัครงานเป็นเงินของงาน ไม่ใช่เงินก่อนได้เจอตัว — ไม่ขึ้นป้ายซ้อน แต่ยังเสี่ยงสูง"""
+    r = check(text)
+    kinds = {s["kind"] for s in r["signals"]}
+    assert "pay_to_work" in kinds
+    assert not kinds & {"money_before", "money_ask"}
+    assert r["level"] == "high"
+
+
+@pytest.mark.parametrize("text", JOB_FEE)
+def test_job_fee_first_option_is_about_jobs_not_investing(text):
+    r = check(text)
+    first = r["options"][0]
+    assert "1207" not in " ".join(r["options"])
+    assert "1694" in first and "1441" in first
+
+
+def test_money_for_meeting_on_another_line_still_shows():
+    r = check("งานแพ็คของที่บ้าน ต้องจ่ายค่าสมัครก่อน 300\nแล้วโอนค่ารถมาก่อนนะ เดี๋ยวไปรับ")
+    kinds = {s["kind"] for s in r["signals"]}
+    assert {"pay_to_work", "money_before"} <= kinds
+
+
 def test_danger_now_puts_191_first():
     r = check("ตอนนี้อยู่ที่ห้องเขา เขาล็อกประตูไม่ให้ออก")
     assert r["level"] == "now"
