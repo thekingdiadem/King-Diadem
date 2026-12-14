@@ -1,0 +1,31 @@
+{
+ "schema_version": 1,
+ "generated_at": "2026-12-14T17:59:25+07:00",
+ "errors": [],
+ "enso": {
+  "status": "el_nino_advisory",
+  "issued": "2026-12-10",
+  "oni": {
+   "season": "SON",
+   "year": 2026,
+   "anom": 2.73
+  },
+  "source": "https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso_advisory/ensodisc.shtml",
+  "fetched_at": "2026-12-14T17:59:25+07:00"
+ },
+ "ffpi": {
+  "month": "2026-11",
+  "food": 132.0,
+  "meat": 124.8,
+  "dairy": 119.7,
+  "cereals": 113.6,
+  "oils": 198.3,
+  "sugar": 109.5,
+  "prev_month": "2026-10",
+  "prev_food": 133.7,
+  "year_ago_month": "2025-11",
+  "year_ago_food": 125.2,
+  "source": "https://www.fao.org/worldfoodsituation/FoodPricesIndex",
+  "fetched_at": "2026-12-14T17:59:25+07:00"
+ }
+}
