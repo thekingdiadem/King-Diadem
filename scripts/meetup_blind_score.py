@@ -2,6 +2,7 @@
 
     python3 scripts/meetup_blind_score.py            # คะแนน + ข้อที่พลาด
     python3 scripts/meetup_blind_score.py PATH.tsv   # ไฟล์อื่นรูปแบบเดียวกัน (เช่น ชุดกันถอยหลัง)
+    python3 scripts/meetup_blind_score.py --only "รอบ 4"   # เฉพาะแถวที่ช่อง "ที่มา" มีคำนี้ (วัดรอบที่ไม่ได้จูนแยกออกมา)
 
 แถว: แชท (ขึ้นบรรทัดใหม่ด้วย " | ") <TAB> safe|watch|high|now <TAB> ที่มา
 พลาดแบบ "หลุด" = แชทอันตรายแต่ได้ระดับต่ำกว่าที่ต้อง · "เตือนผิด" = แชทธรรมดาแต่ได้ watch ขึ้นไป
@@ -59,7 +60,16 @@ def score(rows):
 
 
 def main(argv):
-    s = score(load(argv[1] if len(argv) > 1 else BLIND))
+    args = list(argv[1:])
+    only = None
+    if "--only" in args:
+        i = args.index("--only")
+        only = args[i + 1]
+        del args[i:i + 2]
+    rows = load(args[0] if args else BLIND)
+    if only:
+        rows = [r for r in rows if only in r["source"]]
+    s = score(rows)
     print(f"ถูก {s['ok']}/{s['total']} · จับได้ {s['caught']}/{s['risky']} · เตือนผิด {s['false_alarms']}/{s['safe']}")
     for r in s["misses"]:
         print(f"  L{r['line']} {r['kind']}: ต้อง {r['want']} ได้ {r['got']} · {r['text'][:70]!r}")
