@@ -110,3 +110,10 @@ def test_home_page_opens_the_same_menu():
     html = (ROOT / "static" / "index.html").read_text(encoding="utf-8")
     assert '<script src="/static/kd_nav.js" data-mode="none" defer></script>' in html
     assert "data-kdnav-open" in html and "data-kdnav-open" in NAV
+
+
+def test_page_styles_cannot_stretch_or_hide_the_bar():
+    # หน้าโรคไตมี button{width:100%} ทำให้ปุ่มเมนูยืดเต็มแถบ และ KING DIADEM ตกบรรทัด (เห็นบนจอจริง 14 ธ.ค.)
+    # บางหน้ามี span{display:none} หรือ *{animation} — เมนูต้องตั้งค่าของตัวเองทับไว้
+    for needle in ("width:auto;height:auto;margin:0;white-space:nowrap", ".kdn span{display:inline-block", "animation:none"):
+        assert needle in CODE, needle
