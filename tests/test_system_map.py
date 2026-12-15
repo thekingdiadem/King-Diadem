@@ -216,3 +216,10 @@ def test_live_pill_is_quiet_and_never_stuck_loading():
     assert "getJ('/api/system_map', { cache: 'no-cache' }, 20000)" in js       # รอได้ไม่เกิน 20 วิ
     assert ".then(done, done);" in js                                          # พังก็ยังปลดสถานะโหลด
     assert "try { if(window.Cosmos) Cosmos.setMap(d); } catch(e){}" in js
+
+
+def test_thai_file_names_are_not_quoted():
+    """git ls-files แบบปกติจะใส่ "..." และรหัส \\340\\270... ให้ชื่อไฟล์ภาษาไทย ทำให้แผนผังกับการเดินโฟลเดอร์ไม่ตรงกัน"""
+    files = sm.tracked()
+    assert not [f for f in files if f.startswith('"') or "\\3" in f]
+    assert "การสงสัยของพี่คิง/README.md" in files
