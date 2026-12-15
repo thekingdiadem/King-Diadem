@@ -99,6 +99,18 @@ SIGNALS: tuple[Signal, ...] = (
            _rx(r"(?:ปั่นยอด|ทำภารกิจ|กด(?:ไลค์|ไลก์|ใจ|ฟอล|ติดตาม)|รีวิวสินค้า|รีวิวโรงแรม|ดูคลิปได้เงิน)" + _G + r"{0,40}?(?:ได้(?:วันละ|ครั้งละ|เดือนละ|ชั่วโมงละ)|ค่าคอม|คอมมิชชั่น|รายได้|\d+\s*%|ค่าตอบแทน)",
                r"(?:ได้(?:วันละ|ครั้งละ)|ค่าคอม|คอมมิชชั่น)" + _G + r"{0,40}?(?:ปั่นยอด|ทำภารกิจ|กด(?:ไลค์|ไลก์|ใจ|ฟอล))",
                r"\b(?:like|rate|review|follow)\w*\b" + _G + r"{0,30}?\b(?:tasks?|videos|products|hotels)\b" + _G + r"{0,30}?\b(?:commission|earn|\$\s?\d+ (?:a|per) (?:day|task))\b")),
+    Signal("device_earn", 3, "บอกว่ามือถือหรือคอมของเราหาเงินให้เองได้",
+           "ไม่มีแอปไหนจ่ายชั่วโมงละหลายร้อยแค่เพราะเปิดเครื่องทิ้งไว้ — คำว่า \"ขุดเหรียญ\" หรือ \"ประมวลผล AI\" มักพาไปลงแอปหรือเว็บปลอม แล้วให้เติมเงินหรือจ่ายค่าถอน",
+           "Says your phone or computer will earn money for you",
+           "No app pays tens of dollars an hour for leaving a device on. 'Mining' or 'AI computing' pitches usually lead to a fake app or site that later asks for a top-up or a withdrawal fee.",
+           _rx(r"(?:มือถือ|โทรศัพท์|เครื่อง|คอม(?:พิวเตอร์)?|การ์ดจอ|\bgpu\b)" + _G + r"{0,40}?(?:หาเงิน|ทำเงิน|สร้างรายได้|ขุด(?:เหรียญ|คริปโต|บิต)|(?:ได้|มี)เงินเข้า)",
+               r"(?:หาเงิน|ทำเงิน|สร้างรายได้|ขุด(?:เหรียญ|คริปโต|บิต)|เงินเข้า|รับเงิน)" + _G + r"{0,30}?(?:ตอน(?:นอน|หลับ)|ทั้งคืน|อัตโนมัติ|ทิ้งไว้|ไม่ต้องทำอะไร)",
+               r"(?:เปิด|ปล่อย)(?:แอป|เครื่อง|คอม|มือถือ)?" + _G + r"{0,6}?(?:ทิ้งไว้|ให้เครื่อง)" + _G + r"{0,50}?(?:ได้|รับ|มี)(?:เงิน|วันละ|ชั่วโมงละ|เดือนละ)",
+               r"(?:ยอด|เงิน|รายได้)" + _G + r"{0,40}?(?:จาก|ด้วย)(?:เครื่อง|มือถือ|คอม)(?:ของ)?(?:คุณ|เรา)",
+               r"\b(?:phone|device|computer|pc|gpu|graphics card)s?\b" + _G + r"{0,40}?\b(?:earns?|makes? you|can make you|mines?|mining)\b",
+               r"\b(?:earn\w*|money|income|\$\s?\d[\d,.]*)\b" + _G + r"{0,40}?\b(?:from|with|using) (?:a single|your(?: own)?|ur(?: own)?|my|a spare|ur spare|your spare) (?:device|phone|computer|pc|gpu|graphics card)\b",
+               r"\b(?:earns?|makes?) you (?:money|\$\s?\d[\d,.]*)" + _G + r"{0,20}?\bwhile you(?:'re)? (?:sleep|at work)\b",
+               r"\b(?:mine|mining) crypto\b" + _G + r"{0,30}?\b(?:overnight|while you sleep|wake up to)\b")),
     Signal("authority", 2, "อ้างเป็นตำรวจ เจ้าหน้าที่ หรือคนที่มียศ",
            "คนที่อ้างตำแหน่งแล้วขอเงิน ขอให้เก็บเป็นความลับ หรือให้มาเจอ คือรูปแบบของแก๊งแอบอ้างเจ้าหน้าที่ — หน่วยงานจริงไม่ให้โอนเงินไป \"ตรวจสอบ\"",
            "Claims to be police, an official or someone with rank",
@@ -398,6 +410,8 @@ def _options(kinds: set[str], level: str, lang: str) -> list[str]:
                    if th else f"Before investing, check the company or platform with Thailand's SEC, {_hl('1207', 'en')}. If you already paid and can't withdraw, don't pay any 'unlock' fee — report it to {_hl('1441', 'en')}."),
         "job": (f"งานจริงจ่ายเงินให้เรา ไม่ให้เราจ่ายก่อน ยังไม่โอนค่าสมัคร ค่ามัดจำ หรือเติมเงินเข้าระบบ เช็กบริษัทกับ {_hl('1694', 'th')} ถ้าโอนไปแล้ว อย่าโอนเพิ่มเพื่อขอถอนคืน แจ้ง {_hl('1441', 'th')}"
                 if th else f"A real job pays you, not the other way round. Don't pay a sign-up fee, deposit or top-up. Check the company with {_hl('1694', 'en')}. If you already paid, don't pay more to get it back — report it to {_hl('1441', 'en')}."),
+        "device": (f"ไม่ต้องลงแอปหรือเปิดลิงก์ที่บอกว่าเครื่องหาเงินให้เอง ไม่ใส่รหัส ข้อมูลบัญชี หรือกระเป๋าคริปโต ถ้าลงไปแล้วและมีคนให้เติมเงินหรือจ่ายค่าถอน อย่าจ่าย แจ้ง {_hl('1441', 'th')}"
+                   if th else f"You don't need to install the app or open the link that says your device will earn for you. Don't enter passwords, bank details or a crypto wallet. If you already installed it and are asked to top up or pay to withdraw, don't pay — report it to {_hl('1441', 'en')}."),
         "threat": (f"ไม่ต้องจ่ายและไม่ต้องตอบโต้ แคปแชทและชื่อบัญชีเก็บไว้ แจ้ง {_hl('1441', 'th')} · ถ้าเขารู้ที่อยู่และคุณกลัวว่าจะมาหา โทร {_hl('191', 'th')}"
                    if th else f"Don't pay and don't argue back. Screenshot the chat and the account name, and report to {_hl('1441', 'en')}. If they know where you live and you fear they'll come, call {_hl('191', 'en')}."),
         "video": ("ขอวิดีโอคอลสั้นๆ ก่อนตัดสินใจเจอหรือช่วยเงิน คนจริงที่ตั้งใจจะเจอกันมักไม่ปฏิเสธ"
@@ -422,9 +436,11 @@ def _options(kinds: set[str], level: str, lang: str) -> list[str]:
         job = bool(kinds & {"task_job", "pay_to_work"})
         if job:
             pick.append("job")
-        if kinds & {"invest", "unlock_fee"} or ("too_good" in kinds and not job):
+        if "device_earn" in kinds:
+            pick.append("device")
+        if kinds & {"invest", "unlock_fee"} or ("too_good" in kinds and not job and "device_earn" not in kinds):
             pick.append("invest")
-        if kinds & {"money_before", "money_ask", "personal_data", "sob_story", "invest", "unlock_fee", "repay_promise", "too_good", "pay_to_work", "task_job", "authority"}:
+        if kinds & {"money_before", "money_ask", "personal_data", "sob_story", "invest", "unlock_fee", "repay_promise", "too_good", "pay_to_work", "task_job", "authority", "device_earn"}:
             pick.append("no_money")
         if "no_video" in kinds or (kinds & {"money_before", "money_ask", "sob_story", "fast_love"} and level in ("watch", "high")):
             pick.append("video")
@@ -452,7 +468,7 @@ _HEAD = {
 _NOTE = ("ระบบอ่านจากรูปประโยค ไม่ได้รู้จักคนนี้ · ไม่เจอสัญญาณไม่ได้แปลว่าปลอดภัยแน่นอน · ถ้าใจคุณบอกว่าแปลก ถอยได้เลย ไม่ต้องมีเหตุผล",
          "The system reads sentence patterns; it doesn't know this person. No signs doesn't mean certainly safe. If it feels off, you can step back without a reason.")
 # สัญญาณที่เจอเมื่อไหร่ก็ยกระดับเป็น "สูง" ทันที — แทบไม่เคยเกิดในการนัดเจอปกติ
-_ALWAYS_HIGH = {"threat", "unlock_fee", "personal_data", "isolated", "pay_to_work"}
+_ALWAYS_HIGH = {"threat", "unlock_fee", "personal_data", "isolated", "pay_to_work", "device_earn"}
 _RANK = {"clear": 0, "low": 1, "watch": 2, "high": 3, "now": 4}
 _MONEY = {"money_before", "money_ask", "unlock_fee", "pay_to_work"}
 # คู่ของการกระทำ — เจอทั้งสองฝั่งในแชทเดียวกัน ยกระดับเป็นค่าที่กำหนด (ดูจากชนิดการกระทำ ไม่ใช่คำ)
@@ -539,7 +555,7 @@ def check(text) -> dict:
     urgent = []
     if level == "now" or "threat" in kinds:
         urgent.append({"number": "191", "name": hotlines.th("191").th if th else hotlines.th("191").en})
-    if kinds & {"threat", "unlock_fee", "invest", "too_good", "personal_data", "pay_to_work", "task_job", "authority"} and level != "now":
+    if kinds & {"threat", "unlock_fee", "invest", "too_good", "personal_data", "pay_to_work", "task_job", "authority", "device_earn"} and level != "now":
         urgent.append({"number": "1441", "name": hotlines.th("1441").th if th else hotlines.th("1441").en})
     return {
         "level": level,

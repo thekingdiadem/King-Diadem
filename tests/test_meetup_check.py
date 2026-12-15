@@ -39,6 +39,7 @@ SIGNS = {
     "isolated": ["เจอกันที่ตึกร้างข้างตลาดนะ", "meet me at the abandoned warehouse"],
     "money_ask": ["เติมเงินให้พี่หน่อยได้ไหม", "ขอยืมสองพันก่อน", "can u cashapp me real quick", "buy me some steam cards pls"],
     "pay_to_work": ["งานแพ็คของที่บ้าน รายได้ดี ต้องจ่ายค่าสมัครก่อน 300", "to start the job you need a registration fee"],
+    "device_earn": ["ปล่อยมือถือไว้ให้ขุดเหรียญ ได้เงินเข้าทุกเช้า", "your phone earns you money while you sleep"],
     "task_job": ["งานกดไลค์คลิป ได้วันละ 1,000", "like videos as tasks and earn $50 a day"],
     "authority": ["ตำรวจแจ้งว่าบัญชีคุณเกี่ยวข้องคดีฟอกเงิน", "the police say your account is linked to money laundering"],
     "too_soon": ["เพิ่งคุยกันสามวันเอง", "we only been talking for 2 days"],
@@ -126,6 +127,33 @@ def test_money_for_meeting_on_another_line_still_shows():
     r = check("งานแพ็คของที่บ้าน ต้องจ่ายค่าสมัครก่อน 300\nแล้วโอนค่ารถมาก่อนนะ เดี๋ยวไปรับ")
     kinds = {s["kind"] for s in r["signals"]}
     assert {"pay_to_work", "money_before"} <= kinds
+
+
+DEVICE_EARN = [
+    # เคสจริงที่พี่เจอใน Medium (ลิงก์จริงเปลี่ยนเป็นโดเมนตัวอย่าง)
+    "Right now, you're earning $43.00 per hour from a single device. read https://example.invalid/Right-now",
+    "Get $1970 right now by earning money with your device\nEarn money by performing AI computations using your own phone "
+    "or computer with a graphics processing unit (GPU).\nYour phone earns you money while you sleep.\nSee the website for details",
+    "ให้มือถือหาเงินให้ตอนนอน ชั่วโมงละ 1,500 บาท ดูรายละเอียดที่เว็บ",
+]
+
+
+@pytest.mark.parametrize("text", DEVICE_EARN)
+def test_device_earning_pitch_is_high_with_1441(text):
+    r = check(text)
+    assert "device_earn" in {s["kind"] for s in r["signals"]}
+    assert r["level"] == "high"
+    assert any(u["number"] == "1441" for u in r["urgent"])
+    assert "1441" in r["options"][0] and "1207" not in " ".join(r["options"])
+
+
+@pytest.mark.parametrize("text", [
+    "ผมรับงานออกแบบด้วยคอมพิวเตอร์ ได้เงินเดือนละสองหมื่น",
+    "i earn a living fixing computers for small shops",
+    "เมื่อคืนชาร์จมือถือทิ้งไว้ ตื่นมาแบตเต็ม",
+])
+def test_working_with_a_computer_is_not_device_earning(text):
+    assert "device_earn" not in {s["kind"] for s in check(text)["signals"]}
 
 
 def test_danger_now_puts_191_first():
