@@ -226,6 +226,18 @@ window.KD_themeVars = function(t, c){
     <section class="view" id="view-tools" aria-label="เครื่องมือ">
       <div class="scroll"><div class="pad">
         <div class="crest" aria-hidden="true"><img src="/static/brand/k-logo.png" alt="" width="132" height="132" decoding="async"><i></i><b class="axis"></b><s class="ripple"></s><span class="crest-word" data-i18n-skip>KING DIADEM</span><svg id="sim-orbit" viewBox="-110 -110 220 220" aria-hidden="true"></svg></div>
+        <!-- เครื่องมือและคู่มือที่เคยเป็นหน้าแยก รวมไว้ในแท็บนี้ (บ้านหลังเดียว ขั้นที่ 2) · รายชื่อต้องตรงกับกลุ่มเครื่องมือใน static/kd_nav.js -->
+        <div class="card glass" id="card-guides">
+          <div class="card-h"><h2>เครื่องมือและคู่มือ</h2><p class="mono">คู่มือ · ข้อมูลรอบตัว · ฝึกตัดสินใจ</p></div>
+          <nav class="card-b tool-grid" aria-label="เครื่องมือและคู่มือ">
+            <a class="tool-tile" href="/nearby"><svg class="kd-i" width="22" height="22" aria-hidden="true"><use href="/static/icons/kd.svg#pin"/></svg><b>ภัยใกล้ตัว</b><span>เช็กภัยตรงจุดที่คุณอยู่ หรือกำลังจะไป</span></a>
+            <a class="tool-tile" href="/food"><svg class="kd-i" width="22" height="22" aria-hidden="true"><use href="/static/icons/kd.svg#bag"/></svg><b>ราคาอาหาร</b><span>ราคาข้าว ไข่ หมู ผัก เทียบ 30 วันก่อน</span></a>
+            <a class="tool-tile" href="/survival"><svg class="kd-i" width="22" height="22" aria-hidden="true"><use href="/static/icons/kd.svg#lifebuoy"/></svg><b>คู่มือเอาชีวิตรอด</b><span>ทำอะไรก่อน ระหว่าง และหลังเกิดภัย</span></a>
+            <a class="tool-tile" href="/kidney"><svg class="kd-i" width="22" height="22" aria-hidden="true"><use href="/static/icons/kd.svg#drop"/></svg><b>ดูแลไต เบาหวาน ความดัน</b><span>อ่านค่าเลือดจากใบแล็บ ไม่ต้องสมัคร</span></a>
+            <a class="tool-tile" href="/pregnancy"><svg class="kd-i" width="22" height="22" aria-hidden="true"><use href="/static/icons/kd.svg#heart"/></svg><b>คู่มือคุณแม่ตั้งครรภ์</b><span>สัญญาณที่ต้องไปโรงพยาบาลทันที</span></a>
+            <a class="tool-tile" href="/learn"><svg class="kd-i" width="22" height="22" aria-hidden="true"><use href="/static/icons/kd.svg#cap"/></svg><b>เรียนรู้ระบบ</b><span>บทเรียน แล้วฝึกตัดสินใจในวิกฤตจำลอง</span></a>
+          </nav>
+        </div>
         <div class="card glass" id="card-sim">
           <div class="card-h"><h2>จำลองทางเลือก</h2><p class="mono">Downside First · 30 / 90 วัน</p></div>
           <div class="card-b">

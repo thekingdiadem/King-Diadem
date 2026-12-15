@@ -1789,3 +1789,11 @@ dialog .btn{min-width:var(--tap)}
 .meet-list li{margin:0 0 var(--sp-2)}
 .meet-q{display:inline-block;margin-top:var(--sp-1);padding-left:var(--sp-2);border-left:2px solid var(--warn);color:var(--ink-2)}
 .meet-foot{margin:var(--sp-3) 0 0;font-size:var(--fs-xs)}
+/* การ์ดเครื่องมือและคู่มือในแท็บเครื่องมือ (บ้านหลังเดียว ขั้นที่ 2) — หน้าแยกที่เคยหาไม่เจอ แตะเดียวถึง */
+.tool-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-2)}
+.tool-grid .tool-tile{display:flex;flex-direction:column;gap:var(--sp-1);min-height:44px;padding:var(--sp-3);border:1px solid var(--line-2);border-radius:var(--r-md);color:var(--ink);text-decoration:none}
+.tool-grid .tool-tile .kd-i{color:var(--focus)}
+.tool-grid .tool-tile b{font-size:var(--fs-sm);font-weight:600;line-height:1.35}
+.tool-grid .tool-tile span{font-size:var(--fs-xs);line-height:1.45;color:var(--ink-2)}
+.tool-grid .tool-tile:hover,.tool-grid .tool-tile:focus-visible{border-color:var(--focus)}
+@media (max-width:360px){.tool-grid{grid-template-columns:1fr}}

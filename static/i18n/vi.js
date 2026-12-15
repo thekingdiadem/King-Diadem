@@ -745,7 +745,7 @@
 "นับเฉพาะจำนวน ไม่เก็บข้อความ อีเมล หรือ IP · เริ่มนับตั้งแต่ติดตั้งระบบนี้": "Chỉ đếm số lượng — không lưu tin nhắn, email hay IP · bắt đầu đếm từ lúc cài đặt",
 "ดูตัวเลขไม่ได้ชั่วคราว": "Số liệu tạm thời không khả dụng",
 "ช่วยเหลือ": "Trợ giúp",
-"ติดตั้งแอป": "Cài ứng dụng", "หน้าทั้งหมด": "Tất cả các trang",
+"ติดตั้งแอป": "Cài ứng dụng", "หน้าทั้งหมด": "Tất cả các trang", "เครื่องมือและคู่มือ": "Công cụ và hướng dẫn", "คู่มือ · ข้อมูลรอบตัว · ฝึกตัดสินใจ": "Hướng dẫn · Thông tin quanh bạn · Luyện ra quyết định", "ราคาข้าว ไข่ หมู ผัก เทียบ 30 วันก่อน": "Giá gạo, trứng, thịt heo, rau so với 30 ngày trước", "ทำอะไรก่อน ระหว่าง และหลังเกิดภัย": "Việc cần làm trước, trong và sau thảm họa", "ดูแลไต เบาหวาน ความดัน": "Thận, tiểu đường, huyết áp", "อ่านค่าเลือดจากใบแล็บ ไม่ต้องสมัคร": "Đọc chỉ số máu từ phiếu xét nghiệm, không cần đăng ký", "คู่มือคุณแม่ตั้งครรภ์": "Cẩm nang thai kỳ", "สัญญาณที่ต้องไปโรงพยาบาลทันที": "Dấu hiệu cần đến bệnh viện ngay", "เรียนรู้ระบบ": "Tìm hiểu hệ thống", "บทเรียน แล้วฝึกตัดสินใจในวิกฤตจำลอง": "Học bài, rồi luyện ra quyết định trong khủng hoảng giả lập",
 "บน iPhone: แตะปุ่มแชร์ แล้วเลือก “เพิ่มไปยังหน้าจอโฮม”": "Trên iPhone: chạm nút Chia sẻ, rồi chọn “Thêm vào MH chính”",
 "ติดตั้งแล้ว — เปิดจากหน้าจอโฮมได้เลย": "Đã cài — mở từ màn hình chính nhé",
 "การยกเลิกและคืนเงิน": "Hủy và hoàn tiền",
