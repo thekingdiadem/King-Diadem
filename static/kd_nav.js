@@ -21,6 +21,10 @@
   var S = document.currentScript || document.querySelector('script[src^="/static/kd_nav.js"]');
   var MODE = (S && S.getAttribute('data-mode')) || 'bar';
   var POS = (S && S.getAttribute('data-pos')) || 'tl';
+  // ถูกฝังเป็นมุมมองดาวในแท็บจักรวาลของหน้าแรก (บ้านหลังเดียว ขั้นที่ 3) — แอปมีแถบเมนูอยู่แล้ว ไม่วาดซ้ำ
+  // นับเฉพาะกรอบจากเว็บเราเอง (เว็บอื่นฝังไม่ได้อยู่แล้ว เซิร์ฟเวอร์ห้าม) · อ่าน top ไม่ได้ = ไม่ใช่เว็บเรา
+  var EMBED = false;
+  try { EMBED = window.self !== window.top && window.top.location.origin === location.origin; } catch (e) { EMBED = false; }
 
   function pickLang() {
     try {
@@ -241,7 +245,18 @@
 
   function start() {
     buildSheet();                                             // ใส่ CSS ก่อนวาดแถบ กันแถบกระพริบไม่มีสี
-    if (MODE !== 'none') buildBar();
+    if (EMBED) {
+      document.body.classList.add('kdn-embed');               // หน้านั้นซ่อนปุ่มกลับหน้าหลักของตัวเองได้ (แอปมีปุ่มกลับให้แล้ว)
+      // ลิงก์ไปหน้าอื่นในกรอบ ให้เปิดเต็มหน้าต่าง ไม่ใช่เปิดซ้อนในกรอบเล็ก
+      document.addEventListener('click', function (e) {
+        var a = e.target.closest && e.target.closest('a[href]');
+        if (!a || a.target || a.hasAttribute('download')) return;
+        var h = a.getAttribute('href');
+        if (!h || h.charAt(0) === '#' || /^(javascript|mailto|tel):/i.test(h)) return;
+        e.preventDefault();
+        window.top.location.href = a.href;
+      });
+    } else if (MODE !== 'none') buildBar();
     document.addEventListener('click', function (e) {
       var b = e.target.closest && e.target.closest('[data-kdnav-open]');
       if (b) { e.preventDefault(); open(b); }

@@ -3,7 +3,7 @@
 window.KD_I18N_BASE = {
     'เมนู': ['Menu', 'メニュー'], 'แชทใหม่': ['New chat', '新しいチャット'], '✧ แชทใหม่': ['✧ New chat', '✧ 新しいチャット'], 'ค้นหาแชท': ['Search chats', 'チャットを検索'],
     'หัวขโมยทิ้งมันไว้เบื้องหลัง: ดวงจันทร์ที่หน้าต่าง': ['The thief left it behind: the moon at my window', '盗人に 取り残されし 窓の月'],
-    'ปรึกษา': ['Talk', '相談'], 'จักรวาล': ['Universe', '宇宙'], 'ท้องฟ้าคืนนี้ ↗': ['Tonight’s sky ↗', '今夜の空 ↗'], 'ระบบสุริยะ ↗': ['Solar system ↗', '太陽系 ↗'], 'วงจรระบบ ↗': ['System circuit ↗', 'システム回路 ↗'], 'เครื่องมือ': ['Tools', 'ツール'], 'ระบบ': ['System', 'システム'],
+    'ปรึกษา': ['Talk', '相談'], 'จักรวาล': ['Universe', '宇宙'], 'ท้องฟ้าคืนนี้ ↗': ['Tonight’s sky ↗', '今夜の空 ↗'], 'ระบบสุริยะ ↗': ['Solar system ↗', '太陽系 ↗'], 'มุมมองดาว': ['Star views', '星の眺め'], 'หลุมดำทางเลือก': ['Black hole of choices', '選択のブラックホール'], 'ท้องฟ้าคืนนี้': ['Tonight’s sky', '今夜の空'], 'ระบบสุริยะ': ['Solar system', '太陽系'], '← จักรวาลของฉัน': ['← My universe', '← わたしの宇宙'], 'เต็มจอ ↗': ['Full screen ↗', '全画面 ↗'], 'กำลังเปิดฟ้า…': ['Opening the sky…', '空をひらいています…'], 'วงจรระบบ ↗': ['System circuit ↗', 'システム回路 ↗'], 'เครื่องมือ': ['Tools', 'ツール'], 'ระบบ': ['System', 'システム'],
     'เข้าสู่ระบบ': ['Sign in', 'ログイン'], 'สิ่งที่ LYLA จำไว้จากแชทก่อนๆ': ['What LYLA remembers from earlier chats', 'LYLAが以前のチャットから覚えていること'],
     'บางเรื่องอยากได้ยินเสียงคนจริงๆ ฟรีทุกสาย ไม่ต้องบอกชื่อก็ได้': ['Sometimes you just want to hear a real voice. Every line is free, and you do not have to give your name.', '本物の声を聞きたいときもあります。どの番号も無料で、名前を言わなくても大丈夫です。'],
     'สายด่วนสุขภาพจิต กรมสุขภาพจิต · มีคนคุยด้วยตลอด 24 ชม. แม้กลางดึก': ['Thailand mental health hotline · someone to talk to 24h, even late at night (outside Thailand: findahelpline.com)', 'タイの心の健康ホットライン · 24時間、深夜でも話を聞いてくれます（タイ国外は findahelpline.com）'],
