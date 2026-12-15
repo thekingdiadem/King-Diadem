@@ -53,7 +53,9 @@ _SKIP_EXT = (".pyc", ".db", ".sqlite", ".sqlite3", ".log")
 
 def tracked() -> list[str]:
     try:
-        out = subprocess.check_output(["git", "ls-files"], cwd=ROOT, text=True, stderr=subprocess.DEVNULL).split("\n")
+        # -z: ชื่อไฟล์ภาษาไทยมาตรงตัว (ไม่ -z git จะใส่เครื่องหมายคำพูดและรหัส \340\270... แทน)
+        out = subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT, text=True, encoding="utf-8",
+                                      stderr=subprocess.DEVNULL).split("\0")
         files = [f for f in out if f and "__pycache__" not in f]
         if files:
             return files
