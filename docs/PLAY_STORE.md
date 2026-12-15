@@ -85,6 +85,9 @@ TWA_SHA256=<ลายนิ้วมือจาก Play App Signing>,<ลาย
 
 > ตำแหน่ง: Play ถือว่า "เก็บ" ทุกครั้งที่ข้อมูลออกจากเครื่อง แม้ไม่บันทึก จึงต้องติ๊ก Approximate location และติ๊ก "processed ephemerally" ·
 > ไม่ต้องติ๊ก Precise location เพราะปัดในเครื่องก่อนส่งเสมอ (`static/nearby.js` · `round1`) · ตรวจด้วย `tests/test_nearby.py`
+>
+> **เมื่อเปิดใช้ระบบแจ้งเตือนภัย (Web Push):** คนที่กด “เปิดแจ้งเตือน” เอง ช่องที่ปัดแล้วจะถูก**บันทึกไว้จนกว่าจะกดปิด** (`core/push_alerts.py`) ·
+> ก่อนส่งแอปขึ้น Play รอบถัดไป เจ้าของต้องตรวจคำตอบ Approximate location ในแบบฟอร์มอีกครั้ง เพราะ "processed ephemerally" ไม่ตรงกับกรณีนี้แล้ว · ตรวจด้วย `tests/test_push_alerts.py`
 
 - **Data is encrypted in transit:** ใช่ (HTTPS ทั้งหมด)
 - **Users can request data deletion:** ใช่ — ลบเองในแอป + `https://king-diadem.onrender.com/privacy#delete`

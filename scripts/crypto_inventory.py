@@ -35,6 +35,14 @@ ALGORITHMS: dict[str, tuple[str, str]] = {
     "ed25519": (SHOR, "Shor แตก — ย้ายไป ML-DSA"),
     "x25519": (SHOR, "Shor แตก — ใช้ X25519MLKEM768 แบบผสม"),
     "dh": (SHOR, "Shor แตก — ใช้ ML-KEM"),
+    "ecc_p256": (SHOR, "Shor แตก — ใช้ได้ที่เดียวคือ Web Push ที่มาตรฐานเบราว์เซอร์บังคับ (ดู SHOR_EXCEPTIONS)"),
+    "aes_gcm": (GROVER, "AES-128-GCM ตาม RFC 8291 — Grover เหลือ ~64 บิต ใช้ล็อกแค่ข้อความเตือนภัยที่ไม่ใช่ความลับ"),
+}
+
+# ไฟล์ที่ได้รับอนุญาตให้ใช้กุญแจที่ Shor แตก — เจ้าของโปรเจกต์อนุมัติทีละไฟล์ และต้องเขียนเหตุผลไว้ใน SECURITY/QUANTUM_READINESS.md
+SHOR_EXCEPTIONS: dict[str, str] = {
+    "core/push_alerts.py": "Web Push (RFC 8291 · RFC 8292) บังคับ ECDH P-256 + ES256 — ไม่มีทางอื่นให้เบราว์เซอร์รับแจ้งเตือนตอนปิดแอป · "
+                           "เจ้าของอนุมัติ 16 ธ.ค. 2569 · ใช้ล็อกแค่ข้อความเตือนภัย ไม่แตะรหัสผ่าน ลายเซ็น หรือบันทึกตรวจสอบ",
 }
 
 # โมดูลที่หมายถึงกุญแจสาธารณะ (Shor แตก) ถ้าถูก import
@@ -42,6 +50,19 @@ _SHOR_MODULES = {"rsa": "rsa", "ecdsa": "ecdsa", "Crypto": "rsa", "cryptography"
                  "nacl": "ed25519", "jwt": "rsa", "jose": "rsa", "OpenSSL": "rsa"}
 
 SKIP_DIRS = {"tests", "scripts", "__pycache__", ".git", "node_modules", ".venv", "venv"}
+
+
+def _cryptography_alg(module: str) -> str:
+    """ไลบรารี cryptography: แยกตามโมดูลย่อยที่ import จริง · ตัวที่ไม่รู้จักนับเป็น rsa ไว้ก่อน (ปลอดภัยไว้ก่อน)"""
+    if ".asymmetric.ec" in module or module.endswith(".asymmetric.utils"):
+        return "ecc_p256"
+    if module.endswith(".ciphers.aead"):
+        return "aes_gcm"
+    if module.endswith((".primitives.hashes", ".primitives.serialization")):
+        return ""                                   # ตัวช่วยแปลงรูปแบบ / sha256 ไม่ใช่กุญแจ
+    if module.endswith(".asymmetric"):
+        return "ecc_p256"                           # from ...asymmetric import ec
+    return "rsa"
 
 
 def _hits_in(tree: ast.AST) -> set[str]:
@@ -58,6 +79,15 @@ def _hits_in(tree: ast.AST) -> set[str]:
             top = node.module.split(".")[0]
             if top == "random":
                 found.add("random")
+            elif top == "cryptography":
+                alg = _cryptography_alg(node.module)
+                names = {a.name for a in node.names}
+                if alg == "ecc_p256" and node.module.endswith(".asymmetric") and names - {"ec"}:
+                    alg = "rsa"                     # asymmetric อื่นที่ไม่ใช่ ec (rsa, ed25519, x25519 ...)
+                if node.module.endswith(".hazmat.primitives") and names <= {"hashes", "serialization"}:
+                    alg = ""
+                if alg:
+                    found.add(alg)
             elif top in _SHOR_MODULES:
                 found.add(_SHOR_MODULES[top])
         elif isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name):

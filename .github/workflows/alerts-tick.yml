@@ -1,0 +1,32 @@
+# ปลุกระบบแจ้งเตือนภัยใกล้ตัวทุก 5 นาที (core/push_alerts.py · POST /api/push/tick)
+# ทำไมต้องปลุกจากที่นี่: Render แพ็กเกจฟรีหลับเมื่อไม่มีคนเข้า 15 นาที เซิร์ฟเวอร์จึงเฝ้าภัยเองไม่ได้
+# ใช้ฟรี (repo สาธารณะ) · GitHub อาจเลื่อนหรือข้ามบางรอบตอนคนใช้เยอะ — หน้าเว็บบอกผู้ใช้แล้วว่า "อาจช้าหลายนาที"
+# ผลข้างเคียง: เซิร์ฟเวอร์ไม่หลับเลย ใช้ชั่วโมงฟรีของ Render ราว 744 จาก 750 ชม./เดือน (เดือน 31 วัน)
+#   ถ้าเพิ่มบริการฟรีตัวอื่นใน Render ต้องคิดเรื่องนี้ก่อน · ปิดชั่วคราวได้ที่แท็บ Actions → alerts-tick → Disable workflow
+# ไม่ต้องตั้งรหัสลับ: หนึ่งรอบแค่เทียบภัยแล้วส่งเหตุที่ยังไม่เคยส่ง ใครยิงซ้ำก็ได้แค่ "too_soon"
+name: alerts-tick
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: alerts-tick
+  cancel-in-progress: false
+
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: ปลุกและเทียบภัยหนึ่งรอบ
+        env:
+          SITE: ${{ vars.KD_SITE_URL || 'https://king-diadem.onrender.com' }}
+        run: |
+          # เซิร์ฟเวอร์ที่เพิ่งตื่นใช้เวลาราวหนึ่งนาที — รอได้ถึง 150 วินาที ลองซ้ำ 2 ครั้ง
+          curl -fsS --retry 2 --retry-delay 20 --retry-all-errors --max-time 150 \
+            -X POST -H "Content-Type: application/json" -d '{}' "$SITE/api/push/tick"
+          echo
