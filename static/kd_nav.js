@@ -96,12 +96,16 @@
     '.kdn,.kdn *,.kdn-sheet,.kdn-sheet *,.kdn-scrim{animation:none;transition:none;text-transform:none;text-shadow:none;box-shadow:none;float:none;min-width:0;max-width:none;filter:none}',
     '.kdn span{display:inline-block;margin:0;padding:0;width:auto;font:inherit;color:inherit;background:none;border:0}',
     '.kdn a.kdn-home,.kdn button.kdn-menu{position:static;flex:0 0 auto;width:auto;height:auto;margin:0;white-space:nowrap;text-align:left;justify-content:flex-start}',
-    '.kdn-sheet nav,.kdn-sheet section,.kdn-sheet ul,.kdn-sheet li{display:block;margin:0;padding:0;border:0;background:none;list-style:none;width:auto}',
+    // หน้ารายงานตั้ง nav{position:sticky;height:56px} ไว้ เมนูเลยถูกบีบ — 14 ธ.ค. เห็นบนจอจริง
+    '.kdn-sheet nav,.kdn-sheet section,.kdn-sheet ul,.kdn-sheet li{display:block;position:static;top:auto;z-index:auto;height:auto;min-height:0;max-height:none;',
+    'overflow:visible;margin:0;padding:0;border:0;background:none;backdrop-filter:none;-webkit-backdrop-filter:none;list-style:none;width:auto}',
     '.kdn-sheet .kdn-g ul{display:grid}',
     '.kdn-sheet p,.kdn-sheet h2{background:none;border:0;padding:0;width:auto}',
     '.kdn-bar{position:sticky;top:0;z-index:900;display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;',
     'align-self:stretch;min-height:52px;margin:0;padding:6px max(12px,env(safe-area-inset-right)) 6px max(12px,env(safe-area-inset-left));',
     'background:rgba(2,3,12,.92);border-bottom:1px solid var(--kdn-line)}',
+    // หน้าที่ body เป็น flex แนวนอน (เช่น กระเป๋าเครดิต) แถบจะกลายเป็นคอลัมน์ข้างๆ — ตรึงไว้บนสุดแทน แล้วเว้นที่ให้เนื้อหา
+    '.kdn-bar.kdn-fixed{position:fixed;left:0;right:0;top:0}',
     '.kdn-float{position:fixed;z-index:50;display:flex;gap:6px;top:calc(10px + env(safe-area-inset-top))}',
     '.kdn-float.kdn-tl{left:12px}.kdn-float.kdn-tr{right:12px}',
     '.kdn a.kdn-home,.kdn button.kdn-menu{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 12px;border-radius:999px;',
@@ -224,6 +228,14 @@
     bar.appendChild(home); bar.appendChild(btn);
     if (MODE === 'float') document.body.appendChild(bar);
     else document.body.insertBefore(bar, document.body.firstChild);
+    if (MODE !== 'float') {
+      var cs = window.getComputedStyle(document.body);
+      var sideways = /grid/.test(cs.display) || (/flex/.test(cs.display) && !/column/.test(cs.flexDirection || ''));
+      if (sideways) {
+        bar.classList.add('kdn-fixed');
+        document.body.style.paddingTop = 'calc(' + cs.paddingTop + ' + 52px)';
+      }
+    }
     document.body.classList.add('kdn-on');
   }
 

@@ -117,3 +117,35 @@ def test_page_styles_cannot_stretch_or_hide_the_bar():
     # บางหน้ามี span{display:none} หรือ *{animation} — เมนูต้องตั้งค่าของตัวเองทับไว้
     for needle in ("width:auto;height:auto;margin:0;white-space:nowrap", ".kdn span{display:inline-block", "animation:none"):
         assert needle in CODE, needle
+
+
+def test_page_nav_rules_cannot_squash_the_menu_sheet():
+    # หน้ารายงานตั้ง nav{position:sticky;height:56px} ไว้ เมนูเลยถูกบีบเหลือแถบเดียว (เห็นบนจอจริง 14 ธ.ค.)
+    rule = re.search(r"\.kdn-sheet nav,[^{]*\{([^}]*)\}", CODE.replace("',\n    '", "")).group(1)
+    for need in ("position:static", "height:auto", "max-height:none", "backdrop-filter:none"):
+        assert need in rule, need
+
+
+def test_bar_stays_on_top_when_the_page_body_is_a_row():
+    # กระเป๋าเครดิตจัด body เป็น flex แนวนอน แถบเลยกลายเป็นคอลัมน์ครึ่งจอ (เห็นบนจอจริง 14 ธ.ค.)
+    wallet = (ROOT / "static" / "wallet.html").read_text(encoding="utf-8")
+    assert re.search(r"body \{ display:flex;", wallet), "ถ้ากระเป๋าเครดิตเลิกใช้ flex แล้ว ลบเทสต์ข้อนี้ได้"
+    assert "kdn-fixed" in CODE and "getComputedStyle(document.body)" in CODE
+    assert re.search(r"\.kdn-bar\.kdn-fixed\{position:fixed;left:0;right:0;top:0\}", CODE)
+
+
+_CSS_RULE = re.compile(r"([^{}]+)\{([^{}]*)\}")
+
+
+def test_page_headers_sit_below_the_shared_bar():
+    # หน้าไหนมีแถบหัวของตัวเองติดบนสุด (fixed/sticky top:0) ต้องเลื่อนลงใต้แถบกลาง ไม่งั้นถูกบัง (จดหมาย: ปุ่ม ไทย/EN หาย)
+    for f in list(PAGES.values()) + EXTRA:
+        if f in FULLSCREEN:
+            continue
+        src = (ROOT / f).read_text(encoding="utf-8")
+        css = re.sub(r"/\*.*?\*/", "", "".join(re.findall(r"<style[^>]*>(.*?)</style>", src, re.S)), flags=re.S)
+        heads = [sel.strip() for sel, body in _CSS_RULE.findall(css)
+                 if re.search(r"position:\s*(fixed|sticky)", body) and re.search(r"(^|;|\s)top:\s*0\b", body)
+                 and "inset" not in body and "kdn-on" not in sel]
+        if heads:
+            assert re.search(r"body\.kdn-on[^{]*\{[^}]*top:\s*52px", css), f"{f}: {heads} ต้องมี body.kdn-on … top: 52px"
