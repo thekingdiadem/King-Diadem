@@ -3,7 +3,7 @@
 · sha1 หลุดออกไปนอก TOTP"""
 from pathlib import Path
 
-from scripts.crypto_inventory import ALGORITHMS, GROVER, SAFE, SHOR, WEAK, level, report, scan
+from scripts.crypto_inventory import ALGORITHMS, GROVER, SAFE, SHOR, SHOR_EXCEPTIONS, WEAK, level, report, scan
 
 ROOT = Path(__file__).resolve().parent.parent
 FOUND = scan(ROOT)
@@ -21,8 +21,32 @@ def test_every_primitive_is_registered():
 
 
 def test_nothing_quantum_breakable_or_weak_in_app_code():
-    bad = {a: sorted(f) for a, f in FOUND.items() if level(a) in (SHOR, WEAK)}
-    assert not bad, bad
+    bad = {a: sorted(f - set(SHOR_EXCEPTIONS) if level(a) == SHOR else f)
+           for a, f in FOUND.items() if level(a) in (SHOR, WEAK)}
+    assert not {a: f for a, f in bad.items() if f}, bad
+
+
+def test_shor_exceptions_are_few_approved_and_written_down():
+    """ข้อยกเว้นมีแค่ Web Push · ทุกไฟล์ที่ยกเว้นต้องมีอยู่จริงและถูกอธิบายในเอกสารที่ผู้ใช้อ่านได้"""
+    assert set(SHOR_EXCEPTIONS) == {"core/push_alerts.py"}
+    doc = (ROOT / "SECURITY/QUANTUM_READINESS.md").read_text(encoding="utf-8")
+    for f in SHOR_EXCEPTIONS:
+        assert (ROOT / f).exists() and f"`{f}`" in doc, f
+
+
+def test_exception_uses_only_what_web_push_needs():
+    """ไฟล์ที่ยกเว้นใช้ได้แค่ ECC P-256 (ตามมาตรฐาน) — RSA หรือกุญแจแบบอื่นยังห้ามเหมือนเดิม"""
+    shor_used = {a for a, f in FOUND.items() if level(a) == SHOR and f & set(SHOR_EXCEPTIONS)}
+    assert shor_used <= {"ecc_p256"}, shor_used
+    assert FOUND.get("aes_gcm", set()) <= set(SHOR_EXCEPTIONS)
+
+
+def test_scanner_tells_ecc_from_rsa(tmp_path):
+    (tmp_path / "p.py").write_text("from cryptography.hazmat.primitives.asymmetric import ec\n"
+                                   "from cryptography.hazmat.primitives import hashes\n", encoding="utf-8")
+    (tmp_path / "q.py").write_text("from cryptography.hazmat.primitives.asymmetric import rsa\n", encoding="utf-8")
+    got = scan(tmp_path)
+    assert got["ecc_p256"] == {"p.py"} and got["rsa"] == {"q.py"}
 
 
 def test_sha1_only_inside_totp():
