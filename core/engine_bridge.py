@@ -918,6 +918,9 @@ _PLACES_EN = {"hospital": ("Hospital", "hospital near me"), "police": ("Police s
 # หน้าฉุกเฉินแตะเดียว — โทรด่วน + ส่งตำแหน่งให้คนที่ไว้ใจ (static/safe.html)
 SAFE_PAGE = {"label": "โทรด่วน · ส่งตำแหน่งให้คนที่ไว้ใจ", "url": "/safe"}
 SAFE_PAGE_EN = {"label": "Call now · send my location", "url": "/safe?lang=en"}
+# โดนแอบถ่าย / ภาพส่วนตัวถูกใช้ทำร้าย — ลิงก์ตรงไปหัวข้อที่ตรงกับเรื่อง (static/filmed.html · core/image_abuse.py)
+FILMED_PAGE = {"label": "ขั้นตอนทั้งหมด ถ้าอยากอ่านเอง", "url": "/filmed"}
+FILMED_PAGE_EN = {"label": "All the steps, if you want to read", "url": "/filmed?lang=en"}
 _NEAR_ASK = re.compile(r"ใกล้(?:ฉัน|หนู|ผม|เรา|ๆ|ที่สุด|บ้าน)|แถวนี้|อยู่ตรงไหน|ไปที่ไหนได้|หาที่ไหน")
 _PLACE_WORDS = (("hospital", r"โรงพยาบาล|โรงบาล|รพ\.|คลินิก|ห้องฉุกเฉิน"), ("police", r"สถานีตำรวจ|โรงพัก|แจ้งความ"),
                 ("shelter", r"ศูนย์อพยพ|ศูนย์พักพิง|ที่พักพิง|ที่หลบภัย"), ("pharmacy", r"ร้านขายยา|ซื้อยา"),
@@ -950,6 +953,14 @@ def nearby(text: str, disaster: dict | None = None, relationship: str | None = N
     out, seen = [], set()
     if disaster and disaster.get("active") and disaster.get("kind") in ("intruder", "violence"):
         out.append(SAFE_PAGE_EN if en else SAFE_PAGE)                  # โทรด่วน + ส่งตำแหน่ง มาก่อนทุกปุ่ม
+    try:
+        from core.image_abuse import kind as _filmed_kind
+        fk = _filmed_kind(text)
+    except Exception:  # pragma: no cover
+        fk = None
+    if fk:
+        page = FILMED_PAGE_EN if en else FILMED_PAGE
+        out.append({"label": page["label"], "url": page["url"] + "#" + fk})
     for k in want:
         if k in names and k not in seen:
             seen.add(k)

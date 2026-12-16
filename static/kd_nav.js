@@ -40,7 +40,8 @@
     ['ปรึกษา', 'Talk', [
       ['/', 'ปรึกษา LYLA · VEGA', 'Talk with LYLA · VEGA'],
       ['/ask', 'ถาม LYLA (หน้าเดียว)', 'Ask LYLA (single page)'],
-      ['/safe', 'ไม่ปลอดภัยตอนนี้', 'Not safe right now']
+      ['/safe', 'ไม่ปลอดภัยตอนนี้', 'Not safe right now'],
+      ['/filmed', 'สงสัยว่าโดนแอบถ่าย', 'Think someone filmed you?']
     ]],
     ['จักรวาล', 'Universe', [
       ['/?tab=universe', 'จักรวาลการตัดสินใจของคุณ', 'Your decision universe'],

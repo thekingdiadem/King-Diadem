@@ -3583,6 +3583,14 @@ def _compose(text: str, route: str = "general", voice_mode: str = "lyla",
     tag = "\n· ตอบจากสมการของระบบ — ไม่ได้ใช้ AI" if footer else ""
     t = text.lower()
 
+    # ── โดนแอบถ่าย 7 แบบ (core/image_abuse.py): สั้นแบบคุยกัน — ทำตอนนี้อย่างเดียว เหตุผล และถาม 1 ข้อ
+    # เดิมเข้าหัวข้อขู่ปล่อยคลิป คนที่โดนถ่ายในห้องน้ำจึงได้ "ไม่จ่ายเงิน" ทั้งที่ไม่มีใครเรียกเงิน
+    if not a["crisis"] and detect_lang(text) == "th":
+        from core.image_abuse import kind as _filmed_kind, reply_th as _filmed_reply
+        _fk = _filmed_kind(text)
+        if _fk and _fk != "threat":      # ถูกขู่ใช้คำตอบหัวข้อขู่ปล่อยคลิปเดิม ซึ่งครบอยู่แล้ว
+            return _filmed_reply(_fk, status_line(a, "th"), sign, tag)
+
     # ── ภาษาเวียดนาม: เหตุ 20 อย่าง (core/first_aid_intl.VI_EVENTS) — ตอบตามชนิดเหตุ พร้อมขั้นเฉพาะเรื่อง
     # เดิม "Cháy nhà" ได้คำตอบภาษาสเปน "Bị kẹt trong thang máy" ได้ภาษาโยรูบา และแก๊สรั่ว/ลิฟต์ค้างได้แค่ "เล่าเรื่องเป็นประโยคเดียว"
     if not a["crisis"]:

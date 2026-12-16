@@ -1,7 +1,7 @@
 """
 core/simple_pages.py — หน้าเว็บที่แค่ส่งไฟล์ HTML ใน static/ ให้ที่ URL สั้น (ไม่ต้องรู้จักบัญชี โควตา หรือ AI)
 
-/learn · /safe · /sky · /equations · /saturn · /universe
+/learn · /safe · /filmed · /sky · /equations · /saturn · /universe
 แยกออกจาก app.py ให้ไฟล์หลักเล็กลง · app.py include router นี้ ณ ตำแหน่งเดิม — URL และเนื้อหาเหมือนเดิมทุกอย่าง
 """
 from fastapi import APIRouter
@@ -20,6 +20,13 @@ async def safe_page():
     """หน้าฉุกเฉินแตะเดียว (static/safe.html): โทร 191/1669/1300 · ส่งตำแหน่งให้คนที่ไว้ใจ · ที่ที่มีคนใกล้ตัว
     ตำแหน่งอยู่ในเครื่องผู้ใช้ ไปถึงแค่แอปแผนที่หรือคนที่ผู้ใช้เลือกส่ง — เซิร์ฟเวอร์ไม่รู้"""
     return FileResponse("static/safe.html")
+
+
+@router.get("/filmed")
+async def filmed_page():
+    """สงสัยว่าโดนแอบถ่าย (static/filmed.html): ทำอะไรก่อน · 7 แบบที่เจอบ่อย · แจ้งที่ไหน · ขอให้ลบภาพ
+    ไม่มีฟอร์ม ไม่ส่งอะไรเข้าเซิร์ฟเวอร์ · แชตส่งลิงก์ /filmed#<แบบ> (core/image_abuse.py)"""
+    return FileResponse("static/filmed.html")
 
 
 @router.get("/sky")

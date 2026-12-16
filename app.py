@@ -2881,7 +2881,19 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
             route = _escalate_route(route, "risk")
         sig_ctx.append("[ผู้ใช้อาจถูกล่วงละเมิดทางเพศ: " + _LISTEN_GENTLY + " เชื่อเขา บอกว่าไม่ใช่ความผิดเขา ไม่ถามรายละเอียดเหตุการณ์ "
                        "ความปลอดภัยก่อน — 1300 (24 ชม.) · เด็ก 1387 · อันตรายตอนนี้ 191 · ถ้าเพิ่งเกิด ไปศูนย์พึ่งได้ (OSCC) ที่โรงพยาบาลรัฐภายใน 72 ชม.]")
-    if "sextortion" in k_topics:
+    # โดนแอบถ่าย 7 แบบ (core/image_abuse.py) — ขั้นตอนต่างกันจริง: ห้องน้ำไม่มีใครเรียกเงิน จึงไม่ใช้คำใบ้ "ไม่จ่าย" ของการขู่
+    # AI รู้ขั้นตอนครบแล้วอธิบายเองทีละขั้น (พี่คิง: ไม่ให้คนต้องอ่านมาก) · ข้อความสั้นที่ตอบต่อ ได้ขั้นถัดไป
+    try:
+        from core.image_abuse import kind as _filmed_kind, coach_hint as _filmed_hint, followup_kind as _filmed_next
+        _fk, _fk_next = _filmed_kind(user_input), False
+        if not _fk and not k_assess.get("crisis"):
+            _fk = _filmed_next(history, user_input)
+            _fk_next = bool(_fk)
+    except Exception:
+        _fk = None
+    if _fk:
+        sig_ctx.append(_filmed_hint(_fk, followup=_fk_next))
+    if (not _fk or _fk == "threat") and "sextortion" in k_topics:
         sig_ctx.append("[ผู้ใช้ถูกขู่ปล่อยคลิป/รูป แบล็กเมล์ หรือถูกแอบถ่าย: บอกว่าเขาไม่ผิด ไม่จ่ายเงิน ไม่ส่งรูปเพิ่ม เก็บหลักฐานก่อนบล็อก "
                        "แจ้ง 1441 หรือ thaipoliceonline.go.th · report บัญชีในแอป · StopNCII.org · อายุไม่ถึง 18 โทร 1387]")
     if any(x in k_topics for x in ("health_emergency", "first_aid", "missing", "drunk_drive")):

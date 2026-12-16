@@ -16,7 +16,7 @@ TAG = re.compile(r'<script src="/static/kd_nav\.js"[^>]*\bdefer\b[^>]*></script>
 
 # เส้นทาง → ไฟล์ที่วาดหน้านั้น (หน้าแรก "/" มีแถบของแอปเองอยู่แล้ว จึงไม่อยู่ในรายการนี้)
 PAGES = {
-    "/safe": "static/safe.html", "/guide": "static/guide.html", "/learn": "static/learn.html",
+    "/safe": "static/safe.html", "/filmed": "static/filmed.html", "/guide": "static/guide.html", "/learn": "static/learn.html",
     "/nearby": "static/nearby.html", "/food": "static/food.html",
     "/ask": "static/ask.html", "/kidney": "static/kidney.html", "/sky": "static/sky.html",
     "/universe": "static/king_diadem_universe.html",
