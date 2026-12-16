@@ -2492,7 +2492,7 @@ var Cosmos = (function(){
       $('#u-empty').classList.add('hide');
     }
   }
-  var U = $('#view-universe'), UI_SEL = '.u-top,#u-card,.u-legend,.u-empty';
+  var U = $('#view-universe'), UI_SEL = '.u-top,#u-card,.u-legend,.u-empty,#u-view';
   /* กลุ่มดาวของฉันเป็นฟ้านิ่ง — ไม่มีการลากหมุนฟ้าแล้ว (เดิมลากแล้วฟ้าหมุนตามนิ้ว ทำให้เวียนหัว) แตะดาวเพื่อดูเรื่องที่คุยได้เหมือนเดิม */
   function endDrag(){
     if(!cam.drag) return; var d = cam.drag; cam.drag = null; cam.idle = performance.now(); U.classList.remove('dragging');
@@ -2547,6 +2547,93 @@ var Cosmos = (function(){
     cinema: function(on){ CINEMA.on = !!on; CINEMA.t0 = performance.now(); kick(); },
     stats: function(){ return { live: PY_LIVE.length, py: PY.length }; }
   };
+})();
+
+/* มุมมองดาวในแท็บจักรวาล (บ้านหลังเดียว ขั้นที่ 3 · 16 ธ.ค. 2569)
+   เดิมหลุมดำ /saturn ท้องฟ้า /sky และระบบสุริยะเป็นหน้าแยก กดแล้วหลุดออกจากแอป · หลุมดำไม่มีทางเข้าจากแอปเลย
+   ตอนนี้เปิดในแท็บนี้ (iframe เว็บเดียวกัน · เซิร์ฟเวอร์ยอมให้ฝังเฉพาะ 3 หน้านี้ ดู core/http_guard.py) แถบล่างยังอยู่ กลับจักรวาลของฉันได้แตะเดียว
+   เอกลักษณ์: ลายดาวหมุนวง (star trails) แบบภาพถ่ายดาวหมุนของพี่คิง — ส่วนโค้งรอบขั้วฟ้า น้ำเงิน ม่วง ขาว แทรกดาวอุ่นบางดวง */
+var UView = (function(){
+  var V = $('#u-view'), D = $('#u-dock');
+  if(!V || !D) return { open: function(){}, close: function(){}, current: function(){ return null; } };
+  var F = $('#u-frame'), T = $('#u-trails'), cur = null;
+  var LOOK = {
+    saturn:  { x: .5,  y: .5,  n: 70, len: 1.1, lw: 1.1, seed: 11 },
+    sky:     { x: .82, y: -.1, n: 80, len: .7,  lw: 1,   seed: 23 },
+    planets: { x: .5,  y: .5,  n: 60, len: .8,  lw: 1,   seed: 37 }
+  };
+  var COL = ['#8ea6ff', '#b9a8ff', '#e6eaff', '#6f8dff', '#d8ccff'];
+  function trails(cv, o, scale){
+    var g = cv.getContext('2d'); if(!g) return;
+    var w = cv.width, h = cv.height, cx = w * o.x, cy = h * o.y, seed = o.seed;
+    var far = Math.hypot(Math.max(cx, w - cx), Math.max(cy, h - cy)), thick = w > 200 ? Math.min(devicePixelRatio || 1, 2) : 1;
+    function rnd(){ seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+    g.clearRect(0, 0, w, h); g.lineCap = 'round';
+    var n = Math.round(o.n * (scale || 1));
+    for(var i = 0; i < n; i++){
+      var r = (.08 + .92 * Math.sqrt(rnd())) * far, a = rnd() * Math.PI * 2, len = .12 + rnd() * o.len;
+      g.strokeStyle = rnd() < .07 ? '#ffd9a8' : COL[(rnd() * COL.length) | 0];
+      g.globalAlpha = .25 + rnd() * .65; g.lineWidth = o.lw * (.5 + rnd()) * thick;
+      g.beginPath(); g.arc(cx, cy, r, a, a + len); g.stroke();
+    }
+    g.globalAlpha = 1;
+  }
+  /* ดวงกลมของแต่ละมุมมอง: ลายดาวหมุน + สัญลักษณ์ของหน้านั้น */
+  function orb(cv, k){
+    trails(cv, LOOK[k]);
+    var g = cv.getContext('2d'); if(!g) return; var w = cv.width, h = cv.height;
+    if(k === 'saturn'){                                     // หลุมดำ: แกนมืด วงแหวนทอง
+      g.fillStyle = '#000'; g.beginPath(); g.arc(w/2, h/2, w*.17, 0, Math.PI*2); g.fill();
+      g.strokeStyle = '#e8cc7a'; g.lineWidth = 2.4; g.beginPath(); g.ellipse(w/2, h/2, w*.33, h*.1, -.35, 0, Math.PI*2); g.stroke();
+    } else if(k === 'sky'){                                 // ท้องฟ้าคืนนี้: สันเขามืดใต้ฟ้าหมุน
+      g.fillStyle = '#05040a'; g.beginPath(); g.moveTo(0, h);
+      [[0,.78],[.2,.7],[.38,.76],[.55,.6],[.72,.66],[.88,.56],[1,.62]].forEach(function(p){ g.lineTo(p[0]*w, p[1]*h); });
+      g.lineTo(w, h); g.closePath(); g.fill();
+    } else {                                                 // ระบบสุริยะ: ดวงอาทิตย์อุ่นกลางวง
+      var gr = g.createRadialGradient(w/2, h/2, 0, w/2, h/2, w*.16);
+      gr.addColorStop(0, '#fff3d6'); gr.addColorStop(.5, '#ffd9a8'); gr.addColorStop(1, 'rgba(255,217,168,0)');
+      g.fillStyle = gr; g.beginPath(); g.arc(w/2, h/2, w*.16, 0, Math.PI*2); g.fill();
+    }
+  }
+  $$('#u-dock .u-port').forEach(function(a){ var c = a.querySelector('canvas'); if(c) orb(c, a.dataset.uv); });
+  function stage(k){
+    var r = T.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2), o = LOOK[k];
+    T.width = Math.max(1, Math.round(r.width * dpr)); T.height = Math.max(1, Math.round(r.height * dpr));
+    T.style.transformOrigin = (o.x * 100) + '% ' + (o.y * 100) + '%';
+    trails(T, o, 5);
+  }
+  function open(k){
+    var a = D.querySelector('[data-uv="' + k + '"]'); if(!a) return;
+    if(cur !== k){
+      cur = k; $('#u-view-name').textContent = a.textContent.trim();
+      $('#u-pop').href = a.getAttribute('href');
+      F.classList.remove('ready'); V.classList.add('loading');
+      F.src = a.getAttribute('href');
+    }
+    V.classList.remove('hide'); document.body.dataset.uview = k;
+    $$('#u-dock .u-port').forEach(function(x){ if(x === a) x.setAttribute('aria-current', 'true'); else x.removeAttribute('aria-current'); });
+    stage(k); Cosmos.setView('embed');                     // ฟ้าของจักรวาลหยุดวาดระหว่างดูมุมมองดาว ประหยัดแบต
+    $('#u-back').focus();
+  }
+  /* quiet = ออกจากแท็บจักรวาลไปแท็บอื่น (setView จัดการฟ้าเอง) */
+  function close(quiet){
+    if(!cur) return;
+    var k = cur; cur = null;
+    V.classList.add('hide'); V.classList.remove('loading'); F.classList.remove('ready');
+    F.src = 'about:blank';                                  // หยุดหน้าในกรอบ ไม่ให้วิ่งอยู่เบื้องหลัง
+    document.body.removeAttribute('data-uview');
+    $$('#u-dock .u-port').forEach(function(x){ x.removeAttribute('aria-current'); });
+    if(!quiet){ Cosmos.setView('universe'); var a = D.querySelector('[data-uv="' + k + '"]'); if(a) a.focus(); }
+  }
+  F.addEventListener('load', function(){ if(cur){ V.classList.remove('loading'); F.classList.add('ready'); } });
+  D.addEventListener('click', function(e){
+    var a = e.target.closest('.u-port'); if(!a) return;
+    if(e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1) return;   // เปิดแท็บใหม่ ปล่อยให้เป็นลิงก์ปกติ
+    e.preventDefault(); open(a.dataset.uv);
+  });
+  $('#u-back').addEventListener('click', function(){ close(); });
+  addEventListener('keydown', function(e){ if(e.key === 'Escape' && cur && curView === 'universe') close(); });
+  return { open: open, close: close, current: function(){ return cur; } };
 })();
 
 /* โลโก้ในแถบข้าง: ชิ้นจิ๊กซอว์ 5 ชิ้นที่ต่อกัน วาดด้วยโค้ด */
@@ -3796,6 +3883,7 @@ function setView(v){
   if(v === 'system') buildSystem();
   if(v === 'chat') scrollBottom();
   document.body.dataset.view = v;
+  if(v !== 'universe') UView.close(true);                  // ออกจากแท็บจักรวาล ปิดมุมมองดาวด้วย (หน้าในกรอบไม่วิ่งค้าง)
   updateVeil(); Cosmos.setView(v);
   if(window.KD_galaxy){ if(v === 'universe') KD_galaxy.pause(); else { KD_galaxy.resume(); KD_galaxy.refocus(); } }
 }
@@ -3824,6 +3912,8 @@ addEventListener('keydown', function(e){ if(e.key === 'Escape') closeDrawer(); }
   renderAll();
   var qs = new URLSearchParams(location.search), tab = qs.get('tab');
   setView(VIEW_TITLE[tab] ? tab : 'chat');
+  // ?tab=universe&view=sky — เปิดมุมมองดาวตรงจากลิงก์ (เมนูกลาง · ลิงก์ที่แชร์)
+  if(tab === 'universe' && /^(saturn|sky|planets)$/.test(qs.get('view') || '')) UView.open(qs.get('view'));
   if(qs.get('payment') === 'success') toast('ชำระเงินสำเร็จ — เครดิตจะเข้าหลัง Stripe ยืนยันรายการ', false, 7000);
   if(qs.get('payment') === 'cancel') toast('ยกเลิกการชำระเงินแล้ว', false, 5000);
   // ?ask= (จากจุดภัยบนลูกโลก "ฉันอยู่แถวนี้"): เติมข้อความไว้ให้ในช่องพิมพ์ — ผู้ใช้กดส่งเอง ระบบไม่ส่งแทน

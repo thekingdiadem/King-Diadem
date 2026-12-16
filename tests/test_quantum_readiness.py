@@ -9,10 +9,11 @@ PY = [p for p in ROOT.rglob("*.py") if not SKIP & set(p.relative_to(ROOT).parts)
 
 
 def test_no_asymmetric_crypto_in_app_code():
-    """โค้ดเราใช้แต่ hash/HMAC/PBKDF2 ซึ่งควอนตัมไม่ทำให้แตก — จุดเสี่ยงควอนตัมมีที่เดียวคือ TLS ของผู้ให้บริการโฮสต์"""
+    """รหัสผ่าน ลายเซ็น และบันทึกของเราใช้แต่ hash/HMAC/PBKDF2 ซึ่งควอนตัมไม่ทำให้แตก — มีกุญแจ ECC ที่เดียวคือแจ้งเตือน Web Push"""
     bad = re.compile(r"^\s*(?:import|from)\s+(rsa|ecdsa|Crypto|cryptography|nacl|jwt|OpenSSL)\b", re.M)
-    hits = [str(p.relative_to(ROOT)) for p in PY if bad.search(p.read_text(encoding="utf-8", errors="ignore"))]
-    assert hits == [], hits
+    hits = [p.relative_to(ROOT).as_posix() for p in PY if bad.search(p.read_text(encoding="utf-8", errors="ignore"))]
+    # ข้อยกเว้นเดียว: Web Push ที่มาตรฐานเบราว์เซอร์บังคับ ECC (เจ้าของอนุมัติ · อธิบายไว้ใน SECURITY/QUANTUM_READINESS.md)
+    assert hits in ([], ["core/push_alerts.py"]), hits
     # เฉพาะไลบรารีที่เราเลือกใช้เอง — ส่วนท้ายไฟล์เป็นตัวที่ไลบรารีอื่นดึงมา (ล็อกไว้กันพังตอน deploy ไม่ได้เรียกใช้ตรง)
     req = (ROOT / "requirements.txt").read_text(encoding="utf-8").lower().split("# ── ไลบรารีที่ตัวข้างบนดึงมาเอง")[0]
     assert not re.search(r"^(cryptography|pyjwt|rsa|ecdsa|pynacl)\b", req, re.M)

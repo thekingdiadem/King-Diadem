@@ -1797,3 +1797,34 @@ dialog .btn{min-width:var(--tap)}
 .tool-grid .tool-tile span{font-size:var(--fs-xs);line-height:1.45;color:var(--ink-2)}
 .tool-grid .tool-tile:hover,.tool-grid .tool-tile:focus-visible{border-color:var(--focus)}
 @media (max-width:360px){.tool-grid{grid-template-columns:1fr}}
+
+/* มุมมองดาวในแท็บจักรวาล (บ้านหลังเดียว ขั้นที่ 3) — หลุมดำ ท้องฟ้าคืนนี้ ระบบสุริยะ เปิดในแท็บนี้ ไม่ต้องออกจากแอป
+   เอกลักษณ์: ดวงกลมแต่ละดวงเป็นลายดาวหมุนวง (star trails) แบบภาพถ่ายดาวหมุนของพี่คิง วาดด้วยโค้ดใน app.js
+   ฟ้ามืดคงที่ทุกธีม เพราะเป็นท้องฟ้าจริง · ระหว่างรอหน้าโหลด ฟ้าหมุนช้าๆ (ปิดเมื่อผู้ใช้ลดการเคลื่อนไหว) · สีจากชุด TIMELESS ทั้งหมด */
+.u-dock{flex-basis:100%;display:flex;gap:var(--sp-2);overflow-x:auto;scrollbar-width:none;padding:2px 2px 6px;margin:0 -2px}
+.u-dock::-webkit-scrollbar{display:none}
+.u-port{flex:0 0 auto;display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:4px 16px 4px 4px;border:1px solid var(--line-2);border-radius:var(--r-pill);
+  background:linear-gradient(180deg,var(--glass),var(--bg));color:var(--ink);text-decoration:none;font-size:13.5px;font-weight:500;letter-spacing:.02em;
+  transition:border-color .3s ease,box-shadow .3s ease}
+.u-orb{flex:none;width:44px;height:44px;border-radius:50%;background:var(--bg);box-shadow:0 0 0 1px var(--line-2),0 0 18px -6px var(--vega)}
+.u-port:hover,.u-port:focus-visible{border-color:var(--vega);box-shadow:0 0 24px -10px var(--vega)}
+.u-port:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.u-view{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;background:var(--bg);touch-action:auto;cursor:auto}
+@media (max-width:899px){ .u-view{bottom:calc(var(--tab-h) + var(--sab) + 8px)} }
+.u-view.hide{display:none}
+.u-view-h{display:flex;align-items:center;gap:var(--sp-2);min-height:56px;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--glass)}
+.u-view-h b{flex:1;min-width:0;text-align:center;font-weight:500;font-size:14px;letter-spacing:.14em;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.u-back,.u-pop{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line-2);border-radius:var(--r-pill);
+  background:var(--glass);color:var(--ink);font-size:13px;text-decoration:none;cursor:pointer;white-space:nowrap}
+.u-back:hover,.u-pop:hover,.u-back:focus-visible,.u-pop:focus-visible{border-color:var(--vega)}
+.u-back:focus-visible,.u-pop:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.u-stage{position:relative;flex:1;min-height:0;overflow:hidden;background:radial-gradient(120% 90% at 50% 110%,var(--c-pkg) 0,var(--bg) 60%)}
+.u-trails{position:absolute;inset:0;width:100%;height:100%}
+.u-view.loading .u-trails{animation:u-turn 26s linear infinite alternate}
+@keyframes u-turn{to{transform:rotate(10deg)}}
+.u-wait{position:absolute;left:0;right:0;bottom:16%;margin:0;text-align:center;font-size:12.5px;letter-spacing:.24em;color:var(--ink-2)}
+.u-view:not(.loading) .u-wait{display:none}
+#u-frame{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;background:transparent;transition:opacity .6s ease}
+#u-frame.ready{opacity:1}
+@media (prefers-reduced-motion:reduce){ .u-view .u-trails{animation:none} #u-frame{transition:none} }
+html.kd-calm .u-view .u-trails{animation:none}
