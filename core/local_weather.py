@@ -173,7 +173,7 @@ def parse_places(d: dict) -> list:
     return out
 
 
-GEO_LANGS = {"th", "en", "ja", "zh", "ko", "es", "vi"}
+GEO_LANGS = {"th", "en", "ja", "zh", "ko", "es", "vi", "my", "lo", "km", "hi", "id", "ar"}
 
 
 def places(q: str, lang: str = "th", get=None) -> tuple[bool, list]:

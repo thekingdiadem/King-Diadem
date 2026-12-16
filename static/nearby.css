@@ -26,7 +26,7 @@ button:disabled{opacity:.45;cursor:default}
 .privacy{font-size:.85rem;color:var(--dim);margin:10px 0 0}
 .places{list-style:none;padding:0;margin:10px 0 0}
 .places li{margin:6px 0}
-.places button{width:100%;text-align:left;border-radius:12px;color:var(--txt);border-color:var(--line)}
+.places button{width:100%;text-align:start;border-radius:12px;color:var(--txt);border-color:var(--line)}
 .places small{color:var(--dim);display:block;font-size:.82rem}
 #status{min-height:1.6em;margin:8px 0;color:var(--dim)}
 #status.err{color:var(--err)}
@@ -38,15 +38,16 @@ button:disabled{opacity:.45;cursor:default}
 .lv-warn{border-color:var(--warn)} .lv-warn .badge{background:var(--warn)}
 .lv-danger{border-color:var(--danger)} .lv-danger .badge{background:var(--danger)}
 .lv-unknown{border-color:var(--dim)} .lv-unknown .badge{background:var(--dim)}
-.haz{border-left-width:5px}
+.haz{border-inline-start-width:5px}
 .haz h3{margin:0;font-size:1rem}
 .haz .meta{color:var(--dim);font-size:.88rem;margin:2px 0 6px}
-.haz ul{margin:6px 0 0;padding-left:1.2em}
-.haz.lv-watch{border-left-color:var(--watch)} .haz.lv-warn{border-left-color:var(--warn)} .haz.lv-danger{border-left-color:var(--danger)}
-#choices{margin:0;padding-left:1.2em}
-#hotlines a{display:inline-block;margin:4px 14px 4px 0;font-weight:600}
+.haz ul{margin:6px 0 0;padding-inline-start:1.2em}
+.haz.lv-watch{border-inline-start-color:var(--watch)} .haz.lv-warn{border-inline-start-color:var(--warn)} .haz.lv-danger{border-inline-start-color:var(--danger)}
+#choices{margin:0;padding-inline-start:1.2em}
+#hotlines a{display:inline-block;margin-block:4px;margin-inline:0 14px;font-weight:600}
 .watch{display:flex;gap:10px;align-items:flex-start}
 .watch input{width:20px;height:20px;margin-top:4px;flex:none}
 #trip-out .verdict{margin-top:12px;padding:10px 12px;border-radius:10px;border:1px solid var(--line)}
-#about ul{padding-left:1.2em;margin:0}
+#about ul{padding-inline-start:1.2em;margin:0}
+/* ซ้าย/ขวาใช้ค่าตามทิศภาษา (inline-start) — อาหรับเขียนขวาไปซ้าย */
 @media (prefers-reduced-motion:no-preference){.card{transition:border-color .3s}}
