@@ -1129,6 +1129,60 @@ async def post_answer_report(request: Request, data: dict):
     return r if r.get("ok") else JSONResponse(r, status_code=400)
 
 
+# ── ให้ระบบทักผู้ใช้เองเมื่อมีแผ่นดินไหว/ภัยใหญ่ใกล้ตัว (Web Push · core/push_alerts.py) ──────────────────
+# ผู้ใช้กดเปิดในหน้า /nearby → เก็บแค่ช่อง 0.1° + ที่อยู่ส่งของเบราว์เซอร์ ไม่ผูกบัญชี · กดปิด = ลบทันที
+# รอบเทียบภัย: GitHub Actions ปลุก POST /api/push/tick ทุก 5 นาที (Render ฟรีหลับ) · ยิงถี่กว่า 60 วิ ระบบข้ามเอง
+@app.get("/api/push/key")
+async def get_push_key():
+    from core import push_alerts
+    if not push_alerts.ENABLED:
+        return {"ok": True, "enabled": False}
+    try:
+        key = await run_in_threadpool(push_alerts.public_key)
+    except Exception as e:
+        print(f"⚠ push key: {type(e).__name__}")
+        return {"ok": True, "enabled": False}
+    return {"ok": True, "enabled": True, "key": key}
+
+
+@app.post("/api/push/subscribe")
+async def post_push_subscribe(request: Request, data: dict):
+    if not _rate_check("push|" + _client_ip(request)):
+        return JSONResponse({"ok": False, "error": "rate_limited"}, status_code=429)
+    from core import push_alerts
+    if not push_alerts.ENABLED:
+        return JSONResponse({"ok": False, "error": "off"}, status_code=503)
+    data = data if isinstance(data, dict) else {}
+    lang = _nearby_lang(data)
+    r = await run_in_threadpool(push_alerts.subscribe, data.get("sub"), data.get("lat"), data.get("lon"),
+                                data.get("kinds"), lang)
+    if not r.get("ok"):
+        return JSONResponse(r, status_code=400)
+    code = await run_in_threadpool(push_alerts.send_confirm, data.get("sub"), lang)   # ข้อความแรก = ทดสอบว่าถึงเครื่องจริง
+    return {**r, "test_sent": 200 <= code < 300}
+
+
+@app.post("/api/push/unsubscribe")
+async def post_push_unsubscribe(request: Request, data: dict):
+    if not _rate_check("push|" + _client_ip(request)):
+        return JSONResponse({"ok": False, "error": "rate_limited"}, status_code=429)
+    from core import push_alerts
+    data = data if isinstance(data, dict) else {}
+    removed = await run_in_threadpool(push_alerts.unsubscribe, data.get("endpoint"))
+    return {"ok": True, "removed": removed}
+
+
+@app.post("/api/push/tick")
+async def post_push_tick():
+    """ไม่ต้องใช้รหัสลับ: หนึ่งรอบแค่เทียบภัยแล้วส่งเหตุที่ยังไม่เคยส่ง · ยิงรัวก็ได้แค่ "too_soon" """
+    from core import push_alerts
+    try:
+        return await run_in_threadpool(push_alerts.tick)
+    except Exception as e:
+        print(f"⚠ push tick: {type(e).__name__}")
+        return JSONResponse({"ok": False, "error": "tick_failed"}, status_code=500)
+
+
 # ── หน้า /nearby: เตือนภัยตรงจุดที่ผู้ใช้อยู่ หรือกำลังจะไป (core/geo_risk.py) ─────────────────────────
 # ตำแหน่งปัดเป็นช่อง 0.1° ก่อนใช้ · ไม่บันทึกลงฐานข้อมูล · ไม่พิมพ์ลง log · ใช้ได้โดยไม่ต้องล็อกอินและไม่มี AI
 @app.get("/nearby")

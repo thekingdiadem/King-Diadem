@@ -65,3 +65,29 @@ self.addEventListener('fetch', function (e) {
     })
   );
 });
+
+/* ── แจ้งเตือนภัยใกล้ตัว (Web Push · core/push_alerts.py) ───────────────────────────────
+   เซิร์ฟเวอร์ส่ง {title, body, url, tag} มาแบบเข้ารหัส · เปิดได้เฉพาะลิงก์ในเว็บเราเอง (กันลิงก์ข้ามโดเมน) */
+self.addEventListener('push', function (e) {
+  var d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (_) { d = {}; }
+  var title = String(d.title || 'KING DIADEM').slice(0, 120);
+  e.waitUntil(self.registration.showNotification(title, {
+    body: String(d.body || '').slice(0, 300),
+    tag: String(d.tag || 'kd-alert').slice(0, 120),
+    icon: '/static/icons/icon-192.png',
+    badge: '/static/icons/favicon-48.png',
+    data: { url: (typeof d.url === 'string' && d.url.charAt(0) === '/' && d.url.charAt(1) !== '/') ? d.url : '/nearby' }
+  }));
+});
+
+self.addEventListener('notificationclick', function (e) {
+  e.notification.close();
+  var target = new URL((e.notification.data && e.notification.data.url) || '/nearby', self.location.origin).href;
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (list) {
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].url === target && 'focus' in list[i]) return list[i].focus();
+    }
+    return self.clients.openWindow(target);
+  }));
+});

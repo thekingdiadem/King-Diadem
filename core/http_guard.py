@@ -50,7 +50,7 @@ _CSP_SCRIPT = ("script-src 'self' " + " ".join(_inline_script_hashes())).strip()
 _SECURITY_HEADERS = [
     (b"x-content-type-options", b"nosniff"),
     (b"referrer-policy", b"strict-origin-when-cross-origin"),
-    (b"x-frame-options", b"DENY"),          # ไม่มีหน้าไหนต้องถูกฝังใน iframe — กัน clickjacking
+    (b"x-frame-options", b"DENY"),          # ห้ามฝังใน iframe — กัน clickjacking (ยกเว้นมุมมองดาว 3 หน้า ฝังได้เฉพาะเว็บเรา ดู _EMBEDDABLE)
     # บังคับ HTTPS หนึ่งปี — กันคนในเครือข่ายเดียวกัน (Wi-Fi สาธารณะ) ดักคุกกี้ตอนพิมพ์ http://
     (b"strict-transport-security", b"max-age=31536000; includeSubDomains"),
     # ไม่มีหน้าไหนใช้กล้อง ไมค์ หรือการชำระเงินในเบราว์เซอร์ (Stripe เปิดหน้าของ Stripe เอง)
@@ -71,6 +71,25 @@ _SECURITY_HEADERS = [
      b"worker-src 'self'; manifest-src 'self'; "
      b"object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"),
 ]
+
+# หน้าที่แท็บจักรวาลฝังเป็นมุมมองดาว (บ้านหลังเดียว ขั้นที่ 3) — ยอมให้ฝังได้เฉพาะในเว็บเราเอง (SAMEORIGIN · frame-ancestors 'self')
+# หน้าอื่นทั้งหมดยังห้ามฝังเหมือนเดิม (DENY · 'none') · เว็บอื่นเอา 3 หน้านี้ไปฝังเพื่อหลอกให้กดยังทำไม่ได้
+_EMBEDDABLE = frozenset({"/saturn", "/static/black_saturn.html", "/sky", "/static/sky.html", "/static/planets.html"})
+
+
+def _embed_version(k: bytes, v: bytes) -> bytes:
+    if k == b"x-frame-options":
+        return b"SAMEORIGIN"
+    if k == b"content-security-policy":
+        return v.replace(b"frame-ancestors 'none'", b"frame-ancestors 'self'")
+    return v
+
+
+_EMBED_HEADERS = [(k, _embed_version(k, v)) for k, v in _SECURITY_HEADERS]
+
+
+def _headers_for(path: str):
+    return _EMBED_HEADERS if path.rstrip("/") in _EMBEDDABLE else _SECURITY_HEADERS
 
 
 def _body_limit(path: str) -> int:
@@ -121,10 +140,10 @@ class BodyLimitMiddleware:
             if message["type"] == "http.response.start":
                 started = True
                 have = {k.lower() for k, _ in message.get("headers", [])}
-                extra = [(k, v) for k, v in _SECURITY_HEADERS if k not in have]
+                path = scope.get("path", "")
+                extra = [(k, v) for k, v in _headers_for(path) if k not in have]
                 # หน้าแรกแยกเป็น index.html + app.css + app.js — ให้เบราว์เซอร์เช็กเวอร์ชันทุกครั้ง (ได้ 304 ถ้าไม่เปลี่ยน)
                 # กัน deploy ใหม่แล้วได้ index.html ใหม่คู่ app.js เก่าที่ค้างในแคช
-                path = scope.get("path", "")
                 if path.startswith("/static/") and b"cache-control" not in have:
                     if scope.get("query_string", b"").startswith(b"v=") and path.endswith((".js", ".css")):
                         extra.append((b"cache-control", b"public, max-age=31536000, immutable"))

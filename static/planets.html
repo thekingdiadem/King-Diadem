@@ -29,7 +29,7 @@ button,a{font:inherit;color:inherit}
 button{background:none;border:0;cursor:pointer;padding:0}
 .top{position:fixed;top:calc(16px + env(safe-area-inset-top));left:18px;right:18px;display:flex;justify-content:space-between;align-items:center;z-index:3}
 .brand{font:500 12px/1 var(--d);letter-spacing:.32em;color:var(--ink-2);text-decoration:none}
-body.kdn-on .top .brand{visibility:hidden}
+body.kdn-on .top .brand,body.kdn-embed .top .brand{visibility:hidden}
 .count{font:500 12px/1 var(--d);letter-spacing:.2em;color:var(--ink-3)}
 .panel{position:fixed;z-index:2;left:clamp(18px,6vw,84px);top:50%;transform:translateY(-50%);width:min(440px,42vw);
   transition:opacity .45s ease,transform .45s ease}
@@ -65,6 +65,7 @@ dd{margin:0;color:var(--ink)}
 }
 @media (prefers-reduced-motion:reduce){.panel{transition:none}}
 </style>
+<link rel="stylesheet" href="/static/kd-look.css">
 </head>
 <body>
 <canvas id="gl" aria-hidden="true"></canvas>

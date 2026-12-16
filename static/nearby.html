@@ -18,6 +18,7 @@
 <link rel="canonical" href="https://king-diadem.onrender.com/nearby">
 <link rel="icon" href="/static/icons/favicon-48.png" sizes="48x48" type="image/png">
 <link rel="stylesheet" href="/static/nearby.css">
+<link rel="stylesheet" href="/static/kd-look.css">
 </head>
 <body>
 <main>
@@ -66,6 +67,17 @@
   <div class="card">
     <label class="watch"><input type="checkbox" id="watch"> <span data-t="watch">เช็กซ้ำให้ทุก 15 นาทีระหว่างเปิดหน้านี้ไว้</span></label>
     <p class="dim small" data-t="watch_note">ถ้าระดับภัยสูงขึ้น หน้าจะแจ้งเตือน (ต้องเปิดหน้านี้ไว้ ระบบไม่ส่งแจ้งเตือนตอนปิดหน้า)</p>
+  </div>
+
+  <div class="card" id="push-box">
+    <h2 data-t="push_h">ให้ระบบทักเมื่อมีภัยใกล้คุณ</h2>
+    <p class="dim" data-t="push_lead">มีแผ่นดินไหวที่รู้สึกได้ หรือพายุ น้ำท่วม ไฟป่า ระดับส้มหรือแดงใกล้ช่องตำแหน่งนี้ ระบบจะส่งแจ้งเตือนเข้าเครื่อง แม้ปิดหน้านี้แล้ว</p>
+    <div class="row">
+      <button type="button" id="push-on" class="primary">เปิดแจ้งเตือน</button>
+      <button type="button" id="push-off" data-t="push_off" hidden>ปิดแจ้งเตือน</button>
+    </div>
+    <p class="small" id="push-status" role="status" aria-live="polite"></p>
+    <p class="dim small" data-t="push_note">แจ้งหลังเกิดแล้ว ไม่ใช่เตือนล่วงหน้า และอาจช้าหลายนาที · เก็บแค่ช่องตำแหน่งราว 11 กม. ไม่ผูกบัญชี กดปิดแล้วลบทันที</p>
   </div>
 </section>
 

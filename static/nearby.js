@@ -15,6 +15,7 @@
       trip_lead: 'พิมพ์ปลายทาง แล้วดูว่าที่นั่นมีภัยที่ที่นี่ไม่มีไหม', trip_ph: 'ปลายทาง เช่น ภูเก็ต',
       watch: 'เช็กซ้ำให้ทุก 15 นาทีระหว่างเปิดหน้านี้ไว้',
       watch_note: 'ถ้าระดับภัยสูงขึ้น หน้าจะแจ้งเตือน (ต้องเปิดหน้านี้ไว้ ระบบไม่ส่งแจ้งเตือนตอนปิดหน้า)',
+      push_h: 'ให้ระบบทักเมื่อมีภัยใกล้คุณ', push_lead: 'มีแผ่นดินไหวที่รู้สึกได้ หรือพายุ น้ำท่วม ไฟป่า ระดับส้มหรือแดงใกล้ช่องตำแหน่งนี้ ระบบจะส่งแจ้งเตือนเข้าเครื่อง แม้ปิดหน้านี้แล้ว', push_on: 'เปิดแจ้งเตือน', push_update: 'ใช้ตำแหน่งนี้แทน', push_off: 'ปิดแจ้งเตือน', push_note: 'แจ้งหลังเกิดแล้ว ไม่ใช่เตือนล่วงหน้า และอาจช้าหลายนาที · เก็บแค่ช่องตำแหน่งราว 11 กม. ไม่ผูกบัญชี กดปิดแล้วลบทันที', push_ios: 'บน iPhone: กดแชร์ แล้ว "เพิ่มไปยังหน้าจอโฮม" เปิดจากไอคอนนั้น แล้วกลับมาหน้านี้ (ต้อง iOS 16.4 ขึ้นไป)', push_unsupported: 'เบราว์เซอร์นี้ยังรับแจ้งเตือนจากเว็บไม่ได้', push_denied: 'เครื่องยังไม่อนุญาตให้แจ้งเตือน เปิดได้ในการตั้งค่าของเบราว์เซอร์', push_done: 'เปิดแล้ว ส่งข้อความทดสอบเข้าเครื่องแล้ว', push_done_quiet: 'เปิดแล้ว แต่ข้อความทดสอบยังไม่ถึงเครื่อง ลองกดใหม่อีกครั้ง', push_offed: 'ปิดแล้ว ลบช่องตำแหน่งออกจากระบบแล้ว', push_unavailable: 'ตอนนี้ระบบแจ้งเตือนปิดอยู่',
       about_h: 'ข้อมูลมาจากไหน',
       src_weather: 'ความร้อน ฝน ลม ฟ้าคะนอง ฝุ่น PM2.5: พยากรณ์ 24 ชม. จาก Open-Meteo',
       src_quake: 'แผ่นดินไหว: USGS (และชินโดะจาก JMA ในญี่ปุ่น) ย้อนหลัง 24 ชม.',
@@ -62,6 +63,7 @@
       trip_lead: 'Type your destination to see hazards there that you do not have here', trip_ph: 'Destination, e.g. Phuket',
       watch: 'Re-check every 15 minutes while this page is open',
       watch_note: 'If the level rises, the page alerts you (the page must stay open — no alerts are sent when it is closed)',
+      push_h: 'Get a message when danger is near', push_lead: 'If a felt earthquake, or an orange or red storm, flood or wildfire alert happens near this area, you get a notification, even with this page closed', push_on: 'Turn on alerts', push_update: 'Use this location instead', push_off: 'Turn off alerts', push_note: 'Sent after it happens, not an early warning, and may be several minutes late · Only an ~11 km area is kept, with no account; turning off deletes it', push_ios: 'On iPhone: tap Share, then "Add to Home Screen", open from that icon and come back here (iOS 16.4 or later)', push_unsupported: 'This browser cannot receive web notifications yet', push_denied: 'Notifications are blocked; you can allow them in your browser settings', push_done: 'Alerts on. A test message was sent to this device', push_done_quiet: 'Alerts on, but the test message did not reach this device. Please try again', push_offed: 'Alerts off. Your area was deleted', push_unavailable: 'Alerts are switched off right now',
       about_h: 'Where the data comes from',
       src_weather: 'Heat, rain, wind, thunderstorms, PM2.5: 24-hour forecast from Open-Meteo',
       src_quake: 'Earthquakes: USGS (plus JMA shindo in Japan), last 24 hours',
@@ -131,6 +133,7 @@
     search_ph: '都市名を入力（例：チェンマイ）', search: '検索', privacy: '位置は約11kmの区画に丸めてから送信します。保存しません。ログイン不要。',
     choices_h: 'まだできること', hotlines_h: '緊急電話', trip_h: '出かけますか？', trip_lead: '行き先を入力すると、ここにはない危険を表示します', trip_ph: '行き先（例：プーケット）',
     watch: 'このページを開いている間、15分ごとに再確認', watch_note: '危険度が上がると通知します（ページを開いている間のみ）', about_h: 'データの出典',
+    push_h: '近くで危険があれば通知', push_lead: 'この地域の近くで体に感じる地震や、オレンジ・赤の台風・洪水・山火事警報があれば、ページを閉じていても通知します', push_on: '通知をオン', push_update: 'この場所に変更', push_off: '通知をオフ', push_note: '発生後のお知らせで、事前の警報ではありません。数分遅れることがあります · 保存するのは約11kmの区画だけ、アカウント不要、オフにすると削除', push_ios: 'iPhoneでは：共有→「ホーム画面に追加」、そのアイコンから開いてこのページへ（iOS 16.4以降）', push_unsupported: 'このブラウザはまだWeb通知に対応していません', push_denied: '通知がブロックされています。ブラウザの設定で許可できます', push_done: 'オンにしました。テスト通知を送りました', push_done_quiet: 'オンにしましたが、テスト通知が届きませんでした。もう一度お試しください', push_offed: 'オフにしました。区画を削除しました', push_unavailable: '現在、通知機能は停止中です',
     locating: '位置を確認中…', checking: '確認中…', searching: '検索中…', no_gps: 'このブラウザでは位置がわかりません。都市名を入力してください',
     gps_denied: '位置情報が許可されていません。都市名を入力してください', no_place: '見つかりません。県名や大きな都市名で試してください', failed: '今は確認できません。もう一度お試しください',
     busy: 'アクセスが多すぎます。少し待ってからお試しください',
@@ -177,6 +180,7 @@
     search_ph: '输入城市名，如 清迈', search: '搜索', privacy: '位置在发送前会四舍五入到约11公里的网格。不保存，无需登录。',
     choices_h: '你还能做什么', hotlines_h: '紧急电话', trip_h: '要出行吗？', trip_lead: '输入目的地，看看那里有没有这里没有的灾害', trip_ph: '目的地，如 普吉',
     watch: '页面打开期间每15分钟重新检查', watch_note: '等级升高时页面会提醒（页面需保持打开）', about_h: '数据来源',
+    push_h: '附近有危险时提醒我', push_lead: '此区域附近发生有感地震，或橙色、红色风暴、洪水、山火预警时，即使关闭此页面也会通知你', push_on: '开启提醒', push_update: '改用此位置', push_off: '关闭提醒', push_note: '发生后才通知，不是提前预警，可能延迟数分钟 · 只保存约11公里的区域，无需账号，关闭即删除', push_ios: 'iPhone：点分享→“添加到主屏幕”，从该图标打开后回到此页（需 iOS 16.4 及以上）', push_unsupported: '此浏览器暂不支持网页通知', push_denied: '通知已被阻止，可在浏览器设置中允许', push_done: '已开启，已向此设备发送测试通知', push_done_quiet: '已开启，但测试通知未送达此设备，请再试一次', push_offed: '已关闭，区域已删除', push_unavailable: '提醒功能目前已关闭',
     locating: '正在定位…', checking: '正在检查…', searching: '正在搜索…', no_gps: '此浏览器无法定位，请输入城市名', gps_denied: '未获得位置权限，请输入城市名',
     no_place: '未找到，请试试省名或大城市', failed: '现在无法检查，请重试', busy: '检查太频繁，请稍后再试',
     lv_none: '未发现', lv_watch: '关注', lv_warn: '注意', lv_danger: '危险', lv_unknown: '未知',
@@ -222,6 +226,7 @@
     search_ph: '도시 이름 입력 (예: 치앙마이)', search: '검색', privacy: '위치는 약 11km 격자로 반올림한 뒤 보냅니다. 저장하지 않으며 로그인이 필요 없습니다.',
     choices_h: '아직 할 수 있는 것', hotlines_h: '긴급 전화', trip_h: '이동할 예정인가요?', trip_lead: '목적지를 입력하면 여기에는 없는 위험을 보여 줍니다', trip_ph: '목적지 (예: 푸껫)',
     watch: '이 페이지를 여는 동안 15분마다 다시 확인', watch_note: '위험 단계가 오르면 알려 줍니다 (페이지가 열려 있어야 함)', about_h: '데이터 출처',
+    push_h: '근처에 위험이 있으면 알림 받기', push_lead: '이 지역 근처에 느낄 수 있는 지진이나 주황·빨강 단계의 폭풍, 홍수, 산불 경보가 있으면 페이지를 닫아도 알림을 보냅니다', push_on: '알림 켜기', push_update: '이 위치로 변경', push_off: '알림 끄기', push_note: '발생 후 알림이며 사전 경보가 아니고 몇 분 늦을 수 있습니다 · 약 11km 구역만 저장, 계정 불필요, 끄면 삭제', push_ios: 'iPhone: 공유 → "홈 화면에 추가", 그 아이콘으로 연 뒤 이 페이지로 오세요 (iOS 16.4 이상)', push_unsupported: '이 브라우저는 아직 웹 알림을 받을 수 없습니다', push_denied: '알림이 차단되어 있습니다. 브라우저 설정에서 허용할 수 있습니다', push_done: '켜졌습니다. 테스트 알림을 보냈습니다', push_done_quiet: '켜졌지만 테스트 알림이 도착하지 않았습니다. 다시 시도해 주세요', push_offed: '꺼졌습니다. 구역을 삭제했습니다', push_unavailable: '지금은 알림 기능이 꺼져 있습니다',
     locating: '위치 찾는 중…', checking: '확인 중…', searching: '검색 중…', no_gps: '이 브라우저는 위치를 찾을 수 없습니다. 도시 이름을 입력하세요',
     gps_denied: '위치 권한이 없습니다. 도시 이름을 입력하세요', no_place: '찾을 수 없습니다. 도 이름이나 큰 도시로 시도하세요', failed: '지금은 확인할 수 없습니다. 다시 시도해 주세요',
     busy: '요청이 너무 많습니다. 잠시 후 다시 시도해 주세요',
@@ -268,6 +273,7 @@
     search_ph: 'Escribe una ciudad, p. ej. Chiang Mai', search: 'Buscar', privacy: 'Tu ubicación se redondea a una cuadrícula de ~11 km antes de enviarse. No se guarda. Sin registro.',
     choices_h: 'Lo que aún puedes hacer', hotlines_h: 'Números de emergencia', trip_h: '¿Vas a viajar?', trip_lead: 'Escribe tu destino para ver peligros que allí hay y aquí no', trip_ph: 'Destino, p. ej. Phuket',
     watch: 'Volver a revisar cada 15 minutos mientras la página esté abierta', watch_note: 'Si sube el nivel, la página te avisa (debe seguir abierta)', about_h: 'De dónde vienen los datos',
+    push_h: 'Recibe un aviso si hay peligro cerca', push_lead: 'Si hay un sismo perceptible o una alerta naranja o roja de tormenta, inundación o incendio cerca de esta zona, te llega un aviso aunque cierres la página', push_on: 'Activar avisos', push_update: 'Usar esta ubicación', push_off: 'Desactivar avisos', push_note: 'Se envía después de que ocurre, no es alerta temprana y puede tardar varios minutos · Solo se guarda una zona de ~11 km, sin cuenta; al desactivar se borra', push_ios: 'En iPhone: toca Compartir, luego "Añadir a pantalla de inicio", ábrelo desde ese icono y vuelve aquí (iOS 16.4 o posterior)', push_unsupported: 'Este navegador aún no recibe notificaciones web', push_denied: 'Las notificaciones están bloqueadas; puedes permitirlas en los ajustes del navegador', push_done: 'Avisos activados. Enviamos un mensaje de prueba', push_done_quiet: 'Avisos activados, pero el mensaje de prueba no llegó. Inténtalo de nuevo', push_offed: 'Avisos desactivados. Tu zona se borró', push_unavailable: 'Los avisos están desactivados por ahora',
     locating: 'Buscando tu ubicación…', checking: 'Revisando…', searching: 'Buscando…', no_gps: 'Este navegador no puede ubicarte — escribe una ciudad',
     gps_denied: 'No se dio permiso de ubicación — escribe una ciudad', no_place: 'Sin resultados. Prueba con una provincia o una ciudad grande.', failed: 'No se pudo revisar ahora. Inténtalo de nuevo.',
     busy: 'Demasiadas consultas. Espera un momento e inténtalo de nuevo.',
@@ -314,6 +320,7 @@
     search_ph: 'Nhập tên thành phố, ví dụ Chiang Mai', search: 'Tìm', privacy: 'Vị trí được làm tròn theo ô ~11 km trước khi gửi. Không lưu. Không cần đăng nhập.',
     choices_h: 'Bạn vẫn có thể làm gì', hotlines_h: 'Số khẩn cấp', trip_h: 'Sắp đi xa?', trip_lead: 'Nhập nơi đến để xem hiểm họa ở đó mà ở đây không có', trip_ph: 'Nơi đến, ví dụ Phuket',
     watch: 'Kiểm tra lại mỗi 15 phút khi trang đang mở', watch_note: 'Nếu mức độ tăng, trang sẽ báo (trang phải đang mở)', about_h: 'Nguồn dữ liệu',
+    push_h: 'Nhắn tôi khi có nguy hiểm gần đây', push_lead: 'Nếu có động đất cảm nhận được, hoặc cảnh báo cam hay đỏ về bão, lũ, cháy rừng gần khu vực này, bạn sẽ nhận thông báo kể cả khi đã đóng trang', push_on: 'Bật thông báo', push_update: 'Dùng vị trí này', push_off: 'Tắt thông báo', push_note: 'Gửi sau khi xảy ra, không phải cảnh báo sớm, có thể chậm vài phút · Chỉ lưu ô khu vực ~11 km, không cần tài khoản; tắt là xóa', push_ios: 'Trên iPhone: chạm Chia sẻ, chọn "Thêm vào MH chính", mở từ biểu tượng đó rồi quay lại trang này (iOS 16.4 trở lên)', push_unsupported: 'Trình duyệt này chưa nhận được thông báo web', push_denied: 'Thông báo đang bị chặn; bạn có thể cho phép trong cài đặt trình duyệt', push_done: 'Đã bật. Đã gửi tin thử đến máy này', push_done_quiet: 'Đã bật nhưng tin thử chưa đến máy. Hãy thử lại', push_offed: 'Đã tắt. Đã xóa khu vực của bạn', push_unavailable: 'Hiện tính năng thông báo đang tắt',
     locating: 'Đang tìm vị trí…', checking: 'Đang kiểm tra…', searching: 'Đang tìm…', no_gps: 'Trình duyệt này không tìm được vị trí — hãy nhập tên thành phố',
     gps_denied: 'Chưa cho phép vị trí — hãy nhập tên thành phố', no_place: 'Không tìm thấy. Thử tên tỉnh hoặc thành phố lớn.', failed: 'Hiện không kiểm tra được. Vui lòng thử lại.',
     busy: 'Quá nhiều lượt kiểm tra. Hãy đợi một chút rồi thử lại.',
@@ -518,12 +525,77 @@
     timer = setInterval(function () { if (here && !document.hidden) check(here, true); }, 15 * 60 * 1000);
   });
 
+  // ── ให้ระบบทักเมื่อมีภัยใกล้ตัว (Web Push · core/push_alerts.py) ──────────────────────────
+  // ส่งออกจากเครื่องแค่ช่อง 0.1° (here ถูกปัดแล้ว) + ที่อยู่ส่งของเบราว์เซอร์ · ปิด = ลบที่เซิร์ฟเวอร์ทันที
+  var pushOn = false;
+  function pushMsg(key) { $('push-status').textContent = key ? t(key) : ''; }
+  function pushUI(on) {
+    pushOn = on;
+    $('push-off').hidden = !on;
+    $('push-on').textContent = t(on ? 'push_update' : 'push_on');
+  }
+  function pushSupported() {
+    return window.isSecureContext && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+  }
+  function isIOS() { return /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
+  function swReady() {
+    return navigator.serviceWorker.register('/service-worker.js', { scope: '/' }).then(function () { return navigator.serviceWorker.ready; });
+  }
+  function keyBytes(b64) {
+    var s = (b64 + '===='.slice(0, (4 - b64.length % 4) % 4)).replace(/-/g, '+').replace(/_/g, '/');
+    var raw = atob(s), out = new Uint8Array(raw.length);
+    for (var i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+    return out;
+  }
+  function pushInit() {
+    pushUI(false);
+    if (!pushSupported()) {
+      $('push-on').disabled = true;
+      pushMsg(isIOS() ? 'push_ios' : 'push_unsupported');
+      return;
+    }
+    swReady().then(function (reg) { return reg.pushManager.getSubscription(); })
+      .then(function (s) { pushUI(!!s); }).catch(function () {});
+  }
+  $('push-on').addEventListener('click', function () {
+    if (!here || !pushSupported()) return;
+    var btn = this; btn.disabled = true; pushMsg('');
+    var perm = Notification.requestPermission();            // ต้องเรียกทันทีตอนกด (iPhone ไม่ให้ขอสิทธิ์นอกการกด)
+    Promise.resolve(perm).then(function (p) {
+      if (p !== 'granted') throw new Error('denied');
+      return Promise.all([fetch('/api/push/key').then(function (r) { return r.json(); }), swReady()]);
+    }).then(function (x) {
+      var key = x[0], reg = x[1];
+      if (!key.enabled || !key.key) throw new Error('off');
+      return reg.pushManager.getSubscription().then(function (s) {
+        return s || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(key.key) });
+      });
+    }).then(function (sub) {
+      return post('/api/push/subscribe', { sub: sub.toJSON(), lat: here.lat, lon: here.lon, lang: lang });
+    }).then(function (j) {
+      pushUI(true); pushMsg(j.test_sent ? 'push_done' : 'push_done_quiet');
+    }).catch(function (e) {
+      pushMsg(e.message === 'denied' ? 'push_denied' : e.message === 'off' ? 'push_unavailable' : e.message === 'busy' ? 'busy' : 'failed');
+    }).then(function () { btn.disabled = false; });
+  });
+  $('push-off').addEventListener('click', function () {
+    var btn = this; btn.disabled = true;
+    swReady().then(function (reg) { return reg.pushManager.getSubscription(); }).then(function (s) {
+      if (!s) return null;
+      return post('/api/push/unsubscribe', { endpoint: s.endpoint }).catch(function () {}).then(function () { return s.unsubscribe(); });
+    }).then(function () { pushUI(false); pushMsg('push_offed'); })
+      .catch(function () { pushMsg('failed'); })
+      .then(function () { btn.disabled = false; });
+  });
+
   $('lang').addEventListener('change', function () {
     lang = this.value;
     try { localStorage.setItem('kd_lang', lang); } catch (_) {}
     applyLang();
+    pushUI(pushOn);
     if (here) check(here, true);
   });
 
   applyLang();
+  pushInit();
 })();
