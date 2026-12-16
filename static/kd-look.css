@@ -1,0 +1,69 @@
+/* static/kd-look.css — หน้าตาเดียวของทุกหน้า (บ้านหลังเดียว · แผนจัดหน้าตา ขั้นที่ 1 · 15 ธ.ค. 2569)
+   เดิม 25 จาก 31 หน้าตั้งสีเอง: ทองมี 7 เฉด ตัวอักษรขาวมี 3 แบบ หัวข้อบางหน้าเป็น Cinzel บางหน้าเป็น Orbitron
+   พื้นหลังบางหน้าดำเรียบ บางหน้าไล่สี การ์ดและช่องกรอกมุมไม่เท่ากัน — เปิดหลายหน้าแล้วดูเหมือนคนละคนทำ
+   ไฟล์นี้โหลดเป็นอย่างสุดท้ายใน <head> ของทุกหน้า (ยกเว้นหน้าแรกกับ /static/kit.html ที่ใช้ app.css อยู่แล้ว
+   ท้องฟ้าจริง /sky ที่สีต้องไม่เพี้ยน และหน้าฉุกเฉิน /safe ที่ไม่แตะ) แล้วทำ 4 อย่าง:
+     1. ชุดสีเดียว = ชุด TIMELESS ของหน้าแรก (app.css) · ชื่อตัวแปรเดิมของแต่ละหน้าชี้มาที่ชุดนี้ ไม่ต้องแก้ทีละหน้า
+     2. พื้นหลังเดียว = พื้นเที่ยงคืน + แสงสนธยาบางๆ (เดิมอยู่ใน brand/brand.css) วางไว้หลังเนื้อหา ไม่บังการกด
+     3. ตัวอักษรและหัวข้อแบบเดียว = Noto Sans Thai Looped ทั้งหน้า · หัวข้อหนา 600 สีขาวนวล ไม่ถ่างตัว (ไทยถ่างแล้วอ่านยาก)
+     4. การ์ด ปุ่ม และช่องกรอกแบบเดียว = มุม ขอบ และพื้นจาก KD KIT
+   สีดิบมีได้แค่ในบล็อก :root แรกด้านล่าง (tests/test_kd_look.py ตรวจ) · แถบบนและเมนูกลาง (kd_nav.js, .kdn) ไม่ถูกแตะ */
+:root{
+  --kd-bg:#02030c; --kd-ink:#f1ede4; --kd-ink-2:#c9c4ba; --kd-ink-3:#aaa49a;
+  --kd-gold:#d4b45e; --kd-gold-hi:#e8cc7a; --kd-blue:#78bcff; --kd-blue-hi:#a9d4ff;
+  --kd-line:rgba(140,190,255,.10); --kd-line-2:rgba(140,190,255,.20);
+  --kd-ok:#93c4a4; --kd-warn:#d4b45e; --kd-bad:#ff8aa0;
+  --kd-pane:linear-gradient(180deg,rgba(6,8,26,.72),rgba(2,3,12,.82));
+  --kd-field:rgba(6,8,26,.72);
+  --kd-glow:radial-gradient(120% 44% at 50% 112%,rgba(236,150,84,.16),rgba(216,120,90,.06) 46%,rgba(216,120,90,0) 72%),
+            radial-gradient(80% 60% at -8% 30%,rgba(78,120,232,.14),rgba(78,120,232,0) 68%),
+            radial-gradient(80% 60% at 108% 34%,rgba(212,180,94,.11),rgba(212,180,94,0) 68%);
+}
+:root{
+  --kd-f:"Noto Sans Thai Looped",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --kd-f-code:"DM Mono","IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --kd-r-sm:8px; --kd-r-md:12px; --kd-r-lg:16px; --kd-r-xl:24px; --kd-r-pill:999px; --kd-tap:44px;
+
+  /* 1. ชื่อตัวแปรเดิมของแต่ละหน้า → ชุดเดียว (ชื่อที่หน้าต่างๆ ใช้ซ้ำกันมากสุด นับ 15 ธ.ค.) */
+  --void:var(--kd-bg); --bg:var(--kd-bg); --deep:var(--kd-bg);
+  --gold:var(--kd-gold); --gold-hi:var(--kd-gold-hi); --amber:var(--kd-gold); --accent:var(--kd-gold-hi);
+  --gold-lo:color-mix(in srgb,var(--kd-gold) 10%,transparent);
+  --gold-line:color-mix(in srgb,var(--kd-gold) 24%,transparent);
+  --blue:var(--kd-blue-hi); --blue-hi:var(--kd-blue-hi);
+  --blue-lo:color-mix(in srgb,var(--kd-blue) 10%,transparent);
+  --blue-line:color-mix(in srgb,var(--kd-blue) 24%,transparent);
+  --line:var(--kd-line-2);
+  --ink:var(--kd-ink); --ink-2:var(--kd-ink-2); --ink2:var(--kd-ink-2); --ink-3:var(--kd-ink-3);
+  --tx-hi:var(--kd-ink); --tx:var(--kd-ink-2); --tx-mid:var(--kd-ink-2); --tx-lo:var(--kd-ink-3);
+  --txt:var(--kd-ink); --dim:var(--kd-ink-3); --latte:var(--kd-ink); --lo:var(--kd-ink-3);
+  --ok:var(--kd-ok); --warn:var(--kd-warn); --red:var(--kd-bad); --bad:var(--kd-bad); --err:var(--kd-bad); --danger:var(--kd-bad);
+  --f:var(--kd-f); --f-body:var(--kd-f); --f-th:var(--kd-f); --f-en:var(--kd-f);
+  --f-display:var(--kd-f); --f-title:var(--kd-f); --f-serif:var(--kd-f);
+  --f-mono:var(--kd-f-code);
+  --r:var(--kd-r-md); --r-l:var(--kd-r-lg); --r-xl:var(--kd-r-xl);
+  color-scheme:dark;
+}
+
+/* 2. พื้นหลังเดียว: :root ชนะ html{} และ html,body{} ของทุกหน้า · แสงอยู่ชั้นหลังสุด (z-index:-1) ไม่บังเนื้อหาหรือการกด */
+html:root{background:var(--kd-bg)}
+html:root body{background:transparent;color:var(--kd-ink);font-family:var(--kd-f)}
+html:root::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--kd-glow)}
+
+/* ลิงก์ในเนื้อหาสีเดียวทุกหน้า: ทองแชมเปญ (เดิมบางหน้าฟ้า บางหน้าทอง บางหน้าน้ำเงินเข้มของเบราว์เซอร์ที่อ่านแทบไม่ออก) */
+html:root body a:not([class]):not(.kdn *,.kdn-sheet *){color:var(--kd-gold-hi);text-underline-offset:3px}
+
+/* 3. หัวข้อแบบเดียว (ขนาดของแต่ละหน้ายังเดิม เพราะแต่ละหน้าวางต่างกัน) */
+html:root body :where(h1,h2,h3):not(.kdn *,.kdn-sheet *){font-family:var(--kd-f);font-weight:600;letter-spacing:normal;
+  line-height:1.3;color:var(--kd-ink);background:none;-webkit-text-fill-color:currentColor;text-shadow:none}
+
+/* 4. การ์ด ปุ่ม และช่องกรอกแบบเดียว (ขนาดของ KD KIT) */
+html:root body :where(.card,.panel):not(.kdn *,.kdn-sheet *){background:var(--kd-pane);border:1px solid var(--kd-line-2);border-radius:var(--kd-r-lg)}
+html:root body :where(.btn,.btn-ghost,.nav-btn,.nav-btn-ghost,.nav-btn-gold):not(.kdn *,.kdn-sheet *){min-height:var(--kd-tap);
+  border-radius:var(--kd-r-pill);font-family:var(--kd-f);font-weight:600}
+html:root body :where(.chip,.pill,.try-chip,.lang-chip):not(.kdn *,.kdn-sheet *){border-radius:var(--kd-r-pill)}
+html:root body :where(input:not([type="checkbox"],[type="radio"],[type="range"],[type="color"],[type="file"],[type="hidden"],[type="submit"],[type="button"],[type="reset"],[type="image"]),select,textarea):not(.kdn *,.kdn-sheet *){
+  min-height:var(--kd-tap);padding:0 var(--kd-r-md);border:1px solid var(--kd-line-2);border-radius:var(--kd-r-md);
+  background:var(--kd-field);color:var(--kd-ink);font:inherit;font-family:var(--kd-f)}
+html:root body textarea:not(.kdn *,.kdn-sheet *){padding:var(--kd-r-sm) var(--kd-r-md);min-height:96px}
+html:root body :where(input,select,textarea):not(.kdn *,.kdn-sheet *)::placeholder{color:var(--kd-ink-3)}
+html:root body :where(input,select,textarea,button,a):not(.kdn *,.kdn-sheet *):focus-visible{outline:2px solid var(--kd-gold-hi);outline-offset:2px}

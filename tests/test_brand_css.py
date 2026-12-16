@@ -8,10 +8,11 @@ PAGES = ["guide", "learn", "privacy", "terms", "support", "refund", "architectur
 
 
 def test_every_secondary_page_loads_the_shared_tone_once():
+    # 15 ธ.ค. 2569: แสงสนธยาย้ายเข้า static/kd-look.css (หน้าตาเดียวทุกหน้า · tests/test_kd_look.py) — หน้าไม่โหลดซ้ำสองไฟล์
     for f in PAGES:
         s = (ROOT / f"static/{f}.html").read_text(encoding="utf-8")
-        assert s.count('<link rel="stylesheet" href="/static/brand/brand.css">') == 1, f
-        assert s.index("brand/brand.css") < s.index("</head>"), f
+        assert s.count('<link rel="stylesheet" href="/static/kd-look.css">') == 1, f
+        assert "brand/brand.css" not in s, f
 
 
 def test_shared_tone_is_light_touch():
