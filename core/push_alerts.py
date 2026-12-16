@@ -20,6 +20,17 @@
      ตั้ง VAPID_PRIVATE_KEY เองก็ได้ · PUSH_ALERTS=off ปิดทั้งระบบ
   6. ข้อความแจ้งเตือนเป็นแม่แบบตายตัว (ไม่ใช้ AI) ผลเหมือนเดิมทุกครั้งเมื่อข้อมูลเข้าเหมือนเดิม — ทดสอบได้
 
+ขั้นที่ 2: ฝุ่น PM2.5 กับอากาศร้อนจัด (พยากรณ์ 24 ชม. ข้างหน้าจาก Open-Meteo · ฟรี ไม่ต้องมี key)
+  · เกณฑ์ชุดเดียวกับหน้า /nearby (core/geo_risk.from_air / from_weather) แต่ส่งเฉพาะระดับ "ระวัง" ขึ้นไป
+      ฝุ่น: PM2.5 เฉลี่ย 24 ชม. เกิน 75 µg/m³ (ระดับแดงของกรมควบคุมมลพิษ) — ระดับส้ม (> 37.5) ไม่ส่ง
+            เพราะหน้าแล้งภาคเหนือและกรุงเทพฯ เกินส้มเกือบทุกวัน ถ้าส่งทุกวันคนจะปิดแจ้งเตือนทิ้งทั้งหมด
+      ร้อน: อุณหภูมิที่ร่างกายรู้สึก 42°C ขึ้นไป (ช่วง "อันตราย" ของกรมอุตุนิยมวิทยา)
+  · เช็กแต่ละช่องตำแหน่งไม่เกินทุก 3 ชม. (WEATHER_EVERY) · รอบละไม่เกิน WEATHER_MAX_CELLS ช่อง ช่องที่รอนานสุดก่อน
+  · ส่งเฉพาะกลางวันตามเวลาท้องถิ่นโดยประมาณจากลองจิจูด (07–21 น.) — เป็นพยากรณ์ ไม่เร่งด่วนถึงขั้นปลุกตอนตี 3
+  · วันละครั้งต่อชนิดต่อเครื่อง (ตามวันท้องถิ่น) · ส่งซ้ำได้อีกครั้งเฉพาะเมื่อระดับขึ้นเป็น "อันตราย"
+  · ภัยที่เกิดแล้ว (แผ่นดินไหว สึนามิ ภัยจาก GDACS) มาก่อนพยากรณ์เสมอ ไม่ว่าระดับไหน
+  · ผู้ที่เปิดแจ้งเตือนก่อนขั้นนี้ยังได้แค่แผ่นดินไหว/ภัยใหญ่ตามที่ตกลงไว้ — กด "ใช้ตำแหน่งนี้แทน" อีกครั้งจึงได้ฝุ่นและร้อนด้วย
+
 การเข้ารหัสตาม RFC 8291 (aes128gcm) + ลายเซ็น VAPID ตาม RFC 8292 เขียนเองด้วย cryptography ที่มีอยู่แล้ว
 ไม่เพิ่มไลบรารีใหม่ (pywebpush ดึง aiohttp requests http-ece py-vapid มาด้วย — build บน Render ฟรีช้าลง)
 """
@@ -33,12 +44,14 @@ import os
 import struct
 import threading
 import time
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, wait
 from urllib.parse import urlsplit
 
 ENABLED = os.getenv("PUSH_ALERTS", "on").strip().lower() not in ("off", "0", "false", "no")
 CONTACT = os.getenv("PUSH_CONTACT", "https://king-diadem.onrender.com").strip()   # RFC 8292: mailto: หรือ https:
-KINDS = ("quake", "hazard")
+KINDS = ("quake", "hazard", "haze", "heat")
+EVENT_KINDS = ("quake", "hazard")           # เกิดแล้ว — ส่งทันที
+FORECAST_KINDS = ("haze", "heat")           # พยากรณ์ — ส่งกลางวัน วันละครั้ง
 LANGS = ("th", "en", "ja", "zh", "ko", "es", "vi")
 QUAKE_MAX_MIN = 60          # แผ่นดินไหวเก่ากว่านี้ไม่แจ้ง (ผู้ใช้รู้แล้ว หรือไม่ได้รู้สึก)
 TICK_MIN_GAP = 60           # รอบปลุกถี่กว่านี้ข้ามไป (ใครยิง /api/push/tick รัวๆ ก็แค่ได้คำตอบ "เร็วไป")
@@ -47,6 +60,11 @@ SENT_KEEP_DAYS = 14
 SEND_TIMEOUT = 6.0
 TTL_SEC = 3600              # บริการแจ้งเตือนเก็บข้อความไว้รอเครื่องเปิดได้ไม่เกิน 1 ชม. — เก่ากว่านั้นไม่มีประโยชน์
 RECORD_SIZE = 4096
+WEATHER_EVERY = 3 * 3600    # ช่องเดียวกันเช็กพยากรณ์ไม่ถี่กว่านี้ (แหล่งข้อมูลฟรี ใช้ให้พอดี)
+WEATHER_RETRY = 15 * 60     # ดึงไม่ได้ ลองใหม่เร็วกว่านั้น
+WEATHER_MAX_CELLS = 100     # รอบละไม่เกินนี้ (ช่องละ 2 คำขอ) — ช่องที่เหลือรอรอบถัดไป
+WEATHER_BUDGET = 40.0       # วินาที — ตัวปลุกบน GitHub รอได้ 150 วินาที ส่วนที่เหลือเก็บไว้ส่งข้อความ
+DAY_HOURS = (7, 21)         # ส่งพยากรณ์เฉพาะ 07:00–20:59 ตามเวลาท้องถิ่นโดยประมาณ
 
 # บริการแจ้งเตือนของเบราว์เซอร์หลัก (Chrome/Edge/Samsung/Opera ใช้ FCM · Firefox · Safari/iPhone · Windows)
 PUSH_HOSTS = ("fcm.googleapis.com", "android.googleapis.com", "updates.push.services.mozilla.com",
@@ -55,6 +73,7 @@ PUSH_HOST_SUFFIXES = (".push.apple.com", ".notify.windows.com", ".push.services.
 
 _lock = threading.Lock()
 _state = {"last_tick": 0.0, "key": None}
+_wdata: dict = {}           # ช่อง → (เวลาเช็ก, อากาศ, ฝุ่น) · อยู่ในหน่วยความจำเท่านั้น ไม่ลงฐานข้อมูล
 
 
 # ─── base64url ──────────────────────────────────────────────────────────────────
@@ -292,43 +311,57 @@ TEXT = {
     "th": {"quake_t": "แผ่นดินไหวใกล้คุณ", "quake_b": "ขนาด M{mag} ห่างราว {km} กม. เมื่อ {min} นาทีก่อน · แตะดูว่าควรทำอะไร",
            "tsunami_t": "แผ่นดินไหวใหญ่ในทะเล อาจเกิดสึนามิ", "tsunami_b": "ห่างราว {km} กม. · ถ้าอยู่ริมทะเล ติดตามประกาศของหน่วยงานและแตะดูทางที่ยังทำได้",
            "hazard_t": "{kind}ใกล้คุณ", "hazard_b": "GDACS เตือนระดับ{level} ห่างราว {km} กม. · แตะดูว่าควรทำอะไร",
-           "ok_t": "เปิดแจ้งเตือนแล้ว", "ok_b": "ถ้ามีแผ่นดินไหวหรือภัยใหญ่ใกล้ช่องตำแหน่งนี้ ระบบจะทักคุณ",
+           "ok_t": "เปิดแจ้งเตือนแล้ว", "ok_b": "ถ้ามีแผ่นดินไหว ภัยใหญ่ ฝุ่นหรืออากาศร้อนถึงขั้นอันตรายใกล้ช่องตำแหน่งนี้ ระบบจะทักคุณ",
+           "haze_t": "ฝุ่น PM2.5 สูงแถวคุณ", "haze_b": "พยากรณ์ค่าเฉลี่ย 24 ชม. ราว {v} µg/m³ มีผลต่อสุขภาพ · แตะดูวิธีลดฝุ่นที่เข้าตัว",
+           "heat_t": "อากาศร้อนจัดแถวคุณ", "heat_b": "อุณหภูมิที่ร่างกายรู้สึกอาจถึง {v}°C ใน 24 ชม. ข้างหน้า · แตะดูวิธีป้องกันฮีตสโตรก",
            "orange": "ส้ม", "red": "แดง",
            "TC": "พายุ", "FL": "น้ำท่วม", "WF": "ไฟป่า", "VO": "ภูเขาไฟ", "DR": "ภัยแล้ง"},
     "en": {"quake_t": "Earthquake near you", "quake_b": "M{mag}, about {km} km away, {min} min ago · Tap to see what to do",
            "tsunami_t": "Large undersea quake, tsunami possible", "tsunami_b": "About {km} km away · If you are on the coast, follow official notices and tap for options",
            "hazard_t": "{kind} near you", "hazard_b": "GDACS {level} alert, about {km} km away · Tap to see what to do",
-           "ok_t": "Alerts are on", "ok_b": "If an earthquake or major disaster happens near this area, you'll get a message",
+           "ok_t": "Alerts are on", "ok_b": "If an earthquake, major disaster, dangerous dust or extreme heat is near this area, you'll get a message",
+           "haze_t": "High PM2.5 near you", "haze_b": "24-hour average forecast about {v} µg/m³, unhealthy · Tap for ways to protect yourself",
+           "heat_t": "Extreme heat near you", "heat_b": "Feels-like temperature may reach {v}°C in the next 24 hours · Tap for ways to prevent heatstroke",
            "orange": "orange", "red": "red",
            "TC": "Storm", "FL": "Flood", "WF": "Wildfire", "VO": "Volcano", "DR": "Drought"},
     "ja": {"quake_t": "近くで地震", "quake_b": "M{mag}・約{km}km・{min}分前 · タップして対応を確認",
            "tsunami_t": "海域で大きな地震 津波の可能性", "tsunami_b": "約{km}km · 沿岸にいる場合は公的な情報に従い、タップして選択肢を確認",
            "hazard_t": "近くで{kind}", "hazard_b": "GDACS {level}警報・約{km}km · タップして対応を確認",
-           "ok_t": "通知をオンにしました", "ok_b": "この地域の近くで地震や大きな災害があればお知らせします",
+           "ok_t": "通知をオンにしました", "ok_b": "この地域の近くで地震、大きな災害、危険なPM2.5や猛暑があればお知らせします",
+           "haze_t": "近くでPM2.5が高い", "haze_b": "今後24時間の平均予測 約{v}µg/m³、健康に影響 · タップして対策を確認",
+           "heat_t": "近くで危険な暑さ", "heat_b": "今後24時間で体感温度が{v}°Cに達するおそれ · タップして熱中症対策を確認",
            "orange": "オレンジ", "red": "赤",
            "TC": "台風", "FL": "洪水", "WF": "山火事", "VO": "火山", "DR": "干ばつ"},
     "zh": {"quake_t": "附近发生地震", "quake_b": "M{mag}，约{km}公里，{min}分钟前 · 点击查看应对方法",
            "tsunami_t": "海域强震，可能引发海啸", "tsunami_b": "约{km}公里 · 若在海边，请关注官方通知并点击查看选项",
            "hazard_t": "附近有{kind}", "hazard_b": "GDACS {level}色预警，约{km}公里 · 点击查看应对方法",
-           "ok_t": "已开启提醒", "ok_b": "此区域附近发生地震或重大灾害时会通知你",
+           "ok_t": "已开启提醒", "ok_b": "此区域附近出现地震、重大灾害、有害PM2.5或极端高温时会通知你",
+           "haze_t": "附近PM2.5偏高", "haze_b": "未来24小时平均预测约{v}微克/立方米，对健康有害 · 点击查看防护方法",
+           "heat_t": "附近极端高温", "heat_b": "未来24小时体感温度可能达到{v}°C · 点击查看预防中暑的方法",
            "orange": "橙", "red": "红",
            "TC": "风暴", "FL": "洪水", "WF": "山火", "VO": "火山", "DR": "干旱"},
     "ko": {"quake_t": "근처에서 지진", "quake_b": "M{mag}, 약 {km}km, {min}분 전 · 눌러서 대처 방법 보기",
            "tsunami_t": "해역 강진, 쓰나미 가능성", "tsunami_b": "약 {km}km · 해안에 있다면 공식 안내를 따르고 눌러서 선택지 보기",
            "hazard_t": "근처에 {kind}", "hazard_b": "GDACS {level} 경보, 약 {km}km · 눌러서 대처 방법 보기",
-           "ok_t": "알림을 켰습니다", "ok_b": "이 지역 근처에 지진이나 큰 재난이 생기면 알려 드립니다",
+           "ok_t": "알림을 켰습니다", "ok_b": "이 지역 근처에 지진, 큰 재난, 위험한 미세먼지나 극심한 더위가 있으면 알려 드립니다",
+           "haze_t": "근처 초미세먼지 높음", "haze_b": "향후 24시간 평균 예보 약 {v}µg/m³, 건강에 해로움 · 눌러서 대처 방법 보기",
+           "heat_t": "근처 극심한 더위", "heat_b": "향후 24시간 체감온도가 {v}°C까지 오를 수 있음 · 눌러서 열사병 예방법 보기",
            "orange": "주황", "red": "빨강",
            "TC": "폭풍", "FL": "홍수", "WF": "산불", "VO": "화산", "DR": "가뭄"},
     "es": {"quake_t": "Sismo cerca de ti", "quake_b": "M{mag}, a unos {km} km, hace {min} min · Toca para ver qué hacer",
            "tsunami_t": "Sismo fuerte en el mar, posible tsunami", "tsunami_b": "A unos {km} km · Si estás en la costa, sigue los avisos oficiales y toca para ver opciones",
            "hazard_t": "{kind} cerca de ti", "hazard_b": "Alerta {level} de GDACS, a unos {km} km · Toca para ver qué hacer",
-           "ok_t": "Avisos activados", "ok_b": "Si ocurre un sismo o un desastre grave cerca de esta zona, te avisaremos",
+           "ok_t": "Avisos activados", "ok_b": "Si hay un sismo, un desastre grave, polvo peligroso o calor extremo cerca de esta zona, te avisaremos",
+           "haze_t": "PM2.5 alto cerca de ti", "haze_b": "Promedio previsto de 24 h: unos {v} µg/m³, dañino para la salud · Toca para ver cómo protegerte",
+           "heat_t": "Calor extremo cerca de ti", "heat_b": "La sensación térmica puede llegar a {v}°C en las próximas 24 horas · Toca para ver cómo evitar un golpe de calor",
            "orange": "naranja", "red": "roja",
            "TC": "Tormenta", "FL": "Inundación", "WF": "Incendio forestal", "VO": "Volcán", "DR": "Sequía"},
     "vi": {"quake_t": "Động đất gần bạn", "quake_b": "M{mag}, cách khoảng {km} km, {min} phút trước · Chạm để xem nên làm gì",
            "tsunami_t": "Động đất lớn trên biển, có thể có sóng thần", "tsunami_b": "Cách khoảng {km} km · Nếu bạn ở ven biển, hãy theo thông báo chính thức và chạm để xem lựa chọn",
            "hazard_t": "{kind} gần bạn", "hazard_b": "GDACS cảnh báo mức {level}, cách khoảng {km} km · Chạm để xem nên làm gì",
-           "ok_t": "Đã bật thông báo", "ok_b": "Nếu có động đất hoặc thiên tai lớn gần khu vực này, bạn sẽ nhận được tin",
+           "ok_t": "Đã bật thông báo", "ok_b": "Nếu có động đất, thiên tai lớn, bụi mịn nguy hại hoặc nắng nóng gay gắt gần khu vực này, bạn sẽ nhận được tin",
+           "haze_t": "Bụi mịn PM2.5 cao gần bạn", "haze_b": "Dự báo trung bình 24 giờ khoảng {v} µg/m³, có hại cho sức khỏe · Chạm để xem cách bảo vệ",
+           "heat_t": "Nắng nóng gay gắt gần bạn", "heat_b": "Nhiệt độ cảm nhận có thể lên {v}°C trong 24 giờ tới · Chạm để xem cách phòng say nắng",
            "orange": "cam", "red": "đỏ",
            "TC": "Bão", "FL": "Lũ lụt", "WF": "Cháy rừng", "VO": "Núi lửa", "DR": "Hạn hán"},
 }
@@ -350,6 +383,10 @@ def message(ev: dict, lang: str) -> dict:
     if ev["type"] == "quake":
         return {"title": T["quake_t"], "body": _fmt(lang, "quake_b", mag=f"{ev['mag']:.1f}", km=ev["km"], min=ev["min"]),
                 "url": url, "tag": ev["key"]}
+    if ev["type"] in FORECAST_KINDS:
+        t = ev["type"]
+        # แท็กแยกตามวันและระดับ — แท็กซ้ำจะถูกแทนที่แบบเงียบ คนจะไม่รู้ว่าระดับขึ้นเป็นอันตราย
+        return {"title": T[f"{t}_t"], "body": _fmt(lang, f"{t}_b", v=ev["value"]), "url": url, "tag": ev["key"]}
     kind = T.get(ev["kind"]) or TEXT["en"].get(ev["kind"], "")
     return {"title": _fmt(lang, "hazard_t", kind=kind),
             "body": _fmt(lang, "hazard_b", level=T.get(ev["level_name"], ev["level_name"]), km=ev["km"]), "url": url,
@@ -363,8 +400,57 @@ def confirm_message(lang: str) -> dict:
 
 # ─── จับคู่ภัยกับผู้ใช้ (เกณฑ์เดียวกับ /nearby) ─────────────────────────────────────────
 
-def matches(sub: dict, quakes: list, gdacs: list, now_ms: int) -> list:
-    """เหตุที่ควรแจ้งเครื่องนี้ เรียงหนักก่อนแล้วใกล้ก่อน · ตัดเหตุที่เคยส่งแล้วออก"""
+def _local(lon: float, now: float) -> time.struct_time:
+    """เวลาท้องถิ่นโดยประมาณจากลองจิจูด (15° = 1 ชม.) — ไม่รู้เขตเวลาจริงของผู้ใช้และไม่ต้องรู้
+    คลาดได้ราวหนึ่งชั่วโมง (เช่น จีนทั้งประเทศใช้เวลาปักกิ่ง) พอสำหรับแยกกลางวันกับกลางคืน"""
+    return time.gmtime(now + float(lon) / 15.0 * 3600)
+
+
+def daytime(lon: float, now: float) -> bool:
+    return DAY_HOURS[0] <= _local(lon, now).tm_hour < DAY_HOURS[1]
+
+
+def _already(sent: set, kind: str, day: str, level: int) -> bool:
+    """วันนี้เคยส่งชนิดนี้ที่ระดับเท่านี้หรือสูงกว่าแล้วไหม"""
+    pre = f"{kind}:{day}:"
+    for k in sent:
+        if k.startswith(pre):
+            try:
+                if int(k[len(pre):]) >= level:
+                    return True
+            except ValueError:
+                continue
+    return False
+
+
+def forecast_matches(sub: dict, now: float, data=None) -> list:
+    """ฝุ่นกับร้อนจากพยากรณ์ของช่องนี้ → เหตุที่ควรแจ้ง (ระดับ "ระวัง" ขึ้นไป กลางวัน วันละครั้งต่อระดับ)"""
+    from core import geo_risk
+    kinds = sub["kinds"] & set(FORECAST_KINDS)
+    if not kinds or not daytime(sub["lon"], now):
+        return []
+    row = data if data is not None else _wdata.get((sub["lat"], sub["lon"]))
+    if not row:
+        return []
+    _, w, a = row
+    hits = []
+    if "haze" in kinds:
+        hits += [("haze", h) for h in geo_risk.from_air(a)]
+    if "heat" in kinds:
+        hits += [("heat", h) for h in geo_risk.from_weather(w) if h["hazard"] == "heat"]
+    day = time.strftime("%Y-%m-%d", _local(sub["lon"], now))
+    out = []
+    for kind, h in hits:
+        if h["level"] < geo_risk.WARN or _already(sub["sent"], kind, day, h["level"]):
+            continue
+        out.append({"type": kind, "key": f"{kind}:{day}:{h['level']}", "level": h["level"], "km": 0,
+                    "value": h["value"]})
+    return out
+
+
+def matches(sub: dict, quakes: list, gdacs: list, now_ms: int, weather: bool = False) -> list:
+    """เหตุที่ควรแจ้งเครื่องนี้ · ภัยที่เกิดแล้วมาก่อนพยากรณ์ แล้วหนักก่อน ใกล้ก่อน · ตัดเหตุที่เคยส่งแล้วออก
+    weather=True รวมฝุ่น/ร้อนจากพยากรณ์ที่ดึงไว้ในรอบนี้ (_wdata) ด้วย"""
     from core import geo_risk
     out = []
     if "quake" in sub["kinds"]:
@@ -389,9 +475,47 @@ def matches(sub: dict, quakes: list, gdacs: list, now_ms: int) -> list:
                 # ระดับขึ้นจากส้มเป็นแดง = เหตุใหม่ที่ควรรู้อีกครั้ง
                 out.append({"type": "hazard", "key": f"gdacs:{g['id']}:{g['level']}", "level": h["level"],
                             "km": h["km"], "kind": g["kind"], "level_name": g["level"]})
-    rank = {"tsunami": 0, "quake": 1, "hazard": 2}
+    rank = {"tsunami": 0, "quake": 1, "hazard": 2, "haze": 3, "heat": 3}
     out = [e for e in out if e["key"] not in sub["sent"]]
-    return sorted(out, key=lambda e: (-e["level"], rank[e["type"]], e["km"]))
+    if weather:
+        out += forecast_matches(sub, now_ms / 1000)
+    return sorted(out, key=lambda e: (e["type"] in FORECAST_KINDS, -e["level"], rank[e["type"]], e["km"]))
+
+
+def refresh_weather(subs: list, now: float, get_weather=None, get_air=None) -> int:
+    """ดึงพยากรณ์อากาศ + ฝุ่นของช่องที่ถึงรอบ (กลางวัน · ไม่ได้เช็กมา 3 ชม. · รอนานสุดก่อน) คืนจำนวนช่องที่ดึง
+    ทุกเครื่องในช่องเดียวกันใช้ผลเดียวกัน · ส่งออกไปแค่ช่อง 0.1° (core/local_weather.py)"""
+    from core import local_weather
+    cells = {(s["lat"], s["lon"]) for s in subs if s["kinds"] & set(FORECAST_KINDS)}
+    for c in [c for c in _wdata if c not in cells]:            # เครื่องในช่องนั้นปิดไปแล้ว ไม่เก็บไว้
+        del _wdata[c]
+    due = sorted((_wdata.get(c, (0.0,))[0], c) for c in cells
+                 if daytime(c[1], now) and now - _wdata.get(c, (0.0,))[0] >= WEATHER_EVERY)
+    due = [c for _, c in due[:WEATHER_MAX_CELLS]]
+    if not due:
+        return 0
+
+    def one(c):
+        ok_w, w = (get_weather or local_weather.weather)(*c)
+        ok_a, a = (get_air or local_weather.air)(*c)
+        return c, (w if ok_w else None), (a if ok_a else None)
+
+    pool = ThreadPoolExecutor(max_workers=8)
+    futs = [pool.submit(one, c) for c in due]
+    done, _ = wait(futs, timeout=WEATHER_BUDGET)
+    pool.shutdown(wait=False, cancel_futures=True)              # ช่องที่ยังไม่เสร็จ รอรอบถัดไป
+    n = 0
+    for f in done:
+        try:
+            c, w, a = f.result()
+        except Exception as e:
+            print(f"⚠ push weather: {type(e).__name__}")
+            continue
+        # ดึงไม่ได้ทั้งคู่ → ลองใหม่ใน 15 นาที ไม่ต้องรอ 3 ชม.
+        at = now if (w or a) else now - WEATHER_EVERY + WEATHER_RETRY
+        _wdata[c] = (at, w, a)
+        n += 1
+    return n
 
 
 # ─── ส่ง ──────────────────────────────────────────────────────────────────────
@@ -436,8 +560,9 @@ def _record(sent: list, gone: list) -> None:
         conn.close()
 
 
-def tick(get_quakes=None, get_gdacs=None, post=None, now: float | None = None, force: bool = False) -> dict:
-    """หนึ่งรอบ: ดึงภัยล่าสุด → เทียบกับทุกเครื่องที่สมัคร → ส่งเครื่องละไม่เกิน 1 ข้อความ"""
+def tick(get_quakes=None, get_gdacs=None, post=None, now: float | None = None, force: bool = False,
+         get_weather=None, get_air=None) -> dict:
+    """หนึ่งรอบ: ดึงภัยล่าสุด + พยากรณ์ของช่องที่ถึงรอบ → เทียบกับทุกเครื่องที่สมัคร → ส่งเครื่องละไม่เกิน 1 ข้อความ"""
     if not ENABLED:
         return {"ok": False, "state": "off"}
     now = now if now is not None else time.time()
@@ -451,10 +576,15 @@ def tick(get_quakes=None, get_gdacs=None, post=None, now: float | None = None, f
     from core import hazards, quakes
     q_ok, qs = (get_quakes or quakes.fetch)()
     g_ok, gs = (get_gdacs or hazards.fetch)()
+    try:
+        w_cells = refresh_weather(subs, now, get_weather, get_air)
+    except Exception as e:                                       # พยากรณ์พัง ไม่ทำให้แผ่นดินไหวไม่ถูกส่ง
+        print(f"⚠ push weather: {type(e).__name__}")
+        w_cells = 0
     now_ms = int(now * 1000)
     jobs = []
     for s in subs:
-        evs = matches(s, qs if q_ok else [], gs if g_ok else [], now_ms)
+        evs = matches(s, qs if q_ok else [], gs if g_ok else [], now_ms, weather=True)
         if evs:
             jobs.append((s, evs[0]))
     sent, gone = [], []
@@ -472,10 +602,11 @@ def tick(get_quakes=None, get_gdacs=None, post=None, now: float | None = None, f
                 gone.append(s["id"])
     _record(sent, gone)
     return {"ok": True, "state": "done", "subs": len(subs), "matched": len(jobs), "sent": len(sent),
-            "removed": len(gone), "quakes_ok": q_ok, "gdacs_ok": g_ok}
+            "removed": len(gone), "quakes_ok": q_ok, "gdacs_ok": g_ok, "weather_cells": w_cells}
 
 
 def reset_for_tests():
     with _lock:
         _state.update(last_tick=0.0, key=None)
+    _wdata.clear()
     _ready["ok"] = False

@@ -22,7 +22,11 @@ BKK = (13.75, 100.5)
 
 
 @pytest.fixture(autouse=True)
-def _fresh():
+def _fresh(monkeypatch):
+    # เทสต์ไม่ใช้เน็ตจริง — รอบที่ไม่ได้ส่งพยากรณ์ปลอมมาให้ เห็นเป็น "ดึงไม่ได้"
+    from core import local_weather
+    monkeypatch.setattr(local_weather, "weather", lambda lat, lon, get=None: (False, None))
+    monkeypatch.setattr(local_weather, "air", lambda lat, lon, get=None: (False, None))
     P.reset_for_tests()
     conn = P._conn()
     try:
@@ -327,3 +331,167 @@ def test_page_sends_only_the_rounded_cell_and_asks_permission_on_tap():
 def test_wake_workflow_runs_every_5_minutes_with_no_secrets():
     wf = open(".github/workflows/alerts-tick.yml", encoding="utf-8").read()
     assert '"*/5 * * * *"' in wf and "/api/push/tick" in wf and "secrets." not in wf
+
+
+# ─── ขั้นที่ 2: ฝุ่น PM2.5 กับอากาศร้อนจัด (พยากรณ์ Open-Meteo · เกณฑ์ชุดเดียวกับ /nearby) ─────────────────
+
+def _wx(feels=33, pm=20):
+    w = {"feels_max": feels, "temp_max": feels - 3, "rain_24h": 0, "rain_max_1h": 0, "gust_max": 10, "thunder": False}
+    return w, {"pm25_now": pm, "pm25_24h": pm, "pm25_max": pm}
+
+
+def _at_local(hour, lon=BKK[1]):
+    """เวลา (วินาที) ที่ช่องนี้เป็น hour:00 ตามเวลาท้องถิ่นโดยประมาณ วันเดียวกับ NOW"""
+    day0 = NOW - (NOW + lon / 15 * 3600) % 86400
+    return day0 + hour * 3600
+
+
+def _wme(**kw):
+    return _me(kinds={"quake", "hazard", "haze", "heat"}, **kw)
+
+
+def test_red_dust_and_dangerous_heat_are_sent_by_day():
+    now = _at_local(10)
+    w, a = _wx(feels=44, pm=82)
+    ev = P.forecast_matches(_wme(), now, (now, w, a))
+    assert {e["type"] for e in ev} == {"haze", "heat"}
+    assert {e["value"] for e in ev} == {82, 44}
+
+
+@pytest.mark.parametrize("feels,pm", [(39, 20), (41, 20), (33, 37), (33, 60), (33, 75)])
+def test_ordinary_heat_and_orange_dust_are_not_sent(feels, pm):
+    # กรุงเทพฯ รู้สึก 39–41°C ได้เกือบทั้งปี · ฝุ่นส้ม (37.5–75) หน้าแล้งเจอเกือบทุกวัน — ส่งทุกวันคนจะปิดแจ้งเตือนทิ้ง
+    now = _at_local(10)
+    assert P.forecast_matches(_wme(), now, (now, *_wx(feels, pm))) == []
+
+
+def test_forecast_alerts_wait_for_daytime():
+    w, a = _wx(feels=45, pm=90)
+    for h in (0, 3, 6, 21, 23):
+        assert P.forecast_matches(_wme(), _at_local(h), (0, w, a)) == [], h
+    assert P.forecast_matches(_wme(), _at_local(7), (0, w, a))
+
+
+def test_once_a_day_unless_it_gets_worse():
+    now = _at_local(9)
+    w, a = _wx(pm=90)
+    first = P.forecast_matches(_wme(), now, (now, w, a))
+    assert len(first) == 1
+    sent = {first[0]["key"]}
+    assert P.forecast_matches(_wme(sent=sent), now + 3 * 3600, (now, w, a)) == []
+    w2, a2 = _wx(pm=160)                                   # ขึ้นเป็นอันตราย (> 150) = ควรรู้อีกครั้ง
+    again = P.forecast_matches(_wme(sent=sent), now + 3 * 3600, (now, w2, a2))
+    assert len(again) == 1 and again[0]["level"] == 3 and again[0]["key"] != first[0]["key"]
+    assert P.forecast_matches(_wme(sent=sent), now + 24 * 3600, (now, w, a))   # วันใหม่ส่งได้
+
+
+def test_quake_comes_before_dust_even_when_dust_is_worse():
+    now = _at_local(10)
+    P._wdata[BKK] = (now, *_wx(pm=200))
+    q = dict(_q("us1", 4.6, 13.9, 100.6, 0), time=int(now * 1000) - 5 * 60000)
+    ev = P.matches(_wme(), [q], [], int(now * 1000), weather=True)
+    assert ev[0]["type"] == "quake" and ev[-1]["type"] == "haze"
+
+
+def test_people_who_turned_on_before_stage_2_keep_what_they_agreed_to():
+    now = _at_local(10)
+    assert P.forecast_matches(_me(), now, (now, *_wx(feels=48, pm=120))) == []
+
+
+def test_new_subscriptions_include_dust_and_heat():
+    _, _, sub = _sub()
+    r = P.subscribe(sub, *BKK)
+    assert set(r["kinds"]) == {"quake", "hazard", "haze", "heat"}
+
+
+def test_each_cell_is_checked_at_most_every_3_hours_and_people_share_it():
+    calls = []
+    gw = lambda la, lo: calls.append(("w", la, lo)) or (True, _wx()[0])
+    ga = lambda la, lo: calls.append(("a", la, lo)) or (True, _wx()[1])
+    subs = [_wme(id=1), _wme(id=2), _wme(id=3, lat=18.8, lon=99.0)]
+    now = _at_local(10)
+    assert P.refresh_weather(subs, now, gw, ga) == 2 and len(calls) == 4        # 2 ช่อง × (อากาศ + ฝุ่น)
+    assert P.refresh_weather(subs, now + 600, gw, ga) == 0 and len(calls) == 4
+    assert P.refresh_weather(subs, now + P.WEATHER_EVERY, gw, ga) == 2
+
+
+def test_no_forecast_calls_at_night_or_for_old_subscriptions():
+    calls = []
+    gw = lambda la, lo: calls.append(1) or (True, _wx()[0])
+    assert P.refresh_weather([_wme()], _at_local(2), gw, gw) == 0
+    assert P.refresh_weather([_me()], _at_local(10), gw, gw) == 0
+    assert calls == []
+
+
+def test_only_the_rounded_cell_goes_to_the_weather_source():
+    _, _, sub = _sub()
+    P.subscribe(sub, 13.7563, 100.5018)
+    seen = []
+    gw = lambda la, lo: seen.append((la, lo)) or (True, _wx()[0])
+    ga = lambda la, lo: seen.append((la, lo)) or (True, _wx()[1])
+    gq, gg = _feeds()
+    P.tick(gq, gg, lambda u, b, h: 201, now=_at_local(10), get_weather=gw, get_air=ga)
+    assert seen and all(p == (13.8, 100.5) for p in seen)
+
+
+def test_failed_forecast_is_retried_soon_not_after_3_hours():
+    bad = lambda la, lo: (False, None)
+    now = _at_local(10)
+    P.refresh_weather([_wme()], now, bad, bad)
+    assert P.refresh_weather([_wme()], now + 600, bad, bad) == 0
+    assert P.refresh_weather([_wme()], now + P.WEATHER_RETRY, bad, bad) == 1
+
+
+def test_cells_of_people_who_left_are_forgotten():
+    good = lambda la, lo: (True, _wx()[0])
+    now = _at_local(10)
+    P.refresh_weather([_wme(), _wme(id=2, lat=18.8, lon=99.0)], now, good, good)
+    P.refresh_weather([_wme()], now + 60, good, good)
+    assert set(P._wdata) == {BKK}
+
+
+def test_round_caps_cells_and_oldest_wait_goes_first(monkeypatch):
+    monkeypatch.setattr(P, "WEATHER_MAX_CELLS", 2)
+    good = lambda la, lo: (True, _wx()[0])
+    subs = [_wme(id=i, lat=13.0 + i / 10, lon=100.5) for i in range(5)]
+    now = _at_local(10)
+    assert P.refresh_weather(subs, now, good, good) == 2
+    assert P.refresh_weather(subs, now + 300, good, good) == 2          # ช่องที่ยังไม่ได้เช็กได้คิวต่อ
+    assert len(P._wdata) == 4
+
+
+def test_tick_sends_dust_once_with_real_text():
+    k, auth, sub = _sub()
+    P.subscribe(sub, *BKK, lang="th")
+    got = []
+
+    def post(url, body, headers):
+        got.append(json.loads(_decrypt(body, k, auth)))
+        return 201
+
+    w, a = _wx(pm=88)
+    gq, gg = _feeds()
+    now = _at_local(10)
+    r = P.tick(gq, gg, post, now=now, get_weather=lambda *c: (True, w), get_air=lambda *c: (True, a))
+    assert r["sent"] == 1 and r["weather_cells"] == 1
+    assert got[0]["title"] == "ฝุ่น PM2.5 สูงแถวคุณ" and "88 µg/m³" in got[0]["body"] and got[0]["url"] == "/nearby"
+    assert P.tick(gq, gg, post, now=now + 3600, get_weather=lambda *c: (True, w), get_air=lambda *c: (True, a))["sent"] == 0
+
+
+def test_broken_forecast_never_blocks_an_earthquake_alert():
+    _, _, sub = _sub()
+    P.subscribe(sub, *BKK)
+
+    def boom(*c):
+        raise RuntimeError("down")
+
+    gq, gg = _feeds([_q("us1", 5.2, 13.9, 100.6, 8)])
+    r = P.tick(gq, gg, lambda u, b, h: 201, now=NOW, get_weather=boom, get_air=boom)
+    assert r["sent"] == 1
+
+
+@pytest.mark.parametrize("lang", P.LANGS)
+def test_dust_and_heat_messages_exist_in_every_language(lang):
+    for t, v in (("haze", 90), ("heat", 45)):
+        m = P.message({"type": t, "key": f"{t}:2026-12-16:2", "level": 2, "km": 0, "value": v}, lang)
+        assert "{" not in m["title"] + m["body"] and str(v) in m["body"]
