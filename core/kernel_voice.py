@@ -4637,6 +4637,11 @@ def compose_council(text: str, footer: bool = True) -> str:
     t = text.lower()
     lib = {name: d for name, _, d in TOPICS}
     main = lib.get(a["topics"][0]) if a["topics"] else GENERAL
+    # เรื่องธุรกิจ: PATICCA COSMOS CIVIL VEGA พูดภาษาธุรกิจ ไม่ใช่ธรรมะ — เฉพาะเรื่องที่ไม่เสี่ยง ไม่ใช่การหลอก และ DriftZero ไม่หยุด
+    from core import council_business as _cb
+    biz_ok = (a["text_risk"] < 60 and not a["crisis"] and not a["offer_flags"] and not a.get("scam") and not dz
+              and not set(a["topics"]) & set(_URGENT_TOPICS) and not (a["topics"] and a["topics"][0] in _KP.NAMES))
+    biz = None
     if a["offer_flags"]:
         main = OFFER
     elif "recovery" in (a.get("scam") or []):
@@ -4651,6 +4656,11 @@ def compose_council(text: str, footer: bool = True) -> str:
         main = _MAGGA_D[_magga_topic(text)]
     elif CODE_REQ.search(text) and a["text_risk"] < 60:
         main = CODE_D
+    elif biz_ok and _cb.business_key(text) and _cb.is_owner_side(text):
+        # คำถามธุรกิจของเจ้าของร้านมาก่อนหัวข้อทั่วไป — เดิม "ตั้งราคาคอร์สออนไลน์" ได้รายชื่อคอร์สเรียนฟรี
+        # และ "ลูกค้าค้างจ่าย" ได้วิธีใช้หนี้ของตัวเอง (core/council_business.py)
+        biz = _cb.business_key(text)
+        main = _cb.topic(biz)
     elif a["text_risk"] < 60 and not a["crisis"] and not set(a["topics"]) & set(_URGENT_TOPICS) \
             and not (a["topics"] and a["topics"][0] in _KP.NAMES) and _lens.find(text, "th"):
         main = _lens.find(text, "th")        # สภาก็ต้องอ่านเรื่องให้ถูกก่อน — เดิม "พ่อติดเหล้า" TITAN ให้ผู้ใช้สังเกตการดื่มของตัวเอง
@@ -4661,6 +4671,9 @@ def compose_council(text: str, footer: bool = True) -> str:
         main = _dharma_answer(text)
     elif a["relationship"] in ("collapse_risk", "critical"):
         main = SAFETY
+    if biz is None and biz_ok:
+        # หัวข้อธุรกิจที่ระบบเลือกมาเอง (ร้านยอดตก ขยายสาขา) หรือเรื่องธุรกิจที่ยังไม่ตรงหัวข้อไหน — ใช้เสียงธุรกิจด้วย
+        biz = _cb.key_of(main) or ("general" if (main is GENERAL or main is lib.get("business")) and _cb.is_business(text) else None)
     paths = _paths(main, t) or GENERAL["paths"]
 
     # VEGA — Downside ก่อน: ทางเลือกของผู้ใช้เรียงด้วย choice_optimizer
@@ -4700,6 +4713,13 @@ def compose_council(text: str, footer: bool = True) -> str:
     lyla = _pick(main["open"], text, "council")
     titan = paths[0]
     cosmos = main["ask"]
+    if biz:
+        # เดิม: PATICCA "ต้นเหตุคือความอยากได้" กับคนถามเรื่องขยายสาขา · COSMOS เป็นแค่คำถามกลับ
+        # · CIVIL "ทุกการตัดสินใจมีคนอื่นอยู่ในนั้นเสมอ" — ตอนนี้ทุกเสียงตอบเป็นเรื่องตัวเลข ลูกค้า คน และเงินสดของร้าน
+        bv = _cb.voices(text, None if biz == "general" else biz)
+        vega = "ความเสี่ยง " + risk_phrase(a) + " — " + bv["vega"]
+        paticca, cosmos = bv["paticca"], bv["cosmos"]
+        has_root = False
 
     # มติ: ให้แต่ละเสียงโหวตจากหลักฐานของตัวเอง แล้วรวมด้วย AI/council_engine.build_consensus
     risky = a["risk"] >= 55 or bool(a["offer_flags"]) or bool(a.get("scam")) or bool(dz)
@@ -4713,6 +4733,8 @@ def compose_council(text: str, footer: bool = True) -> str:
         "COSMOS":  {"action": "pause" if risky else "proceed_small", "confidence": 0.5},
     }
     civil, civil_vote = _civil_voice(text, risky, reversible_first and not _IRREVERSIBLE.search(text))
+    if biz and not _CIVIL_ALONE.search(text):
+        civil = bv["civil"]              # คนแบกเรื่องคนเดียวยังได้คำชวนหาคนช่วยเหมือนเดิม
     votes["CIVIL"] = {"action": civil_vote, "confidence": 0.6}
     verdict, agree = _COUNCIL_ACTION_TH["pause"], ""
     try:
