@@ -3328,8 +3328,8 @@ function worldCard(r){
     h += row(esc(_t('ราคาอาหารโลก (FAO) เดือน {m}', { m: m.length === 2 ? m[1] + '/' + m[0] : '' })) + ' ' + esc(f.food.toFixed(1)), esc(ch.join(' · ')), false);
   }
   if(ph) h += '<p><b>' + esc(_t('ทำได้เลย')) + '</b></p>' + WW_DO[ph].map(function(x){ return row(esc(_t(x)), '', false); }).join('');
-  return h + '<p class="qk-f">' + esc(_t('ข้อมูลจาก NOAA CPC และ FAO · ระบบอัปเดตเองทุกวัน')) +
-    ' · <a href="/food" target="_blank" rel="noopener">' + esc(_t('ราคาของกินในไทย')) + '</a></p></div>';
+  /* ลิงก์ไปหน้าราคาของกินในไทย (/food) ซ่อนไว้ก่อน 18 ธ.ค. 2569: หน้านั้นยังไม่มีราคา */
+  return h + '<p class="qk-f">' + esc(_t('ข้อมูลจาก NOAA CPC และ FAO · ระบบอัปเดตเองทุกวัน')) + '</p></div>';
 }
 function nearbyOffer(){
   if(GeoShare.get() || !navigator.geolocation) return '';

@@ -13,6 +13,8 @@ BASE = "https://king-diadem.onrender.com"
 PUBLIC = ["architecture", "ask", "black_saturn", "circuit", "equations", "food", "give", "guide", "index", "kidney",
           "king_diadem_universe", "learn", "letter", "nearby", "planets", "privacy", "refund", "safe", "sky", "support", "terms"]
 LOCALE = {"th": "th_TH", "en": "en_US"}
+# ราคาอาหารยังไม่มีราคา เจ้าของโปรเจกต์ให้ซ่อนไว้ก่อน (18 ธ.ค. 2569) · ป้ายแชร์ยังต้องครบ แต่ไม่อยู่ใน sitemap
+HIDDEN = {"food"}
 
 
 def _tags(h):
@@ -47,6 +49,9 @@ def test_every_public_page_is_in_the_sitemap(name):
     from core.site_pages import SITEMAP_PAGES
     _, _, can = _tags((STATIC / f"{name}.html").read_text(encoding="utf-8"))
     path = can[len(BASE):] or "/"
+    if name in HIDDEN:                                 # ซ่อนไว้ชั่วคราว ไม่ให้ค้นเจอหน้าว่าง
+        assert path not in [p for p, _, _ in SITEMAP_PAGES], f"{name}: ยังซ่อนอยู่ ไม่ควรอยู่ใน sitemap"
+        return
     assert path in [p for p, _, _ in SITEMAP_PAGES], f"{name}: {path} ไม่อยู่ใน sitemap"
 
 

@@ -1,5 +1,15 @@
 # ราคาอาหาร (/food) — ตั้งค่าให้ได้ราคาจริงบน Render
 
+## ตอนนี้ซ่อนไว้ก่อน (18 ธ.ค. 2569)
+ยังไม่มีเครื่องในไทยส่งราคามา หน้านี้เลยว่าง เจ้าของโปรเจกต์เลือกซ่อนทางเข้าไว้ก่อน หน้า `/food` และ API ยังทำงานตามเดิม
+เอากลับเมื่อมีราคาจริงแล้ว 4 จุด:
+1. ปุ่มในแท็บเครื่องมือ: `static/index.html` การ์ด `card-guides` ใส่กลับต่อจาก `/nearby`
+   `<a class="tool-tile" href="/food"><svg class="kd-i" width="22" height="22" aria-hidden="true"><use href="/static/icons/kd.svg#bag"/></svg><b>ราคาอาหาร</b><span>ราคาข้าว ไข่ หมู ผัก เทียบ 30 วันก่อน</span></a>`
+2. เมนูกลาง: `static/kd_nav.js` กลุ่มเครื่องมือ ใส่ `['/food', 'ราคาอาหาร', 'Food prices'],` ต่อจาก `/nearby` (ต้องเรียงเหมือนข้อ 1)
+3. ลิงก์ "ราคาของกินในไทย" ท้าย `worldCard` ใน `static/app.js`
+4. sitemap: `core/site_pages.py` ใส่ `("/food", "0.7", "daily")` กลับใน `SITEMAP_PAGES` และเอา `"food"` ออกจาก `HIDDEN` ใน `tests/test_seo_every_page.py`
+แล้วแก้ `test_empty_food_page_is_hidden_until_prices_arrive` ใน `tests/test_no_duplicates.py` ให้เป็นเทสต์ว่าเปิดอยู่
+
 ## ทำไมต้องมีตัวดึงฝั่งไทย
 `dataapi.moc.go.th` (กรมการค้าภายใน) ไม่ตอบเครื่องที่อยู่นอกไทย ส่วน Render (และ GitHub Actions ปกติ) อยู่นอกไทย
 ถ้าให้ Render ยิงเองทุกครั้งที่มีคนถาม ผู้ใช้จะได้แค่ "ตอนนี้ดึงไม่ได้" หลังรอหมดเวลา
