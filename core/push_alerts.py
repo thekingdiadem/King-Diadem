@@ -49,9 +49,9 @@ from urllib.parse import urlsplit
 
 ENABLED = os.getenv("PUSH_ALERTS", "on").strip().lower() not in ("off", "0", "false", "no")
 CONTACT = os.getenv("PUSH_CONTACT", "https://king-diadem.onrender.com").strip()   # RFC 8292: mailto: หรือ https:
-KINDS = ("quake", "hazard", "haze", "heat")
+KINDS = ("quake", "hazard", "haze", "heat", "rain")
 EVENT_KINDS = ("quake", "hazard")           # เกิดแล้ว — ส่งทันที
-FORECAST_KINDS = ("haze", "heat")           # พยากรณ์ — ส่งกลางวัน วันละครั้ง
+FORECAST_KINDS = ("haze", "heat", "rain")   # พยากรณ์ — ส่งกลางวัน วันละครั้ง
 LANGS = ("th", "en", "ja", "zh", "ko", "es", "vi", "my", "lo", "km", "hi", "id", "ar")
 QUAKE_MAX_MIN = 60          # แผ่นดินไหวเก่ากว่านี้ไม่แจ้ง (ผู้ใช้รู้แล้ว หรือไม่ได้รู้สึก)
 TICK_MIN_GAP = 60           # รอบปลุกถี่กว่านี้ข้ามไป (ใครยิง /api/push/tick รัวๆ ก็แค่ได้คำตอบ "เร็วไป")
@@ -302,114 +302,149 @@ def _all_subs() -> list:
     finally:
         conn.close()
     return [{"id": r[0], "endpoint": r[1], "p256dh": r[2], "auth": r[3], "lat": float(r[4]), "lon": float(r[5]),
-             "kinds": set(str(r[6]).split(",")), "lang": r[7], "sent": sent.get(r[0], set())} for r in rows]
+             "kinds": _kinds(r[6]), "lang": r[7], "sent": sent.get(r[0], set())} for r in rows]
 
 
-# ─── ข้อความ (แม่แบบตายตัว 7 ภาษา) ─────────────────────────────────────────────────
+def _kinds(stored) -> set:
+    """ชนิดที่เครื่องนี้รับ · เครื่องที่สมัครก่อนมีเตือนฝน (รับครบทุกชนิดที่มีตอนนั้น) ได้ฝนด้วย
+    หน้า /nearby ไม่ให้เลือกชนิด ทุกคนจึงรับครบ — ไม่ต้องให้ใครกดสมัครใหม่"""
+    ks = set(str(stored).split(","))
+    if {"quake", "hazard", "haze", "heat"} <= ks:
+        ks.add("rain")
+    return ks
+
+
+# ─── ข้อความ (แม่แบบตายตัว 13 ภาษา) ─────────────────────────────────────────────────
 
 TEXT = {
     "th": {"quake_t": "แผ่นดินไหวใกล้คุณ", "quake_b": "ขนาด M{mag} ห่างราว {km} กม. เมื่อ {min} นาทีก่อน · แตะดูว่าควรทำอะไร",
            "tsunami_t": "แผ่นดินไหวใหญ่ในทะเล อาจเกิดสึนามิ", "tsunami_b": "ห่างราว {km} กม. · ถ้าอยู่ริมทะเล ติดตามประกาศของหน่วยงานและแตะดูทางที่ยังทำได้",
            "hazard_t": "{kind}ใกล้คุณ", "hazard_b": "GDACS เตือนระดับ{level} ห่างราว {km} กม. · แตะดูว่าควรทำอะไร",
-           "ok_t": "เปิดแจ้งเตือนแล้ว", "ok_b": "ถ้ามีแผ่นดินไหว ภัยใหญ่ ฝุ่นหรืออากาศร้อนถึงขั้นอันตรายใกล้ช่องตำแหน่งนี้ ระบบจะทักคุณ",
+           "ok_t": "เปิดแจ้งเตือนแล้ว", "ok_b": "ถ้ามีแผ่นดินไหว ภัยใหญ่ ฝุ่น อากาศร้อน หรือฝนหนักถึงขั้นอันตรายใกล้ช่องตำแหน่งนี้ ระบบจะทักคุณ",
            "haze_t": "ฝุ่น PM2.5 สูงแถวคุณ", "haze_b": "พยากรณ์ค่าเฉลี่ย 24 ชม. ราว {v} µg/m³ มีผลต่อสุขภาพ · แตะดูวิธีลดฝุ่นที่เข้าตัว",
            "heat_t": "อากาศร้อนจัดแถวคุณ", "heat_b": "อุณหภูมิที่ร่างกายรู้สึกอาจถึง {v}°C ใน 24 ชม. ข้างหน้า · แตะดูวิธีป้องกันฮีตสโตรก",
+           "rain_t": "ฝนหนักมากแถวคุณ", "rain_b": "พยากรณ์ฝนสะสมราว {v} มม. ใน 24 ชม. ข้างหน้า อาจเกิดน้ำท่วม · แตะดูวิธีเตรียมตัว",
+           "rainf_b": "อาจมีฝนตกหนักถึง {v} มม. ในชั่วโมงเดียว น้ำอาจท่วมฉับพลัน · แตะดูวิธีเตรียมตัว",
            "orange": "ส้ม", "red": "แดง",
            "TC": "พายุ", "FL": "น้ำท่วม", "WF": "ไฟป่า", "VO": "ภูเขาไฟ", "DR": "ภัยแล้ง"},
     "en": {"quake_t": "Earthquake near you", "quake_b": "M{mag}, about {km} km away, {min} min ago · Tap to see what to do",
            "tsunami_t": "Large undersea quake, tsunami possible", "tsunami_b": "About {km} km away · If you are on the coast, follow official notices and tap for options",
            "hazard_t": "{kind} near you", "hazard_b": "GDACS {level} alert, about {km} km away · Tap to see what to do",
-           "ok_t": "Alerts are on", "ok_b": "If an earthquake, major disaster, dangerous dust or extreme heat is near this area, you'll get a message",
+           "ok_t": "Alerts are on", "ok_b": "If an earthquake, major disaster, dangerous dust, extreme heat or very heavy rain is near this area, you'll get a message",
            "haze_t": "High PM2.5 near you", "haze_b": "24-hour average forecast about {v} µg/m³, unhealthy · Tap for ways to protect yourself",
            "heat_t": "Extreme heat near you", "heat_b": "Feels-like temperature may reach {v}°C in the next 24 hours · Tap for ways to prevent heatstroke",
+           "rain_t": "Very heavy rain near you", "rain_b": "About {v} mm of rain forecast in the next 24 hours, flooding possible · Tap to see how to prepare",
+           "rainf_b": "Up to {v} mm of rain in a single hour forecast, flash flooding possible · Tap to see how to prepare",
            "orange": "orange", "red": "red",
            "TC": "Storm", "FL": "Flood", "WF": "Wildfire", "VO": "Volcano", "DR": "Drought"},
     "ja": {"quake_t": "近くで地震", "quake_b": "M{mag}・約{km}km・{min}分前 · タップして対応を確認",
            "tsunami_t": "海域で大きな地震 津波の可能性", "tsunami_b": "約{km}km · 沿岸にいる場合は公的な情報に従い、タップして選択肢を確認",
            "hazard_t": "近くで{kind}", "hazard_b": "GDACS {level}警報・約{km}km · タップして対応を確認",
-           "ok_t": "通知をオンにしました", "ok_b": "この地域の近くで地震、大きな災害、危険なPM2.5や猛暑があればお知らせします",
+           "ok_t": "通知をオンにしました", "ok_b": "この地域の近くで地震、大きな災害、危険なPM2.5、猛暑や非常に激しい雨があればお知らせします",
            "haze_t": "近くでPM2.5が高い", "haze_b": "今後24時間の平均予測 約{v}µg/m³、健康に影響 · タップして対策を確認",
            "heat_t": "近くで危険な暑さ", "heat_b": "今後24時間で体感温度が{v}°Cに達するおそれ · タップして熱中症対策を確認",
+           "rain_t": "近くで非常に激しい雨", "rain_b": "今後24時間の雨量予測 約{v}mm、浸水のおそれ · タップして備えを確認",
+           "rainf_b": "1時間に最大{v}mmの雨の予測、急な浸水のおそれ · タップして備えを確認",
            "orange": "オレンジ", "red": "赤",
            "TC": "台風", "FL": "洪水", "WF": "山火事", "VO": "火山", "DR": "干ばつ"},
     "zh": {"quake_t": "附近发生地震", "quake_b": "M{mag}，约{km}公里，{min}分钟前 · 点击查看应对方法",
            "tsunami_t": "海域强震，可能引发海啸", "tsunami_b": "约{km}公里 · 若在海边，请关注官方通知并点击查看选项",
            "hazard_t": "附近有{kind}", "hazard_b": "GDACS {level}色预警，约{km}公里 · 点击查看应对方法",
-           "ok_t": "已开启提醒", "ok_b": "此区域附近出现地震、重大灾害、有害PM2.5或极端高温时会通知你",
+           "ok_t": "已开启提醒", "ok_b": "此区域附近出现地震、重大灾害、有害PM2.5、极端高温或特大暴雨时会通知你",
            "haze_t": "附近PM2.5偏高", "haze_b": "未来24小时平均预测约{v}微克/立方米，对健康有害 · 点击查看防护方法",
            "heat_t": "附近极端高温", "heat_b": "未来24小时体感温度可能达到{v}°C · 点击查看预防中暑的方法",
+           "rain_t": "附近有特大暴雨", "rain_b": "预计未来24小时降雨约{v}毫米，可能发生洪涝 · 点击查看如何准备",
+           "rainf_b": "预计一小时内降雨可达{v}毫米，可能突发洪水 · 点击查看如何准备",
            "orange": "橙", "red": "红",
            "TC": "风暴", "FL": "洪水", "WF": "山火", "VO": "火山", "DR": "干旱"},
     "ko": {"quake_t": "근처에서 지진", "quake_b": "M{mag}, 약 {km}km, {min}분 전 · 눌러서 대처 방법 보기",
            "tsunami_t": "해역 강진, 쓰나미 가능성", "tsunami_b": "약 {km}km · 해안에 있다면 공식 안내를 따르고 눌러서 선택지 보기",
            "hazard_t": "근처에 {kind}", "hazard_b": "GDACS {level} 경보, 약 {km}km · 눌러서 대처 방법 보기",
-           "ok_t": "알림을 켰습니다", "ok_b": "이 지역 근처에 지진, 큰 재난, 위험한 미세먼지나 극심한 더위가 있으면 알려 드립니다",
+           "ok_t": "알림을 켰습니다", "ok_b": "이 지역 근처에 지진, 큰 재난, 위험한 미세먼지, 극심한 더위나 매우 강한 비가 있으면 알려 드립니다",
            "haze_t": "근처 초미세먼지 높음", "haze_b": "향후 24시간 평균 예보 약 {v}µg/m³, 건강에 해로움 · 눌러서 대처 방법 보기",
            "heat_t": "근처 극심한 더위", "heat_b": "향후 24시간 체감온도가 {v}°C까지 오를 수 있음 · 눌러서 열사병 예방법 보기",
+           "rain_t": "근처에 매우 강한 비", "rain_b": "향후 24시간 강수량 약 {v}mm 예보, 침수 가능성 · 눌러서 대비 방법 보기",
+           "rainf_b": "한 시간에 최대 {v}mm의 비 예보, 갑작스러운 침수 가능성 · 눌러서 대비 방법 보기",
            "orange": "주황", "red": "빨강",
            "TC": "폭풍", "FL": "홍수", "WF": "산불", "VO": "화산", "DR": "가뭄"},
     "es": {"quake_t": "Sismo cerca de ti", "quake_b": "M{mag}, a unos {km} km, hace {min} min · Toca para ver qué hacer",
            "tsunami_t": "Sismo fuerte en el mar, posible tsunami", "tsunami_b": "A unos {km} km · Si estás en la costa, sigue los avisos oficiales y toca para ver opciones",
            "hazard_t": "{kind} cerca de ti", "hazard_b": "Alerta {level} de GDACS, a unos {km} km · Toca para ver qué hacer",
-           "ok_t": "Avisos activados", "ok_b": "Si hay un sismo, un desastre grave, polvo peligroso o calor extremo cerca de esta zona, te avisaremos",
+           "ok_t": "Avisos activados", "ok_b": "Si hay un sismo, un desastre grave, polvo peligroso, calor extremo o lluvia muy intensa cerca de esta zona, te avisaremos",
            "haze_t": "PM2.5 alto cerca de ti", "haze_b": "Promedio previsto de 24 h: unos {v} µg/m³, dañino para la salud · Toca para ver cómo protegerte",
            "heat_t": "Calor extremo cerca de ti", "heat_b": "La sensación térmica puede llegar a {v}°C en las próximas 24 horas · Toca para ver cómo evitar un golpe de calor",
+           "rain_t": "Lluvia muy intensa cerca de ti", "rain_b": "Se pronostican unos {v} mm de lluvia en las próximas 24 horas, posibles inundaciones · Toca para ver cómo prepararte",
+           "rainf_b": "Se pronostican hasta {v} mm de lluvia en una sola hora, posibles inundaciones repentinas · Toca para ver cómo prepararte",
            "orange": "naranja", "red": "roja",
            "TC": "Tormenta", "FL": "Inundación", "WF": "Incendio forestal", "VO": "Volcán", "DR": "Sequía"},
     "vi": {"quake_t": "Động đất gần bạn", "quake_b": "M{mag}, cách khoảng {km} km, {min} phút trước · Chạm để xem nên làm gì",
            "tsunami_t": "Động đất lớn trên biển, có thể có sóng thần", "tsunami_b": "Cách khoảng {km} km · Nếu bạn ở ven biển, hãy theo thông báo chính thức và chạm để xem lựa chọn",
            "hazard_t": "{kind} gần bạn", "hazard_b": "GDACS cảnh báo mức {level}, cách khoảng {km} km · Chạm để xem nên làm gì",
-           "ok_t": "Đã bật thông báo", "ok_b": "Nếu có động đất, thiên tai lớn, bụi mịn nguy hại hoặc nắng nóng gay gắt gần khu vực này, bạn sẽ nhận được tin",
+           "ok_t": "Đã bật thông báo", "ok_b": "Nếu có động đất, thiên tai lớn, bụi mịn nguy hại, nắng nóng gay gắt hoặc mưa rất lớn gần khu vực này, bạn sẽ nhận được tin",
            "haze_t": "Bụi mịn PM2.5 cao gần bạn", "haze_b": "Dự báo trung bình 24 giờ khoảng {v} µg/m³, có hại cho sức khỏe · Chạm để xem cách bảo vệ",
            "heat_t": "Nắng nóng gay gắt gần bạn", "heat_b": "Nhiệt độ cảm nhận có thể lên {v}°C trong 24 giờ tới · Chạm để xem cách phòng say nắng",
+           "rain_t": "Mưa rất lớn gần bạn", "rain_b": "Dự báo lượng mưa khoảng {v} mm trong 24 giờ tới, có thể ngập lụt · Chạm để xem cách chuẩn bị",
+           "rainf_b": "Dự báo mưa tới {v} mm chỉ trong một giờ, có thể ngập úng đột ngột · Chạm để xem cách chuẩn bị",
            "orange": "cam", "red": "đỏ",
            "TC": "Bão", "FL": "Lũ lụt", "WF": "Cháy rừng", "VO": "Núi lửa", "DR": "Hạn hán"},
     "my": {"quake_t": "သင့်အနီးတွင် ငလျင်", "quake_b": "M{mag}၊ {km} ကီလိုမီတာခန့် အကွာ၊ {min} မိနစ်က · ဘာလုပ်ရမလဲ ကြည့်ရန် နှိပ်ပါ",
            "tsunami_t": "ပင်လယ်တွင် ငလျင်ပြင်း၊ ဆူနာမီ ဖြစ်နိုင်", "tsunami_b": "{km} ကီလိုမီတာခန့် အကွာ · ကမ်းခြေတွင် ရှိပါက တရားဝင် ကြေညာချက်များကို လိုက်နာပြီး ရွေးချယ်စရာများ ကြည့်ရန် နှိပ်ပါ",
            "hazard_t": "သင့်အနီးတွင် {kind}", "hazard_b": "GDACS {level} သတိပေးချက်၊ {km} ကီလိုမီတာခန့် အကွာ · ဘာလုပ်ရမလဲ ကြည့်ရန် နှိပ်ပါ",
-           "ok_t": "သတိပေးချက် ဖွင့်ပြီးပါပြီ", "ok_b": "ဤဒေသအနီးတွင် ငလျင်၊ ဘေးအန္တရာယ်ကြီး၊ အန္တရာယ်ရှိသော ဖုန်မှုန့် သို့မဟုတ် အလွန်ပူပြင်းမှု ရှိပါက အသိပေးပါမည်",
+           "ok_t": "သတိပေးချက် ဖွင့်ပြီးပါပြီ", "ok_b": "ဤဒေသအနီးတွင် ငလျင်၊ ဘေးအန္တရာယ်ကြီး၊ အန္တရာယ်ရှိသော ဖုန်မှုန့်၊ အလွန်ပူပြင်းမှု သို့မဟုတ် မိုးအလွန်သည်းထန်မှု ရှိပါက အသိပေးပါမည်",
            "haze_t": "သင့်အနီးတွင် PM2.5 မြင့်နေသည်", "haze_b": "24 နာရီ ပျမ်းမျှ ခန့်မှန်းချက် {v} µg/m³ ခန့်၊ ကျန်းမာရေးကို ထိခိုက်စေသည် · ကာကွယ်နည်းများ ကြည့်ရန် နှိပ်ပါ",
            "heat_t": "သင့်အနီးတွင် အလွန်ပူပြင်းမှု", "heat_b": "နောက် 24 နာရီအတွင်း ခံစားရသော အပူချိန် {v}°C အထိ ရောက်နိုင်သည် · အပူလျှပ်ခြင်း ကာကွယ်နည်း ကြည့်ရန် နှိပ်ပါ",
+           "rain_t": "သင့်အနီးတွင် မိုးအလွန်သည်းထန်မည်", "rain_b": "နောက် 24 နာရီအတွင်း မိုးရေ {v} မီလီမီတာ ခန့် ရွာမည်ဟု ခန့်မှန်းထားသည်၊ ရေကြီးနိုင်သည် · ပြင်ဆင်နည်း ကြည့်ရန် နှိပ်ပါ",
+           "rainf_b": "တစ်နာရီအတွင်း မိုးရေ {v} မီလီမီတာ အထိ ရွာနိုင်သည်၊ ရုတ်တရက် ရေကြီးနိုင်သည် · ပြင်ဆင်နည်း ကြည့်ရန် နှိပ်ပါ",
            "orange": "လိမ္မော်ရောင်", "red": "အနီရောင်",
            "TC": "မုန်တိုင်း", "FL": "ရေကြီးမှု", "WF": "တောမီး", "VO": "မီးတောင်", "DR": "မိုးခေါင်မှု"},
     "lo": {"quake_t": "ແຜ່ນດິນໄຫວໃກ້ທ່ານ", "quake_b": "M{mag}, ຫ່າງປະມານ {km} ກມ, {min} ນາທີກ່ອນ · ແຕະເພື່ອເບິ່ງວ່າຄວນເຮັດແນວໃດ",
            "tsunami_t": "ແຜ່ນດິນໄຫວແຮງໃນທະເລ, ອາດມີສຶນາມິ", "tsunami_b": "ຫ່າງປະມານ {km} ກມ · ຖ້າທ່ານຢູ່ແຄມທະເລ ໃຫ້ຕິດຕາມປະກາດທາງການ ແລະ ແຕະເພື່ອເບິ່ງທາງເລືອກ",
            "hazard_t": "{kind}ໃກ້ທ່ານ", "hazard_b": "ການເຕືອນລະດັບ{level}ຈາກ GDACS, ຫ່າງປະມານ {km} ກມ · ແຕະເພື່ອເບິ່ງວ່າຄວນເຮັດແນວໃດ",
-           "ok_t": "ເປີດການແຈ້ງເຕືອນແລ້ວ", "ok_b": "ຖ້າມີແຜ່ນດິນໄຫວ, ໄພພິບັດໃຫຍ່, ຝຸ່ນອັນຕະລາຍ ຫຼື ອາກາດຮ້ອນຈັດ ໃກ້ພື້ນທີ່ນີ້ ທ່ານຈະໄດ້ຮັບຂໍ້ຄວາມ",
+           "ok_t": "ເປີດການແຈ້ງເຕືອນແລ້ວ", "ok_b": "ຖ້າມີແຜ່ນດິນໄຫວ, ໄພພິບັດໃຫຍ່, ຝຸ່ນອັນຕະລາຍ, ອາກາດຮ້ອນຈັດ ຫຼື ຝົນຕົກໜັກຫຼາຍ ໃກ້ພື້ນທີ່ນີ້ ທ່ານຈະໄດ້ຮັບຂໍ້ຄວາມ",
            "haze_t": "ຝຸ່ນ PM2.5 ສູງໃກ້ທ່ານ", "haze_b": "ຄາດການສະເລ່ຍ 24 ຊົ່ວໂມງ ປະມານ {v} µg/m³, ເປັນອັນຕະລາຍຕໍ່ສຸຂະພາບ · ແຕະເພື່ອເບິ່ງວິທີປ້ອງກັນຕົວ",
            "heat_t": "ອາກາດຮ້ອນຈັດໃກ້ທ່ານ", "heat_b": "ອຸນຫະພູມທີ່ຮູ້ສຶກອາດສູງເຖິງ {v}°C ໃນ 24 ຊົ່ວໂມງຂ້າງໜ້າ · ແຕະເພື່ອເບິ່ງວິທີປ້ອງກັນລົມແດດ",
+           "rain_t": "ຝົນຕົກໜັກຫຼາຍໃກ້ທ່ານ", "rain_b": "ຄາດວ່າຝົນຈະຕົກປະມານ {v} ມມ ໃນ 24 ຊົ່ວໂມງຂ້າງໜ້າ, ອາດເກີດນ້ຳຖ້ວມ · ແຕະເພື່ອເບິ່ງວິທີກຽມຕົວ",
+           "rainf_b": "ອາດມີຝົນຕົກໜັກເຖິງ {v} ມມ ໃນຊົ່ວໂມງດຽວ, ນ້ຳອາດຖ້ວມຢ່າງກະທັນຫັນ · ແຕະເພື່ອເບິ່ງວິທີກຽມຕົວ",
            "orange": "ສີສົ້ມ", "red": "ສີແດງ",
            "TC": "ພາຍຸ", "FL": "ນ້ຳຖ້ວມ", "WF": "ໄຟໄໝ້ປ່າ", "VO": "ພູເຂົາໄຟ", "DR": "ໄພແຫ້ງແລ້ງ"},
     "km": {"quake_t": "រញ្ជួយដីនៅជិតអ្នក", "quake_b": "M{mag} ចម្ងាយប្រហែល {km} គ.ម. កាលពី {min} នាទីមុន · ចុចដើម្បីមើលអ្វីដែលត្រូវធ្វើ",
            "tsunami_t": "រញ្ជួយដីខ្លាំងក្នុងសមុទ្រ អាចមានរលកស៊ូណាមិ", "tsunami_b": "ចម្ងាយប្រហែល {km} គ.ម. · បើអ្នកនៅតាមឆ្នេរ សូមធ្វើតាមសេចក្តីជូនដំណឹងផ្លូវការ ហើយចុចដើម្បីមើលជម្រើស",
            "hazard_t": "{kind}នៅជិតអ្នក", "hazard_b": "ការព្រមានកម្រិត{level}ពី GDACS ចម្ងាយប្រហែល {km} គ.ម. · ចុចដើម្បីមើលអ្វីដែលត្រូវធ្វើ",
-           "ok_t": "បានបើកការជូនដំណឹងហើយ", "ok_b": "បើមានរញ្ជួយដី គ្រោះមហន្តរាយធំ ធូលីគ្រោះថ្នាក់ ឬកំដៅខ្លាំង នៅជិតតំបន់នេះ អ្នកនឹងទទួលបានសារ",
+           "ok_t": "បានបើកការជូនដំណឹងហើយ", "ok_b": "បើមានរញ្ជួយដី គ្រោះមហន្តរាយធំ ធូលីគ្រោះថ្នាក់ កំដៅខ្លាំង ឬភ្លៀងធ្លាក់ខ្លាំងណាស់ នៅជិតតំបន់នេះ អ្នកនឹងទទួលបានសារ",
            "haze_t": "PM2.5 ខ្ពស់នៅជិតអ្នក", "haze_b": "មធ្យម 24 ម៉ោងដែលបានព្យាករ ប្រហែល {v} µg/m³ ប៉ះពាល់ដល់សុខភាព · ចុចដើម្បីមើលវិធីការពារខ្លួន",
            "heat_t": "កំដៅខ្លាំងនៅជិតអ្នក", "heat_b": "សីតុណ្ហភាពដែលមានអារម្មណ៍អាចឡើងដល់ {v}°C ក្នុង 24 ម៉ោងខាងមុខ · ចុចដើម្បីមើលវិធីការពារការដាច់ខ្យល់ដោយកំដៅ",
+           "rain_t": "ភ្លៀងធ្លាក់ខ្លាំងណាស់នៅជិតអ្នក", "rain_b": "ព្យាករថាមានភ្លៀងប្រហែល {v} មម ក្នុង 24 ម៉ោងខាងមុខ អាចមានទឹកជំនន់ · ចុចដើម្បីមើលវិធីត្រៀមខ្លួន",
+           "rainf_b": "អាចមានភ្លៀងរហូតដល់ {v} មម ក្នុងមួយម៉ោង អាចមានទឹកជំនន់ភ្លាមៗ · ចុចដើម្បីមើលវិធីត្រៀមខ្លួន",
            "orange": "ពណ៌ទឹកក្រូច", "red": "ពណ៌ក្រហម",
            "TC": "ព្យុះ", "FL": "ទឹកជំនន់", "WF": "ភ្លើងឆេះព្រៃ", "VO": "ភ្នំភ្លើង", "DR": "គ្រោះរាំងស្ងួត"},
     "hi": {"quake_t": "आपके पास भूकंप", "quake_b": "M{mag}, लगभग {km} किमी दूर, {min} मिनट पहले · क्या करें, यह देखने के लिए टैप करें",
            "tsunami_t": "समुद्र में बड़ा भूकंप, सुनामी संभव", "tsunami_b": "लगभग {km} किमी दूर · अगर आप तट पर हैं तो सरकारी सूचनाओं का पालन करें और विकल्प देखने के लिए टैप करें",
            "hazard_t": "आपके पास {kind}", "hazard_b": "GDACS की {level} चेतावनी, लगभग {km} किमी दूर · क्या करें, यह देखने के लिए टैप करें",
-           "ok_t": "अलर्ट चालू हैं", "ok_b": "इस इलाके के पास भूकंप, बड़ी आपदा, खतरनाक धूल या भीषण गर्मी होने पर आपको संदेश मिलेगा",
+           "ok_t": "अलर्ट चालू हैं", "ok_b": "इस इलाके के पास भूकंप, बड़ी आपदा, खतरनाक धूल, भीषण गर्मी या बहुत भारी बारिश होने पर आपको संदेश मिलेगा",
            "haze_t": "आपके पास PM2.5 ज़्यादा है", "haze_b": "अगले 24 घंटे का औसत अनुमान लगभग {v} µg/m³, सेहत के लिए हानिकारक · बचाव के तरीके देखने के लिए टैप करें",
            "heat_t": "आपके पास भीषण गर्मी", "heat_b": "अगले 24 घंटों में महसूस होने वाला तापमान {v}°C तक पहुँच सकता है · लू से बचने के तरीके देखने के लिए टैप करें",
+           "rain_t": "आपके पास बहुत भारी बारिश", "rain_b": "अगले 24 घंटों में लगभग {v} मिमी बारिश का अनुमान, बाढ़ आ सकती है · तैयारी के तरीके देखने के लिए टैप करें",
+           "rainf_b": "एक ही घंटे में {v} मिमी तक बारिश का अनुमान, अचानक बाढ़ आ सकती है · तैयारी के तरीके देखने के लिए टैप करें",
            "orange": "नारंगी", "red": "लाल",
            "TC": "तूफ़ान", "FL": "बाढ़", "WF": "जंगल की आग", "VO": "ज्वालामुखी", "DR": "सूखा"},
     "id": {"quake_t": "Gempa di dekat Anda", "quake_b": "M{mag}, sekitar {km} km, {min} menit lalu · Ketuk untuk melihat yang perlu dilakukan",
            "tsunami_t": "Gempa kuat di laut, mungkin terjadi tsunami", "tsunami_b": "Sekitar {km} km · Jika Anda di pantai, ikuti pengumuman resmi dan ketuk untuk melihat pilihan",
            "hazard_t": "{kind} di dekat Anda", "hazard_b": "Peringatan {level} dari GDACS, sekitar {km} km · Ketuk untuk melihat yang perlu dilakukan",
-           "ok_t": "Notifikasi aktif", "ok_b": "Jika ada gempa, bencana besar, debu berbahaya, atau panas ekstrem di dekat area ini, Anda akan diberi tahu",
+           "ok_t": "Notifikasi aktif", "ok_b": "Jika ada gempa, bencana besar, debu berbahaya, panas ekstrem, atau hujan sangat lebat di dekat area ini, Anda akan diberi tahu",
            "haze_t": "PM2.5 tinggi di dekat Anda", "haze_b": "Rata-rata 24 jam diperkirakan sekitar {v} µg/m³, tidak sehat · Ketuk untuk melihat cara melindungi diri",
            "heat_t": "Panas ekstrem di dekat Anda", "heat_b": "Suhu terasa bisa mencapai {v}°C dalam 24 jam ke depan · Ketuk untuk melihat cara mencegah sengatan panas",
+           "rain_t": "Hujan sangat lebat di dekat Anda", "rain_b": "Diperkirakan hujan sekitar {v} mm dalam 24 jam ke depan, bisa banjir · Ketuk untuk melihat cara bersiap",
+           "rainf_b": "Diperkirakan hujan hingga {v} mm dalam satu jam, bisa banjir mendadak · Ketuk untuk melihat cara bersiap",
            "orange": "oranye", "red": "merah",
            "TC": "Badai", "FL": "Banjir", "WF": "Kebakaran hutan", "VO": "Gunung api", "DR": "Kekeringan"},
     "ar": {"quake_t": "زلزال قريب منك", "quake_b": "بقوة {mag}، على بعد نحو {km} كم، قبل {min} دقيقة · اضغط لمعرفة ما يجب فعله",
            "tsunami_t": "زلزال قوي في البحر، تسونامي محتمل", "tsunami_b": "على بعد نحو {km} كم · إن كنت على الساحل فاتبع التعليمات الرسمية واضغط لرؤية الخيارات",
            "hazard_t": "{kind} قريب منك", "hazard_b": "تنبيه {level} من GDACS، على بعد نحو {km} كم · اضغط لمعرفة ما يجب فعله",
-           "ok_t": "تم تشغيل التنبيهات", "ok_b": "إذا وقع زلزال أو كارثة كبيرة أو غبار خطير أو حرّ شديد قرب هذه المنطقة فستصلك رسالة",
+           "ok_t": "تم تشغيل التنبيهات", "ok_b": "إذا وقع زلزال أو كارثة كبيرة أو غبار خطير أو حرّ شديد أو أمطار غزيرة جدًا قرب هذه المنطقة فستصلك رسالة",
            "haze_t": "ارتفاع PM2.5 قريب منك", "haze_b": "المتوسط المتوقع خلال 24 ساعة نحو {v} ميكروغرام/م³، ضار بالصحة · اضغط لمعرفة طرق الحماية",
            "heat_t": "حرّ شديد قريب منك", "heat_b": "قد تصل الحرارة المحسوسة إلى {v}°C خلال الـ24 ساعة القادمة · اضغط لمعرفة طرق الوقاية من ضربة الشمس",
+           "rain_t": "أمطار غزيرة جدًا قريبة منك", "rain_b": "يُتوقع هطول نحو {v} مم من المطر خلال الـ24 ساعة القادمة، وقد تحدث فيضانات · اضغط لمعرفة كيف تستعد",
+           "rainf_b": "يُتوقع هطول ما يصل إلى {v} مم من المطر في ساعة واحدة، وقد تحدث سيول مفاجئة · اضغط لمعرفة كيف تستعد",
            "orange": "برتقالي", "red": "أحمر",
            "TC": "عاصفة", "FL": "فيضان", "WF": "حريق غابات", "VO": "بركان", "DR": "جفاف"},
 }
@@ -434,7 +469,8 @@ def message(ev: dict, lang: str) -> dict:
     if ev["type"] in FORECAST_KINDS:
         t = ev["type"]
         # แท็กแยกตามวันและระดับ — แท็กซ้ำจะถูกแทนที่แบบเงียบ คนจะไม่รู้ว่าระดับขึ้นเป็นอันตราย
-        return {"title": T[f"{t}_t"], "body": _fmt(lang, f"{t}_b", v=ev["value"]), "url": url, "tag": ev["key"]}
+        body = "rainf_b" if t == "rain" and ev.get("flash") else f"{t}_b"   # ฝนหนักในชั่วโมงเดียว บอกเป็นมม./ชม.
+        return {"title": T[f"{t}_t"], "body": _fmt(lang, body, v=ev["value"]), "url": url, "tag": ev["key"]}
     kind = T.get(ev["kind"]) or TEXT["en"].get(ev["kind"], "")
     return {"title": _fmt(lang, "hazard_t", kind=kind),
             "body": _fmt(lang, "hazard_b", level=T.get(ev["level_name"], ev["level_name"]), km=ev["km"]), "url": url,
@@ -472,7 +508,7 @@ def _already(sent: set, kind: str, day: str, level: int) -> bool:
 
 
 def forecast_matches(sub: dict, now: float, data=None) -> list:
-    """ฝุ่นกับร้อนจากพยากรณ์ของช่องนี้ → เหตุที่ควรแจ้ง (ระดับ "ระวัง" ขึ้นไป กลางวัน วันละครั้งต่อระดับ)"""
+    """ฝุ่น ร้อน และฝนหนักจากพยากรณ์ของช่องนี้ → เหตุที่ควรแจ้ง (ระดับ "ระวัง" ขึ้นไป กลางวัน วันละครั้งต่อระดับ)"""
     from core import geo_risk
     kinds = sub["kinds"] & set(FORECAST_KINDS)
     if not kinds or not daytime(sub["lon"], now):
@@ -486,13 +522,23 @@ def forecast_matches(sub: dict, now: float, data=None) -> list:
         hits += [("haze", h) for h in geo_risk.from_air(a)]
     if "heat" in kinds:
         hits += [("heat", h) for h in geo_risk.from_weather(w) if h["hazard"] == "heat"]
+    if "rain" in kinds:
+        # ระดับ "ระวัง" ขึ้นไปเท่านั้น: ฝนสะสม 24 ชม. เกิน 90 มม. หรือชั่วโมงเดียว 30 มม. ขึ้นไป (core/geo_risk.py)
+        for h in geo_risk.from_weather(w):
+            if h["hazard"] == "rain":
+                if h.get("flash") and (h.get("value") or 0) <= geo_risk.RAIN_24H[0][0]:
+                    h = {**h, "value": (w or {}).get("rain_max_1h"), "flash": True}
+                else:
+                    h = {**h, "flash": False}
+                hits.append(("rain", h))
     day = time.strftime("%Y-%m-%d", _local(sub["lon"], now))
     out = []
     for kind, h in hits:
         if h["level"] < geo_risk.WARN or _already(sub["sent"], kind, day, h["level"]):
             continue
+        v = h["value"]
         out.append({"type": kind, "key": f"{kind}:{day}:{h['level']}", "level": h["level"], "km": 0,
-                    "value": h["value"]})
+                    "value": round(v) if isinstance(v, (int, float)) else v, "flash": bool(h.get("flash"))})
     return out
 
 
@@ -523,7 +569,7 @@ def matches(sub: dict, quakes: list, gdacs: list, now_ms: int, weather: bool = F
                 # ระดับขึ้นจากส้มเป็นแดง = เหตุใหม่ที่ควรรู้อีกครั้ง
                 out.append({"type": "hazard", "key": f"gdacs:{g['id']}:{g['level']}", "level": h["level"],
                             "km": h["km"], "kind": g["kind"], "level_name": g["level"]})
-    rank = {"tsunami": 0, "quake": 1, "hazard": 2, "haze": 3, "heat": 3}
+    rank = {"tsunami": 0, "quake": 1, "hazard": 2, "haze": 3, "heat": 3, "rain": 3}
     out = [e for e in out if e["key"] not in sub["sent"]]
     if weather:
         out += forecast_matches(sub, now_ms / 1000)

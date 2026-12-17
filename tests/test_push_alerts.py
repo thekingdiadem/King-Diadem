@@ -401,7 +401,7 @@ def test_people_who_turned_on_before_stage_2_keep_what_they_agreed_to():
 def test_new_subscriptions_include_dust_and_heat():
     _, _, sub = _sub()
     r = P.subscribe(sub, *BKK)
-    assert set(r["kinds"]) == {"quake", "hazard", "haze", "heat"}
+    assert set(r["kinds"]) == {"quake", "hazard", "haze", "heat", "rain"}
 
 
 def test_each_cell_is_checked_at_most_every_3_hours_and_people_share_it():
@@ -495,3 +495,77 @@ def test_dust_and_heat_messages_exist_in_every_language(lang):
     for t, v in (("haze", 90), ("heat", 45)):
         m = P.message({"type": t, "key": f"{t}:2026-12-16:2", "level": 2, "km": 0, "value": v}, lang)
         assert "{" not in m["title"] + m["body"] and str(v) in m["body"]
+
+
+# ─── ขั้นที่ 3: ฝนหนักมาก (เกณฑ์ "ระวัง" ของ /nearby: สะสม 24 ชม. เกิน 90 มม. หรือชั่วโมงเดียว 30 มม. ขึ้นไป) ─────────
+
+def _rain(r24, r1):
+    w, a = _wx()
+    return {**w, "rain_24h": r24, "rain_max_1h": r1}, a
+
+
+def _rme(**kw):
+    return _me(kinds={"quake", "hazard", "haze", "heat", "rain"}, **kw)
+
+
+def test_very_heavy_rain_is_sent_with_24h_amount():
+    now = _at_local(10)
+    ev = P.forecast_matches(_rme(), now, (now, *_rain(118.4, 22)))
+    assert [(e["type"], e["value"], e["flash"]) for e in ev] == [("rain", 118, False)]
+    m = P.message(ev[0], "th")
+    assert m["title"] == "ฝนหนักมากแถวคุณ" and "118 มม. ใน 24 ชม." in m["body"]
+
+
+def test_one_hour_downpour_is_sent_as_flash_flood_risk():
+    now = _at_local(10)
+    ev = P.forecast_matches(_rme(), now, (now, *_rain(52, 34.6)))
+    assert [(e["type"], e["value"], e["flash"]) for e in ev] == [("rain", 35, True)]
+    assert "35 mm of rain in a single hour" in P.message(ev[0], "en")["body"]
+
+
+@pytest.mark.parametrize("r24,r1", [(0, 0), (40, 12), (89, 29), (90, 20)])
+def test_ordinary_rainy_days_are_not_sent(r24, r1):
+    # ฤดูฝนไทยฝน 35–90 มม. ได้บ่อย (ระดับ "เฝ้าดู" ในหน้า /nearby) — ส่งทุกวันคนจะปิดแจ้งเตือนทิ้ง
+    now = _at_local(10)
+    assert P.forecast_matches(_rme(), now, (now, *_rain(r24, r1))) == []
+
+
+def test_rain_is_once_a_day_and_waits_for_daytime():
+    w, a = _rain(130, 40)
+    assert P.forecast_matches(_rme(), _at_local(2), (0, w, a)) == []
+    now = _at_local(8)
+    first = P.forecast_matches(_rme(), now, (now, w, a))
+    assert len(first) == 1
+    assert P.forecast_matches(_rme(sent={first[0]["key"]}), now + 3 * 3600, (now, w, a)) == []
+
+
+def test_people_already_subscribed_get_rain_without_subscribing_again():
+    assert "rain" in P._kinds("quake,hazard,haze,heat")
+    assert P._kinds("quake,hazard") == {"quake", "hazard"}         # ยังรับเท่าที่ตกลงไว้ตอนขั้นแรก
+
+
+def test_tick_sends_rain_to_an_existing_subscriber():
+    k, auth, sub = _sub()
+    P.subscribe(sub, *BKK, lang="en")
+    conn = P._conn()
+    conn.execute("UPDATE push_subs SET kinds = 'quake,hazard,haze,heat'")       # สมัครไว้ก่อนมีเตือนฝน
+    conn.commit()
+    conn.close()
+    got = []
+
+    def post(url, body, headers):
+        got.append(json.loads(_decrypt(body, k, auth)))
+        return 201
+
+    w, a = _rain(140, 25)
+    gq, gg = _feeds()
+    r = P.tick(gq, gg, post, now=_at_local(11), get_weather=lambda *c: (True, w), get_air=lambda *c: (True, a))
+    assert r["sent"] == 1 and got[0]["title"] == "Very heavy rain near you" and "140 mm" in got[0]["body"]
+
+
+@pytest.mark.parametrize("lang", P.LANGS)
+def test_rain_messages_exist_in_every_language(lang):
+    for flash in (False, True):
+        m = P.message({"type": "rain", "key": "rain:2026-12-17:2", "level": 2, "km": 0, "value": 97, "flash": flash}, lang)
+        assert "{" not in m["title"] + m["body"] and "97" in m["body"]
+    assert P.TEXT[lang]["rain_b"] != P.TEXT[lang]["rainf_b"]
