@@ -1,5 +1,5 @@
 """
-scripts/world_sync.py — ตัวดึงข้อมูลโลกรายวัน (ขั้น 1: เอลนีโญ + ราคาอาหารโลก) ให้ระบบรู้เรื่องโลกเองโดยไม่ต้องมีคนป้อน
+scripts/world_sync.py — ตัวดึงข้อมูลโลกรายวัน (เอลนีโญ + ราคาอาหารโลก + ข่าวโรคระบาดจาก WHO) ให้ระบบรู้เรื่องโลกเองโดยไม่ต้องมีคนป้อน
 
 รันบน GitHub Actions วันละครั้ง (.github/workflows/world-sync.yml) ไม่รันบน Render
 เพราะ Render แพ็กเกจฟรีหลับเมื่อไม่มีคนเข้า และไม่มีดิสก์ถาวร
@@ -8,6 +8,7 @@ scripts/world_sync.py — ตัวดึงข้อมูลโลกราย
   · สถานะเอลนีโญ/ลานีญา — NOAA CPC ENSO Diagnostic Discussion (ออกเดือนละครั้ง)
   · ค่า ONI ล่าสุด (อุณหภูมิผิวน้ำแปซิฟิกช่วงกลางต่างจากปกติ เฉลี่ย 3 เดือน) — NOAA CPC
   · ดัชนีราคาอาหารโลก — FAO Food Price Index (ออกเดือนละครั้ง ไฟล์ CSV)
+  · ข่าวโรคระบาด — WHO Disease Outbreak News (API สาธารณะ ออกเมื่อมีเหตุ) เก็บแค่หัวข้อ วันที่ รหัส และลิงก์
 
 ตรวจก่อนเขียน: แหล่งไหนดึงไม่ได้หรือค่าเพี้ยน เก็บค่าเดิมจาก --prev ไว้ ไม่เขียนทับ
 เก็บแค่ตัวเลข สถานะจากรายการที่รู้จัก และลิงก์ต้นทาง ไม่คัดลอกข้อความจากหน้าเว็บของคนอื่น
@@ -49,6 +50,16 @@ SEASONS = ("DJF", "JFM", "FMA", "MAM", "AMJ", "MJJ", "JJA", "JAS", "ASO", "SON",
 MONTHS = ("January", "February", "March", "April", "May", "June", "July", "August",
           "September", "October", "November", "December")
 FFPI_COLS = ("food", "meat", "dairy", "cereals", "oils", "sugar")
+
+# ข่าวโรคระบาด WHO — เรียงใหม่สุดก่อนที่ต้นทาง แล้วเรียงซ้ำที่นี่อีกรอบ (เผื่อต้นทางเปลี่ยน)
+WHO_API = ("https://www.who.int/api/news/diseaseoutbreaknews"
+           "?$orderby=PublicationDate%20desc&$top=30&$select=Title,PublicationDate,DonId,UrlName")
+WHO_ITEM = "https://www.who.int/emergencies/disease-outbreak-news/item/"
+WHO_PAGE = "https://www.who.int/emergencies/disease-outbreak-news"
+OUTBREAK_KEEP = 10          # เก็บกี่เรื่อง
+OUTBREAK_DAYS = 120         # เก่ากว่านี้ไม่เก็บ (ข่าวเก่าไม่ใช่ "ตอนนี้")
+_SLUG = re.compile(r"[A-Za-z0-9][A-Za-z0-9-]{0,119}")
+_DON = re.compile(r"20\d\d-DON\d{1,5}")
 
 
 def http_get(url: str) -> str:
@@ -170,9 +181,49 @@ def fetch_ffpi(get=http_get) -> dict:
     return {**parse_ffpi(get(url)), "source": FAO_PAGE}
 
 
+# ── ข่าวโรคระบาด (WHO Disease Outbreak News) ──────────────────────────────
+
+def parse_outbreaks(text: str, now: datetime | None = None) -> dict:
+    """JSON จาก WHO → {"items": [{"title", "date", "don_id", "url"}, ...]} ใหม่สุดก่อน · เพี้ยน → ValueError
+    หัวข้อเป็นข้อความของคนอื่น: ตัด HTML และตัวควบคุม จำกัดความยาว · ฝั่งเว็บกรองคำสั่งแอบแฝงอีกชั้น"""
+    now = now or datetime.now(BKK)
+    d = json.loads(text)
+    rows = d.get("value") if isinstance(d, dict) else None
+    if not isinstance(rows, list):
+        raise ValueError("who: no list")
+    oldest = (now - timedelta(days=OUTBREAK_DAYS)).date()
+    items, seen = [], set()
+    for r in rows:
+        if not isinstance(r, dict):
+            continue
+        title = _plain(str(r.get("Title") or ""))
+        title = re.sub(r"[\x00-\x1f\x7f]", " ", title).strip()[:160]
+        slug = str(r.get("UrlName") or "").strip()
+        don = str(r.get("DonId") or "").strip()
+        try:
+            day = datetime.fromisoformat(str(r.get("PublicationDate") or "")[:19]).date()
+        except ValueError:
+            continue
+        if not title or not _SLUG.fullmatch(slug) or day < oldest or day > now.date() + timedelta(days=1):
+            continue
+        if slug in seen:
+            continue
+        seen.add(slug)
+        items.append({"title": title, "date": day.isoformat(), "don_id": don if _DON.fullmatch(don) else None,
+                      "url": WHO_ITEM + slug})
+    if not rows:
+        raise ValueError("who: empty")
+    items.sort(key=lambda x: x["date"], reverse=True)
+    return {"items": items[:OUTBREAK_KEEP]}
+
+
+def fetch_outbreaks(get=http_get) -> dict:
+    return {**parse_outbreaks(get(WHO_API)), "source": WHO_PAGE}
+
+
 # ── รวม + เก็บค่าเดิมเมื่อแหล่งล้ม ─────────────────────────────────────────
 
-SOURCES = (("enso", fetch_enso), ("ffpi", fetch_ffpi))
+SOURCES = (("enso", fetch_enso), ("ffpi", fetch_ffpi), ("outbreaks", fetch_outbreaks))
 
 
 def build(prev: dict | None, get=http_get, now: datetime | None = None) -> dict:
@@ -223,7 +274,8 @@ def main(argv=None) -> int:
     if a.daily_dir:
         _write(os.path.join(a.daily_dir, d["generated_at"][:10] + ".json"), d)
     print(json.dumps({"errors": d["errors"], "enso": (d.get("enso") or {}).get("status"),
-                      "ffpi_month": (d.get("ffpi") or {}).get("month")}, ensure_ascii=False))
+                      "ffpi_month": (d.get("ffpi") or {}).get("month"),
+                      "outbreaks": len((d.get("outbreaks") or {}).get("items") or [])}, ensure_ascii=False))
     return 0
 
 

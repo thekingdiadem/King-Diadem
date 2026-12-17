@@ -3125,6 +3125,14 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
             world_info = _ww.chat_card(_wr)
     except Exception as e:
         print(f"⚠ world: {type(e).__name__}")
+    # ถามเรื่องโรคระบาด → ข่าวล่าสุดจาก WHO ในไฟล์เดียวกัน (แคชเดียวกัน ไม่เพิ่มโควตา) · ให้ LYLA ตอบจากข้อมูลจริง
+    try:
+        from core import world_watch as _ww
+        if not dis and _ww.wants_outbreak(user_input):
+            _progress.mark("world", "WHO")
+            dis_ctx += " " + _ww.outbreak_note(_ww.snapshot())
+    except Exception as e:
+        print(f"⚠ outbreak: {type(e).__name__}")
     # เขาขอทางออกเองแล้ว ("หาทางออกที" "ทำยังไงดี") — เดิม LYLA ยังแค่รับฟังแล้วถามกลับ
     # ข้อความสั้นๆ ต่อจากที่เพิ่งขอ ("หาทางออกที" → "เวก้า") ก็ยังเป็นคำขอเดิม
     last_user = next((str(h.get("content") or "") for h in reversed(history if isinstance(history, list) else [])
