@@ -83,6 +83,7 @@
 | ความรู้ทั่วไป / การเรียน / กฎหมาย / ธุรกิจ | `core/knowledge_pack.py`, `core/knowledge_th.py`, `core/knowledge_edu.py` | ตัวเลขทุกตัวอยู่ใน `core/knowledge_pack_facts.py` |
 | ข้อความที่ไม่เข้าหัวข้อใด | `core/intent.py` | |
 | สภา 6 เสียง / VEGA | `core/decision_brief.py`, `core/vega_kernels.py`, `core/vega_mode.py` | |
+| สภาตอบคำถามธุรกิจ (PATICCA · COSMOS · CIVIL พูดภาษาธุรกิจ ไม่ใช่ธรรมะ) | `core/council_business.py` → เรียกใน `compose_council` ของ `core/kernel_voice.py` · ฝั่ง AI อยู่ใน `COUNCIL_SYSTEM` ของ `core/llm_gemini.py` | `tests/test_council_business.py` |
 | คิดจากตัวเลขในเรื่อง (หนี้ รายได้) | `core/engine_bridge.py` ⚠️ | |
 | ชั้นสุดท้ายเมื่อทุกอย่างพัง | `core/last_resort.py` | ห้าม import อะไรของระบบ |
 
