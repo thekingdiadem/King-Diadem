@@ -575,6 +575,10 @@ html.kd-dive #hero>div:not(.earth-ctl){opacity:0;transform:translateY(18px)}
 .wl-fill.stability{background:linear-gradient(90deg,#94c6ff,#b9a6f7);box-shadow:0 0 10px rgba(148,198,255,.35)}
 /* ชื่อเรื่องบนสุด: แสงจักรวาล (ขาวนวล → ทอง → ฟ้าน้ำแข็ง) แทนรุ้งพาสเทลที่ตีกับขอบฟ้าสีเขียวของโลก */
 .hero-title{background:linear-gradient(100deg,#fff8e7 0%,#f3d58a 38%,#dfe6f6 64%,#94c6ff 100%);-webkit-background-clip:text;background-clip:text}
+/* ชื่อเรื่องบนสุดกลับมาเป็น Cinzel ถ่างตัว (พี่คิง 18 ธ.ค.: "อยากได้ฟร้อน Cinzel")
+   kd-look.css ตั้งหัวข้อทุกหน้าเป็นฟอนต์ไทยไม่ถ่างตัว ชื่อนี้เลยดูจืด · #hero ชนะกฎหัวข้อของ kd-look โดยไม่ต้องแก้ลำดับโหลด
+   ใส่ชื่อฟอนต์ตรงๆ เพราะ kd-look ตั้ง --f-display ทับเป็นฟอนต์ไทยแล้ว · ตัวไทยยังตกไปที่ Noto Sans Thai Looped (Cinzel ไม่มีตัวไทย) · สีคงเดิม */
+#hero .hero-title{font-family:'Cinzel','Noto Sans Thai Looped',serif;letter-spacing:.18em}
 /* ── ลื่นตอนเลื่อน: ฟ้าข้างหลังขยับทุกเฟรม backdrop-filter จึงต้องเบลอใหม่ทุกเฟรม (มือถือเฟรมร่วง) ──
    การ์ดใช้พื้นทึบขึ้นแทนการเบลอ · ไม่เบลอตอนค่อยๆ ปรากฏ · เม็ดฟิล์มไม่ผสมสีกับทั้งจอ */
 .card,.axiom-item,.planet-card,.sim-box,.cl-box{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
