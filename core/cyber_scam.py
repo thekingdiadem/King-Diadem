@@ -46,6 +46,15 @@ PATTERNS = (
     ("friend_account", 65, re.compile(
         r"(?:เพื่อน|ญาติ|พี่|น้อง|แม่|พ่อ|ลูก|หัวหน้า|เจ้านาย)" + _G + r"{0,20}?(?:ทัก|ส่ง(?:เมล|ข้อความ|ไลน์)?|อินบ็อกซ์|แชท)" + _G + r"{0,20}?(?:ยืมเงิน|ขอยืม|ขอเงิน|ให้โอน|โอนเงิน|ให้ช่วยโอน)|"
         r"\b(?:friend|cousin|boss|mom|dad|son|daughter|brother|sister)\b" + _G + r"{0,30}?\b(?:emailed|texted|messaged|dm'?d|wrote)\b" + _G + r"{0,30}?\b(?:money|borrow|transfer|send (?:him|her|them) )", re.I)),
+    # สายหรือแชทอ้างเป็นไฟแนนซ์/ธนาคาร ให้โอนปิดยอด — ไฟแนนซ์จริงไม่ให้โอนเข้าบัญชีส่วนตัว และยืนยันได้ที่เบอร์ทางการ
+    # ที่มา: เคสจริงของเจ้าของโปรเจกต์ (ก.พ. 2569) เดิมได้หัวข้อหนี้หรือความเสี่ยง 0 (tests/test_real_ai_failures.py)
+    ("fake_lender", 70, re.compile(
+        r"(?:โทร|สาย|เบอร์|ไลน์|แชท|ข้อความ|SMS|เอสเอ็มเอส|คน|ใคร)" + _G + r"{0,30}?(?:อ้าง(?:ว่า)?|แอบอ้าง|บอกว่า)\s*(?:เป็น|มาจาก)?\s*"
+        r"(?:บริษัท|เจ้าหน้าที่|พนักงาน)?\s*(?:ไฟแนนซ์|ธนาคาร|สินเชื่อ|ลีสซิ่ง|เจ้าหนี้)" + _G + r"{0,60}?(?:โอน|ปิดยอด|ชำระ|จ่าย)|"
+        r"(?:ไฟแนนซ์|ธนาคาร|สินเชื่อ|ลีสซิ่ง)" + _G + r"{0,50}?(?:โอน|จ่าย|ชำระ)" + _G + r"{0,30}?บัญชี(?:ส่วนตัว|ชื่อคน|บุคคล|ของคน)|"
+        r"\bclaim(?:s|ed|ing)? to be (?:from )?(?:my |the |a |our )?(?:bank|lender|loan company|(?:car )?finance company|car loan company)\b"
+        + _G + r"{0,80}?\b(?:transfer|pay|wire|send)\b|"
+        r"\b(?:transfer|pay|send|wire)\b" + _G + r"{0,30}?\b(?:to|into) (?:a|his|her|their|someone'?s) personal (?:bank )?account\b", re.I)),
     # แอปจ่ายเงินเล็กน้อยแลกกับให้ใช้ซิม/เครื่องเราส่ง SMS — เบอร์เรากลายเป็นเบอร์ที่ส่งลิงก์หลอกคนอื่น
     ("sim_rent", 65, re.compile(
         r"(?:แอป|แอพ)" + _G + r"{0,30}?(?:จ่าย|ให้เงิน|ได้เงิน)" + _G + r"{0,30}?(?:ใช้ซิม|ส่ง\s*(?:SMS|เอสเอ็มเอส|ข้อความ)|ปล่อยเครื่อง|เปิดเครื่องทิ้งไว้)|"
@@ -150,6 +159,18 @@ REPLY = {
                 "If you can't reach them, don't send money until you do — a real emergency can wait a few minutes.",
                 "If it's fake, warn your friend and mutual contacts. If you already sent money, call your bank now (Thailand: also 1441)."],
                "Have you sent anything yet?"),
+    },
+    "fake_lender": {
+        "th": ("ระวังไว้ก่อนนะคะ — ไฟแนนซ์หรือธนาคารจริงไม่ให้โอนเข้าบัญชีส่วนตัว และเรื่องค่างวดยืนยันได้เสมอที่เบอร์ทางการ",
+               ["อย่าเพิ่งโอน และไม่บอกเลขบัตร รหัส หรือ OTP ในสายนั้น วางสายได้เลย",
+                "โทรกลับเบอร์ทางการของไฟแนนซ์เอง (ดูจากสัญญา ใบเสร็จ หรือแอป ไม่ใช้เบอร์ที่เขาให้) ถามว่ามียอดค้างจริงไหม",
+                "ถ้าโอนไปแล้ว โทรธนาคารของเราให้ระงับรายการทันที แล้วโทร " + AOC_TH],
+               "ตอนนี้โอนเงินหรือให้ข้อมูลอะไรไปแล้วหรือยังคะ"),
+        "en": ("Be careful — a real lender or bank never asks you to pay into a personal account, and you can always confirm an overdue payment on their official number.",
+               ["Don't transfer anything yet, and don't give card numbers, PINs or OTPs on that call. It's fine to hang up.",
+                "Call the lender back on the official number from your contract, receipt or app (not the number they gave) and ask whether anything is really overdue.",
+                "If you already paid, call your own bank right away to try to stop the transfer (Thailand: also 1441, cyber police)."],
+               "Have you already sent money or given any details?"),
     },
     "sim_rent": {
         "th": ("อย่ารับเงินแบบนี้นะคะ — แอปที่จ่ายเงินแลกกับให้ใช้ซิมหรือเครื่องเราส่ง SMS กำลังใช้เบอร์เราส่งลิงก์หลอกคนอื่น",

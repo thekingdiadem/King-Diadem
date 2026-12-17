@@ -3474,6 +3474,14 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
                 _mp_record(_mp_before, _mp_mem())
         except Exception as e:
             print(f"⚠ middle path: {type(e).__name__}")
+        # ถ้าคำแนะนำผิด ใครจ่าย: ให้จ่ายเงินตอนผู้ใช้เมา · ถอยจากคำเตือนมิจฉาชีพ · ชมแทนตอบว่าเสร็จเมื่อไร
+        # → เติมบรรทัดให้คนที่รับผล (core/reply_honesty.py · จาก 3 เคสจริงของเจ้าของโปรเจกต์)
+        try:
+            from core.reply_honesty import guard as _rh_guard
+            if isinstance(result.get("ai_response"), str):
+                result["ai_response"] = _rh_guard(user_input, result["ai_response"], k_assess or None)
+        except Exception as e:
+            print(f"⚠ reply honesty: {type(e).__name__}")
 
     # risk ที่แสดง = max(สถานะ, สัญญาณในข้อความ) — สมการเดียวกับ kernel_voice.assess
     try:
