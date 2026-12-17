@@ -1622,16 +1622,9 @@ html[data-ink="dark"] .st-more{color:#3d3558;border-color:rgba(61,53,88,.35)}
 @keyframes kd-st-pop{from{opacity:0;transform:translateY(6px) scale(.94)}to{opacity:1;transform:none}}
 html.kd-calm .st-row.swap .st-chip{animation:none}
 @media (prefers-reduced-motion:reduce){ html[data-theme="y2k"] :is(.btn.primary,#send),.st-row.swap .st-chip{animation:none} }
-/* ── แถว vibe หน้าแรก: เลือกชุดสีได้ในแตะเดียว ข้างปุ่มสุ่มเรื่อง ── */
-.st-foot{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:8px}
+/* ── ใต้ตัวอย่างคำถามเหลือปุ่มสุ่มเรื่องอย่างเดียว (ชุดสีอยู่ที่ปุ่มโหมดสีมุมขวาบนที่เดียว) ── */
+.st-foot{display:flex;justify-content:center;align-items:center;margin-top:8px}
 .st-foot .st-more{margin-top:0}
-.vibe{display:inline-flex;align-items:center;gap:4px;padding:3px;border-radius:var(--r-pill);border:1px solid var(--line-2);background:rgba(255,255,255,.04)}
-.vb-h{padding:0 6px 0 8px;font:600 10.5px/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
-.vibe button{min-height:28px;padding:3px 11px;border:0;border-radius:var(--r-pill);background:none;color:var(--ink-2);font:500 12px/1 var(--f-body);cursor:pointer;transition:background .2s ease,color .2s ease,transform .15s ease}
-.vibe button:hover{background:var(--line)}
-.vibe button:active{transform:scale(.94)}
-.vibe button[aria-pressed="true"]{background:var(--champ);color:#14111f;font-weight:700}
-html[data-ink="dark"] .vibe button{color:#3d3558}
 /* ── ฟองข้อความ: เด้งเข้าเบาๆ แบบแอปแชท (ของเดิมเลื่อนขึ้นอย่างเดียว) · ลดการเคลื่อนไหวแล้วไม่เด้ง ── */
 .m.u.enter .bubble{animation:kd-pop .42s cubic-bezier(.34,1.56,.64,1) both;transform-origin:100% 100%}
 .m.a.enter .bubble{animation:kd-pop .5s cubic-bezier(.34,1.56,.64,1) .08s both;transform-origin:0 100%}
@@ -1667,7 +1660,7 @@ html[data-theme="y90"]{
 html[data-theme="y90"]::before{background:
     repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,rgba(0,0,0,0) 1px 3px),
     radial-gradient(90% 60% at 50% 110%,rgba(182,227,107,.14),rgba(182,227,107,0) 70%)}
-html[data-theme="y90"] :is(.card,.st-chip,.inrow,.bubble,.vibe,.vibe button,.st-more,.rx button,#send,.btn){border-radius:4px!important}
+html[data-theme="y90"] :is(.card,.st-chip,.inrow,.bubble,.st-more,.rx button,#send,.btn){border-radius:4px!important}
 html[data-theme="y90"] :is(.st-chip,.inrow,.card){box-shadow:4px 4px 0 rgba(182,227,107,.28)!important}
 html[data-theme="y90"] .st-chip{background:rgba(182,227,107,.08)!important;border-color:rgba(182,227,107,.5)!important;color:#eaf5df}
 html[data-theme="y90"] .st-chip:active{transform:translate(2px,2px);box-shadow:2px 2px 0 rgba(182,227,107,.28)!important}

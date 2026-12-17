@@ -107,7 +107,6 @@ function applyTheme(t, c){
   var ci = document.getElementById('theme-color'); if(ci && ci.value !== THEME.c) ci.value = THEME.c;
   var bs = document.querySelector('#theme-btn .sw'); if(bs) bs.style.background = v ? v.p : '#0b0e22';
   document.querySelectorAll('[data-theme-pick]').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-theme-pick') === THEME.t); });
-  document.querySelectorAll('[data-vibe]').forEach(function(b){ b.setAttribute('aria-pressed', String(b.getAttribute('data-vibe') === THEME.t)); });
   if(window.KD_kick) KD_kick();
 }
 (function(){ var h = document.documentElement, t = h.getAttribute('data-theme') || 'night', c = '#e8dcff';
@@ -3532,9 +3531,6 @@ function stFill(set){
     row.classList.toggle('swap', false); void row.offsetWidth; row.classList.toggle('swap', true);
   });
 })();
-/* vibe หน้าแรก: เปลี่ยนชุดสีได้ในแตะเดียว ไม่ต้องรู้ว่ามีเมนูสี (ใช้ applyTheme ตัวเดียวกับเมนู จำไว้ในเครื่องเหมือนกัน) */
-$$('#vibe [data-vibe]').forEach(function(b){ b.addEventListener('click', function(){ applyTheme(b.getAttribute('data-vibe')); }); });
-$$('#vibe [data-vibe]').forEach(function(b){ b.setAttribute('aria-pressed', String(b.getAttribute('data-vibe') === THEME.t)); });
 $('#input').addEventListener('input', syncStarters);
 $$('.sugg button').forEach(function(b){ b.addEventListener('click', function(){ send(b.textContent); }); });
 
