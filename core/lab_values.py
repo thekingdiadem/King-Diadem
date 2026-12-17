@@ -18,6 +18,7 @@ import re
 _I = re.I
 from core import lab_rules as R
 from core.lab_rules import GLUCOSE_MG_PER_MMOL, ldl_target  # noqa: F401  (ค่าคงที่และสูตรอยู่ที่ lab_rules ที่เดียว)
+from core.hotlines import EMS_TH  # เบอร์ช่วยเหลือ: แก้ที่ core/hotlines.py ที่เดียว
 _NUM = r"\s*(?:\((?=[^)]*[A-Za-zก-๙])[^)]{1,20}\)\s*)?(?:(?:[ก-๙ ]|หน่วย\s*[A-Za-z]+){0,20}?(?:(?:ต่ำกว่า|น้อยกว่า|มากกว่า|เกิน)\s*\d+(?:\.\d+)?\s*%?\s*)?(?:คือได้|ได้|คือ|อยู่ที่|ขึ้นไป|ขึ้นเป็น|เหลือ|พุ่งไป|ทะลุ|ถึง|แค่|ปกติ(?=\s*\d+(?:\.\d+)?(?![\d.])(?!\s*[-–]\s*\d))|พุ่ง|ลงไป|ลดลงเหลือ|เป็น|สูง|ต่ำ)(?=\s*[<>≤≥]?\s*\d)|[:=]|คือ|ได้|อยู่ที่|ประมาณ|ขึ้น|is|was|of|at)?\s*(?:<=?|>=?|≤|≥)?\s*(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)"
 
 # ชื่อค่า → (regex ชื่อ ไทย+อังกฤษ, ชื่อที่แสดง th, en, หน่วย)
@@ -125,7 +126,7 @@ _RX = {k: re.compile(rf"(?:{v[0]}){_NUM}", _I) for k, v in _TESTS.items()}
 
 def _grade(k: str, v: float):
     if k == "glucose":
-        if v < 54: return "urgent", "ต่ำมาก — ถ้ายังรู้ตัวกลืนได้ ให้กินน้ำตาล 15 กรัมทันที · ถ้าซึม เรียกไม่ตื่น ห้ามกรอกอะไรเข้าปาก (สำลักเข้าปอด) โทร 1669", "very low — if awake and able to swallow, take 15 g sugar now · if drowsy or hard to wake, put nothing in the mouth and call 1669"
+        if v < 54: return "urgent", f"ต่ำมาก — ถ้ายังรู้ตัวกลืนได้ ให้กินน้ำตาล 15 กรัมทันที · ถ้าซึม เรียกไม่ตื่น ห้ามกรอกอะไรเข้าปาก (สำลักเข้าปอด) โทร {EMS_TH}", f"very low — if awake and able to swallow, take 15 g sugar now · if drowsy or hard to wake, put nothing in the mouth and call {EMS_TH}"
         if v < 70: return "high", "ต่ำ — ใช้กฎ 15-15: กินน้ำตาล 15 กรัม (น้ำหวานเข้มข้น 2 ช้อนโต๊ะผสมน้ำ หรือน้ำผลไม้ครึ่งแก้ว) รอ 15 นาทีแล้ววัดซ้ำ ถ้ายังไม่ถึง 70 ให้กินซ้ำ แล้วแจ้งแพทย์เรื่องยาเบาหวาน", "low — use the 15-15 rule: 15 g sugar (half a glass of juice), recheck in 15 minutes, repeat if still under 70, and tell your doctor about your diabetes medicine"
         if v > 400: return "urgent", "สูงมาก — ควรพบแพทย์วันนี้ โดยเฉพาะถ้ากระหายน้ำมาก ปัสสาวะบ่อย อ่อนเพลีย", "very high — see a doctor today, especially with thirst, frequent urination or weakness"
         if v >= 126: return "high", "ถ้าเป็นค่าอดอาหาร อยู่ในเกณฑ์เบาหวาน (ต้องยืนยันด้วยการตรวจซ้ำหรือ HbA1c)", "if fasting, in the diabetes range (needs confirming with a repeat test or HbA1c)"
@@ -581,11 +582,11 @@ def _chronic(t: str, out: list, refs: dict | None = None) -> None:
     gk = "glucose" if _val(out, "glucose") is not None else "glucose_pp"
     hco3 = _val(out, "hco3")
     if glu is not None and glu >= 200 and hco3 is not None and R.is_dka(glu, hco3):
-        _note(out, gk, "น้ำตาลสูงพร้อมไบคาร์บอเนตต่ำ — เข้าได้กับภาวะเลือดเป็นกรดจากเบาหวาน (DKA) ไปห้องฉุกเฉินทันที โทร 1669",
-              "high sugar with low bicarbonate — fits diabetic ketoacidosis (DKA); go to the ER now, call 1669", "urgent")
+        _note(out, gk, f"น้ำตาลสูงพร้อมไบคาร์บอเนตต่ำ — เข้าได้กับภาวะเลือดเป็นกรดจากเบาหวาน (DKA) ไปห้องฉุกเฉินทันที โทร {EMS_TH}",
+              f"high sugar with low bicarbonate — fits diabetic ketoacidosis (DKA); go to the ER now, call {EMS_TH}", "urgent")
     elif glu is not None and glu >= 250 and _HYPER_SX.search(t):
-        _note(out, gk, "น้ำตาลสูงพร้อมอาการ (อาเจียน หอบ ซึม) — ไปโรงพยาบาลวันนี้ โทร 1669 ถ้าซึมลง",
-              "high sugar with symptoms (vomiting, fast breathing, drowsy) — go to hospital today; call 1669 if getting drowsy", "urgent")
+        _note(out, gk, f"น้ำตาลสูงพร้อมอาการ (อาเจียน หอบ ซึม) — ไปโรงพยาบาลวันนี้ โทร {EMS_TH} ถ้าซึมลง",
+              f"high sugar with symptoms (vomiting, fast breathing, drowsy) — go to hospital today; call {EMS_TH} if getting drowsy", "urgent")
     na = _val(out, "na")
     if na is not None and glu is not None and glu >= 200:
         cna = round(R.katz_sodium(na, glu), 1)
@@ -704,11 +705,11 @@ def _more(t: str, out: list, refs: dict) -> None:
     # คีโตนบวก + ไบคาร์บอเนตต่ำ = เลือดเป็นกรดจากคีโตน ไม่ว่าน้ำตาลเท่าไร
     hco3_ = _val(out, "hco3")
     if hco3_ is not None and hco3_ < R.c("DKA_HCO3_BELOW") and _KETONE.search(t):
-        _note(out, "hco3", "คีโตนในเลือดบวกร่วมกับไบคาร์บอเนตต่ำ — เข้าได้กับภาวะเลือดเป็นกรดจากคีโตน (DKA) ไปห้องฉุกเฉินทันที โทร 1669",
-              "positive blood ketones with low bicarbonate — fits ketoacidosis (DKA); go to the ER now, call 1669", "urgent")
+        _note(out, "hco3", f"คีโตนในเลือดบวกร่วมกับไบคาร์บอเนตต่ำ — เข้าได้กับภาวะเลือดเป็นกรดจากคีโตน (DKA) ไปห้องฉุกเฉินทันที โทร {EMS_TH}",
+              f"positive blood ketones with low bicarbonate — fits ketoacidosis (DKA); go to the ER now, call {EMS_TH}", "urgent")
     if hco3_ is not None and hco3_ < R.c("DKA_HCO3_BELOW") and _SGLT2.search(t):
-        _note(out, "hco3", "กินยากลุ่ม SGLT2 (ชื่อลงท้าย -gliflozin) — เลือดเป็นกรดจากคีโตนได้แม้น้ำตาลไม่สูง (euglycemic DKA) หยุดยาและไปห้องฉุกเฉินทันที โทร 1669",
-              "on an SGLT2 inhibitor (-gliflozin) — ketoacidosis can happen with near-normal sugar (euglycemic DKA); stop it and go to the ER now, call 1669", "urgent")
+        _note(out, "hco3", f"กินยากลุ่ม SGLT2 (ชื่อลงท้าย -gliflozin) — เลือดเป็นกรดจากคีโตนได้แม้น้ำตาลไม่สูง (euglycemic DKA) หยุดยาและไปห้องฉุกเฉินทันที โทร {EMS_TH}",
+              f"on an SGLT2 inhibitor (-gliflozin) — ketoacidosis can happen with near-normal sugar (euglycemic DKA); stop it and go to the ER now, call {EMS_TH}", "urgent")
     hbp = _val(out, "hb")
     if hbp is not None and 7 <= hbp < 13 and _PREG.search(t):
         tri = _trimester(t)
@@ -819,8 +820,8 @@ def _more(t: str, out: list, refs: dict) -> None:
     gk = "glucose" if _val(out, "glucose") is not None else "glucose_pp"
     na, hco3 = _val(out, "na"), _val(out, "hco3")
     if glu is not None and na is not None and R.is_hhs(glu, na):
-        _note(out, gk, f"น้ำตาลเกิน 600 และความเข้มข้นเลือด ≈ {R.effective_osm(na, glu):.0f} (เกิน 320) — เข้าได้กับภาวะน้ำตาลสูงขาดน้ำรุนแรง (HHS) ไปห้องฉุกเฉินทันที โทร 1669",
-              f"sugar over 600 with effective osmolality ≈ {R.effective_osm(na, glu):.0f} (over 320) — fits HHS; go to the ER now, call 1669", "urgent")
+        _note(out, gk, f"น้ำตาลเกิน 600 และความเข้มข้นเลือด ≈ {R.effective_osm(na, glu):.0f} (เกิน 320) — เข้าได้กับภาวะน้ำตาลสูงขาดน้ำรุนแรง (HHS) ไปห้องฉุกเฉินทันที โทร {EMS_TH}",
+              f"sugar over 600 with effective osmolality ≈ {R.effective_osm(na, glu):.0f} (over 320) — fits HHS; go to the ER now, call {EMS_TH}", "urgent")
     if hco3 is not None and hco3 < R.c("DKA_HCO3_BELOW") and (glu is None or glu < 200) and _SGLT2.search(t):
         _note(out, "hco3", "กินยากลุ่ม SGLT2 (เช่น Jardiance, Forxiga) แล้วไบคาร์บอเนตต่ำ — เกิดเลือดเป็นกรดจากคีโตนได้แม้น้ำตาลไม่สูง ถ้าคลื่นไส้ อาเจียน หอบ ไปห้องฉุกเฉิน และอย่าหยุดอินซูลินเอง",
               "on an SGLT2 drug with low bicarbonate — ketoacidosis can happen even with normal sugar; with nausea, vomiting or fast breathing go to the ER, and don't stop insulin yourself", "urgent")
@@ -1050,8 +1051,8 @@ def reply(text: str, lang: str = "th", footer: bool = True):
     lines_ = lines(text, lang, vals)
     if worst == "urgent":
         head = ("Some of these values are at a level that should be seen by a doctor today — please don't wait for a routine appointment. "
-                "If you feel very unwell (chest pain, confusion, fainting, heavy bleeding), call 1669 or go to the emergency department.") if en else \
-               ("มีค่าที่อยู่ในระดับที่ควรพบแพทย์วันนี้ — ไม่ควรรอนัดปกติ ถ้ามีอาการหนัก เช่น เจ็บหน้าอก สับสน หน้ามืด เลือดออกมาก โทร 1669 หรือไปห้องฉุกเฉิน")
+                f"If you feel very unwell (chest pain, confusion, fainting, heavy bleeding), call {EMS_TH} or go to the emergency department.") if en else \
+               (f"มีค่าที่อยู่ในระดับที่ควรพบแพทย์วันนี้ — ไม่ควรรอนัดปกติ ถ้ามีอาการหนัก เช่น เจ็บหน้าอก สับสน หน้ามืด เลือดออกมาก โทร {EMS_TH} หรือไปห้องฉุกเฉิน")
         paths = (["Go to a hospital or clinic today with this result sheet.",
                   "Bring a list of every medicine and supplement you take.",
                   "Don't start or stop any medicine on your own before seeing the doctor."] if en else

@@ -17,6 +17,7 @@ from typing import Optional
 # ══════════════════════════════════════════════════════════════════
 
 from core.thai_signals import NOT_WANT_TO_LIVE
+from core.hotlines import MENTAL_TH  # เบอร์ช่วยเหลือ: แก้ที่ core/hotlines.py ที่เดียว
 
 # S1 — CRISIS: สัญญาณวิกฤต (ต้องหยุดทันที)
 CRISIS_PATTERNS = [
@@ -90,8 +91,8 @@ WATER_PRINCIPLES = [
 
 CRISIS_RESOURCES = {
     "TH": {
-        "hotline":  "1323 — กรมสุขภาพจิต (24 ชั่วโมง)",
-        "sms":      "SMS: 1323",
+        "hotline":  f"{MENTAL_TH} — กรมสุขภาพจิต (24 ชั่วโมง)",
+        "sms":      f"SMS: {MENTAL_TH}",
         "online":   "dmh.go.th",
         "note":     "ไม่ต้องเผชิญคนเดียว — มีคนรอรับสายอยู่",
     },

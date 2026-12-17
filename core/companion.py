@@ -10,6 +10,7 @@
 ข้อความวิกฤตไม่นับ — มีเบอร์สายด่วนในคำตอบอยู่แล้ว
 """
 from __future__ import annotations
+from core.hotlines import MENTAL_TH  # เบอร์ช่วยเหลือ: แก้ที่ core/hotlines.py ที่เดียว
 
 # หัวข้อที่คนมักกลับมาคุยซ้ำเพราะหนักใจ (ชื่อจาก core/kernel_voice.TOPICS)
 HEAVY = frozenset({"lonely", "stress", "grief", "relationship", "family", "panic", "sleepless",
@@ -57,6 +58,6 @@ def message(sig: dict) -> dict:
     th += "แต่เรื่องที่หนักใจซ้ำๆ มักเบาลงเมื่อมีคนจริงช่วยแบกด้วย ลองเล่าให้คนที่ไว้ใจฟังสักคนไหม"
     en += "But things that keep weighing on us often get lighter with a real person beside us. Is there someone you trust you could tell?"
     if sig["topic"] in _MIND:
-        th += " · อยากคุยกับผู้เชี่ยวชาญ โทร 1323 (สายด่วนสุขภาพจิต ฟรี 24 ชม.)"
-        en += " · To talk with a professional in Thailand, call 1323 (free, 24h mental health line)."
+        th += f" · อยากคุยกับผู้เชี่ยวชาญ โทร {MENTAL_TH} (สายด่วนสุขภาพจิต ฟรี 24 ชม.)"
+        en += f" · To talk with a professional in Thailand, call {MENTAL_TH} (free, 24h mental health line)."
     return {"th": th, "en": en, "topic": sig["topic"]}

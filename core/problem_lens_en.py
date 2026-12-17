@@ -10,6 +10,7 @@ core/problem_lens_en.py — เลนส์ปัญหาฉบับภาษ�
 from __future__ import annotations
 
 import re
+from core.hotlines import EMS_TH, MENTAL_TH  # เบอร์ช่วยเหลือ: แก้ที่ core/hotlines.py ที่เดียว
 
 _KIN = r"(?:mom|mum|mother|dad|father|wife|husband|partner|son|daughter|kid|child|parents|brother|sister|grand(?:ma|pa|mother|father|parents)|aunt|uncle|friend|in-?laws?|family)"
 _PAIR = r"(?:boyfriend|girlfriend|partner|husband|wife|bf|gf|fianc[eé]e?)"
@@ -19,7 +20,7 @@ EN = {
         "A racing heart and getting breathless easily need checking, not just rest — causes range from simple ones like caffeine, thyroid or anaemia to heart rhythm problems, and only tests can tell them apart.",
         ["See a doctor this week and ask for an ECG and blood tests; say how long it's been happening and what you were doing.",
          "Log each episode: time, activity, how long it lasted, caffeine or energy drinks beforehand.",
-         "If you get chest pain, can't catch your breath, feel faint, or palpitations last over 15–20 minutes, go to emergency now (1669 in Thailand)."],
+         f"If you get chest pain, can't catch your breath, feel faint, or palpitations last over 15–20 minutes, go to emergency now ({EMS_TH} in Thailand)."],
         "Does it happen at rest, or when you exert yourself — like climbing stairs?",
         "There isn't enough information to say what it is, and guessing is risky — the variable that matters is the test result, and the danger signs are clear."),
     "lump_wait": (r"\b(?:found|have) a lump\b|\bwaiting (?:for|on) (?:my )?(?:biopsy|test|scan) results\b",
@@ -53,7 +54,7 @@ EN = {
     "low_mood": (r"\b(?:sad|depressed|down|low)\b[^\n]{0,10}?\bfor (?:two|three|several|a few|\d+) (?:weeks|months)\b|\bnothing (?:feels good|makes me happy)\b|\bfeel (?:empty|worthless) every day\b",
         "Sadness that lasts weeks, or feeling empty or worthless every day, can be depression — an illness that's treatable, not a weakness. And it always makes you see yourself as worse than you are.",
         ["Ask yourself two things: in the last two weeks, have I felt down or hopeless most days? Have I lost interest in things I used to enjoy? A yes to either means it's worth talking to a professional.",
-         "See a doctor or psychologist, or call a support line to talk first (1323 in Thailand, free 24h).",
+         f"See a doctor or psychologist, or call a support line to talk first ({MENTAL_TH} in Thailand, free 24h).",
          "Meanwhile keep the basics: same wake time, daylight once a day, regular meals, and tell one person you're struggling."],
         "How long has it felt like this, and is there any time of day when it lifts a little?",
         "Duration and impact are the key variables — over two weeks and affecting eating, sleep or work means it needs treatment, and treatment works."),
@@ -405,7 +406,7 @@ EN = {
         "There's nothing wrong with you, and you don't have to tell anyone before you're ready — coming out is yours to time. Think about safety first, especially if you depend on family for money or housing.",
         ["Find one safe person first — a friend, sibling or community group. One person who knows and understands helps a lot.",
          "If telling family, start with the person most likely to be open, at a calm moment, and expect that first reactions are rarely final.",
-         "Thailand now has marriage equality and gender-discrimination protections. If you feel overwhelmed or alone, a support line can help (Thailand: 1323)."],
+         f"Thailand now has marriage equality and gender-discrimination protections. If you feel overwhelmed or alone, a support line can help (Thailand: {MENTAL_TH})."],
         "If you told your family, what worries you most — acceptance, or safety and money?",
         "Timing is set by safety and financial dependence — if you still rely on family, having a backup first lowers the risk."),
     "child_came_out": (r"\bmy (?:son|daughter|child|kid)\b[^\n]{0,20}?\b(?:told me|came out|just said)\b[^\n]{0,20}?\b(?:gay|lesbian|bi|trans|queer|likes (?:girls|boys))\b|\bmy (?:son|daughter|child|kid) is (?:gay|lesbian|bi|trans)\b",
@@ -561,7 +562,7 @@ EN["teen_silent"] = (r"\bmy (?:teen|teenager|son|daughter|kid)\b[^\n]{0,20}\b(?:
     "A teenager going quiet is common, and it usually isn't rejection — it's them pulling away to work out who they are. The door stays open through small, low-pressure contact more than big talks.",
     ["Talk side by side rather than face to face — in the car, cooking, walking. Teens open up more when it doesn't feel like an interview.",
      "Listen more than you fix. If they share something, respond with \"that sounds hard\" before any advice.",
-     "Watch for warning signs beyond quietness: dropping grades, not eating or sleeping, self-harm, talk of not wanting to live. If you see them, get professional help — in Thailand call 1323."],
+     f"Watch for warning signs beyond quietness: dropping grades, not eating or sleeping, self-harm, talk of not wanting to live. If you see them, get professional help — in Thailand call {MENTAL_TH}."],
     "Has the silence come on suddenly, or gradually over months?",
     "Teen withdrawal is normal development unless paired with warning signs — the variable is connection through low-pressure time.")
 
@@ -666,7 +667,7 @@ EN["anyone_there"] = (r"^\s*(?:anyone|anybody|is anyone|hello\?|hi\?) ?(?:there|
     "I'm here. You can tell me whatever's on your mind — big or small.",
     ["Start with what's happening right now, in a sentence or two.",
      "If it's hard to put into words, just say how you feel — I'll ask the rest.",
-     "If you're in danger or thinking of hurting yourself, call 1323 (Thailand mental health line) or your local emergency number."],
+     f"If you're in danger or thinking of hurting yourself, call {MENTAL_TH} (Thailand mental health line) or your local emergency number."],
     "What's going on?",
     "Present and listening.")
 

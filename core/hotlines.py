@@ -25,14 +25,21 @@ class Line(NamedTuple):
 
 REVIEWED = "2026-12"
 
+# ── เบอร์ที่ทั้งระบบดึงไปใช้ — แก้ที่นี่ที่เดียว ─────────────────────────
+# คำตอบ คำสั่งถึง AI และตัวตรวจคำตอบทุกไฟล์ import สองค่านี้ไปใช้ ห้ามพิมพ์เลขเองในไฟล์อื่น
+# tests/test_hotline_one_source.py ล้มทันทีถ้าไฟล์ไหนพิมพ์เลขเอง และลองเปลี่ยนเลขที่นี่ว่าคำตอบเปลี่ยนตามจริง
+# ยกเว้น regex ที่อ่านสิ่งที่ "ผู้ใช้พิมพ์" (เช่น "1669 โทรไม่ติด") ซึ่งต้องจำเลขที่คนคุ้นไว้ แม้เบอร์จะเปลี่ยน
+EMS_TH = "1669"      # เจ็บป่วยฉุกเฉิน (สพฉ.)
+MENTAL_TH = "1323"   # สุขภาพจิต 24 ชม. (กรมสุขภาพจิต)
+
 REGISTRY: dict[str, list[Line]] = {
     "TH": [
         Line("191", "ตำรวจ เหตุด่วนเหตุร้าย", "Police emergency", "emergency", "royalthaipolice.go.th"),
-        Line("1669", "เจ็บป่วยฉุกเฉิน (สพฉ.)", "Medical emergency", "emergency", "niems.go.th"),
+        Line(EMS_TH, "เจ็บป่วยฉุกเฉิน (สพฉ.)", "Medical emergency", "emergency", "niems.go.th"),
         Line("199", "ดับเพลิง", "Fire", "emergency", "disaster.go.th"),
         Line("1784", "ปภ. สายด่วนนิรภัย", "Disaster prevention & mitigation", "emergency", "disaster.go.th"),
         Line("1155", "ตำรวจท่องเที่ยว (พูดอังกฤษได้)", "Tourist police (English)", "emergency", "tourist.police.go.th"),
-        Line("1323", "สุขภาพจิต 24 ชม. (กรมสุขภาพจิต)", "Mental health, 24h", "mental", "dmh.go.th"),
+        Line(MENTAL_TH, "สุขภาพจิต 24 ชม. (กรมสุขภาพจิต)", "Mental health, 24h", "mental", "dmh.go.th"),
         Line("1300", "ศูนย์ช่วยเหลือสังคม พม. 24 ชม.", "Social assistance, 24h", "social", "m-society.go.th"),
         Line("1479", "สายด่วนคนพิการ", "Disability helpline", "social", "dep.go.th"),
         Line("1387", "สายด่วนเด็ก (Childline)", "Childline", "child", "childlinethailand.org"),

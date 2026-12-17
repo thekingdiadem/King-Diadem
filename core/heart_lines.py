@@ -9,6 +9,7 @@
 ไม่แตะคำตอบวิกฤต (มีบทของมันเอง) และเติมได้อย่างมากสองบรรทัด
 """
 import re
+from core.hotlines import MENTAL_TH  # เบอร์ช่วยเหลือ: แก้ที่ core/hotlines.py ที่เดียว
 
 _SHAME_TH = re.compile(r"รู้สึก(?:ตัวเอง)?โง่|โง่มาก|โง่จัง|โง่ที่|อายมาก|อายจน|ไม่กล้าบอก(?:ใคร|ที่บ้าน|ครอบครัว|แฟน)|โทษตัวเอง")
 _SHAME_EN = re.compile(r"(?i)\b(?:feel|felt|am|i'?m)\s+(?:so\s+|really\s+|such\s+an?\s+)?(?:stupid|dumb|idiot|ashamed|embarrassed)\b|\bblame\s+myself\b")
@@ -62,8 +63,8 @@ _COMPARE_EN = re.compile(r"(?i)\b(?:compar(?:e|es|ed|ing)\s+(?:me|us)|always\s+c
 LINES = {
     "shame": ("แก๊งพวกนี้ใช้บทพูดที่ฝึกมาเป็นทีม หลอกได้ทั้งหมอ ครู และพนักงานธนาคาร — การโดนหลอกไม่ได้แปลว่าคุณโง่ แต่แปลว่าเขาเก่งเรื่องโกหก",
               "These groups work from rehearsed scripts and fool doctors, teachers and bank staff too — being scammed doesn't mean you're stupid; it means they are skilled liars."),
-    "loss": ("เงินที่หายไปหนักมากจริงๆ แต่คุณยังมีทางเลือกอยู่ — ถ้าความรู้สึกหนักจนไม่อยากอยู่ต่อ โทร 1323 ได้ตลอด 24 ชม.",
-             "Losing this much is crushing, but you still have choices — if it ever feels too heavy to go on, a crisis line is there 24h (1323 in Thailand, 988 in the US)."),
+    "loss": (f"เงินที่หายไปหนักมากจริงๆ แต่คุณยังมีทางเลือกอยู่ — ถ้าความรู้สึกหนักจนไม่อยากอยู่ต่อ โทร {MENTAL_TH} ได้ตลอด 24 ชม.",
+             f"Losing this much is crushing, but you still have choices — if it ever feels too heavy to go on, a crisis line is there 24h ({MENTAL_TH} in Thailand, 988 in the US)."),
     "nowhere": ("ไม่มีที่ไปไม่ได้แปลว่าไม่มีทางเลือก — โทร 1300 ขอที่พักฉุกเฉินได้ทั้งแม่และลูก (บ้านพักเด็กและครอบครัวมีทุกจังหวัด) ไม่ต้องมีเงินก่อน",
                 "Having nowhere to go doesn't mean having no options — shelters take parents with children, often at no cost (in Thailand call 1300; elsewhere a local domestic-violence hotline)."),
     "hide": ("ความอายทำให้เราอยากเก็บไว้คนเดียว แต่ปัญหาเงินหรืองานไม่ได้วัดค่าของคน — เลือกบอกแค่คนเดียวที่ไว้ใจก่อนก็ได้ ภาระจะเบาลงครึ่งหนึ่ง",

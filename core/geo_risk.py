@@ -23,6 +23,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 
 from core.quakes import km
+from core.hotlines import EMS_TH  # เบอร์ช่วยเหลือ: แก้ที่ core/hotlines.py ที่เดียว
 
 # ระดับ: 0 ไม่พบ · 1 เฝ้าดู · 2 ระวัง · 3 อันตราย
 NONE, WATCH, WARN, DANGER = 0, 1, 2, 3
@@ -148,7 +149,7 @@ def _guide_lines(hazard: str, level: int, lang: str) -> list:
 
 def hotlines(lat: float, lon: float) -> list:
     if in_thailand(lat, lon):
-        return [{"n": "1784", "k": "disaster"}, {"n": "1669", "k": "medical"}, {"n": "191", "k": "police"}]
+        return [{"n": "1784", "k": "disaster"}, {"n": EMS_TH, "k": "medical"}, {"n": "191", "k": "police"}]
     return [{"n": "112", "k": "intl"}]                     # ใช้ได้ในโทรศัพท์มือถือเกือบทุกประเทศ (GSM)
 
 

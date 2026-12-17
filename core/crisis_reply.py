@@ -7,6 +7,7 @@
 - ข้อความถัดไปบอกแผน อุปกรณ์ หรือเวลา → core/crisis_level ให้ระดับ 2 (มีเบอร์) เอง
 """
 import re
+from core.hotlines import EMS_TH, MENTAL_TH  # เบอร์ช่วยเหลือ: แก้ที่ core/hotlines.py ที่เดียว
 
 # หิว/ไม่มีข้าวกิน = คำตอบเรื่องให้ได้กินวันนี้ · เรื่องเงินอย่างเดียว (หนี้ ตกงาน ค่าเช่า) = คำตอบเรื่องเงิน
 # เดิมรวมเป็นกลุ่มเดียว คน "หนี้ล้นจนอยากตาย" เลยได้คำตอบว่า "ไม่ได้กินข้าว…ร่างกายที่หิว" ทั้งที่ไม่ได้พูดเรื่องกิน
@@ -85,7 +86,7 @@ def distress_th(text: str) -> str:
     return body + "\n\n" + DOOR_TH
 
 
-def imminent_th(mental: str = "1323", ems: str = "1669") -> str:
+def imminent_th(mental: str = MENTAL_TH, ems: str = EMS_TH) -> str:
     return IMMINENT_TH.format(mental=mental, ems=ems)
 
 
@@ -94,9 +95,9 @@ def imminent_th(mental: str = "1323", ems: str = "1669") -> str:
 _ASK_HUMAN = re.compile(r"(?:อยาก|ขอ)(?:คุย|โทร|ปรึกษา)(?:กับ)?(?:คน(?:จริง|จริงๆ)?|ใครสักคน|เจ้าหน้าที่)|ขอเบอร์(?:คน|สายด่วน|ที่)|อยากได้ยินเสียงคน")
 REALTALK_TH = (
     "ได้เลย ฟรีทุกสาย ไม่ต้องบอกชื่อก็ได้\n"
-    "- 1323 สายด่วนสุขภาพจิต · มีคนคุยด้วยตลอด 24 ชม. แม้กลางดึก\n"
+    f"- {MENTAL_TH} สายด่วนสุขภาพจิต · มีคนคุยด้วยตลอด 24 ชม. แม้กลางดึก\n"
     "- 1300 ศูนย์ช่วยเหลือสังคม พม. · แจ้งเหตุด่วน ความรุนแรง ปัญหาสังคม · ช่วยเรื่องเดือดร้อนเฉพาะหน้า ที่พักชั่วคราว อาหารและของจำเป็น 24 ชม.\n"
-    "- 1669 เจ็บป่วยฉุกเฉิน · ถ้ามีใครบาดเจ็บหรืออันตรายตอนนี้\n\n"
+    f"- {EMS_TH} เจ็บป่วยฉุกเฉิน · ถ้ามีใครบาดเจ็บหรืออันตรายตอนนี้\n\n"
     "ระหว่างรอสาย หรือหลังวางสาย กลับมาเล่าต่อที่นี่ได้เสมอนะคะ"
 )
 
@@ -138,7 +139,7 @@ REPLIES_EN = {
 _OPEN_PLAIN_EN = "Feeling like this doesn't come from small things. You've been carrying a lot for a long time."
 _ASK_HUMAN_EN = re.compile(r"\b(?:talk|speak) (?:to|with) (?:a )?(?:real )?(?:person|human|someone)\b|\bhelpline number\b", re.I)
 REALTALK_EN = ("Of course. These are free and you don't have to give your name:\n"
-               "- In Thailand: 1323 mental health line, someone to talk to 24h, even late at night · 1669 medical emergency\n"
+               f"- In Thailand: {MENTAL_TH} mental health line, someone to talk to 24h, even late at night · {EMS_TH} medical emergency\n"
                "- In the US: 988 (call or text)\n"
                "- Anywhere else: findahelpline.com lists free lines in your country\n\n"
                "While you wait or after the call, you can always come back and keep talking here.")
