@@ -115,9 +115,20 @@ def delay_for(score: float) -> float:
 def shape_of(app) -> list:
     """รูปร่างของเรา: (regex เส้นทาง, methods) อ่านจากแอปเอง"""
     out = []
-    for r in getattr(app, "routes", []):
+    todo = list(getattr(app, "routes", []))
+    while todo:
+        r = todo.pop(0)
         rx = getattr(r, "path_regex", None)
         if rx is None:
+            # FastAPI รุ่นใหม่เก็บ router ที่ include_router ไว้เป็นก้อนเดียว (_IncludedRouter) ไม่มี path_regex
+            # เดิมข้ามทั้งก้อน → robots.txt · sitemap.xml · /privacy … กลายเป็น "นอกรูปร่าง"
+            # Google ขอ sitemap ได้ 404 ตั้งแต่ ธ.ค. 2569 (Search Console: ดึงข้อมูลไม่ได้) — แตกก้อนออกมาอ่านทีละเส้นทาง
+            sub = getattr(r, "effective_candidates", None)
+            if callable(sub):
+                sub = sub()
+            if sub is None:
+                sub = getattr(getattr(r, "original_router", None), "routes", None)
+            todo.extend(sub or [])
             continue
         ms = getattr(r, "methods", None)
         out.append((rx, set(ms) if ms else None))

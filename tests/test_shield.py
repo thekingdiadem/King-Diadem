@@ -227,3 +227,31 @@ def test_real_visitor_never_meets_a_mirage():
         c.get("/hello", headers={"accept": "text/html"})
     c.get("/robots.txt")
     assert not slept
+
+
+def test_routes_from_include_router_are_inside_our_shape():
+    """FastAPI รุ่นใหม่ห่อ router ที่ include_router ไว้เป็นก้อนเดียว — เดิมโล่มองไม่เห็นข้างใน
+    Google ขอ /sitemap.xml (ไม่ได้ขอ text/html) แล้วได้ 404 · robots.txt เหลือแต่ประตูลวง ไม่มีบรรทัด Sitemap"""
+    from fastapi import APIRouter
+    from fastapi.responses import PlainTextResponse
+    a, r = FastAPI(), APIRouter()
+
+    @r.api_route("/sitemap.xml", methods=["GET", "HEAD"])
+    def _sm():
+        return PlainTextResponse("<urlset/>", media_type="application/xml")
+
+    a.include_router(r)
+    a.add_middleware(S.ShieldMiddleware, shape_from=lambda: a, secret="k")
+    c = TestClient(a)
+    bot = {"user-agent": "Googlebot/2.1", "accept": "*/*"}
+    assert any(rx.match("/sitemap.xml") for rx, _ in S.shape_of(a))
+    got = c.get("/sitemap.xml", headers=bot)
+    assert got.status_code == 200 and got.text == "<urlset/>"
+
+
+def test_real_app_serves_sitemap_and_real_robots_to_googlebot():
+    import app as A
+    bot = {"user-agent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)", "accept": "*/*"}
+    assert any(rx.match("/sitemap.xml") for rx, _ in S.shape_of(A.app))
+    assert any(rx.match("/robots.txt") for rx, _ in S.shape_of(A.app))
+    assert any(rx.match("/privacy") for rx, _ in S.shape_of(A.app))
