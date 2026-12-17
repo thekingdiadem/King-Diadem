@@ -174,6 +174,7 @@ POST /run → run_kernel
 | ข้อมูลโลก/ดาว | `static/earth/`, `static/sky/` | สร้างจาก `scripts/build_earth_*.py`, `scripts/build_sky_*.py` |
 | แปลภาษาหน้าเว็บ | `static/i18n.js` + `static/i18n/` (`base.js` = อังกฤษ/ญี่ปุ่น โหลดเฉพาะตอนเลือกภาษาอื่น) | |
 | หน้าแอดมิน | `static/admin_label.html`, `static/admin_medical.html`, `static/admin_security.html` | |
+| สนามสอบเปิด: ผลสอบจริงของด่านตรวจอันตราย + 7 เคสจริง + สิ่งที่ยังพิสูจน์ไม่ได้ (ตัวเลขโหลดจาก `static/blind_score.json`) | `static/proof.html` · route `/proof` ใน `core/simple_pages.py` | `tests/test_proof_page.py` |
 | คู่มือ / สถาปัตยกรรม / จดหมาย | `static/guide.html`, `static/architecture.html`, `static/circuit.html`, `static/letter.html` | |
 | เข้าสู่ระบบ / สมัคร | `static/login.html`, `static/register.html` | |
 | รายงาน | `static/report.html` + route `/report/*` | |

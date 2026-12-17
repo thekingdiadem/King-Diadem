@@ -1,7 +1,7 @@
 """
 core/simple_pages.py — หน้าเว็บที่แค่ส่งไฟล์ HTML ใน static/ ให้ที่ URL สั้น (ไม่ต้องรู้จักบัญชี โควตา หรือ AI)
 
-/learn · /safe · /filmed · /sky · /equations · /saturn · /universe
+/learn · /safe · /filmed · /sky · /equations · /saturn · /universe · /proof
 แยกออกจาก app.py ให้ไฟล์หลักเล็กลง · app.py include router นี้ ณ ตำแหน่งเดิม — URL และเนื้อหาเหมือนเดิมทุกอย่าง
 """
 from fastapi import APIRouter
@@ -52,3 +52,10 @@ async def black_saturn_page():
 async def universe_page():
     """หน้า The Universe (ลูกโลก ภัยพิบัติจริง ดาวจริง) ที่ URL สั้น — ลิงก์เดิม /static/king_diadem_universe.html ยังใช้ได้"""
     return FileResponse("static/king_diadem_universe.html")
+
+
+@router.get("/proof")
+async def proof_page():
+    """สนามสอบเปิด (static/proof.html): ผลสอบจริงของด่านตรวจเรื่องอันตราย โหลดจาก /static/blind_score.json
+    พร้อม 7 เคสจริงที่ AI ทั่วไปเคยตอบผิด (tests/test_real_ai_failures.py) และสิ่งที่ยังพิสูจน์ไม่ได้"""
+    return FileResponse("static/proof.html")

@@ -66,6 +66,7 @@
     ['ระบบ', 'System', [
       ['/?tab=system', 'ระบบจริง', 'The live system'],
       ['/circuit', 'วงจรระบบ', 'System circuit'],
+      ['/proof', 'สนามสอบเปิด · ผลสอบจริง', 'Open test · real scores'],
       ['/architecture', 'สถาปัตยกรรม', 'Architecture'],
       ['/equations', 'สมการ', 'Equations'],
       ['/guide', 'คู่มือการใช้งาน', 'Human guide'],
