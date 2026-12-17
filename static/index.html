@@ -206,19 +206,20 @@ window.KD_themeVars = function(t, c){
     <!-- UNIVERSE -->
     <section class="view" id="view-universe" aria-label="จักรวาลการตัดสินใจ">
       <div class="u-top">
-        <div class="u-title"><b>จักรวาล</b><span id="u-count">—</span></div>
+        <div class="u-title"><span id="u-count">—</span></div>
         <div class="seg glass" id="u-mode" role="group" aria-label="โหมดจักรวาล">
           <button type="button" data-m="decisions" class="on">การตัดสินใจ</button>
           <button type="button" data-m="system">ระบบ</button>
         </div>
-        <a class="u-link glass" href="/static/king_diadem_universe.html">The Universe ↗</a>
-        <a class="u-link glass" href="/circuit">วงจรระบบ ↗</a>
         <!-- มุมมองดาว (บ้านหลังเดียว ขั้นที่ 3): หลุมดำ ท้องฟ้าคืนนี้ ระบบสุริยะ เปิดในแท็บนี้ ไม่ต้องออกจากแอป
              ดวงกลมวาดเป็นลายดาวหมุนวง แบบภาพถ่ายดาวหมุนของพี่คิง · ไม่มี JS ก็ยังเป็นลิงก์เปิดหน้าเต็มได้ -->
         <nav class="u-dock" id="u-dock" aria-label="มุมมองดาว">
           <a class="u-port" href="/saturn" data-uv="saturn"><canvas class="u-orb" width="88" height="88" aria-hidden="true"></canvas><span>หลุมดำทางเลือก</span></a>
           <a class="u-port" href="/sky" data-uv="sky"><canvas class="u-orb" width="88" height="88" aria-hidden="true"></canvas><span>ท้องฟ้าคืนนี้</span></a>
           <a class="u-port" href="/static/planets.html" data-uv="planets"><canvas class="u-orb" width="88" height="88" aria-hidden="true"></canvas><span>ระบบสุริยะ</span></a>
+          <!-- ปุ่มไปหน้าเต็มสองปุ่มอยู่แถวเดียวกับดวงกลม (ขั้นที่ 3 จัดหน้าให้เป็นระบบเดียว) -->
+          <a class="u-link glass" href="/static/king_diadem_universe.html">The Universe ↗</a>
+          <a class="u-link glass" href="/circuit">วงจรระบบ ↗</a>
         </nav>
       </div>
       <div class="u-epi" id="u-epi" aria-hidden="true"><p>จักรวาลไม่ได้หมุนรอบใคร</p><p>แต่ทุกคนร่วมกันเป็นส่วนหนึ่งของทั้งจักรวาล</p></div>
