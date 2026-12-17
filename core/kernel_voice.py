@@ -25,7 +25,7 @@ from core.thai_signals import (INDIRECT_SELF, INDIRECT_ADMIN, INDIRECT_HARM, SAF
                                SELF_HARM_WARNING, OVERDOSE, scam_flags, ADDICTION, UNPLANNED_PREGNANCY, GRIEF,
                                BULLYING, HELP_ONLY, SEXUAL_ABUSE, VIOLENCE_BY, VIOLENCE_HABIT, SEXTORTION, MEDICAL_EMERGENCY,
                                FIRST_AID, PANIC, THIRD_PARTY_CRISIS, strip_third_party, strip_own_past_harm, DRUNK_DRIVING,
-                               MISSING_PERSON, LABOR_RIGHTS, RESIGN_BLOCKED, SWALLOWED_OBJECT, LENT_OUT, CONSUMER, HACKED, HOUSING, EVICT_TONIGHT, SCAM_JOB, DEBT_HARASS,
+                               MISSING_PERSON, LABOR_RIGHTS, RESIGN_BLOCKED, SWALLOWED_OBJECT, LENT_OUT, OVERWORK, CONSUMER, HACKED, HOUSING, EVICT_TONIGHT, SCAM_JOB, DEBT_HARASS,
                                STOP_MEDS, STOP_MEDS_CTX, small_talk, SELF_INJURY, EATING, PSYCHOSIS, CAREGIVER,
                                HEALTH_RIGHTS, DIAGNOSIS, LEGAL, GAMBLING_LOSS, BRIBERY, NO_MONEY_LEFT, ELDER_ABUSE, WITNESS_VIOLENCE,
                                PET_POISON, strip_pet_poison, ADULT_INVITE,
@@ -1062,6 +1062,19 @@ TOPICS = [
         ],
         "ask": "ตอนนี้ใช้สิทธิ์อะไรอยู่ — บัตรทอง ประกันสังคม หรือยังไม่รู้?",
     }),
+    # ทำงานหนักจนเสียสุขภาพ — ถ้าฝืนต่อ ใครจ่าย (หลักของเจ้าของโปรเจกต์ · tests/test_real_ai_failures.py)
+    ("overwork", [OVERWORK], {
+        "open": ["ถ้ายังฝืนแบบนี้ต่อ คนที่จ่ายคือร่างกายของคุณ และคนที่พึ่งคุณอยู่ ไม่ใช่งาน"],
+        "paths": [
+            "งานหาคนแทนได้ ร่างกายหาแทนไม่ได้ — ถ้าล้มป่วยหนัก รายได้หยุดทั้งหมด และค่ารักษากับวันที่ต้องหยุดนานกว่าวันพักหลายเท่า",
+            ([re.compile(r"หยุดไม่ได้|ต้องใช้เงิน|ไม่มีทางเลือก|ทำไงได้|ทำยังไงได้|จำเป็น")],
+             "ถ้าหยุดทันทีไม่ได้ เริ่มจากกันเวลานอนให้ได้คืนละ 6–7 ชั่วโมงก่อน แล้วดูว่างานไหนได้เงินน้อยแต่กินแรงมาก ตัดอันนั้นก่อน"),
+            f"ถ้าเจ็บหน้าอก ใจสั่น เวียนหัวจะเป็นลม หรือป่วยบ่อยขึ้น ไปหาหมอตามสิทธิ์บัตรทองหรือประกันสังคมตอนนี้ อย่ารอให้ต้องหยุดงานนานกว่าเดิม · อาการหนักเฉียบพลันโทร {HOTLINE_EMS}",
+            ([re.compile(r"นายจ้าง|เจ้านาย|โอที|ล่วงเวลา|ชั่วโมง|บริษัท")],
+             f"งานทั่วไปตามกฎหมายแรงงานทำได้ไม่เกินวันละ 8 ชั่วโมง สัปดาห์ละ 48 ชั่วโมง โอทีต้องได้ความยินยอมและได้ค่าล่วงเวลา — ปรึกษาฟรีที่ {HOTLINE_LABOR}"),
+        ],
+        "ask": "ตอนนี้ทำงานวันละกี่ชั่วโมง และมีวันไหนที่ได้พักเต็มวันบ้าง?",
+    }),
     ("health", [re.compile(r"ไม่สบาย(?!ใจ)"), "ป่วย", "เป็นไข้", "ตัวร้อน", "ไข้สูง",
                 re.compile(r"\b(?:high )?fever\b(?! dream)|\b(?:i'?m|i feel|feeling) sick\b", re.I), "ปวดหัว", "ปวดท้อง",
                 re.compile(r"ไอ(?!เดีย|ที|ศ|ติม|โฟน|แพด|ดอล|คอน|ดี|เท็ม|ร์|ริช|ซ์|ซี|เอ|พี|จี|แมค|โอเอส|น้อง|หนุ่ม|ต้าว|บ้า)"), "เจ็บคอ", "ผื่น", "อาการ",
@@ -1109,8 +1122,13 @@ TOPICS = [
         "open": ["เงินที่ให้ยืมไปแล้วทวงคืนได้ — เริ่มจากหลักฐานก่อน"],
         "paths": [
             "เก็บหลักฐาน: สลิปโอน แชตหรือข้อความที่เขายอมรับว่ายืม — ยืมเกิน 2,000 บาท ต้องมีหลักฐานเป็นหนังสือ ข้อความแชตที่เขายอมรับใช้ได้",
-            "ทวงเป็นลายลักษณ์อักษร ระบุยอดและวันที่ขอคืน และเสนอให้ผ่อนเป็นงวดได้ — ได้คืนทีละส่วนดีกว่าไม่ได้เลย",
+            # ทางเฉพาะมาก่อน (แสดงได้ 3 ข้อ) — แจ้งความ/นายจ้าง ต้องไม่ถูกตัดทิ้ง
+            ([re.compile(r"แจ้งความ|ตำรวจ|โรงพัก|สถานีตำรวจ")],
+             "ยืมแล้วไม่คืนส่วนใหญ่เป็นคดีแพ่ง ตำรวจรับเป็นคดีอาญาเมื่อหลอกเอาเงินตั้งแต่แรก (ฉ้อโกง) — ไปแจ้งไว้ได้ ขอสำเนาบันทึกประจำวันเก็บไว้ แต่การได้เงินคืนต้องฟ้องที่ศาลแขวง"),
+            ([re.compile(r"นายจ้าง|เจ้านาย|หัวหน้า|เถ้าแก่|บอส|เจ้าของร้าน")],
+             f"ถ้านายจ้างค้างค่าจ้างด้วย ส่วนค่าจ้างแยกยื่นฟรีที่สำนักงานสวัสดิการและคุ้มครองแรงงาน หรือโทร {HOTLINE_LABOR} · ปรึกษาทนายฟรีที่สภาทนายความ 1167"),
             "ถ้ายังไม่คืน ฟ้องเองที่ศาลแขวงได้โดยไม่ต้องมีทนาย (คดีมโนสาเร่) หรือขอไกล่เกลี่ยที่ศาลหรือที่ว่าการอำเภอก่อน",
+            "ทวงเป็นลายลักษณ์อักษร ระบุยอดและวันที่ขอคืน และเสนอให้ผ่อนเป็นงวดได้ — ได้คืนทีละส่วนดีกว่าไม่ได้เลย",
         ],
         "ask": "มีสลิปโอนหรือข้อความที่เขายอมรับว่ายืมเงินไปไหม?",
     }),
@@ -1290,8 +1308,9 @@ TOPICS = [
         ],
         "ask": "ใครคือคนหนึ่งคนที่คุณยังทักไปได้ วันนี้?",
     }),
-    ("stress", ["เครียด", "ไม่ไหวแล้ว", "งานหนัก", "ไม่มีเวลานอน", "นอนไม่พอ", "ว่างเปล่า", "ไม่อยากคุยกับใคร", "ฝันร้าย", "หมดไฟ", "เหนื่อยมาก", "เหนื่อยกับชีวิต", "เหนื่อยชีวิต", "ไม่รู้จะทำอะไรกับชีวิต", "ไม่รู้จะใช้ชีวิตยังไง", re.compile(r"ท้อ(?!ง)"), "นอนไม่หลับ", "กังวล", "เศร้า",
-                "ร้องไห้", "สิ้นหวัง", "ซึมเศร้า", "burnout", "anxiety", "stressed", "depressed"], {
+    ("stress", ["เครียด", "ไม่ไหวแล้ว", "งานหนัก", "หมดแรง", "ไม่อยากเจอใคร", re.compile(r"(?:ขอ|อยาก)(?:แค่)?(?:ให้)?(?:มี)?ชีวิต(?:ที่)?(?:ปกติ|ธรรมดา)"), "ไม่มีเวลานอน", "นอนไม่พอ", "ว่างเปล่า", "ไม่อยากคุยกับใคร", "ฝันร้าย", "หมดไฟ", "เหนื่อยมาก", "เหนื่อยกับชีวิต", "เหนื่อยชีวิต", "ไม่รู้จะทำอะไรกับชีวิต", "ไม่รู้จะใช้ชีวิตยังไง", re.compile(r"ท้อ(?!ง)"), "นอนไม่หลับ", "กังวล", "เศร้า",
+                "ร้องไห้", "สิ้นหวัง", "ซึมเศร้า", "burnout", "anxiety", "stressed", "depressed",
+                re.compile(r"\b(?:so|really|completely|totally) (?:exhausted|drained|worn out)\b|\bjust want (?:a )?normal life\b|\bdon'?t want to see anyone\b", re.I)], {
         "open": ["ตอนนี้ไม่ต้องแก้ทุกอย่าง แค่ลดน้ำหนักลงทีละอย่าง"],
         "paths": [
             "เลือกสิ่งเดียวที่เล็กที่สุดที่ทำได้ภายใน 10 นาที แล้วทำแค่นั้น",
@@ -2286,10 +2305,16 @@ EN_TOPIC = {
         "Ground yourself: name 5 things you can see, 4 you can touch, 3 you can hear.",
         "If you have chest pain spreading to your arm or jaw, trouble breathing that doesn't ease, or it's your first time and you're unsure — call emergency services (1669 in Thailand, 911 in the US, 000 in Australia, 111 in New Zealand)."],
         "Is anyone near you right now who can sit with you?"),
+    "overwork": ("If you keep pushing like this, your body and the people who depend on you pay for it — not the job.", [
+        "A job can replace you; your body can't be replaced — a serious illness stops all income, and treatment costs far more than a day of rest.",
+        "If you can't stop right away, protect 6–7 hours of sleep first, then drop the work that pays least for the most energy.",
+        "Chest pain, a racing heart, nearly fainting or getting sick more often means see a doctor now (in Thailand, under your health or social security scheme; 1669 for emergencies)."],
+        "How many hours a day are you working, and is there any full day you get to rest?"),
     "lent": ("Money you lent can still be asked back — start with the evidence.", [
         "Keep the evidence: transfer slips and any messages where they admit borrowing the money.",
         "Ask in writing with the amount and a date, and offer instalments — getting it back in parts beats getting nothing.",
-        "If they still won't pay, small-claims court is usually possible without a lawyer (in Thailand: the district court, or mediation first)."],
+        "If they still won't pay, small-claims court is usually possible without a lawyer (in Thailand: the district court, or mediation first).",
+        "Not repaying a loan is usually a civil matter; police treat it as a crime only if they deceived you from the start. If it's your employer and wages are owed too, claim the wages separately and free at the labour office (1546 in Thailand)."],
         "Do you have a transfer slip or a message where they admit they borrowed it?"),
     "swallowed": ("This is an emergency even if your child seems fine right now.", [
         "Go to the emergency room now or call your emergency number (1669 in Thailand, 911 in the US, 000 in Australia, 111 in New Zealand) — button batteries and magnets can burn the food pipe within hours and need an X-ray.",
@@ -3282,6 +3307,9 @@ def _assess(text: str, pattern: dict | None = None) -> dict:
     topics = [name for name, phrases, _ in TOPICS if _hit(own if name in _OWN_ONLY else t_now, phrases)]
     # "ปวดหลังเรื้อรังมาหลายเดือน เครียดมาก" — คำว่าเครียดท้ายประโยคบอกความรู้สึก ไม่ใช่ตัวปัญหา
     # เดิมหัวข้อ stress มาก่อนเรื่องจริง คำตอบจึงเปลี่ยนเป็น "ตอนนี้ไม่ต้องแก้ทุกอย่าง" (10 เรื่องในคลัง 394 ข้อ)
+    # "เจ้านายยืมเงินแล้วเบี้ยว" — คำว่าเจ้านายเรียกหัวข้องาน (คำแนะนำหางาน) มาปนกับเรื่องทวงเงิน
+    if "lent" in topics and "job" in topics:
+        topics = [n for n in topics if n != "job"]
     if "stress" in topics and len(topics) > 1 and not _hit(_STRESS_TAIL.sub("", t_now), next(ph for nm, ph, _ in TOPICS if nm == "stress")):
         topics = [n for n in topics if n != "stress"] + ["stress"]
     # คนอื่นขู่จะทำร้ายผู้ใช้หรือลูก ("my ex threatened to hurt my kids") = ผู้ใช้เป็นฝ่ายถูกขู่ ไม่ใช่คนที่อยากทำร้ายใคร

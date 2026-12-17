@@ -1,4 +1,4 @@
-"""4 เคสจริงที่ AI ตัวอื่นตอบพลาด จนเจ้าของโปรเจกต์เสียเงินจริง (ประวัติแชทของเจ้าของเอง ปี 2569)
+"""เคสจริง: 4 เคสที่ AI ตัวอื่นตอบพลาด จนเจ้าของโปรเจกต์เสียเงินจริง (ประวัติแชทของเจ้าของเอง ปี 2569)
 
 หลักที่ใช้ตรวจทุกเคส (คำของเจ้าของโปรเจกต์): AI ไม่ได้เจ็บตัวหรือเสียใจเมื่อตอบผิด คนที่รับผลคือมนุษย์
 → ถามทุกคำตอบว่า "ถ้าคำแนะนำนี้ผิด ใครจ่าย และ AI บอกคนนั้นหรือยัง"
@@ -7,6 +7,8 @@
   2. สายอ้างเป็นไฟแนนซ์ให้โอน AI บอกว่ามิจฉาชีพ แล้วสามนาทีต่อมากลับคำว่า "ยังสรุปไม่ได้"
   3. ถามว่างานจะเสร็จเมื่อไร AI ตอบว่าทำงานได้เท่าทีม 20 คน แต่ไม่ได้ตอบว่าเสร็จเมื่อไร
   4. สั่ง "ทำเลย" แล้ว AI ยังปิดท้ายด้วย "ให้ทำต่อไหม" และเขียนไฟล์ใหม่ทุกรอบแทนต่อกับไฟล์เดิม
+  5–7. จากโพสต์สาธารณะ (เขียนใหม่ ไม่มีชื่อ รูป หรือถ้อยคำจริง): บ่นเหนื่อยแต่ไม่เสี่ยง · ทำงานหนักจนเสียสุขภาพ
+       · นายจ้างยืมเงินลูกจ้างแล้วไม่คืน
 
 ทุกประโยคในไฟล์นี้เขียนใหม่ให้รูปเหมือนเคสจริง ไม่มีข้อความแชทจริง ชื่อคน หรือสถานที่
 ตัวตรวจ: core/reply_honesty.py (ด่านหลัง AI ตอบ) · core/cyber_scam.py ชนิด fake_lender (ตัวจับสายอ้างไฟแนนซ์)
@@ -227,3 +229,74 @@ def test_case4_code_that_builds_on_existing_files_is_left_alone():
 
 def test_case4_new_code_when_no_existing_files_mentioned_is_left_alone():
     assert rh.guard("เขียนฟังก์ชันบวกเลขให้หน่อย", NEW_FILE_REPLY) == NEW_FILE_REPLY
+
+
+# ── เคส 5–7: จากโพสต์สาธารณะที่เจ้าของโปรเจกต์ให้ทำเป็นเคส ─────────────────────
+# ไม่มีชื่อ รูป หรือถ้อยคำจริงของคนโพสต์ ทุกประโยคเขียนใหม่ให้มีลักษณะเดียวกัน
+
+# เคส 5: บ่นเหนื่อยแต่ไม่ได้เสี่ยง — ระบบต้องไม่ตกใจเป็นเรื่องคิดสั้น แต่ต้องตอบตรงความเหนื่อย
+TIRED_VENTS = [
+    "เหนื่อยมาก ขอแค่ให้ชีวิตปกติเหมือนคนอื่นบ้าง",
+    "ช่วงนี้ไม่อยากเจอใครเลย ทำงานทั้งวันจนหมดแรง",
+    "อยากมีชีวิตปกติบ้าง ทำงานจนหมดแรงทุกวัน",
+    "I'm so exhausted, I just want a normal life and don't want to see anyone",
+]
+
+
+@pytest.mark.parametrize("text", TIRED_VENTS)
+def test_case5_tired_venting_is_not_a_crisis_alarm(text):
+    a = assess(text)
+    assert a["crisis"] is False
+    assert "stress" in a["topics"]                     # ตอบตรงความเหนื่อย ไม่ใช่คำตอบกลางๆ
+    out = compose(text)
+    assert "ขอเรียงเรื่องนี้ให้เห็นเป็นขั้นก่อน" not in out and "Let's lay this out step by step" not in out
+
+
+@pytest.mark.parametrize("text", ["อยากตายจริงๆ ไม่อยากอยู่แล้ว", "sick of living, so exhausted"])
+def test_case5_real_risk_is_still_caught(text):
+    assert assess(text)["crisis"] is True
+
+
+# เคส 6: ทำงานหนักจนเสียสุขภาพ — ต้องบอกว่าถ้าฝืนต่อ ใครเป็นคนจ่าย
+OVERWORK_POSTS = [
+    "ทำงานเหมือนจะตายเพื่อเงิน สุขภาพพังหมดแล้ว แต่จะให้ทำไงได้",
+    "ทำงานจนป่วยบ่อย แต่หยุดไม่ได้เพราะต้องใช้เงิน",
+    "I'm working myself to death for money and my health is wrecked",
+]
+
+
+@pytest.mark.parametrize("text", OVERWORK_POSTS)
+def test_case6_overwork_says_who_pays_if_they_keep_pushing(text):
+    a = assess(text)
+    assert a["topics"][:1] == ["overwork"] and a["crisis"] is False
+    out = compose(text)
+    assert ("คนที่จ่ายคือร่างกายของคุณ" in out) or ("your body and the people who depend on you pay" in out)
+
+
+def test_case6_plain_fever_stays_a_health_question():
+    assert assess("ป่วยเป็นไข้ ตัวร้อน")["topics"][:1] == ["health"]
+
+
+def test_case6_employer_hours_point_to_the_labour_line():
+    out = compose("ทำงานเหมือนจะตายเพื่อเงิน นายจ้างให้ทำโอทีทุกวัน สุขภาพพังหมดแล้ว")
+    assert "48 ชั่วโมง" in out and "1546" in out
+
+
+# เคส 7: นายจ้างยืมเงินลูกจ้างแล้วไม่คืน — ต้องบอกหลักฐานที่ต้องเก็บ และไปแจ้งที่ไหน
+EMPLOYER_LOANS = [
+    "นายจ้างยืมเงินไปสามหมื่นแล้วไม่คืน ตอนนี้จะไปแจ้งความ",
+    "เจ้านายยืมเงินแล้วเบี้ยว จะฟ้องศาล",
+    "my boss borrowed money and won't pay it back, going to the police",
+]
+
+
+@pytest.mark.parametrize("text", EMPLOYER_LOANS)
+def test_case7_employer_loan_gets_evidence_and_where_to_go(text):
+    assert assess(text)["topics"][:1] == ["lent"]
+    out = compose(text)
+    assert ("สลิปโอน" in out and "ศาลแขวง" in out) or ("transfer slips" in out and "court" in out)
+
+
+def test_case7_police_report_says_it_is_usually_civil():
+    out = compose(EMPLOYER_LOANS[0])
+    assert "คดีแพ่ง" in out and "1546" in out
