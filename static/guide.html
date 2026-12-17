@@ -93,19 +93,6 @@ html, body {
   gap: 0;
 }
 
-/* ── BACK LINK ── */
-.back-link {
-  align-self: flex-start;
-  display: inline-flex; align-items: center; gap: 7px;
-  font-family: var(--f-mono); font-size: 9px; letter-spacing: .16em;
-  color: var(--tx-lo); text-decoration: none; text-transform: uppercase;
-  padding: 8px 0; margin: -8px 0 28px; min-height: 32px;   /* พื้นที่กดสูงพอสำหรับนิ้ว แต่ระยะห่างเท่าเดิม */
-  transition: color .2s;
-  opacity: 0; animation: fadeUp .6s ease .1s forwards;
-}
-.back-link:hover { color: var(--gold); }
-.back-link::before { content: '←'; font-size: 11px; }
-
 /* ── HEADER ── */
 .guide-header {
   text-align: center; margin-bottom: 52px; width: 100%;
@@ -264,8 +251,6 @@ html, body {
 <canvas id="sky" data-density="2600" aria-hidden="true"></canvas>
 
 <main id="page">
-
-  <a href="/" class="back-link kd-th">กลับหน้าหลัก</a>
 
   <header class="guide-header">
     <div class="guide-eyebrow">Human Guide · <span class="kd-th">คู่มือ</span></div>

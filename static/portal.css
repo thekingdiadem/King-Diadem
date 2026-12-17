@@ -40,6 +40,7 @@ body::after { content: ""; position: fixed; inset: -120px; z-index: 3; pointer-e
 /* ── เลย์เอาต์: เลื่อนได้เสมอ · การ์ดกึ่งกลางแบบ margin:auto (ล้นเมื่อไหร่ก็เริ่มจากบน ไม่ถูกตัด) ── */
 #app { position: relative; z-index: 10; min-height: 100vh; min-height: 100dvh; display: flex;
   padding: max(24px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom)); }
+body.kdn-on #app { min-height: calc(100vh - 52px); min-height: calc(100dvh - 52px); }   /* แถบบนกลาง (kd_nav.js) สูง 52px — การ์ดยังอยู่กลางจอ ไม่ต้องเลื่อน */
 .card { width: 100%; max-width: 420px; margin: auto; position: relative; animation: kd-in 1.1s var(--ease) both; }
 @media (min-width: 1200px) {
   /* ภาพเลื่อนไปซ้าย ให้โลโก้ในภาพอยู่กลางพื้นที่ที่การ์ดไม่บัง */
