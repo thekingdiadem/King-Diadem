@@ -26,9 +26,25 @@ def test_sidebar_footer_does_not_repeat_tool_pages():
 
 
 def test_tool_pages_still_reachable_from_the_app():
-    assert '<a class="tool-tile" href="/nearby">' in HTML and '<a class="tool-tile" href="/food">' in HTML
-    assert "['/nearby'," in NAV and "['/food'," in NAV       # เมนูหน้าทั้งหมด
+    assert '<a class="tool-tile" href="/nearby">' in HTML
+    assert "['/nearby'," in NAV                              # เมนูหน้าทั้งหมด
     assert "data-kdnav-open" in _sidebar()
+
+
+def test_empty_food_page_is_hidden_until_prices_arrive():
+    """18 ธ.ค. 2569 เจ้าของโปรเจกต์เลือก "ซ่อนหน้าไว้ก่อน": หน้าราคาอาหารยังไม่มีราคาเลย
+    เพราะเว็บกรมการค้าภายในตอบแค่เครื่องในไทย และยังไม่มีเครื่องในไทยส่งราคามา
+    ปุ่มในแท็บเครื่องมือ เมนูกลาง และลิงก์ท้ายการ์ดราคาอาหารโลกจึงไม่พาไปหน้าว่าง
+    ส่วนหน้า /food กับไฟล์ยังอยู่ครบ เอากลับได้ตามวิธีใน docs/FOOD_PRICES.md"""
+    from pathlib import Path
+    root = Path(__file__).resolve().parent.parent
+    assert 'href="/food"' not in HTML
+    assert "['/food'," not in NAV
+    js = (root / "static" / "app.js").read_text(encoding="utf-8")
+    world = js[js.index("function worldCard(r)"):js.index("function nearbyOffer()")]
+    assert 'href="/food"' not in world
+    assert (root / "static" / "food.html").exists() and (root / "static" / "food.js").exists()
+    assert "ซ่อนไว้ก่อน" in (root / "docs" / "FOOD_PRICES.md").read_text(encoding="utf-8")
 
 
 def test_system_tab_shows_commit_once():

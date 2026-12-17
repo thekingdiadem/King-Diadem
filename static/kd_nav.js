@@ -57,7 +57,7 @@
     ['เครื่องมือ', 'Tools', [
       ['/?tab=tools', 'จำลองทางเลือก · เช็กก่อนนัดเจอ', 'Choice simulator · Meet-up check'],
       ['/nearby', 'ภัยใกล้ตัว', 'Hazards near you'],
-      ['/food', 'ราคาอาหาร', 'Food prices'],
+      /* ราคาอาหาร (/food) ซ่อนไว้ก่อน 18 ธ.ค. 2569 จนกว่าจะมีเครื่องในไทยส่งราคามา · ต้องตรงกับแท็บเครื่องมือใน static/index.html */
       ['/survival', 'คู่มือเอาชีวิตรอด', 'Survival guide'],
       ['/kidney', 'ดูแลไต เบาหวาน ความดัน', 'Kidney, diabetes, blood pressure'],
       ['/pregnancy', 'คู่มือคุณแม่ตั้งครรภ์', 'Pregnancy guide'],
