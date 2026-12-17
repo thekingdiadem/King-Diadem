@@ -1503,7 +1503,9 @@ html[data-ink="dark"] #sim-paths .path b{filter:brightness(.6)}
 
 /* ── หน้าระบบ: หน้าปัดวงแหวน + การ์ดสมการบนแกนกลาง ── */
 .sys-hero h1{display:none}
-.stats.gauges{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:10px;margin:0 0 18px}
+/* หน้าปัด 5 วง: จอกว้างแถวเดียว · จอมือถือ 3 + 2 เต็มแถว ไม่มีวงไหนค้างอยู่วงเดียว */
+.stats.gauges{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:0 0 18px}
+@media (max-width:640px){.stats.gauges{grid-template-columns:repeat(6,minmax(0,1fr))}.stats.gauges .gauge{grid-column:span 2}.stats.gauges .gauge:nth-child(n+4){grid-column:span 3}}
 .gauge{position:relative;display:grid;justify-items:center;text-align:center;padding:12px 6px 10px;border-radius:16px;background:linear-gradient(170deg,rgba(22,26,52,.56),rgba(10,10,20,.7));box-shadow:inset 0 0 0 1px rgba(211,217,230,.08)}
 .gauge svg{width:64px;height:64px;transform:rotate(-90deg)}
 .gauge .trk{fill:none;stroke:rgba(241,237,228,.08);stroke-width:4}
