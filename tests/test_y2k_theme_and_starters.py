@@ -61,11 +61,13 @@ def test_pixel90s_and_now_themes_keep_text_sharp():
     assert 'html[data-theme="y90"]{' in PAGE and 'html[data-theme="now"]{' in PAGE
 
 
-def test_vibe_row_on_home_switches_theme_in_one_tap():
-    picks = re.findall(r'data-vibe="(\w+)"', PAGE)
-    assert picks == ["night", "y90", "y2k", "now"]
-    assert "applyTheme(b.getAttribute('data-vibe'))" in PAGE
-    for t in picks[1:]:
+def test_every_vibe_is_one_tap_in_the_color_menu():
+    """แถว vibe เคยอยู่ใต้ตัวอย่างคำถาม ตอนนี้อยู่ที่ปุ่มโหมดสีมุมขวาบนที่เดียว (บ้านหลังเดียว ขั้นที่ 6)"""
+    picks = re.findall(r'data-theme-pick="(\w+)"', PAGE)
+    for t in ("night", "y90", "y2k", "now"):
+        assert t in picks, t
+    assert "applyTheme(b.getAttribute('data-theme-pick'))" in PAGE
+    for t in ("y90", "y2k", "now"):
         assert f"{t}: '#" in PAGE                                    # ทุก vibe มีสีพื้นใน KD_themeVars (ไม่งั้นเด้งกลับกลางคืน)
 
 
