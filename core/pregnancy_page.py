@@ -15,14 +15,22 @@ _HOT = [("1669", "เจ็บป่วยฉุกเฉิน · เจ็บ�
         ("1506", "ประกันสังคม ค่าคลอด ลาคลอด"), ("1323", "สุขภาพจิต 24 ชม.")]
 
 
+# หัวข้อ "ไปโรงพยาบาลทันที" เปิดอยู่เสมอ ไม่ถูกพับ — หัวข้ออื่นแตะเปิดอ่านได้ หน้าจึงไม่ยาวจนหาข้อสำคัญไม่เจอ
+URGENT = ("danger", "postpartum", "newborn")
+
+
+def _card(k: str, title: str, rows) -> str:
+    body = (f'<ol class="during">' if k == "danger" else "<ul>") + "".join(f"<li>{e(r)}</li>" for r in rows) \
+        + ("</ol>" if k == "danger" else "</ul>")
+    if k in URGENT:
+        return f'<section class="card" id="{k}" aria-labelledby="h-{k}"><h2 id="h-{k}">{e(title)}</h2>{body}</section>'
+    return f'<details class="card fold" id="{k}"><summary><h2 id="h-{k}">{e(title)}</h2></summary>{body}</details>'
+
+
 def render() -> str:
     hot = "".join(f'<li><a href="tel:{n}"><b>{n}</b></a>{e(label)}</li>' for n, label in _HOT)
     toc = "".join(f'<li><a href="#{k}">{e(title)}</a></li>' for k, title, _ in GUIDE)
-    cards = "".join(
-        f'<section class="card" id="{k}" aria-labelledby="h-{k}"><h2 id="h-{k}">{e(title)}</h2>'
-        + (f'<ol class="during">' if k == "danger" else "<ul>") + "".join(f"<li>{e(r)}</li>" for r in rows)
-        + ("</ol>" if k == "danger" else "</ul>") + "</section>"
-        for k, title, rows in GUIDE)
+    cards = "".join(_card(k, title, rows) for k, title, rows in GUIDE)
     return f"""<!DOCTYPE html>
 <html lang="th">
 <head>

@@ -19,14 +19,14 @@ _T = {
            "vulnerable": "เด็ก ผู้สูงอายุ ผู้พิการ", "myths": "ความเชื่อผิดที่อันตราย", "sources": "อ้างอิง",
            "kit": "กระเป๋าฉุกเฉิน (เตรียมไว้ใช้ได้ทุกภัย)", "hot": "เบอร์ฉุกเฉิน (ประเทศไทย)", "back": "← กลับไปคุยกับ LYLA",
            "note": "คู่มือนี้รวบรวมจากแนวทางของกาชาด/IFRC · WHO · ปภ. · FEMA · USGS · NOAA · CDC — ถ้าเจ้าหน้าที่ในพื้นที่สั่งต่างจากนี้ ให้ทำตามเจ้าหน้าที่",
-           "other": "English"},
+           "other": "English", "more": "อ่านเพิ่ม: สัญญาณ · เตรียมตัว · หลังเกิด · อ้างอิง"},
     "en": {"title": "Disaster survival guide", "lead": "Always do the first step first — the life-saving step is at the top of each list · read it now while you're safe so you remember it in a panic",
            "desc": "Step-by-step survival for earthquakes, tsunamis, floods, storms, fires, haze, El Niño and La Niña, pandemics and war — every step sourced from WHO, Red Cross, NOAA and FEMA.",
            "signs": "Warning signs", "before": "Prepare", "during": "During — in this order", "after": "Afterwards",
            "vulnerable": "Children, older people, disabilities", "myths": "Dangerous myths", "sources": "Sources",
            "kit": "Emergency bag (works for every hazard)", "hot": "Emergency numbers (Thailand)", "back": "← Back to LYLA",
            "note": "Compiled from Red Cross/IFRC · WHO · Thai DDPM · FEMA · USGS · NOAA · CDC guidance — if local officials tell you otherwise, follow them",
-           "other": "ภาษาไทย"},
+           "other": "ภาษาไทย", "more": "More: warning signs · prepare · afterwards · sources"},
 }
 
 _CSS = """
@@ -49,7 +49,18 @@ a{color:var(--gold)}.top{display:flex;justify-content:space-between;align-items:
 .hot li{border:1px solid var(--line);border-radius:12px;padding:8px 12px;color:var(--ink-2)}.hot b{display:block;font-size:22px;color:var(--gold)}
 .hot a{text-decoration:none}.note{color:var(--ink-3);font-size:14px}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-@media print{body{background:#fff;color:#000}.card{break-inside:avoid;border-color:#999;background:none}.card li,.lead,.note{color:#000}.toc,.top{display:none}}
+/* หัวข้อที่แตะเปิดปิดได้ (ไม่มีสคริปต์ · ใช้ details ของเบราว์เซอร์) — ขั้นตอนที่ช่วยชีวิตไม่ถูกพับ อยู่นอกส่วนนี้เสมอ */
+details.more{margin:12px 0 0;border-top:1px solid var(--line);padding-top:6px}
+details.more>summary,details.fold>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;min-height:44px;color:var(--gold);font-weight:600}
+details.more>summary{font-size:14.5px}
+details.more>summary::-webkit-details-marker,details.fold>summary::-webkit-details-marker{display:none}
+details.more>summary::after,details.fold>summary::after{content:"";flex:none;width:8px;height:8px;margin-left:auto;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);transition:transform .2s}
+details[open].more>summary::after,details[open].fold>summary::after{transform:rotate(-135deg)}
+details.fold>summary h2{margin:0;font-size:20px;color:var(--ink)}
+details.fold[open]>summary{margin-bottom:6px}
+@media (prefers-reduced-motion:reduce){details>summary::after{transition:none}}
+@media print{body{background:#fff;color:#000}.card{break-inside:avoid;border-color:#999;background:none}.card li,.lead,.note{color:#000}.toc,.top{display:none}
+  details::details-content{content-visibility:visible;display:block}details>summary::after{display:none}}
 """
 
 
@@ -101,9 +112,11 @@ def render(lang: str = "th") -> str:
     cards = "".join(
         f'<section class="card" id="{e(h["key"])}" aria-labelledby="h-{e(h["key"])}">'
         f'<h2 id="h-{e(h["key"])}">{_ic(h["icon"])} {e(h["name"])}</h2>'
-        + sec("during", h["during"], "ol", "during") + sec("signs", h["signs"]) + sec("before", h["before"])
+        + sec("during", h["during"], "ol", "during")
+        + f'<details class="more"><summary>{e(t["more"])}</summary>'
+        + sec("signs", h["signs"]) + sec("before", h["before"])
         + sec("after", h["after"]) + sec("vulnerable", h["vulnerable"]) + sec("myths", h["myths"], "ul", "myths")
-        + f'<h3>{e(t["sources"])}</h3><p class="src">{" · ".join(_src(x) for x in h["sources"])}</p></section>'
+        + f'<h3>{e(t["sources"])}</h3><p class="src">{" · ".join(_src(x) for x in h["sources"])}</p></details></section>'
         for h in g["hazards"])
     kit = "".join(f"<li>{e(k)}</li>" for k in g["kit"])
     return f"""<!DOCTYPE html>
@@ -140,7 +153,7 @@ def render(lang: str = "th") -> str:
 <section class="card" aria-label="{e(t["hot"])}"><h2>{e(t["hot"])}</h2><ul class="hot">{hot}</ul></section>
 <nav aria-label="{e(t["title"])}"><ul class="toc">{toc}</ul></nav>
 {cards}
-<section class="card" id="kit"><h2>{_ic("bag")} {e(t["kit"])}</h2><ul>{kit}</ul></section>
+<details class="card fold" id="kit"><summary><h2>{_ic("bag")} {e(t["kit"])}</h2></summary><ul>{kit}</ul></details>
 <p class="note">{e(t["note"])}</p>
 </main>
 </body>
