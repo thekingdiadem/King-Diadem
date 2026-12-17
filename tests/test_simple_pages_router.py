@@ -2,7 +2,7 @@
 import pytest
 
 PAGES = {"/learn": "learn.html", "/safe": "safe.html", "/filmed": "filmed.html", "/sky": "sky.html", "/equations": "equations.html",
-         "/saturn": "black_saturn.html", "/universe": "king_diadem_universe.html"}
+         "/saturn": "black_saturn.html", "/universe": "king_diadem_universe.html", "/proof": "proof.html"}
 
 
 @pytest.mark.parametrize("url,name", PAGES.items())
