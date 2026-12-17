@@ -104,8 +104,8 @@
 | ดูแลโรคไต เบาหวาน ความดัน ไขมัน (API `/api/chronic-care`) | `core/chronic_care.py` |
 | หน้าโรคไต `/kidney` | `static/kidney.html` |
 | โต๊ะให้แพทย์ตรวจข้อความทางการแพทย์ | `core/medical_review.py` + `static/admin_medical.html` |
-| คู่มือคนท้อง `/pregnancy` | `core/pregnancy_guide.py`, `core/pregnancy_page.py` |
-| คู่มือเอาชีวิตรอด `/survival` | `core/survival_guide.py`, `core/survival_page.py` |
+| คู่มือคนท้อง `/pregnancy` (หัวข้อไปโรงพยาบาลทันทีเปิดอยู่เสมอ หัวข้ออื่นแตะเปิดปิดได้ · `URGENT`) | `core/pregnancy_guide.py`, `core/pregnancy_page.py` · เทสต์ `tests/test_guide_sections.py` |
+| คู่มือเอาชีวิตรอด `/survival` (ขณะเกิดเปิดอยู่เสมอ ส่วนอื่นอยู่ใน "อ่านเพิ่ม" ที่แตะเปิดได้) | `core/survival_guide.py`, `core/survival_page.py` · เทสต์ `tests/test_guide_sections.py` |
 
 ### 2.5 ความปลอดภัย บัญชี และแอดมิน
 
