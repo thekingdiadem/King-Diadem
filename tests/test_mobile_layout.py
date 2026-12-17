@@ -2,7 +2,7 @@
 
 - หน้า /architecture: คำอธิบายไฟล์ที่ยาวติดกันไม่มีช่องว่าง (เช่น RESET/NO_FOOD/NO_SHELTER, ก→ข→ค)
   เคยดันรายการให้กว้าง ~430px บนจอ 360px แล้ว body ซ่อนส่วนเกิน — ท้ายประโยคจึงหายไปเฉยๆ
-- ลิงก์กลับหน้าหลัก/คู่มือในหน้า ask, guide, letter เคยสูงแค่ 13–19px กดด้วยนิ้วยาก
+- ลิงก์กลับหน้าหลัก/คู่มือในหน้า ask, guide, letter เคยสูงแค่ 13–19px กดด้วยนิ้วยาก (ลิงก์บนหัวหน้าเอาออกแล้ว ใช้แถบบนกลางแทน)
 """
 import re
 from pathlib import Path
@@ -32,8 +32,6 @@ def test_architecture_file_notes_wrap_instead_of_overflowing():
 
 
 def test_small_nav_links_have_finger_sized_tap_area():
-    ask = _page("ask.html")
-    assert "min-height:32px" in _rule(ask, ".back")
-    assert re.search(r"padding:9px 8px", _rule(ask, ".nav-row a"))
-    assert "min-height: 32px" in _rule(_page("guide.html"), ".back-link")
-    assert "padding: 9px 10px" in _rule(_page("letter.html"), ".back")
+    # ลิงก์กลับบนหัวหน้า ask · guide · letter ถูกเอาออกแล้ว (แถบบนกลางมีปุ่มกลับบ้านให้ · tests/test_one_bar.py)
+    # เหลือแถวลิงก์ท้ายหน้า ask ที่ยังต้องกดง่าย
+    assert re.search(r"padding:9px 8px", _rule(_page("ask.html"), ".nav-row a"))

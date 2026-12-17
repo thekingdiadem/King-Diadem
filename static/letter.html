@@ -47,11 +47,9 @@ body { min-height: 100vh; font-family: var(--f-th); overflow-x: hidden; }
 #progress { position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: 60; transform-origin: 0 50%; transform: scaleX(0);
   background: linear-gradient(90deg, var(--sky), var(--latte) 50%, var(--gold-hi)); box-shadow: 0 0 12px rgba(216,184,120,.5); }
 
-.bar { position: fixed; top: 0; left: 0; right: 0; z-index: 50; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+.bar { position: fixed; top: 0; left: 0; right: 0; z-index: 50; display: flex; align-items: center; justify-content: flex-end; gap: 12px;
   padding: max(14px, env(safe-area-inset-top)) clamp(16px, 4vw, 40px) 14px;
   padding-bottom: 30px; background: linear-gradient(180deg, rgba(2,3,9,.96) 40%, rgba(2,3,9,0)); }
-.back { font-family: 'Noto Sans Thai Looped', sans-serif; font-size: 13px; color: var(--latte-lo); text-decoration: none; padding: 9px 10px; margin: -3px 0 -3px -10px; border-radius: 99px; transition: color .2s, background .2s; }
-.back:hover { color: var(--latte); background: rgba(255,248,231,.06); }
 .lang { display: inline-flex; padding: 3px; border-radius: 99px; background: rgba(255,248,231,.05); border: 1px solid rgba(255,248,231,.12); }
 .lang button { font: 500 12px/1 var(--f-mono); letter-spacing: .12em; color: var(--latte-lo); background: none; border: 0; padding: 7px 13px; border-radius: 99px; cursor: pointer; transition: color .2s, background .3s var(--ease); }
 .lang button[aria-pressed="true"] { color: #1a1408; background: var(--latte); }
@@ -119,7 +117,6 @@ body.kdn-on .bar, body.kdn-on #progress { top: 52px; }   /* แถบหัว�
 <div id="progress" aria-hidden="true"></div>
 
 <header class="bar">
-  <a class="back" href="/">← <span data-only="th">หน้าหลัก</span><span data-only="en">Home</span></a>
   <div class="lang" role="group" aria-label="ภาษา / Language">
     <button type="button" data-set="th" aria-pressed="true">ไทย</button>
     <button type="button" data-set="en" aria-pressed="false">EN</button>

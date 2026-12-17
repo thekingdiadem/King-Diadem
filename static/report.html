@@ -90,67 +90,6 @@ a { text-decoration: none; color: inherit; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: rgba(216,184,120,0.18); border-radius: 2px; }
 
-/* ── NAV ──────────────────────────────────────────────────────── */
-nav {
-  position: sticky; top: 0; z-index: 50;
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 0 clamp(16px,4vw,48px); height: 56px;
-  background: rgba(1,2,6,0.90);
-  backdrop-filter: blur(32px) saturate(1.6);
-  -webkit-backdrop-filter: blur(32px) saturate(1.6);
-  border-bottom: 1px solid rgba(255,255,255,0.036);
-  box-shadow: 0 1px 0 rgba(216,184,120,0.06), 0 8px 32px rgba(0,0,0,0.40);
-}
-nav::after {
-  content: '';
-  position: absolute; bottom: -1px; left: 0; right: 0; height: 1px;
-  background: linear-gradient(90deg,
-    transparent 0%,
-    rgba(195,203,219,0.30) 25%,
-    rgba(216,184,120,0.48) 50%,
-    rgba(195,203,219,0.30) 75%,
-    transparent 100%);
-}
-.nav-brand {
-  display: flex; align-items: center; gap: 10px;
-  font-family: var(--f-display); font-size: 13px; font-weight: 600;
-  letter-spacing: .14em;
-  background: linear-gradient(135deg, #d3d9e6 0%, #d8eeff 35%, #ecd6a6 65%, #d8b878 100%);
-  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-}
-.nav-logo {
-  width: 24px; height: 24px; object-fit: contain;
-  filter: drop-shadow(0 0 6px rgba(195,203,219,0.65)) drop-shadow(0 0 14px rgba(216,184,120,0.32));
-}
-.nav-actions { display: flex; gap: 8px; }
-.nav-btn {
-  font-family: var(--f-body); font-size: 12.5px; letter-spacing: .01em;
-  padding: 7px 16px; border-radius: 999px; cursor: pointer;
-  border: 1px solid; transition: all .18s cubic-bezier(0.4,0,0.2,1);
-  white-space: nowrap;
-}
-.nav-btn-ghost {
-  border-color: rgba(255,255,255,0.08);
-  background: transparent;
-  color: var(--tx-mid);
-}
-.nav-btn-ghost:hover {
-  border-color: rgba(195,203,219,0.32);
-  color: var(--blue-hi);
-  background: rgba(195,203,219,0.06);
-}
-.nav-btn-gold {
-  border-color: rgba(216,184,120,0.30);
-  background: rgba(216,184,120,0.10);
-  color: var(--gold-hi);
-}
-.nav-btn-gold:hover {
-  border-color: rgba(216,184,120,0.55);
-  background: rgba(216,184,120,0.18);
-  box-shadow: var(--gold-glow);
-  transform: translateY(-1px);
-}
-
 /* ── PAGE SHELL ───────────────────────────────────────────────── */
 .page {
   position: relative; z-index: 1;
@@ -503,7 +442,6 @@ nav::after {
 @media(max-width:480px) {
   .hero-meta { gap: 14px; }
   .audit-summary { flex-direction: row; }
-  .nav-brand span { display: none; }
   .share-card { flex-direction: column; align-items: stretch; }
   .share-btns { flex-direction: row; }
 }
@@ -511,7 +449,6 @@ nav::after {
   *,*::before,*::after { animation-duration:.01ms !important; transition-duration:.01ms !important; }
 }
   a.tel{color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px}
-body.kdn-on > nav { top: 52px; }   /* เลื่อนแล้วแถบของหน้านี้ไม่มุดใต้แถบกลาง (kd_nav.js) */
 </style>
 <link rel="stylesheet" href="/static/cinema.css">
 <link rel="stylesheet" href="/static/kd-look.css">
@@ -519,16 +456,6 @@ body.kdn-on > nav { top: 52px; }   /* เลื่อนแล้วแถบข
 <body>
 <canvas id="sky" data-density="3400" aria-hidden="true"></canvas>
 
-<nav>
-  <div class="nav-brand">
-    <img src="/static/logo.png" alt="" class="nav-logo">
-    <span>KING DIADEM</span>
-  </div>
-  <div class="nav-actions">
-    <a href="/" class="nav-btn nav-btn-ghost">← หน้าหลัก</a>
-    <a href="/" class="nav-btn nav-btn-gold">เปิดระบบ</a>
-  </div>
-</nav>
 
 <main class="page">
 

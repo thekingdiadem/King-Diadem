@@ -37,7 +37,7 @@ html { background: var(--void); scroll-behavior: smooth; }
 body { min-height: 100vh; color: var(--tx); font-family: var(--f-body); font-size: 15px; line-height: 1.75; overflow-x: hidden; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 a { color: var(--gold-hi); }
-.bar { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+.bar { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; justify-content: flex-end; gap: 12px;
   padding: max(12px, env(safe-area-inset-top)) clamp(16px, 4vw, 40px) 12px; background: linear-gradient(180deg, rgba(2,3,9,.94), rgba(2,3,9,.6) 70%, rgba(2,3,9,0)); }
 .bar a { font-size: 13px; color: var(--tx-mid); text-decoration: none; }
 .bar a:hover { color: var(--latte); }
@@ -169,7 +169,6 @@ body.kdn-on .bar { top: 52px; }   /* เลื่อนแล้วแถบข�
 <body>
 <canvas id="sky" data-density="3600" aria-hidden="true"></canvas>
 <header class="bar">
-  <a href="/">← หน้าหลัก</a>
   <nav aria-label="ในหน้านี้"><a href="#style">รูปแบบ</a><a href="#flow">เส้นทางข้อความ</a><a href="#map-sec">แผนที่ไฟล์</a><a href="#folders">โฟลเดอร์</a><a href="#score">คะแนนจริง</a></nav>
 </header>
 
