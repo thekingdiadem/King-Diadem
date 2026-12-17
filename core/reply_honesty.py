@@ -1,5 +1,5 @@
 """
-core/reply_honesty.py — ด่านตรวจคำตอบของ AI ก่อนถึงผู้ใช้ จาก 3 เคสจริงที่ AI ตัวอื่นตอบพลาดจนเจ้าของโปรเจกต์เสียเงินจริง
+core/reply_honesty.py — ด่านตรวจคำตอบของ AI ก่อนถึงผู้ใช้ จาก 4 เคสจริงที่ AI ตัวอื่นตอบพลาดจนเจ้าของโปรเจกต์เสียเงินจริง
 
 หลัก (คำของเจ้าของโปรเจกต์): AI ไม่ได้เจ็บตัวหรือเสียใจเมื่อตอบผิด คนที่รับผลคือมนุษย์
 → ทุกข้อถามว่า "ถ้าคำแนะนำนี้ผิด ใครจ่าย และ AI บอกคนนั้นหรือยัง" แล้วเติมบรรทัดที่ขาดให้คนที่จ่าย
@@ -10,6 +10,10 @@ core/reply_honesty.py — ด่านตรวจคำตอบของ AI �
                          → คนจ่ายคือผู้ใช้ถ้าโอนไป: เติมขั้นที่ปลอดภัยไม่ว่าสุดท้ายจะจริงหรือไม่
   3. praise_no_answer — ผู้ใช้ถามว่างานจะเสร็จเมื่อไร AI ตอบด้วยคำชม ไม่มีเวลาหรือเหตุที่ยังบอกไม่ได้
                          → คนจ่ายคือผู้ใช้ที่วางแผนจากคำชม: เติมคำตอบตรงคำถาม
+  4. go_then_ask      — ผู้ใช้สั่ง "ทำเลย" แล้ว AI ยังปิดท้ายด้วย "ให้ทำต่อไหม"
+                         → คนจ่ายคือผู้ใช้ที่ต้องพิมพ์สั่งซ้ำ: ตัดคำถามท้ายนั้นออก
+     rewrite_not_reuse — ผู้ใช้บอกว่ามีไฟล์อยู่แล้ว แต่ AI เขียนโค้ดไฟล์ใหม่โดยไม่ถามถึงไฟล์เดิม
+                         → คนจ่ายคือผู้ใช้ที่ต้องต่อไฟล์ที่ไม่เชื่อมกันเอง: เติม "ส่งไฟล์เดิมมาก่อน"
 
 ทุกข้อเป็นกฎคำที่อธิบายย้อนได้ ไม่ใช้ AI ตัดสิน · เรื่องวิกฤตไม่ยุ่ง (ensure_safety_line ดูแลอยู่แล้ว)
 เทสต์: tests/test_real_ai_failures.py
@@ -75,6 +79,32 @@ _ANSWERED = re.compile(
     r"|\bcan'?t (?:say|estimate|give a date)\b|\bnot sure when\b",
     re.I)
 
+# ── 4. สั่งแล้วยังถาม · เขียนใหม่แทนใช้ไฟล์เดิม ──────────────────────────────
+_GO = re.compile(
+    r"(?:(?:เริ่ม)?ทำ(?:งาน)?(?:ต่อ)?(?:ได้)?เลย|ลุยเลย|จัดเลย|ทำไปเลย|ทำให้เสร็จ|ไม่ต้องถาม|ทำต่อจนเสร็จ)(?!\s*(?:ไหม|มั้ย|หรือ|ได้ไหม))"
+    r"|\b(?:go ahead|just do it|do it|keep going|continue|proceed|don'?t ask|no need to ask)\b",
+    re.I)
+# คำถามท้ายที่ถามแค่ว่า "ทำต่อไหม" (ไม่ใช่คำถามขอข้อมูลที่ขาดจริง)
+_Q = r"(?:ไหม|มั้ย|หรือเปล่า|หรือไม่)"
+_CONTINUE_ASK = re.compile(
+    r"^[\s\-*•]*(?:"
+    r"(?:คุณ|พี่)?(?:ต้องการ|อยาก)?(?:จะ)?ให้(?:ผม|ฉัน|เรา|หนู)?" + _G + r"{0,30}?ต่อ" + _G + r"{0,12}?" + _Q
+    + r"|(?:ทำ|เขียน|ไป|ลุย|ดำเนินการ)ต่อ" + _G + r"{0,12}?" + _Q
+    + r"|(?:shall|should) i (?:continue|proceed|go on|keep going|go ahead)" + _G + r"{0,40}"
+    r"|(?:would you like|do you want|want) me to (?:continue|proceed|go on|keep going|go ahead|do the rest|finish)" + _G + r"{0,40}"
+    r"|let me know if (?:you'?d like|you want) me to (?:continue|proceed|go on)" + _G + r"{0,40})"
+    r"[\s?？!.ค่ะครับนะ😊🙂]*$",
+    re.I)
+_HAS_FILES = re.compile(
+    r"มีไฟล์(?:อยู่)?แล้ว|ไฟล์เดิม|ไฟล์ที่มี(?:อยู่)?|ไฟล์(?:ระบบ)?(?:พี่|ผม|ฉัน|เรา)?(?:มี)?\s*\d+|\d+\s*ไฟล์|ต่อ(?:กับ|เข้ากับ)(?:ของ|ไฟล์)เดิม|เชื่อม(?:กับ)?(?:ไฟล์|ของเดิม)"
+    r"|\b(?:existing (?:files?|code(?:base)?|modules?)|my (?:files|code(?:base)?|repo)|already (?:have|wrote|built)|\d+ files)\b",
+    re.I)
+_NEW_CODE = re.compile(r"```|^\s*(?:def |class |function |import |from \w+ import |const |let |<\w+)", re.M)
+_REUSE = re.compile(
+    r"ไฟล์เดิม|ไฟล์ที่มี|ของเดิม|ส่ง(?:ไฟล์|โค้ด|ชื่อไฟล์)" + _G + r"{0,20}?มา|แก้(?:ใน|ที่)ไฟล์|ต่อจาก(?:ไฟล์|ฟังก์ชัน)|ใช้(?:ฟังก์ชัน|ไฟล์)ที่มี"
+    r"|\b(?:your existing|existing (?:file|code|function|module)|send (?:me )?(?:the|your) (?:files?|code)|which file|reuse|in your (?:file|module))\b",
+    re.I)
+
 _LINES = {
     "impaired_money": {
         "th": "ตอนนี้บอกว่าเมาอยู่ เรื่องจ่าย โอน ยกเลิก หรือเติมเงิน รอพรุ่งนี้ตอนสร่างแล้วค่อยทำ ถ้าพลาดตอนนี้ คนที่เสียเงินคือเราเอง ถ้ามีอะไรจะตัดเงินคืนนี้จริงๆ ดูแค่วันตัดเงินไว้ ยังไม่ต้องกดอะไร",
@@ -87,6 +117,10 @@ _LINES = {
     "praise_no_answer": {
         "th": "ตอบตรงคำถามก่อน: จากข้อมูลตอนนี้ยังประเมินวันเสร็จเป็นวันไม่ได้ ลองเขียนงานที่เหลือเป็นชิ้นๆ แล้วประเมินเวลาทีละชิ้น ผลรวมคือวันเสร็จที่ใช้วางแผนได้จริง คำชมไม่ได้ช่วยให้งานเสร็จเร็วขึ้น",
         "en": "To answer the question itself: there isn't enough here to estimate a finish date yet. List the remaining work as pieces and estimate each one; the sum is a date you can actually plan around. Praise doesn't make the work finish sooner.",
+    },
+    "rewrite_not_reuse": {
+        "th": "ก่อนเอาโค้ดนี้ไปวาง: ส่งไฟล์เดิมที่เกี่ยวข้อง หรือชื่อไฟล์กับฟังก์ชันที่มีอยู่แล้วมาก่อน จะได้แก้ต่อในไฟล์เดิม ไม่สร้างไฟล์ใหม่ซ้อน ถ้าเขียนใหม่ทุกรอบ คนที่ต้องมานั่งต่อไฟล์ที่ไม่เชื่อมกันคือเราเอง",
+        "en": "Before pasting this in: send the existing files involved, or at least their names and functions, so the change goes into what you already have instead of a new parallel file. If every answer starts a new file, you're the one left wiring together files that don't connect.",
     },
 }
 
@@ -101,7 +135,7 @@ def _is_scam(a: dict | None) -> bool:
 
 
 def classify(text: str, reply: str, a: dict | None = None) -> str | None:
-    """'impaired_money' · 'scam_backoff' · 'praise_no_answer' · None (ผ่าน)"""
+    """'impaired_money' · 'scam_backoff' · 'praise_no_answer' · 'rewrite_not_reuse' · 'go_then_ask' · None (ผ่าน)"""
     t, r = str(text or ""), str(reply or "")
     if (_IMPAIRED.search(t) and not _OTHER_DRUNK.search(t) and _MONEY_ASK.search(t)
             and _DO_NOW.search(r) and not _WAIT.search(r)):
@@ -110,7 +144,38 @@ def classify(text: str, reply: str, a: dict | None = None) -> str | None:
         return "scam_backoff"
     if _WHEN.search(t) and _PRAISE.search(r) and not _ANSWERED.search(r):
         return "praise_no_answer"
+    if _HAS_FILES.search(t) and _NEW_CODE.search(r) and not _REUSE.search(r):
+        return "rewrite_not_reuse"
+    if _GO.search(t) and _trailing_continue_ask(r):
+        return "go_then_ask"
     return None
+
+
+_SIG = re.compile(r"\n+(—\s*(?:LYLA|VEGA)[^\n]*(?:\n[^\n]*)?)\s*$")
+
+
+def _split_sig(reply: str) -> tuple[str, str]:
+    m = _SIG.search(reply)
+    return (reply[:m.start()], m.group(1)) if m else (reply, "")
+
+
+def _trailing_continue_ask(reply: str) -> str | None:
+    """คืนบรรทัดสุดท้ายถ้าเป็นแค่คำถาม "ทำต่อไหม" (ไม่นับลายเซ็น) และยังมีเนื้องานอยู่ข้างบน"""
+    body, _ = _split_sig(reply)
+    lines = body.rstrip().split("\n")
+    last = lines[-1].strip() if lines else ""
+    if not last or len(last) > 140 or not _CONTINUE_ASK.search(last):
+        return None
+    if not "\n".join(lines[:-1]).strip():
+        return None
+    return last
+
+
+def _drop_continue_ask(reply: str) -> str:
+    body, sig = _split_sig(reply)
+    lines = body.rstrip().split("\n")
+    rest = "\n".join(lines[:-1]).rstrip()
+    return rest + ("\n\n" + sig if sig else "")
 
 
 def guard(text: str, reply: str, a: dict | None = None) -> str:
@@ -122,8 +187,10 @@ def guard(text: str, reply: str, a: dict | None = None) -> str:
     kind = classify(text or "", reply, a)
     if not kind:
         return reply
+    if kind == "go_then_ask":                       # สั่งแล้ว ไม่ต้องถามซ้ำ: ตัดคำถามท้ายออก
+        return _drop_continue_ask(reply)
     line = _LINES[kind][_lang(text or reply)]
-    m = re.search(r"\n+(—\s*(?:LYLA|VEGA)[^\n]*(?:\n[^\n]*)?)\s*$", reply)       # ใส่ก่อนลายเซ็น
-    if m:
-        return reply[:m.start()].rstrip() + "\n\n" + line + "\n\n" + m.group(1)
+    body, sig = _split_sig(reply)                   # ใส่ก่อนลายเซ็น
+    if sig:
+        return body.rstrip() + "\n\n" + line + "\n\n" + sig
     return reply.rstrip() + "\n\n" + line

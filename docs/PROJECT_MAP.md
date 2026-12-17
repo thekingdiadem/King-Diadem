@@ -77,7 +77,7 @@
 | เบอร์ช่วยเหลือทุกเบอร์ (แหล่งเดียว) | `core/hotlines.py` | ห้ามเขียนเบอร์ที่อื่น |
 | เติมบรรทัดเบอร์ช่วยเหลือเมื่อ AI ลืม | `core/kernel_voice.py` → `ensure_safety_line` | |
 | ทางสายกลาง (ไม่เชียร์/ไม่ห้ามเกิน) | `core/middle_path.py` | |
-| ถ้าคำแนะนำผิด ใครจ่าย: ให้จ่ายเงินตอนผู้ใช้เมา · ถอยจากคำเตือนมิจฉาชีพ · ชมแทนตอบว่าเสร็จเมื่อไร (3 เคสจริงของเจ้าของโปรเจกต์) | `core/reply_honesty.py` → `guard` | `tests/test_real_ai_failures.py` · สายอ้างไฟแนนซ์ให้โอน = ชนิด `fake_lender` ใน `core/cyber_scam.py` |
+| ถ้าคำแนะนำผิด ใครจ่าย: ให้จ่ายเงินตอนผู้ใช้เมา · ถอยจากคำเตือนมิจฉาชีพ · ชมแทนตอบว่าเสร็จเมื่อไร · สั่งทำเลยแล้วยังถามว่าทำต่อไหม · เขียนไฟล์ใหม่แทนต่อกับไฟล์เดิม (4 เคสจริงของเจ้าของโปรเจกต์) | `core/reply_honesty.py` → `guard` | `tests/test_real_ai_failures.py` · สายอ้างไฟแนนซ์ให้โอน = ชนิด `fake_lender` ใน `core/cyber_scam.py` |
 | บังคับให้คำตอบคืนทางเลือก ≥ 2 ทาง | `core/human_protocol.py` | |
 | ประโยคที่ "ได้ใจ" | `core/heart_lines.py` | |
 | เลนส์ปัญหา (มองให้ทะลุก่อนตอบ) | `core/problem_lens.py`, `core/problem_lens_en.py`, `core/problem_lens_more.py` ⚠️ | |
@@ -152,7 +152,7 @@ POST /run → run_kernel
       11. หลัง AI ตอบ:
             ensure_safety_line   เติมเบอร์ช่วยเหลือ
             middle_path.balance  เติมด้านที่ขาด
-            reply_honesty.guard  ถ้าผิดใครจ่าย: เมาอยู่ · ถอยเรื่องมิจฉาชีพ · ชมแทนตอบ
+            reply_honesty.guard  ถ้าผิดใครจ่าย: เมาอยู่ · ถอยเรื่องมิจฉาชีพ · ชมแทนตอบ · สั่งแล้วยังถาม · ไม่ต่อไฟล์เดิม
             human_protocol       ต้องมีทางเลือก ≥ 2
 ```
 
