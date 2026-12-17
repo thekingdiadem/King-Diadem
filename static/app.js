@@ -3799,16 +3799,15 @@ function sysStats(){
   var F = MAP.files || [], counts = {}, lines = 0, py = 0;
   var fixed = 0;
   F.forEach(function(f){ counts[f[2]] = (counts[f[2]] || 0) + 1; lines += f[1]; if(/\.py$/.test(f[0])) py++; if(f[5] === 'fixed' || f[5] === 'new') fixed++; });
-  $('#sys-commit').textContent = MAP.commit || '—';
   var pill = $('#sys-live');
   if(pill){
     /* ป้ายเหลือแค่จุดสีกับ commit ให้หน้าดูโล่ง — คำเต็มอยู่ใน title/aria-label (แตะค้างหรือโปรแกรมอ่านจอยังได้ยิน) */
     var said = mapLive ? 'สด · นับจากโค้ดที่รันอยู่จริง' : mapLoading ? 'กำลังโหลดตัวเลขสด…' : 'ชุดที่ฝังไว้ · ยังโหลดตัวเลขสดไม่ได้';
     pill.className = 'live-pill ' + (mapLive ? 'on' : mapLoading ? 'wait' : 'old');
     pill.title = _t(said); pill.setAttribute('aria-label', _t(said));
+    if(mapLive && MAP.built_at) pill.title += ' · ' + MAP.built_at;   // commit โชว์ที่ป้ายนี้ที่เดียว เวลาที่สร้างแผนผังอยู่ใน title
     pill.innerHTML = '<i></i>' + (MAP.commit ? '<small>' + esc(MAP.commit) + '</small>' : '');
   }
-  $('#sys-commit').title = mapLive ? _t('นับจากไฟล์ที่เซิร์ฟเวอร์รันอยู่จริง') + (MAP.built_at ? ' · ' + MAP.built_at : '') : _t('ยังโหลดแผนผังสดไม่ได้ — แสดงชุดที่ฝังไว้ตอน commit');
   var live = (counts.boot || 0) + (counts.request || 0);
   /* ตัวเลขระบบเป็นหน้าปัดวงแหวน: วงแสดงสัดส่วนจริง (โมดูลที่รันจริง/ไฟล์ Python ทั้งหมด · ไฟล์ที่ซ่อมแล้ว/ทุกไฟล์) */
   function ring(v, of, label, cls){

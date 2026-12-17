@@ -490,8 +490,9 @@ def test_privacy_policy_explains_location():
 
 
 def test_front_page_links_to_nearby():
+    """หน้าแรกพาไปภัยใกล้ตัวได้จากการ์ดในแท็บเครื่องมือ (ท้ายแถบข้างไม่ทำซ้ำแล้ว — ขั้นที่ 5 ของการจัดหน้า 17 ธ.ค.)"""
     from tests._front import front_page
-    assert '<a href="/nearby">ภัยใกล้ตัว</a>' in front_page()
+    assert '<a class="tool-tile" href="/nearby">' in front_page()
 
 
 # ── แชท: ผู้ใช้แชร์ตำแหน่งเอง แล้วถามเรื่องอากาศ/ภัย ──────────────────────────────────
