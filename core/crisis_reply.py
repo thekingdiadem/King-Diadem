@@ -8,19 +8,29 @@
 """
 import re
 
-_MONEY = re.compile(r"ไม่มีเงิน|ไม่มีข้าว|ไม่มีอะไรกิน|ไม่ได้กิน|หิว|ตกงาน|หนี้|ค่าเช่า|ไม่มีตังค์|ไม่มีตัง")
+# หิว/ไม่มีข้าวกิน = คำตอบเรื่องให้ได้กินวันนี้ · เรื่องเงินอย่างเดียว (หนี้ ตกงาน ค่าเช่า) = คำตอบเรื่องเงิน
+# เดิมรวมเป็นกลุ่มเดียว คน "หนี้ล้นจนอยากตาย" เลยได้คำตอบว่า "ไม่ได้กินข้าว…ร่างกายที่หิว" ทั้งที่ไม่ได้พูดเรื่องกิน
+_HUNGRY = re.compile(r"ไม่มีข้าว|ไม่มีอะไรกิน|ไม่ได้กิน|หิว|หาข้าวกิน|ไม่มีจะกิน|อดข้าว")
+_MONEY = re.compile(r"ไม่มีเงิน|ตกงาน|หนี้|ค่าเช่า|ไม่มีตังค์|ไม่มีตัง")
 _ANGER = re.compile(r"โกรธ|โมโห|แค้น|เกลียด|หงุดหงิด|พังหมด|พังไปหมด|เดือด|ฉุน")
 _BURDEN = re.compile(r"ภาระ|ตัวถ่วง|ไม่มีใครต้องการ|ไม่มีค่า|ไร้ค่า|ไม่มีใครรัก|อยู่ไปก็เป็นภาระ|ทำให้ทุกคนลำบาก")
 
 DOOR_TH = "- ถ้าอยากคุยกับคนจริงด้วยเสียง บอกฉันได้นะ หรือกดเมนู \"คุยกับคนจริง\" ข้างจอก็ได้"
 
 REPLIES_TH = {
-    "money": (
+    "hungry": (
         "ไม่ได้กินข้าว ไม่มีเงิน ใครเจอแบบนี้ก็คิดแบบนี้ได้ทั้งนั้น ร่างกายที่หิวทำให้ทุกอย่างดูมืดกว่าความจริง\n\n"
         "เรื่องแรกคือให้ได้กินวันนี้ก่อน\n"
         "- ตอนนี้อยู่จังหวัดไหน เดี๋ยวช่วยหาที่ที่แจกอาหาร หรือหน่วยงานที่ช่วยเงินฉุกเฉินใกล้ๆ ให้\n"
         "- มีใครสักคนไหม ที่ขอยืมแค่ค่าข้าวมื้อนี้ได้ ไม่ต้องเป็นก้อนใหญ่\n\n"
         "พอได้กินแล้ว ค่อยมาดูเรื่องเงินด้วยกันทีละเรื่องนะคะ"
+    ),
+    "money": (
+        "เรื่องเงินบีบมาจนถึงจุดนี้… ใครแบกแบบนี้ก็คิดแบบนี้ได้ทั้งนั้น มันหนักจริงๆ นะ\n\n"
+        "ไม่ต้องคิดทั้งก้อนตอนนี้ก็ได้ ดูแค่เรื่องที่ต้องผ่านวันนี้ไปก่อน\n"
+        "- วันนี้ยังมีข้าวกิน มีที่นอนไหม ถ้าไม่มี บอกจังหวัดมา เดี๋ยวช่วยหาที่ช่วยเหลือใกล้ๆ ให้\n"
+        "- ตอนนี้อะไรบีบที่สุด เจ้าหนี้ทวง ค่าเช่า หรือรายได้หาย เล่ามาทีละเรื่องได้เลย\n\n"
+        "เรื่องเงินค่อยๆ ดูไปด้วยกันทีละก้อนนะคะ"
     ),
     "anger": (
         "โกรธจนอยากให้ทุกอย่างจบไปเลย… มันพังมาทีละนิดจนถึงจุดที่ทนไม่ไหวแล้วใช่ไหม\n\n"
@@ -50,8 +60,10 @@ IMMINENT_TH = (
 
 
 def situation(text: str) -> str:
-    """เขากำลังเจออะไร: money · anger · burden · tired"""
+    """เขากำลังเจออะไร: hungry · money · anger · burden · tired"""
     t = text if isinstance(text, str) else ""
+    if _HUNGRY.search(t):
+        return "hungry"
     if _MONEY.search(t):
         return "money"
     if _ANGER.search(t):
@@ -94,18 +106,24 @@ def asks_human(text: str) -> bool:
 
 
 # ── ภาษาอังกฤษ (ระดับ 1 ภาษาที่สอง · หลักเดียวกับภาษาไทย) ──
-_MONEY_EN = re.compile(r"\b(?:no money|broke|can'?t afford|haven'?t eaten|no food|hungry|lost my job|evicted|rent|debt)\b", re.I)
+_HUNGRY_EN = re.compile(r"\b(?:haven'?t eaten|no food|hungry|starving)\b", re.I)
+_MONEY_EN = re.compile(r"\b(?:no money|broke|can'?t afford|lost my job|evicted|rent|debts?)\b", re.I)
 _ANGER_EN = re.compile(r"\b(?:angry|furious|pissed|hate|rage|sick of|fed up|ruined)\b", re.I)
 _BURDEN_EN = re.compile(r"\b(?:burden|better off without me|nobody (?:needs|wants|cares)|worthless|useless)\b", re.I)
 _TIRED_EN = re.compile(r"\b(?:tired|exhausted|done|can'?t (?:do this|go on|anymore)|don'?t want to be here)\b", re.I)
 
 DOOR_EN = "- If you'd like to talk to a real person by voice, just tell me, or tap \"Talk to a real person\" in the side menu."
 REPLIES_EN = {
-    "money": ("No food, no money... anyone in that spot could end up thinking this way. A hungry body makes everything look darker than it is.\n\n"
+    "hungry": ("No food, no money... anyone in that spot could end up thinking this way. A hungry body makes everything look darker than it is.\n\n"
               "First thing is getting you fed today.\n"
               "- Where are you right now? I can help look for food help or emergency support nearby.\n"
               "- Is there one person you could ask for just enough for this meal? Not a big amount.\n\n"
               "Once you've eaten, we can look at the money side together, one thing at a time."),
+    "money": ("Money pressing in until it gets to this point... anyone carrying that could end up thinking this way. It's really heavy.\n\n"
+              "You don't have to solve all of it right now. Just get through today first.\n"
+              "- Do you have food and a place to sleep today? If not, tell me where you are and I can help look for support nearby.\n"
+              "- What's pressing hardest right now: debt collectors, rent, or lost income? Tell me one thing at a time.\n\n"
+              "We can work through the money side together, one piece at a time."),
     "anger": ("Angry enough to want it all to end... it's been breaking bit by bit until you just can't hold it anymore, hasn't it?\n\n"
               "Let it all out here. No one's judging you.\n"
               "What was the last straw today?\n\n"
@@ -128,7 +146,7 @@ REALTALK_EN = ("Of course. These are free and you don't have to give your name:\
 
 def situation_en(text: str) -> str:
     t = text if isinstance(text, str) else ""
-    for kind, rx in (("money", _MONEY_EN), ("anger", _ANGER_EN), ("burden", _BURDEN_EN)):
+    for kind, rx in (("hungry", _HUNGRY_EN), ("money", _MONEY_EN), ("anger", _ANGER_EN), ("burden", _BURDEN_EN)):
         if rx.search(t):
             return kind
     return "tired"
