@@ -246,7 +246,6 @@ body[data-veil="1"] #veil{opacity:.78} body[data-veil="2"] #veil{opacity:1}
 .u-link{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:var(--r-pill);font:500 12.5px var(--f-mono);letter-spacing:.04em;color:var(--ink);text-decoration:none}
 .u-link:hover{border-color:var(--warm)}
 .u-title{font:500 12px/1.4 var(--f-mono);letter-spacing:.06em;color:var(--ink-2);margin-right:auto;pointer-events:none!important}
-.u-title b{display:block;font:600 22px/1.25 var(--f-title);letter-spacing:.06em;color:var(--ink)}
 .u-legend{position:absolute;left:14px;bottom:14px;max-width:min(440px,calc(100% - 28px));border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;font-size:12px;color:var(--ink-2)}
 @media (max-width:899px){ .u-legend{bottom:calc(var(--tab-h) + 12px + var(--sab))} }
 .u-legend .row{display:flex;flex-wrap:wrap;gap:4px 12px}
@@ -496,7 +495,6 @@ dialog{background:rgba(7,9,22,.98);border-color:var(--line-2)}
 .pipe li{grid-template-columns:28px minmax(0,1fr) auto;padding:8px 0}
 .pipe .t{font-size:13px;font-weight:500}
 .u-legend{padding:8px 10px}
-.u-title b{font-size:16px}
 
 /* THE PURE AXIS */
 .axiom{cursor:pointer}
@@ -807,7 +805,6 @@ dialog.axis[open]{animation:kd-fade .8s ease both}
 .stats b{background:linear-gradient(180deg,#fff8ea,#ffcf96);-webkit-background-clip:text;background-clip:text;color:transparent}
 
 /* ── หน้าจักรวาล ──────────────────────────────────────────────── */
-.u-title b{font:500 17px/1.3 var(--f-title);letter-spacing:.24em;color:#f4efe4;text-shadow:0 0 26px rgba(169,188,255,.4)}
 .u-link,#u-mode{position:relative;border-color:transparent;background:linear-gradient(180deg,rgba(18,21,46,.6),rgba(6,8,20,.72));box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 14px 34px -14px rgba(0,0,0,.8)}
 .u-link{transition:box-shadow .4s var(--ease),color .4s var(--ease)}
 .u-link:hover{color:var(--moon);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 0 30px -8px rgba(255,198,161,.45)}
@@ -824,7 +821,7 @@ dialog.axis[open]{animation:kd-fade .8s ease both}
 /* ลดการเคลื่อนไหว: กฎด้านบน (*) ไม่ครอบ ::before/::after — หยุดแสงวิ่ง/เม็ดฟิล์ม/แสงวาบด้วย */
 @media (prefers-reduced-motion:reduce){ *::before,*::after{animation:none!important;transition:none!important} }
 /* ภาษาไทย: ใช้ฟอนต์หัวกลม (Noto Sans Thai Looped) และไม่ถ่างตัวอักษร — ถ่างแล้วสระ/วรรณยุกต์ลอยห่างจากพยัญชนะ อ่านยาก */
-html:lang(th) :is(.acc-link, #view-title, .chip, .seg button, .u-title b, .u-epi p, .card-h h2, .card-h p.mono, .dlg-h h2, .quota span){letter-spacing:.01em}
+html:lang(th) :is(.acc-link, #view-title, .chip, .seg button, .u-epi p, .card-h h2, .card-h p.mono, .dlg-h h2, .quota span){letter-spacing:.01em}
 /* ── พาสเทลยามรุ่งสาง (หน้าแรก) ─────────────────────────────────────────
    เจ้าของโปรเจกต์อยากให้หน้าแรกนุ่มขึ้น: หมอกสีลาเวนเดอร์ · ชมพูพีช · มินต์ จางๆ บนอวกาศ
    ขอบช่องพิมพ์ไล่สีพาสเทล · ตัวอย่างคำถามเป็นเม็ดสีอ่อน · การ์ดช่วงตัดสินใจโทนเดียวกัน */
@@ -1221,7 +1218,7 @@ body{font-variant-numeric:tabular-nums}
 .brand b,#empty h1{font-family:var(--f-brand)}
 code,pre,.files code,.files td.f,.pipe code,.dir summary .n,.eq,#u-card .sym,#tfa-body .tfa-key,#tfa-body .tfa-codes{font-family:var(--f-code)}
 /* ไทยไม่ถ่างตัวอักษร — "ป ร ึ ก ษ า" สระลอยห่างจากพยัญชนะ */
-#view-title,.card-h h2,.dlg-h h2:not(.mono),.u-title b,.sb-label,.tp-h,.tr-row .k,#empty .sub,.u-title{letter-spacing:.02em}
+#view-title,.card-h h2,.dlg-h h2:not(.mono),.sb-label,.tp-h,.tr-row .k,#empty .sub,.u-title{letter-spacing:.02em}
 #persona-seg button,.who > span:not(.tag):not(.star){letter-spacing:.06em}
 .magga{margin:14px 0 4px;padding-top:12px;border-top:1px solid var(--line)}
 .magga .mg-h{font:600 12.5px/1 var(--f-sans);color:var(--ink-2);margin-bottom:8px}
@@ -1801,7 +1798,8 @@ dialog .btn{min-width:var(--tap)}
 /* มุมมองดาวในแท็บจักรวาล (บ้านหลังเดียว ขั้นที่ 3) — หลุมดำ ท้องฟ้าคืนนี้ ระบบสุริยะ เปิดในแท็บนี้ ไม่ต้องออกจากแอป
    เอกลักษณ์: ดวงกลมแต่ละดวงเป็นลายดาวหมุนวง (star trails) แบบภาพถ่ายดาวหมุนของพี่คิง วาดด้วยโค้ดใน app.js
    ฟ้ามืดคงที่ทุกธีม เพราะเป็นท้องฟ้าจริง · ระหว่างรอหน้าโหลด ฟ้าหมุนช้าๆ (ปิดเมื่อผู้ใช้ลดการเคลื่อนไหว) · สีจากชุด TIMELESS ทั้งหมด */
-.u-dock{flex-basis:100%;display:flex;gap:var(--sp-2);overflow-x:auto;scrollbar-width:none;padding:2px 2px 6px;margin:0 -2px}
+.u-dock{flex-basis:100%;display:flex;align-items:center;gap:var(--sp-2);overflow-x:auto;scrollbar-width:none;padding:2px 2px 6px;margin:0 -2px}
+.u-dock .u-link{flex:0 0 auto;min-height:52px;padding:0 16px;white-space:nowrap}
 .u-dock::-webkit-scrollbar{display:none}
 .u-port{flex:0 0 auto;display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:4px 16px 4px 4px;border:1px solid var(--line-2);border-radius:var(--r-pill);
   background:linear-gradient(180deg,var(--glass),var(--bg));color:var(--ink);text-decoration:none;font-size:13.5px;font-weight:500;letter-spacing:.02em;
