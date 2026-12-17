@@ -47,6 +47,7 @@
 | กฎแบบเงื่อนไขจากข้อสอบปิดตารอบ 41–60 (แยกจากรอบ 30–40) | `core/conditions_rounds.py` | เรียกจาก `check` ใน `core/conditions.py` · กันถอยหลังที่ `tests/corpus/rounds_41_50.tsv` (เทสต์ `tests/test_blind_rounds_41_50.py`) และ `tests/corpus/rounds_51_60.tsv` (เทสต์ `tests/test_blind_rounds_51_60.py`) |
 | ความเสี่ยงชั้นแรกแบบเก่า | `ENGINE/risk_engine.py` | `app.py` import เป็น `assess_risk` |
 | กลโกงไซเบอร์ | `core/cyber_scam.py` | |
+| โดนแอบถ่าย 7 แบบ (ห้องน้ำ กล้องซ่อน ที่สาธารณะ คนรู้จัก คลิปหลุด ถูกขู่ ภาพปลอม AI) → ความรู้ที่ LYLA ใช้อธิบายเองทีละขั้น (`GUIDE`) + คำตอบสั้นตอนไม่มี AI · หน้า `/filmed#<แบบ>` เป็นปุ่มสำรอง | `core/image_abuse.py` · หน้าเว็บ `static/filmed.html` | `tests/test_filmed.py` |
 | ตรวจแชทก่อนนัดเจอหรือก่อนโอน: ล่อซื้อ · นัดแล้วรุม · หลอกให้รัก · หลอกลงทุน → ชี้บรรทัด + ทางที่ยังเหลือ | `core/meetup_check.py` → `check` · `/api/meetup-check` · การ์ด `#card-meet` หน้าเครื่องมือ | `tests/test_meetup_check.py` · `tests/test_meetup_check_api.py` · `tests/test_meetup_check_card.py` · ไม่ใช้ AI ไม่เก็บข้อความ |
 | คำนวณจริง: เลขคณิต เปอร์เซ็นต์ แปลงหน่วย (ไร่ งาน วา) BMI ดอกเบี้ย | `core/calc.py` | |
 | ยาตีกัน | `core/drug_pairs.py` | |
