@@ -455,7 +455,7 @@ def _packs():
     for lang in ("th", "en"):
         m = re.search(r"\n    " + lang + r": \{\n(.*?)\n    \}", js, re.S)
         keys[lang] = set(re.findall(r"(?:^|\n|, )\s*(\w+): ['\"]", m.group(1)))
-    for lang in ("ja", "zh", "ko", "es", "vi"):
+    for lang in ("ja", "zh", "ko", "es", "vi", "my", "lo", "km", "hi", "id", "ar"):
         m = re.search(r"\n  T\." + lang + r" = \{\n(.*?)\n  \};", js, re.S)
         keys[lang] = set(re.findall(r"(?:^|\n|, )\s*(\w+): ['\"]", m.group(1)))
     return js, keys

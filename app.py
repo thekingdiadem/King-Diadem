@@ -1192,7 +1192,7 @@ async def nearby_page():
 
 def _nearby_lang(data: dict) -> str:
     lang = data.get("lang") if isinstance(data.get("lang"), str) else "th"
-    return lang if lang in ("th", "en", "ja", "zh", "ko", "es", "vi") else "en"
+    return lang if lang in ("th", "en", "ja", "zh", "ko", "es", "vi", "my", "lo", "km", "hi", "id", "ar") else "en"
 
 
 @app.post("/api/nearby")
@@ -3621,8 +3621,9 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
             _ka = k_assess or {}
             _hp_urgent = bool(_ka.get("crisis")) or float(result.get("risk_score") or 0) >= 60 \
                 or result.get("route") in ("crisis", "collapse", "survival") or bool(prior_kind)
+            # ภาษาอื่นที่ไม่ใช่ไทย → เลนส์อังกฤษ (หาไม่เจอก็ไม่เติม) ดีกว่าเติมหัวข้อภาษาไทยท้ายคำตอบภาษาอาหรับ/อินโดนีเซีย
             _hp_lang = (prompt_lang or detect_lang)(user_input) if detect_lang else "th"
-            result["ai_response"], _hp = _hp_enforce(user_input, result["ai_response"], "en" if _hp_lang == "en" else "th", _hp_urgent)
+            result["ai_response"], _hp = _hp_enforce(user_input, result["ai_response"], "th" if _hp_lang == "th" else "en", _hp_urgent)
             if _hp.get("applies"):
                 _metric("hp:ok" if _hp["ok"] else ("hp:patched" if _hp["patched"] else "hp:missing"))
     except Exception as e:

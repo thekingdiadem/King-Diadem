@@ -1,10 +1,10 @@
 /* หน้า /nearby — ภัยใกล้ตัว (core/geo_risk.py)
  * ตำแหน่ง: ขอจากเบราว์เซอร์เมื่อผู้ใช้กดปุ่มเท่านั้น · ปัดเป็น 0.1° ที่นี่ก่อนส่ง (เซิร์ฟเวอร์ปัดซ้ำอีกชั้น) · ไม่เก็บใน localStorage
- * ภาษา: ใช้ค่าเดียวกับหน้าแรก (localStorage 'kd_lang') · คำแปลอยู่ในไฟล์นี้ทั้งหมด 7 ภาษา
+ * ภาษา: ใช้ค่าเดียวกับหน้าแรก (localStorage 'kd_lang') · คำแปลอยู่ในไฟล์นี้ทั้งหมด 13 ภาษา · อาหรับเขียนขวาไปซ้าย (dir=rtl)
  * CSP: ไม่มี onclick ใน HTML — ผูกด้วย addEventListener ทั้งหมด */
 (function () {
   'use strict';
-  var LANGS = ['th', 'en', 'ja', 'zh', 'ko', 'es', 'vi'];
+  var LANGS = ['th', 'en', 'ja', 'zh', 'ko', 'es', 'vi', 'my', 'lo', 'km', 'hi', 'id', 'ar'];
 
   var T = {
     th: {
@@ -341,6 +341,191 @@
     t_new: 'Ở nơi đến mà ở đây không có: ', notify_title: 'Hiểm họa gần bạn: mức độ tăng', notify_body: 'Hiện ở mức {lv} — mở để xem lựa chọn'
   };
 
+  // Burmese
+  T.my = {
+    back: "← KING DIADEM", title: "သင့်အနီးရှိ ဘေးအန္တရာယ်များ", lead: "သင်ရှိနေသောနေရာ သို့မဟုတ် သွားမည့်နေရာရှိ အပူ၊ PM2.5 မြူခိုး၊ မိုးသည်းထန်မှု၊ လေပြင်း၊ ငလျင်၊ မုန်တိုင်းနှင့် ရေကြီးမှုကို စစ်ဆေးပါ",
+    use_gps: "ကျွန်ုပ်၏ တည်နေရာကို သုံးမည်", or: "သို့မဟုတ်", search_ph: "မြို့အမည် ရိုက်ပါ၊ ဥပမာ ရန်ကုန်", search: "ရှာမည်", privacy: "မပို့မီ သင့်တည်နေရာကို 11 ကီလိုမီတာခန့် အကွက်အဖြစ် ဝိုင်းထားပါသည်။ ဘာမှ မသိမ်းပါ။ အကောင့်ဝင်ရန် မလိုပါ။",
+    choices_h: "သင် ဆက်လုပ်နိုင်သည်များ", hotlines_h: "အရေးပေါ် ဖုန်းနံပါတ်များ", trip_h: "ခရီးထွက်မလား?", trip_lead: "သွားမည့်နေရာကို ရိုက်ပြီး ဤနေရာတွင် မရှိသော ဘေးအန္တရာယ် ထိုနေရာတွင် ရှိမရှိ ကြည့်ပါ",
+    trip_ph: "သွားမည့်နေရာ၊ ဥပမာ ဘန်ကောက်", watch: "ဤစာမျက်နှာ ဖွင့်ထားစဉ် 15 မိနစ်တိုင်း ပြန်စစ်မည်", watch_note: "အဆင့် မြင့်လာပါက စာမျက်နှာက အသိပေးပါမည် (စာမျက်နှာကို ဖွင့်ထားရပါမည် — ပိတ်ထားလျှင် သတိပေးချက် မပို့ပါ)",
+    push_h: "ဘေးအန္တရာယ် နီးလာလျှင် မက်ဆေ့ချ် ရယူပါ", push_lead: "ဤဒေသအနီးတွင် ခံစားရသော ငလျင် သို့မဟုတ် မုန်တိုင်း၊ ရေကြီးမှု၊ တောမီး၏ လိမ္မော်ရောင် သို့မဟုတ် အနီရောင် သတိပေးချက် ရှိပါက ဤစာမျက်နှာ ပိတ်ထားသော်လည်း အသိပေးချက် ရပါမည် · ခန့်မှန်းချက်တွင် PM2.5 အနီရောင်အဆင့် သို့မဟုတ် အန္တရာယ်ရှိသော အပူ ရှိပါက နေ့ခင်းဘက် တစ်နေ့ တစ်ကြိမ် သတိပေးပါမည်",
+    push_on: "သတိပေးချက် ဖွင့်မည်", push_update: "ဤတည်နေရာကို အစားသုံးမည်", push_off: "သတိပေးချက် ပိတ်မည်", push_note: "ငလျင် သတိပေးချက်သည် ငလျင်ဖြစ်ပြီးမှ လာခြင်းဖြစ်ပြီး ကြိုတင်သတိပေးချက် မဟုတ်ပါ၊ မိနစ်အနည်းငယ် နောက်ကျနိုင်ပါသည် · 11 ကီလိုမီတာခန့် ဧရိယာကိုသာ သိမ်းပြီး အကောင့် မလိုပါ၊ ပိတ်လိုက်လျှင် ချက်ချင်း ဖျက်ပါသည်",
+    push_ios: "iPhone တွင်: Share ကို နှိပ်ပြီး \"Add to Home Screen\" ကို ရွေးပါ၊ ထိုအိုင်ကွန်မှ ဖွင့်ပြီး ဤနေရာသို့ ပြန်လာပါ (iOS 16.4 နှင့်အထက်)", push_unsupported: "ဤဘရောက်ဇာသည် ဝဘ်အသိပေးချက်များကို မရယူနိုင်သေးပါ",
+    push_denied: "အသိပေးချက်များကို ပိတ်ထားပါသည်၊ ဘရောက်ဇာ ဆက်တင်တွင် ခွင့်ပြုနိုင်ပါသည်", push_done: "သတိပေးချက် ဖွင့်ပြီးပါပြီ။ ဤစက်သို့ စမ်းသပ်မက်ဆေ့ချ် ပို့ပြီးပါပြီ", push_done_quiet: "သတိပေးချက် ဖွင့်ပြီးပါပြီ၊ သို့သော် စမ်းသပ်မက်ဆေ့ချ် ဤစက်သို့ မရောက်သေးပါ။ ထပ်စမ်းကြည့်ပါ",
+    push_offed: "သတိပေးချက် ပိတ်ပြီးပါပြီ။ သင့်ဧရိယာကို ဖျက်ပြီးပါပြီ", push_unavailable: "သတိပေးစနစ်ကို ယခု ပိတ်ထားပါသည်", about_h: "ဒေတာ ဘယ်ကလာသလဲ", src_weather: "အပူ၊ မိုး၊ လေ၊ မိုးကြိုးမုန်တိုင်း၊ PM2.5: Open-Meteo ၏ 24 နာရီ ခန့်မှန်းချက်",
+    src_quake: "ငလျင်: USGS (ဂျပန်တွင် JMA shindo ပါ)၊ နောက်ဆုံး 24 နာရီ", src_gdacs: "မုန်တိုင်း၊ ရေကြီးမှု၊ တောမီး၊ မီးတောင်၊ မိုးခေါင်မှု: GDACS (ကုလသမဂ္ဂ OCHA နှင့် ဥရောပ ကော်မရှင်)", src_rules: "သတ်မှတ်ချက်များ: ထိုင်း မိုးလေဝသဌာန၏ အပူညွှန်းကိန်း · ထိုင်း ညစ်ညမ်းမှုထိန်းချုပ်ရေးဌာန၏ 24 နာရီ PM2.5 · ငလျင်နှင့် မုန်တိုင်း အကွာအဝေးများမှာ သတိထား ခန့်မှန်းထားခြင်း ဖြစ်သည်",
+    src_official: "ဒေသတွင်း တရားဝင် သတိပေးချက်များကို ဤစာမျက်နှာထက် အမြဲ ဦးစားပေးပါ", locating: "သင့်တည်နေရာကို ရှာနေသည်…", checking: "ဘေးအန္တရာယ်များ စစ်နေသည်…", searching: "ရှာနေသည်…", no_gps: "ဤဘရောက်ဇာသည် သင့်တည်နေရာကို မရှာနိုင်ပါ — မြို့အမည် ရိုက်ပါ",
+    gps_denied: "တည်နေရာ ခွင့်ပြုချက် မပေးထားပါ — မြို့အမည် ရိုက်ပါ", no_place: "မတွေ့ပါ။ တိုင်း၊ ပြည်နယ် သို့မဟုတ် ပိုကြီးသောမြို့ကို စမ်းကြည့်ပါ။", failed: "ယခု မစစ်နိုင်သေးပါ။ ထပ်စမ်းကြည့်ပါ။",
+    busy: "ယခု စစ်ဆေးမှု များလွန်းနေပါသည်။ ခဏစောင့်ပြီး ထပ်စမ်းပါ။", lv_none: "သတိပေးချက် မရှိ", lv_watch: "စောင့်ကြည့်ရန်", lv_warn: "သတိထားရန်", lv_danger: "အန္တရာယ်", lv_unknown: "မသိရ", st_clear: "စစ်ဆေးခဲ့သော ရင်းမြစ်အားလုံးတွင် သတိပေးချက် သို့မဟုတ် သတ်မှတ်ချက်ကျော် တန်ဖိုး မရှိပါ",
+    st_clear_partial: "ရရှိသော ဒေတာတွင် ဘာမှ မတွေ့ပါ၊ သို့သော် ရင်းမြစ်အချို့ မရခဲ့ပါ — ထို့ကြောင့် လုံခြုံသည်ဟု မပြောနိုင်ပါ", st_unknown: "ယခု ဒေတာ မရနိုင်သဖြင့် ဘေးအန္တရာယ် ရှိမရှိ မပြောနိုင်ပါ — ဒေသတွင်း ကြေညာချက်များကို လိုက်နာပါ",
+    st_watch: "သိထားသင့်သည့်အရာ ရှိသည်၊ အစီအစဉ် ပြောင်းရန် မလိုသေးပါ", st_warn: "သတိထားရမည့် ဘေးအန္တရာယ် ရှိသည် — အောက်ပါ ရွေးချယ်စရာများကို ကြည့်ပါ", st_danger: "ဤနေရာအနီးတွင် ပြင်းထန်သော ဘေးအန္တရာယ် ရှိသည် — ဒေသတွင်း အာဏာပိုင်များ၏ ညွှန်ကြားချက်ကို အရင် လိုက်နာပါ",
+    missing: "မရယူနိုင်ခဲ့ပါ: ", src_weather_s: "ရာသီဥတု", src_air_s: "လေထုအရည်အသွေး", src_quakes_s: "ငလျင်", src_gdacs_s: "သဘာဝဘေး (GDACS)", area: "ဧရိယာ", checked: "စစ်ဆေးချိန်", hz_heat: "အလွန်ပူပြင်းမှု",
+    hz_haze: "PM2.5 မြူခိုး", hz_rain: "မိုးသည်းထန်မှု", hz_wind: "လေပြင်း", hz_thunder: "မိုးကြိုးမုန်တိုင်း", hz_quake: "ငလျင်", hz_tsunami: "ဆူနာမီ", hz_storm: "အပူပိုင်း ဆိုင်ကလုန်း", hz_flood: "ရေကြီးမှု",
+    hz_wildfire: "တောမီး", hz_volcano: "မီးတောင်", hz_drought: "မိုးခေါင်မှု", m_feels: "နောက် 24 နာရီအတွင်း ခံစားရသော အပူချိန် {v}°C အထိ", m_pm: "24 နာရီ ပျမ်းမျှ {v} µg/m³", m_rain: "24 နာရီအတွင်း မိုး {v} မီလီမီတာ",
+    m_flash: " · အလွန်သည်းထန်သော မိုးပါဝင်ပြီး ရုတ်တရက် ရေကြီးနိုင်သည်", m_gust: "လေတိုက်နှုန်း တစ်နာရီ {v} ကီလိုမီတာအထိ", m_thunder: "24 နာရီအတွင်း မိုးကြိုးမုန်တိုင်း ခန့်မှန်းထားသည်", m_quake: "ပြင်းအား {v}၊ {km} ကီလိုမီတာ အကွာ၊ {h} နာရီက",
+    m_tsunami: "{km} ကီလိုမီတာ အကွာရှိ ငလျင်တွင် ဆူနာမီ အမှတ်အသား — ကမ်းခြေတွင် ရှိမှသာ အရေးကြီးသည်", m_far: "{km} ကီလိုမီတာ အကွာ", m_alert: "GDACS သတိပေးချက်: ", al_green: "အစိမ်း", al_orange: "လိမ္မော်",
+    al_red: "အနီ", guide_en: "(အကြံပြုချက်များမှာ အင်္ဂလိပ်ဘာသာဖြင့် ဖြစ်သည်)", c_go_ahead: "အစီအစဉ်အတိုင်း ဆက်လုပ်ပါ၊ သို့သော် တစ်ခုခု မှားနေပုံရလျှင် ရပ်ပြီး ပြန်စစ်ပါ", c_recheck: "မထွက်မီ ပြန်စစ်ပါ — ရာသီဥတုသည် နာရီပိုင်းအတွင်း ပြောင်းနိုင်သည်",
+    c_go_with_care: "သွားနိုင်ပါသည်၊ သို့သော် အောက်ပါ ဘေးအန္တရာယ်တစ်ခုစီအတွက် အကြံပြုထားသည်များကို ယူသွားပါ", c_prepare_kit: "ရေ၊ သင့်ဆေးဝါး၊ လက်နှိပ်ဓာတ်မီးနှင့် ပါဝါဘဏ်ကို အနီးတွင် ထားပါ",
+    c_delay_travel: "ခရီး သို့မဟုတ် အပြင်ထွက်မည့် အစီအစဉ်ကို ရွှေ့ဆိုင်းပါ — နောက်မှ လုပ်လို့ ရပါသည်", c_tell_someone: "ယုံကြည်ရသူ တစ်ဦးကို သင်ဘယ်မှာရှိပြီး ဘယ်အချိန် ပြန်လာမည်ကို ပြောထားပါ",
+    c_follow_officials: "ဒေသတွင်း တရားဝင် ညွှန်ကြားချက်များကို အရင် လိုက်နာပါ", c_move_safe: "အန္တရာယ်ရှိသော နေရာတွင် ရှိနေပါက ရွှေ့ရန် လုံခြုံသည့်အချိန်တွင် ပိုလုံခြုံသောနေရာသို့ ရွှေ့ပါ",
+    hl_disaster: "ထိုင်း သဘာဝဘေး ဖုန်းလိုင်း", hl_medical: "ဆေးဘက်ဆိုင်ရာ အရေးပေါ်", hl_police: "ရဲ", hl_intl: "နိုင်ငံတကာ အရေးပေါ် (မိုဘိုင်း)", t_no_alerts: "သွားမည့်နေရာတွင် ဘေးအန္တရာယ် မတွေ့ပါ",
+    t_go_prepared: "သွားနိုင်ပါသည်၊ သို့သော် သွားမည့်နေရာတွင် သိထားသင့်သည်များ ရှိသည်", t_both_risky: "ဤနေရာနှင့် သွားမည့်နေရာ နှစ်ခုလုံးတွင် သတိထားရမည့် ဘေးအန္တရာယ် ရှိသည်", t_delay_if_you_can: "သွားမည့်နေရာသည် ဤနေရာထက် ပိုအန္တရာယ်ရှိသည် — ဖြစ်နိုင်လျှင် ရွှေ့ဆိုင်းပါ",
+    t_dont_go_now: "သွားမည့်နေရာတွင် ပြင်းထန်သော ဘေးအန္တရာယ် ရှိသည် — ယခု မသွားပါနှင့်", t_dest_unknown: "သွားမည့်နေရာ၏ ဒေတာ မပြည့်စုံသဖြင့် သွားလို့ရသည်ဟု မပြောနိုင်ပါ", t_check_failed: "ယခု ခရီးစဉ်ကို မစစ်နိုင်သေးပါ",
+    t_km: "မျဉ်းဖြောင့် အကွာအဝေး {km} ကီလိုမီတာခန့်", t_new: "သွားမည့်နေရာတွင် ရှိပြီး ဤနေရာတွင် မရှိ: ", trip_first: "ယခုနေရာကို အရင်စစ်ပြီးမှ သွားမည့်နေရာကို ထည့်ပါ", notify_title: "သင့်အနီးရှိ ဘေးအန္တရာယ်: အဆင့် မြင့်လာသည်",
+    notify_body: "ယခု {lv} — ရွေးချယ်စရာများ ကြည့်ရန် ဖွင့်ပါ"
+  };
+
+  // Lao
+  T.lo = {
+    back: "← KING DIADEM", title: "ໄພອັນຕະລາຍໃກ້ຕົວ", lead: "ກວດເບິ່ງຄວາມຮ້ອນ, ໝອກຄວັນ PM2.5, ຝົນຕົກໜັກ, ລົມແຮງ, ແຜ່ນດິນໄຫວ, ພາຍຸ ແລະ ນ້ຳຖ້ວມ ຢູ່ບ່ອນທີ່ທ່ານຢູ່ ຫຼື ບ່ອນທີ່ກຳລັງຈະໄປ", use_gps: "ໃຊ້ທີ່ຕັ້ງຂອງຂ້ອຍ",
+    or: "ຫຼື", search_ph: "ພິມຊື່ເມືອງ ເຊັ່ນ ວຽງຈັນ", search: "ຊອກຫາ", privacy: "ທີ່ຕັ້ງຂອງທ່ານຖືກປັດເປັນຊ່ອງປະມານ 11 ກມ ກ່ອນສົ່ງ. ບໍ່ມີການບັນທຶກ. ບໍ່ຕ້ອງເຂົ້າສູ່ລະບົບ.", choices_h: "ສິ່ງທີ່ທ່ານຍັງເຮັດໄດ້",
+    hotlines_h: "ເບີໂທສຸກເສີນ", trip_h: "ກຳລັງຈະເດີນທາງບໍ?", trip_lead: "ພິມປາຍທາງ ແລ້ວເບິ່ງວ່າຢູ່ຫັ້ນມີໄພທີ່ຢູ່ນີ້ບໍ່ມີບໍ", trip_ph: "ປາຍທາງ ເຊັ່ນ ຫຼວງພະບາງ", watch: "ກວດຄືນທຸກ 15 ນາທີ ຂະນະທີ່ເປີດໜ້ານີ້ໄວ້",
+    watch_note: "ຖ້າລະດັບໄພສູງຂຶ້ນ ໜ້ານີ້ຈະແຈ້ງເຕືອນ (ຕ້ອງເປີດໜ້ານີ້ໄວ້ — ບໍ່ມີການແຈ້ງເຕືອນເມື່ອປິດໜ້າ)", push_h: "ໃຫ້ລະບົບແຈ້ງເມື່ອມີໄພໃກ້ທ່ານ", push_lead: "ຖ້າມີແຜ່ນດິນໄຫວທີ່ຮູ້ສຶກໄດ້ ຫຼື ການເຕືອນລະດັບສີສົ້ມ ຫຼື ສີແດງ ສຳລັບພາຍຸ, ນ້ຳຖ້ວມ, ໄຟໄໝ້ປ່າ ໃກ້ພື້ນທີ່ນີ້ ທ່ານຈະໄດ້ຮັບການແຈ້ງເຕືອນ ເຖິງວ່າຈະປິດໜ້ານີ້ແລ້ວ · ຖ້າຄາດການວ່າ PM2.5 ຮອດລະດັບສີແດງ ຫຼື ຮ້ອນຈັດຈົນອັນຕະລາຍ ຈະເຕືອນຕອນກາງເວັນ ມື້ລະເທື່ອ",
+    push_on: "ເປີດການແຈ້ງເຕືອນ", push_update: "ໃຊ້ທີ່ຕັ້ງນີ້ແທນ", push_off: "ປິດການແຈ້ງເຕືອນ", push_note: "ການແຈ້ງແຜ່ນດິນໄຫວມາຫຼັງຈາກເກີດແລ້ວ ບໍ່ແມ່ນການເຕືອນລ່ວງໜ້າ ແລະ ອາດຊ້າຫຼາຍນາທີ · ເກັບພຽງຊ່ອງພື້ນທີ່ປະມານ 11 ກມ ບໍ່ຜູກກັບບັນຊີ; ກົດປິດແລ້ວລຶບທັນທີ",
+    push_ios: "ໃນ iPhone: ກົດແບ່ງປັນ ແລ້ວ \"ເພີ່ມໃສ່ໜ້າຈໍຫຼັກ\", ເປີດຈາກໄອຄອນນັ້ນ ແລ້ວກັບມາໜ້ານີ້ (iOS 16.4 ຂຶ້ນໄປ)", push_unsupported: "ບຣາວເຊີນີ້ຍັງຮັບການແຈ້ງເຕືອນຈາກເວັບບໍ່ໄດ້", push_denied: "ການແຈ້ງເຕືອນຖືກບລັອກ; ເປີດໄດ້ໃນການຕັ້ງຄ່າຂອງບຣາວເຊີ",
+    push_done: "ເປີດແລ້ວ. ສົ່ງຂໍ້ຄວາມທົດສອບເຂົ້າເຄື່ອງນີ້ແລ້ວ", push_done_quiet: "ເປີດແລ້ວ ແຕ່ຂໍ້ຄວາມທົດສອບຍັງບໍ່ຮອດເຄື່ອງນີ້. ລອງກົດໃໝ່ອີກຄັ້ງ", push_offed: "ປິດແລ້ວ. ລຶບພື້ນທີ່ຂອງທ່ານອອກແລ້ວ",
+    push_unavailable: "ຕອນນີ້ລະບົບແຈ້ງເຕືອນປິດຢູ່", about_h: "ຂໍ້ມູນມາຈາກໃສ", src_weather: "ຄວາມຮ້ອນ, ຝົນ, ລົມ, ພາຍຸຟ້າຄະນອງ, PM2.5: ຄາດການ 24 ຊົ່ວໂມງຈາກ Open-Meteo", src_quake: "ແຜ່ນດິນໄຫວ: USGS (ແລະ shindo ຂອງ JMA ໃນຍີ່ປຸ່ນ), 24 ຊົ່ວໂມງຜ່ານມາ",
+    src_gdacs: "ພາຍຸ, ນ້ຳຖ້ວມ, ໄຟໄໝ້ປ່າ, ພູເຂົາໄຟ, ໄພແຫ້ງແລ້ງ: GDACS (UN OCHA ແລະ ຄະນະກຳມາທິການເອີຣົບ)", src_rules: "ເກນ: ດັດຊະນີຄວາມຮ້ອນຂອງກົມອຸຕຸນິຍົມໄທ · PM2.5 24 ຊົ່ວໂມງຂອງກົມຄວບຄຸມມົນລະພິດໄທ · ໄລຍະຫ່າງຂອງແຜ່ນດິນໄຫວ ແລະ ພາຍຸ ເປັນການຄາດຄະເນແບບລະມັດລະວັງ",
+    src_official: "ການເຕືອນທາງການໃນທ້ອງຖິ່ນມາກ່ອນໜ້ານີ້ສະເໝີ", locating: "ກຳລັງຊອກຫາທີ່ຕັ້ງຂອງທ່ານ…", checking: "ກຳລັງກວດໄພ…", searching: "ກຳລັງຊອກຫາ…", no_gps: "ບຣາວເຊີນີ້ຊອກຫາທີ່ຕັ້ງຂອງທ່ານບໍ່ໄດ້ — ພິມຊື່ເມືອງແທນ",
+    gps_denied: "ບໍ່ໄດ້ອະນຸຍາດໃຫ້ໃຊ້ທີ່ຕັ້ງ — ພິມຊື່ເມືອງແທນ", no_place: "ບໍ່ພົບ. ລອງຊື່ແຂວງ ຫຼື ເມືອງທີ່ໃຫຍ່ກວ່າ.", failed: "ຕອນນີ້ກວດບໍ່ໄດ້. ກະລຸນາລອງໃໝ່.", busy: "ຕອນນີ້ມີການກວດຫຼາຍເກີນໄປ. ລໍຖ້າບຶດໜຶ່ງແລ້ວລອງໃໝ່.",
+    lv_none: "ບໍ່ມີການເຕືອນ", lv_watch: "ຕິດຕາມ", lv_warn: "ລະວັງ", lv_danger: "ອັນຕະລາຍ", lv_unknown: "ບໍ່ຮູ້", st_clear: "ບໍ່ມີການເຕືອນ ຫຼື ຄ່າທີ່ເກີນເກນ ໃນທຸກແຫຼ່ງທີ່ກວດ", st_clear_partial: "ບໍ່ພົບຫຍັງໃນຂໍ້ມູນທີ່ໄດ້ມາ ແຕ່ບາງແຫຼ່ງດຶງບໍ່ໄດ້ — ຈຶ່ງບອກບໍ່ໄດ້ວ່າປອດໄພ",
+    st_unknown: "ຕອນນີ້ດຶງຂໍ້ມູນບໍ່ໄດ້ເລີຍ ຈຶ່ງບອກບໍ່ໄດ້ວ່າມີໄພຫຼືບໍ່ — ໃຫ້ຕິດຕາມປະກາດໃນທ້ອງຖິ່ນ", st_watch: "ມີສິ່ງທີ່ຄວນຮູ້ ແຕ່ຍັງບໍ່ຕ້ອງປ່ຽນແຜນ", st_warn: "ມີໄພທີ່ຕ້ອງລະວັງ — ເບິ່ງທາງເລືອກຂອງທ່ານດ້ານລຸ່ມ",
+    st_danger: "ມີໄພອັນຕະລາຍໃກ້ບ່ອນນີ້ — ເຮັດຕາມເຈົ້າໜ້າທີ່ໃນທ້ອງຖິ່ນກ່ອນ", missing: "ດຶງບໍ່ໄດ້: ", src_weather_s: "ດິນຟ້າອາກາດ", src_air_s: "ຄຸນນະພາບອາກາດ", src_quakes_s: "ແຜ່ນດິນໄຫວ", src_gdacs_s: "ໄພພິບັດ (GDACS)",
+    area: "ພື້ນທີ່", checked: "ກວດເມື່ອ", hz_heat: "ຮ້ອນຈັດ", hz_haze: "ໝອກຄວັນ PM2.5", hz_rain: "ຝົນຕົກໜັກ", hz_wind: "ລົມແຮງ", hz_thunder: "ພາຍຸຟ້າຄະນອງ", hz_quake: "ແຜ່ນດິນໄຫວ", hz_tsunami: "ສຶນາມິ",
+    hz_storm: "ພາຍຸໝູນເຂດຮ້ອນ", hz_flood: "ນ້ຳຖ້ວມ", hz_wildfire: "ໄຟໄໝ້ປ່າ", hz_volcano: "ພູເຂົາໄຟ", hz_drought: "ໄພແຫ້ງແລ້ງ", m_feels: "ຮູ້ສຶກຮ້ອນສູງສຸດ {v}°C ໃນ 24 ຊົ່ວໂມງຂ້າງໜ້າ", m_pm: "ສະເລ່ຍ 24 ຊົ່ວໂມງ {v} µg/m³",
+    m_rain: "ຝົນ {v} ມມ ໃນ 24 ຊົ່ວໂມງ", m_flash: " · ມີຝົນຕົກແຮງຫຼາຍເປັນຊ່ວງໆ ອາດເກີດນ້ຳຖ້ວມຢ່າງກະທັນຫັນ", m_gust: "ລົມກະໂຊກສູງສຸດ {v} ກມ/ຊມ", m_thunder: "ຄາດວ່າມີພາຍຸຟ້າຄະນອງໃນ 24 ຊົ່ວໂມງ", m_quake: "ຂະໜາດ {v}, ຫ່າງ {km} ກມ, {h} ຊົ່ວໂມງກ່ອນ",
+    m_tsunami: "ມີສັນຍານສຶນາມິຈາກແຜ່ນດິນໄຫວທີ່ຫ່າງ {km} ກມ — ສຳຄັນສະເພາະເມື່ອທ່ານຢູ່ແຄມທະເລ", m_far: "ຫ່າງ {km} ກມ", m_alert: "ການເຕືອນ GDACS: ", al_green: "ສີຂຽວ", al_orange: "ສີສົ້ມ", al_red: "ສີແດງ",
+    guide_en: "(ຄຳແນະນຳເປັນພາສາອັງກິດ)", c_go_ahead: "ໄປຕາມແຜນໄດ້ ແຕ່ຖ້າເຫັນຫຍັງຜິດປົກກະຕິ ໃຫ້ຢຸດ ແລະ ກວດຄືນ", c_recheck: "ກວດຄືນກ່ອນອອກເດີນທາງ — ອາກາດປ່ຽນໄດ້ພາຍໃນບໍ່ເທົ່າໃດຊົ່ວໂມງ", c_go_with_care: "ໄປໄດ້ ແຕ່ກຽມສິ່ງທີ່ແຕ່ລະໄພດ້ານລຸ່ມແນະນຳ",
+    c_prepare_kit: "ກຽມນ້ຳ, ຢາຂອງທ່ານ, ໄຟສາຍ ແລະ ແບັດເຕີຣີສຳຮອງ ໄວ້ໃກ້ຕົວ", c_delay_travel: "ເລື່ອນການເດີນທາງ ຫຼື ກິດຈະກຳນອກເຮືອນ — ໄວ້ເຮັດພາຍຫຼັງໄດ້ສະເໝີ", c_tell_someone: "ບອກຄົນທີ່ທ່ານໄວ້ໃຈວ່າທ່ານຢູ່ໃສ ແລະ ຈະກັບເມື່ອໃດ",
+    c_follow_officials: "ເຮັດຕາມຄຳແນະນຳທາງການໃນທ້ອງຖິ່ນກ່ອນ", c_move_safe: "ຖ້າຢູ່ບ່ອນທີ່ສ່ຽງ ໃຫ້ຍ້າຍໄປບ່ອນທີ່ປອດໄພກວ່າ ເມື່ອການເຄື່ອນຍ້າຍປອດໄພແລ້ວ", hl_disaster: "ສາຍດ່ວນໄພພິບັດຂອງໄທ", hl_medical: "ສຸກເສີນທາງການແພດ",
+    hl_police: "ຕຳຫຼວດ", hl_intl: "ສຸກເສີນສາກົນ (ມືຖື)", t_no_alerts: "ບໍ່ພົບໄພຢູ່ປາຍທາງ", t_go_prepared: "ໄປໄດ້ ແຕ່ມີສິ່ງທີ່ຄວນຮູ້ຢູ່ປາຍທາງ", t_both_risky: "ທັງຢູ່ນີ້ ແລະ ປາຍທາງ ມີໄພລະດັບລະວັງ",
+    t_delay_if_you_can: "ປາຍທາງສ່ຽງກວ່າຢູ່ນີ້ — ຖ້າເລື່ອນໄດ້ກໍເລື່ອນ", t_dont_go_now: "ປາຍທາງມີໄພອັນຕະລາຍ — ຢ່າໄປຕອນນີ້", t_dest_unknown: "ຂໍ້ມູນປາຍທາງຍັງບໍ່ຄົບ ຈຶ່ງບອກບໍ່ໄດ້ວ່າໄປໄດ້", t_check_failed: "ຕອນນີ້ກວດການເດີນທາງບໍ່ໄດ້",
+    t_km: "ປະມານ {km} ກມ ເປັນເສັ້ນຊື່", t_new: "ມີຢູ່ປາຍທາງ ແຕ່ບໍ່ມີຢູ່ນີ້: ", trip_first: "ກວດບ່ອນທີ່ທ່ານຢູ່ກ່ອນ ແລ້ວຈຶ່ງເພີ່ມປາຍທາງ", notify_title: "ໄພໃກ້ຕົວ: ລະດັບສູງຂຶ້ນ", notify_body: "ຕອນນີ້ຢູ່ລະດັບ {lv} — ເປີດເພື່ອເບິ່ງທາງເລືອກ"
+  };
+
+  // Khmer
+  T.km = {
+    back: "← KING DIADEM", title: "គ្រោះថ្នាក់នៅជិតអ្នក", lead: "ពិនិត្យកំដៅ ផ្សែងអ័ព្ទ PM2.5 ភ្លៀងធ្លាក់ខ្លាំង ខ្យល់ខ្លាំង រញ្ជួយដី ព្យុះ និងទឹកជំនន់ នៅកន្លែងដែលអ្នកនៅ ឬកំពុងនឹងទៅ", use_gps: "ប្រើទីតាំងរបស់ខ្ញុំ",
+    or: "ឬ", search_ph: "វាយឈ្មោះទីក្រុង ឧ. ភ្នំពេញ", search: "ស្វែងរក", privacy: "ទីតាំងរបស់អ្នកត្រូវបានបង្គត់ទៅជាក្រឡាប្រហែល 11 គ.ម. មុនផ្ញើ។ មិនរក្សាទុកអ្វីទេ។ មិនចាំបាច់ចូលគណនី។", choices_h: "អ្វីដែលអ្នកនៅតែអាចធ្វើបាន",
+    hotlines_h: "លេខបន្ទាន់", trip_h: "កំពុងនឹងធ្វើដំណើរ?", trip_lead: "វាយគោលដៅ ដើម្បីមើលថាតើនៅទីនោះមានគ្រោះថ្នាក់ដែលនៅទីនេះគ្មានឬទេ", trip_ph: "គោលដៅ ឧ. សៀមរាប", watch: "ពិនិត្យឡើងវិញរៀងរាល់ 15 នាទី ពេលទំព័រនេះបើក",
+    watch_note: "បើកម្រិតកើនឡើង ទំព័រនឹងជូនដំណឹង (ត្រូវទុកទំព័រនេះបើក — មិនផ្ញើការជូនដំណឹងពេលបិទទេ)", push_h: "ទទួលសារពេលមានគ្រោះថ្នាក់នៅជិត", push_lead: "បើមានរញ្ជួយដីដែលអាចដឹងបាន ឬការព្រមានកម្រិតពណ៌ទឹកក្រូច ឬក្រហម សម្រាប់ព្យុះ ទឹកជំនន់ ឬភ្លើងឆេះព្រៃ នៅជិតតំបន់នេះ អ្នកនឹងទទួលការជូនដំណឹង ទោះបិទទំព័រនេះក៏ដោយ · បើការព្យាករបង្ហាញ PM2.5 កម្រិតក្រហម ឬកំដៅដល់កម្រិតគ្រោះថ្នាក់ អ្នកនឹងទទួលការព្រមានម្តងក្នុងមួយថ្ងៃ នៅពេលថ្ងៃ",
+    push_on: "បើកការជូនដំណឹង", push_update: "ប្រើទីតាំងនេះជំនួសវិញ", push_off: "បិទការជូនដំណឹង", push_note: "ការជូនដំណឹងរញ្ជួយដីមកក្រោយពេលវាកើតឡើង មិនមែនការព្រមានជាមុនទេ ហើយអាចយឺតច្រើននាទី · រក្សាទុកតែតំបន់ប្រហែល 11 គ.ម. គ្មានគណនី ពេលបិទនឹងលុបភ្លាម",
+    push_ios: "នៅលើ iPhone៖ ចុច Share រួច \"Add to Home Screen\" បើកពីរូបតំណាងនោះ ហើយត្រឡប់មកទំព័រនេះវិញ (iOS 16.4 ឡើងទៅ)", push_unsupported: "កម្មវិធីរុករកនេះមិនទាន់អាចទទួលការជូនដំណឹងពីវេបបានទេ",
+    push_denied: "ការជូនដំណឹងត្រូវបានរារាំង អ្នកអាចអនុញ្ញាតក្នុងការកំណត់របស់កម្មវិធីរុករក", push_done: "បានបើកហើយ។ បានផ្ញើសារសាកល្បងទៅឧបករណ៍នេះ", push_done_quiet: "បានបើកហើយ ប៉ុន្តែសារសាកល្បងមិនទាន់ដល់ឧបករណ៍នេះទេ។ សូមព្យាយាមម្តងទៀត",
+    push_offed: "បានបិទហើយ។ បានលុបតំបន់របស់អ្នកហើយ", push_unavailable: "ប្រព័ន្ធជូនដំណឹងកំពុងបិទនៅពេលនេះ", about_h: "ទិន្នន័យមកពីណា", src_weather: "កំដៅ ភ្លៀង ខ្យល់ ព្យុះផ្គររន្ទះ PM2.5៖ ការព្យាករ 24 ម៉ោងពី Open-Meteo",
+    src_quake: "រញ្ជួយដី៖ USGS (និង shindo របស់ JMA នៅជប៉ុន) 24 ម៉ោងចុងក្រោយ", src_gdacs: "ព្យុះ ទឹកជំនន់ ភ្លើងឆេះព្រៃ ភ្នំភ្លើង គ្រោះរាំងស្ងួត៖ GDACS (UN OCHA និងគណៈកម្មការអឺរ៉ុប)", src_rules: "កម្រិតកំណត់៖ សន្ទស្សន៍កំដៅរបស់នាយកដ្ឋានឧតុនិយមថៃ · PM2.5 24 ម៉ោងរបស់នាយកដ្ឋានត្រួតពិនិត្យការបំពុលថៃ · ចម្ងាយរញ្ជួយដី និងព្យុះ ជាការប៉ាន់ស្មានដោយប្រុងប្រយ័ត្ន",
+    src_official: "ការព្រមានផ្លូវការក្នុងតំបន់ តែងមកមុនទំព័រនេះជានិច្ច", locating: "កំពុងស្វែងរកទីតាំងរបស់អ្នក…", checking: "កំពុងពិនិត្យគ្រោះថ្នាក់…", searching: "កំពុងស្វែងរក…", no_gps: "កម្មវិធីរុករកនេះរកទីតាំងរបស់អ្នកមិនឃើញ — សូមវាយឈ្មោះទីក្រុងជំនួស",
+    gps_denied: "មិនបានអនុញ្ញាតឱ្យប្រើទីតាំង — សូមវាយឈ្មោះទីក្រុងជំនួស", no_place: "រកមិនឃើញ។ សាកល្បងឈ្មោះខេត្ត ឬទីក្រុងធំជាងនេះ។", failed: "មិនអាចពិនិត្យបាននៅពេលនេះ។ សូមព្យាយាមម្តងទៀត។", busy: "មានការពិនិត្យច្រើនពេកនៅពេលនេះ។ សូមរង់ចាំបន្តិច រួចព្យាយាមម្តងទៀត។",
+    lv_none: "គ្មានការព្រមាន", lv_watch: "តាមដាន", lv_warn: "ប្រុងប្រយ័ត្ន", lv_danger: "គ្រោះថ្នាក់", lv_unknown: "មិនដឹង", st_clear: "គ្មានការព្រមាន ឬតម្លៃលើសកម្រិត នៅក្នុងប្រភពណាមួយដែលបានពិនិត្យ",
+    st_clear_partial: "រកមិនឃើញអ្វីទេក្នុងទិន្នន័យដែលទទួលបាន ប៉ុន្តែប្រភពខ្លះទាញមិនបាន — ដូច្នេះយើងមិនអាចនិយាយថាមានសុវត្ថិភាពទេ", st_unknown: "មិនអាចទាញទិន្នន័យបាននៅពេលនេះ ដូច្នេះយើងមិនអាចប្រាប់ថាមានគ្រោះថ្នាក់ឬអត់ — សូមធ្វើតាមសេចក្តីប្រកាសក្នុងតំបន់",
+    st_watch: "មានរឿងគួរដឹង ប៉ុន្តែមិនទាន់ចាំបាច់ប្តូរផែនការទេ", st_warn: "មានគ្រោះថ្នាក់ដែលត្រូវប្រុងប្រយ័ត្ន — មើលជម្រើសរបស់អ្នកខាងក្រោម", st_danger: "មានគ្រោះថ្នាក់ធ្ងន់ធ្ងរនៅជិតកន្លែងនេះ — ធ្វើតាមអាជ្ញាធរក្នុងតំបន់ជាមុនសិន",
+    missing: "ទាញមិនបាន៖ ", src_weather_s: "អាកាសធាតុ", src_air_s: "គុណភាពខ្យល់", src_quakes_s: "រញ្ជួយដី", src_gdacs_s: "គ្រោះមហន្តរាយ (GDACS)", area: "តំបន់", checked: "ពិនិត្យនៅម៉ោង", hz_heat: "កំដៅខ្លាំង",
+    hz_haze: "ផ្សែងអ័ព្ទ PM2.5", hz_rain: "ភ្លៀងធ្លាក់ខ្លាំង", hz_wind: "ខ្យល់ខ្លាំង", hz_thunder: "ព្យុះផ្គររន្ទះ", hz_quake: "រញ្ជួយដី", hz_tsunami: "រលកស៊ូណាមិ", hz_storm: "ព្យុះត្រូពិច", hz_flood: "ទឹកជំនន់",
+    hz_wildfire: "ភ្លើងឆេះព្រៃ", hz_volcano: "ភ្នំភ្លើង", hz_drought: "គ្រោះរាំងស្ងួត", m_feels: "សីតុណ្ហភាពដែលមានអារម្មណ៍រហូតដល់ {v}°C ក្នុង 24 ម៉ោងខាងមុខ", m_pm: "មធ្យម 24 ម៉ោង {v} µg/m³", m_rain: "ភ្លៀង {v} ម.ម. ក្នុង 24 ម៉ោង",
+    m_flash: " · មានភ្លៀងខ្លាំងៗម្តងម្កាល អាចមានទឹកជំនន់ភ្លាមៗ", m_gust: "ខ្យល់បក់ខ្លាំងរហូតដល់ {v} គ.ម./ម៉ោង", m_thunder: "មានការព្យាករព្យុះផ្គររន្ទះក្នុង 24 ម៉ោង", m_quake: "កម្រិត {v} ចម្ងាយ {km} គ.ម. កាលពី {h} ម៉ោងមុន",
+    m_tsunami: "សញ្ញាស៊ូណាមិលើរញ្ជួយដីចម្ងាយ {km} គ.ម. — សំខាន់តែពេលអ្នកនៅតាមឆ្នេរ", m_far: "ចម្ងាយ {km} គ.ម.", m_alert: "ការព្រមាន GDACS៖ ", al_green: "បៃតង", al_orange: "ទឹកក្រូច", al_red: "ក្រហម",
+    guide_en: "(ដំបូន្មានជាភាសាអង់គ្លេស)", c_go_ahead: "បន្តផែនការរបស់អ្នក ប៉ុន្តែឈប់ ហើយពិនិត្យឡើងវិញ បើមានអ្វីមើលទៅមិនប្រក្រតី", c_recheck: "ពិនិត្យឡើងវិញមុនចេញដំណើរ — អាកាសធាតុអាចប្រែប្រួលក្នុងរយៈពេលប៉ុន្មានម៉ោង",
+    c_go_with_care: "អ្នកអាចទៅបាន ប៉ុន្តែត្រៀមរបស់ដែលគ្រោះថ្នាក់នីមួយៗខាងក្រោមណែនាំ", c_prepare_kit: "ទុកទឹក ថ្នាំរបស់អ្នក ពិល និងថ្មបម្រុង នៅជិតខ្លួន", c_delay_travel: "ពន្យារការធ្វើដំណើរ ឬសកម្មភាពក្រៅផ្ទះ — អ្នកអាចធ្វើពេលក្រោយបានជានិច្ច",
+    c_tell_someone: "ប្រាប់អ្នកដែលអ្នកទុកចិត្តថាអ្នកនៅឯណា និងពេលណាត្រឡប់មកវិញ", c_follow_officials: "ធ្វើតាមការណែនាំផ្លូវការក្នុងតំបន់ជាមុនសិន", c_move_safe: "បើអ្នកនៅកន្លែងប្រថុយប្រថាន សូមផ្លាស់ទៅកន្លែងដែលមានសុវត្ថិភាពជាង នៅពេលការផ្លាស់ទីមានសុវត្ថិភាព",
+    hl_disaster: "ខ្សែទូរស័ព្ទគ្រោះមហន្តរាយថៃ", hl_medical: "សង្គ្រោះបន្ទាន់វេជ្ជសាស្ត្រ", hl_police: "ប៉ូលិស", hl_intl: "លេខបន្ទាន់អន្តរជាតិ (ទូរស័ព្ទដៃ)", t_no_alerts: "រកមិនឃើញគ្រោះថ្នាក់នៅគោលដៅ",
+    t_go_prepared: "អ្នកអាចទៅបាន ប៉ុន្តែមានរឿងគួរដឹងនៅគោលដៅ", t_both_risky: "ទាំងទីនេះ និងគោលដៅ មានគ្រោះថ្នាក់កម្រិតប្រុងប្រយ័ត្ន", t_delay_if_you_can: "គោលដៅមានហានិភ័យច្រើនជាងទីនេះ — ពន្យារបើអាច",
+    t_dont_go_now: "មានគ្រោះថ្នាក់ធ្ងន់ធ្ងរនៅគោលដៅ — កុំទៅពេលនេះ", t_dest_unknown: "ទិន្នន័យគោលដៅមិនទាន់គ្រប់ ដូច្នេះយើងមិនអាចនិយាយថាទៅបានទេ", t_check_failed: "មិនអាចពិនិត្យការធ្វើដំណើរបាននៅពេលនេះ",
+    t_km: "ប្រហែល {km} គ.ម. ជាបន្ទាត់ត្រង់", t_new: "មាននៅគោលដៅ តែគ្មាននៅទីនេះ៖ ", trip_first: "ពិនិត្យកន្លែងដែលអ្នកនៅមុនសិន រួចបន្ថែមគោលដៅ", notify_title: "គ្រោះថ្នាក់នៅជិតអ្នក៖ កម្រិតបានកើនឡើង",
+    notify_body: "ឥឡូវនៅកម្រិត {lv} — បើកដើម្បីមើលជម្រើសរបស់អ្នក"
+  };
+
+  // Hindi
+  T.hi = {
+    back: "← KING DIADEM", title: "आपके आसपास के खतरे", lead: "जहाँ आप हैं या जहाँ जा रहे हैं, वहाँ की गर्मी, PM2.5 धुंध, भारी बारिश, तेज़ हवा, भूकंप, तूफ़ान और बाढ़ जाँचें", use_gps: "मेरी लोकेशन इस्तेमाल करें",
+    or: "या", search_ph: "शहर का नाम लिखें, जैसे दिल्ली", search: "खोजें", privacy: "भेजने से पहले आपकी लोकेशन को लगभग 11 किमी के खाने तक गोल किया जाता है। कुछ भी सेव नहीं होता। लॉगिन की ज़रूरत नहीं।",
+    choices_h: "आप अभी क्या कर सकते हैं", hotlines_h: "आपातकालीन नंबर", trip_h: "यात्रा पर जा रहे हैं?", trip_lead: "अपनी मंज़िल लिखें और देखें कि वहाँ ऐसे खतरे तो नहीं जो यहाँ नहीं हैं", trip_ph: "मंज़िल, जैसे मुंबई",
+    watch: "जब तक यह पेज खुला है, हर 15 मिनट में दोबारा जाँचें", watch_note: "अगर स्तर बढ़ता है तो पेज आपको बताएगा (पेज खुला रहना चाहिए — बंद होने पर अलर्ट नहीं भेजे जाते)", push_h: "खतरा पास होने पर संदेश पाएँ",
+    push_lead: "अगर इस इलाके के पास महसूस होने लायक भूकंप आए, या तूफ़ान, बाढ़ या जंगल की आग की नारंगी या लाल चेतावनी हो, तो यह पेज बंद होने पर भी आपको सूचना मिलेगी · अगर पूर्वानुमान में PM2.5 लाल स्तर पर हो या खतरनाक गर्मी हो, तो दिन के समय, दिन में एक बार अलर्ट मिलेगा",
+    push_on: "अलर्ट चालू करें", push_update: "इसके बजाय यह लोकेशन इस्तेमाल करें", push_off: "अलर्ट बंद करें", push_note: "भूकंप का अलर्ट भूकंप आने के बाद आता है, पहले से चेतावनी नहीं, और कुछ मिनट देर से आ सकता है · सिर्फ़ लगभग 11 किमी का इलाका रखा जाता है, कोई अकाउंट नहीं; बंद करते ही मिट जाता है",
+    push_ios: "iPhone पर: शेयर दबाएँ, फिर \"होम स्क्रीन में जोड़ें\", उस आइकन से खोलें और यहाँ वापस आएँ (iOS 16.4 या नया)", push_unsupported: "यह ब्राउज़र अभी वेब सूचनाएँ नहीं ले सकता", push_denied: "सूचनाएँ ब्लॉक हैं; आप ब्राउज़र की सेटिंग में इन्हें चालू कर सकते हैं",
+    push_done: "अलर्ट चालू हो गए। इस डिवाइस पर एक टेस्ट संदेश भेजा गया", push_done_quiet: "अलर्ट चालू हैं, पर टेस्ट संदेश इस डिवाइस तक नहीं पहुँचा। कृपया फिर से कोशिश करें", push_offed: "अलर्ट बंद हो गए। आपका इलाका मिटा दिया गया",
+    push_unavailable: "अलर्ट अभी बंद हैं", about_h: "डेटा कहाँ से आता है", src_weather: "गर्मी, बारिश, हवा, आँधी-तूफ़ान, PM2.5: Open-Meteo का 24 घंटे का पूर्वानुमान", src_quake: "भूकंप: USGS (जापान में JMA शिंदो भी), पिछले 24 घंटे",
+    src_gdacs: "तूफ़ान, बाढ़, जंगल की आग, ज्वालामुखी, सूखा: GDACS (संयुक्त राष्ट्र OCHA और यूरोपीय आयोग)", src_rules: "सीमाएँ: थाईलैंड मौसम विभाग का हीट इंडेक्स · थाईलैंड प्रदूषण नियंत्रण विभाग का 24 घंटे का PM2.5 · भूकंप और तूफ़ान की दूरी सावधानी से लगाया गया अनुमान है",
+    src_official: "स्थानीय सरकारी चेतावनी हमेशा इस पेज से पहले मानें", locating: "आपकी लोकेशन ढूँढ रहे हैं…", checking: "खतरे जाँच रहे हैं…", searching: "खोज रहे हैं…", no_gps: "यह ब्राउज़र आपकी लोकेशन नहीं ढूँढ पा रहा — शहर का नाम लिखें",
+    gps_denied: "लोकेशन की अनुमति नहीं मिली — शहर का नाम लिखें", no_place: "कुछ नहीं मिला। राज्य या बड़े शहर का नाम आज़माएँ।", failed: "अभी जाँच नहीं हो सकी। कृपया फिर से कोशिश करें।", busy: "अभी बहुत ज़्यादा जाँचें हो रही हैं। थोड़ा रुककर फिर कोशिश करें।",
+    lv_none: "कोई अलर्ट नहीं", lv_watch: "नज़र रखें", lv_warn: "सावधान", lv_danger: "खतरा", lv_unknown: "पता नहीं", st_clear: "जाँचे गए किसी भी स्रोत में कोई चेतावनी या सीमा से ऊपर का आँकड़ा नहीं",
+    st_clear_partial: "जो डेटा मिला उसमें कुछ नहीं दिखा, पर कुछ स्रोत नहीं मिल पाए — इसलिए हम इसे सुरक्षित नहीं कह सकते", st_unknown: "अभी कोई डेटा नहीं मिल पाया, इसलिए हम नहीं कह सकते कि खतरा है या नहीं — स्थानीय घोषणाओं का पालन करें",
+    st_watch: "जानने लायक कुछ है, पर अभी योजना बदलने की ज़रूरत नहीं", st_warn: "सावधान रहने लायक खतरा है — नीचे अपने विकल्प देखें", st_danger: "इस जगह के पास गंभीर खतरा है — पहले स्थानीय अधिकारियों की बात मानें",
+    missing: "नहीं मिल पाया: ", src_weather_s: "मौसम", src_air_s: "हवा की गुणवत्ता", src_quakes_s: "भूकंप", src_gdacs_s: "आपदाएँ (GDACS)", area: "इलाका", checked: "जाँच का समय", hz_heat: "भीषण गर्मी",
+    hz_haze: "PM2.5 धुंध", hz_rain: "भारी बारिश", hz_wind: "तेज़ हवा", hz_thunder: "आँधी-तूफ़ान", hz_quake: "भूकंप", hz_tsunami: "सुनामी", hz_storm: "चक्रवात", hz_flood: "बाढ़", hz_wildfire: "जंगल की आग",
+    hz_volcano: "ज्वालामुखी", hz_drought: "सूखा", m_feels: "अगले 24 घंटों में महसूस होने वाला तापमान {v}°C तक", m_pm: "24 घंटे का औसत {v} µg/m³", m_rain: "24 घंटों में {v} मिमी बारिश", m_flash: " · बीच-बीच में बहुत तेज़ बारिश, अचानक बाढ़ आ सकती है",
+    m_gust: "हवा के झोंके {v} किमी/घंटा तक", m_thunder: "24 घंटों में आँधी-तूफ़ान का पूर्वानुमान", m_quake: "तीव्रता {v}, {km} किमी दूर, {h} घंटे पहले", m_tsunami: "{km} किमी दूर के भूकंप पर सुनामी का संकेत — यह सिर्फ़ तट पर होने पर मायने रखता है",
+    m_far: "{km} किमी दूर", m_alert: "GDACS चेतावनी: ", al_green: "हरी", al_orange: "नारंगी", al_red: "लाल", guide_en: "(सलाह अंग्रेज़ी में है)", c_go_ahead: "अपनी योजना जारी रखें, पर कुछ गड़बड़ लगे तो रुककर दोबारा जाँचें",
+    c_recheck: "निकलने से पहले दोबारा जाँचें — मौसम कुछ घंटों में बदल सकता है", c_go_with_care: "आप जा सकते हैं, पर नीचे हर खतरे के लिए बताई गई चीज़ें साथ रखें", c_prepare_kit: "पानी, अपनी दवाइयाँ, टॉर्च और पावर बैंक पास रखें",
+    c_delay_travel: "यात्रा या बाहर की योजना टाल दें — आप इसे बाद में भी कर सकते हैं", c_tell_someone: "किसी भरोसेमंद व्यक्ति को बताएँ कि आप कहाँ हैं और कब लौटेंगे", c_follow_officials: "पहले स्थानीय सरकारी निर्देशों का पालन करें",
+    c_move_safe: "अगर आप जोखिम वाली जगह पर हैं, तो जब निकलना सुरक्षित हो तब किसी ज़्यादा सुरक्षित जगह चले जाएँ", hl_disaster: "थाईलैंड आपदा हेल्पलाइन", hl_medical: "मेडिकल इमरजेंसी", hl_police: "पुलिस",
+    hl_intl: "अंतरराष्ट्रीय आपातकाल (मोबाइल)", t_no_alerts: "मंज़िल पर कोई खतरा नहीं मिला", t_go_prepared: "आप जा सकते हैं, पर मंज़िल के बारे में कुछ जानने लायक है", t_both_risky: "यहाँ और मंज़िल, दोनों जगह सावधानी वाले खतरे हैं",
+    t_delay_if_you_can: "मंज़िल यहाँ से ज़्यादा जोखिम भरी है — हो सके तो टाल दें", t_dont_go_now: "मंज़िल पर गंभीर खतरा है — अभी न जाएँ", t_dest_unknown: "मंज़िल का डेटा अधूरा है, इसलिए हम नहीं कह सकते कि जाना ठीक है",
+    t_check_failed: "अभी यात्रा की जाँच नहीं हो सकी", t_km: "सीधी रेखा में लगभग {km} किमी", t_new: "मंज़िल पर है पर यहाँ नहीं: ", trip_first: "पहले अपनी अभी की जगह जाँचें, फिर मंज़िल जोड़ें", notify_title: "आपके आसपास खतरा: स्तर बढ़ा",
+    notify_body: "अब {lv} — अपने विकल्प देखने के लिए खोलें"
+  };
+
+  // Indonesian
+  T.id = {
+    back: "← KING DIADEM", title: "Bahaya di dekat Anda", lead: "Cek panas, kabut asap PM2.5, hujan lebat, angin kencang, gempa, badai, dan banjir di tempat Anda berada atau yang akan Anda tuju",
+    use_gps: "Pakai lokasi saya", or: "atau", search_ph: "Ketik nama kota, mis. Jakarta", search: "Cari", privacy: "Lokasi Anda dibulatkan ke kotak sekitar 11 km sebelum dikirim. Tidak ada yang disimpan. Tanpa login.",
+    choices_h: "Yang masih bisa Anda lakukan", hotlines_h: "Nomor darurat", trip_h: "Mau bepergian?", trip_lead: "Ketik tujuan Anda untuk melihat bahaya di sana yang tidak ada di sini", trip_ph: "Tujuan, mis. Bali",
+    watch: "Cek ulang setiap 15 menit selama halaman ini terbuka", watch_note: "Jika level naik, halaman ini akan memberi tahu Anda (halaman harus tetap terbuka — tidak ada peringatan saat ditutup)",
+    push_h: "Dapat pesan saat ada bahaya di dekat Anda", push_lead: "Jika ada gempa yang terasa, atau peringatan oranye atau merah untuk badai, banjir, atau kebakaran hutan di dekat area ini, Anda akan mendapat notifikasi meski halaman ini ditutup · Jika prakiraan menunjukkan PM2.5 level merah atau panas berbahaya, Anda mendapat satu peringatan pada siang hari, sekali sehari",
+    push_on: "Nyalakan peringatan", push_update: "Pakai lokasi ini saja", push_off: "Matikan peringatan", push_note: "Peringatan gempa dikirim setelah gempa terjadi, bukan peringatan dini, dan bisa terlambat beberapa menit · Hanya area sekitar 11 km yang disimpan, tanpa akun; mematikan peringatan langsung menghapusnya",
+    push_ios: "Di iPhone: ketuk Bagikan, lalu \"Tambah ke Layar Utama\", buka dari ikon itu dan kembali ke sini (iOS 16.4 atau lebih baru)", push_unsupported: "Browser ini belum bisa menerima notifikasi web",
+    push_denied: "Notifikasi diblokir; Anda bisa mengizinkannya di pengaturan browser", push_done: "Peringatan aktif. Pesan uji sudah dikirim ke perangkat ini", push_done_quiet: "Peringatan aktif, tetapi pesan uji belum sampai ke perangkat ini. Silakan coba lagi",
+    push_offed: "Peringatan mati. Area Anda sudah dihapus", push_unavailable: "Sistem peringatan sedang dimatikan", about_h: "Dari mana datanya", src_weather: "Panas, hujan, angin, badai petir, PM2.5: prakiraan 24 jam dari Open-Meteo",
+    src_quake: "Gempa: USGS (ditambah skala shindo JMA di Jepang), 24 jam terakhir", src_gdacs: "Badai, banjir, kebakaran hutan, gunung api, kekeringan: GDACS (UN OCHA dan Komisi Eropa)", src_rules: "Ambang batas: indeks panas Departemen Meteorologi Thailand · PM2.5 24 jam dari Departemen Pengendalian Polusi Thailand · jarak gempa dan badai adalah perkiraan yang hati-hati",
+    src_official: "Peringatan resmi setempat selalu lebih utama daripada halaman ini", locating: "Mencari lokasi Anda…", checking: "Mengecek bahaya…", searching: "Mencari…", no_gps: "Browser ini tidak bisa menemukan lokasi Anda — ketik nama kota saja",
+    gps_denied: "Izin lokasi tidak diberikan — ketik nama kota saja", no_place: "Tidak ditemukan. Coba nama provinsi atau kota yang lebih besar.", failed: "Belum bisa dicek sekarang. Silakan coba lagi.",
+    busy: "Terlalu banyak pengecekan saat ini. Tunggu sebentar lalu coba lagi.", lv_none: "Tidak ada peringatan", lv_watch: "Waspada", lv_warn: "Siaga", lv_danger: "Bahaya", lv_unknown: "Tidak diketahui",
+    st_clear: "Tidak ada peringatan atau angka di atas ambang batas dari semua sumber yang dicek", st_clear_partial: "Tidak ada temuan dari data yang berhasil didapat, tetapi beberapa sumber gagal — jadi kami tidak bisa bilang aman",
+    st_unknown: "Belum ada data yang bisa diambil, jadi kami tidak bisa bilang ada bahaya atau tidak — ikuti pengumuman setempat", st_watch: "Ada hal yang perlu diketahui, tapi belum perlu mengubah rencana",
+    st_warn: "Ada bahaya yang perlu diwaspadai — lihat pilihan Anda di bawah", st_danger: "Ada bahaya serius di dekat tempat ini — ikuti petugas setempat lebih dulu", missing: "Gagal mengambil: ",
+    src_weather_s: "cuaca", src_air_s: "kualitas udara", src_quakes_s: "gempa", src_gdacs_s: "bencana (GDACS)", area: "Area", checked: "Dicek pukul", hz_heat: "Panas ekstrem", hz_haze: "Kabut asap PM2.5",
+    hz_rain: "Hujan lebat", hz_wind: "Angin kencang", hz_thunder: "Badai petir", hz_quake: "Gempa", hz_tsunami: "Tsunami", hz_storm: "Siklon tropis", hz_flood: "Banjir", hz_wildfire: "Kebakaran hutan",
+    hz_volcano: "Gunung api", hz_drought: "Kekeringan", m_feels: "Suhu terasa hingga {v}°C dalam 24 jam ke depan", m_pm: "Rata-rata 24 jam {v} µg/m³", m_rain: "Hujan {v} mm dalam 24 jam", m_flash: " · termasuk hujan sangat deras sesaat, bisa terjadi banjir bandang",
+    m_gust: "Embusan angin hingga {v} km/jam", m_thunder: "Diperkirakan ada badai petir dalam 24 jam", m_quake: "Magnitudo {v}, {km} km dari sini, {h} jam lalu", m_tsunami: "Tanda tsunami pada gempa {km} km dari sini — hanya penting jika Anda di pantai",
+    m_far: "{km} km dari sini", m_alert: "Peringatan GDACS: ", al_green: "hijau", al_orange: "oranye", al_red: "merah", guide_en: "(saran dalam bahasa Inggris)", c_go_ahead: "Lanjutkan rencana Anda, tapi berhenti dan cek ulang jika ada yang terasa janggal",
+    c_recheck: "Cek ulang sebelum berangkat — cuaca bisa berubah dalam hitungan jam", c_go_with_care: "Anda bisa pergi, tapi bawa apa yang disarankan untuk tiap bahaya di bawah", c_prepare_kit: "Simpan air, obat-obatan Anda, senter, dan power bank di dekat Anda",
+    c_delay_travel: "Tunda perjalanan atau kegiatan di luar — Anda selalu bisa melakukannya nanti", c_tell_someone: "Beri tahu orang yang Anda percaya di mana Anda berada dan kapan kembali",
+    c_follow_officials: "Ikuti instruksi resmi setempat lebih dulu", c_move_safe: "Jika Anda di tempat berisiko, pindah ke tempat yang lebih aman saat sudah aman untuk bergerak", hl_disaster: "Hotline bencana Thailand",
+    hl_medical: "Darurat medis", hl_police: "Polisi", hl_intl: "Darurat internasional (ponsel)", t_no_alerts: "Tidak ada bahaya di tujuan", t_go_prepared: "Anda bisa pergi, tapi ada hal yang perlu diketahui di tujuan",
+    t_both_risky: "Di sini dan di tujuan sama-sama ada bahaya tingkat siaga", t_delay_if_you_can: "Tujuan lebih berisiko daripada di sini — tunda jika bisa", t_dont_go_now: "Ada bahaya serius di tujuan — jangan pergi sekarang",
+    t_dest_unknown: "Data tujuan belum lengkap, jadi kami tidak bisa bilang aman untuk pergi", t_check_failed: "Perjalanan belum bisa dicek sekarang", t_km: "Sekitar {km} km garis lurus", t_new: "Ada di tujuan tapi tidak di sini: ",
+    trip_first: "Cek tempat Anda sekarang dulu, lalu tambahkan tujuan", notify_title: "Bahaya di dekat Anda: level naik", notify_body: "Sekarang {lv} — buka untuk melihat pilihan Anda"
+  };
+
+  // Arabic
+  T.ar = {
+    back: "→ KING DIADEM", title: "المخاطر القريبة منك", lead: "تحقّق من الحرّ الشديد وضباب PM2.5 والأمطار الغزيرة والرياح القوية والزلازل والعواصف والفيضانات في مكانك أو في وجهتك", use_gps: "استخدم موقعي",
+    or: "أو", search_ph: "اكتب اسم مدينة، مثل دبي", search: "بحث", privacy: "يُقرَّب موقعك إلى مربع بحجم 11 كم تقريبًا قبل إرساله. لا يُحفظ شيء. لا حاجة لتسجيل الدخول.", choices_h: "ما يمكنك فعله الآن",
+    hotlines_h: "أرقام الطوارئ", trip_h: "هل ستسافر؟", trip_lead: "اكتب وجهتك لترى المخاطر الموجودة هناك وغير الموجودة هنا", trip_ph: "الوجهة، مثل بانكوك", watch: "أعد الفحص كل 15 دقيقة ما دامت هذه الصفحة مفتوحة",
+    watch_note: "إذا ارتفع المستوى فستنبّهك الصفحة (يجب أن تبقى مفتوحة — لا تُرسل تنبيهات عند إغلاقها)", push_h: "تلقَّ رسالة عندما يقترب خطر", push_lead: "إذا وقع زلزال محسوس، أو صدر تنبيه برتقالي أو أحمر لعاصفة أو فيضان أو حريق غابات قرب هذه المنطقة، يصلك إشعار حتى لو كانت الصفحة مغلقة · وإذا توقّعت النشرة PM2.5 بالمستوى الأحمر أو حرًّا خطيرًا، يصلك تنبيه واحد نهارًا كل يوم",
+    push_on: "شغّل التنبيهات", push_update: "استخدم هذا الموقع بدلًا من ذلك", push_off: "أوقف التنبيهات", push_note: "تنبيه الزلزال يصل بعد وقوعه وليس إنذارًا مبكرًا، وقد يتأخر بضع دقائق · نحتفظ فقط بمنطقة تقارب 11 كم، بلا حساب؛ وعند الإيقاف تُحذف فورًا",
+    push_ios: "على iPhone: اضغط مشاركة ثم \"إضافة إلى الشاشة الرئيسية\"، وافتح من تلك الأيقونة ثم عُد إلى هنا (iOS 16.4 أو أحدث)", push_unsupported: "هذا المتصفح لا يستقبل إشعارات الويب بعد",
+    push_denied: "الإشعارات محظورة؛ يمكنك السماح بها من إعدادات المتصفح", push_done: "تم تشغيل التنبيهات. أُرسلت رسالة تجريبية إلى هذا الجهاز", push_done_quiet: "تم تشغيل التنبيهات، لكن الرسالة التجريبية لم تصل إلى هذا الجهاز. يُرجى المحاولة مرة أخرى",
+    push_offed: "تم إيقاف التنبيهات وحُذفت منطقتك", push_unavailable: "التنبيهات متوقفة حاليًا", about_h: "من أين تأتي البيانات", src_weather: "الحرّ والمطر والرياح والعواصف الرعدية وPM2.5: توقعات 24 ساعة من Open-Meteo",
+    src_quake: "الزلازل: USGS (ومقياس شيندو من JMA في اليابان)، آخر 24 ساعة", src_gdacs: "العواصف والفيضانات وحرائق الغابات والبراكين والجفاف: GDACS (مكتب الأمم المتحدة لتنسيق الشؤون الإنسانية والمفوضية الأوروبية)",
+    src_rules: "الحدود: مؤشر الحرارة لإدارة الأرصاد الجوية التايلاندية · PM2.5 لمدة 24 ساعة من إدارة مكافحة التلوث التايلاندية · مسافات الزلازل والعواصف تقديرات حذرة", src_official: "التحذيرات الرسمية المحلية تأتي دائمًا قبل هذه الصفحة",
+    locating: "جارٍ تحديد موقعك…", checking: "جارٍ فحص المخاطر…", searching: "جارٍ البحث…", no_gps: "لا يستطيع هذا المتصفح تحديد موقعك — اكتب اسم مدينة بدلًا من ذلك", gps_denied: "لم يُمنح إذن الموقع — اكتب اسم مدينة بدلًا من ذلك",
+    no_place: "لا توجد نتائج. جرّب اسم محافظة أو مدينة أكبر.", failed: "تعذّر الفحص الآن. يُرجى المحاولة مرة أخرى.", busy: "عدد الفحوص كبير الآن. انتظر قليلًا ثم حاول مرة أخرى.", lv_none: "لا تنبيهات",
+    lv_watch: "انتبه", lv_warn: "حذر", lv_danger: "خطر", lv_unknown: "غير معروف", st_clear: "لا تحذيرات ولا قراءات فوق الحدود في أي مصدر تم فحصه", st_clear_partial: "لم نجد شيئًا في البيانات التي حصلنا عليها، لكن تعذّر الوصول إلى بعض المصادر — لذا لا نستطيع القول إن المكان آمن",
+    st_unknown: "تعذّر الحصول على أي بيانات الآن، لذا لا نستطيع القول إن كان هناك خطر — اتبع الإعلانات المحلية", st_watch: "هناك ما يستحق المعرفة، لكن لا داعي بعد لتغيير خططك", st_warn: "هناك خطر يستدعي الحذر — اطّلع على خياراتك أدناه",
+    st_danger: "هناك خطر جسيم قرب هذا المكان — اتبع تعليمات السلطات المحلية أولًا", missing: "تعذّر جلب: ", src_weather_s: "الطقس", src_air_s: "جودة الهواء", src_quakes_s: "الزلازل", src_gdacs_s: "الكوارث (GDACS)",
+    area: "المنطقة", checked: "وقت الفحص", hz_heat: "حرّ شديد", hz_haze: "ضباب PM2.5", hz_rain: "أمطار غزيرة", hz_wind: "رياح قوية", hz_thunder: "عواصف رعدية", hz_quake: "زلزال", hz_tsunami: "تسونامي", hz_storm: "إعصار مداري",
+    hz_flood: "فيضان", hz_wildfire: "حريق غابات", hz_volcano: "بركان", hz_drought: "جفاف", m_feels: "الحرارة المحسوسة حتى {v}°C خلال الـ24 ساعة القادمة", m_pm: "متوسط 24 ساعة {v} ميكروغرام/م³", m_rain: "{v} مم من المطر خلال 24 ساعة",
+    m_flash: " · تشمل زخات شديدة جدًا، وقد تحدث فيضانات مفاجئة", m_gust: "هبّات رياح حتى {v} كم/س", m_thunder: "عواصف رعدية متوقعة خلال 24 ساعة", m_quake: "بقوة {v}، على بعد {km} كم، قبل {h} ساعة",
+    m_tsunami: "علامة تسونامي على زلزال على بعد {km} كم — تهمّك فقط إن كنت على الساحل", m_far: "على بعد {km} كم", m_alert: "تنبيه GDACS: ", al_green: "أخضر", al_orange: "برتقالي", al_red: "أحمر", guide_en: "(النصائح باللغة الإنجليزية)",
+    c_go_ahead: "تابع خططك، لكن توقّف وأعد الفحص إذا بدا شيء غير طبيعي", c_recheck: "أعد الفحص قبل أن تخرج — قد يتغير الطقس خلال ساعات", c_go_with_care: "يمكنك الذهاب، لكن جهّز ما يقترحه كل خطر أدناه",
+    c_prepare_kit: "أبقِ الماء وأدويتك ومصباحًا يدويًا وشاحنًا متنقلًا قريبًا منك", c_delay_travel: "أجّل الرحلة أو الأنشطة الخارجية — يمكنك القيام بها لاحقًا", c_tell_someone: "أخبر شخصًا تثق به بمكانك ومتى ستعود",
+    c_follow_officials: "اتبع تعليمات السلطات المحلية أولًا", c_move_safe: "إذا كنت في مكان خطر، فانتقل إلى مكان أكثر أمانًا عندما يصبح التنقّل آمنًا", hl_disaster: "خط الكوارث في تايلاند", hl_medical: "طوارئ طبية",
+    hl_police: "الشرطة", hl_intl: "الطوارئ الدولية (من الجوال)", t_no_alerts: "لا توجد مخاطر في الوجهة", t_go_prepared: "يمكنك الذهاب، لكن هناك ما ينبغي معرفته عن الوجهة", t_both_risky: "هنا وفي الوجهة مخاطر تستدعي الحذر",
+    t_delay_if_you_can: "الوجهة أخطر من هنا — أجّل إن استطعت", t_dont_go_now: "خطر جسيم في الوجهة — لا تذهب الآن", t_dest_unknown: "بيانات الوجهة غير مكتملة، لذا لا نستطيع القول إن الذهاب مناسب",
+    t_check_failed: "تعذّر فحص الرحلة الآن", t_km: "نحو {km} كم في خط مستقيم", t_new: "في الوجهة وليس هنا: ", trip_first: "افحص مكانك الحالي أولًا، ثم أضف الوجهة", notify_title: "المخاطر القريبة منك: ارتفع المستوى",
+    notify_body: "المستوى الآن {lv} — افتح لترى خياراتك"
+  };
+
   var lang = 'th';
   try { var saved = localStorage.getItem('kd_lang'); if (LANGS.indexOf(saved) >= 0) lang = saved; } catch (_) {}
   if (lang === 'th' && !/^th\b/i.test(navigator.language || 'th')) {
@@ -357,6 +542,7 @@
 
   function applyLang() {
     document.documentElement.lang = lang;
+    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
     [].forEach.call(document.querySelectorAll('[data-t]'), function (el) { el.textContent = t(el.getAttribute('data-t')); });
     [].forEach.call(document.querySelectorAll('[data-tp]'), function (el) { el.setAttribute('placeholder', t(el.getAttribute('data-tp'))); });
     $('lang').value = lang;
@@ -393,7 +579,7 @@
   function alertUp(level) {
     var lv = t('lv_' + ['none', 'watch', 'warn', 'danger'][level]);
     try {
-      if (window.Notification && Notification.permission === 'granted') new Notification(t('notify_title'), { body: t('notify_body', { lv: lv }), icon: '/static/icons/favicon-48.png' });
+      if (window.Notification && Notification.permission === 'granted') new Notification(t('notify_title'), { body: t('notify_body', { lv: lv }), icon: '/static/icons/favicon-48.png', dir: 'auto' });
     } catch (_) {}
     status(t('notify_title') + ' — ' + lv, true);
   }

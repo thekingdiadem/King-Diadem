@@ -75,6 +75,7 @@ self.addEventListener('push', function (e) {
   e.waitUntil(self.registration.showNotification(title, {
     body: String(d.body || '').slice(0, 300),
     tag: String(d.tag || 'kd-alert').slice(0, 120),
+    dir: 'auto',                                     // อาหรับเขียนขวาไปซ้าย
     icon: '/static/icons/icon-192.png',
     badge: '/static/icons/favicon-48.png',
     data: { url: (typeof d.url === 'string' && d.url.charAt(0) === '/' && d.url.charAt(1) !== '/') ? d.url : '/nearby' }

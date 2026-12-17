@@ -70,8 +70,12 @@ def detect_lang(text) -> str:
 # detect_lang คืน "en" ให้ภาษาเหล่านี้ (คำตอบแบบไม่มี AI มีแค่ 6 ภาษา) — แต่ถ้าบอก LLM ว่าเป็น en
 # ผู้ใช้ที่พิมพ์รัสเซีย/อาหรับ/ฮินดีจะได้คำตอบภาษาอังกฤษ · ใช้ script_lang ตอนติดป้ายภาษาให้ LLM เท่านั้น
 _SCRIPTS = (("ru", re.compile(r"[Ѐ-ӿ]")), ("ar", re.compile(r"[؀-ۿݐ-ݿ]")), ("hi", re.compile(r"[ऀ-ॿ]")),
-            ("he", re.compile(r"[֐-׿]")), ("el", re.compile(r"[Ͱ-Ͽ]")), ("vi", re.compile(r"[ăđơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]", re.I)))
-SCRIPT_NAME = {"ru": "Русский", "ar": "العربية", "hi": "हिन्दी", "he": "עברית", "el": "Ελληνικά", "vi": "Tiếng Việt"}
+            ("he", re.compile(r"[֐-׿]")), ("el", re.compile(r"[Ͱ-Ͽ]")),
+            # พม่า ลาว เขมร — แรงงานและนักท่องเที่ยวในไทย · ลาวอยู่ถัดจากช่วงอักษรไทยพอดี (U+0E80) ไม่ทับกัน
+            ("my", re.compile(r"[\u1000-\u109F\uAA60-\uAA7F]")), ("lo", re.compile(r"[\u0E80-\u0EFF]")),
+            ("km", re.compile("[ក-៿᧠-᧿]")), ("vi", re.compile(r"[ăđơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]", re.I)))
+SCRIPT_NAME = {"ru": "Русский", "ar": "العربية", "hi": "हिन्दी", "he": "עברית", "el": "Ελληνικά", "vi": "Tiếng Việt",
+               "my": "မြန်မာ", "lo": "ລາວ", "km": "ខ្មែរ", "id": "Bahasa Indonesia"}
 
 
 # คำเวียดนามที่ใช้บ่อย — ประโยคสั้นอย่าง "hôm nay vui quá" ไม่มีตัวอักษรเฉพาะเวียดนามเลย (ô/á มีในภาษาอื่นด้วย)
@@ -83,8 +87,18 @@ _VI_WORDS = {"hôm", "nay", "quá", "không", "tôi", "mình", "bạn", "của",
              "mẹ", "bố", "ba", "má", "đau", "chết", "giúp", "cứu", "đi", "ở", "là", "mà", "thì", "ra", "vào", "được"}
 
 
+# คำอินโดนีเซียที่ใช้บ่อย — เขียนด้วยอักษรละติน ไม่มีเครื่องหมายเฉพาะ เดิมถูกเดาเป็นอังกฤษ (LYLA ตอบอังกฤษ)
+# "saya takut sekali, tolong" มีแต่คำเหล่านี้ · คำเหล่านี้แทบไม่เป็นคำในอังกฤษ/สเปน
+_ID_WORDS = {"saya", "aku", "gue", "kamu", "anda", "dia", "kami", "kita", "mereka", "tidak", "nggak", "gak", "enggak", "bukan",
+             "yang", "dan", "di", "ke", "dari", "ini", "itu", "ada", "apa", "bisa", "mau", "ingin", "sudah", "udah", "belum",
+             "dengan", "untuk", "karena", "tolong", "terima", "kasih", "bagaimana", "gimana", "kenapa", "mengapa", "sakit",
+             "rumah", "anak", "ibu", "bapak", "sangat", "banget", "sekali", "sedih", "takut", "pergi", "makan", "tidur",
+             "kerja", "hari", "malam", "sekarang", "lagi", "juga", "atau", "tapi", "harus", "boleh", "dong", "sih", "ya",
+             "hidup", "mati", "capek", "lelah", "bingung", "marah", "suami", "istri", "pacar", "teman", "uang", "gempa", "banjir"}
+
+
 def script_lang(text) -> str | None:
-    """ภาษาจากตัวอักษรเฉพาะ (ru/ar/hi/he/el/vi) — ต้องเป็นตัวอักษรส่วนใหญ่ของข้อความ ไม่ใช่แค่คำเดียวปน"""
+    """ภาษาจากตัวอักษรเฉพาะ (ru/ar/hi/he/el/my/lo/km/vi) หรือคำที่ใช้บ่อย (vi/id) — ต้องเป็นตัวอักษรส่วนใหญ่ของข้อความ ไม่ใช่แค่คำเดียวปน"""
     t = str(text or "")
     letters = _LETTER.findall(t)
     if not letters or _THAI.search(t):
@@ -92,6 +106,8 @@ def script_lang(text) -> str | None:
     toks = re.findall(r"[^\W\d_]+", t.lower())
     if toks and sum(w in _VI_WORDS for w in toks) >= max(2, len(toks) * 0.5):
         return "vi"
+    if toks and sum(w in _ID_WORDS for w in toks) >= max(2, len(toks) * 0.5):
+        return "id"
     for code, rx in _SCRIPTS:
         n = len(rx.findall(t))
         if code == "vi" and n >= 2:
