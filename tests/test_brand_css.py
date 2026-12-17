@@ -2,7 +2,6 @@
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-CSS = (ROOT / "static/brand/brand.css").read_text(encoding="utf-8")
 PAGES = ["guide", "learn", "privacy", "terms", "support", "refund", "architecture", "notfound", "wallet", "register",
          "letter", "report", "ask", "offline"]   # ไม่รวม sky (ท้องฟ้าจริง สีต้องไม่เพี้ยน) และ safe (หน้าฉุกเฉิน ไม่แตะ)
 
@@ -15,10 +14,11 @@ def test_every_secondary_page_loads_the_shared_tone_once():
         assert "brand/brand.css" not in s, f
 
 
-def test_shared_tone_is_light_touch():
-    assert "pointer-events:none" in CSS                       # แสงบรรยากาศไม่บังการกด
-    assert "url(" not in CSS and "animation" not in CSS and "@import" not in CSS
-    assert ":where(a:not([class])){color:#ecd6a6" in CSS      # น้ำหนักศูนย์: สีลิงก์ที่หน้านั้นกำหนดเองยังชนะ
+def test_old_tone_file_is_gone():
+    """18 ธ.ค. 2569 เจ้าของโปรเจกต์ให้ลบ static/brand/brand.css: ไม่มีหน้าไหนโหลดแล้ว ทุกหน้าใช้ static/kd-look.css ที่เดียว"""
+    assert not (ROOT / "static/brand/brand.css").exists()
+    for f in (ROOT / "static").rglob("*.html"):
+        assert "brand.css" not in f.read_text(encoding="utf-8"), f.name
 
 
 def test_login_uses_the_k_logo():
