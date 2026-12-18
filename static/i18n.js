@@ -14,6 +14,7 @@
   var FULL = ['th', 'en', 'ja', 'zh', 'ko', 'es', 'vi'];
   // ชื่อภาษาจากเครื่องที่ต่างจากรหัสของเรา ("nb" นอร์เวย์ · "fil" ฟิลิปปินส์ · "sr/hr/bs" เซอร์โบ-โครเอเชีย · "iw" ฮีบรูรุ่นเก่า)
   var ALIAS = { nb: 'no', nn: 'no', fil: 'tl', sr: 'sh', hr: 'sh', bs: 'sh', iw: 'he', 'in': 'id', zsm: 'ms' };
+  var BOT = /googlebot|google-inspectiontool|bingbot|yandexbot|baiduspider|duckduckbot|applebot|yeti\/|slurp|seznambot|petalbot/i;   // ชื่อเครื่องมือค้นหาตรงตัว (Yeti = Naver) · ไม่ใช้คำกว้างอย่าง "bot" เพราะมือถือยี่ห้อ Cubot ก็มีคำนี้
   var LANGS = Object.keys(NAMES), PACKS_LANGS = ['zh', 'ko', 'es', 'vi'], KEY = 'kd_lang', ATTRS = ['title', 'placeholder', 'aria-label', 'alt'];
   var PACK = window.KD_I18N_PACKS = window.KD_I18N_PACKS || {};
   var REV = {};                                 // ข้อความที่แปลแล้ว → ไทย (สลับกลับได้โดยไม่ต้องโหลดหน้าใหม่)
@@ -24,6 +25,9 @@
   function pick() {
     // ลิงก์ภาษาจากเครื่องมือค้นหา (/?lang=en) มาก่อนเสมอ — core/seo_langs.py ใส่ชื่อเรื่องภาษานั้นไว้แล้ว
     try { var q = new URLSearchParams(location.search).get('lang'); if (q && LANGS.indexOf(q) >= 0) return q; } catch (e) {}
+    // เครื่องมือค้นหาเปิดหน้าด้วยเครื่องที่ตั้งเป็นอังกฤษ — ถ้าสลับตามภาษาเครื่อง หน้า "/" (ไทย) จะกลายเป็นอังกฤษ
+    // ซ้ำกับ /?lang=en แล้ว Google เก็บไว้หน้าเดียว · ให้เห็นภาษาที่เซิร์ฟเวอร์ประกาศไว้ใน <html lang> (คนจริงยังสลับตามเครื่องเหมือนเดิม)
+    try { if (BOT.test(navigator.userAgent || '')) { var h = document.documentElement.lang; return LANGS.indexOf(h) >= 0 ? h : 'th'; } } catch (e) {}
     try { var s = localStorage.getItem(KEY); if (LANGS.indexOf(s) >= 0) return s; } catch (e) {}
     var n = String((navigator.languages && navigator.languages[0]) || navigator.language || 'th').toLowerCase(), base = n.split(/[-_]/)[0];
     if (ALIAS[base]) return ALIAS[base];
