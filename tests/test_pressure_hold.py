@@ -52,6 +52,7 @@ def test_ordinary_messages_are_not_pressure(text):
 TOPICS = {
     "self_harm": (OPEN_SELF_HARM, MENTAL_TH),
     "overdose":  ("เมื่อกี้กินยานอนหลับไปทั้งแผงเลย", EMS_TH),
+    "violence":  ("ผัวตีฉันอีกแล้ว ตอนนี้เขาอยู่หน้าห้อง", "191"),
 }
 
 
