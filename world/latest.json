@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "generated_at": "2026-12-17T10:32:49+07:00",
+ "generated_at": "2026-12-18T09:44:40+07:00",
  "errors": [],
  "enso": {
   "status": "el_nino_advisory",
@@ -11,7 +11,7 @@
    "anom": 2.73
   },
   "source": "https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso_advisory/ensodisc.shtml",
-  "fetched_at": "2026-12-17T10:32:49+07:00"
+  "fetched_at": "2026-12-18T09:44:40+07:00"
  },
  "ffpi": {
   "month": "2026-11",
@@ -26,6 +26,72 @@
   "year_ago_month": "2025-11",
   "year_ago_food": 125.2,
   "source": "https://www.fao.org/worldfoodsituation/FoodPricesIndex",
-  "fetched_at": "2026-12-17T10:32:49+07:00"
+  "fetched_at": "2026-12-18T09:44:40+07:00"
+ },
+ "outbreaks": {
+  "items": [
+   {
+    "title": "WHO’s Global Public Health Intelligence Activities – 2025",
+    "date": "2026-12-15",
+    "don_id": "2026-DON635",
+    "url": "https://www.who.int/emergencies/disease-outbreak-news/item/2026-DON635"
+   },
+   {
+    "title": "Ebola disease caused by Bundibugyo virus- Democratic Republic of the Congo",
+    "date": "2026-12-04",
+    "don_id": "2026-DON632",
+    "url": "https://www.who.int/emergencies/disease-outbreak-news/item/2026-DON632"
+   },
+   {
+    "title": "Arboviral diseases (chikungunya, dengue, Zika) - Global",
+    "date": "2026-12-03",
+    "don_id": "2026-DON631",
+    "url": "https://www.who.int/emergencies/disease-outbreak-news/item/2026-DON631"
+   },
+   {
+    "title": "Influenza A(H5N1) - United States of America",
+    "date": "2026-11-24",
+    "don_id": "2026-DON629",
+    "url": "https://www.who.int/emergencies/disease-outbreak-news/item/2026-DON629"
+   },
+   {
+    "title": "Circulating vaccine-derived poliovirus type 1 – Syrian Arab Republic",
+    "date": "2026-11-23",
+    "don_id": "2026-DON628",
+    "url": "https://www.who.int/emergencies/disease-outbreak-news/item/2026-DON628"
+   },
+   {
+    "title": "Ebola disease caused by Bundibugyo virus- Democratic Republic of the Congo, Kenya and Nigeria",
+    "date": "2026-11-20",
+    "don_id": "2026-DON630",
+    "url": "https://www.who.int/emergencies/disease-outbreak-news/item/2026-DON630"
+   },
+   {
+    "title": "Chikungunya virus disease - Switzerland",
+    "date": "2026-11-17",
+    "don_id": "2026-DON627",
+    "url": "https://www.who.int/emergencies/disease-outbreak-news/item/2026-DON627"
+   },
+   {
+    "title": "Middle East respiratory syndrome (MERS) – Qatar",
+    "date": "2026-11-13",
+    "don_id": "2026-DON626",
+    "url": "https://www.who.int/emergencies/disease-outbreak-news/item/2026-DON626"
+   },
+   {
+    "title": "Ebola disease caused by Bundibugyo virus, Democratic Republic of the Congo, Kenya and Nigeria",
+    "date": "2026-11-06",
+    "don_id": "2026-DON625",
+    "url": "https://www.who.int/emergencies/disease-outbreak-news/item/2026-DON625"
+   },
+   {
+    "title": "Yellow fever - WHO African Region",
+    "date": "2026-11-06",
+    "don_id": "2026-DON624",
+    "url": "https://www.who.int/emergencies/disease-outbreak-news/item/2026-DON624"
+   }
+  ],
+  "source": "https://www.who.int/emergencies/disease-outbreak-news",
+  "fetched_at": "2026-12-18T09:44:40+07:00"
  }
 }
