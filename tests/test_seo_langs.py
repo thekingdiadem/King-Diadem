@@ -28,7 +28,7 @@ def test_every_page_lists_all_languages_for_search_engines(client):
     assert '<html lang="th">' in h
     for lg in ("th", "en", "ja", "zh", "ko", "es", "vi", "x-default"):
         assert f'hreflang="{lg}"' in h, lg
-    assert h.count('<meta property="og:locale:alternate"') == 6
+    assert h.count('<meta property="og:locale:alternate"') == 9          # 10 ภาษาที่แปลทั้งเว็บ ลบภาษาของหน้าเอง
 
 
 def test_unknown_lang_falls_back_to_thai_and_is_not_injected(client):
@@ -127,4 +127,4 @@ def test_world_languages_open_in_the_browser_from_the_link():
     js = i18n_source()
     names = js[js.index("var NAMES = {"):js.index("};", js.index("var NAMES = {"))]
     for lg in LANGS:
-        assert f"{lg}: [" in names, lg
+        assert f"{lg}: [" in names or f'"{lg}": [' in names, lg

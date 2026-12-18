@@ -27,21 +27,37 @@ META = {
     "vi": ("KING DIADEM — Hệ thống ra quyết định mà câu trả lời nào cũng để lại lối đi",
            "Lõi ra quyết định có thể kiểm chứng, vận hành bằng phương trình chứ không phỏng đoán: mỗi câu trả lời đều để lại ít nhất một lối đi (O ≥ 1) · DriftZero kiểm tra kế hoạch trước khi hành động · nhìn vấn đề qua Tứ Diệu Đế và hội đồng sáu tiếng nói · LYLA lắng nghe và trả lời bằng sự quan tâm · Miễn phí, không cần đăng ký.", "vi_VN"),
 }
-FULL = list(META)                       # 7 ภาษาที่หน้าเว็บแปลครบ
+# ภาษาตามภูมิภาค (เจ้าของโปรเจกต์: "อังกฤษอังกฤษ อังกฤษอเมริกา · จีนมีกี่แบบเอาหมด")
+# อังกฤษ UK ต่างจาก US แค่คำสะกด (static/i18n/en-GB.js) · จีนตัวเต็มแปลงจากตัวย่อด้วย OpenCC (s2twp ไต้หวัน · s2hk ฮ่องกง)
+META["en-GB"] = (META["en"][0], META["en"][1], "en_GB")
+META["zh-TW"] = ("KING DIADEM — 每個答案都為你留下一條出路的決策系統",
+                 "可驗證的決策核心，以方程式運作而非猜測：每個答案至少留下一條可走的路（O ≥ 1）· DriftZero 在行動前檢查計畫 · 以四聖諦和六聲議會看待問題 · LYLA 傾聽並用心回應 · 免費，無需註冊。", "zh_TW")
+META["zh-HK"] = ("KING DIADEM — 每個答案都為你留下一條出路的決策系統",
+                 "可驗證的決策內核，以方程運作而非猜測：每個答案至少留下一條可走的路（O ≥ 1）· DriftZero 在行動前檢查計劃 · 以四聖諦和六聲議會看待問題 · LYLA 傾聽並用心回應 · 免費，無需註冊。", "zh_HK")
+FULL = list(META)                       # ภาษาที่หน้าเว็บแปลครบ (7 ภาษา + อังกฤษ UK + จีนตัวเต็ม 2 แบบ)
 
-# อีก 47 ภาษาที่แชทตอบได้ (เมนูยังเป็นอังกฤษ) — มีชื่อเรื่อง/คำอธิบายของตัวเองให้เครื่องมือค้นหา (core/seo_langs_world.py)
+# อีก 47 ภาษาที่แชทตอบได้ (หน้าแรกแปลครบ ส่วนอื่นของเว็บยังใช้อังกฤษ) — มีชื่อเรื่อง/คำอธิบายของตัวเองให้เครื่องมือค้นหา (core/seo_langs_world.py)
 from core.seo_langs_world import WORLD as _WORLD, HREFLANG as _HREFLANG  # noqa: E402
 
 META = {**META, **{k: v for k, v in _WORLD.items() if k not in META}}
 LANGS = list(META)
 
 
+# ภาษาเดียวกันคนละประเทศชี้มาหน้าเดียวกัน — Google รู้จักรหัสภาษา-ประเทศ (ISO 639-1 + ISO 3166-1)
+_REGION = {"en": ("en", "en-US"), "zh": ("zh", "zh-CN", "zh-SG"), "zh-HK": ("zh-HK", "zh-MO")}
+_CANON = {k.lower(): k for k in META}
+
+
 def _hreflangs(lg: str):
-    return _HREFLANG.get(lg, (lg,))
+    return _HREFLANG.get(lg) or _REGION.get(lg, (lg,))
 
 
 def lang_of(request_lang) -> str:
-    lg = str(request_lang or "").lower().split("-")[0]
+    """รหัสจากลิงก์ → รหัสที่เรามี (ไม่สนตัวพิมพ์ใหญ่เล็ก · zh-tw → zh-TW · fr-CA → fr) ไม่รู้จัก → ไทย"""
+    q = str(request_lang or "").strip().lower().replace("_", "-")
+    if q in _CANON:
+        return _CANON[q]
+    lg = q.split("-")[0]
     return lg if lg in META else "th"
 
 

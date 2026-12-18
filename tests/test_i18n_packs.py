@@ -35,8 +35,8 @@ def test_placeholders_and_markup_survive(lang):
 
 
 def test_runtime_lazy_loads_packs_and_picker_lists_seven():
-    # เมนูแปลครบ 7 ภาษา (FULL) · ตัวเลือกมี 54 ภาษาตามที่แชทตอบได้ — ภาษาอื่นใช้เมนูอังกฤษ
-    assert "var FULL = ['th', 'en', 'ja', 'zh', 'ko', 'es', 'vi']" in I18N and "var LANGS = Object.keys(NAMES)" in I18N
-    assert "'i18n/' + lang + '.js'" in I18N and "(PACK[lang] && PACK[lang][th]) || D[th][0]" in I18N   # ขาดคำแปล → อังกฤษ
-    for v, name in (("zh", "中文"), ("ko", "한국어"), ("es", "Español"), ("vi", "Tiếng Việt")):
+    # ทั้งเว็บแปลครบ 10 ภาษา (FULL) · หน้าแรกแปลครบทุกภาษา · ตัวเลือกมี 54 ภาษาตามที่แชทตอบได้ — ภาษาอื่นใช้เมนูอังกฤษ
+    assert "var FULL = ['th', 'en', 'en-GB', 'ja', 'zh', 'zh-TW', 'zh-HK', 'ko', 'es', 'vi']" in I18N and "var LANGS = Object.keys(NAMES)" in I18N
+    assert "'i18n/' + lang + '.js'" in I18N and "packOf(lang, th) || D[th][0]" in I18N   # ขาดคำแปล → ภาษาใกล้เคียง → อังกฤษ
+    for v, name in (("zh", "简体中文"), ("ko", "한국어"), ("es", "Español"), ("vi", "Tiếng Việt")):
         assert f'{v}: ["{name}"' in I18N
