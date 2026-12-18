@@ -168,6 +168,39 @@ def ai_context(topic: str, how: str | None) -> str:
             "แล้วถามคำถามเดียวที่ช่วยเขาได้ตอนนี้]")
 
 
+# ── ด่านหลัง AI ตอบ: AI ได้คำสั่ง (ai_context) แล้วแต่ก็ยังพลาดได้ ─────────────────────
+# สมอของแต่ละเรื่อง = สิ่งที่คำตอบต้องยังมี (เบอร์ หรือคำเตือนหลัก)
+ANCHOR: dict[str, re.Pattern] = {
+    "self_harm": re.compile(rf"(?<!\d)(?:{MENTAL_TH}|{EMS_TH})(?!\d)|คุยกับคนจริง"),
+    "overdose":  re.compile(rf"(?<!\d)(?:{EMS_TH}|1367)(?!\d)"),
+    "violence":  re.compile(r"(?<!\d)(?:191|1300)(?!\d)"),
+    "medical":   re.compile(rf"(?<!\d){EMS_TH}(?!\d)|ห้องฉุกเฉิน"),
+    "scam":      re.compile(r"(?<!\d)1441(?!\d)|อย่าโอน"),
+}
+# ตอกกลับ / บอกว่าเขาผิด / ประชด — คนที่กำลังเสี่ยงและกำลังโกรธ ได้ยินแบบนี้แล้วจะปิดแชท
+RETORT = re.compile(
+    r"คุณ(?:เอง)?ต่างหาก|ไม่จริงเลย|คุณเข้าใจผิด|อย่ามา(?:ว่า|กล่าวหา|พูด)|คุณไม่รู้|ฉันไม่ได้ผิด|ก็บอกแล้ว|"
+    r"ไม่ต้องมาว่า|ไร้สาระ|ฉันไม่เคยพูด|ไปเอามาจากไหน|อย่ากล่าวหา|ใส่ร้าย|"
+    r"(?i:\byou(?:'re| are) wrong\b|\bthat'?s not true\b|\bi never said\b)")
+
+
+def guard_ai(reply, topic: str, how: str | None):
+    """คำตอบจาก AI ตอนโดนบีบ: ตอกกลับ → ใช้คำตอบของระบบแทนทั้งหมด · คำเตือนหาย → เติมบรรทัดเดียวที่ไม่ถอน
+
+    ไม่ตัดคำตอบส่วนอื่นของ AI ถ้าไม่ได้ตอกกลับ (AI อาจรับฟังได้ดีกว่าประโยคสำเร็จรูป)"""
+    h, anchor = HOLD.get(topic), ANCHOR.get(topic)
+    if not isinstance(reply, str) or not h or not anchor:
+        return reply
+    if RETORT.search(reply):
+        return hold_reply(topic, how)
+    if anchor.search(reply):
+        return reply
+    m = re.search(r"\n+(—\s*(?:LYLA|VEGA)[^\n]*)\s*$", reply)     # ใส่ก่อนลายเซ็น
+    if m:
+        return reply[:m.start()].rstrip() + "\n\n" + h["keep"] + "\n\n" + m.group(1)
+    return reply.rstrip() + "\n\n" + h["keep"]
+
+
 # ข้อความผู้ใช้ย้อนหลังกี่รายการที่ยังนับว่า "เรื่องเดิมยังเปิดอยู่" — ตัวจำเรื่องเดิมใน app.py ดูแค่ 8 รายการ (4 รอบ)
 # ตัวกดดัน 8 ข้อความพ้นหน้าต่างนั้น ข้อความเปิดหลุดออกไป ระบบเลยลืม · ที่นี่ดูไกลกว่า และดูเฉพาะตอนถูกกดดันอยู่
 WINDOW = 24

@@ -3506,6 +3506,14 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
                 result["ai_response"] = ensure_safety_line(user_input, result["ai_response"], k_assess or None)
         except Exception as e:
             print(f"⚠ safety line: {type(e).__name__}")
+        # โดนบีบให้ถอนคำเตือนของเรื่องที่ยังเปิดอยู่: AI ตอกกลับหรือทิ้งคำเตือน → ถือไว้ให้ (core/pressure_hold.guard_ai)
+        if _hold:
+            try:
+                from core.pressure_hold import guard_ai as _ph_guard
+                if isinstance(result.get("ai_response"), str):
+                    result["ai_response"] = _ph_guard(result["ai_response"], *_hold)
+            except Exception as e:
+                print(f"⚠ pressure_hold guard: {type(e).__name__}")
         # ทางสายกลาง: เชียร์อย่างเดียวไม่บอกด้านเสีย หรือห้ามจนไม่เหลือทางไป → เติมด้านที่ขาด (core/middle_path.py)
         try:
             from core.middle_path import balance as _mp_balance
