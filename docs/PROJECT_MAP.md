@@ -113,7 +113,7 @@
 | อยากแก้ | ไฟล์หลัก |
 |---|---|
 | CSP, จำกัดขนาด body, security headers | `core/http_guard.py` |
-| SEO: robots.txt · sitemap.xml · หน้ากฎหมาย | `core/site_pages.py` (`SITEMAP_PAGES`) · หัวข้อค้นหาหน้าแรก 54 ภาษา + hreflang `core/seo_langs.py` · เครื่องมือค้นหาเห็นหน้าตามภาษาที่ลิงก์ประกาศ ไม่สลับตามภาษาเครื่อง (`BOT` ใน `static/i18n.js` · `tests/test_seo_crawler_language.py`) · ป้ายแชร์ (canonical · Open Graph · JSON-LD) อยู่ใน `<head>` ของแต่ละหน้าใน `static/` — เพิ่มหน้าสาธารณะใหม่ ให้ใส่ชื่อใน `PUBLIC` ของ `tests/test_seo_every_page.py` |
+| SEO: robots.txt · sitemap.xml · หน้ากฎหมาย | `core/site_pages.py` (`SITEMAP_PAGES`) · หัวข้อค้นหาหน้าแรก 57 ภาษา (รวมอังกฤษ UK · จีนไต้หวัน · ฮ่องกง) + hreflang แยกภูมิภาค `core/seo_langs.py` · เครื่องมือค้นหาเห็นหน้าตามภาษาที่ลิงก์ประกาศ ไม่สลับตามภาษาเครื่อง (`BOT` ใน `static/i18n.js` · `tests/test_seo_crawler_language.py`) · ป้ายแชร์ (canonical · Open Graph · JSON-LD) อยู่ใน `<head>` ของแต่ละหน้าใน `static/` — เพิ่มหน้าสาธารณะใหม่ ให้ใส่ชื่อใน `PUBLIC` ของ `tests/test_seo_every_page.py` |
 | ผลตรวจความปลอดภัยทั้งระบบ (ตารางคะแนน A–I) | `docs/SECURITY_REVIEW.md` + `docs/security/scoreboard.svg` · เทสต์ `tests/test_security_scoreboard.py` |
 | 2FA (TOTP) | `core/totp.py` + route `/api/2fa*` ใน `app.py` |
 | สิทธิ์แอดมิน | `core/admin_access.py` + `static/admin_security.html` |
@@ -172,7 +172,7 @@ POST /run → run_kernel
 | หน้าโลก / จักรวาล | `static/king_diadem_universe.html` ⚠️ + `static/cockpit_earth.js` ⚠️ | ตัวหนังสือ hero ใช้ `--hero-a` และคลาส `kd-touch` |
 | ฉากดาว / กาแล็กซี | `static/universe_sky.js`, `static/galaxy.js`, `static/big_bang.js`, `static/big_bang_gl.js`, `static/warp_intro.js`, `static/sky_view.js`, `static/sky_astro.js` | |
 | ข้อมูลโลก/ดาว | `static/earth/`, `static/sky/` | สร้างจาก `scripts/build_earth_*.py`, `scripts/build_sky_*.py` |
-| แปลภาษาหน้าเว็บ | `static/i18n.js` + `static/i18n/` (`base.js` = อังกฤษ/ญี่ปุ่น โหลดเฉพาะตอนเลือกภาษาอื่น) | |
+| แปลภาษาหน้าเว็บ | `static/i18n.js` + `static/i18n/` (`base.js` = อังกฤษ/ญี่ปุ่น โหลดเฉพาะตอนเลือกภาษาอื่น · `<รหัส>.js` ชุดแปลแต่ละภาษา: 10 ภาษาแปลทั้งเว็บ อีก 47 ภาษาแปลหน้าแรกครบ · `en-GB` `zh-TW` `zh-HK` ใช้ภาษาใกล้เคียงแทนข้อความที่ขาด (`FB`) · ค้นภาษาด้วยรหัสโทร เช่น +66 (`CC`)) | `tests/test_world_home_packs.py` |
 | หน้าแอดมิน | `static/admin_label.html`, `static/admin_medical.html`, `static/admin_security.html` | |
 | สนามสอบเปิด: ผลสอบจริงของด่านตรวจอันตราย + 7 เคสจริง + สิ่งที่ยังพิสูจน์ไม่ได้ (ตัวเลขโหลดจาก `static/blind_score.json`) | `static/proof.html` · route `/proof` ใน `core/simple_pages.py` | `tests/test_proof_page.py` |
 | คู่มือ / สถาปัตยกรรม / จดหมาย | `static/guide.html`, `static/architecture.html`, `static/circuit.html`, `static/letter.html` | |

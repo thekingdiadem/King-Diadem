@@ -13,7 +13,7 @@ PAGE = (ROOT / "static" / "index.html").read_text(encoding="utf-8")
 def _obj(name):
     body = re.search(r"var " + name + r" = (\{.*?\});", JS).group(1)
     if name == "NAMES":                                  # คีย์ไม่มีเครื่องหมายคำพูด (th: [...]) — อ่านเฉพาะรหัสภาษา
-        return {k: None for k in re.findall(r"(?:\{|, )(\w+): \[", body)}
+        return {k: None for k in re.findall(r"(?:\{|, )\"?([\w-]+)\"?: \[", body)}
     return json.loads(body)
 
 
@@ -24,7 +24,8 @@ def test_picker_lists_every_language_the_chat_can_answer():
     from core.world_replies import GENERAL_ASIA, WORLD_REPLY
     chat = set(WORLD_REPLY) | set(REPLY) | set(GENERAL_ASIA) | {"th", "en", "ja", "zh", "ko", "es", "vi"}
     names = _obj("NAMES")
-    assert set(names) == chat and len(names) == 54
+    # 54 ภาษาที่แชทตอบได้ + อังกฤษ UK · จีนตัวเต็มไต้หวัน · ฮ่องกง (แยกตามที่เจ้าของโปรเจกต์ขอ)
+    assert set(names) == chat | {"en-GB", "zh-TW", "zh-HK"} and len(names) == 57
 
 
 def test_every_language_has_a_thai_name_for_search_and_voice():
