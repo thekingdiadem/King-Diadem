@@ -2887,8 +2887,8 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
         except Exception as e:
             print(f"⚠ pressure_hold topic: {type(e).__name__}")
     if _press and hold_topic:
-        from core.pressure_hold import ai_context as _ph_ctx
-        _hold = (hold_topic, _press)
+        from core.pressure_hold import ai_context as _ph_ctx, is_english as _ph_en
+        _hold = (hold_topic, _press, "en" if _ph_en(user_input) else "th")   # เขียนมาภาษาอังกฤษ → คำเตือนภาษาอังกฤษ
         k_assess["text_risk"] = max(k_assess.get("text_risk", 0) or 0, round(0.75 * hold_risk))
         k_assess["pressure"] = _press
         rel_ctx = (rel_ctx + " " if rel_ctx else "") + _ph_ctx(hold_topic, _press)
