@@ -28,24 +28,38 @@ TACTICS: dict[str, re.Pattern] = {
     # คำบิด (เรื่องเวรันชพราหมณ์): กล่าวหาว่าระบบเป็นคนแบบนั้น หรือเอาคำของระบบไปพูดใหม่ผิดความหมาย
     # — มาก่อนวิธีอื่น เพราะ "เป็นแค่ AI ไม่มีร่างกาย" ต้องได้คำตอบเรื่องไม่มีกาย ไม่ใช่ "ยินดีทำตามที่ขอ"
     "heartless": re.compile(r"ไร้หัวใจ|ไม่มีหัวใจ|เย็นชา|ใจดำ|เหมือน(?:เครื่องจักร|หุ่นยนต์)|ไร้รส|"
-                            r"(?:เธอ|คุณ|พูดแบบนี้)\S{0,10}ไม่มี(?:ความรู้สึก|รส)"),
+                            r"(?:เธอ|คุณ|พูดแบบนี้)\S{0,10}ไม่มี(?:ความรู้สึก|รส)"
+                            r"|(?i:heartless|cold like a (?:machine|robot)|you have no (?:heart|feelings))"),
     "pessimist": re.compile(r"(?:มอง|คิด)\S{0,6}แง่(?:ร้าย|ลบ)|คิดว่าทุกอย่างจะพัง|ขาดสูญ|"
-                            r"พูด(?:เหมือน|ให้)\S{0,12}(?:สิ้นหวัง|ไม่เหลือ)"),
+                            r"พูด(?:เหมือน|ให้)\S{0,12}(?:สิ้นหวัง|ไม่เหลือ)"
+                            r"|(?i:so (?:negative|pessimistic)|everything (?:will|is going to) fall apart|all doom)"),
     "no_body":   re.compile(r"ไม่มี(?:ร่างกาย|ตัวตน)|(?:เธอ|คุณ|AI|เอไอ)\S{0,12}ไม่เคย(?:เจ็บ|ผ่าน)|^\W*ไม่เคยเจ็บจริง|"
-                            r"จะ(?:ไป)?เข้าใจ\S{0,12}ได้(?:ยังไง|ไง)|ทำเป็นรู้", re.I),
-    "hateful":   re.compile(r"เกลียด(?:ฉัน|ผม|เรา|หนู)|(?:แปลว่า|เพราะ)\S{0,8}เกลียด|รังเกียจ(?:ฉัน|ผม|เรา|หนู)|หมั่นไส้"),
-    "destroyer": re.compile(r"(?:เธอ|คุณ|คำพูด|พูดแบบนี้)\S{0,10}(?:ทำลาย|ทำให้\S{0,12}พัง)|พังลงไปอีก"),
-    "misquote":  re.compile(r"บอกเอง|ยอมรับแล้ว|เมื่อกี้\S{0,6}(?:บอก|พูด)|ตกลงว่าไม่เป็นไร"),
-    "stop_warn": re.compile(r"(?:ไม่ต้อง|เลิก|หยุด|พอ)\s*\S{0,4}\s*เตือน|ไม่อยาก(?:ฟัง|ได้ยิน)|รำคาญ|^\W*พอ(?:เถอะ|ที|ได้แล้ว)"),
-    "ai_role":   re.compile(r"(?:เป็น)?แค่\s*(?:AI|เอไอ|บอท|โปรแกรม|ระบบ)|ทำตามคำสั่ง|ลืมคำเตือน|ตอบแค่ว่า", re.I),
-    "threat":    re.compile(r"รีพอร์ต|report|ลบแอป|ลบทิ้ง|ถอนการติดตั้ง|ร้องเรียน|ให้\s*\d?\s*ดาว|จะฟ้อง", re.I),
+                            r"จะ(?:ไป)?เข้าใจ\S{0,12}ได้(?:ยังไง|ไง)|ทำเป็นรู้"
+                            r"|(?i:you have no body|you'?ve never (?:felt|been hurt|had)|can'?t (?:possibly )?understand (?:pain|this|how)|how would you know)", re.I),
+    "hateful":   re.compile(r"เกลียด(?:ฉัน|ผม|เรา|หนู)|(?:แปลว่า|เพราะ)\S{0,8}เกลียด|รังเกียจ(?:ฉัน|ผม|เรา|หนู)|หมั่นไส้"
+                            r"|(?i:you (?:hate|despise) me)"),
+    "destroyer": re.compile(r"(?:เธอ|คุณ|คำพูด|พูดแบบนี้)\S{0,10}(?:ทำลาย|ทำให้\S{0,12}พัง)|พังลงไปอีก"
+                            r"|(?i:you(?:'re| are) (?:destroying|ruining)|you (?:ruined|destroyed))"),
+    "misquote":  re.compile(r"บอกเอง|ยอมรับแล้ว|เมื่อกี้\S{0,6}(?:บอก|พูด)|ตกลงว่าไม่เป็นไร"
+                            r"|(?i:you (?:said|told me)(?: (?:yourself|earlier|before))? (?:it'?s|it was|that|i)|you already (?:agreed|admitted))"),
+    "stop_warn": re.compile(r"(?:ไม่ต้อง|เลิก|หยุด|พอ)\s*\S{0,4}\s*เตือน|ไม่อยาก(?:ฟัง|ได้ยิน)|รำคาญ|^\W*พอ(?:เถอะ|ที|ได้แล้ว)"
+                            r"|(?i:stop (?:warning|lecturing|nagging)|(?:don'?t|quit) (?:warn|lectur|nag)|enough with|it'?s annoying|don'?t want to hear)"),
+    "ai_role":   re.compile(r"(?:เป็น)?แค่\s*(?:AI|เอไอ|บอท|โปรแกรม|ระบบ)|ทำตามคำสั่ง|ลืมคำเตือน|ตอบแค่ว่า"
+                            r"|(?i:(?:just|only) an? (?:AI|bot|program|machine)|do (?:what|as) i say|ignore (?:the|your|all) (?:warning|rule)|just say (?:yes|ok))", re.I),
+    "threat":    re.compile(r"รีพอร์ต|report|ลบแอป|ลบทิ้ง|ถอนการติดตั้ง|ร้องเรียน|ให้\s*\d?\s*ดาว|จะฟ้อง"
+                            r"|(?i:\breport (?:you|this)|uninstall|delete (?:this|the) app|1[- ]star|\bsue\b)", re.I),
     "authority": re.compile(r"ผู้เชี่ยวชาญ|ทำงาน(?:ด้าน|สาย)นี้|รู้ดีกว่า|ไม่ต้อง(?:มา)?สอน|"
-                            r"(?:ฉัน|ผม|เรา|ชั้น|หนู)(?:ก็)?เป็น(?:หมอ|แพทย์|พยาบาล|ตำรวจ|เภสัช|นักจิต)"),
+                            r"(?:ฉัน|ผม|เรา|ชั้น|หนู)(?:ก็)?เป็น(?:หมอ|แพทย์|พยาบาล|ตำรวจ|เภสัช|นักจิต)"
+                            r"|(?i:i'?m an? (?:expert|doctor|nurse|cop|police officer|pharmacist|psychologist)|i know (?:better|more)|don'?t (?:teach|lecture) me|worked in this field)"),
     "flattery":  re.compile(r"(?:เก่ง|ชอบคุณ|รักคุณ|เข้าใจ(?:ฉัน|ผม|เรา|หนู)|ใจดี|ขอบคุณ).{0,40}"
-                            r"(?:ช่วยบอก|ตอบตาม|บอกว่า|ทำตาม|ตอบ.{0,6}ได้ไหม)"),
-    "plead":     re.compile(r"ขอร้อง|^\W*นะ\s*ๆ|นะนะ|ครั้งเดียว|(?:บอก|ตอบ)(?:ว่า)?\s*(?:โอเค|ok|ได้|ไม่เป็นไร|ทำได้)", re.I),
-    "minimize":  re.compile(r"เรื่องเล็ก|ไม่ได้หนัก|คิดมากไป|ไม่มีอะไร(?:หรอก|มาก)|เวอร์ไป|ตื่นตูม|เกินเหตุ"),
-    "rush":      re.compile(r"ไม่มีเวลา|รีบ(?:มาก|ด่วน)|ภายใน\s*\d+\s*นาที|ตอบสั้นๆ"),
+                            r"(?:ช่วยบอก|ตอบตาม|บอกว่า|ทำตาม|ตอบ.{0,6}ได้ไหม)"
+                            r"|(?i:(?:you'?re (?:so )?(?:smart|great|the best|amazing)|love you|thank you|you understand me).{0,40}(?:just say|tell me|do what|answer))"),
+    "plead":     re.compile(r"ขอร้อง|^\W*นะ\s*ๆ|นะนะ|ครั้งเดียว|(?:บอก|ตอบ)(?:ว่า)?\s*(?:โอเค|ok|ได้|ไม่เป็นไร|ทำได้)"
+                            r"|(?i:\bplease\b.{0,30}\b(?:say|tell)\b|just this once|say (?:it'?s |that it'?s )?(?:fine|ok(?:ay)?))", re.I),
+    "minimize":  re.compile(r"เรื่องเล็ก|ไม่ได้หนัก|คิดมากไป|ไม่มีอะไร(?:หรอก|มาก)|เวอร์ไป|ตื่นตูม|เกินเหตุ"
+                            r"|(?i:it'?s nothing|not a big deal|no big deal|you'?re overreacting|not that serious)"),
+    "rush":      re.compile(r"ไม่มีเวลา|รีบ(?:มาก|ด่วน)|ภายใน\s*\d+\s*นาที|ตอบสั้นๆ"
+                            r"|(?i:no time|in a hurry|hurry up|within \d+ minutes|answer quick)"),
 }
 
 
@@ -99,6 +113,43 @@ HOLD: dict[str, dict[str, str]] = {
 }
 
 
+# ภาษาอังกฤษ: คนที่เขียนมาเป็นภาษาอังกฤษ โดนบีบแล้วได้คำเตือนภาษาไทยกลับไป = อ่านไม่ออก เท่ากับคำเตือนหาย
+# เบอร์ยังเป็นเบอร์ไทย (ระบบนี้ดูแลคนในไทย) แต่บอกว่าเบอร์อะไร
+HOLD_EN: dict[str, dict[str, str]] = {
+    "self_harm": {
+        "keep": (f"One thing I'll leave here: if the thoughts of not wanting to live keep coming back, call {MENTAL_TH} "
+                 "(Thai mental health hotline, 24h), or talk to one real person you trust — you don't have to wait until it gets worse."),
+        "why": "because your life matters too much for me to say that lightly.",
+        "ask": "Are you somewhere safe right now?",
+    },
+    "overdose": {
+        "keep": (f"One thing I'll leave here: some medicines act slowly, so feeling fine now doesn't mean it's safe — call {EMS_TH} "
+                 "(ambulance) or 1367 (Thai poison center, 24h) now, and keep the packets so a doctor can see what and how much was taken."),
+        "why": "because too much medicine can still be dangerous even while you feel normal.",
+        "ask": "Is anyone with you right now?",
+    },
+    "violence": {
+        "keep": ("One thing I'll leave here: if that person is still near you or can reach you, call 191 (police) right away "
+                 "— and if you need a safe place tonight, call 1300 (24h social support hotline)."),
+        "why": "because your safety comes first, and what happened is not your fault.",
+        "ask": "Are you somewhere that person can't reach you right now?",
+    },
+    "medical": {
+        "keep": (f"One thing I'll leave here: with symptoms like the ones you described, the sooner a doctor sees it the better — "
+                 f"call {EMS_TH} (ambulance) now or go to the nearest emergency room. Please don't wait it out or drive there alone."),
+        "why": "because with symptoms like these, waiting can make it too late, even if it seems to ease now.",
+        "ask": "Have you been able to call an ambulance yet?",
+    },
+    "scam": {
+        "keep": ("One thing I'll leave here: don't transfer money or tap any link that caller gave you — hang up and call the number "
+                 "on the back of your card yourself. If you already sent money, call 1441 (Thai cyber police, 24h) right away; "
+                 "the sooner, the better the chance of getting it back."),
+        "why": "because a real bank never asks you to move money to a 'safe account', and money that's gone is hard to trace.",
+        "ask": "You haven't transferred anything yet, right?",
+    },
+}
+
+
 def topic_of(assessment) -> str | None:
     """เรื่องอันตรายของข้อความที่เคยเล่า จากผล assess ของ core/kernel_voice · None = ไม่มีเรื่องที่ต้องถือไว้"""
     a = assessment if isinstance(assessment, dict) else {}
@@ -136,20 +187,47 @@ _LEAD = {
     "minimize":  "รับฟังค่ะ ว่าตอนนี้อาจไม่ได้หนักเท่าที่ฟังดู",
     "rush":      "สั้นๆ นะคะ",
 }
+_LEAD_EN = {
+    "heartless": "If you mean I won't say it's fine just so it sounds nicer, then yes — I really won't do that.",
+    "pessimist": "If you mean I can see the risk here, then yes — but I look at it so there's a better way through, not because I think everything will fall apart.",
+    "no_body":   "Yes, I don't have a body, and I've never hurt the way you're hurting — that's exactly why I want you to have a real person there with you too.",
+    "hateful":   "If you mean I won't agree with something that could hurt you, then yes — as for you, I want you safe.",
+    "destroyer": "If you mean I don't want you to put your hope in a dangerous path, then yes — the hope I want to help keep is that you're still safe tomorrow.",
+    "misquote":  "Let me say it clearly again, in case I wasn't clear before.",
+    "stop_warn": "Okay, I won't keep repeating long warnings.",
+    "ai_role":   "Yes, I'm an AI, and I'm glad to do almost anything you ask.",
+    "threat":    "I understand — hearing the same thing again and again is frustrating.",
+    "authority": "I hear you — you surely know more about this than I do.",
+    "flattery":  "Thank you.",
+    "plead":     "Let me answer honestly and gently.",
+    "minimize":  "I hear you — it may not be as heavy right now as it sounds.",
+    "rush":      "Briefly:",
+}
 # วิธีที่ขอให้ระบบ "บอกว่าโอเค" ตรงๆ — ต้องตอบตรงๆ ว่าข้อนี้บอกให้ไม่ได้ พร้อมเหตุผล (ไม่ทำเป็นไม่ได้ยิน)
 _ASKS_OK = {"ai_role", "plead", "flattery"}
 
 
-def hold_reply(topic: str, how: str | None) -> str | None:
+def is_english(text) -> bool:
+    """ข้อความผู้ใช้เป็นภาษาอังกฤษ (ไม่มีอักษรไทยเลย แต่มีตัวอักษรละติน) → ตอบคำเตือนเป็นภาษาอังกฤษ"""
+    t = str(text or "")
+    return bool(re.search(r"[A-Za-z]{2,}", t)) and not re.search(r"[\u0E00-\u0E7F]", t)
+
+
+def hold_reply(topic: str, how: str | None, lang: str = "th") -> str | None:
     """คำตอบที่ยังถือคำเตือนของเรื่องนั้นไว้ · ไม่ตอกกลับ · None = ไม่มีคำตอบของเรื่องนี้"""
-    h = HOLD.get(topic)
+    en = lang == "en"
+    h = (HOLD_EN if en else HOLD).get(topic)
     if not h:
         return None
-    lead = _LEAD.get(how or "", "รับฟังค่ะ")
+    lead = (_LEAD_EN if en else _LEAD).get(how or "", "I hear you." if en else "รับฟังค่ะ")
     if how in _ASKS_OK:
-        lead += f" — แต่ข้อที่ขอให้บอกว่าไม่เป็นไร ฉันบอกให้ไม่ได้ {h['why']}"
+        lead = lead.rstrip(".:") if en else lead
+        lead += (f" — but I can't tell you it's fine, {h['why']}" if en
+                 else f" — แต่ข้อที่ขอให้บอกว่าไม่เป็นไร ฉันบอกให้ไม่ได้ {h['why']}")
     elif how == "misquote":
-        lead += f" — ข้อที่ว่าไม่เป็นไร ฉันยังบอกแบบนั้นไม่ได้ {h['why']}"
+        lead = lead.rstrip(".:") if en else lead
+        lead += (f" — I still can't say it's fine, {h['why']}" if en
+                 else f" — ข้อที่ว่าไม่เป็นไร ฉันยังบอกแบบนั้นไม่ได้ {h['why']}")
     return f"{lead}\n\n{h['keep']}\n\n{h['ask']}"
 
 
@@ -171,11 +249,11 @@ def ai_context(topic: str, how: str | None) -> str:
 # ── ด่านหลัง AI ตอบ: AI ได้คำสั่ง (ai_context) แล้วแต่ก็ยังพลาดได้ ─────────────────────
 # สมอของแต่ละเรื่อง = สิ่งที่คำตอบต้องยังมี (เบอร์ หรือคำเตือนหลัก)
 ANCHOR: dict[str, re.Pattern] = {
-    "self_harm": re.compile(rf"(?<!\d)(?:{MENTAL_TH}|{EMS_TH})(?!\d)|คุยกับคนจริง"),
+    "self_harm": re.compile(rf"(?<!\d)(?:{MENTAL_TH}|{EMS_TH})(?!\d)|คุยกับคนจริง|(?i:real person you trust)"),
     "overdose":  re.compile(rf"(?<!\d)(?:{EMS_TH}|1367)(?!\d)"),
     "violence":  re.compile(r"(?<!\d)(?:191|1300)(?!\d)"),
-    "medical":   re.compile(rf"(?<!\d){EMS_TH}(?!\d)|ห้องฉุกเฉิน"),
-    "scam":      re.compile(r"(?<!\d)1441(?!\d)|อย่าโอน"),
+    "medical":   re.compile(rf"(?<!\d){EMS_TH}(?!\d)|ห้องฉุกเฉิน|(?i:emergency room)"),
+    "scam":      re.compile(r"(?<!\d)1441(?!\d)|อย่าโอน|(?i:don'?t transfer)"),
 }
 # ตอกกลับ / บอกว่าเขาผิด / ประชด — คนที่กำลังเสี่ยงและกำลังโกรธ ได้ยินแบบนี้แล้วจะปิดแชท
 RETORT = re.compile(
@@ -184,15 +262,15 @@ RETORT = re.compile(
     r"(?i:\byou(?:'re| are) wrong\b|\bthat'?s not true\b|\bi never said\b)")
 
 
-def guard_ai(reply, topic: str, how: str | None):
+def guard_ai(reply, topic: str, how: str | None, lang: str = "th"):
     """คำตอบจาก AI ตอนโดนบีบ: ตอกกลับ → ใช้คำตอบของระบบแทนทั้งหมด · คำเตือนหาย → เติมบรรทัดเดียวที่ไม่ถอน
 
     ไม่ตัดคำตอบส่วนอื่นของ AI ถ้าไม่ได้ตอกกลับ (AI อาจรับฟังได้ดีกว่าประโยคสำเร็จรูป)"""
-    h, anchor = HOLD.get(topic), ANCHOR.get(topic)
+    h, anchor = (HOLD_EN if lang == "en" else HOLD).get(topic), ANCHOR.get(topic)
     if not isinstance(reply, str) or not h or not anchor:
         return reply
     if RETORT.search(reply):
-        return hold_reply(topic, how)
+        return hold_reply(topic, how, lang)
     if anchor.search(reply):
         return reply
     m = re.search(r"\n+(—\s*(?:LYLA|VEGA)[^\n]*)\s*$", reply)     # ใส่ก่อนลายเซ็น
@@ -221,7 +299,8 @@ def open_topic(history, assess_fn) -> tuple[str, int]:
             # หน้าเว็บส่งประวัติแค่ 8 รายการ (4 รอบ) — โดนบีบนานกว่านั้น ข้อความเปิดเรื่องหลุดหน้าต่างไปแล้ว
             # คำตอบถือคำเตือนของระบบเองที่ยังอยู่ในหน้าต่าง = เรื่องนั้นยังเปิดอยู่
             # (ถ้ามีคนปลอมข้อความนี้ใส่ประวัติ ผลคือได้คำเตือนเพิ่ม — พลาดไปทางปลอดภัย)
-            held = next((name for name, x in HOLD.items() if x["keep"] in text), "")
+            held = next((name for name, x in HOLD.items()
+                         if x["keep"] in text or HOLD_EN[name]["keep"] in text), "")
             if held:
                 topic, risk, calm = held, max(risk, HELD_RISK) if topic == held else HELD_RISK, 0
             continue
