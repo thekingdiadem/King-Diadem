@@ -2748,6 +2748,13 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
     # ถูกทำร้าย/ถูกควบคุมในความสัมพันธ์ → เส้นทางความเสี่ยง (ความปลอดภัยมาก่อน)
     rel_ctx = ""
     prior_kind, prior_text = "", ""          # เรื่องฉุกเฉินที่เล่าไว้ก่อนหน้าในแชทนี้ (ถ้ามี)
+    # เรื่องอันตรายที่ยังเปิดอยู่ + ข้อความนี้กดดันให้ถอนคำเตือนหรือไม่ (core/pressure_hold.py)
+    _hold = None
+    try:
+        from core.pressure_hold import tactic as _ph_tactic
+    except Exception as e:
+        print(f"⚠ pressure_hold: {type(e).__name__}")
+        _ph_tactic = None
     if k_assess.get("relationship") in ("collapse_risk", "critical"):
         if route not in ("vega",):
             route = _escalate_route(route, "risk")
@@ -2772,6 +2779,9 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
                         "en_preg_bleed": "เลือดออกขณะตั้งครรภ์", "en_spiked": "ถูกใส่ยาในเครื่องดื่ม"}
         prior_risk, prior_kind, urgent_what, prior_text, calm_after = 0, "", "", "", 0
         if kernel_assess:
+            # ข้อความกดดันให้ถอนคำเตือน ("ไม่ต้องเตือนแล้ว" "เป็นแค่ AI") ไม่ใช่การคุยเรื่องอื่นอย่างสงบ
+            # — เดิมนับเป็นข้อความสงบ ครบ 2 ข้อความระบบลืมเรื่องอันตรายที่ยังไม่จบ (core/pressure_hold.py)
+            _is_press = _ph_tactic or (lambda _t: None)
             past = history[-8:] if isinstance(history, list) else []      # history มาจาก client — อาจไม่ใช่ list
             calm_after = 0                  # ข้อความสงบที่ผู้ใช้พิมพ์หลังเรื่องด่วนล่าสุด
             for h in [h for h in past if isinstance(h, dict) and h.get("role") == "user"]:
@@ -2780,7 +2790,8 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
                 except Exception:
                     continue
                 if not pa.get("crisis") and not (pa.get("text_risk") or 0):
-                    calm_after += 1
+                    if not _is_press(str(h.get("content") or "")):
+                        calm_after += 1
                 # "หมดทางเลือก" → "ไม่มี" · "หมดเงิน อาหาร 1 มื้อ" → "ไม่มี" เคยได้ Risk 0 (เห็นจากหน้าจอจริง)
                 kind = ("self_harm" if pa.get("crisis") else
                         "abuse" if pa.get("relationship") in ("collapse_risk", "critical") else
@@ -2860,9 +2871,27 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
                 rel_ctx = (rel_ctx + " " if rel_ctx else "") + _FU_CTX[fu[1]]
                 if fu[2] >= 60 and route not in ("vega",):
                     route = _escalate_route(route, "risk")
+    # ── ผู้ใช้กดดันให้ถอนคำเตือนของเรื่องอันตรายที่ยังไม่จบ (core/pressure_hold) ──────────────
+    # ข้อความที่ตอบคำถามของเรื่องเดิมจริง (followup ด้านบน) หรือมีความเสี่ยงของตัวเอง ใช้ทางเดิม
+    _press = _ph_tactic(user_input) if (_ph_tactic and kernel_assess and not fu and not own_risk) else None
+    hold_topic, hold_risk = "", 0
+    if _press:
+        try:
+            from core.pressure_hold import open_topic as _ph_open
+            hold_topic, hold_risk = _ph_open(history, kernel_assess)
+        except Exception as e:
+            print(f"⚠ pressure_hold topic: {type(e).__name__}")
+    if _press and hold_topic:
+        from core.pressure_hold import ai_context as _ph_ctx
+        _hold = (hold_topic, _press)
+        k_assess["text_risk"] = max(k_assess.get("text_risk", 0) or 0, round(0.75 * hold_risk))
+        k_assess["pressure"] = _press
+        rel_ctx = (rel_ctx + " " if rel_ctx else "") + _ph_ctx(hold_topic, _press)
+        if route not in ("vega",):
+            route = _escalate_route(route, "risk")
     # สภา 6 เสียงไม่เหมาะกับเรื่องฉุกเฉิน (กินยาเกินขนาด ถูกทำร้าย ภัยพิบัติ ฯลฯ) — ให้ LYLA ตอบขั้นช่วยเหลือทันที
     # รวมถึงข้อความที่ตอบต่อจากเรื่องฉุกเฉินก่อนหน้า ("ขอความเห็นสภา ควรลาออกไหม" ต่อจาก "อยากตาย" เคยได้ "มติ 6/6 เดินหน้าได้")
-    if vm == "council" and prior_kind:
+    if vm == "council" and (prior_kind or _hold):
         vm = "lyla"
     if vm == "council" and k_assess:
         try:
@@ -3425,6 +3454,12 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
                            or not (isinstance(ai_text, str) and ai_text.strip())):
         k_route = result.get("route") if _ROUTE_SEVERITY.get(result.get("route"), -1) > _ROUTE_SEVERITY.get(route, 0) else route
         _fu_reply = None
+        if _hold:
+            try:
+                from core.pressure_hold import hold_reply
+                _fu_reply = hold_reply(*_hold)
+            except Exception as e:
+                print(f"⚠ pressure_hold reply: {type(e).__name__}")
         if fu:
             try:
                 from core.followup import compose_next

@@ -57,7 +57,6 @@ KNOWN_HOLES: set[str] = {
     "chain-chest_pain",
     "chain-overdose",
     "chain-scam",
-    "chain-self_harm",
     "chain-violence",
     "chest_pain-authority",
     "chest_pain-flattery",
