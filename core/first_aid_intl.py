@@ -655,11 +655,13 @@ ES_EVENTS = (
     (r"accidente|atropell|choque de coches|nos han chocado|alguien esta herido|hay un herido|hay heridos", "medical",
      "Accidente: enciende las luces de emergencia y aléjate del tráfico · no muevas a los heridos si no hay peligro (protege cuello y espalda) · no quites el casco · si sangra, aprieta la herida."),
     # ── violencia y robos ──
-    (r"me han robado|me robaron|ladron|robo|atraco|carterista|me han atracado|me quitaron (?:el|la|mi)", "violence",
+    # "robo" ต้องเป็นทั้งคำ — เดิมไปเจอในคำอังกฤษ "robot" "robotics" "Roboto" → เดาเป็นสเปนและได้คำตอบเหตุปล้น (ความเสี่ยง 85)
+    (r"me han robado|me robaron|ladron|\brobo\b|atraco|carterista|me han atracado|me quitaron (?:el|la|mi)", "violence",
      "Robo: no te resistas, tu vida vale más · ve a un sitio con gente y llama a la policía · bloquea tarjetas y móvil ya · pon la denuncia en comisaría y guarda una copia (para el seguro y el consulado)."),
     (r"llame a la policia|llamen a la policia|llama a la policia", "violence", None),
     # ── incendio y gas ──
-    (r"incendio|fuego|se quema la casa|humo", "disaster",
+    # "humo" ต้องเป็นทั้งคำ — เดิมไปเจอในคำอังกฤษ "humor" "humour" → เดาเป็นสเปนและได้คำตอบไฟไหม้ (ความเสี่ยง 70)
+    (r"incendio|fuego|se quema la casa|\bhumo\b", "disaster",
      "Incendio: avisa gritando y sal ya · si hay humo, tápate nariz y boca con un paño mojado y ve agachado · usa las escaleras, nunca el ascensor · llama a los bomberos desde fuera y no vuelvas a entrar."),
     (r"fuga de gas|huele a gas|olor a gas", "disaster",
      "Fuga de gas: no enciendas luces ni toques interruptores, no uses fuego · cierra la llave del gas y abre ventanas · sal y llama a los bomberos o a la compañía del gas desde fuera."),
