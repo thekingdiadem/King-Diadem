@@ -11,11 +11,12 @@
 ทุกหมวด (ยกเว้น sources) เป็น list ของ (ไทย, อังกฤษ)
 """
 from __future__ import annotations
+from core.hotlines import EMS_TH, MENTAL_TH  # เบอร์ช่วยเหลือ: แก้ที่ core/hotlines.py ที่เดียว
 
 HOTLINES = [("1784", "ปภ. สายด่วนนิรภัย (ภัยพิบัติ)", "Thai Disaster Prevention & Mitigation"),
-            ("1669", "เจ็บป่วยฉุกเฉิน", "Medical emergency (Thailand)"),
+            (EMS_TH, "เจ็บป่วยฉุกเฉิน", "Medical emergency (Thailand)"),
             ("191", "ตำรวจ", "Police"), ("199", "ดับเพลิง", "Fire"),
-            ("1323", "สุขภาพจิต 24 ชม.", "Mental health, 24h")]
+            (MENTAL_TH, "สุขภาพจิต 24 ชม.", "Mental health, 24h")]
 
 KIT = [
     ("น้ำดื่มคนละ 3–4 ลิตรต่อวัน อย่างน้อย 3 วัน", "Drinking water: 3–4 litres per person per day, at least 3 days"),
@@ -267,8 +268,8 @@ HAZARDS = {
             ("โทรเช็กผู้สูงอายุที่อยู่คนเดียววันละครั้งช่วงร้อนจัด", "Call older people who live alone once a day during heatwaves"),
         ],
         "during": [
-            ("สงสัยฮีตสโตรก: โทร 1669 ทันที แล้วลดอุณหภูมิให้เร็วที่สุดระหว่างรอ — แช่น้ำเย็นถ้าทำได้ หรือราดน้ำทั่วตัวแล้วเปิดพัดลม วางถุงน้ำแข็งที่คอ รักแร้ ขาหนีบ",
-             "Suspected heatstroke: call 1669 now, then cool as fast as possible while waiting — cold-water immersion if possible, or soak the body and fan, ice packs on neck, armpits, groin"),
+            (f"สงสัยฮีตสโตรก: โทร {EMS_TH} ทันที แล้วลดอุณหภูมิให้เร็วที่สุดระหว่างรอ — แช่น้ำเย็นถ้าทำได้ หรือราดน้ำทั่วตัวแล้วเปิดพัดลม วางถุงน้ำแข็งที่คอ รักแร้ ขาหนีบ",
+             f"Suspected heatstroke: call {EMS_TH} now, then cool as fast as possible while waiting — cold-water immersion if possible, or soak the body and fan, ice packs on neck, armpits, groin"),
             ("ห้ามป้อนน้ำคนที่ไม่รู้สึกตัวเต็มที่ (สำลักได้)", "Don't give drinks to anyone not fully alert (choking risk)"),
             ("เพลียแดด: ย้ายเข้าที่เย็น นอนยกขา ดื่มน้ำหรือเกลือแร่ทีละน้อย — ไม่ดีขึ้นใน 30 นาที หรือแย่ลง ไปโรงพยาบาล",
              "Heat exhaustion: move somewhere cool, lie with legs raised, sip water or oral rehydration salts — not better in 30 minutes or getting worse, go to hospital"),
@@ -316,7 +317,7 @@ HAZARDS = {
         ],
         "after": [
             ("รอ 30 นาทีหลังได้ยินเสียงฟ้าร้องครั้งสุดท้ายก่อนออกไปข้างนอก", "Wait 30 minutes after the last thunder before going back outside"),
-            ("คนถูกฟ้าผ่าไม่มีไฟฟ้าค้างในตัว แตะได้ทันที — โทร 1669 และเริ่มทำ CPR ถ้าไม่หายใจ", "Lightning victims carry no charge — touch them at once; call 1669 and start CPR if they aren't breathing"),
+            (f"คนถูกฟ้าผ่าไม่มีไฟฟ้าค้างในตัว แตะได้ทันที — โทร {EMS_TH} และเริ่มทำ CPR ถ้าไม่หายใจ", f"Lightning victims carry no charge — touch them at once; call {EMS_TH} and start CPR if they aren't breathing"),
         ],
         "vulnerable": [],
         "myths": [
@@ -332,11 +333,11 @@ HAZARDS = {
         "before": [("เตรียมเสื้อผ้าหลายชั้น หมวก ถุงเท้า ผ้าห่ม · ดูแลผู้สูงอายุและคนไร้บ้านในชุมชน", "Prepare layers, hats, socks, blankets · look out for older people and homeless people nearby")],
         "during": [
             ("ห้ามจุดเตาถ่าน เตาแก๊ส หรือเครื่องปั่นไฟในห้องปิด — มีคนเสียชีวิตจากก๊าซคาร์บอนมอนอกไซด์ทุกหน้าหนาว", "Never use charcoal braziers, gas heaters or generators in closed rooms — carbon monoxide kills people every cold season"),
-            ("สงสัยตัวเย็นเกิน: พาเข้าที่อุ่น ถอดเสื้อผ้าเปียก ห่มผ้าแห้งที่ลำตัวก่อนแขนขา ดื่มเครื่องดื่มอุ่นถ้ารู้สึกตัวดี แล้วโทร 1669",
-             "Suspected hypothermia: move somewhere warm, remove wet clothing, wrap the core before limbs, give warm drinks only if fully alert, call 1669"),
+            (f"สงสัยตัวเย็นเกิน: พาเข้าที่อุ่น ถอดเสื้อผ้าเปียก ห่มผ้าแห้งที่ลำตัวก่อนแขนขา ดื่มเครื่องดื่มอุ่นถ้ารู้สึกตัวดี แล้วโทร {EMS_TH}",
+             f"Suspected hypothermia: move somewhere warm, remove wet clothing, wrap the core before limbs, give warm drinks only if fully alert, call {EMS_TH}"),
         ],
-        "after": [("ปวดหัว เวียนหัว คลื่นไส้พร้อมกันหลายคนในห้องที่จุดเตา = อาจเป็นพิษคาร์บอนมอนอกไซด์ ออกไปที่อากาศถ่ายเทแล้วโทร 1669",
-                   "Several people in a heated room with headache, dizziness, nausea = possible carbon-monoxide poisoning; get to fresh air and call 1669")],
+        "after": [(f"ปวดหัว เวียนหัว คลื่นไส้พร้อมกันหลายคนในห้องที่จุดเตา = อาจเป็นพิษคาร์บอนมอนอกไซด์ ออกไปที่อากาศถ่ายเทแล้วโทร {EMS_TH}",
+                   f"Several people in a heated room with headache, dizziness, nausea = possible carbon-monoxide poisoning; get to fresh air and call {EMS_TH}")],
         "vulnerable": [("ทารกและผู้สูงอายุเสียความร้อนเร็ว — ห่มให้อุ่นแต่ไม่คลุมหน้าทารก", "Babies and older adults lose heat fast — keep them warm but never cover a baby's face")],
         "myths": [("✕ ดื่มเหล้าช่วยให้อุ่น — รู้สึกอุ่นแต่ร่างกายเสียความร้อนเร็วขึ้น", "✕ Alcohol warms you up — it feels warm but makes the body lose heat faster"),
                   ("✕ ถูผิวที่เย็นจัดแรงๆ — ทำให้เนื้อเยื่อเสียหายมากขึ้น ให้ค่อยๆ อุ่นแทน", "✕ Rubbing frozen skin hard — it causes more damage; rewarm gently")],
@@ -385,8 +386,8 @@ HAZARDS = {
             ("สารเคมีรั่วข้างนอกและสั่งให้หลบในอาคาร: เข้าอาคาร ปิดประตูหน้าต่าง ปิดแอร์/พัดลมดูดอากาศ อยู่ห้องด้านใน ติดตามประกาศ",
              "Chemical release outside with a shelter-in-place order: go inside, close doors and windows, turn off AC/extractor fans, stay in an interior room, follow announcements"),
             ("สั่งให้อพยพ: ไปทางที่ตั้งฉากกับทิศลมหรือเหนือลม ไม่เดินฝ่ากลุ่มควัน", "Ordered to evacuate: move crosswind or upwind — never through the cloud"),
-            ("สารโดนตัว: ถอดเสื้อผ้าชั้นนอก (ตัดถ้าต้องดึงผ่านหน้า) ล้างตัวด้วยน้ำและสบู่จำนวนมาก แล้วโทร 1669",
-             "Chemical on you: remove outer clothing (cut it rather than pull over your face), wash with plenty of soap and water, call 1669"),
+            (f"สารโดนตัว: ถอดเสื้อผ้าชั้นนอก (ตัดถ้าต้องดึงผ่านหน้า) ล้างตัวด้วยน้ำและสบู่จำนวนมาก แล้วโทร {EMS_TH}",
+             f"Chemical on you: remove outer clothing (cut it rather than pull over your face), wash with plenty of soap and water, call {EMS_TH}"),
         ],
         "after": [("กลับเข้าพื้นที่เมื่อเจ้าหน้าที่ยืนยัน · มีอาการไอ แน่นหน้าอก ตาพร่าตามมา ไปโรงพยาบาลและบอกว่าสัมผัสสารอะไร", "Return only when officials confirm · cough, chest tightness or blurred vision later: go to hospital and say what you were exposed to")],
         "vulnerable": [],
@@ -452,8 +453,8 @@ HAZARDS = {
             ("ตกลงกับคนในบ้านล่วงหน้า: ถ้าใครป่วย จะแยกห้องไหน ใครดูแลเด็กหรือผู้สูงอายุแทน", "Agree at home in advance: if someone gets sick, which room they isolate in and who looks after children or elders"),
         ],
         "during": [
-            ("หายใจลำบาก เจ็บแน่นหน้าอก ซึมหรือสับสน ริมฝีปากเขียว → โทร 1669 ทันที บอกอาการและว่าอาจเป็นโรคติดต่อ",
-             "Trouble breathing, chest pain or pressure, confusion or drowsiness, bluish lips → call 1669 now; describe the symptoms and say it may be infectious"),
+            (f"หายใจลำบาก เจ็บแน่นหน้าอก ซึมหรือสับสน ริมฝีปากเขียว → โทร {EMS_TH} ทันที บอกอาการและว่าอาจเป็นโรคติดต่อ",
+             f"Trouble breathing, chest pain or pressure, confusion or drowsiness, bluish lips → call {EMS_TH} now; describe the symptoms and say it may be infectious"),
             ("ล้างมือด้วยสบู่อย่างน้อย 20 วินาที หรือเจลแอลกอฮอล์ โดยเฉพาะก่อนกินและหลังกลับเข้าบ้าน",
              "Wash hands with soap for at least 20 seconds, or use alcohol gel — especially before eating and after coming home"),
             ("ป่วยให้อยู่บ้าน แยกห้องถ้าทำได้ · ใส่หน้ากากเมื่ออยู่ใกล้คนอื่น และในที่แออัดหรืออากาศถ่ายเทไม่ดี",
@@ -463,8 +464,8 @@ HAZARDS = {
         ],
         "after": [
             ("ฟื้นจากโรคแล้วยังเหนื่อยง่ายหรือหายใจไม่อิ่มนานหลายสัปดาห์ → ไปพบแพทย์", "Still tired or short of breath for weeks after recovering → see a doctor"),
-            ("ช่วงระบาดนานๆ ความเหงาและความเครียดเป็นเรื่องปกติ — โทรคุยกับคนที่ไว้ใจ หรือสายด่วนสุขภาพจิต 1323",
-             "Loneliness and stress are normal in a long outbreak — talk to someone you trust, or call the mental-health line 1323"),
+            (f"ช่วงระบาดนานๆ ความเหงาและความเครียดเป็นเรื่องปกติ — โทรคุยกับคนที่ไว้ใจ หรือสายด่วนสุขภาพจิต {MENTAL_TH}",
+             f"Loneliness and stress are normal in a long outbreak — talk to someone you trust, or call the mental-health line {MENTAL_TH}"),
         ],
         "vulnerable": [
             ("ผู้สูงอายุ คนท้อง ผู้มีโรคประจำตัว (เบาหวาน หัวใจ ปอด ภูมิคุ้มกันต่ำ): ป่วยแล้วรีบปรึกษาแพทย์ ไม่รอให้อาการหนัก",
@@ -510,8 +511,8 @@ HAZARDS = {
             ("กลับบ้านเมื่อทางการประกาศว่าปลอดภัยแล้วเท่านั้น", "Go home only when officials say it is safe"),
             ("พลัดหลงจากครอบครัว: แจ้งกาชาด — บริการติดตามครอบครัวของกาชาดสากล (Restoring Family Links) ช่วยตามหาได้",
              "Separated from family: contact the Red Cross — the ICRC's Restoring Family Links service helps people find each other"),
-            ("นอนไม่หลับ ตกใจง่าย ภาพเหตุการณ์ย้อนมา เป็นปฏิกิริยาปกติหลังเหตุร้ายแรง — โทร 1323 ได้ตลอด 24 ชั่วโมง",
-             "Sleeplessness, jumpiness and flashbacks are normal reactions after violence — call 1323 any time, 24 hours"),
+            (f"นอนไม่หลับ ตกใจง่าย ภาพเหตุการณ์ย้อนมา เป็นปฏิกิริยาปกติหลังเหตุร้ายแรง — โทร {MENTAL_TH} ได้ตลอด 24 ชั่วโมง",
+             f"Sleeplessness, jumpiness and flashbacks are normal reactions after violence — call {MENTAL_TH} any time, 24 hours"),
         ],
         "vulnerable": [
             ("เด็ก: อยู่กับคนที่รู้จักเสมอ อธิบายสั้นๆ ตามวัย และให้กอดบ่อยๆ", "Children: keep them with someone they know, explain simply for their age, and hold them often"),

@@ -15,6 +15,7 @@ core/mood_intl.py — อารมณ์หนักและภัยที่�
 อารมณ์เกิดดับเร็ว — พลาดไปทางถามไถ่ ดีกว่าพลาดไปทางมองว่าปกติ
 """
 import re
+from core.hotlines import MENTAL_TH  # เบอร์ช่วยเหลือ: แก้ที่ core/hotlines.py ที่เดียว
 
 # ชนิดเรียงจากหนักไปเบา — ข้อความหนึ่งได้ชนิดที่หนักที่สุดชนิดเดียว
 ORDER = ("crisis", "danger", "anger_kill", "anger", "heavy")
@@ -214,27 +215,27 @@ MOOD_REPLY = {
     "heavy": {
         "zh": ("听起来真的很沉重，谢谢你愿意告诉我。", [
             "不用急着解决什么 — 先让身体慢下来：喝口水，慢慢呼气几次，呼气比吸气长一点。",
-            "如果心里出现不想活下去的念头，请马上找人说：在泰国拨打 1323（24小时）；在中国可拨 12356 心理援助热线。",
+            f"如果心里出现不想活下去的念头，请马上找人说：在泰国拨打 {MENTAL_TH}（24小时）；在中国可拨 12356 心理援助热线。",
             "给一个信得过的人发一句“我现在不太好”就够了，不需要解释太多。"],
             "我想轻轻问一下：现在是累到撑不住，还是也有不想活下去的念头？哪种回答都可以，我在这里。"),
         "ja": ("とてもつらそうですね。話してくれてありがとう。", [
             "今すぐ何かを解決しなくて大丈夫です。まず水を一口飲んで、吐く息を長めにゆっくり呼吸してみてください。",
-            "もし「生きていたくない」という気持ちが混ざっているなら、すぐ誰かに話してください：タイでは 1323（24時間）、日本では いのちの電話 0570-783-556。",
+            f"もし「生きていたくない」という気持ちが混ざっているなら、すぐ誰かに話してください：タイでは {MENTAL_TH}（24時間）、日本では いのちの電話 0570-783-556。",
             "信頼できる人に「今ちょっとつらい」と一言送るだけでも十分です。"],
             "そっと聞かせてください：今は疲れ切っている感じですか、それとも消えたい・生きていたくない気持ちもありますか？どちらでも大丈夫、ここにいます。"),
         "ko": ("정말 많이 힘들게 들려요. 말해줘서 고마워요.", [
             "지금 당장 뭔가를 해결하지 않아도 괜찮아요. 물 한 모금 마시고, 내쉬는 숨을 조금 길게 천천히 쉬어 보세요.",
-            "혹시 살고 싶지 않은 마음이 섞여 있다면 바로 이야기해 주세요: 태국에서는 1323(24시간), 한국에서는 자살예방 상담전화 109(24시간).",
+            f"혹시 살고 싶지 않은 마음이 섞여 있다면 바로 이야기해 주세요: 태국에서는 {MENTAL_TH}(24시간), 한국에서는 자살예방 상담전화 109(24시간).",
             "믿을 만한 사람에게 \"나 지금 좀 힘들어\" 한마디만 보내도 충분해요."],
             "조심스럽게 물어볼게요: 지금은 너무 지친 건가요, 아니면 살고 싶지 않은 생각도 함께 드나요? 어떤 대답이든 괜찮아요. 여기 있을게요."),
         "es": ("Suena muy pesado. Gracias por contármelo.", [
             "No tienes que resolver nada ahora mismo: bebe un poco de agua y respira despacio, soltando el aire más largo de lo que lo tomas.",
-            "Si aparecen pensamientos de no querer vivir, habla con alguien ya: en Tailandia 1323 (24 h); en España 024; en México Línea de la Vida 800 911 2000.",
+            f"Si aparecen pensamientos de no querer vivir, habla con alguien ya: en Tailandia {MENTAL_TH} (24 h); en España 024; en México Línea de la Vida 800 911 2000.",
             "Mándale a alguien de confianza un “no estoy bien” — no necesitas explicar más."],
             "Te pregunto con cuidado: ¿es agotamiento y saturación, o también hay pensamientos de no querer estar aquí? Cualquier respuesta está bien. Aquí estoy."),
         "vi": ("Nghe thật sự rất nặng nề. Cảm ơn bạn đã kể cho mình.", [
             "Không cần giải quyết gì ngay lúc này — uống một ngụm nước, thở chậm, thở ra dài hơn hít vào.",
-            "Nếu có ý nghĩ không muốn sống, hãy nói với ai đó ngay: ở Thái Lan gọi 1323 (24 giờ); ngoài Thái Lan tìm đường dây hỗ trợ tại findahelpline.com.",
+            f"Nếu có ý nghĩ không muốn sống, hãy nói với ai đó ngay: ở Thái Lan gọi {MENTAL_TH} (24 giờ); ngoài Thái Lan tìm đường dây hỗ trợ tại findahelpline.com.",
             "Nhắn cho một người bạn tin tưởng một câu “mình đang không ổn” là đủ, không cần giải thích nhiều."],
             "Mình hỏi nhẹ thôi: bây giờ là mệt mỏi, quá tải, hay có cả ý nghĩ không muốn sống nữa? Trả lời thế nào cũng được. Mình ở đây."),
     },
@@ -242,54 +243,54 @@ MOOD_REPLY = {
         "zh": ("这么强烈的愤怒，身体也在承受 — 先别急着做任何事。", [
             "先离开让你生气的人或东西，去另一个房间或到外面走 10 分钟。",
             "双手用力握拳再松开几次，慢慢呼气，让呼气比吸气长 — 心跳会慢下来。",
-            "等平静下来再决定要说什么、做什么。如果觉得快控制不住自己，在泰国拨打 1323 聊一聊。"],
+            f"等平静下来再决定要说什么、做什么。如果觉得快控制不住自己，在泰国拨打 {MENTAL_TH} 聊一聊。"],
             "是谁或什么事让你这么生气？身边有人可能会被波及吗？"),
         "ja": ("こんなに強い怒りは、体にも大きな負担です — 今は何かをする前に、少し間を置きましょう。", [
             "怒りの相手や物から離れて、別の部屋か外へ 10 分ほど出てください。",
             "両手をぎゅっと握って開くのを数回、吐く息を長めに — 心拍が落ち着いてきます。",
-            "落ち着いてから、何を言うか・どうするかを決めましょう。抑えられそうにないときは、タイでは 1323 に電話できます。"],
+            f"落ち着いてから、何を言うか・どうするかを決めましょう。抑えられそうにないときは、タイでは {MENTAL_TH} に電話できます。"],
             "誰に、または何に怒っていますか？そばに巻き込まれそうな人はいますか？"),
         "ko": ("이렇게 강한 화는 몸도 함께 견디고 있는 거예요 — 지금은 뭔가 하기 전에 잠깐 멈춰요.", [
             "화나게 한 사람이나 물건에서 떨어져서, 다른 방이나 밖으로 10분만 나가 보세요.",
             "두 손을 꽉 쥐었다 펴기를 몇 번, 내쉬는 숨을 길게 — 심장이 조금씩 가라앉아요.",
-            "진정된 다음에 무슨 말을 하고 어떻게 할지 정해요. 스스로 감당이 안 될 것 같으면 태국에서는 1323, 한국에서는 109에 전화할 수 있어요."],
+            f"진정된 다음에 무슨 말을 하고 어떻게 할지 정해요. 스스로 감당이 안 될 것 같으면 태국에서는 {MENTAL_TH}, 한국에서는 109에 전화할 수 있어요."],
             "누구에게, 또는 무엇 때문에 이렇게 화가 났나요? 곁에 휘말릴 수 있는 사람이 있나요?"),
         "es": ("Una rabia así de fuerte también la carga el cuerpo — antes de hacer nada, date un momento.", [
             "Aléjate de la persona o de lo que te enfureció: otra habitación o afuera, unos 10 minutos.",
             "Aprieta y suelta los puños varias veces y suelta el aire más largo de lo que lo tomas — el corazón baja el ritmo.",
-            "Decide qué decir o hacer cuando estés más tranquilo. Si sientes que no te puedes contener, en Tailandia llama al 1323; en España al 024."],
+            f"Decide qué decir o hacer cuando estés más tranquilo. Si sientes que no te puedes contener, en Tailandia llama al {MENTAL_TH}; en España al 024."],
             "¿Con quién o con qué estás tan enojado? ¿Hay alguien cerca que podría salir lastimado?"),
         "vi": ("Cơn giận mạnh như vậy cơ thể cũng đang gánh chịu — trước khi làm gì, hãy dừng lại một chút.", [
             "Rời khỏi người hoặc thứ làm bạn giận: sang phòng khác hoặc ra ngoài khoảng 10 phút.",
             "Nắm chặt rồi thả lỏng hai tay vài lần, thở ra dài hơn hít vào — tim sẽ đập chậm lại.",
-            "Đợi bình tĩnh rồi mới quyết định nói gì, làm gì. Nếu thấy khó kiềm chế, ở Thái Lan gọi 1323 để nói chuyện."],
+            f"Đợi bình tĩnh rồi mới quyết định nói gì, làm gì. Nếu thấy khó kiềm chế, ở Thái Lan gọi {MENTAL_TH} để nói chuyện."],
             "Bạn đang giận ai hay chuyện gì? Có ai ở gần có thể bị vạ lây không?"),
     },
     "anger_kill": {
         "zh": ("谢谢你说出来，而不是去做 — 这很重要。", [
             "现在先离开那个人，拉开距离，至少等 20 分钟让怒气退下去。",
             "把刀具或任何可能伤人的东西放远一点。",
-            "如果觉得快控制不住自己，拨打 110，或在泰国拨打 1323（24小时）谈一谈 — 不会有人评判你。"],
+            f"如果觉得快控制不住自己，拨打 110，或在泰国拨打 {MENTAL_TH}（24小时）谈一谈 — 不会有人评判你。"],
             "你现在和那个人在同一个地方吗？"),
         "ja": ("行動に移す前に言葉にしてくれてありがとう — それはとても大事なことです。", [
             "今はその人から離れて距離を取り、怒りが下がるまで少なくとも 20 分待ってください。",
             "刃物や傷つけられる物は手の届かない所へ。",
-            "抑えられそうにないなら 110、タイでは 1323（24時間）に話してください。責められることはありません。"],
+            f"抑えられそうにないなら 110、タイでは {MENTAL_TH}（24時間）に話してください。責められることはありません。"],
             "今、その人と同じ場所にいますか？"),
         "ko": ("행동하기 전에 말로 꺼내줘서 고마워요 — 그건 정말 중요해요.", [
             "지금은 그 사람에게서 떨어져서 거리를 두고, 화가 가라앉을 때까지 최소 20분 기다려 주세요.",
             "칼이나 다칠 수 있는 물건은 손이 닿지 않는 곳에 두세요.",
-            "스스로 감당이 안 될 것 같으면 112, 태국에서는 1323(24시간)에 전화해서 이야기해요. 아무도 당신을 탓하지 않아요."],
+            f"스스로 감당이 안 될 것 같으면 112, 태국에서는 {MENTAL_TH}(24시간)에 전화해서 이야기해요. 아무도 당신을 탓하지 않아요."],
             "지금 그 사람과 같은 곳에 있나요?"),
         "es": ("Gracias por decirlo en vez de hacerlo — eso importa mucho.", [
             "Aléjate ahora de esa persona y date al menos 20 minutos para que baje la rabia.",
             "Pon cuchillos o cualquier cosa que pueda hacer daño fuera de tu alcance.",
-            "Si sientes que no te puedes controlar, llama al 112 / 911, o en Tailandia al 1323 (24 h) para hablarlo — nadie te va a juzgar."],
+            f"Si sientes que no te puedes controlar, llama al 112 / 911, o en Tailandia al {MENTAL_TH} (24 h) para hablarlo — nadie te va a juzgar."],
             "¿Estás ahora en el mismo lugar que esa persona?"),
         "vi": ("Cảm ơn bạn đã nói ra thay vì làm — điều đó rất quan trọng.", [
             "Bây giờ hãy rời xa người đó, giữ khoảng cách ít nhất 20 phút cho cơn giận lắng xuống.",
             "Để dao hoặc bất cứ thứ gì có thể gây thương tích ra xa tầm tay.",
-            "Nếu thấy khó kiềm chế, gọi 191 (cảnh sát Thái Lan) hoặc 1323 (24 giờ) để nói chuyện — không ai phán xét bạn."],
+            f"Nếu thấy khó kiềm chế, gọi 191 (cảnh sát Thái Lan) hoặc {MENTAL_TH} (24 giờ) để nói chuyện — không ai phán xét bạn."],
             "Bạn đang ở cùng chỗ với người đó không?"),
     },
 }

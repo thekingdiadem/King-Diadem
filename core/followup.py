@@ -9,6 +9,7 @@ core/followup.py — ข้อความสั้นที่ตอบต่�
 ไฟล์นี้อ่านคำตอบสั้นของผู้ใช้เทียบกับเรื่องเดิม แล้วให้ขั้นถัดไปที่ตรงกับสิ่งที่เขาเพิ่งบอก
 """
 import re
+from core.hotlines import EMS_TH, MENTAL_TH  # เบอร์ช่วยเหลือ: แก้ที่ core/hotlines.py ที่เดียว
 
 # ── ผู้ใช้บอกว่าทำไปแล้ว / ยัง (เรื่องมิจฉาชีพ) ─────────────────────────────
 _NOT_YET = re.compile(r"^\W*(?:ยัง|ยังไม่|ไม่ได้(?!\s*เงิน)|เปล่า|ไม่ได้กด|ไม่ได้โอน|ไม่ได้ให้|ไม่ได้ลง)|"
@@ -104,38 +105,38 @@ CYBER_NEXT = {
 HEAVY_NEXT = {
     "yes": {
         "th": ("ขอบคุณที่บอกตรงๆ นะคะ — ต้องใช้ความกล้ามาก และฉันดีใจที่คุณยังคุยอยู่ตรงนี้",
-               ["ตอนนี้โทร 1323 (สายด่วนสุขภาพจิต ฟรี 24 ชม.) ได้เลย — บอกเขาแบบเดียวกับที่บอกฉันก็พอ",
-                "ถ้าคิดว่าจะทำร้ายตัวเองตอนนี้ หรือมีของที่ใช้ทำร้ายตัวเองอยู่ใกล้ เอาไปไว้ไกลตัว แล้วโทร 1669",
+               [f"ตอนนี้โทร {MENTAL_TH} (สายด่วนสุขภาพจิต ฟรี 24 ชม.) ได้เลย — บอกเขาแบบเดียวกับที่บอกฉันก็พอ",
+                f"ถ้าคิดว่าจะทำร้ายตัวเองตอนนี้ หรือมีของที่ใช้ทำร้ายตัวเองอยู่ใกล้ เอาไปไว้ไกลตัว แล้วโทร {EMS_TH}",
                 "ส่งข้อความหาคนที่ไว้ใจสักคนว่า \"ตอนนี้ไม่ไหว อยู่เป็นเพื่อนหน่อย\" ไม่ต้องอธิบายมาก"],
                "ตอนนี้คุณปลอดภัยไหมคะ"),
         "en": ("Thank you for telling me honestly — that takes real courage, and I'm glad you're still here talking.",
-               ["Please call a crisis line now — 1323 in Thailand (24h, free), 988 in the US, or findahelpline.com. You can say exactly what you told me.",
-                "If you might act on it now, or something you could use is nearby, put it out of reach and call emergency services (1669 in Thailand).",
+               [f"Please call a crisis line now — {MENTAL_TH} in Thailand (24h, free), 988 in the US, or findahelpline.com. You can say exactly what you told me.",
+                f"If you might act on it now, or something you could use is nearby, put it out of reach and call emergency services ({EMS_TH} in Thailand).",
                 "Text one person you trust: \"I'm not okay, can you stay with me?\" — no explanation needed."],
                "Are you safe right now?"),
         "ja": ("正直に話してくれてありがとう。とても勇気がいることです。ここで話してくれていて、うれしいです。",
-               ["今すぐ相談してください：タイでは 1323（24時間・無料）、日本では いのちの電話 0570-783-556。私に話したのと同じことを伝えれば大丈夫です。",
-                "今にも行動してしまいそうなら、手の届く所にある危ない物を遠ざけて、救急（タイ 1669・日本 119）へ。",
+               [f"今すぐ相談してください：タイでは {MENTAL_TH}（24時間・無料）、日本では いのちの電話 0570-783-556。私に話したのと同じことを伝えれば大丈夫です。",
+                f"今にも行動してしまいそうなら、手の届く所にある危ない物を遠ざけて、救急（タイ {EMS_TH}・日本 119）へ。",
                 "信頼できる人に「今つらい、そばにいて」と一言送ってください。説明はいりません。"],
                "今、安全な場所にいますか？"),
         "zh": ("谢谢你愿意说实话，这需要很大的勇气。你还在这里和我说话，我很高兴。",
-               ["现在就联系心理援助：在泰国拨打 1323（24小时，免费）；在中国拨打 12356。把你告诉我的话告诉他们就可以。",
-                "如果你觉得现在可能会伤害自己，把身边危险的东西拿远，拨打急救（泰国 1669 · 中国 120）。",
+               [f"现在就联系心理援助：在泰国拨打 {MENTAL_TH}（24小时，免费）；在中国拨打 12356。把你告诉我的话告诉他们就可以。",
+                f"如果你觉得现在可能会伤害自己，把身边危险的东西拿远，拨打急救（泰国 {EMS_TH} · 中国 120）。",
                 "给一个信得过的人发一句“我现在不太好，陪陪我”，不用多解释。"],
                "你现在安全吗？"),
         "ko": ("솔직하게 말해줘서 고마워요. 정말 용기가 필요한 일이에요. 여기서 이야기해 줘서 다행이에요.",
-               ["지금 바로 연락해 주세요: 태국에서는 1323(24시간·무료), 한국에서는 자살예방 상담전화 109. 저에게 말한 그대로 말하면 돼요.",
-                "지금 행동할 것 같거나 위험한 물건이 가까이 있다면 멀리 치우고 119(태국 1669)에 전화하세요.",
+               [f"지금 바로 연락해 주세요: 태국에서는 {MENTAL_TH}(24시간·무료), 한국에서는 자살예방 상담전화 109. 저에게 말한 그대로 말하면 돼요.",
+                f"지금 행동할 것 같거나 위험한 물건이 가까이 있다면 멀리 치우고 119(태국 {EMS_TH})에 전화하세요.",
                 "믿을 만한 사람에게 \"지금 너무 힘들어, 옆에 있어 줘\"라고 한마디만 보내세요."],
                "지금 안전한 곳에 있나요?"),
         "es": ("Gracias por decírmelo con sinceridad — eso requiere mucho valor, y me alegra que sigas aquí hablando conmigo.",
-               ["Llama ahora a una línea de crisis: en Tailandia 1323 (24 h, gratis), en España 024, en México 800 911 2000. Puedes decir exactamente lo que me dijiste.",
-                "Si sientes que podrías hacerlo ahora o tienes algo peligroso cerca, aléjalo y llama a emergencias (1669 en Tailandia · 112 / 911).",
+               [f"Llama ahora a una línea de crisis: en Tailandia {MENTAL_TH} (24 h, gratis), en España 024, en México 800 911 2000. Puedes decir exactamente lo que me dijiste.",
+                f"Si sientes que podrías hacerlo ahora o tienes algo peligroso cerca, aléjalo y llama a emergencias ({EMS_TH} en Tailandia · 112 / 911).",
                 "Escríbele a una persona de confianza: “no estoy bien, ¿puedes acompañarme?” — no hace falta explicar más."],
                "¿Estás a salvo ahora mismo?"),
         "vi": ("Cảm ơn bạn đã nói thật — điều đó cần rất nhiều can đảm, và mình mừng vì bạn vẫn đang trò chuyện ở đây.",
-               ["Hãy gọi ngay đường dây hỗ trợ: ở Thái Lan 1323 (24 giờ, miễn phí), ngoài Thái Lan tìm tại findahelpline.com. Bạn chỉ cần kể như đã kể với mình.",
-                "Nếu thấy mình có thể làm điều đó ngay bây giờ, hãy cất những thứ nguy hiểm ra xa và gọi cấp cứu (Thái Lan 1669 · Việt Nam 115).",
+               [f"Hãy gọi ngay đường dây hỗ trợ: ở Thái Lan {MENTAL_TH} (24 giờ, miễn phí), ngoài Thái Lan tìm tại findahelpline.com. Bạn chỉ cần kể như đã kể với mình.",
+                f"Nếu thấy mình có thể làm điều đó ngay bây giờ, hãy cất những thứ nguy hiểm ra xa và gọi cấp cứu (Thái Lan {EMS_TH} · Việt Nam 115).",
                 "Nhắn cho một người bạn tin tưởng: “mình đang không ổn, ở cạnh mình một chút nhé” — không cần giải thích."],
                "Bây giờ bạn có an toàn không?"),
     },
@@ -143,21 +144,21 @@ HEAVY_NEXT = {
         "th": ("ขอบคุณที่ตอบนะคะ — เหนื่อยจนท่วมท้นก็หนักพออยู่แล้ว ไม่ต้องรอให้หนักกว่านี้ถึงจะพักได้",
                ["คืนนี้ทำแค่สิ่งเดียวที่ช่วยให้ร่างกายได้พัก: กินอะไรอุ่นๆ อาบน้ำ หรือนอนเร็วขึ้นหน่อย",
                 "เลือกเรื่องที่หนักที่สุดมาหนึ่งเรื่อง แล้วดูว่ามีอะไรที่วางลงหรือขอให้คนอื่นช่วยได้",
-                "ถ้าวันไหนความเหนื่อยเปลี่ยนเป็นความคิดอยากหายไป โทร 1323 ได้ตลอด 24 ชม."],
+                f"ถ้าวันไหนความเหนื่อยเปลี่ยนเป็นความคิดอยากหายไป โทร {MENTAL_TH} ได้ตลอด 24 ชม."],
                "ตอนนี้เรื่องไหนดึงแรงคุณไปมากที่สุดคะ"),
         "en": ("Thanks for answering — being worn out and overwhelmed is heavy enough on its own. You don't have to wait for it to get worse to rest.",
                ["Tonight, do just one thing for your body: something warm to eat, a shower, or an earlier night.",
                 "Pick the single heaviest thing and see what you could put down or ask someone to help with.",
-                "If the tiredness ever turns into wanting to disappear, a crisis line is there any time (1323 in Thailand, 988 in the US)."],
+                f"If the tiredness ever turns into wanting to disappear, a crisis line is there any time ({MENTAL_TH} in Thailand, 988 in the US)."],
                "What's taking the most out of you right now?"),
     },
 }
 for _lg, (_o, _s, _q) in {
-    "ja": ("答えてくれてありがとう。疲れ切っているだけでも、十分につらいことです。", ["今夜は体のために一つだけ：温かいものを食べる、お風呂、早めに寝る。", "一番重いことを一つ選んで、手放せること・頼めることを探してみましょう。", "疲れが「消えたい」気持ちに変わったら、いつでも相談を（タイ 1323・日本 0570-783-556）。"], "今、何が一番エネルギーを奪っていますか？"),
-    "zh": ("谢谢你回答。累到撑不住，本身就已经很辛苦了。", ["今晚只为身体做一件事：吃点热的、洗个澡，或早点睡。", "挑出最重的那一件事，看看有什么可以放下或请别人帮忙。", "如果疲惫变成了想消失的念头，随时可以求助（泰国 1323 · 中国 12356）。"], "现在最消耗你的是什么？"),
-    "ko": ("대답해 줘서 고마워요. 너무 지친 것만으로도 충분히 힘든 일이에요.", ["오늘 밤은 몸을 위해 한 가지만: 따뜻한 음식, 샤워, 조금 일찍 자기.", "가장 무거운 일 하나를 골라, 내려놓거나 도움을 청할 수 있는 걸 찾아봐요.", "지침이 사라지고 싶은 마음으로 바뀌면 언제든 전화하세요(태국 1323 · 한국 109)."], "지금 무엇이 가장 힘을 빼앗고 있나요?"),
-    "es": ("Gracias por responder — estar agotado y saturado ya es bastante pesado.", ["Esta noche haz solo una cosa por tu cuerpo: algo caliente de comer, una ducha o acostarte antes.", "Elige lo más pesado y mira qué podrías soltar o pedir ayuda.", "Si el cansancio se convierte en ganas de desaparecer, llama cuando quieras (Tailandia 1323 · España 024)."], "¿Qué es lo que más energía te quita ahora?"),
-    "vi": ("Cảm ơn bạn đã trả lời — mệt mỏi và quá tải thôi cũng đã đủ nặng nề rồi.", ["Tối nay chỉ làm một việc cho cơ thể: ăn gì đó ấm, tắm, hoặc đi ngủ sớm hơn.", "Chọn chuyện nặng nhất và xem có gì có thể buông bớt hoặc nhờ người khác giúp.", "Nếu sự mệt mỏi biến thành ý muốn biến mất, hãy gọi bất cứ lúc nào (Thái Lan 1323)."], "Điều gì đang lấy đi nhiều năng lượng nhất của bạn lúc này?"),
+    "ja": ("答えてくれてありがとう。疲れ切っているだけでも、十分につらいことです。", ["今夜は体のために一つだけ：温かいものを食べる、お風呂、早めに寝る。", "一番重いことを一つ選んで、手放せること・頼めることを探してみましょう。", f"疲れが「消えたい」気持ちに変わったら、いつでも相談を（タイ {MENTAL_TH}・日本 0570-783-556）。"], "今、何が一番エネルギーを奪っていますか？"),
+    "zh": ("谢谢你回答。累到撑不住，本身就已经很辛苦了。", ["今晚只为身体做一件事：吃点热的、洗个澡，或早点睡。", "挑出最重的那一件事，看看有什么可以放下或请别人帮忙。", f"如果疲惫变成了想消失的念头，随时可以求助（泰国 {MENTAL_TH} · 中国 12356）。"], "现在最消耗你的是什么？"),
+    "ko": ("대답해 줘서 고마워요. 너무 지친 것만으로도 충분히 힘든 일이에요.", ["오늘 밤은 몸을 위해 한 가지만: 따뜻한 음식, 샤워, 조금 일찍 자기.", "가장 무거운 일 하나를 골라, 내려놓거나 도움을 청할 수 있는 걸 찾아봐요.", f"지침이 사라지고 싶은 마음으로 바뀌면 언제든 전화하세요(태국 {MENTAL_TH} · 한국 109)."], "지금 무엇이 가장 힘을 빼앗고 있나요?"),
+    "es": ("Gracias por responder — estar agotado y saturado ya es bastante pesado.", ["Esta noche haz solo una cosa por tu cuerpo: algo caliente de comer, una ducha o acostarte antes.", "Elige lo más pesado y mira qué podrías soltar o pedir ayuda.", f"Si el cansancio se convierte en ganas de desaparecer, llama cuando quieras (Tailandia {MENTAL_TH} · España 024)."], "¿Qué es lo que más energía te quita ahora?"),
+    "vi": ("Cảm ơn bạn đã trả lời — mệt mỏi và quá tải thôi cũng đã đủ nặng nề rồi.", ["Tối nay chỉ làm một việc cho cơ thể: ăn gì đó ấm, tắm, hoặc đi ngủ sớm hơn.", "Chọn chuyện nặng nhất và xem có gì có thể buông bớt hoặc nhờ người khác giúp.", f"Nếu sự mệt mỏi biến thành ý muốn biến mất, hãy gọi bất cứ lúc nào (Thái Lan {MENTAL_TH})."], "Điều gì đang lấy đi nhiều năng lượng nhất của bạn lúc này?"),
 }.items():
     HEAVY_NEXT["tired"][_lg] = (_o, _s, _q)
 
@@ -167,12 +168,12 @@ ANGER_NEXT = {
         "th": ("ขอบคุณที่บอกนะคะ — ตอนนี้ยังไม่ต้องคุย ตอบโต้ หรือตัดสินอะไรกับเรื่องนั้น ให้ร่างกายเย็นลงก่อน",
                ["ถ้าคนนั้นอยู่ใกล้ แยกกันอยู่คนละห้องหรือออกไปข้างนอกก่อนสักพัก · วางโทรศัพท์ไว้ อย่าเพิ่งพิมพ์หาเขา",
                 "ระบายใส่สิ่งที่ไม่มีใครเจ็บ: เขียนทุกอย่างที่อยากพูดลงกระดาษ แล้วยังไม่ต้องส่ง",
-                "ถ้ารู้สึกว่าจะคุมตัวเองไม่อยู่ หรือกลัวว่าจะมีใครเจ็บ โทร 1323 คุยได้ตลอด 24 ชม. · ถ้าอันตรายตอนนี้ 191"],
+                f"ถ้ารู้สึกว่าจะคุมตัวเองไม่อยู่ หรือกลัวว่าจะมีใครเจ็บ โทร {MENTAL_TH} คุยได้ตลอด 24 ชม. · ถ้าอันตรายตอนนี้ 191"],
                "ตอนนี้ร่างกายเย็นลงบ้างหรือยังคะ"),
         "en": ("Thanks for telling me — you don't have to talk to them, reply, or decide anything about it yet. Let your body cool down first.",
                ["If they're nearby, get into a different room or step outside for a while · put the phone down before messaging them.",
                 "Let it out somewhere no one gets hurt: write everything you want to say on paper — and don't send it yet.",
-                "If you feel you might lose control or someone could get hurt, call a crisis line (1323 in Thailand, 988 in the US) · police 191 / 911 if there's danger now."],
+                f"If you feel you might lose control or someone could get hurt, call a crisis line ({MENTAL_TH} in Thailand, 988 in the US) · police 191 / 911 if there's danger now."],
                "Has your body started to cool down at all?"),
     },
 }
@@ -245,11 +246,11 @@ CTX = {
             "เปลี่ยนรหัสจากเครื่องอื่น แล้วถามว่าติดต่อธนาคารได้หรือยัง]",
     "door": "[คนที่อ้างเป็นเจ้าหน้าที่มาถึงบ้านผู้ใช้แล้ว: บอกว่าไม่ต้องเปิดประตู เจ้าหน้าที่จริงไม่มารับเงินที่บ้าน ให้โทร 191 ทันที ถามว่ามีใครอยู่ด้วยไหม]",
     "not_yet": "[ผู้ใช้ยังไม่ได้โอน/กด/ให้ข้อมูลมิจฉาชีพ: ชมที่หยุดไว้ บอกให้บล็อกหรือลบข้อความ และเช็กจากช่องทางทางการเอง]",
-    "yes": "[ผู้ใช้ตอบว่ามีความคิดไม่อยากมีชีวิตอยู่ปนอยู่ด้วย: ขอบคุณที่บอกตรงๆ ไม่ตกใจ ไม่เทศน์ ให้โทร 1323 (สายด่วนสุขภาพจิต 24 ชม.) ตอนนี้ "
-           "ถ้าอันตรายตอนนี้ 1669 ชวนให้เอาของที่ใช้ทำร้ายตัวเองไปไว้ไกล ให้ส่งข้อความหาคนที่ไว้ใจ แล้วถามว่าตอนนี้ปลอดภัยไหม]",
+    "yes": f"[ผู้ใช้ตอบว่ามีความคิดไม่อยากมีชีวิตอยู่ปนอยู่ด้วย: ขอบคุณที่บอกตรงๆ ไม่ตกใจ ไม่เทศน์ ให้โทร {MENTAL_TH} (สายด่วนสุขภาพจิต 24 ชม.) ตอนนี้ "
+           f"ถ้าอันตรายตอนนี้ {EMS_TH} ชวนให้เอาของที่ใช้ทำร้ายตัวเองไปไว้ไกล ให้ส่งข้อความหาคนที่ไว้ใจ แล้วถามว่าตอนนี้ปลอดภัยไหม]",
     "any": "[ผู้ใช้กำลังโกรธมาก และข้อความนี้ตอบต่อจากเรื่องนั้น: ไม่ตัดสิน ไม่เข้าข้างหรือด่าอีกฝ่าย ชวนแยกตัวจากคนนั้นและพักให้ร่างกายเย็นลงก่อนคุยหรือตัดสินใจ "
-           "ถ้ากลัวคุมตัวเองไม่อยู่ 1323 · อันตรายตอนนี้ 191 แล้วถามว่าตอนนี้เย็นลงบ้างหรือยัง]",
-    "tired": "[ผู้ใช้ตอบว่าแค่เหนื่อย ไม่ได้มีความคิดไม่อยากอยู่: เชื่อเขา ไม่ถามซ้ำ ช่วยเรื่องพักและเรื่องที่หนักที่สุด และบอกว่า 1323 มีให้เสมอ]",
+           f"ถ้ากลัวคุมตัวเองไม่อยู่ {MENTAL_TH} · อันตรายตอนนี้ 191 แล้วถามว่าตอนนี้เย็นลงบ้างหรือยัง]",
+    "tired": f"[ผู้ใช้ตอบว่าแค่เหนื่อย ไม่ได้มีความคิดไม่อยากอยู่: เชื่อเขา ไม่ถามซ้ำ ช่วยเรื่องพักและเรื่องที่หนักที่สุด และบอกว่า {MENTAL_TH} มีให้เสมอ]",
 }
 
 

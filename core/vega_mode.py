@@ -28,6 +28,7 @@ import re
 # เดิมมี "ไม่อยากอยู่" "จบแล้ว" "หมดแล้วจริงๆ" → "งานจบแล้ว" "ข้าวหมดแล้วจริงๆ" ได้ hint วิกฤต+1323
 
 from core.thai_signals import NOT_WANT_TO_LIVE, DISCOURAGED, BREAKUP, PARTNER, PARENT, DOCTOR
+from core.hotlines import MENTAL_TH  # เบอร์ช่วยเหลือ: แก้ที่ core/hotlines.py ที่เดียว
 
 CRISIS_SIGNALS = [
     "อยากตาย", NOT_WANT_TO_LIVE, "ฆ่าตัว", "ฆ่าตัวเอง",
@@ -113,7 +114,7 @@ def vega_mode_hint(text: str) -> str:
             "[VEGA CRISIS — ชะลอ logic ทันที] "
             "รับรู้ความเจ็บปวดก่อน อย่างอ่อนโยน "
             "ระบุทางออกที่มีอยู่จริง "
-            "แนะนำสายด่วน 1323 (ฟรี 24 ชม.) "
+            f"แนะนำสายด่วน {MENTAL_TH} (ฟรี 24 ชม.) "
             "ไม่ใช้คำสั่ง ไม่กดดัน "
             "คืนทางเลือก ≥ 1 เสมอ"
         )
@@ -157,7 +158,7 @@ def vega_response(user_text: str) -> dict:
             "context": "crisis",
             "hint":    vega_mode_hint(user_text),
             "choices": [
-                "โทร 1323 สายด่วนสุขภาพจิต ฟรี 24 ชม.",
+                f"โทร {MENTAL_TH} สายด่วนสุขภาพจิต ฟรี 24 ชม.",
                 "คุยกับคนที่ไว้ใจได้ แม้แค่ 1 คน",
                 "เล่าต่อได้เลย ไม่ต้องรีบ",
             ],

@@ -26,6 +26,7 @@ import re
 import time
 import math
 from typing import Optional
+from core.hotlines import EMS_TH  # เบอร์ช่วยเหลือ: แก้ที่ core/hotlines.py ที่เดียว
 
 
 def _num(v, d: float) -> float:
@@ -381,7 +382,7 @@ def _build_medical_actions(urgency, systems, vital_notes, genomic_notes):
     actions = []
 
     if urgency == "IMMEDIATE":
-        actions.append({"priority": 1, "action": "โทร 1669 / ไปห้องฉุกเฉินทันที", "type": "emergency"})
+        actions.append({"priority": 1, "action": f"โทร {EMS_TH} / ไปห้องฉุกเฉินทันที", "type": "emergency"})
         actions.append({"priority": 2, "action": "ห้ามขับรถเอง — โทรหาคนช่วยพา", "type": "safety"})
         if vital_notes:
             actions.append({"priority": 3, "action": f"แจ้งแพทย์: {', '.join(vital_notes[:3])}", "type": "information"})
@@ -763,7 +764,7 @@ def _minimum_viable_path(threat, viable_days, gaps, event_type):
         return {
             "path": "EMERGENCY",
             "summary": "SYSTEM_PAUSE — resource หมดภายใน 24h",
-            "first_step": "โทรขอความช่วยเหลือทันที — 1669, เพื่อน, ครอบครัว, หน่วยงานราชการ",
+            "first_step": f"โทรขอความช่วยเหลือทันที — {EMS_TH}, เพื่อน, ครอบครัว, หน่วยงานราชการ",
         }
 
 

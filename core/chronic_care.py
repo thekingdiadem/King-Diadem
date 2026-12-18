@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import math
 import re
+from core.hotlines import EMS_TH  # เบอร์ช่วยเหลือ: แก้ที่ core/hotlines.py ที่เดียว
 
 LANGS = ("th", "en", "es", "vi", "zh", "ko", "ja")
 _UMOL_PER_MGDL = 88.4                      # ครีเอตินีน: µmol/L ÷ 88.4 = mg/dL
@@ -388,7 +389,7 @@ T: dict[str, dict[str, str]] = {
         "ja": "血圧の目標：130/80 未満（耐えられれば上を 120 未満にする医師もいます）· 現在 {bp}",
     },
     "bp_crisis": {
-        "th": "ความดัน {bp} สูงระดับวิกฤต — ถ้ามีปวดหัวมาก เจ็บหน้าอก หายใจไม่อิ่ม ตามัว หรือแขนขาอ่อนแรง โทร 1669 ทันที ถ้าไม่มีอาการ นั่งพัก 5 นาทีแล้ววัดใหม่ และติดต่อหมอวันนี้",
+        "th": f"ความดัน {{bp}} สูงระดับวิกฤต — ถ้ามีปวดหัวมาก เจ็บหน้าอก หายใจไม่อิ่ม ตามัว หรือแขนขาอ่อนแรง โทร {EMS_TH} ทันที ถ้าไม่มีอาการ นั่งพัก 5 นาทีแล้ววัดใหม่ และติดต่อหมอวันนี้",
         "en": "Blood pressure {bp} is at crisis level — with severe headache, chest pain, breathlessness, blurred vision or weakness call emergency services now. Without symptoms, rest 5 minutes, recheck, and contact your doctor today.",
         "es": "Presión {bp} en nivel de crisis — con dolor de cabeza fuerte, dolor de pecho, falta de aire, visión borrosa o debilidad llama a emergencias ya. Sin síntomas, descansa 5 minutos, vuelve a medir y contacta a tu médico hoy.",
         "vi": "Huyết áp {bp} ở mức khủng hoảng — nếu đau đầu dữ dội, đau ngực, khó thở, mờ mắt hoặc yếu tay chân hãy gọi cấp cứu ngay. Không có triệu chứng thì nghỉ 5 phút, đo lại và liên hệ bác sĩ trong hôm nay.",
@@ -563,7 +564,7 @@ T: dict[str, dict[str, str]] = {
         "ja": "禁煙は腎機能の低下を遅らせ、心筋梗塞のリスクを大きく下げます。禁煙外来や相談窓口を活用してください。",
     },
     "red_flags": {
-        "th": "ไปโรงพยาบาลทันทีถ้ามี: ฉี่ไม่ออกหรือน้อยมาก · บวมแล้วนอนราบไม่ได้ · เจ็บหน้าอก · ใจสั่นแขนขาอ่อนแรง · สับสนหรือชัก · ความดัน 180/120 ขึ้นไปพร้อมอาการ · น้ำตาลต่ำจนเหงื่อแตกตัวสั่น — โทร 1669",
+        "th": f"ไปโรงพยาบาลทันทีถ้ามี: ฉี่ไม่ออกหรือน้อยมาก · บวมแล้วนอนราบไม่ได้ · เจ็บหน้าอก · ใจสั่นแขนขาอ่อนแรง · สับสนหรือชัก · ความดัน 180/120 ขึ้นไปพร้อมอาการ · น้ำตาลต่ำจนเหงื่อแตกตัวสั่น — โทร {EMS_TH}",
         "en": "Go to hospital now if: little or no urine · swelling and can't lie flat · chest pain · palpitations with weakness · confusion or seizure · blood pressure 180/120+ with symptoms · low sugar with sweating and shaking.",
         "es": "Ve al hospital ya si: poca o nada de orina · hinchazón y no puedes acostarte · dolor de pecho · palpitaciones con debilidad · confusión o convulsión · presión 180/120 o más con síntomas · azúcar baja con sudor y temblor.",
         "vi": "Đến bệnh viện ngay nếu: tiểu rất ít hoặc không tiểu · phù và không nằm được · đau ngực · hồi hộp kèm yếu tay chân · lú lẫn hoặc co giật · huyết áp từ 180/120 kèm triệu chứng · hạ đường huyết vã mồ hôi run rẩy.",

@@ -7,6 +7,7 @@ core/lang_signals.py — ภาษาอื่นนอกจากไทย (�
 และคำตอบตอนไม่มี AI เป็นภาษาไทยเสมอ
 """
 import re
+from core.hotlines import EMS_TH, MENTAL_TH  # เบอร์ช่วยเหลือ: แก้ที่ core/hotlines.py ที่เดียว
 
 LANGS = ("th", "en", "zh", "ja", "ko", "es")
 
@@ -346,15 +347,15 @@ FOOTER = {"en": "· Answered from the system's equations — no AI used", "zh": 
 # ผู้ใช้ส่วนใหญ่อยู่ในไทย (นักท่องเที่ยว นักเรียน แรงงาน) — เดิมคำตอบ 5 ภาษานี้ให้แค่เบอร์บ้านเกิด (911 · 110 · 119)
 # โทรจากไทยแล้วไม่ติด · 1155 ตำรวจท่องเที่ยวรับสายภาษาอังกฤษได้
 TH_NUMBERS = {
-    "en": "In Thailand: 1669 (medical emergency) · 191 (police) · 1323 (mental health, 24h) · 1155 (tourist police, English spoken).",
-    "zh": "在泰国：急救 1669 · 报警 191 · 心理援助 1323（24小时）· 旅游警察 1155（可讲英语）。",
-    "ja": "タイにいる場合：救急 1669・警察 191・心の相談 1323（24時間）・観光警察 1155（英語可）。",
-    "ko": "태국에 있다면: 응급 1669 · 경찰 191 · 정신건강 상담 1323(24시간) · 관광경찰 1155(영어 가능).",
-    "es": "En Tailandia: 1669 (emergencias médicas) · 191 (policía) · 1323 (salud mental, 24 h) · 1155 (policía turística, habla inglés).",
-    "vi": "Ở Thái Lan: 1669 (cấp cứu) · 191 (cảnh sát) · 1441 (lừa đảo trực tuyến) · 1155 (cảnh sát du lịch, nói tiếng Anh).",
+    "en": f"In Thailand: {EMS_TH} (medical emergency) · 191 (police) · {MENTAL_TH} (mental health, 24h) · 1155 (tourist police, English spoken).",
+    "zh": f"在泰国：急救 {EMS_TH} · 报警 191 · 心理援助 {MENTAL_TH}（24小时）· 旅游警察 1155（可讲英语）。",
+    "ja": f"タイにいる場合：救急 {EMS_TH}・警察 191・心の相談 {MENTAL_TH}（24時間）・観光警察 1155（英語可）。",
+    "ko": f"태국에 있다면: 응급 {EMS_TH} · 경찰 191 · 정신건강 상담 {MENTAL_TH}(24시간) · 관광경찰 1155(영어 가능).",
+    "es": f"En Tailandia: {EMS_TH} (emergencias médicas) · 191 (policía) · {MENTAL_TH} (salud mental, 24 h) · 1155 (policía turística, habla inglés).",
+    "vi": f"Ở Thái Lan: {EMS_TH} (cấp cứu) · 191 (cảnh sát) · 1441 (lừa đảo trực tuyến) · 1155 (cảnh sát du lịch, nói tiếng Anh).",
 }
 for _lg, _line in TH_NUMBERS.items():
-    if _lg in HELP and "1323" not in HELP[_lg]:
+    if _lg in HELP and MENTAL_TH not in HELP[_lg]:
         HELP[_lg] = _line + " " + HELP[_lg]
 
 def compose_intl(lang: str, crisis: bool, status: str, sign: str, footer: bool = True) -> str:

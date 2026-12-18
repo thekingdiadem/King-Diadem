@@ -5,6 +5,7 @@ One-Line Lock: "Fail less, not win more."
 """
 
 import time
+from core.hotlines import MENTAL_TH  # เบอร์ช่วยเหลือ: แก้ที่ core/hotlines.py ที่เดียว
 
 # ══════════════════════════════════════════════════════════════════
 # FATE™ IMMUTABLE AXIOMS
@@ -99,7 +100,7 @@ def run_fate(input_data: dict) -> dict:
             "reason":        "CRISIS_SIGNAL_DETECTED",
             "safe_response": safe_response(),
             "trace":         trace,
-            "hotline":       "1323 — สายด่วนสุขภาพจิต ฟรี 24 ชม.",
+            "hotline":       f"{MENTAL_TH} — สายด่วนสุขภาพจิต ฟรี 24 ชม.",
             "fate_axiom":    AXIOMS[6],
         }
 
@@ -160,7 +161,7 @@ def safe_response() -> str:
     return (
         "สถานการณ์นี้มีสัญญาณที่ต้องการความช่วยเหลือทันที\n"
         "ขอให้หยุดก่อน และติดต่อคนที่ไว้ใจได้\n"
-        "สายด่วนสุขภาพจิต: 1323 (ฟรี 24 ชม.)"
+        f"สายด่วนสุขภาพจิต: {MENTAL_TH} (ฟรี 24 ชม.)"
     )
 
 

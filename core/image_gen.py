@@ -8,6 +8,7 @@ from __future__ import annotations
 import base64
 import os
 import re
+from core.hotlines import EMS_TH, MENTAL_TH  # เบอร์ช่วยเหลือ: แก้ที่ core/hotlines.py ที่เดียว
 
 IMAGE_GEN_MODEL = os.getenv("IMAGE_GEN_MODEL", "gemini-2.5-flash-image").strip()
 MAX_PROMPT = 1000
@@ -43,10 +44,10 @@ def blocked(prompt: str):
         from core.kernel_voice import assess
         a = assess(p)
         if a.get("crisis") or "crisis" in (a.get("topics") or []):
-            return {"th": "ดูเหมือนกำลังเจอเรื่องหนักอยู่ — ถ้าไม่ปลอดภัย โทร 1323 (สุขภาพจิต 24 ชม.) หรือ 1669 ได้ทันทีนะคะ "
+            return {"th": f"ดูเหมือนกำลังเจอเรื่องหนักอยู่ — ถ้าไม่ปลอดภัย โทร {MENTAL_TH} (สุขภาพจิต 24 ชม.) หรือ {EMS_TH} ได้ทันทีนะคะ "
                           "หรือสลับไปโหมดปรึกษา แล้วเล่าให้ LYLA ฟังก็ได้ค่ะ",
                     "en": "It sounds like you're going through something heavy — if you're not safe, call local emergency "
-                          "services now (Thailand 1323 / 1669), or switch to Talk mode and tell LYLA."}
+                          f"services now (Thailand {MENTAL_TH} / {EMS_TH}), or switch to Talk mode and tell LYLA."}
     except Exception:
         pass
     return None

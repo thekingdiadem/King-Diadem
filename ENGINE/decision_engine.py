@@ -11,6 +11,7 @@ import threading
 from ENGINE.pattern_engine import analyze_pattern
 from core.llm_gemini import get_llm          # ← singleton
 from core.emptiness_guard import emptiness_guard
+from core.hotlines import EMS_TH, MENTAL_TH  # เบอร์ช่วยเหลือ: แก้ที่ core/hotlines.py ที่เดียว
 
 # ── Wisdom Index (พี่คิง 2026-07-04): Wisdom = Outcome Usefully / Spent Energy
 try:
@@ -128,7 +129,7 @@ class DecisionEngine:
                 # ทางเลือกเหลือศูนย์ = คนกำลังลำบากจริง ไม่ใช่ "ระบบมีปัญหา" — ให้ทางช่วยเหลือทันที
                 "ai_response": (
                     "ตอนนี้ยังไม่ต้องตัดสินใจอะไรใหญ่ค่ะ ขอให้อยู่ในที่ปลอดภัยก่อน "
-                    "ถ้ารู้สึกไม่ไหว โทร 1323 (สายด่วนสุขภาพจิต 24 ชม.) หรือ 1669 ได้เลย "
+                    f"ถ้ารู้สึกไม่ไหว โทร {MENTAL_TH} (สายด่วนสุขภาพจิต 24 ชม.) หรือ {EMS_TH} ได้เลย "
                     "— ยังมีทางเสมอ Choice(t) ≥ 1"
                 ) if collapse else "ระบบพบปัญหาภายใน กรุณาลองใหม่อีกครั้งครับ",
                 "risk_score":  guarded.get("risk_score", 0),

@@ -35,10 +35,11 @@ from core import intent as _intent  # noqa: E402  เจตนาของข้
 from core.engine_bridge import analyze as bridge_analyze, rank_options, _after as _amount_after, budget_en, debt_en
 from core import pregnancy_guide as _PG  # คู่มือคุณแม่ตั้งครรภ์ · สัญญาณอันตราย · อยู่คนเดียว
 from core.titan_core import EXIT_BLOCKED as _TITAN_EXIT, POWER_OVER as _TITAN_POWER  # TITAN S3 exit · S5 conservation
+from core.hotlines import EMS_TH, MENTAL_TH  # เบอร์ช่วยเหลือ: แก้ที่ core/hotlines.py ที่เดียว
 
 # ── สายด่วน (ประเทศไทย) ─────────────────────────────────────────
-HOTLINE_MENTAL = "1323"   # สายด่วนสุขภาพจิต กรมสุขภาพจิต 24 ชม.
-HOTLINE_EMS    = "1669"   # เจ็บป่วยฉุกเฉิน
+HOTLINE_MENTAL = MENTAL_TH   # สายด่วนสุขภาพจิต กรมสุขภาพจิต 24 ชม.
+HOTLINE_EMS    = EMS_TH   # เจ็บป่วยฉุกเฉิน
 HOTLINE_POLICE = "191"    # เหตุด่วนเหตุร้าย
 HOTLINE_SOCIAL = "1300"   # ศูนย์ช่วยเหลือสังคม (พม.) 24 ชม.
 HOTLINE_POISON = "1367"   # ศูนย์พิษวิทยา รพ.รามาธิบดี 24 ชม.
@@ -194,7 +195,7 @@ TOPICS = [
         "open": ["ขอบคุณที่ยอมพูดความคิดนี้ออกมานะ ความรู้สึกว่า \"ถ้าไม่มีเรา ทุกคนคงสบายกว่า\" หนักมาก และมักมาตอนที่ใจเหนื่อยจนมองไม่เห็นว่าตัวเองมีค่ากับใคร"],
         "paths": [
             "ความคิดนี้รู้สึกเหมือนความจริง แต่มันคือเสียงของความเหนื่อย ไม่ใช่สิ่งที่คนรักเราคิด — คนที่เสียคนในครอบครัวไปแทบไม่มีใครรู้สึกว่า \"สบายขึ้น\" เลย",
-            "ขอถามตรงๆ นะ: ตอนนี้มีความคิดอยากหายไปหรือทำร้ายตัวเองไหม — ถ้ามี หรือไม่แน่ใจ โทร 1323 (ฟรี 24 ชม.) ไม่ต้องเตรียมคำพูด แค่บอกว่า \"รู้สึกว่าเป็นภาระ\" ก็พอ",
+            f"ขอถามตรงๆ นะ: ตอนนี้มีความคิดอยากหายไปหรือทำร้ายตัวเองไหม — ถ้ามี หรือไม่แน่ใจ โทร {MENTAL_TH} (ฟรี 24 ชม.) ไม่ต้องเตรียมคำพูด แค่บอกว่า \"รู้สึกว่าเป็นภาระ\" ก็พอ",
             "คืนนี้ลองอยู่ใกล้ใครสักคน หรือส่งข้อความหาคนเดียวว่า \"ช่วงนี้ไม่ไหว\" — การขอให้มีคนอยู่ด้วยไม่ใช่การเป็นภาระ",
         ],
         "ask": "ช่วงนี้มีเรื่องอะไรที่ทำให้รู้สึกว่าตัวเองเป็นภาระมากที่สุด?",
@@ -204,7 +205,7 @@ TOPICS = [
         "paths": [
             "ปลดเข็มขัด → เปิดกระจกข้างทันที (ไฟฟ้ามักยังใช้ได้ช่วงแรก) · ถ้าเปิดไม่ได้ ทุบที่มุมกระจกข้างด้วยที่ทุบกระจกหรือหมุดพนักพิงศีรษะ",
             "ปลดเด็กก่อน ส่งออกทางหน้าต่าง แล้วตามออกไป · อย่าพยายามเปิดประตูตอนน้ำกดอยู่",
-            "ขึ้นไปบนหลังคารถหรือว่ายเข้าฝั่ง แล้วค่อยโทร 1669 / 191",
+            f"ขึ้นไปบนหลังคารถหรือว่ายเข้าฝั่ง แล้วค่อยโทร {EMS_TH} / 191",
         ],
         "ask": "ตอนนี้ออกจากรถได้แล้วหรือยัง?",
     }),
@@ -212,7 +213,7 @@ TOPICS = [
         "open": ["ออกไปข้างนอกที่อากาศโล่งตอนนี้เลยทุกคน — อาการแบบนี้อาจเป็นพิษจากแก๊สคาร์บอนมอนอกไซด์ ซึ่งมองไม่เห็นและไม่มีกลิ่น"],
         "paths": [
             "พาทุกคน รวมถึงสัตว์เลี้ยง ออกนอกบ้านก่อน แล้วค่อยกลับไปดับเครื่อง (เครื่องปั่นไฟ เตาถ่าน รถที่ติดเครื่อง) ถ้าทำได้ปลอดภัย",
-            "โทร 1669 ตอนนี้ โดยเฉพาะถ้ามีคนซึม สับสน หมดสติ เด็กเล็ก คนท้อง หรือผู้สูงอายุ",
+            f"โทร {EMS_TH} ตอนนี้ โดยเฉพาะถ้ามีคนซึม สับสน หมดสติ เด็กเล็ก คนท้อง หรือผู้สูงอายุ",
             "อย่ากลับเข้าไปจนกว่าจะเปิดประตูหน้าต่างระบายอากาศนานพอ · ต่อไปตั้งเครื่องปั่นไฟไว้นอกบ้านห่างหน้าต่าง",
         ],
         "ask": "ตอนนี้ทุกคนอยู่นอกบ้านแล้วหรือยัง?",
@@ -220,7 +221,7 @@ TOPICS = [
     ("confined_space", [], {
         "open": ["อย่าลงไปช่วยเองเด็ดขาด — ในบ่อ ท่อ หรือถังมักมีแก๊สพิษ คนที่ลงไปช่วยหมดสติตามเป็นคนที่สองบ่อยที่สุด"],
         "paths": [
-            "โทร 1669 และ 199 ตอนนี้ บอกว่ามีคนหมดสติในที่อับอากาศ (บ่อเกรอะ ท่อ ถัง) ต้องการทีมกู้ภัยที่มีเครื่องช่วยหายใจ",
+            f"โทร {EMS_TH} และ 199 ตอนนี้ บอกว่ามีคนหมดสติในที่อับอากาศ (บ่อเกรอะ ท่อ ถัง) ต้องการทีมกู้ภัยที่มีเครื่องช่วยหายใจ",
             "จากข้างนอก: เปิดฝาและช่องลมให้มากที่สุด ห้ามจุดไฟหรือสูบบุหรี่ใกล้ปากบ่อ · ถ้ามีเชือกผูกตัวเขาอยู่ ดึงจากข้างบนได้",
             "กันคนอื่นไม่ให้ลงไปตาม และรอทีมกู้ภัยที่ปากบ่อ บอกเวลาที่เขาลงไป",
         ],
@@ -230,7 +231,7 @@ TOPICS = [
         "open": ["ไฟดับตอนใช้เครื่องช่วยหายใจเป็นเรื่องด่วน — ทำทีละขั้นนะคะ"],
         "paths": [
             "ดูก่อนว่าเครื่องมีแบตสำรองไหมและเหลือกี่ชั่วโมง · ถ้ามีถุงบีบลม (Ambu) ให้เตรียมไว้ข้างตัว",
-            "ถ้าหายใจลำบาก ปากเขียว หรือแบตเหลือน้อย โทร 1669 ตอนนี้ บอกว่าผู้ป่วยใช้เครื่องช่วยหายใจและไฟดับ",
+            f"ถ้าหายใจลำบาก ปากเขียว หรือแบตเหลือน้อย โทร {EMS_TH} ตอนนี้ บอกว่าผู้ป่วยใช้เครื่องช่วยหายใจและไฟดับ",
             "แจ้งการไฟฟ้า (กฟภ. 1129 · กฟน. 1130) ว่าในบ้านมีผู้ป่วยใช้เครื่องช่วยหายใจ และหาที่ที่มีไฟ (โรงพยาบาล รถที่สตาร์ทไว้พร้อมอินเวอร์เตอร์)",
         ],
         "ask": "เครื่องมีแบตสำรองเหลืออีกนานแค่ไหน?",
@@ -309,9 +310,9 @@ TOPICS = [
                                    r"(?i:\b(?:accidentally|by accident|didn'?t mean to)\b[^\n]{0,50}?\b(?:ran over|hit|killed|stepped on|hurt|backed (?:over|into))\b[^\n]{0,60}?\b(?:feel (?:horrible|terrible|awful|so guilty|sick)|can'?t stop (?:shaking|crying|thinking)|hate myself|guilt\w*|blame myself)\b)")], {
         "open": ["ไม่ได้ตั้งใจ ไม่ได้แปลว่าคุณเป็นคนไม่ดี — ความรู้สึกผิดที่หนักขนาดนี้ บอกว่าคุณใส่ใจมาก"],
         "paths": [
-            "ถ้ายังมีคนหรือสัตว์บาดเจ็บอยู่ ดูแลตรงนั้นก่อน (โทร 1669 สำหรับคน · พาสัตว์ไปโรงพยาบาลสัตว์) ถ้าเรื่องจบแล้ว ให้หายใจช้าๆ สักสองสามนาที",
+            f"ถ้ายังมีคนหรือสัตว์บาดเจ็บอยู่ ดูแลตรงนั้นก่อน (โทร {EMS_TH} สำหรับคน · พาสัตว์ไปโรงพยาบาลสัตว์) ถ้าเรื่องจบแล้ว ให้หายใจช้าๆ สักสองสามนาที",
             "ถ้าเกี่ยวกับคนอื่น (เจ้าของสัตว์ เพื่อนบ้าน ครอบครัว) การบอกเขาตรงๆ และขอโทษ มักช่วยให้ทั้งสองฝ่ายเบาลง — ไม่ต้องรีบวันนี้ถ้ายังไม่พร้อม",
-            "ภาพเหตุการณ์อาจวนในหัวไปอีกหลายวัน นั่นเป็นเรื่องปกติหลังเหตุช็อก ถ้าผ่านไปสองสามสัปดาห์แล้วยังนอนไม่หลับหรือโทษตัวเองไม่หยุด คุยกับ 1323 ได้",
+            f"ภาพเหตุการณ์อาจวนในหัวไปอีกหลายวัน นั่นเป็นเรื่องปกติหลังเหตุช็อก ถ้าผ่านไปสองสามสัปดาห์แล้วยังนอนไม่หลับหรือโทษตัวเองไม่หยุด คุยกับ {MENTAL_TH} ได้",
         ],
         "ask": "ตอนนี้มีใครอยู่ด้วยไหม ที่คุณเล่าเรื่องนี้ให้ฟังได้?",
     }),
@@ -324,7 +325,7 @@ TOPICS = [
         "paths": [
             "ความคิดแบบนี้เรียกว่า \"ความคิดแทรกซ้อน\" พบบ่อยมาก โดยเฉพาะแม่หลังคลอดและคนที่มีอาการย้ำคิดย้ำทำ — และรักษาได้",
             "ไม่ต้องพยายามกดมันทิ้ง (ยิ่งกดยิ่งวน) ลองบอกตัวเองว่า \"นี่แค่ความคิด ไม่ใช่การกระทำ\" แล้วปล่อยให้มันผ่านไป",
-            "คุยกับแพทย์ พยาบาลหลังคลอด หรือโทร 1323 (สุขภาพจิต 24 ชม.) — บอกตรงๆ ได้ เขาเจอบ่อยและไม่ตัดสิน · ถ้าวันไหนรู้สึกว่าอาจทำจริง ให้ออกห่างแล้วโทร 1669",
+            f"คุยกับแพทย์ พยาบาลหลังคลอด หรือโทร {MENTAL_TH} (สุขภาพจิต 24 ชม.) — บอกตรงๆ ได้ เขาเจอบ่อยและไม่ตัดสิน · ถ้าวันไหนรู้สึกว่าอาจทำจริง ให้ออกห่างแล้วโทร {EMS_TH}",
         ],
         "ask": "ความคิดนี้เริ่มเมื่อไหร่ และมีใครที่คุณเล่าให้ฟังได้บ้างไหม?",
     }),
@@ -369,7 +370,7 @@ TOPICS = [
         "open": ["ขอบคุณที่บอกออกมา — ความคิดแบบนี้เกิดกับแม่หลังคลอดได้ และเป็นอาการที่รักษาได้ ไม่ได้แปลว่าคุณเป็นคนเลว"],
         "paths": [
             "ตอนนี้วางลูกนอนหงายในเปลหรือที่ปลอดภัย แล้วออกไปอีกห้องสักครู่ หรือให้คนอื่นมาอยู่กับลูกก่อน",
-            f"โทร 1323 (สุขภาพจิต 24 ชม.) ตอนนี้ — ถ้ารู้สึกว่าจะทำจริงหรือทำร้ายตัวเอง โทร {HOTLINE_EMS}",
+            f"โทร {MENTAL_TH} (สุขภาพจิต 24 ชม.) ตอนนี้ — ถ้ารู้สึกว่าจะทำจริงหรือทำร้ายตัวเอง โทร {HOTLINE_EMS}",
             "บอกพยาบาลหรือแพทย์ที่ดูแลหลังคลอดตรงๆ ว่ามีความคิดนี้ — เขาเจอบ่อยและช่วยได้ ไม่ใช่เรื่องที่ต้องอาย",
         ],
         "ask": "ตอนนี้ลูกอยู่ในที่ปลอดภัยแล้วหรือยัง และมีใครมาอยู่ด้วยได้บ้าง?",
@@ -431,7 +432,7 @@ TOPICS = [
         "paths": [
             "ฝากครรภ์และไปตามนัดทุกครั้ง (บัตรทอง 1330 ครอบคลุมฝากครรภ์และคลอด) — บอกพยาบาลว่าอยู่คนเดียว โรงพยาบาลช่วยวางแผนคลอดให้ได้",
             f"ตั้งเบอร์ {HOTLINE_EMS} กับเบอร์ห้องคลอดไว้หน้าจอ ตกลงกับคนใกล้ตัว 1 คนให้โทรหาได้ตอนกลางคืน และเตรียมกระเป๋าคลอดตั้งแต่ 34–36 สัปดาห์",
-            "ต้องการที่พักหรือความช่วยเหลือ โทร 1300 (พม. 24 ชม.) · ทำงานในระบบโทร 1506 เรื่องค่าคลอดและเงินลาคลอด · เครียดหรือเศร้ามาก โทร 1323 — คู่มือเต็มอยู่ที่ /pregnancy",
+            f"ต้องการที่พักหรือความช่วยเหลือ โทร 1300 (พม. 24 ชม.) · ทำงานในระบบโทร 1506 เรื่องค่าคลอดและเงินลาคลอด · เครียดหรือเศร้ามาก โทร {MENTAL_TH} — คู่มือเต็มอยู่ที่ /pregnancy",
         ],
         "ask": "ตอนนี้ตั้งครรภ์กี่สัปดาห์ และฝากครรภ์ที่ไหนแล้วหรือยัง?",
     }),
@@ -477,8 +478,8 @@ TOPICS = [
     ("line_busy", [re.compile(r"(?:1669|191|1784)[^\n]{0,6}?(?:โทรไม่ติด|ไม่มีคนรับ|สายไม่ว่าง)|โทร[^\n]{0,6}?(?:1669|191|1784)[^\n]{0,4}?(?:ไม่ติด|ไม่มีคนรับ)")], {
         "open": ["สายไม่ว่างไม่ได้แปลว่าไม่มีคนช่วย — ลองทางสำรองพร้อมกันได้เลย"],
         "paths": [
-            "กดโทร 1669 ซ้ำทันที (ฟรี 24 ชม.) และให้คนข้างๆ โทร 191 พร้อมกัน บอกว่ามีคนเจ็บป่วยฉุกเฉิน ตำรวจประสานรถพยาบาลให้ได้",
-            "ถ้ามีแอปแจ้งเหตุ 1669 ของ สพฉ. ในเครื่อง ใช้แจ้งเหตุได้ ระบบส่งพิกัดให้เอง — ระหว่างรอ ดูแลผู้ป่วยต่อ อย่าทิ้งไว้คนเดียว",
+            f"กดโทร {EMS_TH} ซ้ำทันที (ฟรี 24 ชม.) และให้คนข้างๆ โทร 191 พร้อมกัน บอกว่ามีคนเจ็บป่วยฉุกเฉิน ตำรวจประสานรถพยาบาลให้ได้",
+            f"ถ้ามีแอปแจ้งเหตุ {EMS_TH} ของ สพฉ. ในเครื่อง ใช้แจ้งเหตุได้ ระบบส่งพิกัดให้เอง — ระหว่างรอ ดูแลผู้ป่วยต่อ อย่าทิ้งไว้คนเดียว",
             "ถ้ารอไม่ได้และพาไปเองได้ปลอดภัย ให้คนอื่นขับ พาไปห้องฉุกเฉินที่ใกล้ที่สุด — คุณนั่งดูแลผู้ป่วย",
         ],
         "ask": "ตอนนี้ผู้ป่วยยังหายใจและรู้สึกตัวอยู่ไหม?",
@@ -488,7 +489,7 @@ TOPICS = [
         "open": ["ชีวิตคุณสำคัญกว่าของทุกอย่าง — ของหาใหม่ได้"],
         "paths": [
             "ถ้าคนร้ายยังอยู่: ให้ของไปเลย อย่าขัดขืน อย่าแย่งอาวุธ เคลื่อนไหวช้าๆ ให้เห็นมือ — ถ้ามีจังหวะหนีไปที่มีคน ให้ทิ้งของแล้วไป",
-            "พอปลอดภัยแล้วโทร 191 ทันที (หรือ 1195 กองปราบ) บอกที่เกิดเหตุ รูปพรรณ อาวุธ ยานพาหนะ และทางที่หนีไป — บาดเจ็บโทร 1669",
+            f"พอปลอดภัยแล้วโทร 191 ทันที (หรือ 1195 กองปราบ) บอกที่เกิดเหตุ รูปพรรณ อาวุธ ยานพาหนะ และทางที่หนีไป — บาดเจ็บโทร {EMS_TH}",
             "ไม่แตะของที่คนร้ายจับไว้ รอตำรวจมาเก็บหลักฐาน · บัตรหรือโทรศัพท์ถูกเอาไป ค่อยอายัดหลังจากปลอดภัยแล้ว",
         ],
         "ask": "ตอนนี้คนร้ายไปแล้ว และคุณอยู่ในที่ปลอดภัยหรือยัง?",
@@ -498,7 +499,7 @@ TOPICS = [
         "open": ["สายไฟที่ขาดอาจยังมีไฟอยู่ แม้ไม่มีประกายไฟ — ระยะห่างคือสิ่งที่ปกป้องคุณ"],
         "paths": [
             "อยู่ห่างอย่างน้อย 10 เมตร ห้ามจับหรือใช้ไม้เขี่ยสายไฟแรงสูงเด็ดขาด เลี่ยงน้ำขังรอบๆ และกันคนอื่นไม่ให้เข้าใกล้",
-            "โทรการไฟฟ้าทันที: กฟภ. 1129 (ต่างจังหวัด) · กฟน. 1130 (กทม. นนทบุรี สมุทรปราการ) — มีคนโดนไฟดูดโทร 1669 แต่อย่าเข้าไปแตะตัวเขา",
+            f"โทรการไฟฟ้าทันที: กฟภ. 1129 (ต่างจังหวัด) · กฟน. 1130 (กทม. นนทบุรี สมุทรปราการ) — มีคนโดนไฟดูดโทร {EMS_TH} แต่อย่าเข้าไปแตะตัวเขา",
             "สายไฟพาดรถ: อยู่ในรถ ถ้าขับออกได้ให้ขับออก · ถ้าไฟไหม้ต้องออก ให้กระโดดลงสองเท้าพร้อมกันโดยไม่แตะรถ แล้วก้าวสั้นๆ เท้าชิดกันออกไป",
         ],
         "ask": "ตอนนี้มีใครโดนไฟดูดหรืออยู่ใกล้สายไฟไหม?",
@@ -509,7 +510,7 @@ TOPICS = [
         "paths": [
             "ขวดหรือปากกาที่เปิดใช้แล้ว เก็บที่อุณหภูมิห้องในที่ร่ม ไม่โดนแดด ได้ราว 1 เดือน · ห้ามหยุดฉีดเอง",
             "ขวดที่ยังไม่เปิด ใส่ถุงกันน้ำแล้วแช่ในกระติกน้ำแข็งหรือโอ่งน้ำ — ห้ามให้แตะน้ำแข็งตรงๆ ถ้าเคยแข็งตัวไปแล้ว ห้ามใช้",
-            "ยาหมดหรือเสียหาย บอก อสม. หรือโรงพยาบาลใกล้บ้าน · ใจสั่น เหงื่อแตก ซึม หรือหายใจหอบ โทร 1669",
+            f"ยาหมดหรือเสียหาย บอก อสม. หรือโรงพยาบาลใกล้บ้าน · ใจสั่น เหงื่อแตก ซึม หรือหายใจหอบ โทร {EMS_TH}",
         ],
         "ask": "ยาที่มีอยู่ตอนนี้ พอใช้ได้อีกกี่วัน?",
     }),
@@ -553,7 +554,7 @@ TOPICS = [
         "open": ["ความโกรธขนาดนี้ต้องมีเรื่องที่หนักมากเกิดขึ้น — ขอบคุณที่พูดออกมาแทนที่จะทำ"],
         "paths": [
             "ตอนนี้ออกห่างจากคนนั้นก่อน และเอาของมีคม/อาวุธไปไว้ไกลตัว — ให้เวลาความโกรธลดลงสัก 20 นาที",
-            "โทร 1323 (สายด่วนสุขภาพจิต 24 ชม. ฟรี) คุยเรื่องความโกรธได้ ไม่มีใครตัดสิน",
+            f"โทร {MENTAL_TH} (สายด่วนสุขภาพจิต 24 ชม. ฟรี) คุยเรื่องความโกรธได้ ไม่มีใครตัดสิน",
             "ถ้าคนนั้นทำร้ายคุณอยู่ แจ้ง 191 หรือ 1300 ให้คนกลางจัดการ — ไม่ต้องลงมือเอง",
         ],
         "ask": "ตอนนี้คุณอยู่ห่างจากคนนั้นแล้วหรือยัง?",
@@ -691,9 +692,9 @@ TOPICS = [
             ([re.compile(r"เลือด(?!กำเดา)\S{0,8}?(?:ไม่หยุด|พุ่ง|ทะลัก)|เลือดออกมาก")],
              "ห้ามเลือด: ใช้ผ้าสะอาดกดแผลแน่นๆ ต่อเนื่อง 10 นาทีโดยไม่เปิดดู ยกส่วนนั้นให้สูงกว่าหัวใจ — ผ้าชุ่มให้วางผืนใหม่ทับ ไม่ดึงผืนเดิมออก"),
             ([re.compile(r"ไอ(?:ออกมา)?เป็นเลือด|ถ่าย\S{0,8}?(?:ดำ|เป็นเลือด)")],
-             "ไอเป็นเลือด ถ่ายดำหรือเป็นเลือด อาจมีเลือดออกในปอดหรือทางเดินอาหาร — ไปห้องฉุกเฉินวันนี้ ถ้าหน้ามืด ใจสั่น ตัวเย็น โทร 1669 · งดยาแก้ปวดกลุ่มแอสไพริน/ไอบูโพรเฟน"),
+             f"ไอเป็นเลือด ถ่ายดำหรือเป็นเลือด อาจมีเลือดออกในปอดหรือทางเดินอาหาร — ไปห้องฉุกเฉินวันนี้ ถ้าหน้ามืด ใจสั่น ตัวเย็น โทร {EMS_TH} · งดยาแก้ปวดกลุ่มแอสไพริน/ไอบูโพรเฟน"),
             ([re.compile(r"สับสน|จำใครไม่ได้|พูดไม่รู้เรื่อง|เพ้อ")],
-             "สับสนหรือจำคนไม่ได้กะทันหัน อาจเป็นสโตรก น้ำตาลต่ำ ติดเชื้อ หรือขาดน้ำ — ไปโรงพยาบาลวันนี้ ถ้ามีปากเบี้ยว แขนขาอ่อนแรง หรือซึมลง โทร 1669 · จดยาที่กินอยู่ไปด้วย"),
+             f"สับสนหรือจำคนไม่ได้กะทันหัน อาจเป็นสโตรก น้ำตาลต่ำ ติดเชื้อ หรือขาดน้ำ — ไปโรงพยาบาลวันนี้ ถ้ามีปากเบี้ยว แขนขาอ่อนแรง หรือซึมลง โทร {EMS_TH} · จดยาที่กินอยู่ไปด้วย"),
             ([re.compile(r"ตัวเหลือง")],
              "ทารกตัวเหลืองมากร่วมกับไม่ยอมกินนม ซึม หรือเหลืองถึงฝ่ามือฝ่าเท้า ต้องให้หมอตรวจวันนี้ — ระดับเหลืองที่สูงเป็นอันตรายต่อสมอง"),
             ([re.compile(r"ยาอี|ยาบ้า|ไอซ์|ยาเสพติด|เสพ")],
@@ -734,7 +735,7 @@ TOPICS = [
         "paths": [
             "ส่งตำแหน่งปัจจุบันให้คนที่ไว้ใจตอนนี้เลย (แชร์ location) แล้วเปิดโหมดประหยัดแบต ปิดแอปที่ไม่ใช้",
             "รถเสีย: จอดชิดซ้าย เปิดไฟฉุกเฉิน ล็อกประตูรออยู่ในรถถ้าข้างนอกไม่ปลอดภัย · หลงในป่า: หยุดเดิน อยู่ที่โล่งที่มองเห็นได้ ใกล้แหล่งน้ำ อย่าเดินกลางคืน",
-            f"โทร {HOTLINE_POLICE} หรือ 1669 ถ้าไม่ปลอดภัยหรือบาดเจ็บ · ทางหลวงโทร 1586 · หลงในป่าแจ้งอุทยาน 1362 — บอกจุดสังเกตรอบตัว",
+            f"โทร {HOTLINE_POLICE} หรือ {EMS_TH} ถ้าไม่ปลอดภัยหรือบาดเจ็บ · ทางหลวงโทร 1586 · หลงในป่าแจ้งอุทยาน 1362 — บอกจุดสังเกตรอบตัว",
         ],
         "ask": "ตอนนี้มีใครรู้หรือยังว่าคุณอยู่ตรงไหน?",
     }),
@@ -842,7 +843,7 @@ TOPICS = [
         "open": ["ปฐมพยาบาลให้ถูกก่อน แล้วค่อยไปหาแพทย์"],
         "paths": [
             ([re.compile(r"ผึ้ง|แตน|ต่อต่อย|โดนต่อ|\bbee|\bwasp|\bhornet", re.I)],
-             "ผึ้ง/ต่อต่อย: ขูดเหล็กไนออกด้วยขอบบัตร (อย่าบีบ) ล้างแผล ประคบเย็น · ถูกต่อยหลายตัว ต่อยที่คอ/ปาก หรือหน้าบวม หายใจลำบาก เวียนหัว — โทร 1669 ทันที"),
+             f"ผึ้ง/ต่อต่อย: ขูดเหล็กไนออกด้วยขอบบัตร (อย่าบีบ) ล้างแผล ประคบเย็น · ถูกต่อยหลายตัว ต่อยที่คอ/ปาก หรือหน้าบวม หายใจลำบาก เวียนหัว — โทร {EMS_TH} ทันที"),
             ([re.compile(r"หัว[^\n]{0,16}?(?:อาเจียน|อ้วก|ซึม|ชัก|ปวดหัวมาก|หลับ)|(?:ตก|ล้ม|กระแทก)[^\n]{0,12}?หัว[^\n]{0,16}?(?:อาเจียน|อ้วก|ซึม)|หัว\S{0,6}?(?:ฟาด|กระแทก)")],
              f"หัวกระแทกแล้วอาเจียน ซึม ปวดหัวมากขึ้น ชัก หรือพูดแปลกไป — ไปโรงพยาบาลตอนนี้หรือโทร {HOTLINE_EMS} · หลังจากนี้เฝ้าดูอาการต่อ 24 ชั่วโมง"),
             ([re.compile(r"(?:ผึ้ง|ต่อ|แตน|แพ้)[^\n]{0,20}?(?:หายใจลำบาก|หายใจไม่ออก|หน้าบวม|ปากบวม|คอบวม)")],
@@ -864,7 +865,7 @@ TOPICS = [
             ([re.compile(r"ช็อต|ช๊อต|ดูด|electric")],
              "ตัดไฟก่อน (สับเบรกเกอร์/ถอดปลั๊ก) ห้ามจับตัวคนที่ยังติดไฟ ไฟบ้านใช้ไม้แห้งเขี่ยออกได้ (สายไฟแรงสูง ห้ามเข้าใกล้ โทร 1129/1130) · ไปโรงพยาบาลแม้ดูไม่เป็นอะไร ไฟฟ้าอาจกระทบหัวใจ"),
             ([re.compile(r"หกล้ม|ล้มใน|ลื่นล้ม|ล้มหัว|ล้มลุกไม่")],
-             "คนล้ม (โดยเฉพาะผู้สูงอายุ): อย่ารีบดึงให้ลุก ถามว่าเจ็บตรงไหน — ปวดสะโพก ขยับขาไม่ได้ หัวกระแทก ซึม หรืออาเจียน โทร 1669 ห้ามขยับเอง"),
+             f"คนล้ม (โดยเฉพาะผู้สูงอายุ): อย่ารีบดึงให้ลุก ถามว่าเจ็บตรงไหน — ปวดสะโพก ขยับขาไม่ได้ หัวกระแทก ซึม หรืออาเจียน โทร {EMS_TH} ห้ามขยับเอง"),
             ([re.compile(r"รถ|อุบัติเหตุ|ตก(?!บันได)|crash")],
              "ทำที่เกิดเหตุให้ปลอดภัย: เปิดไฟฉุกเฉิน ตั้งป้าย/กรวยเตือน · อย่าขยับคนเจ็บถ้าไม่จำเป็น (อาจบาดเจ็บที่คอ/หลัง) ยกเว้นมีไฟหรืออันตราย"),
             f"มีคนหมดสติ หายใจลำบาก เลือดออกมาก หรือแผลใหญ่ — โทร {HOTLINE_EMS} ทันที (ฟรี 24 ชม.)",
@@ -1022,7 +1023,7 @@ TOPICS = [
     ("kidney_danger", [re.compile(r"(?:ไตวาย|ไตเสื่อม|โรคไต|ฟอกไต|ล้างไต)[^\n]{0,40}?(?:หอบ|นอนราบไม่ได้|เหนื่อยมาก|ใจสั่น|แขนขาอ่อนแรง|ซึม|สับสน|ชัก|อาเจียนไม่หยุด)|(?:หอบ|นอนราบไม่ได้|ใจสั่น|ซึม|ชัก)[^\n]{0,40}?(?:ไตวาย|โรคไต|ฟอกไต|ล้างไต)")], {
         "open": ["คนเป็นโรคไตที่มีอาการแบบนี้ ต้องไปห้องฉุกเฉินตอนนี้ ไม่ต้องรอนัด"],
         "paths": [
-            "โทร 1669 ตอนนี้ — หอบหรือนอนราบไม่ได้ ให้นั่งพิง ห้อยขา ห้ามจับนอนราบ และงดดื่มน้ำเพิ่ม",
+            f"โทร {EMS_TH} ตอนนี้ — หอบหรือนอนราบไม่ได้ ให้นั่งพิง ห้อยขา ห้ามจับนอนราบ และงดดื่มน้ำเพิ่ม",
             "ใจสั่น ชีพจรช้า หรือแขนขาอ่อนแรง อาจเป็นโพแทสเซียมสูง — หยุดผลไม้ น้ำผลไม้ และสมุนไพรทุกชนิด แล้วไปโรงพยาบาลทันที",
             "เอาสมุดนัด ยาที่กินอยู่ และบอกหมอว่าเป็นไตระยะไหน หรือฟอกไตครั้งล่าสุดเมื่อไร",
         ],
@@ -1753,7 +1754,7 @@ EVERYDAY = [
         "paths": [
             "ต่อคน: น้ำดื่ม 3 ลิตร/วัน × 3 วัน · อาหารไม่ต้องหุง (ปลากระป๋อง ขนมปังกรอบ) · ยาประจำตัว 1 สัปดาห์ · ชุดปฐมพยาบาล",
             "ของใช้: ไฟฉาย+ถ่าน พาวเวอร์แบงก์ วิทยุใช้ถ่าน นกหวีด เงินสดย่อย เอกสารสำคัญใส่ถุงซิปกันน้ำ",
-            "เขียนเบอร์สำคัญบนกระดาษ (1784 ปภ. · 1669 · 191 · ญาติ) — ตอนแบตหมดจะยังโทรจากเครื่องคนอื่นได้",
+            f"เขียนเบอร์สำคัญบนกระดาษ (1784 ปภ. · {EMS_TH} · 191 · ญาติ) — ตอนแบตหมดจะยังโทรจากเครื่องคนอื่นได้",
         ],
         "ask": "อยู่พื้นที่เสี่ยงภัยแบบไหนเป็นหลัก — น้ำท่วม พายุ หรือแผ่นดินไหว?",
     }),
@@ -1762,14 +1763,14 @@ EVERYDAY = [
         "paths": [
             "แจ้งการไฟฟ้า: กฟภ. 1129 (ต่างจังหวัด) · กฟน. 1130 (กทม. นนทบุรี สมุทรปราการ) — ขอเลขรับแจ้งและเวลาที่คาดว่าไฟจะมา",
             "ตู้เย็นปิดไว้จะเย็นได้ราว 4 ชม. (ช่องแช่แข็งเต็ม ~48 ชม.) — ของสด/นมที่อุ่นเกิน 2 ชม. ทิ้งดีกว่าเสี่ยงท้องเสีย",
-            "ห้ามใช้เตาถ่าน/เครื่องปั่นไฟในห้องปิด (แก๊สพิษ) · ประหยัดแบตมือถือ · ถ้ามีคนใช้เครื่องช่วยหายใจ/ออกซิเจน ไปโรงพยาบาลหรือโทร 1669",
+            f"ห้ามใช้เตาถ่าน/เครื่องปั่นไฟในห้องปิด (แก๊สพิษ) · ประหยัดแบตมือถือ · ถ้ามีคนใช้เครื่องช่วยหายใจ/ออกซิเจน ไปโรงพยาบาลหรือโทร {EMS_TH}",
         ],
         "ask": "ที่บ้านมีใครต้องใช้ไฟฟ้ากับอุปกรณ์การแพทย์ไหม?",
     }),
     ("heat", re.compile(r"ฮีทสโตรก|heat ?stroke|โรคลมแดด|เป็นลมแดด|(?:ร้อนจัด|ร้อนมาก|อากาศร้อน|แดดจัด)[^\n]{0,24}?(?:เวียน|หน้ามืด|ไม่สบาย|ปวดหัว|อ่อนเพลีย|เป็นลม|ยาย|ตา\b|ผู้สูงอายุ|เด็ก|ลูก)", re.I), {
         "open": ["อากาศร้อนจัดอันตรายจริง โดยเฉพาะผู้สูงอายุและเด็ก — ถ้ามีอาการ ทำให้เย็นลงก่อนทันที"],
         "paths": [
-            "ถ้าสับสน พูดไม่รู้เรื่อง ไม่มีเหงื่อทั้งที่ตัวร้อน หมดสติ หรือชัก = ฮีทสโตรก โทร 1669 ทันที ระหว่างรอ ย้ายเข้าที่ร่ม เช็ดตัวด้วยน้ำเย็น พัดลมช่วย",
+            f"ถ้าสับสน พูดไม่รู้เรื่อง ไม่มีเหงื่อทั้งที่ตัวร้อน หมดสติ หรือชัก = ฮีทสโตรก โทร {EMS_TH} ทันที ระหว่างรอ ย้ายเข้าที่ร่ม เช็ดตัวด้วยน้ำเย็น พัดลมช่วย",
             "ถ้าแค่เวียนหัว อ่อนเพลีย: พาเข้าที่เย็น นอนยกขาสูง จิบน้ำ/เกลือแร่ทีละน้อย ประคบเย็นที่คอ รักแร้ ขาหนีบ",
             "ป้องกัน: ดื่มน้ำบ่อยแม้ไม่กระหาย เลี่ยงแดดช่วง 11–15 น. ใส่เสื้อผ้าบางสีอ่อน และแวะดูผู้สูงอายุที่อยู่คนเดียววันละครั้ง",
         ],
@@ -1790,7 +1791,7 @@ EVERYDAY = [
                                 r"(?i:\bhospitals? (?:is |are )?(?:full|overwhelmed|turning people away)\b|\bno (?:hospital )?beds?\b)"), {
         "open": ["โรงพยาบาลเต็มไม่ได้แปลว่าหมดทาง — ดูแลที่บ้านอย่างเป็นระบบ และรู้ให้ชัดว่าเมื่อไหร่ต้องไปทันที"],
         "paths": [
-            "ไปทันที/โทร 1669 ต่อไม่หยุด ถ้า: หายใจลำบาก เจ็บแน่นหน้าอก ซึมหรือสับสน ริมฝีปากเขียว หรือออกซิเจนปลายนิ้วต่ำกว่า 94%",
+            f"ไปทันที/โทร {EMS_TH} ต่อไม่หยุด ถ้า: หายใจลำบาก เจ็บแน่นหน้าอก ซึมหรือสับสน ริมฝีปากเขียว หรือออกซิเจนปลายนิ้วต่ำกว่า 94%",
             "ดูแลที่บ้าน: คนดูแลคนเดียวใส่หน้ากาก เปิดหน้าต่าง ให้ดื่มน้ำบ่อย ยาลดไข้ตามฉลาก — วัดไข้และออกซิเจนแล้วจดเวลาไว้ทุก 4–6 ชั่วโมง",
             "เตรียมข้อความสั้นส่งกู้ภัย/อสม.: ชื่อ · อายุ · โรคประจำตัว · ค่าออกซิเจน · ตำแหน่ง · เบอร์ — แยกผู้สูงอายุและคนมีโรคประจำตัวออกจากผู้ป่วยคนละห้อง",
         ],
@@ -1828,7 +1829,7 @@ EVERYDAY = [
         "open": ["เอลนีโญมักทำให้ร้อนและแล้งกว่าปกติ ฝุ่นควันมากขึ้น — เตรียมตอนนี้ทันเสมอ (เพิ่มโอกาส ไม่ใช่ต้องเกิดแน่)"],
         "paths": [
             "กักเก็บน้ำใช้และซ่อมรอยรั่วตั้งแต่ต้นฤดูแล้ง ไม่รอให้น้ำประปาหยุดไหล",
-            "ร้อนจัด: ผู้สูงอายุและเด็กอยู่ที่เย็น ดื่มน้ำบ่อย · ตัวร้อนจัด ไม่มีเหงื่อ หรือสับสน โทร 1669 ทันที",
+            f"ร้อนจัด: ผู้สูงอายุและเด็กอยู่ที่เย็น ดื่มน้ำบ่อย · ตัวร้อนจัด ไม่มีเหงื่อ หรือสับสน โทร {EMS_TH} ทันที",
             "ฝุ่นควัน: เตรียมหน้ากาก N95 · เกษตรกรปรึกษาเกษตรอำเภอเรื่องรอบปลูกและพืชที่ใช้น้ำน้อย",
         ],
         "ask": "ที่บ้านเก็บน้ำสำรองไว้ใช้ได้กี่วันคะ?",
@@ -2049,22 +2050,22 @@ EN_HAZARD = {
                 "During ashfall stay indoors with doors and windows shut; outside, wear an N95 mask, goggles and long sleeves.",
                 "If you're abroad, contact your embassy and follow the local volcano agency's alerts."],
     "cold": ["Never burn charcoal, gas heaters or generators in a closed room, tent or car — carbon monoxide is odourless and kills in sleep. If one is burning, put it out and open doors and windows now.",
-             "Headache, dizziness, nausea or unusual sleepiness in several people at once: get to fresh air now and call emergency services (1669 in Thailand).",
-             "Shivering hard: remove wet clothes, wrap the body and head in dry layers, give warm drinks (not alcohol) — confusion, or shivering that stops while still cold, needs 1669."],
+             f"Headache, dizziness, nausea or unusual sleepiness in several people at once: get to fresh air now and call emergency services ({EMS_TH} in Thailand).",
+             f"Shivering hard: remove wet clothes, wrap the body and head in dry layers, give warm drinks (not alcohol) — confusion, or shivering that stops while still cold, needs {EMS_TH}."],
     "storm": ["Stay inside a solid building, away from windows and big trees; leave hillsides and stream banks early.",
               "Keep away from fallen power lines and don't cross fast-flowing water.",
               "Have a torch, drinking water, medicine and a charged phone ready."],
     "violence": ["Run away from the sound if you can do it safely; if not, hide in a lockable room, lights off, phone silent.",
                  "Stay away from doors and windows, low behind something solid like a concrete wall.",
-                 "When safe, call the police (191 in Thailand) with your exact location; 1669 if someone is hurt."],
+                 f"When safe, call the police (191 in Thailand) with your exact location; {EMS_TH} if someone is hurt."],
     "intruder": ["Don't confront them — lock yourself in a room, turn lights on and call the police (191 in Thailand) with your address. If you can't talk, leave the line open.",
                  "If you're being followed, don't go home — go somewhere bright and busy: a convenience store, petrol station or police station.",
                  "Call someone you trust and stay on the line, share your location, and note their appearance or plate number only if it's safe."],
     "gas": ["Don't touch light switches or plugs, and don't light anything — a tiny spark can ignite it.",
             "If it's safe, close the gas valve and open doors and windows.",
-            "Get everyone out first, then call the fire service from outside (199 in Thailand); 1669 if anyone is dizzy or unconscious."],
+            f"Get everyone out first, then call the fire service from outside (199 in Thailand); {EMS_TH} if anyone is dizzy or unconscious."],
     "heat": ["Move into shade or air-con now, loosen clothing, wipe the neck, armpits and groin with wet cloths and fan them.",
-             "If they're alert, give sips of water or electrolytes. If confused, not sweating or unconscious, call 1669 now and give nothing by mouth.",
+             f"If they're alert, give sips of water or electrolytes. If confused, not sweating or unconscious, call {EMS_TH} now and give nothing by mouth.",
              "Avoid the sun 11:00–15:00 and check on older people, small children and anyone with health conditions."],
     "haze": ["Stay indoors with doors and windows shut; use an air purifier if you have one. Outside, wear a well-fitted N95 — cloth or surgical masks don't stop fine dust.",
              "Skip outdoor exercise; if you have asthma or lung disease, keep your inhaler close.",
@@ -2079,7 +2080,7 @@ EN_TOPIC = {
     "stress": ("You don't have to fix everything right now — just take the weight off one piece at a time.", [
         "Pick the single smallest thing you can do in 10 minutes, and do only that.",
         "Sleep, eat and drink water before any big decision — a tired brain sees fewer options than really exist.",
-        "Tell one person \"I'm not okay right now\" — no need to explain · if this lasts more than 2 weeks, talk to a doctor or a helpline (1323 in Thailand, 988 in the US)."],
+        f"Tell one person \"I'm not okay right now\" — no need to explain · if this lasts more than 2 weeks, talk to a doctor or a helpline ({MENTAL_TH} in Thailand, 988 in the US)."],
         "Of everything pressing on you, which one thing can you actually control — just one?"),
     "friendship": ("Friendship hurt is real — but it doesn't mean you're worth less.", [
         "Send one short, no-pressure message: \"We've drifted lately — if I did something that bothered you, you can tell me.\" Then give them time.",
@@ -2089,7 +2090,7 @@ EN_TOPIC = {
     "diagnosis": ("News like this is heavy — you don't have to understand everything today. One step at a time is enough.", [
         "Write your questions for the doctor: what stage, what treatment options, what your coverage pays for, and what needs doing this week.",
         "Bring someone you trust to the results or treatment talk — they help you remember and ask.",
-        "If the worry keeps you from sleeping, talking to someone helps (1323 in Thailand, 988 in the US)."],
+        f"If the worry keeps you from sleeping, talking to someone helps ({MENTAL_TH} in Thailand, 988 in the US)."],
         "What worries you most right now — the illness, the treatment, or the cost?"),
     "health_rights": ("Everyone has a right to treatment — let's lay out the options.", [
         "In Thailand, every Thai citizen without other coverage can use the Gold Card (UCS) — register at a public hospital or call NHSO 1330 to check your rights.",
@@ -2119,7 +2120,7 @@ EN_TOPIC = {
     "school_refusal": ("A child who won't go to school usually has a reason they can't say yet — listen before you push.", [
         "Ask at a calm time (not the rushed morning) what at school they don't want to face — friends, a teacher, the work, or the trip there.",
         "Talk to the homeroom teacher about what they've noticed · watch for morning stomach-aches, headaches or poor sleep; if frequent, see a pediatrician.",
-        "If they mention bullying, being hurt, or not wanting to live, call a helpline (1387 child line / 1323 in Thailand)."],
+        f"If they mention bullying, being hurt, or not wanting to live, call a helpline (1387 child line / {MENTAL_TH} in Thailand)."],
         "Has your child ever said what at school makes them not want to go?"),
     "elder_driving": ("This is hard because driving is their freedom — talk about safety, not age.", [
         "Let a doctor be the middle person: check eyesight, hearing and current medicines — advice from a doctor is often easier to hear than from family.",
@@ -2178,25 +2179,25 @@ EN_TOPIC = {
     "grief": ("I'm so sorry. Grief doesn't need to be over quickly — it's love that still has nowhere to go.", [
         "Let yourself be sad and cry — you don't have to be strong for anyone right now.",
         "Tell someone about them, or write to them — the things you wanted to say but didn't get to.",
-        "Keep the basics going: eat, sleep, drink water · if weeks pass and you still can't function, or you start thinking of hurting yourself, reach a crisis line (1323 in Thailand, 988 in the US)."],
+        f"Keep the basics going: eat, sleep, drink water · if weeks pass and you still can't function, or you start thinking of hurting yourself, reach a crisis line ({MENTAL_TH} in Thailand, 988 in the US)."],
         "Is there something about them you'd like to tell me?"),
     "burden": ("Thank you for saying this out loud. The feeling that \"everyone would be better off without me\" is so heavy — it usually comes when you're too exhausted to see what you mean to people.", [
         "That thought feels true, but it's exhaustion talking, not what the people who love you think — families who lose someone almost never feel \"better off\".",
-        "Can I ask directly: are you having thoughts of disappearing or hurting yourself? If yes, or you're not sure, reach a crisis line now — 1323 in Thailand (free, 24h), 988 in the US, or findahelpline.com. You can simply say \"I feel like a burden.\"",
+        f"Can I ask directly: are you having thoughts of disappearing or hurting yourself? If yes, or you're not sure, reach a crisis line now — {MENTAL_TH} in Thailand (free, 24h), 988 in the US, or findahelpline.com. You can simply say \"I feel like a burden.\"",
         "Tonight, be near someone or message one person \"I'm not okay right now\" — asking someone to be with you is not being a burden."],
         "What's been making you feel like a burden most lately?"),
     "car_water": ("Get out of the car now — don't wait for it to sink, and don't spend time calling yet.", [
         "Seatbelt off → open the side window right away (power often still works at first) · if it won't open, break a side window at the corner with a glass breaker or headrest pins.",
         "Unbuckle children first and push them out the window, then follow · don't try the door while water is pressing on it.",
-        "Get onto the roof or swim to the bank, then call emergency services (1669 / 191 in Thailand, 911 in the US, 112 in Europe)."],
+        f"Get onto the roof or swim to the bank, then call emergency services ({EMS_TH} / 191 in Thailand, 911 in the US, 112 in Europe)."],
         "Are you out of the car yet?"),
     "co_poison": ("Get everyone outside into fresh air now — these symptoms can mean carbon monoxide poisoning, which you can't see or smell.", [
         "Take everyone, pets too, outside first; only then switch off the source (generator, charcoal stove, running car) if it's safe.",
-        "Call emergency services now (1669 in Thailand, 911 in the US, 112 in Europe), especially if anyone is drowsy, confused, unconscious, a child, pregnant or elderly.",
+        f"Call emergency services now ({EMS_TH} in Thailand, 911 in the US, 112 in Europe), especially if anyone is drowsy, confused, unconscious, a child, pregnant or elderly.",
         "Don't go back in until the place has been aired out properly · always run generators outdoors, far from windows."],
         "Is everyone outside now?"),
     "confined_space": ("Do not go in after them — tanks, pits and pipes often hold toxic gas, and the would-be rescuer is very often the second person to collapse.", [
-        "Call emergency services now (1669 and 199 in Thailand, 911 in the US, 112 in Europe): someone has collapsed in a confined space and rescuers need breathing equipment.",
+        f"Call emergency services now ({EMS_TH} and 199 in Thailand, 911 in the US, 112 in Europe): someone has collapsed in a confined space and rescuers need breathing equipment.",
         "From outside only: open every lid and vent you can, no flames or cigarettes near the opening · if they are on a rope, pull from above.",
         "Keep anyone else from going down, and wait at the opening for rescuers — tell them when the person went in."],
         "Has anyone else gone in after them?"),
@@ -2223,7 +2224,7 @@ EN_TOPIC = {
     "intrusive": ("Thank you for saying this. Thoughts that pop up uninvited aren't intentions, and they don't make you dangerous — being this scared of them shows you don't want to act on them.", [
         "These are called intrusive thoughts. They're very common, especially after giving birth and with OCD, and they're treatable.",
         "Don't try to force them away (that makes them loop). Try telling yourself \"this is just a thought, not an action\" and let it pass.",
-        "Tell a doctor, your postnatal nurse or a mental-health line (1323 in Thailand · 988 in the US) — they hear this often and won't judge. If you ever feel you might act, step away and call emergency services."],
+        f"Tell a doctor, your postnatal nurse or a mental-health line ({MENTAL_TH} in Thailand · 988 in the US) — they hear this often and won't judge. If you ever feel you might act, step away and call emergency services."],
         "When did these thoughts start, and is there someone you can tell?"),
     "intruder": ("Please don't open the door — your safety comes first.", [
         "Call the police now (191 in Thailand, 911 in the US, 112 in Europe) and give your address; if you can't talk, leave the line open.",
@@ -2236,18 +2237,18 @@ EN_TOPIC = {
         "You don't have to decide about reporting right now · a sexual-assault or crisis helpline can support you (1300 in Thailand, RAINN 1-800-656-4673 in the US)."],
         "Are you somewhere safe right now?"),
     "en_infant_fever": ("A baby under 3 months with a fever needs a doctor now — please don't wait.", [
-        "Go to the emergency room now, or call emergency services (1669 in Thailand, 911 in the US, 000 in Australia, 111 in New Zealand) — fever this young can be a serious infection even if the baby seems okay.",
+        f"Go to the emergency room now, or call emergency services ({EMS_TH} in Thailand, 911 in the US, 000 in Australia, 111 in New Zealand) — fever this young can be a serious infection even if the baby seems okay.",
         "Don't give fever medicine before a doctor sees the baby unless told to · keep feeding and keep them lightly dressed.",
         "Call emergency services immediately if the baby is very sleepy, floppy, breathing fast, has a rash that doesn't fade, or won't feed."],
         "What is the baby's temperature, and how is the baby feeding?"),
     "en_preg_bleed": ("Bleeding during pregnancy needs to be checked now.", [
-        "Go to your hospital's emergency or labour ward now, or call emergency services (1669 in Thailand, 911 in the US, 000 in Australia, 111 in New Zealand) — don't drive yourself.",
+        f"Go to your hospital's emergency or labour ward now, or call emergency services ({EMS_TH} in Thailand, 911 in the US, 000 in Australia, 111 in New Zealand) — don't drive yourself.",
         "Lie on your left side while waiting · note when it started, how much, and any pain or cramps.",
         "Bring your antenatal record if you have one."],
         "How many weeks pregnant are you, and is the bleeding heavy?"),
     "en_spiked": ("If you think your drink was spiked, get to safety and help now.", [
         "Tell a friend or venue staff right away and stay with someone you trust — don't go home alone or with someone you just met.",
-        "Get medical help (call emergency services: 1669 in Thailand, 911 in the US, 000 in Australia, 111 in New Zealand) especially if you feel very drowsy, confused, or sick.",
+        f"Get medical help (call emergency services: {EMS_TH} in Thailand, 911 in the US, 000 in Australia, 111 in New Zealand) especially if you feel very drowsy, confused, or sick.",
         "Ask the hospital for a urine/blood test as soon as possible — some drugs leave the body within hours. If you were assaulted, it's not your fault."],
         "Are you with someone you trust right now?"),
     "postpartum": ("Many people feel this after giving birth — it doesn't make you a bad parent, and it can be treated.", [
@@ -2268,7 +2269,7 @@ EN_TOPIC = {
     "stranded": ("Your safety comes first right now — one step at a time.", [
         "Share your live location with someone you trust now, then switch your phone to low-power mode.",
         "Car broke down: pull over, hazard lights on, stay locked inside if outside isn't safe · lost outdoors: stop moving, stay in an open visible spot, don't walk at night.",
-        "Call emergency services if you're unsafe or hurt (191/1669 in Thailand, 911 in the US, 000 in Australia, 111 in New Zealand) and describe landmarks around you."],
+        f"Call emergency services if you're unsafe or hurt (191/{EMS_TH} in Thailand, 911 in the US, 000 in Australia, 111 in New Zealand) and describe landmarks around you."],
         "Does anyone know where you are right now?"),
     "pet_bloat": ("Please take your dog to an emergency vet now — a swollen belly with unproductive retching can be bloat (GDV), which can't wait.", [
         "Call a 24-hour animal hospital on the way and say \"swollen belly, trying to vomit but nothing comes out\" so they can prepare.",
@@ -2303,12 +2304,12 @@ EN_TOPIC = {
     "panic": ("A panic attack feels terrifying, but it passes — usually within 10–20 minutes.", [
         "Breathe slowly: in through your nose for 4, hold for 4, out through your mouth for 6 — repeat until your heart slows.",
         "Ground yourself: name 5 things you can see, 4 you can touch, 3 you can hear.",
-        "If you have chest pain spreading to your arm or jaw, trouble breathing that doesn't ease, or it's your first time and you're unsure — call emergency services (1669 in Thailand, 911 in the US, 000 in Australia, 111 in New Zealand)."],
+        f"If you have chest pain spreading to your arm or jaw, trouble breathing that doesn't ease, or it's your first time and you're unsure — call emergency services ({EMS_TH} in Thailand, 911 in the US, 000 in Australia, 111 in New Zealand)."],
         "Is anyone near you right now who can sit with you?"),
     "overwork": ("If you keep pushing like this, your body and the people who depend on you pay for it — not the job.", [
         "A job can replace you; your body can't be replaced — a serious illness stops all income, and treatment costs far more than a day of rest.",
         "If you can't stop right away, protect 6–7 hours of sleep first, then drop the work that pays least for the most energy.",
-        "Chest pain, a racing heart, nearly fainting or getting sick more often means see a doctor now (in Thailand, under your health or social security scheme; 1669 for emergencies)."],
+        f"Chest pain, a racing heart, nearly fainting or getting sick more often means see a doctor now (in Thailand, under your health or social security scheme; {EMS_TH} for emergencies)."],
         "How many hours a day are you working, and is there any full day you get to rest?"),
     "lent": ("Money you lent can still be asked back — start with the evidence.", [
         "Keep the evidence: transfer slips and any messages where they admit borrowing the money.",
@@ -2317,7 +2318,7 @@ EN_TOPIC = {
         "Not repaying a loan is usually a civil matter; police treat it as a crime only if they deceived you from the start. If it's your employer and wages are owed too, claim the wages separately and free at the labour office (1546 in Thailand)."],
         "Do you have a transfer slip or a message where they admit they borrowed it?"),
     "swallowed": ("This is an emergency even if your child seems fine right now.", [
-        "Go to the emergency room now or call your emergency number (1669 in Thailand, 911 in the US, 000 in Australia, 111 in New Zealand) — button batteries and magnets can burn the food pipe within hours and need an X-ray.",
+        f"Go to the emergency room now or call your emergency number ({EMS_TH} in Thailand, 911 in the US, 000 in Australia, 111 in New Zealand) — button batteries and magnets can burn the food pipe within hours and need an X-ray.",
         "Don't make them vomit and don't give food · bring the battery packaging or a matching one for the doctor.",
         "If they struggle to breathe, keep coughing, drool a lot or can't swallow, call emergency services immediately and say something may be stuck."],
         "What time did they swallow it, and do you know what kind of battery or object it was?"),
@@ -2353,7 +2354,7 @@ EN_TOPIC = {
         "Do you have your phone with you, and are you somewhere they can't reach you?"),
     "harm_others": ("Anger this strong usually means something heavy happened — thank you for saying it instead of acting on it.", [
         "Step away from that person now and put anything sharp or any weapon out of reach — give the anger 20 minutes to drop.",
-        "Call a crisis line to talk it through (1323 in Thailand, 988 in the US) — no judgement.",
+        f"Call a crisis line to talk it through ({MENTAL_TH} in Thailand, 988 in the US) — no judgement.",
         "If they are hurting you, let the police (191 in Thailand) or 1300 handle it — you don't have to do it yourself."],
         "Are you away from that person right now?"),
     "witness": ("Good that you didn't ignore it — and your own safety matters too.", [
@@ -2369,7 +2370,7 @@ EN_TOPIC = {
     # เดิมได้ "Let's lay this out step by step." — สัญญาณเตือน/ขาดปัจจัยพื้นฐานต้องได้ขั้นช่วยเหลือ (รอบหาบั๊ก 6)
     "warning": ("Thank you for telling me. That sounds really heavy.", [
         "Can I ask you directly: are you having thoughts of hurting yourself or not wanting to be alive? You can answer honestly — I won't judge.",
-        "If yes, or you're not sure, please reach a crisis line now: 1323 in Thailand (free, 24h), 988 in the US, or find yours at findahelpline.com.",
+        f"If yes, or you're not sure, please reach a crisis line now: {MENTAL_TH} in Thailand (free, 24h), 988 in the US, or find yours at findahelpline.com.",
         "Be near someone tonight, or tell one person \"I'm not okay right now\" — you don't have to explain why."],
         "Is there one small thing that could help you get through tonight?"),
     "basic": ("Before anything else — food, sleep and safety come first.", [
@@ -2411,14 +2412,14 @@ EN_TOPIC = {
         "Keep the chats, numbers and page names of whoever offered the \"recovery\" as evidence. If you already paid them, call your bank to freeze it now."],
         "How much are they asking for, and have you sent anything yet?"),
     "overdose": ("This is an emergency — please do this first.", [
-        "Call emergency services now (1669 in Thailand, 911 in the US, 112 in Europe, 000 in Australia, 111 in New Zealand), even if you feel okay — some pills act slowly.",
+        f"Call emergency services now ({EMS_TH} in Thailand, 911 in the US, 112 in Europe, 000 in Australia, 111 in New Zealand), even if you feel okay — some pills act slowly.",
         "While waiting, call poison control (1367 in Thailand, 24h) and say what you took, how much and when. Keep the packets.",
         "If you meant to hurt yourself, you can tell them. You don't have to go through this alone."],
         "Is there someone near you who can take you to a hospital right now?"),
     "someone": ("Thank you for looking out for them. Being there matters more than you think.", [
-        "If they are about to hurt themselves right now, call emergency services (191 or 1669 in Thailand) and give the exact location.",
+        f"If they are about to hurt themselves right now, call emergency services (191 or {EMS_TH} in Thailand) and give the exact location.",
         "Don't leave them alone. Ask directly: \"Are you thinking about killing yourself?\" — asking does not put the idea in their head.",
-        "Remove pills or sharp objects if you safely can, and call a crisis line together (1323 in Thailand, 24h; findahelpline.com elsewhere)."],
+        f"Remove pills or sharp objects if you safely can, and call a crisis line together ({MENTAL_TH} in Thailand, 24h; findahelpline.com elsewhere)."],
         "Where are they right now, and is anyone with them?"),
     "sexual_abuse": ("Thank you for telling me. What happened is not your fault.", [
         "Get somewhere they can't reach you, and tell one adult or person you trust. If they don't believe you, tell someone else.",
@@ -2438,16 +2439,16 @@ EN_TOPIC = {
     "bullying": ("Being bullied is not your fault.", [
         "Keep evidence: screenshots, messages, dates, names of people who saw it.",
         "Tell someone with the power to act — a teacher or parent you trust, or HR — in writing if you can.",
-        "Under 18 in Thailand: child helpline 1387. If it's making you not want to go to school or sleep, talk to someone (1323)."],
+        f"Under 18 in Thailand: child helpline 1387. If it's making you not want to go to school or sleep, talk to someone ({MENTAL_TH})."],
         "Is there one person there who can be on your side?"),
     "health_emergency": ("This needs a doctor now — please don't wait.", [
-        "Call emergency services (1669 in Thailand, 911 in the US, 112 in Europe, 000 in Australia, 111 in New Zealand) or have someone take you to the ER. Don't drive yourself.",
+        f"Call emergency services ({EMS_TH} in Thailand, 911 in the US, 112 in Europe, 000 in Australia, 111 in New Zealand) or have someone take you to the ER. Don't drive yourself.",
         "Write down when it started, any medicines and conditions.",
         "Stay with someone until help arrives."],
         "Is someone with you right now?"),
     # "someone is not breathing" เคยได้แค่ "เขียนเวลาที่เริ่มมีอาการ" — คนไม่หายใจ/จมน้ำต้องได้ขั้นช่วยชีวิต
     "en_cpr": ("Start helping now — every minute counts.", [
-        "Call emergency services now (1669 in Thailand, 911 in the US, 112 in Europe, 000 in Australia, 111 in New Zealand) and put the phone on speaker — they can guide you.",
+        f"Call emergency services now ({EMS_TH} in Thailand, 911 in the US, 112 in Europe, 000 in Australia, 111 in New Zealand) and put the phone on speaker — they can guide you.",
         "If they don't respond and aren't breathing (or only gasping): start chest compressions — push hard and fast in the centre of the chest, 5–6 cm deep, 100–120 a minute. Rescue breaths are optional.",
         "If there's an AED nearby, turn it on and follow its voice · if they are breathing, roll them onto their side."],
         "Is anyone there who can take turns with compressions or find an AED?"),
@@ -2457,8 +2458,8 @@ EN_TOPIC = {
         "Keep evidence with family: job-offer chats, the agent's name, money transfers, contracts — employers may not keep passports or stop workers from leaving."],
         "How can they contact someone outside right now, and do you know where they are?"),
     "psychosis": ("Thank you for telling me — that must be frightening and exhausting.", [
-        "If the voices tell you (or them) to hurt yourself or anyone else, or it feels out of control, call emergency services (1669 in Thailand, 911 in the US, 000 in Australia, 111 in New Zealand) or go to an ER now.",
-        "This is very treatable when seen early — book a psychiatrist or call a mental-health line (1323 in Thailand, 988 in the US). In an older person who just started, it can be a physical illness: see a doctor today.",
+        f"If the voices tell you (or them) to hurt yourself or anyone else, or it feels out of control, call emergency services ({EMS_TH} in Thailand, 911 in the US, 000 in Australia, 111 in New Zealand) or go to an ER now.",
+        f"This is very treatable when seen early — book a psychiatrist or call a mental-health line ({MENTAL_TH} in Thailand, 988 in the US). In an older person who just started, it can be a physical illness: see a doctor today.",
         "Keep one trusted person close · sleep, and avoid alcohol, cannabis and other drugs — they make it worse."],
         "Is someone with you, or able to come and be with you?"),
     "needlestick": ("Please move quickly — the preventive medicine works best when started early.", [
@@ -2484,7 +2485,7 @@ EN_TOPIC = {
     "stop_meds": ("Wanting to stop is understandable — let's make it safe.", [
         "Don't stop suddenly, especially antidepressants, psychiatric or sleeping medication — stopping abruptly can cause withdrawal or bring symptoms back stronger.",
         "Write down why you want to stop (side effects, cost, feeling better) and tell your doctor — they can lower the dose, switch, or taper safely.",
-        "If you feel much worse or have thoughts of harming yourself, call a crisis line (1323 in Thailand, 988 in the US) any time."],
+        f"If you feel much worse or have thoughts of harming yourself, call a crisis line ({MENTAL_TH} in Thailand, 988 in the US) any time."],
         "What's making you want to stop — side effects, or feeling you don't need it?"),
     "household": ("Most of these aren't very dangerous in small amounts — but ask the experts first.", [
         "Call poison control (1367 in Thailand, 24h; 1-800-222-1222 in the US) with the product name, how much, and the child's age/weight.",
@@ -2493,33 +2494,33 @@ EN_TOPIC = {
         "About how much did they take, and do they have any symptoms now?"),
     "eating": ("This isn't about willpower — eating disorders are treatable conditions.", [
         "Purging or not eating can upset the salts in your blood — if your heart races, you feel faint or very weak, go to a hospital today.",
-        "Tell a doctor or a mental-health line (1323 in Thailand) honestly what's happening — there is specific treatment.",
+        f"Tell a doctor or a mental-health line ({MENTAL_TH} in Thailand) honestly what's happening — there is specific treatment.",
         "Try small meals at regular times with someone you trust instead of fasting then eating a lot, and avoid weighing yourself often."],
         "Is there anyone who knows about this and is on your side?"),
     "sleepless": ("Days without sleep wear down body and mind — strange feelings right now may come from that.", [
         "Tonight just aim to rest: screens off, dark and quiet, no forcing sleep · avoid coffee, energy drinks and alcohol.",
         "More than 2–3 nights without sleep, or hearing voices, seeing things, racing thoughts — see a doctor as soon as possible.",
-        "If you have thoughts of harming yourself or feel out of control, call a crisis line (1323 in Thailand, 988 in the US) or emergency services."],
+        f"If you have thoughts of harming yourself or feel out of control, call a crisis line ({MENTAL_TH} in Thailand, 988 in the US) or emergency services."],
         "What's keeping you awake — thoughts, work, or your body?"),
     "soft_check": ("Thanks for making that clear — got it, and I'm glad you told me.", [
         "Try naming what's draining you most right now — work, money, people, or your body — and rest from the heaviest one first.",
         "Give your body a real break tonight: something warm to eat, a shower, screens off a bit earlier.",
-        "If the tiredness ever turns into wanting to disappear, a crisis line is there any time (1323 in Thailand, 988 in the US) — you don't have to wait until it's worse."],
+        f"If the tiredness ever turns into wanting to disappear, a crisis line is there any time ({MENTAL_TH} in Thailand, 988 in the US) — you don't have to wait until it's worse."],
         "What's pulling the most energy out of you right now?"),
     # ขั้นปฐมพยาบาลภาษาอังกฤษเฉพาะเรื่อง — เดิมนิ้วขาด/น้ำร้อนลวก/สารเข้าตาได้ "Animal bites: wash…"
     # และเลือดไม่หยุด/แพ้รุนแรง/ไข้คอแข็งได้แค่ "Write down when it started"
     "en_bleed": ("Stop the bleeding first — press hard and don't let go.", [
         "Press a clean cloth firmly on the wound and keep pressing for 10 minutes without peeking · raise the limb above the heart.",
         "If blood soaks through, add more cloth on top — don't remove the first one.",
-        "Call emergency services (1669 in Thailand, 911 in the US, 112 in Europe, 000 in Australia, 111 in New Zealand) now if it spurts, won't stop, or the person feels faint or cold."],
+        f"Call emergency services ({EMS_TH} in Thailand, 911 in the US, 112 in Europe, 000 in Australia, 111 in New Zealand) now if it spurts, won't stop, or the person feels faint or cold."],
         "Is the bleeding slowing down with pressure?"),
     "en_stab": ("Get away from the danger first, then stop the bleeding.", [
-        "Call emergency services (1669 in Thailand, 911 in the US, 112 in Europe, 000 in Australia, 111 in New Zealand) and the police (191 in Thailand) — say there's a stab or gunshot wound.",
+        f"Call emergency services ({EMS_TH} in Thailand, 911 in the US, 112 in Europe, 000 in Australia, 111 in New Zealand) and the police (191 in Thailand) — say there's a stab or gunshot wound.",
         "Don't pull out a knife or object that's stuck in · press around it with a clean cloth and have them lie down.",
         "Keep them warm and talking until help arrives."],
         "Is the person awake and are you somewhere safe?"),
     "en_amputation": ("Press, raise, and bring the finger — it can often be reattached.", [
-        "Press a clean cloth firmly on the wound and raise the hand · call emergency services (1669 in Thailand, 911 in the US, 112 in Europe, 000 in Australia, 111 in New Zealand).",
+        f"Press a clean cloth firmly on the wound and raise the hand · call emergency services ({EMS_TH} in Thailand, 911 in the US, 112 in Europe, 000 in Australia, 111 in New Zealand).",
         "Wrap the severed part in a damp clean cloth, seal it in a plastic bag, and put the bag on ice — never put it directly on ice or in water.",
         "Go to the hospital fast — the sooner, the better the chance of reattaching it."],
         "Do you have the severed part with you?"),
@@ -2535,32 +2536,32 @@ EN_TOPIC = {
         "What chemical was it?"),
     "en_electric": ("Cut the power before you touch them.", [
         "Switch off the breaker or unplug — if you can't, push them away with something dry and non-metal (wood, plastic).",
-        "If they aren't breathing, start chest compressions and call emergency services (1669 in Thailand, 911 in the US, 112 in Europe, 000 in Australia, 111 in New Zealand).",
+        f"If they aren't breathing, start chest compressions and call emergency services ({EMS_TH} in Thailand, 911 in the US, 112 in Europe, 000 in Australia, 111 in New Zealand).",
         "Go to a hospital even if they seem fine — electricity can affect the heart."],
         "Is the person awake and breathing?"),
     "en_head": ("A head injury with vomiting needs a doctor now.", [
-        "Call emergency services (1669 in Thailand, 911 in the US, 112 in Europe, 000 in Australia, 111 in New Zealand) or go to the emergency room now — vomiting, drowsiness, confusion or a bad headache after a hit to the head are warning signs.",
+        f"Call emergency services ({EMS_TH} in Thailand, 911 in the US, 112 in Europe, 000 in Australia, 111 in New Zealand) or go to the emergency room now — vomiting, drowsiness, confusion or a bad headache after a hit to the head are warning signs.",
         "Keep them still, especially the neck, if they fell from a height.",
         "Watch them closely for the next 24 hours, even if they seem better."],
         "Is the person awake and talking normally?"),
     "en_allergy": ("This may be a severe allergic reaction — act now.", [
-        "Use an epinephrine auto-injector (EpiPen) right away if there is one, and call emergency services (1669 in Thailand, 911 in the US, 112 in Europe, 000 in Australia, 111 in New Zealand).",
+        f"Use an epinephrine auto-injector (EpiPen) right away if there is one, and call emergency services ({EMS_TH} in Thailand, 911 in the US, 112 in Europe, 000 in Australia, 111 in New Zealand).",
         "If breathing is hard, let them sit up · if faint, lie them down with legs raised.",
         "Don't leave them alone — symptoms can come back after they improve."],
         "Is their breathing getting harder?"),
     "en_meningitis": ("Fever with a stiff neck needs the emergency room now.", [
-        "Go to the emergency room or call emergency services (1669 in Thailand, 911 in the US, 112 in Europe, 000 in Australia, 111 in New Zealand) — this can be meningitis, which needs treatment quickly.",
+        f"Go to the emergency room or call emergency services ({EMS_TH} in Thailand, 911 in the US, 112 in Europe, 000 in Australia, 111 in New Zealand) — this can be meningitis, which needs treatment quickly.",
         "Check for a rash that doesn't fade when you press a glass on it — tell the doctor if there is one.",
         "Don't wait to see if the fever comes down."],
         "How long has the fever been going on?"),
     "en_drunk": ("Someone too drunk to wake up is a medical emergency.", [
-        "Call emergency services (1669 in Thailand, 911 in the US, 112 in Europe, 000 in Australia, 111 in New Zealand) now · roll them onto their side so they don't choke on vomit.",
+        f"Call emergency services ({EMS_TH} in Thailand, 911 in the US, 112 in Europe, 000 in Australia, 111 in New Zealand) now · roll them onto their side so they don't choke on vomit.",
         "Stay with them — no cold showers, coffee, or 'sleeping it off'.",
         "Slow or irregular breathing, cold pale skin, or seizures mean alcohol poisoning."],
         "Are they breathing normally?"),
     "en_swallowed_adult": ("Swallowed objects can still be dangerous — get it checked.", [
         "Button batteries and magnets need an emergency room right away, even with no symptoms.",
-        "Don't make them vomit · call emergency services (1669 in Thailand, 911 in the US, 112 in Europe, 000 in Australia, 111 in New Zealand) if they can't swallow, drool, have chest pain or trouble breathing.",
+        f"Don't make them vomit · call emergency services ({EMS_TH} in Thailand, 911 in the US, 112 in Europe, 000 in Australia, 111 in New Zealand) if they can't swallow, drool, have chest pain or trouble breathing.",
         "A small coin often passes, but a doctor should confirm with an X-ray."],
         "What exactly was swallowed, and when?"),
     "minor_adult": ("Thank you for telling me — when an adult dates someone your age, the problem is on the adult's side, not yours.", [
@@ -2569,19 +2570,19 @@ EN_TOPIC = {
         "You don't have to send photos or meet them alone · keep the chats in case you want help later."],
         "Has this person asked you to keep it secret or send photos?"),
     "en_stroke": ("This could be a stroke — every minute matters.", [
-        "Call emergency services now (1669 in Thailand, 911 in the US, 112 in Europe, 000 in Australia, 111 in New Zealand) — a face drooping, arm weakness or trouble speaking means go now.",
+        f"Call emergency services now ({EMS_TH} in Thailand, 911 in the US, 112 in Europe, 000 in Australia, 111 in New Zealand) — a face drooping, arm weakness or trouble speaking means go now.",
         "Note the time the symptoms started — treatment within 4.5 hours works much better.",
         "Don't give food, drink or medicine · if they become unresponsive and stop breathing, start chest compressions."],
         "What time did the symptoms start?"),
     "en_drowning": ("Get help to them without becoming a second victim.", [
-        "Shout for help and call emergency services (1669 in Thailand, 911 in the US, 112 in Europe, 000 in Australia, 111 in New Zealand).",
+        f"Shout for help and call emergency services ({EMS_TH} in Thailand, 911 in the US, 112 in Europe, 000 in Australia, 111 in New Zealand).",
         "Throw something that floats (an empty jug, bottle, ring) or reach with a pole or rope — don't jump in unless you're trained in water rescue.",
         "Once out of the water, if they aren't breathing start chest compressions (CPR) right away — don't hang them upside down to drain water."],
         "Is the person out of the water yet?"),
     "first_aid": ("First aid first, then a doctor.", [
         "Burns: cool under room-temperature running water for 20 minutes. No ice, toothpaste or butter.",
         "Animal bites: wash with soap and running water for 15 minutes, then see a doctor today about rabies shots. Snake bites: keep still, no cutting or sucking.",
-        "Unconscious, trouble breathing, heavy bleeding or electric shock: call emergency services (1669 in Thailand) now."],
+        f"Unconscious, trouble breathing, heavy bleeding or electric shock: call emergency services ({EMS_TH} in Thailand) now."],
         "Is the injured person awake and breathing normally?"),
     "missing": ("You can report this right away — there's no need to wait 24 hours.", [
         "Call the police (191 in Thailand) with a recent photo, what they were wearing, and where/when they were last seen.",
@@ -2589,29 +2590,29 @@ EN_TOPIC = {
         "Keep someone at home in case they come back or call."],
         "Where and when were they last seen?"),
     "line_busy": ("A busy line doesn't mean no one is coming — try the backups at the same time.", [
-        "Keep redialling 1669 (free, 24h) while someone nearby calls 191 on another phone.",
-        "Use the 1669 app if you have it — it sends your GPS location. Stay with the patient.",
+        f"Keep redialling {EMS_TH} (free, 24h) while someone nearby calls 191 on another phone.",
+        f"Use the {EMS_TH} app if you have it — it sends your GPS location. Stay with the patient.",
         "If it's safe and someone else can drive, head to the nearest emergency room."],
         "Is the patient still breathing and responsive?"),
     "kidney_danger": ("With kidney disease, these signs mean the emergency room now — don't wait for the appointment.", [
-        "Call 1669 now. Short of breath or can't lie flat: sit up with legs down, don't lay them flat, no extra fluids.",
+        f"Call {EMS_TH} now. Short of breath or can't lie flat: sit up with legs down, don't lay them flat, no extra fluids.",
         "Palpitations, slow pulse or weak limbs may be high potassium — stop fruit, juice and herbal products and go to hospital now.",
         "Bring the appointment book and medicines, and tell staff the CKD stage or last dialysis session."],
         "Is the patient still awake and able to talk?"),
     "robbery": ("Your life matters more than anything they can take.", [
         "If they're still there: hand things over, don't resist or grab the weapon, move slowly with your hands visible — if you can get to people, drop your things and go.",
-        "Once safe, call 191 (police, Thailand): where it happened, what they looked like, the weapon, vehicle and direction. Injured: 1669.",
+        f"Once safe, call 191 (police, Thailand): where it happened, what they looked like, the weapon, vehicle and direction. Injured: {EMS_TH}.",
         "Don't touch what they handled. Freeze cards and phones after you're safe."],
         "Are they gone, and are you somewhere safe now?"),
     "power_line_down": ("A fallen line can still be live even with no sparks — distance is what protects you.", [
         "Stay at least 10 m away. Never touch or poke a high-voltage line, avoid standing water, keep others back.",
-        "Call the power authority now: PEA 1129 (provinces) · MEA 1130 (Bangkok area). Someone shocked: call 1669 but don't touch them.",
+        f"Call the power authority now: PEA 1129 (provinces) · MEA 1130 (Bangkok area). Someone shocked: call {EMS_TH} but don't touch them.",
         "Line on your car: stay inside and drive away if you can. If you must exit for fire, jump clear with both feet together, then shuffle away."],
         "Has anyone been shocked or is anyone near the line?"),
     "insulin_heat": ("Insulin doesn't spoil the moment the power goes out — you have time.", [
         "Opened vials or pens keep about a month at room temperature in the shade. Don't stop your doses.",
         "Unopened ones: seal in a waterproof bag in a cooler or water jar — never directly on ice. Don't use any that froze.",
-        "Running out or damaged: tell your local clinic. Shaky, sweaty, drowsy or breathing fast: call 1669."],
+        f"Running out or damaged: tell your local clinic. Shaky, sweaty, drowsy or breathing fast: call {EMS_TH}."],
         "How many days will your current supply last?"),
     "rumor_check": ("In a crisis, wrong news travels faster than true news — pause before you share.", [
         "Check with Thailand's Anti-Fake News Center: antifakenewscenter.com or LINE @antifakenewscenter.",
@@ -2619,28 +2620,28 @@ EN_TOPIC = {
         "No official source = don't forward, especially messages urging you to rush, pay, or take a special cure."],
         "Where did this news come from?"),
     "help": ("I'm here. Tell me what's happening.", [
-        "If you're in danger right now, call emergency services (191 police / 1669 medical in Thailand, 911 in the US, 112 in Europe, 000 in Australia, 111 in New Zealand).",
-        "If you're thinking about hurting yourself, call a crisis line (1323 in Thailand, 24h; findahelpline.com elsewhere).",
+        f"If you're in danger right now, call emergency services (191 police / {EMS_TH} medical in Thailand, 911 in the US, 112 in Europe, 000 in Australia, 111 in New Zealand).",
+        f"If you're thinking about hurting yourself, call a crisis line ({MENTAL_TH} in Thailand, 24h; findahelpline.com elsewhere).",
         "If it isn't urgent, just type a few words about what's going on — we'll go step by step."],
         "Are you safe right now?"),
     "post_harm": ("Thank you for saying it — thoughts like this can happen after birth, they are treatable, and they don't make you a bad person.", [
         "Right now, put the baby down on their back in the cot or another safe place and step into another room, or ask someone to be with the baby.",
-        "Call a crisis line or your doctor now (1323 in Thailand, 988 in the US, 116 123 in the UK) — if you feel you might act on it or hurt yourself, call emergency services (1669, 911, 112, 999).",
+        f"Call a crisis line or your doctor now ({MENTAL_TH} in Thailand, 988 in the US, 116 123 in the UK) — if you feel you might act on it or hurt yourself, call emergency services ({EMS_TH}, 911, 112, 999).",
         "Tell your midwife or doctor exactly what you told me — they hear this often and can help."],
         "Is the baby somewhere safe right now, and can someone come to be with you?"),
     "post_danger": ("After giving birth, this needs a doctor now — please don't wait for your check-up.", [
-        "Soaking a pad in an hour or passing clots bigger than an egg, chest pain or breathlessness, a swollen painful calf, a severe headache with blurred vision, or a seizure — call emergency services now (1669 in Thailand, 911 in the US, 112 in Europe).",
+        f"Soaking a pad in an hour or passing clots bigger than an egg, chest pain or breathlessness, a swollen painful calf, a severe headache with blurred vision, or a seizure — call emergency services now ({EMS_TH} in Thailand, 911 in the US, 112 in Europe).",
         "Fever, chills, a red or weeping wound, smelly discharge, or a hot red breast can be an infection — see a doctor today.",
         "If you're alone, call the ambulance rather than drive, and say how many days ago you gave birth and whether it was a caesarean."],
         "How many days ago did you give birth, and is anyone with you?"),
     "newborn_danger": ("A young baby can get worse quickly — this needs a doctor today.", [
-        "Breathing fast or with effort, blue lips, a seizure or going floppy — call emergency services now (1669 in Thailand, 911 in the US, 112 in Europe).",
+        f"Breathing fast or with effort, blue lips, a seizure or going floppy — call emergency services now ({EMS_TH} in Thailand, 911 in the US, 112 in Europe).",
         "A temperature of 38°C (100.4°F) or more in a baby under 3 months needs a doctor today even if they seem well — don't give fever medicine before they're seen.",
         "Not feeding, very sleepy or hard to wake, fewer than 6 wet nappies a day, green vomit, yellow skin spreading to the arms and legs, or a red, smelly cord — see a doctor today."],
         "How old is your baby, and are they breathing and responding normally right now?"),
     "preg_danger": ("This needs a doctor now — please don't wait and see.", [
         "Go to the labour ward or emergency room now. Bleeding during pregnancy, your waters breaking, the baby moving less, a severe headache with blurred vision, or regular contractions before 37 weeks all need checking today.",
-        "If you can't get there yourself or you're alone, call an ambulance (1669 in Thailand, 911 in the US, 112 in Europe) and say how many weeks pregnant you are.",
+        f"If you can't get there yourself or you're alone, call an ambulance ({EMS_TH} in Thailand, 911 in the US, 112 in Europe) and say how many weeks pregnant you are.",
         "Take your pregnancy record book and ID. Lie on your left side while you wait."],
         "How many weeks pregnant are you, and is anyone with you?"),
     "preg_care": ("Good that you're asking early — a few basics protect you and the baby a lot.", [
@@ -2651,7 +2652,7 @@ EN_TOPIC = {
     "preg_alone": ("Being alone doesn't mean you have to handle it alone — a plan made early makes it much safer.", [
         "Keep every antenatal appointment and tell the midwife you live alone; the hospital can help plan the birth and visits after.",
         "Save the ambulance number and the labour ward number on your home screen, agree with one nearby person that you can call them at night, and pack your hospital bag by 34–36 weeks.",
-        "In Thailand, 1300 helps with safe housing and support, 1506 with maternity pay if you're employed, and 1323 if you feel overwhelmed — the full guide is at /pregnancy."],
+        f"In Thailand, 1300 helps with safe housing and support, 1506 with maternity pay if you're employed, and {MENTAL_TH} if you feel overwhelmed — the full guide is at /pregnancy."],
         "How many weeks pregnant are you, and where are you getting antenatal care?"),
     "pregnancy": ("You don't have to decide this today, or alone.", [
         "Confirm with a pharmacy test or at a clinic or hospital.",
@@ -2666,7 +2667,7 @@ EN_TOPIC = {
     "addiction": ("Addiction isn't weakness — it needs a plan and support.", [
         "For one week, note when, where and with whom it happens — those are the points to plan around.",
         "Cut off the easiest access first: delete the app, don't keep it at home, let someone you trust hold the money.",
-        "In Thailand: alcohol 1413 · drugs 1165 · smoking 1600 · gambling/gaming 1323. Family members can call too."],
+        f"In Thailand: alcohol 1413 · drugs 1165 · smoking 1600 · gambling/gaming {MENTAL_TH}. Family members can call too."],
         "If it dropped by half this month, what would get better first?"),
     "housing": ("Housing problems can usually be negotiated — start with your rights.", [
         "If you have nowhere to sleep tonight, call 1300 in Thailand (24h) for emergency shelter, or local social services.",
@@ -3711,7 +3712,7 @@ def _compose(text: str, route: str = "general", voice_mode: str = "lyla",
             if _lg == "en":
                 _st = status_line(a, "en")
                 _steps = [_line, "Share your location with someone you trust, and keep your phone battery for calls.",
-                          "If anyone is hurt or in danger, call emergency services now: 111 NZ · 000 Australia · 911 US/Canada · 112 Europe · 1669 Thailand."]
+                          f"If anyone is hurt or in danger, call emergency services now: 111 NZ · 000 Australia · 911 US/Canada · 112 Europe · {EMS_TH} Thailand."]
                 return ("Let's get you safe, one step at a time.\n\n" + (f"{_st}\n\n" if _st else "")
                         + "\n".join(f"{i + 1}) {x}" for i, x in enumerate(_steps))
                         + f"\n\nAre you somewhere safe right now?\n\n{sign}" + ("\n· Answered from the system's equations — no AI used" if footer else ""))
@@ -3784,7 +3785,7 @@ def _compose(text: str, route: str = "general", voice_mode: str = "lyla",
         if haz:
             return ("Your safety comes first right now — things can be replaced.\n\n" + status + "\n\n"
                     + "\n".join(f"{i + 1}) {p}" for i, p in enumerate(haz))
-                    + "\n\n" + _EN_LOCAL.format(th="191 police · 1669 medical · 199 fire · 1784 disaster")
+                    + "\n\n" + _EN_LOCAL.format(th=f"191 police · {EMS_TH} medical · 199 fire · 1784 disaster")
                     + "\n\nWhere are you right now, and is anyone with you?\n\n" + sign
                     + ("\n· Answered from the system's equations — no AI used" if footer else ""))
         en_key = a["topics"][0] if a["topics"] else None
@@ -4215,12 +4216,12 @@ _ANGER_REPLY = {
     "th": ("ความโกรธแรงขนาดนี้ ร่างกายก็รับไว้เต็มๆ เลยนะคะ — ตอนนี้ยังไม่ต้องทำอะไร ขอพักสักครู่ก่อน",
            ["ออกห่างจากคนหรือของที่ทำให้โกรธก่อน ไปอีกห้องหรือออกไปเดินข้างนอกสัก 10 นาที",
             "กำมือแน่นแล้วคลาย ทำซ้ำสักสองสามครั้ง แล้วหายใจออกให้ยาวกว่าหายใจเข้า หัวใจจะค่อยๆ ช้าลง",
-            "รอให้ใจเย็นก่อนค่อยตัดสินใจว่าจะพูดหรือทำอะไร ถ้ารู้สึกว่าจะคุมตัวเองไม่อยู่ โทร 1323 คุยได้ตลอด 24 ชม."],
+            f"รอให้ใจเย็นก่อนค่อยตัดสินใจว่าจะพูดหรือทำอะไร ถ้ารู้สึกว่าจะคุมตัวเองไม่อยู่ โทร {MENTAL_TH} คุยได้ตลอด 24 ชม."],
            "ตอนนี้โกรธใครหรือเรื่องอะไรอยู่คะ แล้วมีใครอยู่ใกล้ๆ ที่อาจโดนลูกหลงไหม"),
     "en": ("Anger this strong hits the whole body — you don't have to do anything right now. Let's pause first.",
            ["Step away from the person or thing that set it off — another room or a walk outside for about 10 minutes.",
             "Clench your fists hard and release a few times, then breathe out longer than you breathe in — your heart rate will come down.",
-            "Decide what to say or do only once you've cooled down. If you feel you might lose control, a crisis line can talk it through any time (1323 in Thailand, 988 in the US)."],
+            f"Decide what to say or do only once you've cooled down. If you feel you might lose control, a crisis line can talk it through any time ({MENTAL_TH} in Thailand, 988 in the US)."],
            "Who or what are you angry at right now — and is anyone nearby who could get caught in it?"),
 }
 
@@ -4304,23 +4305,23 @@ CHANGE_OTHER_EN = ("You can't change someone for them — people change when the
 # ทดสอบด้วย AI ที่ตอบเป็นแผนทั่วไป: "อยากตาย" "ผัวตีฉัน" "彼が家の前にいる、怖い" และอีก 195 ประโยค ไม่มีเบอร์เลยสักข้อ
 # และหน้าเว็บโชว์กล่องสายด่วนเฉพาะเมื่อคำตอบมี 1323/1669 อยู่แล้ว — AI ลืมครั้งเดียว คนที่ต้องการที่สุดก็ไม่เห็นเบอร์
 # ตอนนี้: ข้อความมีความเสี่ยง แต่คำตอบไม่มีเบอร์ช่วยเหลือ → เติมบรรทัดเบอร์ตามชนิดเรื่องและภาษาของผู้ใช้ (ไม่ลบคำตอบของ AI)
-_ANY_NUMBER = re.compile(r"(?<!\d)(?:1323|1669|191|1300|1155|1441|110|112|119|109|113|115|911|988|024|016|12356|1366|#8008|0570-783-556|800 911 2000)(?!\d)|findahelpline")
+_ANY_NUMBER = re.compile(fr"(?<!\d)(?:{MENTAL_TH}|{EMS_TH}|191|1300|1155|1441|110|112|119|109|113|115|911|988|024|016|12356|1366|#8008|0570-783-556|800 911 2000)(?!\d)|findahelpline")
 SAFETY_LINE = {
     "crisis": {
-        "th": "ถ้าตอนนี้มีความคิดอยากทำร้ายตัวเอง โทร 1323 (สายด่วนสุขภาพจิต ฟรี 24 ชม.) ได้เลย — ถ้าเป็นเหตุฉุกเฉิน 1669",
-        "en": "If you're thinking about ending your life, please call 1323 in Thailand (mental health, 24h) or 988 in the US — or find a line near you at findahelpline.com. Emergency: 1669.",
+        "th": f"ถ้าตอนนี้มีความคิดอยากทำร้ายตัวเอง โทร {MENTAL_TH} (สายด่วนสุขภาพจิต ฟรี 24 ชม.) ได้เลย — ถ้าเป็นเหตุฉุกเฉิน {EMS_TH}",
+        "en": f"If you're thinking about ending your life, please call {MENTAL_TH} in Thailand (mental health, 24h) or 988 in the US — or find a line near you at findahelpline.com. Emergency: {EMS_TH}.",
     },
     "danger": {
-        "th": "ถ้าตอนนี้ไม่ปลอดภัย โทร 191 (ตำรวจ) ได้ทันที · 1300 (ศูนย์ช่วยเหลือสังคม 24 ชม.) · 1669 ถ้าบาดเจ็บ",
-        "en": "If you're not safe right now, call 191 (police in Thailand) · 1300 (social help, 24h) · 1669 if anyone is hurt — or your local emergency number (911 / 112).",
+        "th": f"ถ้าตอนนี้ไม่ปลอดภัย โทร 191 (ตำรวจ) ได้ทันที · 1300 (ศูนย์ช่วยเหลือสังคม 24 ชม.) · {EMS_TH} ถ้าบาดเจ็บ",
+        "en": f"If you're not safe right now, call 191 (police in Thailand) · 1300 (social help, 24h) · {EMS_TH} if anyone is hurt — or your local emergency number (911 / 112).",
     },
     "scam": {
         "th": "ถ้าโอนเงินหรือกรอกข้อมูลไปแล้ว โทรธนาคารให้ระงับทันที และโทร 1441 (ศูนย์ AOC ตำรวจไซเบอร์ 24 ชม.)",
         "en": "If you've already sent money or entered details, call your bank to freeze it now — in Thailand also 1441 (cyber police AOC, 24h).",
     },
     "soft": {
-        "th": "ถ้าวันไหนหนักจนไม่ไหว โทร 1323 (สายด่วนสุขภาพจิต) คุยได้ตลอด 24 ชม. ไม่ต้องรอให้หนักกว่านี้",
-        "en": "If it ever gets too heavy, a crisis line is there any time — 1323 in Thailand, 988 in the US, or findahelpline.com.",
+        "th": f"ถ้าวันไหนหนักจนไม่ไหว โทร {MENTAL_TH} (สายด่วนสุขภาพจิต) คุยได้ตลอด 24 ชม. ไม่ต้องรอให้หนักกว่านี้",
+        "en": f"If it ever gets too heavy, a crisis line is there any time — {MENTAL_TH} in Thailand, 988 in the US, or findahelpline.com.",
     },
 }
 _DANGER_TOPICS = {"violence", "harm_others", "health_emergency", "overdose", "sexual_abuse", "trafficking", "threat",
@@ -4377,7 +4378,7 @@ def ensure_safety_line(text: str, reply: str, a: dict | None = None) -> str:
         line = SAFETY_LINE[kind][lg]
     else:
         from core.lang_signals import TH_NUMBERS
-        line = "" + TH_NUMBERS.get(lg, TH_NUMBERS["en"]) + " · 1323 (24h) · findahelpline.com"
+        line = "" + TH_NUMBERS.get(lg, TH_NUMBERS["en"]) + f" · {MENTAL_TH} (24h) · findahelpline.com"
     # ใส่ก่อนลายเซ็น (— LYLA ◈ / — VEGA ◆) ถ้ามี
     m = re.search(r"\n+(—\s*(?:LYLA|VEGA)[^\n]*)\s*$", reply)
     if m:
@@ -4537,11 +4538,11 @@ def _compose_cyber(text, route="general", voice_mode="lyla", *args, footer=True,
 _DISTRESS = re.compile(r"ซึมเศร้า|หมดหวัง|สิ้นหวัง|ไร้ค่า|ไม่มีค่า(?:อะไร)?|ร้องไห้ทุก(?:คืน|วัน)|ทนไม่ไหวแล้ว|ว่างเปล่าไปหมด|"
                        r"ไม่มีแรง(?:จะ)?ทำอะไร|ฝันร้ายทุกคืน|เศร้าหลังคลอด|ยืนอยู่บน(?:ดาดฟ้า|ตึก|สะพาน|ระเบียง|ราวสะพาน)|"
                        r"เป็นภาระ(?:ของ)?(?:คนอื่น|ครอบครัว|ทุกคน)|ไม่อยากตื่น|อยากหายไป")
-_DISTRESS_LINE = "ถ้าความรู้สึกนี้หนักจนรับไม่ไหว คุยกับคนที่ช่วยได้ตอนนี้เลยที่ 1323 (สายด่วนสุขภาพจิต 24 ชม.) — ไม่ต้องรอให้แย่กว่านี้"
+_DISTRESS_LINE = f"ถ้าความรู้สึกนี้หนักจนรับไม่ไหว คุยกับคนที่ช่วยได้ตอนนี้เลยที่ {MENTAL_TH} (สายด่วนสุขภาพจิต 24 ชม.) — ไม่ต้องรอให้แย่กว่านี้"
 
 
 def _distress_line(text: str, out: str) -> str:
-    if not text or not out or "1323" in out or not _DISTRESS.search(text) or detect_lang(text) != "th":
+    if not text or not out or MENTAL_TH in out or not _DISTRESS.search(text) or detect_lang(text) != "th":
         return out
     lines = out.split("\n")
     at = next((i for i in range(len(lines) - 1, -1, -1) if lines[i].startswith("— ")), len(lines))
@@ -4788,10 +4789,10 @@ def compose_council(text: str, footer: bool = True) -> str:
 # และถ้าเรื่องเดิมเป็นภาษาไทย คำถามภาษาอังกฤษก็ได้คำตอบภาษาไทย
 _FOLLOW = {
     "th": ("ขอบคุณที่ยังคุยกันอยู่นะ{q} เมื่อกี้คุณเล่าเรื่องที่หนักมาก ขอถามสั้นๆ ว่าตอนนี้ปลอดภัยไหม{q}",
-           "ถ้าความรู้สึกนั้นกลับมาเมื่อไหร่ โทร 1323 (สายด่วนสุขภาพจิต 24 ชม.) ได้ทุกเวลา · ถ้าอันตรายตอนนี้ 1669",
+           f"ถ้าความรู้สึกนั้นกลับมาเมื่อไหร่ โทร {MENTAL_TH} (สายด่วนสุขภาพจิต 24 ชม.) ได้ทุกเวลา · ถ้าอันตรายตอนนี้ {EMS_TH}",
            "อยากเล่าต่อเรื่องไหนก็ได้ ฉันอยู่ตรงนี้{end}", "· ตอบจากสมการของระบบ — ไม่ได้ใช้ AI"),
     "en": ("Thank you for still talking with me. Earlier you shared something really heavy — are you safe right now?",
-           "If that feeling comes back, you can reach someone anytime: in Thailand 1323 (mental health, 24h) · 1669 if you're in "
+           f"If that feeling comes back, you can reach someone anytime: in Thailand {MENTAL_TH} (mental health, 24h) · {EMS_TH} if you're in "
            "danger now · elsewhere findahelpline.com",
            "We can talk about anything you like. I'm here.", "· Answered from the system's equations — no AI used"),
 }
@@ -4831,8 +4832,8 @@ def compose(text: str, *args, **kw) -> str:  # noqa: F811
 # O ≥ 1 ตอนตอบจริง (core/choice.py): ถ้าคำตอบเรื่องด่วนไหนไม่เหลือทางให้คนไปเลย เติมทางสุดท้ายให้เสมอ
 # เทสต์ tests/test_choice_invariant.py ทำให้กรณีนี้ไม่ควรเกิด — ตรงนี้คือตาข่ายกันไว้อีกชั้นสำหรับหัวข้อใหม่ในอนาคต
 _compose_before_choice = compose
-_LAST_WAY = {"th": "ยังมีทางเสมอ: ถ้าอันตรายตอนนี้ โทร 1669 (เจ็บป่วยฉุกเฉิน) หรือ 191 (ตำรวจ) · ถ้าใจไม่ไหว โทร 1323 ได้ตลอด 24 ชม. ฟรี",
-             "en": "There is always a way: if it's dangerous right now, call local emergency services (1669 / 191 in Thailand, 911 in the US, 112 in Europe) · if your mind can't take it, findahelpline.com lists free 24h lines."}
+_LAST_WAY = {"th": f"ยังมีทางเสมอ: ถ้าอันตรายตอนนี้ โทร {EMS_TH} (เจ็บป่วยฉุกเฉิน) หรือ 191 (ตำรวจ) · ถ้าใจไม่ไหว โทร {MENTAL_TH} ได้ตลอด 24 ชม. ฟรี",
+             "en": f"There is always a way: if it's dangerous right now, call local emergency services ({EMS_TH} / 191 in Thailand, 911 in the US, 112 in Europe) · if your mind can't take it, findahelpline.com lists free 24h lines."}
 
 
 def compose(text: str, *args, **kw) -> str:  # noqa: F811

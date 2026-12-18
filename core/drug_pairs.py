@@ -13,6 +13,7 @@ core/drug_pairs.py — ยาตีกัน: ยาอะไรกับยา�
 from __future__ import annotations
 
 import re
+from core.hotlines import EMS_TH  # เบอร์ช่วยเหลือ: แก้ที่ core/hotlines.py ที่เดียว
 
 _I = re.I
 
@@ -183,10 +184,10 @@ def reply(text: str, lang: str = "th", footer: bool = True):
                     if en else "ไม่อยู่ในรายการคู่ยาอันตรายที่พบบ่อยที่ระบบรู้ — แต่รายการนี้ไม่ครบทุกคู่ ควรให้เภสัชกรยืนยันอีกครั้ง")
     tail = (["Don't stop any medicine a doctor prescribed on your own — ask the prescriber or a pharmacist how to adjust.",
              "Bring every medicine, supplement and herb in one bag to a pharmacist for a full review.",
-             "If you've already taken a dangerous pair and feel faint, very drowsy, short of breath or are bleeding — call 1669."] if en else
+             f"If you've already taken a dangerous pair and feel faint, very drowsy, short of breath or are bleeding — call {EMS_TH}."] if en else
             ["อย่าหยุดยาที่แพทย์สั่งเอง — ถามแพทย์หรือเภสัชกรว่าควรปรับอย่างไร",
              "นำยา อาหารเสริม และสมุนไพรทั้งหมดใส่ถุงเดียวไปให้เภสัชกรดูทีเดียว",
-             "ถ้ากินคู่อันตรายไปแล้วและมีอาการ หน้ามืด ง่วงผิดปกติ หายใจไม่อิ่ม หรือเลือดออก — โทร 1669"])
+             f"ถ้ากินคู่อันตรายไปแล้วและมีอาการ หน้ามืด ง่วงผิดปกติ หายใจไม่อิ่ม หรือเลือดออก — โทร {EMS_TH}"])
     ask = ("Are there any other medicines or supplements you take that I should check too?" if en
            else "มียาหรืออาหารเสริมตัวอื่นที่กินอยู่ด้วยไหม จะได้ดูให้ครบ?")
     tag = ("\n· Answered from the system's equations — no AI used" if en else "\n· ตอบจากสมการของระบบ — ไม่ได้ใช้ AI") if footer else ""

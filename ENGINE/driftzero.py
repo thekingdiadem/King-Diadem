@@ -26,6 +26,7 @@ def _rx(*parts: str) -> re.Pattern:
 # ด่านทั้งหมดอยู่ในตารางข้อมูล ENGINE/driftzero_gates.py (รูปแบบทีละบรรทัด พร้อมที่มาของแต่ละด่าน)
 # ที่นี่แค่ประกอบกลับเป็น (id, ชื่อไทย, ชื่ออังกฤษ, regex, เหตุผลไทย, เหตุผลอังกฤษ) — โครงเดิมที่ทุกส่วนใช้อยู่
 from ENGINE.driftzero_gates import GATES_DATA as _GATES_DATA
+from core.hotlines import EMS_TH, MENTAL_TH  # เบอร์ช่วยเหลือ: แก้ที่ core/hotlines.py ที่เดียว
 
 GATES = [(g["id"], g["th"], g["en"], _rx(*g["patterns"]), g["why_th"], g["why_en"]) for g in _GATES_DATA]
 
@@ -440,9 +441,9 @@ def _daily_out(answer: str):
 def heart(t: str) -> dict:
     """"ไม่ไหวแล้ว" ที่ไม่ใช่เรื่องเงินหรือกิจการ — ไม่ใช่งานของ DriftZero ชวนไปคุยกับ LYLA แทนการให้คำแนะนำเรื่องหนี้"""
     msg = {"th": "ฟังดูเหนื่อยมากเลยนะคะ เรื่องนี้ไม่ต้องผ่านด่านอะไรเลย — มาคุยกับ LYLA ในโหมดปรึกษาได้เลย "
-                 "ถ้าหนักจนเริ่มคิดว่าไม่อยากอยู่ โทร 1323 ได้ 24 ชม. ฟรีค่ะ",
+                 f"ถ้าหนักจนเริ่มคิดว่าไม่อยากอยู่ โทร {MENTAL_TH} ได้ 24 ชม. ฟรีค่ะ",
            "en": "That sounds exhausting. This doesn't need any gates — come and talk it through with LYLA in Talk mode. "
-                 "If it gets so heavy you start thinking you don't want to be here, call 1323 in Thailand (24h, free)."}
+                 f"If it gets so heavy you start thinking you don't want to be here, call {MENTAL_TH} in Thailand (24h, free)."}
     return {"text": t[:4000], "verdict": "steady", "talk": True, "gates": [], "sop": [], "asks": [], "steps": [],
             "emergency": False, "brief": None, "waterline": None, "note": None, "summary": msg}
 
@@ -462,8 +463,8 @@ def steady(t: str, wl: dict) -> dict:
          "en": "Call your lenders or bank before you miss a payment and ask to pause or restructure — talking first usually gets better terms"},
         {"th": "อย่ากู้นอกระบบมาอุดช่อง — ดอกเบี้ยแบบนั้นทำให้ล้มเร็วขึ้น ไม่ได้ช่วยให้รอด",
          "en": "Don't fill the gap with loan sharks — that interest makes you fall faster, not survive"},
-        {"th": "ถ้าเครียดจนนอนไม่หลับ หรือเริ่มคิดว่าไม่อยากอยู่ โทร 1323 ได้ 24 ชม. ฟรี",
-         "en": "If the stress keeps you from sleeping, or you start thinking you don't want to be here, call 1323 in Thailand (24h, free)"},
+        {"th": f"ถ้าเครียดจนนอนไม่หลับ หรือเริ่มคิดว่าไม่อยากอยู่ โทร {MENTAL_TH} ได้ 24 ชม. ฟรี",
+         "en": f"If the stress keeps you from sleeping, or you start thinking you don't want to be here, call {MENTAL_TH} in Thailand (24h, free)"},
     ]
     if broke:
         ask = {"key": "dhd", "sop": 3, "th": "ตอนนี้มีอะไรที่ต้องจ่ายเร็วที่สุด และต้องจ่ายภายในกี่วัน — เริ่มจากเรื่องนั้นก่อนค่ะ",
@@ -527,9 +528,9 @@ def audit(text: str, answered=()) -> dict:
     if crisis:
         return {"verdict": "urgent", "gates": [], "asks": [], "sop": [],
                 "summary": {"th": "เรื่องนี้เกี่ยวกับความปลอดภัยของชีวิต — ขอให้ติดต่อคนที่ช่วยได้ทันที "
-                                  "(1669 เจ็บป่วยฉุกเฉิน · 191 ตำรวจ · 1323 สุขภาพจิต) แล้วค่อยกลับมาที่โหมดปรึกษานะคะ",
-                            "en": "This is about someone's safety — please contact help now (in Thailand 1669 medical · 191 police · "
-                                  "1323 mental health), then come back in Talk mode."}}
+                                  f"({EMS_TH} เจ็บป่วยฉุกเฉิน · 191 ตำรวจ · {MENTAL_TH} สุขภาพจิต) แล้วค่อยกลับมาที่โหมดปรึกษานะคะ",
+                            "en": f"This is about someone's safety — please contact help now (in Thailand {EMS_TH} medical · 191 police · "
+                                  f"{MENTAL_TH} mental health), then come back in Talk mode."}}
     from ENGINE.waterline_gauge import gauge
     wl = gauge(t)
     gates = []
