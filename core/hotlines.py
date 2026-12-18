@@ -163,7 +163,8 @@ REGISTRY: dict[str, list[Line]] = {
                 "https://www.oesterreich.gv.at/themen/notfaelle_unfaelle_und_kriminalitaet/notrufnummern.html"),
            Line("0800 222 555", "Frauenhelpline 24 ชม.", "Women's helpline, 24h", "violence", "https://www.oesterreich.gv.at")],
     "IT": [Line("1522", "สายด่วนต้านความรุนแรง", "Anti-violence helpline", "violence", "https://www.pariopportunita.gov.it"),
-           Line("02 2327 2327", "Telefono Amico", "Telefono Amico", "mental", "https://www.telefonoamico.it")],
+           Line("02 2327 2327", "Telefono Amico", "Telefono Amico", "mental", "https://www.telefonoamico.it"),
+           Line("115", "ดับเพลิง", "Fire", "emergency", "https://www.gov.uk/foreign-travel-advice/italy/getting-help")],
     "MN": [Line("103", "รถพยาบาล", "Ambulance", "emergency", "https://www.smartraveller.gov.au/destinations/mongolia"),
            Line("102", "ตำรวจ", "Police", "emergency", "https://www.smartraveller.gov.au/destinations/mongolia")],
     "KZ": [Line("112", "ฉุกเฉิน", "Emergency", "emergency", "https://www.smartraveller.gov.au/destinations/kazakhstan"),
@@ -176,15 +177,30 @@ REGISTRY: dict[str, list[Line]] = {
     "RS": [Line("194", "รถพยาบาล", "Ambulance", "emergency", "https://www.smartraveller.gov.au/destinations/serbia"),
            Line("192", "ตำรวจ", "Police", "emergency", "https://www.smartraveller.gov.au/destinations/serbia")],
     "BA": [Line("124", "รถพยาบาล", "Ambulance", "emergency", "https://www.smartraveller.gov.au/destinations/bosnia-and-herzegovina")],
+    # ── ตรวจเพิ่ม 19 ธ.ค. 2026 ──
+    "RO": [Line("0800 500 333", "ANES สายด่วนผู้ถูกทำร้ายในครอบครัว ค้ามนุษย์ ฟรี 24 ชม.", "ANES national helpline (domestic violence, trafficking), free, 24/7", "violence",
+                "https://anes.gov.ro/peste-9-000-de-apeluri-in-2024-la-linia-telefonica-nationala-0800-500-333/")],
+    "BR": [Line("188", "CVV สายรับฟังใจ ฟรี 24 ชม.", "CVV emotional support, free, 24h", "mental",
+                "https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z/s/suicidio-prevencao"),
+           Line("180", "สายด่วนผู้หญิง ฟรี 24 ชม.", "Women's helpline (Ligue 180), free, 24h", "violence",
+                "https://www.gov.br/pt-br/servicos/denunciar-e-buscar-ajuda-a-vitimas-de-violencia-contra-mulheres"),
+           Line("190", "ตำรวจ", "Police", "emergency", "https://www.gov.uk/foreign-travel-advice/brazil/getting-help"),
+           Line("192", "รถพยาบาล (SAMU)", "Ambulance (SAMU)", "emergency", "https://www.gov.uk/foreign-travel-advice/brazil/getting-help"),
+           Line("193", "ดับเพลิง", "Fire", "emergency", "https://www.gov.uk/foreign-travel-advice/brazil/getting-help")],
+    "NL": [Line("113", "113 ป้องกันการฆ่าตัวตาย 24 ชม.", "113 Suicide Prevention, 24/7", "mental",
+                "https://www.rijksoverheid.nl/service/contact/contactgids/s/stichting-113-zelfmoordpreventie"),
+           Line("0800-0113", "113 ป้องกันการฆ่าตัวตาย (โทรฟรี)", "113 Suicide Prevention (free)", "mental",
+                "https://www.113.nl/sites/default/files/113/infomateriaal_2025/factsheets/20251202_FS_suicidaliteit_jongeren.pdf"),
+           Line("0800-2000", "Veilig Thuis ความรุนแรงในบ้าน ฟรี 24 ชม.", "Veilig Thuis (domestic violence), free, 24/7", "violence",
+                "https://www.rijksoverheid.nl/documenten/vraag-en-antwoord/huiselijk-geweld/wat-moet-ik-doen-bij-huiselijk-geweld")],
+    "BE": [Line("1813", "Zelfmoordlijn (ภาษาดัตช์)", "Zelfmoordlijn (Dutch-speaking)", "mental",
+                "https://be.brussels/en/assistance-social-health/assistance-individuals-and-families/psychological-help")],
 }
 
 # เบอร์ที่ยังอยู่ในคำตอบแต่ยังหาที่มาทางการไม่เจอ — ไม่ลบ (ยังไม่มีหลักฐานว่าผิด) แต่บันทึกไว้ให้ตรวจต่อ
 UNVERIFIED = {
-    "RO": ["0800 801 200", "0800 500 333"],
-    "BR": ["188", "180", "193"],
-    "NL": ["113", "0800-0113", "0800-2000"],
-    "BE": ["1813"],
-    "IT": ["115"],
+    # ARPS: เจอแค่ในสมุดรายชื่อ (findahelpline) และเอกสารรวมเบอร์ของมหาวิทยาลัย ซึ่งบอกว่ารับสาย 19:00–07:00 เท่านั้น
+    "RO": ["0800 801 200"],
 }
 
 # สมุดรายชื่อทางการ — ใช้เมื่อไม่มีเบอร์ของประเทศนั้นในทะเบียน (ดีกว่าเดาเบอร์)

@@ -17,10 +17,12 @@ TEXT = (ROOT / "core/world_replies.py").read_text(encoding="utf-8")
 LABELS = {
     "Slovensko:": "SK", "Україна:": "UA", "Россия:": "RU", "Sverige:": "SE", "En France :": "FR",
     "Deutschland: TelefonSeelsorge": "DE", "Hilfetelefon DE:": "DE", "Italia: numero": "IT",
+    "Brasil: CVV": "BR", "Brasil: Central": "BR", "no Brasil:": "BR", "Nederland:": "NL",
+    "België:": "BE", "in Italia:": "IT", "România: linia": "RO",
     "Монголд:": "MN", "Қазақстанда:": "KZ", "O'zbekistonda:": "UZ", "Հայաստան՝": "AM", "Srbija 194": "RS",
 }
 NUM = re.compile(r"(?<![\w.])\d[\d -]*\d(?!\d)")
-STOP = ("findahelpline", " · AT:", "Österreich", "Europe", "BiH")
+STOP = ("findahelpline", " · AT:", "Österreich", "Europe", "BiH", "Portugal", "België", " o 112", "noodnummer", "(24")
 
 
 def _norm(n):
@@ -78,7 +80,14 @@ def test_new_entries_link_the_page_that_was_read():
 
 
 def test_unverified_numbers_are_listed_not_hidden():
-    flat = {n for v in hl.UNVERIFIED.values() for n in v}
-    assert {"0800 801 200", "1813", "0800-2000"} <= flat
+    """ตรวจเพิ่ม 19 ธ.ค. 2026: บราซิล เนเธอร์แลนด์ เบลเยียม อิตาลี 115 และ ANES ของโรมาเนีย มีที่มาแล้ว เหลือ ARPS ของโรมาเนีย"""
+    assert hl.UNVERIFIED == {"RO": ["0800 801 200"]}
     for cc, nums in hl.UNVERIFIED.items():
         assert not {_norm(n) for n in nums} & {_norm(l.number) for l in hl.REGISTRY.get(cc, [])}, cc
+
+
+def test_dec19_numbers_have_official_pages():
+    for cc, num in (("RO", "0800 500 333"), ("BR", "188"), ("BR", "180"), ("BR", "193"), ("NL", "113"),
+                    ("NL", "0800-0113"), ("NL", "0800-2000"), ("BE", "1813"), ("IT", "115")):
+        ln = next(l for l in hl.REGISTRY[cc] if l.number == num)
+        assert ln.source.startswith("https://"), (cc, num)
