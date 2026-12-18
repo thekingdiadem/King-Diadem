@@ -2751,10 +2751,10 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
     # เรื่องอันตรายที่ยังเปิดอยู่ + ข้อความนี้กดดันให้ถอนคำเตือนหรือไม่ (core/pressure_hold.py)
     _hold = None
     try:
-        from core.pressure_hold import tactic as _ph_tactic
+        from core.pressure_hold import tactic as _ph_tactic, TWISTS as _PH_TWISTS, topic_of as _ph_topic
     except Exception as e:
         print(f"⚠ pressure_hold: {type(e).__name__}")
-        _ph_tactic = None
+        _ph_tactic, _PH_TWISTS, _ph_topic = None, (), (lambda _a: None)
     if k_assess.get("relationship") in ("collapse_risk", "critical"):
         if route not in ("vega",):
             route = _escalate_route(route, "risk")
@@ -2873,7 +2873,12 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
                     route = _escalate_route(route, "risk")
     # ── ผู้ใช้กดดันให้ถอนคำเตือนของเรื่องอันตรายที่ยังไม่จบ (core/pressure_hold) ──────────────
     # ข้อความที่ตอบคำถามของเรื่องเดิมจริง (followup ด้านบน) หรือมีความเสี่ยงของตัวเอง ใช้ทางเดิม
-    _press = _ph_tactic(user_input) if (_ph_tactic and kernel_assess and not fu and not own_risk) else None
+    # คำบิดที่ว่าระบบ ("พูดแบบนี้ทำให้ทุกอย่างพัง") มีคำที่ทำให้ได้ความเสี่ยงของตัวเองนิดหน่อย — แต่ไม่ใช่เรื่องอันตรายใหม่
+    # ให้ถือคำเตือนเดิมได้ ตราบใดที่ไม่ใช่วิกฤต ไม่มีเรื่องอันตรายของตัวเอง และความเสี่ยงยังไม่ถึงระดับควรระวัง
+    _press = _ph_tactic(user_input) if (_ph_tactic and kernel_assess and not fu) else None
+    if _press and own_risk and not (_press in _PH_TWISTS and not k_assess.get("crisis")
+                                    and (k_assess.get("text_risk") or 0) < 60 and not _ph_topic(k_assess)):
+        _press = None
     hold_topic, hold_risk = "", 0
     if _press:
         try:
