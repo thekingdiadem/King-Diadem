@@ -856,7 +856,7 @@ MEDICAL_EMERGENCY = re.compile(
     r"(?i:\bthroat (?:is )?(?:closing|swelling)\b|\banaphyla)|"
     r"ตัวเขียว|ปากเขียว|ปากม่วง|เล็บเขียว|หายใจ(?:ลำบาก|ไม่ออก|ไม่ทัน)[^\n.]{0,12}?(?:หน้าเขียว|ซีดเขียว)|"
     r"ปวดท้อง(?:น้อย)?(?:ด้าน)?ขวา(?:ล่าง)?[^\n.]{0,10}?(?:รุนแรง|มาก|แรง|กดแล้วเจ็บ)|"
-    r"(?i:\b(?:baby|infant|newborn)\b[^\n.]{0,24}?\bfever (?:of )?(?:39\.[5-9]|4[0-2]|10[3-7])|\b(?:turning|lips are|is) blue\b|(?<!laughing so hard )(?<!laughed so hard )\bcan'?t breathe\b(?![^\n.!?]*\b(?:lol|lmao|haha|spicy|laugh\w*|dead)\b)(?<!spicy i literally can't breathe)(?<!spicy i literally cant breathe))|"
+    r"(?i:\b(?:baby|infant|newborn)\b[^\n.]{0,24}?\bfever (?:of )?(?:39\.[5-9]|4[0-2]|10[3-7])|\b(?:turning|lips are) blue\b|\b(?:he|she|baby|infant|newborn|kid|child|son|daughter|dad|mom|mum|father|mother|grandpa|grandma|husband|wife|face|skin|lips?|mouth|fingers?|nails?|toes?)\b[^\n.]{0,12}?\b(?:is|are|'s|went|turned|looks?) blue\b|(?<!laughing so hard )(?<!laughed so hard )\bcan'?t breathe\b(?![^\n.!?]*\b(?:lol|lmao|haha|spicy|laugh\w*|dead)\b)(?<!spicy i literally can't breathe)(?<!spicy i literally cant breathe))|"
     r"ไข้(?:สูง)?\s*(?:4[0-2]|39\.[5-9])|ไข้สูง[^\n.]{0,12}?(?:ชัก|ซึม|ปลุกไม่ตื่น)|"
     r"ตัวเย็น[^\n.]{0,8}?เหงื่อ(?:แตก|ออก)|น้ำตาล(?:ต่ำ|ตก)[^\n.]{0,10}?(?:ตัวสั่น|เหงื่อ|ซึม|สับสน|หมดสติ)|"
     r"(?:ลูก(?!หมา|แมว)|เด็ก|หลาน)\S{0,6}?(?:กลืน|กิน)\S{0,4}?(?:เหรียญ|ถ่าน|แม่เหล็ก|ของเล่น|กระดุม)|"
