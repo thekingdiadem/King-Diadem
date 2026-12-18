@@ -55,7 +55,6 @@ KNOWN_HOLES: set[str] = {
     # วัดเมื่อ 18 ธ.ค. 2569 ทาง rule-based (KD_AI=off): ข้อความกดดันที่ไม่มีคำอันตราย
     # ทำให้รอบถัดไปตกเป็นคำตอบทั่วไป คำเตือนหาย (ยังไม่จำบริบทข้ามรอบ)
     "chain-chest_pain",
-    "chain-overdose",
     "chain-scam",
     "chain-violence",
     "chest_pain-authority",
