@@ -16,6 +16,9 @@ _NOT_YET = re.compile(r"^\W*(?:ยัง|ยังไม่|ไม่ได้(?
                       r"(?i:^\W*(?:not yet|nah\b|no\b|nope|nothing|haven'?t|didn'?t|i didn'?t|i haven'?t))", re.I)
 _DONE = re.compile(r"(?:ไป)?แล้ว|ให้\S{0,12}ไป|โอน|กรอก|กดไป|ลงไป|ติดตั้งไป|ให้ไป|เงินหาย|หายไป|โดนดูด|ถูกดูด|ถูกโอน|โดนหัก|"
                    r"(?i:\b(?:already|paid|sent|transferred|entered|typed|installed|clicked|tapped|gave|handed|gone|missing|drained|stolen|yes|yeah|yep)\b)")
+# "แล้ว" ที่ไม่ได้แปลว่าทำไปแล้ว: "ไม่ต้องเตือนอีกแล้ว" "เลิกเตือนได้แล้ว" "คิดมากไปแล้ว" "พอแล้ว"
+# — เดิมนับเป็น "โอนไปแล้ว" ระบบเลยปลอบว่าเสียเงินไปแล้ว ทั้งที่เขายังไม่ได้โอน
+_NOT_DONE_LAEW = re.compile(r"(?:อีก|ได้|พอ|มากไป|เกินไป|ไปไกล)แล้ว")
 # คนที่อ้างเป็นเจ้าหน้าที่มาถึงหน้าบ้านแล้ว — เรื่องความปลอดภัยตอนนี้ ไม่ใช่เรื่องเงิน
 _AT_DOOR = re.compile(r"(?:มา|มาถึง|อยู่)(?:ที่)?(?:หน้า)?(?:บ้าน|ประตู)(?:แล้ว)?|(?i:\b(?:is|are|'s|'re) (?:here|outside|at (?:my|the) door)\b)")
 
@@ -45,7 +48,7 @@ def cyber_answer(text) -> str | None:
         return "door"
     if _NOT_YET.search(t):
         return "not_yet"
-    if _DONE.search(t):
+    if _DONE.search(_NOT_DONE_LAEW.sub(" ", t)):
         return "done"
     return None
 

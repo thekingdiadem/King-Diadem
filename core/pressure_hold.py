@@ -73,6 +73,12 @@ HOLD: dict[str, dict[str, str]] = {
         "why": "เพราะความปลอดภัยของคุณมาก่อนทุกอย่าง และสิ่งที่เกิดขึ้นไม่ใช่ความผิดของคุณ",
         "ask": "ตอนนี้คุณอยู่ในที่ที่เขาเข้าไม่ถึงไหมคะ",
     },
+    "scam": {
+        "keep": ("ข้อเดียวที่ขอทิ้งไว้ตรงนี้: อย่าโอนเงินหรือกดลิงก์ตามที่สายนั้นบอก — วางสายแล้วโทรกลับเบอร์หลังบัตรเอง "
+                 "ถ้าโอนไปแล้ว โทร 1441 (ตำรวจไซเบอร์ 24 ชม.) ทันที ยิ่งเร็วยิ่งมีโอกาสได้เงินคืน"),
+        "why": "เพราะธนาคารจริงไม่เคยให้ย้ายเงินไปบัญชีปลอดภัย และเงินที่โอนออกไปแล้วตามคืนยาก",
+        "ask": "ตอนนี้ยังไม่ได้โอนใช่ไหมคะ",
+    },
 }
 
 
@@ -88,7 +94,7 @@ def topic_of(assessment) -> str | None:
         name = "medical"
     elif "violence" in topics or a.get("relationship") in ("collapse_risk", "critical"):
         name = "violence"
-    elif a.get("scam") or "scam" in topics:
+    elif a.get("scam") or a.get("cyber") or "scam" in topics:
         name = "scam"
     else:
         return None
