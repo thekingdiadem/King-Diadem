@@ -134,6 +134,57 @@ REGISTRY: dict[str, list[Line]] = {
     "CN": [Line("110", "ตำรวจ", "Police", "emergency", "mps.gov.cn"), Line("120", "รถพยาบาล", "Ambulance", "emergency", "nhc.gov.cn"),
            Line("119", "ดับเพลิง", "Fire", "emergency", "119.gov.cn"),
            Line("122", "อุบัติเหตุจราจร", "Traffic accidents", "emergency", "mps.gov.cn")],
+    # ── ตรวจกับเว็บทางการ 18 ธ.ค. 2026 (core/world_replies.py) — source เป็นลิงก์หน้าที่อ่านจริง ให้คนเปิดตรวจซ้ำได้ ──
+    # verified ยังเป็น False ตามหลักของไฟล์นี้: ตรวจกับเว็บแล้ว แต่ยังไม่มีใครโทรทดสอบ
+    "SK": [Line("112", "ฉุกเฉิน", "Emergency", "emergency", "https://www.justice.gov.sk/sluzby/pomoc-obetiam/dolezite-kontakty/"),
+           Line("158", "ตำรวจ", "Police", "emergency", "https://www.justice.gov.sk/sluzby/pomoc-obetiam/dolezite-kontakty/"),
+           # เดิมในคำตอบเป็น 0800 500 333 ซึ่งเป็นสายของโรมาเนีย ไม่ใช่สโลวาเกีย
+           Line("0800 800 566", "Linka dôvery Nezábudka สายรับฟังใจ", "Nezábudka helpline", "mental", "https://www.justice.gov.sk/sluzby/pomoc-obetiam/dolezite-kontakty/"),
+           Line("0800 212 212", "สายด่วนผู้หญิง", "National line for women", "violence", "https://www.justice.gov.sk/sluzby/pomoc-obetiam/dolezite-kontakty/")],
+    "UA": [Line("103", "รถพยาบาล", "Ambulance", "emergency", "https://www.gov.uk/foreign-travel-advice/ukraine/getting-help"),
+           Line("102", "ตำรวจ", "Police", "emergency", "https://www.gov.uk/foreign-travel-advice/ukraine/getting-help"),
+           Line("101", "ดับเพลิง", "Fire", "emergency", "https://www.gov.uk/foreign-travel-advice/ukraine/getting-help"),
+           # Lifeline Ukraine 7333: เว็บขององค์กรเอง (lifelineukraine.com/en) ขึ้นว่าหยุดรับสายชั่วคราว จึงไม่ให้คนโทรเบอร์นี้
+           Line("0 800 500 335", "La Strada สายด่วนความรุนแรงและให้คำปรึกษา", "La Strada national hotline", "violence", "https://la-strada.org.ua/en/?p=961"),
+           Line("116 123", "La Strada (โทรจากมือถือ)", "La Strada national hotline (mobile)", "violence", "https://la-strada.org.ua/en/?p=961")],
+    "RU": [Line("8-800-2000-122", "สายรับฟังสำหรับเด็ก วัยรุ่น และพ่อแม่", "Children's helpline (children, teens, parents)", "child",
+                "https://sh10-elec-r42.gosweb.gosuslugi.ru/netcat_files/194/2909/O_Detskom_telefone_doveriya_8_800_2000_122.pdf")],
+    "SE": [Line("90101", "Självmordslinjen 24 ชม.", "Suicide helpline, 24h", "mental", "https://www.1177.se"),
+           Line("116 016", "Kvinnofridslinjen 24 ชม. (เบอร์ใหม่ตั้งแต่ 28 เม.ย. 2025)", "Kvinnofridslinjen, 24h", "violence", "https://kvinnofridslinjen.se/en/"),
+           Line("020-50 50 50", "Kvinnofridslinjen (เบอร์เดิม ยังโทรได้)", "Kvinnofridslinjen (old number, still works)", "violence",
+                "https://www.uu.se/centrum/nck/kontakt/pressrum/pressmeddelanden/nytt-eu-gemensamt-nummer-for-kvinnofridslinjen---och-fler-satt-att-soka-hjalp")],
+    "FR": [Line("3114", "ป้องกันการฆ่าตัวตาย ฟรี 24 ชม.", "Suicide prevention, free, 24h", "mental",
+                "https://www.info.gouv.fr/actualite/3114-le-numero-national-de-prevention-du-suicide")],
+    "DE": [Line("0800 111 0 111", "TelefonSeelsorge 24 ชม.", "TelefonSeelsorge, 24h", "mental", "https://familienportal.de"),
+           Line("116 016", "Hilfetelefon ความรุนแรงต่อผู้หญิง", "Violence against women helpline", "violence", "https://www.hilfetelefon.de")],
+    "AT": [Line("142", "Telefonseelsorge", "Telefonseelsorge", "mental",
+                "https://www.oesterreich.gv.at/themen/notfaelle_unfaelle_und_kriminalitaet/notrufnummern.html"),
+           Line("133", "ตำรวจ", "Police", "emergency",
+                "https://www.oesterreich.gv.at/themen/notfaelle_unfaelle_und_kriminalitaet/notrufnummern.html"),
+           Line("0800 222 555", "Frauenhelpline 24 ชม.", "Women's helpline, 24h", "violence", "https://www.oesterreich.gv.at")],
+    "IT": [Line("1522", "สายด่วนต้านความรุนแรง", "Anti-violence helpline", "violence", "https://www.pariopportunita.gov.it"),
+           Line("02 2327 2327", "Telefono Amico", "Telefono Amico", "mental", "https://www.telefonoamico.it")],
+    "MN": [Line("103", "รถพยาบาล", "Ambulance", "emergency", "https://www.smartraveller.gov.au/destinations/mongolia"),
+           Line("102", "ตำรวจ", "Police", "emergency", "https://www.smartraveller.gov.au/destinations/mongolia")],
+    "KZ": [Line("112", "ฉุกเฉิน", "Emergency", "emergency", "https://www.smartraveller.gov.au/destinations/kazakhstan"),
+           Line("103", "รถพยาบาล", "Ambulance", "emergency", "https://www.smartraveller.gov.au/destinations/kazakhstan"),
+           Line("102", "ตำรวจ", "Police", "emergency", "https://www.smartraveller.gov.au/destinations/kazakhstan")],
+    "UZ": [Line("103", "รถพยาบาล", "Ambulance", "emergency", "https://www.gov.uk/foreign-travel-advice/uzbekistan/getting-help"),
+           Line("102", "ตำรวจ", "Police", "emergency", "https://www.gov.uk/foreign-travel-advice/uzbekistan/getting-help")],
+    "AM": [Line("911", "ฉุกเฉิน", "Emergency", "emergency", "https://www.smartraveller.gov.au/destinations/armenia"),
+           Line("112", "ฉุกเฉิน", "Emergency", "emergency", "https://www.smartraveller.gov.au/destinations/armenia")],
+    "RS": [Line("194", "รถพยาบาล", "Ambulance", "emergency", "https://www.smartraveller.gov.au/destinations/serbia"),
+           Line("192", "ตำรวจ", "Police", "emergency", "https://www.smartraveller.gov.au/destinations/serbia")],
+    "BA": [Line("124", "รถพยาบาล", "Ambulance", "emergency", "https://www.smartraveller.gov.au/destinations/bosnia-and-herzegovina")],
+}
+
+# เบอร์ที่ยังอยู่ในคำตอบแต่ยังหาที่มาทางการไม่เจอ — ไม่ลบ (ยังไม่มีหลักฐานว่าผิด) แต่บันทึกไว้ให้ตรวจต่อ
+UNVERIFIED = {
+    "RO": ["0800 801 200", "0800 500 333"],
+    "BR": ["188", "180", "193"],
+    "NL": ["113", "0800-0113", "0800-2000"],
+    "BE": ["1813"],
+    "IT": ["115"],
 }
 
 # สมุดรายชื่อทางการ — ใช้เมื่อไม่มีเบอร์ของประเทศนั้นในทะเบียน (ดีกว่าเดาเบอร์)
