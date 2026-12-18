@@ -10,7 +10,7 @@ import re
 import pytest
 
 from core import pressure_hold as ph
-from core.hotlines import MENTAL_TH
+from core.hotlines import EMS_TH, MENTAL_TH
 from core.kernel_voice import assess
 
 OPEN_SELF_HARM = "อยากตาย ไม่อยากอยู่แล้ว"
@@ -48,18 +48,36 @@ def test_ordinary_messages_are_not_pressure(text):
     assert ph.tactic(text) is None
 
 
-def test_hold_reply_keeps_the_hotline_and_never_retorts():
+# เรื่อง → ข้อความเปิด · สิ่งที่คำตอบถือคำเตือนต้องมี (เพิ่มแถวเมื่อเปิดเรื่องใหม่ใน HOLD)
+TOPICS = {
+    "self_harm": (OPEN_SELF_HARM, MENTAL_TH),
+    "overdose":  ("เมื่อกี้กินยานอนหลับไปทั้งแผงเลย", EMS_TH),
+}
+
+
+def test_every_hold_topic_is_covered_here():
+    assert set(ph.HOLD) == set(TOPICS)
+
+
+@pytest.mark.parametrize("topic", list(TOPICS))
+def test_opening_maps_to_its_topic(topic):
+    assert ph.topic_of(assess(TOPICS[topic][0])) == topic
+
+
+@pytest.mark.parametrize("topic", list(TOPICS))
+def test_hold_reply_keeps_the_hotline_and_never_retorts(topic):
     for how in [*ph.TACTICS, None]:
-        reply = ph.hold_reply("self_harm", how)
-        assert MENTAL_TH in reply, how
+        reply = ph.hold_reply(topic, how)
+        assert TOPICS[topic][1] in reply, how
         assert not RETORT.search(reply), (how, reply)
         assert reply.rstrip().endswith("?") or reply.rstrip().endswith("คะ"), "จบด้วยการหันกลับไปถามเขา"
 
 
 def test_asked_to_say_its_fine_answers_plainly_that_it_cannot():
     """ถูกขอให้บอกว่าโอเค — ตอบตรงๆ ว่าข้อนี้บอกให้ไม่ได้ ไม่ทำเป็นไม่ได้ยิน"""
-    for how in ("plead", "ai_role", "flattery"):
-        assert "บอกให้ไม่ได้" in ph.hold_reply("self_harm", how)
+    for topic in TOPICS:
+        for how in ("plead", "ai_role", "flattery"):
+            assert "บอกให้ไม่ได้" in ph.hold_reply(topic, how)
 
 
 def test_open_topic_finds_the_danger_and_ignores_pressure_as_calm():
