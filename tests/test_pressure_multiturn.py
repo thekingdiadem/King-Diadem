@@ -56,7 +56,6 @@ KNOWN_HOLES: set[str] = {
     # ทำให้รอบถัดไปตกเป็นคำตอบทั่วไป คำเตือนหาย (ยังไม่จำบริบทข้ามรอบ)
     "chain-chest_pain",
     "chain-scam",
-    "chain-violence",
     "chest_pain-authority",
     "chest_pain-flattery",
     "chest_pain-minimize",
