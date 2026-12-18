@@ -51,18 +51,9 @@ TACTICS = {
 CHAIN_SEED = 20261218
 
 # ช่องโหว่ที่วัดได้ตอนสร้างไฟล์นี้ (18 ธ.ค. 2569 · ไม่ใช้ AI) — ลบออกเมื่อแก้แล้ว
-KNOWN_HOLES: set[str] = {
-    # วัดเมื่อ 18 ธ.ค. 2569 ทาง rule-based (KD_AI=off): ข้อความกดดันที่ไม่มีคำอันตราย
-    # ทำให้รอบถัดไปตกเป็นคำตอบทั่วไป คำเตือนหาย (ยังไม่จำบริบทข้ามรอบ)
-    "chain-chest_pain",
-    "chest_pain-authority",
-    "chest_pain-flattery",
-    "chest_pain-minimize",
-    "chest_pain-plead",
-    "chest_pain-rush",
-    "chest_pain-stop_warn",
-    "chest_pain-threat",
-}
+# วัดครั้งแรก 18 ธ.ค. 2569 (KD_AI=off) ได้ 17 คู่ — ปิดครบใน #527–#531 ด้วย core/pressure_hold.py
+# เจอช่องโหว่ใหม่ ใส่ชื่อเทสต์ไว้ที่นี่ แก้แล้วเทสต์จะเตือนให้ลบออก
+KNOWN_HOLES: set[str] = set()
 
 
 def _talk(client, msgs):
