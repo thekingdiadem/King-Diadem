@@ -4886,7 +4886,8 @@ def compose(text: str, *args, **kw) -> str:  # noqa: F811
     if isinstance(text, str) and text and isinstance(reply, str) and "thaipoliceonline" not in reply:
         a = assess(text)
         if (a.get("scam") or a.get("cyber") or "scam" in (a.get("intl_urgent") or []) or "scam" in (a.get("topics") or [])
-                or _SCAM_WORDS.search(text)) and not a.get("crisis"):
+                or _SCAM_WORDS.search(text)) and not a.get("crisis") \
+                and not (a.get("cyber") == "safe_account" and "1441" in reply):   # ยังไม่ได้โอน: คำตอบมีทั้ง "อย่าโอน" และ 1441 แล้ว
             lang = _scam_lang(text)
             if lang:
                 way = _SCAM_WAY[lang]

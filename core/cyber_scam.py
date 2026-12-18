@@ -35,6 +35,15 @@ PATTERNS = (
         r"\b(?:courier|agent|officer|someone)\b" + _G + r"{0,20}?\b(?:pick up|collect) (?:the |my |your )?(?:cash|gold|money)\b|"
         r"\b(?:pay|buy)\b" + _G + r"{0,20}?\bgift ?cards?\b" + _G + r"{0,40}?\b(?:arrest|warrant|police|fbi|irs|officer|government|case|fine)\b|"
         r"\b(?:fbi|irs|police|officer|government|agent|customs)\b" + _G + r"{0,50}?\b(?:gift ?cards?|bitcoin atm|crypto atm|buy gold)\b", re.I)),
+    # สายอ้างเป็นธนาคาร/ตำรวจ ให้ย้ายเงินไป "บัญชีปลอดภัย" — ยังไม่ได้โอน คำตอบต้องเป็น "หยุด อย่าโอน" ไม่ใช่ "เสียใจด้วยที่โดนโกง"
+    # (ภาษาอังกฤษเดิมได้คำตอบแบบเสียเงินไปแล้ว · ภาษาไทยมีตัวจับเดิมใน scam_flags อยู่แล้ว)
+    ("safe_account", 80, re.compile(
+        # ต้องมีคนสั่ง (โทรมา บอก ขอ) — "should I move my savings into a secure account" เป็นคำถามเรื่องการเงินธรรมดา
+        r"^(?=[\s\S]*\b(?:call(?:ed|ing|s)?|told|tell(?:s|ing)?|said|says|ask(?:ed|s|ing)?|text(?:ed)?|messaged|officer|police|agent|"
+        r"someone|somebody|they|he|she|caller|line|whatsapp)\b)[\s\S]*?(?:"
+        r"\b(?:safe|secure|safety|protected|holding) (?:bank )?account\b" + _G + r"{0,60}?\b(?:move|transfer|put|send|wire)\b|"
+        r"\b(?:move|transfer|put|send|wire)\b" + _G + r"{0,40}?\b(?:money|savings|funds|balance|everything)\b" + _G + r"{0,30}?"
+        r"\b(?:to|into) (?:a|an|the|their|his|her) (?:safe|secure|safety|protected|holding)\b)", re.I)),
     # ให้ติดตั้งแอป/ไฟล์ .apk จากลิงก์ (มักทำหน้าตาเหมือน Google Play หรือแอปหน่วยงาน)
     ("apk", 70, re.compile(
         r"\.?\bapk\b|(?:โหลด|ลง|ติดตั้ง)(?:แอป|แอพ|ไฟล์)" + _G + r"{0,20}?(?:จาก|ผ่าน|ใน)\s*(?:ลิงก์|ลิ้งก์|ลิ้ง|แชท|ไลน์|SMS|เอสเอ็มเอส|ข้อความ|โฆษณา)|"
@@ -123,6 +132,18 @@ REPLY = {
                 "From another phone, call every bank whose app is on this phone and ask them to freeze the account or app. In Thailand also call 1441 (cyber police AOC, 24h).",
                 "Delete the app (if it won't uninstall, switch off its accessibility access first), then change banking and email passwords from another device."],
                "Has any money already left your account, or nothing unusual yet?"),
+    },
+    "safe_account": {
+        "th": ("หยุดก่อนค่ะ อย่าโอน — ธนาคารและตำรวจจริงไม่เคยให้ย้ายเงินไป \"บัญชีปลอดภัย\"",
+               ["วางสายเลย ไม่ต้องโอน ไม่ต้องบอกรหัสหรือ OTP ใดๆ แม้เขาจะขู่หรือเร่ง",
+                "โทรกลับธนาคารเองที่เบอร์หลังบัตรหรือในแอปทางการ (ไม่ใช้เบอร์ที่เขาให้)",
+                "ถ้าโอนไปแล้ว โทร " + AOC_TH + " และธนาคารทันที ขออายัดบัญชีปลายทาง ยิ่งเร็วยิ่งมีโอกาสได้เงินคืน"],
+               "ตอนนี้ยังไม่ได้โอนใช่ไหมคะ"),
+        "en": ("Stop — please don't transfer anything. A real bank or police officer never asks you to move your money to a \"safe account\".",
+               ["Hang up now. Don't move money or share any PIN or OTP, even if they rush or threaten you.",
+                "Call your bank yourself on the number on the back of your card or in its official app — not a number they gave you.",
+                "If you already sent money, call your bank and 1441 (Thai cyber police, 24h) right away and ask them to freeze the receiving account — the sooner, the better the chance of getting it back."],
+               "You haven't transferred anything yet, right?"),
     },
     "courier_cash": {
         "th": ("นี่คือรูปแบบของมิจฉาชีพค่ะ — เจ้าหน้าที่จริงไม่สั่งให้ถอนเงินไปซื้อทอง ซื้อบัตรของขวัญ ฝากตู้คริปโต และไม่ส่งคนมารับเงินหรือทองที่บ้าน",
