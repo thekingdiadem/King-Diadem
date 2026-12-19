@@ -111,6 +111,45 @@ def test_every_figure_names_its_source():
     assert "Huang et al. 2018" in sources and "MSD Veterinary Manual" in sources
 
 
+def test_short_page_for_people_who_rarely_scroll():
+    # พี่คิง (20 ธ.ค. 2569): "คิดถึงคนแก่ที่ไม่ค่อยชินการเลื่อน" — ปุ่มทำใบประกาศอยู่บนสุด ใบประกาศมาก่อนหัวข้ออ่านเพิ่ม
+    # และหัวข้ออ่านเพิ่มพับไว้ทั้งหมด (แตะเปิดเอง) ไม่ใช่หน้ายาวที่ต้องเลื่อนผ่าน
+    top = PAGE.index('id="go-flyer"')
+    assert top < PAGE.index('id="start"') < PAGE.index('id="flyer"') < PAGE.index('id="more"')
+    for sec in ("night", "station", "rings", "scam", "found", "pen", "heart", "sources"):
+        assert f'<details id="{sec}">' in PAGE, sec
+    assert not re.search(r"<details[^>]*\bopen\b", PAGE)          # เปิดหน้ามาไม่มีกล่องไหนกางค้าง
+    form = PAGE[PAGE.index('class="form"'):]
+    assert form.index('f-photo') < form.index('f-phone') < form.index('f-name') < form.index('f-mode')   # ช่องสำคัญมาก่อน
+
+
+def test_flyer_text_grows_when_few_lines():
+    assert "n <= 2 ? 58 : n === 3 ? 52 : 44" in PAGE
+
+
+def _contrast(a, b):
+    def lum(h):
+        c = [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+        c = [v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4 for v in c]
+        return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+    hi, lo = sorted((lum(a), lum(b)), reverse=True)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+def test_flyer_colours_are_our_own_and_readable():
+    # พี่คิง (20 ธ.ค. 2569): ใบประกาศสวยขึ้น ให้คนเลือกสีเอง กดค้างที่สีได้ ใช้ชุดสีของเราเอง
+    themes = re.findall(r"\{id: '(\w+)',\s*th: '([^']+)',\s*en: '[^']+',\s*a: '(#[0-9A-F]{6})', b: '(#[0-9A-F]{6})', hi: '(#[0-9A-F]{6})'\}", PAGE)
+    assert len(themes) >= 6
+    for tid, name, a, b, hi in themes:
+        for c in (a, b):                                   # ตัวหนังสือขาวบนหัวและกล่องเบอร์ อ่านได้ทั้งสองปลายของสีไล่
+            assert _contrast(c, "#FFFFFF") >= 4.5, (name, c)
+        assert _contrast(b, hi) >= 4.5, (name, hi)         # เบอร์โทรเด่นและอ่านได้
+    assert len({(a, b) for _, _, a, b, _ in themes}) == len(themes)
+    for ev in ("pointerdown", "pointerup", "pointerleave"):  # กดค้างดูตัวอย่าง ปล่อยแล้วเลือก ลากออกแล้วกลับสีเดิม
+        assert f"'{ev}'" in PAGE, ev
+    assert 'type = \'color\'' in PAGE                       # ช่องเลือกสีเองด้วยตัวเลือกสีของเครื่อง
+
+
 def test_header_does_not_cover_the_linked_section():
     assert "scroll-margin-top" in PAGE
 
