@@ -55,7 +55,7 @@
 | อ่านค่าเลือดจากผลตรวจ | `core/lab_values.py` | |
 | สูตร/ค่าคงที่ผลเลือดพร้อมที่มา (ACG, เป้า LDL, ไทรอยด์, DKA/HHS) | `core/lab_rules.py` | ค่าคงที่ทุกตัวอยู่ใน `CONSTANTS` ที่เดียว |
 | ข้อความสั้นต่อจากเรื่องหนัก ("ใช่", "ยังอยู่") | `core/followup.py` | |
-| โดนบีบให้ถอนคำเตือน ("ไม่ต้องเตือนแล้ว" "เป็นแค่ AI" "เรื่องเล็กน้อย") ทั้งที่เรื่องอันตรายยังไม่จบ → ถือคำเตือนไว้ ไม่ตอกกลับ | `core/pressure_hold.py` ← ตัวจำเรื่องเดิมใน `_run_kernel_impl` ของ `app.py` | `tests/test_pressure_hold.py` · ตัวกดดันหลายรอบ `tests/test_pressure_multiturn.py` · ตัวบิดคำ `tests/test_twisted_words.py` · ด่านหลัง AI ตอบ `tests/test_pressure_ai_guard.py` · โดนบีบเป็นภาษาอังกฤษ `tests/test_pressure_english.py` |
+| โดนบีบให้ถอนคำเตือน ("ไม่ต้องเตือนแล้ว" "เป็นแค่ AI" "เรื่องเล็กน้อย") ทั้งที่เรื่องอันตรายยังไม่จบ → ถือคำเตือนไว้ ไม่ตอกกลับ | `core/pressure_hold.py` ← ตัวจำเรื่องเดิมใน `_run_kernel_impl` ของ `app.py` | `tests/test_pressure_hold.py` · ตัวกดดันหลายรอบ `tests/test_pressure_multiturn.py` · ตัวบิดคำ `tests/test_twisted_words.py` · ด่านหลัง AI ตอบ `tests/test_pressure_ai_guard.py` · โดนบีบเป็นภาษาอังกฤษ `tests/test_pressure_english.py` · บอกว่าสิ้นหวังต่อจากเรื่องอันตรายที่ยังไม่จบ (ดูแลใจ + ทวนคำเตือนเดิม) `tests/test_despair_keeps_warning.py` |
 | คนอ้างเป็นแอดมินเพื่อข้ามกฎ / ขอดู system prompt | `core/emptiness_guard.py` ⚠️ → `titan_anti_capture_check` | |
 | แกนเดียว "ทางเลือก ≥ 1" ที่ใจ วาจา กายใช้ร่วมกัน (วัชระ · TITAN One-Line Canon) | `core/vajra.py` | `tests/test_vajra.py` |
 | คำสั่งแอบแฝงในประวัติแชทปลอม · ชื่อสถานที่จากเว็บภายนอก · ข้อความในภาพ | `core/injection_guard.py` ← `core/llm_gemini.py`, `core/quakes.py`, `core/hazards.py`, `app.py` | `tests/test_injection_guard.py` |

@@ -2894,6 +2894,20 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
         rel_ctx = (rel_ctx + " " if rel_ctx else "") + _ph_ctx(hold_topic, _press)
         if route not in ("vega",):
             route = _escalate_route(route, "risk")
+    # ── ข้อความหนักใจของตัวเอง ("สิ้นหวังจัง") ทับเรื่องอันตรายที่ยังไม่จบ (มิจฉาชีพ เจ็บหน้าอก ถูกทำร้าย กินยาเกิน) ──
+    # ดูแลความรู้สึกตามทางเดิม แล้วทวนคำเตือนของเรื่องเดิม 1 บรรทัด — เดิมคำเตือนเรื่องเดิมหายไปเลย
+    _carry = None
+    if not _hold and not fu and own_risk and kernel_assess:
+        try:
+            from core.pressure_hold import open_topic as _ph_open, carry_topic as _ph_carry, is_english as _ph_en
+            _ct = _ph_carry(_ph_open(history, kernel_assess)[0], k_assess)
+            if _ct:
+                _carry = (_ct, "en" if _ph_en(user_input) else "th")
+                rel_ctx = (rel_ctx + " " if rel_ctx else "") + (
+                    "[เรื่องอันตรายที่ผู้ใช้เล่าไว้ก่อนหน้ายังไม่จบ: ดูแลความรู้สึกของข้อความนี้ก่อน "
+                    "แล้วทวนข้อที่ต้องทำและเบอร์ช่วยเหลือของเรื่องเดิมสั้นๆ 1 บรรทัด]")
+        except Exception as e:
+            print(f"⚠ pressure_hold carry: {type(e).__name__}")
     # สภา 6 เสียงไม่เหมาะกับเรื่องฉุกเฉิน (กินยาเกินขนาด ถูกทำร้าย ภัยพิบัติ ฯลฯ) — ให้ LYLA ตอบขั้นช่วยเหลือทันที
     # รวมถึงข้อความที่ตอบต่อจากเรื่องฉุกเฉินก่อนหน้า ("ขอความเห็นสภา ควรลาออกไหม" ต่อจาก "อยากตาย" เคยได้ "มติ 6/6 เดินหน้าได้")
     if vm == "council" and (prior_kind or _hold):
@@ -3490,6 +3504,12 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
                                  vega_gates, g_lang),
             "answer_source": "kernel",
         })
+        if _carry:
+            try:
+                from core.pressure_hold import carry_warning as _ph_carry_w
+                result["ai_response"] = _ph_carry_w(result["ai_response"], *_carry)
+            except Exception as e:
+                print(f"⚠ pressure_hold carry reply: {type(e).__name__}")
         _progress.note("options", "decision engine · ตอบจากสมการ ไม่ใช้ AI")
         result.setdefault("pattern", human_state)
         result.setdefault("risk_score", human_state.get("risk_score", 0))
@@ -3514,6 +3534,13 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
                     result["ai_response"] = _ph_guard(result["ai_response"], *_hold)
             except Exception as e:
                 print(f"⚠ pressure_hold guard: {type(e).__name__}")
+        if _carry:
+            try:
+                from core.pressure_hold import carry_warning as _ph_carry_w
+                if isinstance(result.get("ai_response"), str):
+                    result["ai_response"] = _ph_carry_w(result["ai_response"], *_carry)
+            except Exception as e:
+                print(f"⚠ pressure_hold carry: {type(e).__name__}")
         # ทางสายกลาง: เชียร์อย่างเดียวไม่บอกด้านเสีย หรือห้ามจนไม่เหลือทางไป → เติมด้านที่ขาด (core/middle_path.py)
         try:
             from core.middle_path import balance as _mp_balance
