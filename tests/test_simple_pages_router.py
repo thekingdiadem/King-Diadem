@@ -1,7 +1,7 @@
 """หน้าที่ย้ายไป core/simple_pages.py ต้องเปิดได้ที่ URL เดิม และ app.py ไม่ประกาศซ้ำ"""
 import pytest
 
-PAGES = {"/learn": "learn.html", "/safe": "safe.html", "/filmed": "filmed.html", "/sky": "sky.html", "/equations": "equations.html",
+PAGES = {"/learn": "learn.html", "/safe": "safe.html", "/filmed": "filmed.html", "/lost": "lost.html", "/sky": "sky.html", "/equations": "equations.html",
          "/saturn": "black_saturn.html", "/universe": "king_diadem_universe.html", "/proof": "proof.html"}
 
 

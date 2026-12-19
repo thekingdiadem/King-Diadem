@@ -257,8 +257,11 @@ def test_declared_urgent_takeover_stays_narrow(text, must, mustnt):
 def test_lost_pet_is_not_triggered_by_loan_words():
     """"เงิ*นก*ู้" + "ทวง*หนี*้" เคยถูกอ่านเป็น "นกหนี" → ได้คำตอบสัตว์เลี้ยงหาย"""
     from core.kernel_voice import compose
+    from core.lost_pet import GUIDE
     assert "สัตว์เลี้ยง" not in compose("โดนแอปเงินกู้ทวงหนี้ โทรหาเพื่อนทุกคน")
-    assert "สัตว์เลี้ยง" in compose("นกแก้วบินหนีไปจากบ้าน")
+    assert GUIDE["bird"]["now"] not in compose("โดนแอปเงินกู้ทวงหนี้ โทรหาเพื่อนทุกคน")
+    # นกหนีได้คำตอบเฉพาะนก (core/lost_pet.py) แทนคำตอบสัตว์เลี้ยงหายแบบรวม
+    assert GUIDE["bird"]["now"] in compose("นกแก้วบินหนีไปจากบ้าน")
 
 
 # ── ภาษาอังกฤษ (core/problem_lens_en.py) — คลัง 164 เรื่องเคยได้ "Let's lay this out step by step." 78% ──

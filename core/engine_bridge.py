@@ -922,6 +922,9 @@ SAFE_PAGE_EN = {"label": "Call now · send my location", "url": "/safe?lang=en"}
 # โดนแอบถ่าย / ภาพส่วนตัวถูกใช้ทำร้าย — ลิงก์ตรงไปหัวข้อที่ตรงกับเรื่อง (static/filmed.html · core/image_abuse.py)
 FILMED_PAGE = {"label": "ขั้นตอนทั้งหมด ถ้าอยากอ่านเอง", "url": "/filmed"}
 FILMED_PAGE_EN = {"label": "All the steps, if you want to read", "url": "/filmed?lang=en"}
+# สัตว์เลี้ยงหาย — แผนตามหาตามชนิดสัตว์ + ทำใบประกาศในเครื่อง (static/lost.html · core/lost_pet.py)
+LOST_PAGE = {"label": "แผนตามหา · ทำใบประกาศ", "url": "/lost"}
+LOST_PAGE_EN = {"label": "Search plan · make a flyer", "url": "/lost?lang=en"}
 _NEAR_ASK = re.compile(r"ใกล้(?:ฉัน|หนู|ผม|เรา|ๆ|ที่สุด|บ้าน)|แถวนี้|อยู่ตรงไหน|ไปที่ไหนได้|หาที่ไหน")
 _PLACE_WORDS = (("hospital", r"โรงพยาบาล|โรงบาล|รพ\.|คลินิก|ห้องฉุกเฉิน"), ("police", r"สถานีตำรวจ|โรงพัก|แจ้งความ"),
                 ("shelter", r"ศูนย์อพยพ|ศูนย์พักพิง|ที่พักพิง|ที่หลบภัย"), ("pharmacy", r"ร้านขายยา|ซื้อยา"),
@@ -962,6 +965,15 @@ def nearby(text: str, disaster: dict | None = None, relationship: str | None = N
     if fk:
         page = FILMED_PAGE_EN if en else FILMED_PAGE
         out.append({"label": page["label"], "url": page["url"] + "#" + fk})
+    try:
+        from core.lost_pet import kind as _pet_kind, page_anchor as _pet_anchor
+        pk = None if fk else _pet_kind(text)
+        pk = _pet_anchor(pk) if pk else None
+    except Exception:  # pragma: no cover
+        pk = None
+    if pk:
+        page = LOST_PAGE_EN if en else LOST_PAGE
+        out.append({"label": page["label"], "url": page["url"] + "#" + pk})
     for k in want:
         if k in names and k not in seen:
             seen.add(k)

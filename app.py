@@ -2996,6 +2996,17 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
         _fk = None
     if _fk:
         sig_ctx.append(_filmed_hint(_fk, followup=_fk_next))
+    # สัตว์เลี้ยงหาย (core/lost_pet.py) — ความรู้ตามชนิดสัตว์ เวลาที่หาย หลุดจากคอก · ข้อความสั้นที่ตอบต่อ ได้ขั้นถัดไป
+    try:
+        from core.lost_pet import kind as _pet_kind, coach_hint as _pet_hint, followup_kind as _pet_next
+        _pk, _pk_next = _pet_kind(user_input), False
+        if not _pk and not _fk and not k_assess.get("crisis"):
+            _pk = _pet_next(history, user_input)
+            _pk_next = bool(_pk)
+    except Exception:
+        _pk = None
+    if _pk and not k_assess.get("crisis"):
+        sig_ctx.append(_pet_hint(_pk, user_input, followup=_pk_next))
     if (not _fk or _fk == "threat") and "sextortion" in k_topics:
         sig_ctx.append("[ผู้ใช้ถูกขู่ปล่อยคลิป/รูป แบล็กเมล์ หรือถูกแอบถ่าย: บอกว่าเขาไม่ผิด ไม่จ่ายเงิน ไม่ส่งรูปเพิ่ม เก็บหลักฐานก่อนบล็อก "
                        "แจ้ง 1441 หรือ thaipoliceonline.go.th · report บัญชีในแอป · StopNCII.org · อายุไม่ถึง 18 โทร 1387]")
