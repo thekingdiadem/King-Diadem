@@ -931,5 +931,11 @@
 "อันตรายตอนนี้":"Peligro ahora",
 "ระวังมาก":"Riesgo alto",
 "สังเกตไว้":"Mantente atento",
-"ไม่เจอสัญญาณ":"Sin señales"
+"ไม่เจอสัญญาณ":"Sin señales",
+"เขียนโค้ด":"Escribir código",
+"เขียน แก้ และอธิบายโค้ด":"Escribe, corrige y explica código",
+"บอกโค้ดที่อยากได้ เช่น สคริปต์ Python รวมไฟล์ Excel หลายไฟล์เป็นไฟล์เดียว":"Describe el código que quieres, p. ej. un script de Python que una varios archivos de Excel en uno",
+"เขียนโค้ดต้องเข้าสู่ระบบก่อนนะคะ":"Inicia sesión para escribir código",
+"กำลังเขียนโค้ด…":"Escribiendo código…",
+"คัดลอกโค้ด":"Copiar código"
 };

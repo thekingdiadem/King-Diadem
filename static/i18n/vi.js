@@ -931,5 +931,11 @@
 "อันตรายตอนนี้":"Đang nguy hiểm",
 "ระวังมาก":"Rủi ro cao",
 "สังเกตไว้":"Hãy để ý",
-"ไม่เจอสัญญาณ":"Không thấy dấu hiệu"
+"ไม่เจอสัญญาณ":"Không thấy dấu hiệu",
+"เขียนโค้ด":"Viết code",
+"เขียน แก้ และอธิบายโค้ด":"Viết, sửa và giải thích code",
+"บอกโค้ดที่อยากได้ เช่น สคริปต์ Python รวมไฟล์ Excel หลายไฟล์เป็นไฟล์เดียว":"Mô tả đoạn code bạn muốn, ví dụ: script Python gộp nhiều file Excel thành một file",
+"เขียนโค้ดต้องเข้าสู่ระบบก่อนนะคะ":"Vui lòng đăng nhập để viết code",
+"กำลังเขียนโค้ด…":"Đang viết code…",
+"คัดลอกโค้ด":"Sao chép code"
 };
