@@ -5,7 +5,7 @@ from pathlib import Path
 STATIC = Path(__file__).resolve().parent.parent / "static"
 
 # หน้าสาธารณะที่ต้องมี title + description + canonical + og:title
-PUBLIC = ["index.html", "kidney.html", "ask.html", "guide.html", "safe.html", "filmed.html", "give.html", "circuit.html",
+PUBLIC = ["index.html", "kidney.html", "ask.html", "guide.html", "safe.html", "filmed.html", "lost.html", "give.html", "circuit.html",
           "support.html", "privacy.html", "terms.html", "refund.html"]
 # หน้าส่วนตัว — ห้ามให้ค้นเจอ
 PRIVATE = ["login.html", "register.html", "wallet.html", "offline.html", "admin_label.html", "notfound.html"]

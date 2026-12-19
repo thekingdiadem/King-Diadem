@@ -1,7 +1,7 @@
 """
 core/simple_pages.py — หน้าเว็บที่แค่ส่งไฟล์ HTML ใน static/ ให้ที่ URL สั้น (ไม่ต้องรู้จักบัญชี โควตา หรือ AI)
 
-/learn · /safe · /filmed · /sky · /equations · /saturn · /universe · /proof
+/learn · /safe · /filmed · /lost · /sky · /equations · /saturn · /universe · /proof
 แยกออกจาก app.py ให้ไฟล์หลักเล็กลง · app.py include router นี้ ณ ตำแหน่งเดิม — URL และเนื้อหาเหมือนเดิมทุกอย่าง
 """
 from fastapi import APIRouter
@@ -27,6 +27,14 @@ async def filmed_page():
     """สงสัยว่าโดนแอบถ่าย (static/filmed.html): ทำอะไรก่อน · 7 แบบที่เจอบ่อย · แจ้งที่ไหน · ขอให้ลบภาพ
     ไม่มีฟอร์ม ไม่ส่งอะไรเข้าเซิร์ฟเวอร์ · แชตส่งลิงก์ /filmed#<แบบ> (core/image_abuse.py)"""
     return FileResponse("static/filmed.html")
+
+
+@router.get("/lost")
+async def lost_page():
+    """สัตว์เลี้ยงหาย (static/lost.html): แผนตามชนิดสัตว์และเวลาที่หาย · ออกหากลางคืน · จุดอาหารกับแป้งดูรอย
+    · ระวังมิจฉาชีพ · คนเจอสัตว์หลง · กันหลุดซ้ำ · ทำใบประกาศด้วย canvas ในเครื่อง (รูปไม่ออกจากเครื่อง)
+    แชตส่งลิงก์ /lost#<แบบ> (core/lost_pet.py)"""
+    return FileResponse("static/lost.html")
 
 
 @router.get("/sky")

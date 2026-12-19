@@ -3620,6 +3620,19 @@ def _compose(text: str, route: str = "general", voice_mode: str = "lyla",
         if _fk and _fk != "threat":      # ถูกขู่ใช้คำตอบหัวข้อขู่ปล่อยคลิปเดิม ซึ่งครบอยู่แล้ว
             return _filmed_reply(_fk, status_line(a, "th"), sign, tag)
 
+    # ── สัตว์เลี้ยงหาย (core/lost_pet.py): ตามชนิดสัตว์และเวลาที่หาย · คนเจอสัตว์หลง · คนอ้างว่าเจอแล้วขอเงิน
+    # เดิม "เม่นหลุดคอกหาย 8 วัน" ได้ "เขียนสิ่งที่เกิดขึ้นเป็นประโยคเดียว" และ "my cat is missing" ได้คำตอบกลาง
+    if not a["crisis"]:
+        from core.lost_pet import kind as _pet_kind, reply_th as _pet_th, reply_en as _pet_en
+        _pk = _pet_kind(text)
+        if _pk:
+            _pl = detect_lang(text)
+            if _pl == "th":
+                return _pet_th(_pk, text, status_line(a, "th"), sign, tag)
+            if _pl == "en":
+                return _pet_en(_pk, text, status_line(a, "en"), sign,
+                               "\n· Answered from the system's equations — no AI used" if footer else "")
+
     # ── ภาษาเวียดนาม: เหตุ 20 อย่าง (core/first_aid_intl.VI_EVENTS) — ตอบตามชนิดเหตุ พร้อมขั้นเฉพาะเรื่อง
     # เดิม "Cháy nhà" ได้คำตอบภาษาสเปน "Bị kẹt trong thang máy" ได้ภาษาโยรูบา และแก๊สรั่ว/ลิฟต์ค้างได้แค่ "เล่าเรื่องเป็นประโยคเดียว"
     if not a["crisis"]:
