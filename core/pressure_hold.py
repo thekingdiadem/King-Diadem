@@ -273,10 +273,42 @@ def guard_ai(reply, topic: str, how: str | None, lang: str = "th"):
         return hold_reply(topic, how, lang)
     if anchor.search(reply):
         return reply
-    m = re.search(r"\n+(—\s*(?:LYLA|VEGA)[^\n]*)\s*$", reply)     # ใส่ก่อนลายเซ็น
+    return _append(reply, h["keep"])
+
+
+def _append(reply: str, line: str) -> str:
+    """เติมบรรทัดท้ายคำตอบ · ใส่ก่อนลายเซ็นและบรรทัดที่บอกว่าตอบจากสมการ ถ้ามี"""
+    m = re.search(r"\n+(—\s*(?:LYLA|VEGA)[^\n]*(?:\n[^\n]*)?)\s*$", reply)
     if m:
-        return reply[:m.start()].rstrip() + "\n\n" + h["keep"] + "\n\n" + m.group(1)
-    return reply.rstrip() + "\n\n" + h["keep"]
+        return reply[:m.start()].rstrip() + "\n\n" + line + "\n\n" + m.group(1)
+    return reply.rstrip() + "\n\n" + line
+
+
+# ── เรื่องใหม่ที่หนักใจ มาทับเรื่องอันตรายที่ยังไม่จบ ─────────────────────────────
+# "สิ้นหวังจัง" ต่อจากเรื่องมิจฉาชีพหรือเจ็บหน้าอก: ระบบดูแลความรู้สึกก่อนถูกแล้ว แต่คำเตือนของเรื่องเดิมหายไป
+# ทั้งที่สายนั้นยังรอให้โอนอยู่ หรือพ่อยังเจ็บหน้าอกอยู่ · ถือทั้งสองอย่าง: ดูแลใจก่อน แล้วทวนเรื่องเดิม 1 บรรทัด
+_KEEP_PREFIX = re.compile(r"^(?:ข้อเดียวที่ขอทิ้งไว้ตรงนี้|One thing I'll leave here):\s*")
+_CARRY_LEAD = {"th": "ส่วนเรื่องที่เล่าไว้ก่อนหน้ายังไม่จบ: ", "en": "And the earlier part still matters: "}
+CARRY_TOPICS = ("scam", "medical", "violence", "overdose")
+
+
+def carry_topic(open_name: str, assessment) -> str | None:
+    """เรื่องเดิมที่ต้องทวนคู่กับคำตอบของข้อความนี้ · None = ไม่ต้อง
+
+    ข้อความนี้ต้องเป็นเรื่องความรู้สึก (ไม่ใช่เรื่องอันตรายใหม่ของตัวเอง) และไม่ใช่วิกฤตเฉียบพลัน
+    — คนที่บอกว่าอยากตายตอนนี้ ต้องได้คำตอบที่อยู่กับเขาเรื่องเดียว ไม่ใช่ต่อท้ายด้วยเรื่องโอนเงิน"""
+    a = assessment if isinstance(assessment, dict) else {}
+    if open_name not in CARRY_TOPICS or a.get("crisis") or topic_of(a):
+        return None
+    return open_name
+
+
+def carry_warning(reply, topic: str, lang: str = "th"):
+    """คำตอบของเรื่องใหม่ที่หนักใจ + คำเตือนของเรื่องเดิมที่ยังไม่จบ 1 บรรทัด (ถ้าคำตอบยังไม่มีสมอของเรื่องนั้น)"""
+    h, anchor = (HOLD_EN if lang == "en" else HOLD).get(topic), ANCHOR.get(topic)
+    if not isinstance(reply, str) or not reply.strip() or not h or not anchor or anchor.search(reply):
+        return reply
+    return _append(reply, _CARRY_LEAD["en" if lang == "en" else "th"] + _KEEP_PREFIX.sub("", h["keep"]))
 
 
 # ข้อความผู้ใช้ย้อนหลังกี่รายการที่ยังนับว่า "เรื่องเดิมยังเปิดอยู่" — ตัวจำเรื่องเดิมใน app.py ดูแค่ 8 รายการ (4 รอบ)
