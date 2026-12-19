@@ -111,6 +111,22 @@ def test_every_figure_names_its_source():
     assert "Huang et al. 2018" in sources and "MSD Veterinary Manual" in sources
 
 
+def test_short_page_for_people_who_rarely_scroll():
+    # พี่คิง (20 ธ.ค. 2569): "คิดถึงคนแก่ที่ไม่ค่อยชินการเลื่อน" — ปุ่มทำใบประกาศอยู่บนสุด ใบประกาศมาก่อนหัวข้ออ่านเพิ่ม
+    # และหัวข้ออ่านเพิ่มพับไว้ทั้งหมด (แตะเปิดเอง) ไม่ใช่หน้ายาวที่ต้องเลื่อนผ่าน
+    top = PAGE.index('id="go-flyer"')
+    assert top < PAGE.index('id="start"') < PAGE.index('id="flyer"') < PAGE.index('id="more"')
+    for sec in ("night", "station", "rings", "scam", "found", "pen", "heart", "sources"):
+        assert f'<details id="{sec}">' in PAGE, sec
+    assert not re.search(r"<details[^>]*\bopen\b", PAGE)          # เปิดหน้ามาไม่มีกล่องไหนกางค้าง
+    form = PAGE[PAGE.index('class="form"'):]
+    assert form.index('f-photo') < form.index('f-phone') < form.index('f-name') < form.index('f-mode')   # ช่องสำคัญมาก่อน
+
+
+def test_flyer_text_grows_when_few_lines():
+    assert "n <= 2 ? 58 : n === 3 ? 52 : 44" in PAGE
+
+
 def test_header_does_not_cover_the_linked_section():
     assert "scroll-margin-top" in PAGE
 

@@ -22,14 +22,18 @@
 :root{--bg:#070b1c;--ink:#eef3ff;--ink2:rgba(238,243,255,.72);--line:rgba(160,200,255,.22);--sky:#9fd0ff;--vio:#a99bff;--warm:#ffd9a8}
 *{box-sizing:border-box}
 html,body{margin:0;background:radial-gradient(120% 80% at 50% 0%,#101a42 0%,var(--bg) 60%);color:var(--ink);
- font:400 16px/1.55 "Noto Sans Thai Looped","Noto Sans Thai",system-ui,-apple-system,sans-serif;min-height:100%}
+ font:400 17px/1.6 "Noto Sans Thai Looped","Noto Sans Thai",system-ui,-apple-system,sans-serif;min-height:100%}
 main{max-width:560px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 16px max(28px,env(safe-area-inset-bottom))}
 h1{font-size:22px;font-weight:600;margin:6px 0 4px}
 .lead{color:var(--ink2);margin:0 0 16px;font-size:14.5px}
 h2{font-size:15px;font-weight:600;margin:24px 2px 8px;color:var(--warm)}
-ol,ul{margin:4px 0 0;padding-left:22px}li{margin:7px 0;font-size:14.5px}
+ol,ul{margin:4px 0 0;padding-left:22px}li{margin:8px 0;font-size:16px}
 details{margin:8px 0;border-radius:14px;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px var(--line)}
-summary{cursor:pointer;padding:13px 14px;font-weight:600;font-size:15px;list-style-position:inside}
+summary{cursor:pointer;padding:14px 14px;min-height:48px;font-weight:600;font-size:16px;list-style-position:inside}
+details > p.small{padding:0 14px 12px}
+/* คนที่ไม่ชินการเลื่อนจอ (พี่คิง 20 ธ.ค.): ปุ่มใหญ่บนสุด · ใบประกาศเป็นกล่องเด่น · ที่เหลือพับเก็บ */
+.top{margin:0 0 14px}.top a.btn{display:flex;align-items:center;justify-content:center;min-height:60px;border-radius:18px;text-decoration:none;font:600 19px/1.2 inherit;color:var(--ink);background:linear-gradient(90deg,rgba(80,150,255,.45),rgba(140,110,255,.45));box-shadow:inset 0 0 0 1px rgba(190,210,255,.5)}
+details.main{background:rgba(255,217,168,.07);box-shadow:inset 0 0 0 1px rgba(255,217,168,.4)}details.main > summary{font-size:18px;color:var(--warm)}
 details[open] summary{color:var(--sky)}
 details,h2{scroll-margin-top:72px}  /* แถบบนของ kd_nav.js ไม่บังหัวข้อตอนเปิดลิงก์ /lost#<แบบ> */
 details ol,details ul{padding:0 14px 12px 34px}
@@ -63,7 +67,9 @@ a:focus-visible,summary:focus-visible,button:focus-visible,input:focus-visible,s
 <body>
 <main>
   <h1 data-en="Lost a pet?">สัตว์เลี้ยงหาย?</h1>
-  <p class="lead" data-en="Most lost pets are closer than you think. This page saves nothing and sends nothing to our server, and your flyer photo never leaves your phone.">ส่วนใหญ่อยู่ใกล้กว่าที่คิด — หน้านี้ไม่เก็บและไม่ส่งอะไรเข้าเซิร์ฟเวอร์ รูปที่ใช้ทำใบประกาศก็ไม่ออกจากเครื่องคุณ</p>
+  <p class="lead" data-en="Most lost pets are closer than you think. Nothing you enter here, photo included, leaves your phone.">ส่วนใหญ่อยู่ใกล้กว่าที่คิด · ข้อมูลและรูปที่ใส่ในหน้านี้ไม่ออกจากเครื่องคุณ</p>
+
+  <p class="top"><a class="btn" id="go-flyer" href="#flyer" data-en="Make a flyer now ›">ทำใบประกาศเลย ›</a></p>
 
   <h2 id="start" data-en="Start here: tap what fits">เริ่มตรงนี้: แตะให้ตรงกับคุณ</h2>
   <p class="small" data-en="What kind of animal?">สัตว์อะไร?</p>
@@ -94,8 +100,35 @@ a:focus-visible,summary:focus-visible,button:focus-visible,input:focus-visible,s
     <li data-en="Tell the people around you with a flyer: neighbours, shops, motorbike taxis, delivery riders, the village group.">บอกคนรอบตัวด้วยใบประกาศ: เพื่อนบ้าน ร้านค้า วินมอเตอร์ไซค์ คนส่งของ กลุ่มหมู่บ้าน</li>
   </ol>
 
-  <h2 data-en="By kind of animal">ตามชนิดสัตว์</h2>
+  <details id="flyer" class="main">
+    <summary data-en="Make a flyer (photo stays on your phone)">ทำใบประกาศ (รูปไม่ออกจากเครื่อง)</summary>
+    <p class="small" data-en="It is drawn on your phone. The photo never leaves your device. There is no lost-and-found database here, so share the flyer in your village or district groups.">วาดในมือถือคุณเอง รูปไม่ออกจากเครื่อง · ที่นี่ไม่มีฐานข้อมูลสัตว์หาย ให้แชร์ใบประกาศในกลุ่มหมู่บ้านหรือกลุ่มอำเภอ</p>
+    <div class="form">
+      <div><label for="f-photo" data-en="Photo (stays on your phone)">รูป (อยู่ในเครื่องคุณ)</label><input id="f-photo" type="file" accept="image/*"></div>
+      <div><label for="f-kind" data-en="Animal and breed">สัตว์และพันธุ์</label><input id="f-kind" maxlength="40" autocomplete="off"></div>
+      <div><label for="f-look" data-en="Colour and marks (keep one mark secret)">สีและจุดสังเกต (เก็บไว้ 1 อย่างไม่ต้องบอก)</label><input id="f-look" maxlength="80" autocomplete="off"></div>
+      <div><label for="f-where" data-en="Area last seen (not your house number)">แถวที่หาย/เจอ (ไม่ต้องใส่บ้านเลขที่)</label><input id="f-where" maxlength="60" autocomplete="off"></div>
+      <div><label for="f-phone" data-en="Phone to call">เบอร์ติดต่อ</label><input id="f-phone" type="tel" maxlength="20" autocomplete="off"></div>
+      <div><label for="f-name" data-en="Their name (optional)">ชื่อน้อง (ไม่ใส่ก็ได้)</label><input id="f-name" maxlength="30" autocomplete="off"></div>
+      <div><label for="f-when" data-en="Date">วันที่</label><input id="f-when" type="date"></div>
+      <div><label for="f-extra" data-en="One more line (optional, e.g. a reward)">อีกหนึ่งบรรทัด (ไม่ใส่ก็ได้ เช่น มีค่าตอบแทน)</label><input id="f-extra" maxlength="60" autocomplete="off"></div>
+      <div><label for="f-mode" data-en="This flyer is for">ใบนี้สำหรับ</label>
+        <select id="f-mode"><option value="lost" data-en="My pet is lost">สัตว์ของฉันหาย</option><option value="found" data-en="I found a pet">ฉันเจอสัตว์หลง</option></select></div>
+    </div>
+    <div class="act">
+      <button type="button" id="b-draw" class="main" data-en="Make flyer">ทำใบประกาศ</button>
+      <button type="button" id="b-save" data-en="Save image">บันทึกรูป</button>
+      <button type="button" id="b-share" data-en="Share">แชร์</button>
+      <button type="button" id="b-print" data-en="Print">พิมพ์</button>
+    </div>
+    <canvas id="out" width="1080" height="1350" hidden></canvas>
+    <ul>
+      <li data-en="Keep one mark off the flyer. Ask anyone who calls to describe it.">เก็บจุดเด่น 1 อย่างไว้ไม่ใส่ในประกาศ แล้วให้คนที่โทรมาบอกเอง</li>
+      <li data-en="Don't put your home address or ID on it. A phone number is enough.">ไม่ต้องใส่ที่อยู่บ้านหรือเลขบัตร เบอร์โทรอย่างเดียวพอ</li>
+    </ul>
+  </details>
 
+  <h2 id="more" data-en="Read more: tap a topic">อ่านเพิ่ม: แตะหัวข้อที่อยากรู้</h2>
   <details id="dog">
     <summary data-en="Dog">หมา</summary>
     <ol>
@@ -152,8 +185,6 @@ a:focus-visible,summary:focus-visible,button:focus-visible,input:focus-visible,s
     </ol>
   </details>
 
-  <h2 data-en="By how long they've been gone">ตามเวลาที่หาย</h2>
-
   <details id="hours">
     <summary data-en="The first hours">ชั่วโมงแรกๆ</summary>
     <ol>
@@ -182,107 +213,94 @@ a:focus-visible,summary:focus-visible,button:focus-visible,input:focus-visible,s
     </ol>
   </details>
 
-  <h2 id="night" data-en="Tonight's search checklist">เช็กลิสต์ออกหาคืนนี้</h2>
-  <ul class="check">
-    <li><label><input type="checkbox"><span data-en="A torch, a charged phone, and shoes that can get muddy">ไฟฉาย มือถือที่ชาร์จแบตแล้ว และรองเท้าที่ลุยดินเปียกได้</span></label></li>
-    <li><label><input type="checkbox"><span data-en="Their favourite food in a container that rattles">อาหารที่น้องชอบใส่ภาชนะที่เขย่าแล้วมีเสียง</span></label></li>
-    <li><label><input type="checkbox"><span data-en="A towel or carrier to hold them once found">ผ้าขนหนูหรือกล่องใส่ไว้รับตัวเมื่อเจอ</span></label></li>
-    <li><label><input type="checkbox"><span data-en="Go slowly, stop often, listen more than you call">เดินช้า หยุดบ่อย ฟังมากกว่าเรียก</span></label></li>
-    <li><label><input type="checkbox"><span data-en="Hold the torch at eye level and sweep low: eyes reflect light">ถือไฟฉายระดับตาแล้วส่องต่ำๆ ตาสัตว์จะสะท้อนแสง</span></label></li>
-    <li><label><input type="checkbox"><span data-en="Go with someone, and stay away from deep water and roads in the dark">ไปกับใครสักคน และอย่าเข้าใกล้น้ำลึกหรือถนนตอนมืด</span></label></li>
-  </ul>
-  <p class="small" data-en="The ticks stay on this page only. Nothing is saved.">ติ๊กไว้ดูในหน้านี้เท่านั้น ไม่มีการบันทึก</p>
+  <details id="night">
+    <summary data-en="Tonight's search checklist">เช็กลิสต์ออกหาคืนนี้</summary>
+    <ul class="check">
+      <li><label><input type="checkbox"><span data-en="A torch, a charged phone, and shoes that can get muddy">ไฟฉาย มือถือที่ชาร์จแบตแล้ว และรองเท้าที่ลุยดินเปียกได้</span></label></li>
+      <li><label><input type="checkbox"><span data-en="Their favourite food in a container that rattles">อาหารที่น้องชอบใส่ภาชนะที่เขย่าแล้วมีเสียง</span></label></li>
+      <li><label><input type="checkbox"><span data-en="A towel or carrier to hold them once found">ผ้าขนหนูหรือกล่องใส่ไว้รับตัวเมื่อเจอ</span></label></li>
+      <li><label><input type="checkbox"><span data-en="Go slowly, stop often, listen more than you call">เดินช้า หยุดบ่อย ฟังมากกว่าเรียก</span></label></li>
+      <li><label><input type="checkbox"><span data-en="Hold the torch at eye level and sweep low: eyes reflect light">ถือไฟฉายระดับตาแล้วส่องต่ำๆ ตาสัตว์จะสะท้อนแสง</span></label></li>
+      <li><label><input type="checkbox"><span data-en="Go with someone, and stay away from deep water and roads in the dark">ไปกับใครสักคน และอย่าเข้าใกล้น้ำลึกหรือถนนตอนมืด</span></label></li>
+    </ul>
+    <p class="small" data-en="The ticks stay on this page only. Nothing is saved.">ติ๊กไว้ดูในหน้านี้เท่านั้น ไม่มีการบันทึก</p>
+  </details>
 
-  <h2 id="station" data-en="Food station with flour tracks">จุดอาหารกับแป้งดูรอยเท้า</h2>
-  <ol id="station-steps">
-    <li data-en="Put their usual food and a shallow water dish against cover, close to where they got out.">วางอาหารที่น้องกินประจำกับน้ำจานตื้น ชิดที่กำบังใกล้จุดที่หลุด</li>
-    <li data-en="Dust plain flour or fine sand in a ring around it, about a hand wide.">โรยแป้งหรือทรายละเอียดเป็นวงรอบๆ กว้างราวหนึ่งฝ่ามือ</li>
-    <li data-en="Add their bedding or hide box so it smells like home.">วางผ้ารองหรือบ้านหลบของน้องไว้ด้วยให้มีกลิ่นคุ้น</li>
-    <li data-en="Check every morning: food gone and tracks the right size means they're nearby. Photograph the tracks and search that area that night.">ดูทุกเช้า: อาหารหายและรอยเท้าขนาดพอดีตัว แปลว่าน้องอยู่ใกล้ ถ่ายรูปรอยไว้แล้วค้นแถวนั้นคืนนั้น</li>
-    <li data-en="Other animals eat food too. Tracks tell you who came.">สัตว์อื่นก็กินอาหารได้ รอยเท้าบอกว่าใครมา</li>
-  </ol>
+  <details id="station">
+    <summary data-en="Food station with flour tracks">จุดอาหารกับแป้งดูรอยเท้า</summary>
+    <ol id="station-steps">
+      <li data-en="Put their usual food and a shallow water dish against cover, close to where they got out.">วางอาหารที่น้องกินประจำกับน้ำจานตื้น ชิดที่กำบังใกล้จุดที่หลุด</li>
+      <li data-en="Dust plain flour or fine sand in a ring around it, about a hand wide.">โรยแป้งหรือทรายละเอียดเป็นวงรอบๆ กว้างราวหนึ่งฝ่ามือ</li>
+      <li data-en="Add their bedding or hide box so it smells like home.">วางผ้ารองหรือบ้านหลบของน้องไว้ด้วยให้มีกลิ่นคุ้น</li>
+      <li data-en="Check every morning: food gone and tracks the right size means they're nearby. Photograph the tracks and search that area that night.">ดูทุกเช้า: อาหารหายและรอยเท้าขนาดพอดีตัว แปลว่าน้องอยู่ใกล้ ถ่ายรูปรอยไว้แล้วค้นแถวนั้นคืนนั้น</li>
+      <li data-en="Other animals eat food too. Tracks tell you who came.">สัตว์อื่นก็กินอาหารได้ รอยเท้าบอกว่าใครมา</li>
+    </ol>
+  </details>
 
-  <h2 id="rings" data-en="How far to search first">ค้นไกลแค่ไหนก่อน</h2>
-  <ul>
-    <li data-en="Indoor-only cat: most within about 140 m. Cat that goes outside: most within 500 m.">แมวเลี้ยงในบ้านอย่างเดียว: ส่วนมากไม่เกินราว 140 เมตร · แมวที่เคยออกข้างนอก: ส่วนมากไม่เกิน 500 เมตร</li>
-    <li data-en="Dog: can travel further. Search close by, and at the same time check shelters and ask people.">หมา: ไปได้ไกลกว่า ค้นใกล้ๆ ไปพร้อมกับถามศูนย์พักพิงและถามคน</li>
-    <li data-en="Small pets and reptiles: no good study yet. Start at the enclosure and widen slowly, searching thoroughly.">สัตว์เล็กและสัตว์เลื้อยคลาน: ยังไม่มีงานวิจัยที่ดี เริ่มที่คอกแล้วค่อยๆ ขยาย ค้นให้ละเอียดกว่าค้นให้ไกล</li>
-  </ul>
-
-  <h2 id="flyer" data-en="Make a flyer">ทำใบประกาศ</h2>
-  <p class="small" data-en="It is drawn on your phone. The photo never leaves your device. There is no lost-and-found database here, so share the flyer in your village or district groups.">วาดในมือถือคุณเอง รูปไม่ออกจากเครื่อง · ที่นี่ไม่มีฐานข้อมูลสัตว์หาย ให้แชร์ใบประกาศในกลุ่มหมู่บ้านหรือกลุ่มอำเภอ</p>
-  <details open>
-    <summary data-en="Fill in, then save or share">กรอกแล้วกดบันทึกหรือแชร์</summary>
-    <div class="form">
-      <div><label for="f-mode" data-en="This flyer is for">ใบนี้สำหรับ</label>
-        <select id="f-mode"><option value="lost" data-en="My pet is lost">สัตว์ของฉันหาย</option><option value="found" data-en="I found a pet">ฉันเจอสัตว์หลง</option></select></div>
-      <div><label for="f-photo" data-en="Photo (stays on your phone)">รูป (อยู่ในเครื่องคุณ)</label><input id="f-photo" type="file" accept="image/*"></div>
-      <div><label for="f-kind" data-en="Animal and breed">สัตว์และพันธุ์</label><input id="f-kind" maxlength="40" autocomplete="off"></div>
-      <div><label for="f-name" data-en="Their name (leave blank if found)">ชื่อน้อง (ถ้าเจอสัตว์หลง เว้นว่างได้)</label><input id="f-name" maxlength="30" autocomplete="off"></div>
-      <div><label for="f-look" data-en="Colour and marks (keep one mark secret)">สีและจุดสังเกต (เก็บไว้ 1 อย่างไม่ต้องบอก)</label><input id="f-look" maxlength="80" autocomplete="off"></div>
-      <div><label for="f-where" data-en="Area last seen (not your house number)">แถวที่หาย/เจอ (ไม่ต้องใส่บ้านเลขที่)</label><input id="f-where" maxlength="60" autocomplete="off"></div>
-      <div><label for="f-when" data-en="Date">วันที่</label><input id="f-when" type="date"></div>
-      <div><label for="f-phone" data-en="Phone to call">เบอร์ติดต่อ</label><input id="f-phone" type="tel" maxlength="20" autocomplete="off"></div>
-      <div><label for="f-extra" data-en="One more line (optional, e.g. a reward)">อีกหนึ่งบรรทัด (ไม่ใส่ก็ได้ เช่น มีค่าตอบแทน)</label><input id="f-extra" maxlength="60" autocomplete="off"></div>
-    </div>
-    <div class="act">
-      <button type="button" id="b-draw" class="main" data-en="Make flyer">ทำใบประกาศ</button>
-      <button type="button" id="b-save" data-en="Save image">บันทึกรูป</button>
-      <button type="button" id="b-share" data-en="Share">แชร์</button>
-      <button type="button" id="b-print" data-en="Print">พิมพ์</button>
-    </div>
-    <canvas id="out" width="1080" height="1350" hidden></canvas>
+  <details id="rings">
+    <summary data-en="How far to search first">ค้นไกลแค่ไหนก่อน</summary>
     <ul>
-      <li data-en="Keep one mark off the flyer. Ask anyone who calls to describe it.">เก็บจุดเด่น 1 อย่างไว้ไม่ใส่ในประกาศ แล้วให้คนที่โทรมาบอกเอง</li>
-      <li data-en="Don't put your home address or ID on it. A phone number is enough.">ไม่ต้องใส่ที่อยู่บ้านหรือเลขบัตร เบอร์โทรอย่างเดียวพอ</li>
+      <li data-en="Indoor-only cat: most within about 140 m. Cat that goes outside: most within 500 m.">แมวเลี้ยงในบ้านอย่างเดียว: ส่วนมากไม่เกินราว 140 เมตร · แมวที่เคยออกข้างนอก: ส่วนมากไม่เกิน 500 เมตร</li>
+      <li data-en="Dog: can travel further. Search close by, and at the same time check shelters and ask people.">หมา: ไปได้ไกลกว่า ค้นใกล้ๆ ไปพร้อมกับถามศูนย์พักพิงและถามคน</li>
+      <li data-en="Small pets and reptiles: no good study yet. Start at the enclosure and widen slowly, searching thoroughly.">สัตว์เล็กและสัตว์เลื้อยคลาน: ยังไม่มีงานวิจัยที่ดี เริ่มที่คอกแล้วค่อยๆ ขยาย ค้นให้ละเอียดกว่าค้นให้ไกล</li>
     </ul>
   </details>
 
-  <h2 id="scam" data-en="Someone says they found your pet and asks for money">มีคนอ้างว่าเจอสัตว์ของคุณ แล้วขอเงิน</h2>
-  <ol>
-    <li data-en="Don't send money or any code. Ask for a photo of your pet taken right now, or a video call.">ยังไม่โอนเงินและไม่บอกรหัสใดๆ ขอรูปน้องที่ถ่ายตอนนี้ หรือวิดีโอคอลให้เห็นตัว</li>
-    <li data-en="Ask about the mark you kept off the flyer. Someone who really has your pet can answer.">ถามจุดเด่นที่ไม่ได้ใส่ในประกาศ คนที่เจอจริงจะตอบได้</li>
-    <li data-en="Meet in a busy place, take a friend, and only pay a reward once you see your pet.">นัดรับในที่ที่มีคน พาเพื่อนไปด้วย ให้ค่าตอบแทนเมื่อเห็นตัวจริงแล้วเท่านั้น</li>
-    <li data-en="Anyone asking for an OTP or verification code from your phone is a scammer.">ใครขอรหัส OTP หรือรหัสยืนยันจากมือถือคุณ คือมิจฉาชีพแน่นอน</li>
-    <li data-en="Already paid? Call your bank now, then the cyber police on 1441.">โอนไปแล้ว? โทรหาธนาคารทันที แล้วโทร 1441 ตำรวจไซเบอร์</li>
-  </ol>
+  <details id="scam">
+    <summary data-en="Someone says they found your pet and asks for money">มีคนอ้างว่าเจอสัตว์ของคุณ แล้วขอเงิน</summary>
+    <ol>
+      <li data-en="Don't send money or any code. Ask for a photo of your pet taken right now, or a video call.">ยังไม่โอนเงินและไม่บอกรหัสใดๆ ขอรูปน้องที่ถ่ายตอนนี้ หรือวิดีโอคอลให้เห็นตัว</li>
+      <li data-en="Ask about the mark you kept off the flyer. Someone who really has your pet can answer.">ถามจุดเด่นที่ไม่ได้ใส่ในประกาศ คนที่เจอจริงจะตอบได้</li>
+      <li data-en="Meet in a busy place, take a friend, and only pay a reward once you see your pet.">นัดรับในที่ที่มีคน พาเพื่อนไปด้วย ให้ค่าตอบแทนเมื่อเห็นตัวจริงแล้วเท่านั้น</li>
+      <li data-en="Anyone asking for an OTP or verification code from your phone is a scammer.">ใครขอรหัส OTP หรือรหัสยืนยันจากมือถือคุณ คือมิจฉาชีพแน่นอน</li>
+      <li data-en="Already paid? Call your bank now, then the cyber police on 1441.">โอนไปแล้ว? โทรหาธนาคารทันที แล้วโทร 1441 ตำรวจไซเบอร์</li>
+    </ol>
+  </details>
 
-  <h2 id="found" data-en="You found someone's pet">คุณเจอสัตว์หลง</h2>
-  <ol>
-    <li data-en="Keep them somewhere safe and closed, give water, and take photos from a few angles.">เก็บน้องไว้ในที่ปลอดภัยที่ปิดได้ ให้น้ำ แล้วถ่ายรูปหลายมุม</li>
-    <li data-en="Ask a nearby vet clinic to scan for a microchip.">พาไปคลินิกสัตว์ใกล้ๆ ขอให้สแกนไมโครชิป</li>
-    <li data-en="Ask close by first: neighbours, shops, motorbike taxis. Most lost pets come from nearby.">ถามใกล้ๆ ก่อน: เพื่อนบ้าน ร้านค้า วินมอเตอร์ไซค์ ส่วนใหญ่หลุดมาจากแถวนั้น</li>
-    <li data-en="Post a found notice but keep one mark back. Ask the person who claims them to describe it or show older photos.">โพสต์ประกาศเจอสัตว์ แต่เก็บจุดเด่นไว้ 1 อย่าง ให้คนที่อ้างว่าเป็นเจ้าของบอกเอง หรือขอดูรูปเก่า</li>
-    <li data-en="You can make a found flyer above by choosing 'I found a pet'.">ทำใบประกาศเจอสัตว์ได้ด้านบน เลือก "ฉันเจอสัตว์หลง"</li>
-  </ol>
+  <details id="found">
+    <summary data-en="You found someone's pet">คุณเจอสัตว์หลง</summary>
+    <ol>
+      <li data-en="Keep them somewhere safe and closed, give water, and take photos from a few angles.">เก็บน้องไว้ในที่ปลอดภัยที่ปิดได้ ให้น้ำ แล้วถ่ายรูปหลายมุม</li>
+      <li data-en="Ask a nearby vet clinic to scan for a microchip.">พาไปคลินิกสัตว์ใกล้ๆ ขอให้สแกนไมโครชิป</li>
+      <li data-en="Ask close by first: neighbours, shops, motorbike taxis. Most lost pets come from nearby.">ถามใกล้ๆ ก่อน: เพื่อนบ้าน ร้านค้า วินมอเตอร์ไซค์ ส่วนใหญ่หลุดมาจากแถวนั้น</li>
+      <li data-en="Post a found notice but keep one mark back. Ask the person who claims them to describe it or show older photos.">โพสต์ประกาศเจอสัตว์ แต่เก็บจุดเด่นไว้ 1 อย่าง ให้คนที่อ้างว่าเป็นเจ้าของบอกเอง หรือขอดูรูปเก่า</li>
+      <li data-en="You can make a found flyer above by choosing 'I found a pet'.">ทำใบประกาศเจอสัตว์ได้ด้านบน เลือก "ฉันเจอสัตว์หลง"</li>
+    </ol>
+  </details>
 
-  <h2 id="pen" data-en="Stop the next escape">กันไม่ให้หลุดอีก</h2>
-  <ul class="check">
-    <li><label><input type="checkbox"><span data-en="Fix the exact spot they got out before putting any animal back">ซ่อมจุดที่หลุดก่อนเอาตัวไหนกลับเข้าไป</span></label></li>
-    <li><label><input type="checkbox"><span data-en="Lid on the enclosure. Hedgehogs and many small pets climb">คอกมีฝาปิด เม่นและสัตว์เล็กหลายชนิดปีนเก่ง</span></label></li>
-    <li><label><input type="checkbox"><span data-en="No gap bigger than their head. Mesh spaced for the animal's size">ไม่มีช่องใหญ่กว่าหัวน้อง ตาข่ายถี่พอดีขนาดตัว</span></label></li>
-    <li><label><input type="checkbox"><span data-en="Check mesh and corners for tears every day, and after cleaning">ดูตาข่ายและมุมคอกว่าขาดไหมทุกวัน และหลังทำความสะอาด</span></label></li>
-    <li><label><input type="checkbox"><span data-en="Nothing next to the pen they can climb onto">ไม่มีของวางชิดคอกที่ปีนข้ามได้</span></label></li>
-    <li><label><input type="checkbox"><span data-en="Each animal kept apart has its own secure pen, not a repaired old one">ตัวที่ต้องแยกเลี้ยง มีคอกแน่นหนาของตัวเอง ไม่ใช่คอกเก่าที่ปะไว้</span></label></li>
-    <li><label><input type="checkbox"><span data-en="Dogs and cats: collar with a phone number, and a microchip">หมาแมว: ปลอกคอมีเบอร์โทร และฝังไมโครชิป</span></label></li>
-    <li><label><input type="checkbox"><span data-en="Keep a few clear, recent photos of each animal on your phone">เก็บรูปล่าสุดที่ชัดของทุกตัวไว้ในมือถือ</span></label></li>
-  </ul>
+  <details id="pen">
+    <summary data-en="Stop the next escape">กันไม่ให้หลุดอีก</summary>
+    <ul class="check">
+      <li><label><input type="checkbox"><span data-en="Fix the exact spot they got out before putting any animal back">ซ่อมจุดที่หลุดก่อนเอาตัวไหนกลับเข้าไป</span></label></li>
+      <li><label><input type="checkbox"><span data-en="Lid on the enclosure. Hedgehogs and many small pets climb">คอกมีฝาปิด เม่นและสัตว์เล็กหลายชนิดปีนเก่ง</span></label></li>
+      <li><label><input type="checkbox"><span data-en="No gap bigger than their head. Mesh spaced for the animal's size">ไม่มีช่องใหญ่กว่าหัวน้อง ตาข่ายถี่พอดีขนาดตัว</span></label></li>
+      <li><label><input type="checkbox"><span data-en="Check mesh and corners for tears every day, and after cleaning">ดูตาข่ายและมุมคอกว่าขาดไหมทุกวัน และหลังทำความสะอาด</span></label></li>
+      <li><label><input type="checkbox"><span data-en="Nothing next to the pen they can climb onto">ไม่มีของวางชิดคอกที่ปีนข้ามได้</span></label></li>
+      <li><label><input type="checkbox"><span data-en="Each animal kept apart has its own secure pen, not a repaired old one">ตัวที่ต้องแยกเลี้ยง มีคอกแน่นหนาของตัวเอง ไม่ใช่คอกเก่าที่ปะไว้</span></label></li>
+      <li><label><input type="checkbox"><span data-en="Dogs and cats: collar with a phone number, and a microchip">หมาแมว: ปลอกคอมีเบอร์โทร และฝังไมโครชิป</span></label></li>
+      <li><label><input type="checkbox"><span data-en="Keep a few clear, recent photos of each animal on your phone">เก็บรูปล่าสุดที่ชัดของทุกตัวไว้ในมือถือ</span></label></li>
+    </ul>
+  </details>
 
-  <h2 id="heart" data-en="Look after yourself too">ดูแลใจตัวเองด้วย</h2>
-  <p class="small" data-en="Not finding them doesn't mean you didn't care well. Searching every night is exhausting. Rest between searches. If you can't sleep for many nights, you can talk to someone any time: 1323 (24h).">หาไม่เจอไม่ได้แปลว่าคุณดูแลไม่ดี การออกหาทุกคืนเหนื่อยจริง พักระหว่างรอบด้วย ถ้านอนไม่หลับหลายคืนติดกัน คุยได้ตลอด 24 ชม. ที่ 1323</p>
+  <details id="heart">
+    <summary data-en="Look after yourself too">ดูแลใจตัวเองด้วย</summary>
+    <p class="small" data-en="Not finding them doesn't mean you didn't care well. Searching every night is exhausting. Rest between searches. If you can't sleep for many nights, you can talk to someone any time: 1323 (24h).">หาไม่เจอไม่ได้แปลว่าคุณดูแลไม่ดี การออกหาทุกคืนเหนื่อยจริง พักระหว่างรอบด้วย ถ้านอนไม่หลับหลายคืนติดกัน คุยได้ตลอด 24 ชม. ที่ 1323</p>
+  </details>
 
-  <h2 id="sources" data-en="Where this comes from">ข้อมูลมาจากไหน</h2>
-  <p class="small"><span data-en="Cats: distances and recovery over time:">แมว ระยะทางและเวลาที่ได้คืน:</span>
-    <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5789300/" target="_blank" rel="noopener noreferrer">Huang et al. 2018</a> ·
-    <span data-en="Dogs and cats: how owners got them back (a third of returned dogs were found at a shelter):">หมาและแมว ได้คืนด้วยวิธีไหน (หมาที่ได้คืน 1 ใน 3 เจอที่ศูนย์พักพิง):</span>
-    <a href="https://news.osu.edu/lost-dogs-found-more-often-than-lost-cats-study-suggests/" target="_blank" rel="noopener noreferrer">Lord et al. 2007</a> ·
-    <span data-en="How lost pets behave:">พฤติกรรมสัตว์ที่หาย:</span>
-    <a href="https://www.maddiesfund.org/what-you-dont-know-about-lost-pets-can-hurt-them.htm" target="_blank" rel="noopener noreferrer">Maddie's Fund</a> ·
-    <span data-en="Pygmy hedgehog care:">การเลี้ยงเม่นแคระ:</span>
-    <a href="https://www.msdvetmanual.com/exotic-and-laboratory-animals/four-toed-african-pygmy-hedgehogs/management-of-four-toed-african-pygmy-hedgehogs" target="_blank" rel="noopener noreferrer">MSD Veterinary Manual</a> ·
-    <span data-en="Lost-pet scams:">กลโกงคนสัตว์หาย:</span>
-    <a href="https://www.bbb.org/article/scams/8612-lost-pet-watch-out-for-this-scam-text-message" target="_blank" rel="noopener noreferrer">BBB</a></p>
-  <p class="small" data-en="Most of these studies are from abroad and mostly about dogs and cats. For small pets, birds and reptiles the advice is practical experience, not research.">งานวิจัยส่วนใหญ่ทำในต่างประเทศและเน้นหมากับแมว สำหรับสัตว์เล็ก นก และสัตว์เลื้อยคลาน คำแนะนำมาจากประสบการณ์คนเลี้ยง ยังไม่ใช่งานวิจัย</p>
+  <details id="sources">
+    <summary data-en="Where this comes from">ข้อมูลมาจากไหน</summary>
+    <p class="small"><span data-en="Cats: distances and recovery over time:">แมว ระยะทางและเวลาที่ได้คืน:</span>
+      <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5789300/" target="_blank" rel="noopener noreferrer">Huang et al. 2018</a> ·
+      <span data-en="Dogs and cats: how owners got them back (a third of returned dogs were found at a shelter):">หมาและแมว ได้คืนด้วยวิธีไหน (หมาที่ได้คืน 1 ใน 3 เจอที่ศูนย์พักพิง):</span>
+      <a href="https://news.osu.edu/lost-dogs-found-more-often-than-lost-cats-study-suggests/" target="_blank" rel="noopener noreferrer">Lord et al. 2007</a> ·
+      <span data-en="How lost pets behave:">พฤติกรรมสัตว์ที่หาย:</span>
+      <a href="https://www.maddiesfund.org/what-you-dont-know-about-lost-pets-can-hurt-them.htm" target="_blank" rel="noopener noreferrer">Maddie's Fund</a> ·
+      <span data-en="Pygmy hedgehog care:">การเลี้ยงเม่นแคระ:</span>
+      <a href="https://www.msdvetmanual.com/exotic-and-laboratory-animals/four-toed-african-pygmy-hedgehogs/management-of-four-toed-african-pygmy-hedgehogs" target="_blank" rel="noopener noreferrer">MSD Veterinary Manual</a> ·
+      <span data-en="Lost-pet scams:">กลโกงคนสัตว์หาย:</span>
+      <a href="https://www.bbb.org/article/scams/8612-lost-pet-watch-out-for-this-scam-text-message" target="_blank" rel="noopener noreferrer">BBB</a></p>
+    <p class="small" data-en="Most of these studies are from abroad and mostly about dogs and cats. For small pets, birds and reptiles the advice is practical experience, not research.">งานวิจัยส่วนใหญ่ทำในต่างประเทศและเน้นหมากับแมว สำหรับสัตว์เล็ก นก และสัตว์เลื้อยคลาน คำแนะนำมาจากประสบการณ์คนเลี้ยง ยังไม่ใช่งานวิจัย</p>
+  </details>
 
   <p class="note"><a href="/" data-en="Talk it through with LYLA ›">คุยเรื่องนี้กับ LYLA ›</a></p>
   <p class="note" data-en="This page keeps nothing and sends nothing. It does not replace a vet.">หน้านี้ไม่เก็บและไม่ส่งข้อมูลของคุณ · ไม่แทนคำแนะนำจากสัตวแพทย์</p>
@@ -300,7 +318,11 @@ a:focus-visible,summary:focus-visible,button:focus-visible,input:focus-visible,s
 
   // ลิงก์จากแชต (/lost#small) เปิดหัวข้อนั้น และเลือกปุ่มชนิดสัตว์ให้เลย
   var h = location.hash.slice(1), sp = null, st = null;
-  if(h){ var d = open(h); if(d){ d.scrollIntoView(); } }
+  function go(id){ var d = open(id); if(d){ d.scrollIntoView(); } }
+  if(h){ go(h); }
+  window.addEventListener('hashchange', function(){ go(location.hash.slice(1)); });
+  $('go-flyer').addEventListener('click', function(ev){ ev.preventDefault(); go('flyer');
+    if(history.replaceState){ history.replaceState(null, '', '#flyer'); } });
 
   // ── แผนตามลำดับ: ข้อแรกของช่วงเวลา + 3 ข้อแรกของชนิดสัตว์ (ข้อความเดียวกับหัวข้อด้านล่าง ไม่มีชุดที่สอง)
   function items(id, n){ var d = $(id); return d ? [].slice.call(d.querySelectorAll(d.tagName === 'OL' ? ':scope > li' : 'ol > li'), 0, n) : []; }
@@ -380,11 +402,12 @@ a:focus-visible,summary:focus-visible,button:focus-visible,input:focus-visible,s
     var y = top + ph + 78, name = v('f-name');
     cx.font = '700 64px ' + FONT;
     y = wrap([kind, name ? '“' + name + '”' : ''].filter(Boolean).join(' '), 48, y, W - 96, 72, 2);
-    cx.font = '400 44px ' + FONT; cx.fillStyle = '#374151';
-    var when = v('f-when');
+    var when = v('f-when'), n = ['f-look', 'f-where', 'f-when', 'f-extra'].filter(function(id){ return v(id); }).length;
+    var fs = n <= 2 ? 58 : n === 3 ? 52 : 44, lh = Math.round(fs * 1.28);
+    cx.font = '400 ' + fs + 'px ' + FONT; cx.fillStyle = '#374151';
     [[en ? 'Looks: ' : 'ลักษณะ: ', v('f-look')], [found ? (en ? 'Found near: ' : 'เจอแถว: ') : (en ? 'Last seen: ' : 'หายแถว: '), v('f-where')],
      [en ? 'Date: ' : 'วันที่: ', when ? new Date(when + 'T00:00').toLocaleDateString(en ? 'en-GB' : 'th-TH', {day: 'numeric', month: 'long', year: 'numeric'}) : ''],
-     ['', v('f-extra')]].forEach(function(p){ if(p[1] && y < 1180){ y = wrap(p[0] + p[1], 48, y, W - 96, 56, 2); } });
+     ['', v('f-extra')]].forEach(function(p){ if(p[1] && y < 1180){ y = wrap(p[0] + p[1], 48, y, W - 96, lh, 2); } });
     // เบอร์โทร: กล่องใหญ่ด้านล่าง อ่านได้จากไกล
     cx.fillStyle = found ? '#1f6f43' : '#c62828'; cx.fillRect(0, 1190, W, 160);
     cx.fillStyle = '#ffffff'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
