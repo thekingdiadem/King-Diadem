@@ -127,6 +127,29 @@ def test_flyer_text_grows_when_few_lines():
     assert "n <= 2 ? 58 : n === 3 ? 52 : 44" in PAGE
 
 
+def _contrast(a, b):
+    def lum(h):
+        c = [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+        c = [v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4 for v in c]
+        return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+    hi, lo = sorted((lum(a), lum(b)), reverse=True)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+def test_flyer_colours_are_our_own_and_readable():
+    # พี่คิง (20 ธ.ค. 2569): ใบประกาศสวยขึ้น ให้คนเลือกสีเอง กดค้างที่สีได้ ใช้ชุดสีของเราเอง
+    themes = re.findall(r"\{id: '(\w+)',\s*th: '([^']+)',\s*en: '[^']+',\s*a: '(#[0-9A-F]{6})', b: '(#[0-9A-F]{6})', hi: '(#[0-9A-F]{6})'\}", PAGE)
+    assert len(themes) >= 6
+    for tid, name, a, b, hi in themes:
+        for c in (a, b):                                   # ตัวหนังสือขาวบนหัวและกล่องเบอร์ อ่านได้ทั้งสองปลายของสีไล่
+            assert _contrast(c, "#FFFFFF") >= 4.5, (name, c)
+        assert _contrast(b, hi) >= 4.5, (name, hi)         # เบอร์โทรเด่นและอ่านได้
+    assert len({(a, b) for _, _, a, b, _ in themes}) == len(themes)
+    for ev in ("pointerdown", "pointerup", "pointerleave"):  # กดค้างดูตัวอย่าง ปล่อยแล้วเลือก ลากออกแล้วกลับสีเดิม
+        assert f"'{ev}'" in PAGE, ev
+    assert 'type = \'color\'' in PAGE                       # ช่องเลือกสีเองด้วยตัวเลือกสีของเครื่อง
+
+
 def test_header_does_not_cover_the_linked_section():
     assert "scroll-margin-top" in PAGE
 
