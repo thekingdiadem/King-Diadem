@@ -672,7 +672,7 @@
 **crisis**
 
 ```text
-('Te aud și îți mulțumesc că mi-ai spus.', ['În Thailanda sună la 1323 (sănătate mintală, 24 de ore). Dacă ești în pericol acum: 1669.', 'Nu rămâne singur/singură — spune unei persoane de încredere că nu ești bine.', 'România: 112 · Alianța Română de Prevenție a Suicidului 0800 801 200 · în alte țări: findahelpline.com'], 'Ești în siguranță acum?')
+('Te aud și îți mulțumesc că mi-ai spus.', ['În Thailanda sună la 1323 (sănătate mintală, 24 de ore). Dacă ești în pericol acum: 1669.', 'Nu rămâne singur/singură — spune unei persoane de încredere că nu ești bine.', 'România: 112 · Alianța Română de Prevenție a Suicidului 0800 801 200 (doar vineri–duminică, 19:00–07:00) · în alte țări: findahelpline.com'], 'Ești în siguranță acum?')
 ```
 
 **medical**

@@ -18,11 +18,11 @@ LABELS = {
     "Slovensko:": "SK", "Україна:": "UA", "Россия:": "RU", "Sverige:": "SE", "En France :": "FR",
     "Deutschland: TelefonSeelsorge": "DE", "Hilfetelefon DE:": "DE", "Italia: numero": "IT",
     "Brasil: CVV": "BR", "Brasil: Central": "BR", "no Brasil:": "BR", "Nederland:": "NL",
-    "België:": "BE", "in Italia:": "IT", "România: linia": "RO",
+    "België:": "BE", "in Italia:": "IT", "România: linia": "RO", "România: 112 · Alianța Română de Prevenție a Suicidului": "RO",
     "Монголд:": "MN", "Қазақстанда:": "KZ", "O'zbekistonda:": "UZ", "Հայաստան՝": "AM", "Srbija 194": "RS",
 }
 NUM = re.compile(r"(?<![\w.])\d[\d -]*\d(?!\d)")
-STOP = ("findahelpline", " · AT:", "Österreich", "Europe", "BiH", "Portugal", "België", " o 112", "noodnummer", "(24")
+STOP = ("findahelpline", " · AT:", "Österreich", "Europe", "BiH", "Portugal", "België", " o 112", "noodnummer", "(24", "(doar")
 
 
 def _norm(n):
@@ -80,10 +80,16 @@ def test_new_entries_link_the_page_that_was_read():
 
 
 def test_unverified_numbers_are_listed_not_hidden():
-    """ตรวจเพิ่ม 19 ธ.ค. 2026: บราซิล เนเธอร์แลนด์ เบลเยียม อิตาลี 115 และ ANES ของโรมาเนีย มีที่มาแล้ว เหลือ ARPS ของโรมาเนีย"""
-    assert hl.UNVERIFIED == {"RO": ["0800 801 200"]}
-    for cc, nums in hl.UNVERIFIED.items():
-        assert not {_norm(n) for n in nums} & {_norm(l.number) for l in hl.REGISTRY.get(cc, [])}, cc
+    """19 ธ.ค. 2026: ARPS ของโรมาเนียยืนยันกับเว็บของสายเอง (antisuicid.ro) แล้ว ไม่เหลือเบอร์ที่ยังไม่ยืนยัน"""
+    assert hl.UNVERIFIED == {}
+
+
+def test_romania_arps_tells_its_limited_hours():
+    """เว็บของสายเองบอกว่ารับสายเฉพาะศุกร์–อาทิตย์ 19:00–07:00 — คนที่โทรวันธรรมดาต้องรู้ก่อน จะได้โทร 112 แทน"""
+    ro = next(l for l in TEXT.splitlines() if "0800 801 200" in l)
+    assert "vineri–duminică, 19:00–07:00" in ro and "112" in ro
+    ln = next(l for l in hl.REGISTRY["RO"] if l.number == "0800 801 200")
+    assert "19:00–07:00" in ln.th and "19:00–07:00" in ln.en and ln.source.startswith("https://www.antisuicid.ro")
 
 
 def test_dec19_numbers_have_official_pages():

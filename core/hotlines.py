@@ -178,7 +178,9 @@ REGISTRY: dict[str, list[Line]] = {
            Line("192", "ตำรวจ", "Police", "emergency", "https://www.smartraveller.gov.au/destinations/serbia")],
     "BA": [Line("124", "รถพยาบาล", "Ambulance", "emergency", "https://www.smartraveller.gov.au/destinations/bosnia-and-herzegovina")],
     # ── ตรวจเพิ่ม 19 ธ.ค. 2026 ──
-    "RO": [Line("0800 500 333", "ANES สายด่วนผู้ถูกทำร้ายในครอบครัว ค้ามนุษย์ ฟรี 24 ชม.", "ANES national helpline (domestic violence, trafficking), free, 24/7", "violence",
+    "RO": [Line("0800 801 200", "ARPS สายป้องกันการฆ่าตัวตาย ฟรี (เฉพาะศุกร์–อาทิตย์ 19:00–07:00)",
+                "ARPS suicide prevention line, free (Fri–Sun 19:00–07:00 only)", "mental", "https://www.antisuicid.ro/contact/"),
+           Line("0800 500 333", "ANES สายด่วนผู้ถูกทำร้ายในครอบครัว ค้ามนุษย์ ฟรี 24 ชม.", "ANES national helpline (domestic violence, trafficking), free, 24/7", "violence",
                 "https://anes.gov.ro/peste-9-000-de-apeluri-in-2024-la-linia-telefonica-nationala-0800-500-333/")],
     "BR": [Line("188", "CVV สายรับฟังใจ ฟรี 24 ชม.", "CVV emotional support, free, 24h", "mental",
                 "https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z/s/suicidio-prevencao"),
@@ -198,10 +200,7 @@ REGISTRY: dict[str, list[Line]] = {
 }
 
 # เบอร์ที่ยังอยู่ในคำตอบแต่ยังหาที่มาทางการไม่เจอ — ไม่ลบ (ยังไม่มีหลักฐานว่าผิด) แต่บันทึกไว้ให้ตรวจต่อ
-UNVERIFIED = {
-    # ARPS: เจอแค่ในสมุดรายชื่อ (findahelpline) และเอกสารรวมเบอร์ของมหาวิทยาลัย ซึ่งบอกว่ารับสาย 19:00–07:00 เท่านั้น
-    "RO": ["0800 801 200"],
-}
+UNVERIFIED: dict[str, list[str]] = {}   # ว่าง: ทุกเบอร์ในคำตอบมีที่มาทางการแล้ว (19 ธ.ค. 2026)
 
 # สมุดรายชื่อทางการ — ใช้เมื่อไม่มีเบอร์ของประเทศนั้นในทะเบียน (ดีกว่าเดาเบอร์)
 DIRECTORIES = [
