@@ -104,6 +104,17 @@ def test_page_is_light():
     assert "fonts.googleapis" not in PAGE and "<img" not in PAGE
 
 
+def test_every_figure_names_its_source():
+    # ตัวเลขในหน้าต้องหาที่มาเจอในหัวข้อ "ข้อมูลมาจากไหน" (เดิมหมา 1 ใน 3 ที่ศูนย์พักพิงไม่ได้บอกว่ามาจากงานไหน)
+    sources = PAGE.split('id="sources"', 1)[1]
+    assert "1 ใน 3 เจอที่ศูนย์พักพิง" in sources and "Lord et al. 2007" in sources
+    assert "Huang et al. 2018" in sources and "MSD Veterinary Manual" in sources
+
+
+def test_header_does_not_cover_the_linked_section():
+    assert "scroll-margin-top" in PAGE
+
+
 def test_flyer_asks_for_no_home_address_and_keeps_a_mark_secret():
     assert "ไม่ต้องใส่บ้านเลขที่" in PAGE and "เก็บจุดเด่น 1 อย่าง" in PAGE
 

@@ -31,6 +31,7 @@ ol,ul{margin:4px 0 0;padding-left:22px}li{margin:7px 0;font-size:14.5px}
 details{margin:8px 0;border-radius:14px;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px var(--line)}
 summary{cursor:pointer;padding:13px 14px;font-weight:600;font-size:15px;list-style-position:inside}
 details[open] summary{color:var(--sky)}
+details,h2{scroll-margin-top:72px}  /* แถบบนของ kd_nav.js ไม่บังหัวข้อตอนเปิดลิงก์ /lost#<แบบ> */
 details ol,details ul{padding:0 14px 12px 34px}
 p.small{font-size:13px;color:var(--ink2);margin:6px 2px}
 a{color:var(--sky)}
@@ -183,7 +184,7 @@ a:focus-visible,summary:focus-visible,button:focus-visible,input:focus-visible,s
 
   <h2 id="night" data-en="Tonight's search checklist">เช็กลิสต์ออกหาคืนนี้</h2>
   <ul class="check">
-    <li><label><input type="checkbox"><span data-en="A torch, a phone with battery, shoes for wet ground">ไฟฉาย มือถือที่มีแบต รองเท้าที่เดินที่เปียกได้</span></label></li>
+    <li><label><input type="checkbox"><span data-en="A torch, a charged phone, and shoes that can get muddy">ไฟฉาย มือถือที่ชาร์จแบตแล้ว และรองเท้าที่ลุยดินเปียกได้</span></label></li>
     <li><label><input type="checkbox"><span data-en="Their favourite food in a container that rattles">อาหารที่น้องชอบใส่ภาชนะที่เขย่าแล้วมีเสียง</span></label></li>
     <li><label><input type="checkbox"><span data-en="A towel or carrier to hold them once found">ผ้าขนหนูหรือกล่องใส่ไว้รับตัวเมื่อเจอ</span></label></li>
     <li><label><input type="checkbox"><span data-en="Go slowly, stop often, listen more than you call">เดินช้า หยุดบ่อย ฟังมากกว่าเรียก</span></label></li>
@@ -273,7 +274,7 @@ a:focus-visible,summary:focus-visible,button:focus-visible,input:focus-visible,s
   <h2 id="sources" data-en="Where this comes from">ข้อมูลมาจากไหน</h2>
   <p class="small"><span data-en="Cats: distances and recovery over time:">แมว ระยะทางและเวลาที่ได้คืน:</span>
     <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5789300/" target="_blank" rel="noopener noreferrer">Huang et al. 2018</a> ·
-    <span data-en="Dogs and cats: how owners got them back:">หมาและแมว ได้คืนด้วยวิธีไหน:</span>
+    <span data-en="Dogs and cats: how owners got them back (a third of returned dogs were found at a shelter):">หมาและแมว ได้คืนด้วยวิธีไหน (หมาที่ได้คืน 1 ใน 3 เจอที่ศูนย์พักพิง):</span>
     <a href="https://news.osu.edu/lost-dogs-found-more-often-than-lost-cats-study-suggests/" target="_blank" rel="noopener noreferrer">Lord et al. 2007</a> ·
     <span data-en="How lost pets behave:">พฤติกรรมสัตว์ที่หาย:</span>
     <a href="https://www.maddiesfund.org/what-you-dont-know-about-lost-pets-can-hurt-them.htm" target="_blank" rel="noopener noreferrer">Maddie's Fund</a> ·
@@ -379,11 +380,11 @@ a:focus-visible,summary:focus-visible,button:focus-visible,input:focus-visible,s
     var y = top + ph + 78, name = v('f-name');
     cx.font = '700 64px ' + FONT;
     y = wrap([kind, name ? '“' + name + '”' : ''].filter(Boolean).join(' '), 48, y, W - 96, 72, 2);
-    cx.font = '400 40px ' + FONT; cx.fillStyle = '#374151';
+    cx.font = '400 44px ' + FONT; cx.fillStyle = '#374151';
     var when = v('f-when');
     [[en ? 'Looks: ' : 'ลักษณะ: ', v('f-look')], [found ? (en ? 'Found near: ' : 'เจอแถว: ') : (en ? 'Last seen: ' : 'หายแถว: '), v('f-where')],
      [en ? 'Date: ' : 'วันที่: ', when ? new Date(when + 'T00:00').toLocaleDateString(en ? 'en-GB' : 'th-TH', {day: 'numeric', month: 'long', year: 'numeric'}) : ''],
-     ['', v('f-extra')]].forEach(function(p){ if(p[1] && y < 1180){ y = wrap(p[0] + p[1], 48, y, W - 96, 52, 2); } });
+     ['', v('f-extra')]].forEach(function(p){ if(p[1] && y < 1180){ y = wrap(p[0] + p[1], 48, y, W - 96, 56, 2); } });
     // เบอร์โทร: กล่องใหญ่ด้านล่าง อ่านได้จากไกล
     cx.fillStyle = found ? '#1f6f43' : '#c62828'; cx.fillRect(0, 1190, W, 160);
     cx.fillStyle = '#ffffff'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
