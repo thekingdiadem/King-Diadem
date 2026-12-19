@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "generated_at": "2026-12-18T09:44:40+07:00",
+ "generated_at": "2026-12-19T09:39:28+07:00",
  "errors": [],
  "enso": {
   "status": "el_nino_advisory",
@@ -11,7 +11,7 @@
    "anom": 2.73
   },
   "source": "https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso_advisory/ensodisc.shtml",
-  "fetched_at": "2026-12-18T09:44:40+07:00"
+  "fetched_at": "2026-12-19T09:39:28+07:00"
  },
  "ffpi": {
   "month": "2026-11",
@@ -26,10 +26,28 @@
   "year_ago_month": "2025-11",
   "year_ago_food": 125.2,
   "source": "https://www.fao.org/worldfoodsituation/FoodPricesIndex",
-  "fetched_at": "2026-12-18T09:44:40+07:00"
+  "fetched_at": "2026-12-19T09:39:28+07:00"
  },
  "outbreaks": {
   "items": [
+   {
+    "title": "Ebola disease caused by Bundibugyo virus- Democratic Republic of the Congo",
+    "date": "2026-12-18",
+    "don_id": "2026-DON636",
+    "url": "https://www.who.int/emergencies/disease-outbreak-news/item/2026-DON636"
+   },
+   {
+    "title": "Mpox clade Ia, Germany",
+    "date": "2026-12-18",
+    "don_id": "2026-DON633",
+    "url": "https://www.who.int/emergencies/disease-outbreak-news/item/2026-DON633"
+   },
+   {
+    "title": "Yellow fever - WHO African Region",
+    "date": "2026-12-18",
+    "don_id": "2026-DON637",
+    "url": "https://www.who.int/emergencies/disease-outbreak-news/item/2026-DON637"
+   },
    {
     "title": "WHO’s Global Public Health Intelligence Activities – 2025",
     "date": "2026-12-15",
@@ -71,27 +89,9 @@
     "date": "2026-11-17",
     "don_id": "2026-DON627",
     "url": "https://www.who.int/emergencies/disease-outbreak-news/item/2026-DON627"
-   },
-   {
-    "title": "Middle East respiratory syndrome (MERS) – Qatar",
-    "date": "2026-11-13",
-    "don_id": "2026-DON626",
-    "url": "https://www.who.int/emergencies/disease-outbreak-news/item/2026-DON626"
-   },
-   {
-    "title": "Ebola disease caused by Bundibugyo virus, Democratic Republic of the Congo, Kenya and Nigeria",
-    "date": "2026-11-06",
-    "don_id": "2026-DON625",
-    "url": "https://www.who.int/emergencies/disease-outbreak-news/item/2026-DON625"
-   },
-   {
-    "title": "Yellow fever - WHO African Region",
-    "date": "2026-11-06",
-    "don_id": "2026-DON624",
-    "url": "https://www.who.int/emergencies/disease-outbreak-news/item/2026-DON624"
    }
   ],
   "source": "https://www.who.int/emergencies/disease-outbreak-news",
-  "fetched_at": "2026-12-18T09:44:40+07:00"
+  "fetched_at": "2026-12-19T09:39:28+07:00"
  }
 }
