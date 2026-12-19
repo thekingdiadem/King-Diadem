@@ -151,7 +151,30 @@ def test_flyer_colours_are_our_own_and_readable():
 
 
 def test_header_does_not_cover_the_linked_section():
-    assert "scroll-margin-top" in PAGE
+    # วัดความสูงจริงของแถบบน แล้วเว้นที่ด้านบนตอนเลื่อนไปหัวข้อหรือแตะช่องกรอก (เบอร์โทรไม่โดนบัง)
+    assert "scroll-padding-top:calc(var(--head) + 16px)" in PAGE
+    assert "querySelector('.kdn-bar')" in PAGE and "setProperty('--head'" in PAGE and "ResizeObserver" in PAGE
+    assert ".kdn .kdn-k{flex:0 0 28px;aspect-ratio:1/1}" in PAGE   # โลโก้ K กลม ไม่โดนบีบ
+
+
+def test_spacing_is_one_scale():
+    # ชิป แผน เช็กลิสต์ ปุ่ม ใช้ช่องไฟ (--s) กับขอบใน (--p) ชุดเดียวกัน
+    for rule in (".pick{display:flex;flex-wrap:wrap;gap:var(--s)", "#plan{display:none;margin:var(--s) 0 var(--p);padding:var(--p)",
+                 ".check label{display:flex;gap:var(--s)", ".act{display:flex;flex-wrap:wrap;gap:var(--s)"):
+        assert rule in PAGE, rule
+    for c in ("#F5B851", "#6F9CFF", "#8E6CEF", "#FFF8E7", "#090A10"):
+        assert c in PAGE, c
+
+
+def test_save_share_print_are_sharp_and_say_what_happened():
+    assert 'id="f-status" role="status" aria-live="polite"' in PAGE
+    assert "blob(2, function(b){ var p = $('printout')" in PAGE      # พิมพ์ที่ 2160×2700 ให้คมบนกระดาษ A4
+    assert "blob(1, function(b){ var n = fname()" in PAGE           # บันทึก/แชร์ 1080×1350 ไฟล์ไม่หนัก
+    assert "cx.setTransform(cv.width / 1080" in PAGE                 # วาดขนาดใหญ่โดยไม่บิดสัดส่วน
+    assert "'-pet-' + d + '.png'" in PAGE                            # ชื่อไฟล์มีวันที่ ไม่ทับใบเก่า
+    assert "body>*:not(#printout){display:none!important}" in PAGE   # ตอนพิมพ์ไม่มีแถบบนหรือเมนูทับ
+    assert "@page{size:A4 portrait" in PAGE
+    assert "err.name === 'AbortError'" in PAGE                       # กดยกเลิกแชร์ ไม่บันทึกไฟล์ซ้ำ
 
 
 def test_flyer_asks_for_no_home_address_and_keeps_a_mark_secret():
