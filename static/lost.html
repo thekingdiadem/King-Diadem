@@ -19,7 +19,8 @@
 <!-- หน้าเบาแบบ /filmed: ไม่โหลดฟอนต์ ไม่มีไลบรารี ไม่ส่งอะไรเข้าเซิร์ฟเวอร์ · ใบประกาศวาดด้วย canvas ในเครื่องผู้ใช้
      ความรู้ชุดเดียวกับแชต (core/lost_pet.py) · ไม่มีชื่อสัตว์ ชื่อคน หรือสถานที่จากเหตุการณ์จริง -->
 <style>
-:root{--bg:#070b1c;--ink:#eef3ff;--ink2:rgba(238,243,255,.72);--line:rgba(160,200,255,.22);--sky:#9fd0ff;--vio:#a99bff;--warm:#ffd9a8}
+:root{--bg:#090A10;--ink:#FFF8E7;--ink2:rgba(255,248,231,.72);--line:rgba(160,200,255,.22);--sky:#6F9CFF;--vio:#8E6CEF;--warm:#F5B851;
+ --head:56px;--s:10px;--p:14px}
 *{box-sizing:border-box}
 html,body{margin:0;background:radial-gradient(120% 80% at 50% 0%,#101a42 0%,var(--bg) 60%);color:var(--ink);
  font:400 17px/1.6 "Noto Sans Thai Looped","Noto Sans Thai",system-ui,-apple-system,sans-serif;min-height:100%}
@@ -30,33 +31,37 @@ h2{font-size:15px;font-weight:600;margin:24px 2px 8px;color:var(--warm)}
 ol,ul{margin:4px 0 0;padding-left:22px}li{margin:8px 0;font-size:16px}
 details{margin:8px 0;border-radius:14px;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px var(--line)}
 summary{cursor:pointer;padding:14px 14px;min-height:48px;font-weight:600;font-size:16px;list-style-position:inside}
-details > p.small{padding:0 14px 12px}
+details > p.small{padding:0 var(--p) var(--s)}
 /* คนที่ไม่ชินการเลื่อนจอ (พี่คิง 20 ธ.ค.): ปุ่มใหญ่บนสุด · ใบประกาศเป็นกล่องเด่น · ที่เหลือพับเก็บ */
-.top{margin:0 0 14px}.top a.btn{display:flex;align-items:center;justify-content:center;min-height:60px;border-radius:18px;text-decoration:none;font:600 19px/1.2 inherit;color:var(--ink);background:linear-gradient(90deg,rgba(80,150,255,.45),rgba(140,110,255,.45));box-shadow:inset 0 0 0 1px rgba(190,210,255,.5)}
-details.main{background:rgba(255,217,168,.07);box-shadow:inset 0 0 0 1px rgba(255,217,168,.4)}details.main > summary{font-size:18px;color:var(--warm)}
+.top{margin:0 0 14px}.top a.btn{display:flex;align-items:center;justify-content:center;min-height:60px;border-radius:18px;text-decoration:none;font:600 19px/1.2 inherit;color:var(--ink);background:linear-gradient(90deg,rgba(111,156,255,.5),rgba(142,108,239,.5));box-shadow:inset 0 0 0 1px rgba(111,156,255,.7)}
+details.main{background:rgba(245,184,81,.07);box-shadow:inset 0 0 0 1px rgba(245,184,81,.42)}details.main > summary{font-size:18px;color:var(--warm)}
 details[open] summary{color:var(--sky)}
-details,h2{scroll-margin-top:72px}  /* แถบบนของ kd_nav.js ไม่บังหัวข้อตอนเปิดลิงก์ /lost#<แบบ> */
-details ol,details ul{padding:0 14px 12px 34px}
+html{scroll-padding-top:calc(var(--head) + 16px)}  /* --head วัดจากแถบบนจริง: ไม่บังหัวข้อหรือช่องกรอก */
+.kdn .kdn-k{flex:0 0 28px;aspect-ratio:1/1}  /* โลโก้ K กลมเสมอ ไม่โดนบีบ */
+details ol,details ul{padding:0 var(--p) var(--p) calc(var(--p) + 20px)}
 p.small{font-size:13px;color:var(--ink2);margin:6px 2px}
 a{color:var(--sky)}
-.pick{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
+.pick{display:flex;flex-wrap:wrap;gap:var(--s);margin:6px 0 var(--p)}
 .pick button,.act button{font:600 15px/1.2 inherit;color:var(--ink);background:rgba(255,255,255,.06);border:0;border-radius:999px;
- padding:10px 14px;min-height:44px;box-shadow:inset 0 0 0 1px var(--line);cursor:pointer}
-.pick button[aria-pressed="true"]{background:linear-gradient(90deg,rgba(80,150,255,.38),rgba(140,110,255,.38));box-shadow:inset 0 0 0 1px rgba(190,210,255,.6)}
-#plan{display:none;margin:10px 0;padding:12px 14px;border-radius:14px;background:rgba(255,217,168,.08);box-shadow:inset 0 0 0 1px rgba(255,217,168,.35)}
-#plan h3{margin:0 0 4px;font-size:15px;color:var(--warm)}
-.check li{list-style:none;margin-left:-22px}
-.check label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
-.check input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:#9fd0ff}
+ padding:var(--s) var(--p);min-height:44px;box-shadow:inset 0 0 0 1px var(--line);cursor:pointer}
+.pick button[aria-pressed="true"]{background:linear-gradient(90deg,rgba(111,156,255,.38),rgba(142,108,239,.38));box-shadow:inset 0 0 0 1px rgba(111,156,255,.8)}
+#plan{display:none;margin:var(--s) 0 var(--p);padding:var(--p);border-radius:14px;background:rgba(245,184,81,.08);box-shadow:inset 0 0 0 1px rgba(245,184,81,.38)}
+#plan ol{margin:0;padding-left:22px}#plan li{margin:var(--s) 0}
+#plan h3{margin:0 0 6px;font-size:15px;color:var(--warm)}
+.check li{list-style:none;margin:0 0 0 -22px;padding:6px 0;border-bottom:1px solid rgba(255,248,231,.08)}.check li:last-child{border-bottom:0}
+.check label{display:flex;gap:var(--s);align-items:flex-start;min-height:44px;cursor:pointer}
+.check input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:#F5B851}
 .check input:checked+span{color:var(--ink2);text-decoration:line-through}
-.form{display:grid;gap:10px;padding:0 14px 14px}
+.form{display:grid;gap:12px;padding:0 var(--p) var(--p)}
 .form label{font-size:13px;color:var(--ink2);display:block;margin-bottom:3px}
 .form input,.form select,.form textarea{width:100%;font:400 16px/1.4 inherit;color:var(--ink);background:rgba(0,0,0,.25);border:0;border-radius:10px;
  padding:10px 12px;box-shadow:inset 0 0 0 1px var(--line)}
 .form textarea{min-height:60px;resize:vertical}
-.act{display:flex;flex-wrap:wrap;gap:8px;padding:0 14px 12px}
-.act button.main{background:linear-gradient(90deg,rgba(80,150,255,.45),rgba(140,110,255,.45))}
-.colors{padding:0 14px 6px}
+.act{display:flex;flex-wrap:wrap;gap:var(--s);padding:0 var(--p) var(--s)}
+.act button.main{background:linear-gradient(90deg,rgba(111,156,255,.5),rgba(142,108,239,.5))}
+.act button:disabled{opacity:.55;cursor:progress}
+#f-status{min-height:1.4em;padding:0 var(--p);margin:0 0 var(--s)}
+.colors{padding:0 var(--p) var(--s)}
 .swatches{display:flex;flex-wrap:wrap;gap:12px;margin:4px 0}
 .sw{width:52px;height:52px;border-radius:50%;border:0;padding:0;cursor:pointer;position:relative;touch-action:none;
  box-shadow:inset 0 0 0 2px rgba(255,255,255,.25);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -67,7 +72,9 @@ a{color:var(--sky)}
 .note{margin-top:22px;font-size:12px;color:var(--ink2);text-align:center}
 a:focus-visible,summary:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--sky);outline-offset:3px}
 #printout{display:none}
-@media print{body{background:#fff}main{display:none}#printout{display:block}#printout img{width:100%}}
+@page{size:A4 portrait;margin:8mm}
+@media print{html,body{background:#fff!important}html:root::before{display:none}body>*:not(#printout){display:none!important}
+ #printout{display:block}#printout img{display:block;width:100%;height:auto;max-height:calc(100vh - 2mm);object-fit:contain;margin:0 auto}}
 </style>
 <link rel="stylesheet" href="/static/kd-look.css">
 </head>
@@ -133,6 +140,7 @@ a:focus-visible,summary:focus-visible,button:focus-visible,input:focus-visible,s
       <button type="button" id="b-share" data-en="Share">แชร์</button>
       <button type="button" id="b-print" data-en="Print">พิมพ์</button>
     </div>
+    <p class="small" id="f-status" role="status" aria-live="polite"></p>
     <canvas id="out" width="1080" height="1350" hidden></canvas>
     <ul>
       <li data-en="Keep one mark off the flyer. Ask anyone who calls to describe it.">เก็บจุดเด่น 1 อย่างไว้ไม่ใส่ในประกาศ แล้วให้คนที่โทรมาบอกเอง</li>
@@ -417,6 +425,7 @@ a:focus-visible,summary:focus-visible,button:focus-visible,input:focus-visible,s
     cx.fillStyle = g; rr(x, y, w, h, 36); cx.fill(); }
   function draw(t){
     t = t || theme;
+    cx.setTransform(cv.width / 1080, 0, 0, cv.width / 1080, 0, 0);
     var W = 1080, H = 1350, M = 32, found = $('f-mode').value === 'found', ink = t.ink || '#FFFFFF';
     cx.fillStyle = mix(t.a, '#FFFFFF', .93); cx.fillRect(0, 0, W, H);
     band(t, M, M, W - 2 * M, 150);
@@ -482,22 +491,54 @@ a:focus-visible,summary:focus-visible,button:focus-visible,input:focus-visible,s
     $(id).addEventListener('input', function(){ if(drawn){ draw(); } });
   });
   $('b-draw').addEventListener('click', function(){ draw(); cv.scrollIntoView({block: 'center'}); });
-  function blob(cb){ if(!drawn){ draw(); } cv.toBlob(cb, 'image/png'); }
-  function fname(){ return ($('f-mode').value === 'found' ? 'found' : 'lost') + '-pet-flyer.png'; }
+  function say(th, e){ $('f-status').textContent = en ? e : th; }
+  function busy(on){ ['b-save', 'b-share', 'b-print'].forEach(function(id){ $(id).disabled = on; }); }
+  // scale 2 = 2160×2700 ไว้พิมพ์ A4 ให้คม
+  function blob(scale, cb){
+    var big = scale > 1;
+    if(big){ cv.width = 1080 * scale; cv.height = 1350 * scale; }
+    draw();
+    cv.toBlob(function(b){
+      if(big){ cv.width = 1080; cv.height = 1350; draw(); }
+      busy(false);
+      if(!b){ say('ทำไฟล์รูปไม่สำเร็จ ลองกดอีกครั้ง', 'Could not make the image. Please try again.'); return; }
+      cb(b);
+    }, 'image/png');
+  }
+  function fname(){ var d = /^\d{4}-\d{2}-\d{2}$/.test(v('f-when')) ? v('f-when') : new Date().toISOString().slice(0, 10);
+    return ($('f-mode').value === 'found' ? 'found' : 'lost') + '-pet-' + d + '.png'; }
+  function saveBlob(b, name){ var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name;
+    document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 2000); }
+  function start(th, e){ busy(true); say(th, e); }
   $('b-save').addEventListener('click', function(){
-    blob(function(b){ var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = fname();
-      document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 2000); });
+    start('กำลังทำไฟล์รูป…', 'Making the image…');
+    blob(1, function(b){ var n = fname(); saveBlob(b, n); say('บันทึกรูปแล้ว: ' + n, 'Saved: ' + n); });
   });
   $('b-share').addEventListener('click', function(){
-    blob(function(b){
-      var f = new File([b], fname(), {type: 'image/png'});
-      if(navigator.canShare && navigator.canShare({files: [f]})){ navigator.share({files: [f]}).catch(function(){}); }
-      else { $('b-save').click(); }
+    start('กำลังเตรียมรูป…', 'Getting the image ready…');
+    blob(1, function(b){
+      var n = fname(), f = new File([b], n, {type: 'image/png'});
+      function back(){ saveBlob(b, n); say('แชร์ตรงๆ ไม่ได้ จึงบันทึกรูปลงเครื่องแทน: ' + n, 'Could not share, so it was saved instead: ' + n); }
+      if(navigator.canShare && navigator.canShare({files: [f]})){
+        navigator.share({files: [f]}).then(function(){ say('ส่งรูปไปที่แอปที่เลือกแล้ว', 'Sent to the app you picked.'); }, function(err){
+          if(err && err.name === 'AbortError'){ say('', ''); } else { back(); }
+        });
+      } else { back(); }
     });
   });
   $('b-print').addEventListener('click', function(){
-    blob(function(b){ var p = $('printout'); p.textContent = ''; var img = new Image(); img.alt = '';
-      img.onload = function(){ window.print(); }; img.src = URL.createObjectURL(b); p.appendChild(img); });
+    start('กำลังทำใบประกาศขนาดพิมพ์…', 'Making a print-size flyer…');
+    blob(2, function(b){ var p = $('printout'); p.textContent = ''; var img = new Image(); img.alt = '';
+      img.onload = function(){ say('', ''); window.print(); }; img.src = URL.createObjectURL(b); p.appendChild(img); });
+  });
+  // ความสูงแถบบน → --head
+  function head(){ var bar = document.querySelector('.kdn-bar'); if(!bar){ return; }
+    var h = Math.ceil(bar.getBoundingClientRect().height); if(h > 0){ document.documentElement.style.setProperty('--head', h + 'px'); } }
+  window.addEventListener('load', function(){
+    head();
+    var bar = document.querySelector('.kdn-bar');
+    if(bar && 'ResizeObserver' in window){ new ResizeObserver(head).observe(bar); } else { window.addEventListener('resize', head, {passive: true}); }
+    if(document.fonts && document.fonts.ready){ document.fonts.ready.then(head); }
   });
 })();
 </script>
