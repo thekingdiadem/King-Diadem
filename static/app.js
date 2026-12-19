@@ -221,8 +221,12 @@ async function refreshMe(){
     var d = await readJson(await fetch('/me', {credentials:'same-origin'}));
     Auth.loggedIn = !!d.logged_in; Auth.email = d.logged_in ? (d.email || d.name || '') : '';
     Auth.premium = !!d.premium; Auth.admin = !!d.admin; Auth.credits = d.logged_in ? num(d.credits, 0) : null;
-    Limit.set(d);
-  }catch(_){ Auth.loggedIn = false; Auth.email = ''; Auth.credits = null; }
+    Limit.set(d); Auth.code = !!d.code_enabled;
+  }catch(_){ Auth.loggedIn = false; Auth.email = ''; Auth.credits = null; Auth.code = false; }
+  /* โหมดเขียนโค้ดขึ้นเฉพาะตอนเซิร์ฟเวอร์เปิดไว้ (มีกุญแจ Claude) — ปิดอยู่แต่จำโหมดนี้ไว้ = กลับไปโหมดปรึกษา */
+  var mc = $('#mode-code'); if(mc) mc.classList.toggle('hide', !Auth.code);
+  if(!Auth.code && Mode === 'code') setMode('talk');
+  if(typeof fitRows === 'function') fitRows();
   $('#acc-guest').classList.toggle('hide', Auth.loggedIn);
   $('#acc-user').classList.toggle('hide', !Auth.loggedIn);
   $('#acc-email').textContent = Auth.email;
@@ -2729,7 +2733,7 @@ var UView = (function(){
 /* ════════════════════════════════════════════════════════════════
    RENDER CHAT
    ════════════════════════════════════════════════════════════════ */
-var PNAME = { LYLA:['LYLA','lyla'], VEGA:['VEGA','vega'], COUNCIL:['สภา 6 เสียง','council'], CRISIS:['HALT · ช่วยเหลือฉุกเฉิน','crisis'], DRIFTZERO:['LYLA · DriftZero','dz'], IMAGE:['สร้างภาพ','img'] };
+var PNAME = { LYLA:['LYLA','lyla'], VEGA:['VEGA','vega'], COUNCIL:['สภา 6 เสียง','council'], CRISIS:['HALT · ช่วยเหลือฉุกเฉิน','crisis'], DRIFTZERO:['LYLA · DriftZero','dz'], IMAGE:['สร้างภาพ','img'], CODE:['เขียนโค้ด','img'] };
 /* ระดับ 1 (distress): คนที่เหนื่อย หิว โกรธ เห็นกรอบแดงกับเบอร์แล้วรู้สึกถูกตีตรา ไม่กลับมาอีก
    → ไม่มีกรอบแดง ไม่มีแถบ SOS มีแค่ประตูเงียบๆ "อยากคุยกับคนจริงด้วยเสียงไหม" (และเมนูข้างจอที่อยู่ตลอด) */
 function loudCrisis(t, text){ t = t || {}; if(t.cl === 'distress') return false; return t.mode === 'crisis' || t.cl === 'imminent' || /1323|1669/.test(String(text || '')); }
@@ -2806,7 +2810,7 @@ function msgEl(m){
   var crisis = loudCrisis(t, m.t);
   var star = m.tr ? '<span class="star" style="color:' + riskColor(t.risk) + '" title="' + _t('ดาวของการตัดสินใจนี้') + '"></span>' : '';
   el.innerHTML = '<div class="who">' + star + '<span class="' + pn[1] + '">' + _t(pn[0]) + '</span><span class="tag">' + esc(tags.join(' · ')) + '</span></div>' +
-    '<div class="bubble">' + telify(key === 'COUNCIL' ? councilFmt(m.t) : fmtReply(m.t)) + '</div>' + (m.dz ? dzCard(m.dz) : '') + (m.img ? imgCard(m) : '') + (m.q ? quakeCard(m.q) : '') + (m.hz ? hazardCard(m.hz) : '') + (m.nb ? nearbyCard(m.nb) : (m.no ? nearbyOffer() : '')) + (m.fd ? foodCard(m.fd) : '') + (m.ww ? worldCard(m.ww) : '') + (crisis ? crisisCard() : quietDoor(t)) + twCard(t) + helpCard(m.l) + survivalCard(m.s) + companionCard(m.c) +
+    '<div class="bubble">' + (m.code ? codeFmt(m.t) : telify(key === 'COUNCIL' ? councilFmt(m.t) : fmtReply(m.t))) + '</div>' + (m.dz ? dzCard(m.dz) : '') + (m.img ? imgCard(m) : '') + (m.q ? quakeCard(m.q) : '') + (m.hz ? hazardCard(m.hz) : '') + (m.nb ? nearbyCard(m.nb) : (m.no ? nearbyOffer() : '')) + (m.fd ? foodCard(m.fd) : '') + (m.ww ? worldCard(m.ww) : '') + (crisis ? crisisCard() : quietDoor(t)) + twCard(t) + helpCard(m.l) + survivalCard(m.s) + companionCard(m.c) +
     (m.tr && eqStrip(t) ? '<button type="button" class="eqs">' + eqStrip(t) + '</button>' : '') +
     Live.card(m.u) + (m.tr ? reactRow(m) + voteRow(m) : '');
   var eb = el.querySelector('.eqs'); if(eb) eb.addEventListener('click', function(){ showEq(m); });
@@ -3079,7 +3083,7 @@ async function send(textArg){
   var inp = $('#input'), text = String(textArg != null ? textArg : inp.value).trim();
   if(!text || busy) return;
   if(navigator.vibrate) try{ navigator.vibrate(6); }catch(_){}
-  if(Mode === 'dz' || Mode === 'img') return sendMode(text, Mode);
+  if(Mode === 'dz' || Mode === 'img' || Mode === 'code') return sendMode(text, Mode);
   var mode = detectMode(text), sessId = Chat.s.active;
   var history = Chat.cur().msgs.filter(function(m){ return m.r !== 'e'; }).slice(-8).map(function(m){ return { role: m.r === 'u' ? 'user' : 'assistant', content: m.t }; });
   var state = MyState.payload(), sentState = Object.keys(state).length > 0;
@@ -3203,11 +3207,12 @@ var Live = {
    (ไม่ลง localStorage/คลาวด์ — ภาพละหลายร้อย KB จะทำให้ที่เก็บแชทเต็ม) ผู้ใช้ดาวน์โหลดเก็บเองได้
    ════════════════════════════════════════════════════════════════ */
 var Mode = 'talk', IMGS = {};
-var MODE_PH = { talk: 'เล่ามาได้เลย', dz: 'เล่าการตัดสินใจขององค์กรหรือโครงการ เช่น จะใช้เงินสำรองทั้งหมดขยาย 10 สาขาในปีนี้', img: 'บอกภาพที่อยากได้ เช่น แมวส้มนั่งดูดาวบนหลังคา สไตล์สีน้ำ' };
+var MODE_PH = { talk: 'เล่ามาได้เลย', dz: 'เล่าการตัดสินใจขององค์กรหรือโครงการ เช่น จะใช้เงินสำรองทั้งหมดขยาย 10 สาขาในปีนี้', img: 'บอกภาพที่อยากได้ เช่น แมวส้มนั่งดูดาวบนหลังคา สไตล์สีน้ำ',
+  code: 'บอกโค้ดที่อยากได้ เช่น สคริปต์ Python รวมไฟล์ Excel หลายไฟล์เป็นไฟล์เดียว' };
 function setMode(m){
   Mode = MODE_PH[m] ? m : 'talk';
   $$('#mode-seg button').forEach(function(b){ var on = b.getAttribute('data-m') === Mode; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
-  document.body.classList.toggle('mode-dz', Mode === 'dz'); document.body.classList.toggle('mode-img', Mode === 'img');
+  document.body.classList.toggle('mode-dz', Mode === 'dz'); document.body.classList.toggle('mode-img', Mode === 'img'); document.body.classList.toggle('mode-code', Mode === 'code');
   $('#input').setAttribute('placeholder', _t(MODE_PH[Mode]));
   try{ localStorage.setItem('kd-mode', Mode); }catch(_){}
 }
@@ -3449,14 +3454,43 @@ document.addEventListener('click', function(e){
   var c = e.target.closest && e.target.closest('[data-dz-copy]');
   if(c && navigator.clipboard) navigator.clipboard.writeText('DriftZero · KING DIADEM\n' + c.getAttribute('data-dz-copy')).then(function(){ c.textContent = _t('คัดลอกแล้ว'); }, function(){});
 });
+/* ── โหมดเขียนโค้ด (POST /api/code/generate · Claude) ──
+   ส่งประวัติเฉพาะของโหมดนี้ 2 รอบล่าสุด ให้แก้ต่อจากโค้ดเมื่อกี้ได้ ("เพิ่มปุ่มลบด้วย") โดยไม่พ่วงเรื่องที่ปรึกษา LYLA ไป */
+function codeHistory(){
+  var ms = ((Chat.cur() || {}).msgs || []).filter(function(m){ return m.cm || m.code; }).slice(-4);
+  return ms.map(function(m){ return { role: m.r === 'u' ? 'user' : 'assistant', content: m.t }; });
+}
+/* คำตอบโหมดโค้ด: ส่วนที่อยู่ใน ``` … ``` เป็นกล่องโค้ด (ตัวอักษรเท่ากัน เลื่อนแนวนอนได้) พร้อมปุ่มคัดลอก
+   ส่วนอื่นเป็นคำอธิบายผ่าน fmt() · ทุกส่วนผ่าน esc() ก่อน — โค้ด HTML/สคริปต์ในคำตอบไม่ถูกรันบนหน้าเว็บ */
+function codeFmt(t){
+  var parts = String(t == null ? '' : t).split(/```/), out = '';
+  parts.forEach(function(p, i){
+    if(i % 2 === 0){ if(p.trim()) out += '<p>' + fmt(p.trim()) + '</p>'; return; }
+    var nl = p.indexOf('\n'), lang = nl >= 0 ? p.slice(0, nl).trim() : '', code = nl >= 0 ? p.slice(nl + 1) : p;
+    if(!/^[\w+#.-]{0,20}$/.test(lang)){ lang = ''; code = p; }
+    code = code.replace(/\n$/, '');
+    out += '<div class="code-blk"><div class="code-hd"><span>' + esc(lang || 'code') + '</span><button type="button" data-code-copy>' +
+      esc(_t('คัดลอกโค้ด')) + '</button></div><pre><code>' + esc(code) + '</code></pre></div>';
+  });
+  return out;
+}
+document.addEventListener('click', function(e){
+  var b = e.target.closest && e.target.closest('[data-code-copy]'); if(!b) return;
+  var c = b.closest('.code-blk').querySelector('code');
+  if(c && navigator.clipboard) navigator.clipboard.writeText(c.textContent).then(function(){ b.textContent = _t('คัดลอกแล้ว'); }, function(){});
+});
 async function sendMode(text, mode){
   if(mode === 'img' && !Auth.loggedIn){ toast(_t('สร้างภาพต้องเข้าสู่ระบบก่อนนะคะ'), true, 5000); return; }
+  if(mode === 'code' && !Auth.loggedIn){ toast(_t('เขียนโค้ดต้องเข้าสู่ระบบก่อนนะคะ'), true, 5000); return; }
   var sessId = Chat.s.active, inp = $('#input'), prevDz = mode === 'dz' ? lastDzAsk() : null;
-  Chat.push({ r:'u', t:text }); Chat.rename(text);
+  var codeHist = mode === 'code' ? codeHistory() : null, redo = null;
+  Chat.push(mode === 'code' ? { r:'u', t:text, cm:1 } : { r:'u', t:text }); Chat.rename(text);
   inp.value = ''; autosize(); renderAll();
   busy = true; $('#send').disabled = true;
   var th = document.createElement('div'); th.className = 'm a';
-  th.innerHTML = '<div class="who"><span class="' + (mode === 'dz' ? 'dz' : 'img') + '">' + esc(_t(mode === 'dz' ? 'LYLA' : 'สร้างภาพ')) + '</span><span class="tag">' + esc(_t(mode === 'dz' ? 'LYLA กำลังรัน DriftZero…' : 'กำลังสร้างภาพ…')) + '</span></div><div class="thinking"><i></i><i></i><i></i></div>';
+  var thName = mode === 'dz' ? 'LYLA' : mode === 'code' ? 'เขียนโค้ด' : 'สร้างภาพ',
+      thTag = mode === 'dz' ? 'LYLA กำลังรัน DriftZero…' : mode === 'code' ? 'กำลังเขียนโค้ด…' : 'กำลังสร้างภาพ…';
+  th.innerHTML = '<div class="who"><span class="' + (mode === 'dz' ? 'dz' : 'img') + '">' + esc(_t(thName)) + '</span><span class="tag">' + esc(_t(thTag)) + '</span></div><div class="thinking"><i></i><i></i><i></i></div>';
   $('#msgs').appendChild(th); scrollBottom();
   function target(){ return Chat.s.items.find(function(x){ return x.id === sessId; }) || Chat.cur(); }
   try{
@@ -3464,6 +3498,17 @@ async function sendMode(text, mode){
       var d = await readJson(await fetchRetry('/api/driftzero', { method:'POST', credentials:'same-origin', headers:{'Content-Type':'application/json'}, body: JSON.stringify(dzBody(text, prevDz)) }, 3));
       target().msgs.push({ r:'a', p:'DRIFTZERO', t: L2(d.audit.lyla || d.audit.summary), dz: d.audit, ts: Date.now() });
       if(d.audit.verdict === 'urgent' || d.audit.emergency) showSos();   // ด่าน DriftZero เจอเรื่องฉุกเฉินจริงตอนนี้
+    }else if(mode === 'code'){
+      var cr = await fetch('/api/code/generate', { method:'POST', credentials:'same-origin', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ prompt:text, history: codeHist }) });
+      if(cr.status === 409){
+        /* เรื่องหนักที่พิมพ์มาในโหมดโค้ด — ไม่หักเครดิต พากลับไปโหมดปรึกษาแล้วส่งข้อความเดิมให้ LYLA ทันที */
+        var ms = target().msgs; if(ms.length && ms[ms.length - 1].r === 'u' && ms[ms.length - 1].t === text) ms.pop();
+        Chat.persist(); setMode('talk'); redo = text; return;
+      }
+      var cg = await readJson(cr);
+      target().msgs.push({ r:'a', p:'CODE', t: cg.text, code: 1, ts: Date.now() });
+      if(cg.quota) Limit.set(cg.quota);
+      refreshMe();
     }else{
       var g = await readJson(await fetch('/api/image/generate', { method:'POST', credentials:'same-origin', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ prompt:text }) }));
       var ts = Date.now(); IMGS[ts] = g.image;
@@ -3478,6 +3523,7 @@ async function sendMode(text, mode){
     if(e.status === 402) openUpgrade('paywall');
   }finally{
     busy = false; $('#send').disabled = false; th.parentNode && th.parentNode.removeChild(th); renderAll();
+    if(redo) send(redo);
   }
 }
 function autosize(){ var t = $('#input'); t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 160) + 'px'; }

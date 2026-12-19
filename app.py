@@ -489,6 +489,12 @@ RUN_COST        = max(1, int(os.getenv("RUN_COST", "1")))
 IMAGE_COST          = max(1, int(os.getenv("IMAGE_COST", "5")))
 IMAGE_FREE_DAILY    = max(0, int(os.getenv("IMAGE_FREE_DAILY", "0")))
 IMAGE_PREMIUM_DAILY = max(0, int(os.getenv("IMAGE_PREMIUM_DAILY", "10")))
+# โหมดเขียนโค้ด (core/llm_anthropic.py · Claude) — คำตอบยาวกว่าแชทมาก ต้นทุนต่อครั้งราว ฿1–2 จึงคิดแยกจากข้อความ
+#   CODE_COST = เครดิตต่อครั้ง · CODE_FREE_DAILY = ครั้งฟรีต่อวันของคนที่ล็อกอิน (เริ่มที่ 0)
+#   CODE_PREMIUM_DAILY = ครั้งต่อวันของ Premium ที่ไม่หักเครดิต — เดือนละ ~150 ครั้ง ≈ ฿135–300 ยังไม่เกินค่าสมาชิก ฿279 มาก
+CODE_COST           = max(1, int(os.getenv("CODE_COST", "3")))
+CODE_FREE_DAILY     = max(0, int(os.getenv("CODE_FREE_DAILY", "0")))
+CODE_PREMIUM_DAILY  = max(0, int(os.getenv("CODE_PREMIUM_DAILY", "5")))
 
 
 def _policy_sync():
@@ -498,6 +504,7 @@ def _policy_sync():
     from DATABASE.db import policy_last, policy_record
     current = {"FREE_DAILY_RUNS": FREE_DAILY_RUNS, "RUN_COST": RUN_COST, "IMAGE_COST": IMAGE_COST,
                "IMAGE_FREE_DAILY": IMAGE_FREE_DAILY, "IMAGE_PREMIUM_DAILY": IMAGE_PREMIUM_DAILY,
+               "CODE_COST": CODE_COST, "CODE_FREE_DAILY": CODE_FREE_DAILY, "CODE_PREMIUM_DAILY": CODE_PREMIUM_DAILY,
                "STRIPE_PRICE_ID": os.getenv("STRIPE_PRICE_ID", ""), "STRIPE_PREMIUM_PRICE_ID": os.getenv("STRIPE_PREMIUM_PRICE_ID", "")}
     changes = pr.diff(current, policy_last())
     if changes:
@@ -719,7 +726,8 @@ def _refund(ticket):
         if ticket["mode"] == "free" and give_back_free_run:
             give_back_free_run(ticket["identity"], ticket["day"])
         elif ticket["mode"] == "credit" and add_credits:
-            amount = IMAGE_COST if ticket.get("what") == "image_gen" else RUN_COST   # ภาพแพงกว่าข้อความ — คืนเท่าที่หักจริง
+            # ภาพและโค้ดแพงกว่าข้อความ — คืนเท่าที่หักจริง
+            amount = {"image_gen": IMAGE_COST, "code_gen": CODE_COST}.get(ticket.get("what"), RUN_COST)
             add_credits(ticket["email"], amount, "refund", ticket.get("what"))
     except Exception as e:
         print(f"⚠ refund failed: {e}")
@@ -1958,7 +1966,8 @@ async def me(request: Request):
     return {"logged_in": True, "email": email, "name": name, "credits": credits,
             "premium": until > time.time(), "premium_until": int(until) if until else None,
             "free_left": q["free_left"], "free_limit": q["free_limit"], "run_cost": RUN_COST,
-            "twofa": _twofa_on(email), "admin": _is_admin(email)}
+            "twofa": _twofa_on(email), "admin": _is_admin(email),
+            "code_enabled": _code_enabled(), "code_cost": CODE_COST}
 
 
 @app.post("/logout")
@@ -2064,7 +2073,8 @@ async def policy_public(limit: int = 50):
     from DATABASE.db import policy_history
     rows = await run_in_threadpool(policy_history, limit)
     current = {"FREE_DAILY_RUNS": FREE_DAILY_RUNS, "RUN_COST": RUN_COST, "IMAGE_COST": IMAGE_COST,
-               "IMAGE_FREE_DAILY": IMAGE_FREE_DAILY, "IMAGE_PREMIUM_DAILY": IMAGE_PREMIUM_DAILY}
+               "IMAGE_FREE_DAILY": IMAGE_FREE_DAILY, "IMAGE_PREMIUM_DAILY": IMAGE_PREMIUM_DAILY,
+               "CODE_COST": CODE_COST, "CODE_FREE_DAILY": CODE_FREE_DAILY, "CODE_PREMIUM_DAILY": CODE_PREMIUM_DAILY}
     return {"current": current, "history": [pr.public_row(r) for r in rows]}
 
 
@@ -4555,6 +4565,96 @@ async def image_generate(request: Request):
     _settle(ticket)
     _metric("image_gen")
     return {"image": image_gen.data_url(data, mime), "charged": ticket["mode"], "image_cost": IMAGE_COST,
+            "quota": _quota_status(email, request)}
+
+
+# ── โหมดเขียนโค้ด / Vibe Code (core/llm_anthropic.py · Claude) ─────────────────────────────
+# แชทปกติ (LYLA/VEGA) ยังใช้ Gemini · โหมดนี้เท่านั้นที่ไป Claude · ไม่มี ANTHROPIC_API_KEY = ปิด ปุ่มไม่ขึ้น
+# แสดงโค้ดอย่างเดียว ไม่รันโค้ดบนเซิร์ฟเวอร์ · เรื่องฉุกเฉินไม่หักเครดิตและส่งกลับไปโหมดปรึกษา
+def _code_enabled() -> bool:
+    try:
+        from core import llm_anthropic
+        return llm_anthropic.enabled()
+    except Exception:
+        return False
+
+
+def _charge_code(email: str):
+    """หักค่าเขียนโค้ด — คืน (ticket, None) หรือ (None, JSONResponse)
+    Premium: ฟรีวันละ CODE_PREMIUM_DAILY ครั้ง · ทุกคน: ฟรีวันละ CODE_FREE_DAILY ครั้ง · เกินนั้นหัก CODE_COST เครดิต"""
+    if take_free_run is None or spend_credit is None:
+        return None, JSONResponse({"error": "ระบบนับเครดิตขอพักสักครู่ค่ะ ลองใหม่อีกทีนะคะ"}, status_code=503)
+    day = _today()
+    free = CODE_PREMIUM_DAILY if _is_premium(email) else CODE_FREE_DAILY
+    if free and take_free_run("code:" + email, day, free):
+        return _open({"mode": "free", "identity": "code:" + email, "day": day, "what": "code_gen"}), None
+    if spend_credit(email, CODE_COST, "code_gen"):
+        return _open({"mode": "credit", "email": email, "what": "code_gen"}), None
+    _metric("paywall")
+    return None, JSONResponse({"error": f"เขียนโค้ดใช้ {CODE_COST} เครดิตต่อครั้งค่ะ — เครดิตไม่พอ เติมเครดิตหรือสมัคร Premium ได้นะคะ",
+                               "code": "code_credit", "code_cost": CODE_COST}, status_code=402)
+
+
+def _clean_code_history(raw) -> list:
+    """ประวัติโหมดโค้ดจาก client: role user/assistant เท่านั้น · 4 ข้อความล่าสุด (ถาม-ตอบ 2 รอบ) ละไม่เกิน 6000 ตัวอักษร
+    พอให้แก้ต่อจากโค้ดเมื่อกี้ได้ โดยค่าใช้จ่ายต่อครั้งไม่บานตามความยาวแชท"""
+    if not isinstance(raw, list):
+        return []
+    out = []
+    for turn in raw[-4:]:
+        if isinstance(turn, dict) and turn.get("role") in ("user", "assistant"):
+            text = str(turn.get("content") or "")[:6000]
+            if text.strip():
+                out.append({"role": turn["role"], "content": text})
+    return out
+
+
+_CODE_LAST_ERROR: dict = {}    # สาเหตุล่าสุดที่เขียนโค้ดไม่ได้ — ไม่มีข้อความผู้ใช้หรือกุญแจ
+
+
+@app.post("/api/code/generate")
+async def code_generate(request: Request):
+    from core import llm_anthropic as la
+    if not la.enabled():
+        th, en = la.USER_MESSAGE["off"]
+        return JSONResponse({"error": th, "error_en": en, "code": "code_off"}, status_code=503)
+    email = _session_email(request)
+    if not email:
+        return JSONResponse({"error": "เขียนโค้ดต้องเข้าสู่ระบบก่อนนะคะ", "code": "login_required"}, status_code=401)
+    if not _rate_check(email):
+        return JSONResponse({"error": "ส่งถี่ไปนิดนึงค่ะ พักสักครู่แล้วลองใหม่ได้เลยนะคะ"}, status_code=429)
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    if not isinstance(body, dict):
+        body = {}
+    # ไม่แปลง [ ] เหมือนแชท — โค้ดต้องใช้วงเล็บเหลี่ยม และโหมดนี้ไม่มีหมายเหตุของระบบแทรกในข้อความให้ปลอมได้
+    prompt = str(body.get("prompt") or "").strip()
+    if len(prompt) < 3:
+        return JSONResponse({"error": "บอกโค้ดที่อยากได้ก่อนนะคะ เช่น สคริปต์ Python รวมไฟล์ Excel หลายไฟล์เป็นไฟล์เดียว"}, status_code=400)
+    if len(prompt) > la.MAX_PROMPT:
+        return JSONResponse({"error": f"ข้อความยาวไปนิดค่ะ ขอไม่เกิน {la.MAX_PROMPT} ตัวอักษรนะคะ"}, status_code=400)
+    if _urgent_text(prompt):
+        # คนที่กำลังไม่ไหวอาจพิมพ์ในโหมดไหนก็ได้ — ไม่หักเครดิต ส่งกลับไปโหมดปรึกษาที่มีเบอร์ช่วยเหลือ
+        return JSONResponse({"error": "เรื่องนี้ขอคุยในโหมดปรึกษานะคะ เดี๋ยวพาไปเลย", "code": "use_talk"}, status_code=409)
+    history = _clean_code_history(body.get("history"))
+    ticket, denied = _charge_code(email)
+    if denied:
+        return denied
+    try:
+        text = await run_in_threadpool(la.generate, prompt, history)
+    except Exception as e:
+        kind = e.kind if isinstance(e, la.CodeGenError) else "other"
+        print(f"⚠ code_generate [{kind}]: {type(e).__name__}")
+        _refund(ticket)
+        _CODE_LAST_ERROR.update({"kind": kind, "at": int(time.time())})
+        _metric("code_fail:" + kind)
+        th, en = la.USER_MESSAGE.get(kind, la.USER_MESSAGE["other"])
+        return JSONResponse({"error": th, "error_en": en, "code": "code_" + kind}, status_code=502)
+    _settle(ticket)
+    _metric("code_gen")
+    return {"text": text, "charged": ticket["mode"], "code_cost": CODE_COST, "model": la.model(),
             "quota": _quota_status(email, request)}
 
 

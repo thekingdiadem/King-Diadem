@@ -99,6 +99,7 @@
 | อนุญาตเฉพาะปลายทางทางการ | `core/llm_provider_policy.py` |
 | บันทึกทุกครั้งที่ซ่อนข้อมูลลับ | `core/secret_audit.py` |
 | สร้างภาพ | `core/image_gen.py` |
+| โหมดเขียนโค้ด (Vibe Code · Claude) — ปิดอยู่จนกว่าจะใส่ `ANTHROPIC_API_KEY` | `core/llm_anthropic.py` · endpoint `/api/code/generate` ใน `app.py` · กล่องโค้ด `codeFmt` ใน `static/app.js` · เทสต์ `tests/test_vibe_code.py` |
 
 ### 2.4 การแพทย์และโรคเรื้อรัง
 
