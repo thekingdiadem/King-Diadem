@@ -557,7 +557,7 @@ WORLD_REPLY.update({
         "crisis": _set("Te aud și îți mulțumesc că mi-ai spus.",
                        [f"În Thailanda sună la {MENTAL_TH} (sănătate mintală, 24 de ore). Dacă ești în pericol acum: {EMS_TH}.",
                         "Nu rămâne singur/singură — spune unei persoane de încredere că nu ești bine.",
-                        "România: 112 · Alianța Română de Prevenție a Suicidului 0800 801 200 · în alte țări: findahelpline.com"],
+                        "România: 112 · Alianța Română de Prevenție a Suicidului 0800 801 200 (doar vineri–duminică, 19:00–07:00) · în alte țări: findahelpline.com"],
                        "Ești în siguranță acum?"),
         "medical": _set("Este o urgență — sună mai întâi.",
                         [f"Sună acum la {EMS_TH} (Thailanda) · 112 în Europa. Spune adresa și simptomele.",
