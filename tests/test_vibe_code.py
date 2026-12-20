@@ -40,6 +40,7 @@ def key_on(monkeypatch):
     monkeypatch.delenv("CODE_MODEL", raising=False)
     monkeypatch.setenv("LLM_COUNT_STORE", "memory")
     monkeypatch.setattr(L, "_code_billed", {"day": "", "n": 0})
+    monkeypatch.setattr(L, "_image_billed", {"day": "", "n": 0})   # เทสต์ภาพที่รันก่อนในเครื่องเดียวกันเคยทิ้งยอดค้างไว้
 
 
 def test_off_without_a_key(monkeypatch):
