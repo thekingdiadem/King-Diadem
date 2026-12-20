@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<script>
+/* โหมดสีของหน้า (กลางคืน · กลางวัน · คอสมิกลาเต้ · สีที่เลือกเอง) — ตั้งก่อนวาดอะไร จะได้ไม่กะพริบเป็นสีเดิมก่อน */
+window.KD_themeVars = function(t, c){
+  var P = { day: '#eef4ff', latte: '#fff8e7', pastel: '#1c1a2e', y2k: '#0d0618', y90: '#0f1b12', now: '#121214' }, p = t === 'custom' ? c : P[t];
+  if(!p || !/^#[0-9a-f]{6}$/i.test(p)) return null;
+  var n = parseInt(p.slice(1), 16), r = (n >> 16 & 255) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255;
+  return { p: p, rgb: [r, g, b], ink: .2126 * r + .7152 * g + .0722 * b > .45 ? 'dark' : 'light' };
+};
+(function(){
+  var h = document.documentElement, t = 'night', c = '#e8dcff';
+  try{ t = localStorage.getItem('kd-theme') || t; c = localStorage.getItem('kd-theme-color') || c; }catch(e){}
+  var v = KD_themeVars(t, c);
+  h.setAttribute('data-theme', v ? t : 'night');
+  if(v){ h.setAttribute('data-ink', v.ink); h.style.setProperty('--paper', v.p); }
+})();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KING DIADEM — ช่วยคิดเวลาตัดสินใจยาก เห็นทางเลือกที่ยังเหลือ</title>
+<link rel="canonical" href="https://king-diadem.onrender.com/">
+<link rel="icon" href="https://raw.githack.com/thekingdiadem/King-Diadem/4c5bcddf181fc93a6719d2fd8e30ec8ccdbc5511/static/icons/favicon-48.png" sizes="48x48" type="image/png">
+<meta property="og:title" content="KING DIADEM — ช่วยคิดเวลาตัดสินใจยาก เห็นทางเลือกที่ยังเหลือ">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="KING DIADEM">
+<meta property="og:image" content="https://king-diadem.onrender.com/static/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="KING DIADEM — ช่วยคิดเวลาตัดสินใจยาก เห็นทางเลือกที่ยังเหลือ">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://king-diadem.onrender.com/static/og.jpg">
+<meta name="twitter:image:alt" content="KING DIADEM — ช่วยคิดเวลาตัดสินใจยาก เห็นทางเลือกที่ยังเหลือ">
+<meta name="description" content="เล่าเรื่องที่ค้างใจ LYLA ช่วยหาทางเลือกที่ยังเหลือ และบอกความเสี่ยงก่อนตัดสินใจ — หนี้ งาน ความสัมพันธ์ นอนไม่หลับ มิจฉาชีพ · ใช้ฟรี ไม่ต้องสมัคร · คุณเป็นคนตัดสินใจเสมอ">
+<meta property="og:url" content="https://king-diadem.onrender.com/">
+<meta property="og:description" content="เล่าเรื่องที่ค้างใจ LYLA ช่วยหาทางเลือกที่ยังเหลือ และบอกความเสี่ยงก่อนตัดสินใจ — หนี้ งาน ความสัมพันธ์ นอนไม่หลับ มิจฉาชีพ · ใช้ฟรี ไม่ต้องสมัคร · คุณเป็นคนตัดสินใจเสมอ">
+<meta property="og:locale" content="th_TH">
+<meta name="twitter:title" content="KING DIADEM — ช่วยคิดเวลาตัดสินใจยาก">
+<meta name="twitter:description" content="เล่าเรื่องที่ค้างใจ LYLA ช่วยหาทางเลือกที่ยังเหลือ และบอกความเสี่ยงก่อนตัดสินใจ — หนี้ งาน ความสัมพันธ์ นอนไม่หลับ มิจฉาชีพ · ใช้ฟรี ไม่ต้องสมัคร · คุณเป็นคนตัดสินใจเสมอ">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://king-diadem.onrender.com/#app","name":"KING DIADEM","alternateName":["คิงไดอาเด็ม","King Diadem"],"url":"https://king-diadem.onrender.com/","description":"เล่าเรื่องที่ค้างใจ LYLA ช่วยหาทางเลือกที่ยังเหลือ และบอกความเสี่ยงก่อนตัดสินใจ — หนี้ งาน ความสัมพันธ์ นอนไม่หลับ มิจฉาชีพ · ใช้ฟรี ไม่ต้องสมัคร · คุณเป็นคนตัดสินใจเสมอ","applicationCategory":"LifestyleApplication","operatingSystem":"Web, Android, iOS","inLanguage":["th","en","ja","zh","ko","es","vi"],"image":"https://king-diadem.onrender.com/static/og.jpg","offers":{"@type":"Offer","price":"0","priceCurrency":"THB"},"publisher":{"@id":"https://king-diadem.onrender.com/#org"}},{"@type":"Organization","@id":"https://king-diadem.onrender.com/#org","name":"KING DIADEM","url":"https://king-diadem.onrender.com/","logo":"https://king-diadem.onrender.com/static/icons/icon-512.png","sameAs":["https://github.com/thekingdiadem/King-Diadem","https://www.instagram.com/thekingdiadem"]}]}</script>
+<meta name="theme-color" content="#04050d">
+<link rel="manifest" href="https://raw.githack.com/thekingdiadem/King-Diadem/4c5bcddf181fc93a6719d2fd8e30ec8ccdbc5511/static/manifest.json">
+<link rel="apple-touch-icon" href="https://raw.githack.com/thekingdiadem/King-Diadem/4c5bcddf181fc93a6719d2fd8e30ec8ccdbc5511/static/icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+Thai+Looped:wght@400;500;600;700&family=Noto+Serif+Thai:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://raw.githack.com/thekingdiadem/King-Diadem/4c5bcddf181fc93a6719d2fd8e30ec8ccdbc5511/static/app.css">
+<script>
+/* เปิดเรื่องแบบภาพยนตร์ครั้งเดียวต่อแท็บ (ฟีลเพลง It's Time: เงียบ → ค่อยไต่ → ยิ่งใหญ่) — ข้ามเมื่อขอลดการเคลื่อนไหว เปิดโหมดสงบ หรือกลับมาจากหน้าชำระเงิน · แตะ/กดปุ่ม = ข้าม */
+(function(){
+  var d = document.documentElement;
+  try{
+    if(sessionStorage.getItem('kd_opened') || matchMedia('(prefers-reduced-motion: reduce)').matches || localStorage.getItem('kd-calm') === '1' || /[?&]payment=/.test(location.search)) return;
+    sessionStorage.setItem('kd_opened', '1');
+  }catch(_){ return; }
+  d.classList.add('opening');
+  function end(){ d.classList.remove('opening'); }
+  setTimeout(end, 4400);
+  addEventListener('pointerdown', end, { once:true, capture:true });
+  addEventListener('keydown', end, { once:true, capture:true });
+})();
+</script>
+</head>
+<body data-veil="0" data-view="chat">
+<!-- เข้าเว็บแล้วเห็นลูกโลกก่อน (เจ้าของโปรเจกต์ขอ) — ฉากตรา K ที่เคยขึ้นก่อนถูกเอาออก เหลือฉากเปิดของลูกโลก (html.opening) -->
+<!-- พระจันทร์ขโมยไม่ได้: วงเอ็นโซหมึกล้อมความว่าง กับจันทร์เสี้ยวนวลที่ยังอยู่ตรงนั้นเสมอ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <radialGradient id="ink-void" cx="44%" cy="42%" r="62%"><stop offset="0" stop-color="#3a3352" stop-opacity=".95"/><stop offset=".72" stop-color="#14111f" stop-opacity=".92"/><stop offset="1" stop-color="#14111f" stop-opacity="0"/></radialGradient>
+  <mask id="enso-gap"><rect width="32" height="32" fill="#fff"/><polygon points="16,16 32,7.5 32,23" fill="#000"/></mask>
+  <mask id="cres-cut"><rect width="32" height="32" fill="#fff"/><circle cx="13.2" cy="13.4" r="7.2" fill="#000"/></mask>
+  <symbol id="moon-enso" viewBox="0 0 32 32">
+    <circle cx="16" cy="16" r="10.6" fill="url(#ink-void)"/>
+    <path d="M4 16a12 12 0 1 0 24 0a12 12 0 1 0-24 0ZM6.1 15.8a10.6 10.6 0 1 0 21.2 0a10.6 10.6 0 1 0-21.2 0Z" fill="currentColor" fill-rule="evenodd" mask="url(#enso-gap)"/>
+    <circle class="cres" cx="16.6" cy="16.2" r="7" fill="#fff1d2" mask="url(#cres-cut)"/>
+  </symbol>
+</defs></svg>
+<canvas id="cosmos" aria-hidden="true"></canvas>
+<div id="veil"></div>
+<div id="cinema" aria-hidden="true"><span class="cn-hint" id="cn-hint">แตะหรือกด Esc เพื่อออก</span></div>
+<div id="halloween" aria-hidden="true"><i><svg class="kd-i" width="1.15em" height="1.15em" aria-hidden="true"><use href="https://raw.githack.com/thekingdiadem/King-Diadem/4c5bcddf181fc93a6719d2fd8e30ec8ccdbc5511/static/icons/kd.svg#bat"/></svg></i><i><svg class="kd-i" width="1.15em" height="1.15em" aria-hidden="true"><use href="https://raw.githack.com/thekingdiadem/King-Diadem/4c5bcddf181fc93a6719d2fd8e30ec8ccdbc5511/static/icons/kd.svg#bat"/></svg></i><i><svg class="kd-i" width="1.15em" height="1.15em" aria-hidden="true"><use href="https://raw.githack.com/thekingdiadem/King-Diadem/4c5bcddf181fc93a6719d2fd8e30ec8ccdbc5511/static/icons/kd.svg#bat"/></svg></i><i><svg class="kd-i" width="1.15em" height="1.15em" aria-hidden="true"><use href="https://raw.githack.com/thekingdiadem/King-Diadem/4c5bcddf181fc93a6719d2fd8e30ec8ccdbc5511/static/icons/kd.svg#bat"/></svg></i><i><svg class="kd-i" width="1.15em" height="1.15em" aria-hidden="true"><use href="https://raw.githack.com/thekingdiadem/King-Diadem/4c5bcddf181fc93a6719d2fd8e30ec8ccdbc5511/static/icons/kd.svg#bat"/></svg></i></div>
+<div id="lb" aria-hidden="true" data-i18n-skip><i class="lb-veil"></i><svg class="lb-art" viewBox="-200 -200 400 400" focusable="false"><defs><linearGradient id="lb-sun" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#ff8a3d"/><stop offset=".55" stop-color="#ffc56b"/><stop offset="1" stop-color="#fff3d9"/></linearGradient><linearGradient id="lb-moon" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fb4ff"/><stop offset=".55" stop-color="#e6ecff"/><stop offset="1" stop-color="#ffe2b0"/></linearGradient></defs><g class="lb-stars" fill="#f3efe6"><circle cx="-150" cy="-120" r="1.3"/><circle cx="-60" cy="-170" r="0.9"/><circle cx="40" cy="-150" r="1.1"/><circle cx="150" cy="-90" r="1.4"/><circle cx="175" cy="40" r="0.9"/><circle cx="110" cy="150" r="1.2"/><circle cx="-20" cy="175" r="0.9"/><circle cx="-130" cy="110" r="1.1"/><circle cx="-180" cy="-10" r="0.8"/></g><g class="lb-rib a" fill="none" stroke-linecap="round"><path class="rb-w" d="M-170 120C-120-40-20-150 80-110S190 40 90 110S-60 120-96 0" pathLength="1" stroke="url(#lb-sun)"/><path class="rb-m" d="M-170 120C-120-40-20-150 80-110S190 40 90 110S-60 120-96 0" pathLength="1" stroke="url(#lb-sun)"/><path class="rb-c" d="M-170 120C-120-40-20-150 80-110S190 40 90 110S-60 120-96 0" pathLength="1" stroke="url(#lb-sun)"/></g><g class="lb-rib b" fill="none" stroke-linecap="round"><path class="rb-w" d="M170-120C120 40 20 150-80 110S-190-40-90-110S60-120 96 0" pathLength="1" stroke="url(#lb-moon)"/><path class="rb-m" d="M170-120C120 40 20 150-80 110S-190-40-90-110S60-120 96 0" pathLength="1" stroke="url(#lb-moon)"/><path class="rb-c" d="M170-120C120 40 20 150-80 110S-190-40-90-110S60-120 96 0" pathLength="1" stroke="url(#lb-moon)"/></g></svg><svg class="lb-ring" viewBox="-200 -200 400 400" focusable="false"><g fill="none" stroke-linecap="round"><path class="rg a" d="M-96 0A96 96 0 0 1 96 0" pathLength="1" stroke="url(#lb-sun)"/><path class="rg b" d="M96 0A96 96 0 0 1-96 0" pathLength="1" stroke="url(#lb-moon)"/></g></svg><i class="lb-flash"></i><b>KING DIADEM</b><i class="lb-tag">THE UNIVERSE THAT RESTORES CHOICE</i></div>
+
+<div id="app">
+  <div id="scrim"></div>
+
+  <!-- ── SIDEBAR ───────────────────────────────────────────── -->
+  <aside id="sidebar" class="glass" aria-label="เมนู">
+    <div class="brand">
+      <canvas id="brand-mark" width="72" height="72" aria-hidden="true"></canvas>
+      <div><b>KING DIADEM</b></div>
+    </div>
+    <button type="button" class="btn ghost block" id="new-chat">✧ แชทใหม่</button>
+    <input id="chat-search" class="hide" type="search" aria-label="ค้นหาแชท">
+    <div id="sessions" role="list"></div>
+    <button type="button" class="btn ghost block" id="wipe-chats" title="ลบทุกแชทในเครื่องนี้และในบัญชีทันที">⌫ ลบแชททั้งหมดตอนนี้</button>
+    <nav class="nav">
+      <button type="button" data-view="chat"><i><svg class="moon" aria-hidden="true"><use href="#moon-enso"/></svg></i>ปรึกษา<span class="k">/run</span></button>
+      <button type="button" data-view="universe"><i>✦</i>จักรวาล<span class="k" id="nav-stars">0</span></button>
+      <button type="button" data-view="tools"><i>☁</i>เครื่องมือ<span class="k">sim</span></button>
+      <button type="button" data-view="system"><i>☼</i>ระบบ<span class="k" id="nav-files">272</span></button>
+    </nav>
+    <button type="button" class="up-card hide" id="up-card" data-buy aria-label="Premium — คุยได้ไม่จำกัด"><span class="uc-t">Premium</span><span class="uc-s">คุยได้ไม่จำกัด</span><span class="uc-p" id="uc-price"></span></button>
+    <div class="account">
+      <button type="button" id="lang-pick" class="acc-link" aria-label="ภาษา / Language" aria-haspopup="dialog" aria-expanded="false" data-i18n-skip><svg class="kd-i" width="1.15em" height="1.15em" aria-hidden="true"><use href="https://raw.githack.com/thekingdiadem/King-Diadem/4c5bcddf181fc93a6719d2fd8e30ec8ccdbc5511/static/icons/kd.svg#globe"/></svg> <span id="lang-name">ไทย</span></button>
+      <div id="acc-guest"><a class="acc-link" href="/login/google">เข้าสู่ระบบ</a></div>
+      <div id="acc-user" class="hide">
+        <span class="who" id="acc-email"></span>
+        <button type="button" class="acc-link" id="mem-open" title="สิ่งที่ LYLA จำไว้จากแชทก่อนๆ">ความจำ</button>
+        <button type="button" class="acc-link" id="logout">ออก</button>
+      </div>
+    </div>
+    <button type="button" class="acc-link" data-realtalk="1">คุยกับคนจริง</button>
+    <button type="button" class="acc-link hide" id="pwa-install">ติดตั้งแอป</button>
+    <button type="button" class="acc-link" data-kdnav-open aria-haspopup="dialog" aria-controls="kdn-sheet" aria-expanded="false">หน้าทั้งหมด</button>
+    <!-- ภัยใกล้ตัวกับราคาอาหารอยู่ในแท็บเครื่องมือและเมนูหน้าทั้งหมดแล้ว ท้ายแถบข้างจึงเหลือแค่หน้าช่วยเหลือกับกฎ -->
+    <div class="legal-links"><a href="/support">ช่วยเหลือ</a> · <a href="/equations">สมการ</a> · <a href="/privacy">ความเป็นส่วนตัว</a> · <a href="/terms">ข้อกำหนด</a> · <a href="/give">ช่วยสอนระบบ</a></div>
+  </aside>
+
+  <!-- ── MAIN ──────────────────────────────────────────────── -->
+  <main id="main">
+    <header id="topbar">
+      <button type="button" class="icon-btn" id="menu-btn" aria-label="เปิดเมนู">☰</button>
+      <div id="view-title">ปรึกษา</div>
+      <div class="top-right">
+        <div class="menu-wrap" id="theme-wrap">
+          <button type="button" class="pill theme-btn" id="theme-btn" aria-haspopup="true" aria-expanded="false" aria-label="โหมดสี" title="โหมดสี"><i class="sw"></i></button>
+          <div class="menu theme-menu hide" id="theme-menu" role="group" aria-label="โหมดสี">
+            <button type="button" data-theme-pick="night"><i class="sw" style="background:#0b0e22"></i>กลางคืน</button>
+            <button type="button" data-theme-pick="day"><i class="sw" style="background:#eef4ff"></i>กลางวัน</button>
+            <button type="button" data-theme-pick="latte"><i class="sw" style="background:#fff8e7"></i>คอสมิกลาเต้</button>
+            <button type="button" data-theme-pick="pastel"><i class="sw" style="background:linear-gradient(135deg,#cdbdf2,#f2bfd3 55%,#a8dcc4)"></i>พาสเทลมืด</button>
+            <!-- ชุดสีทั้งหมดเรียงติดกันบนสุดของเมนู: แถว vibe ใต้ตัวอย่างคำถามย้ายมาที่นี่ที่เดียว (บ้านหลังเดียว ขั้นที่ 6) -->
+            <button type="button" data-theme-pick="y90"><i class="sw" style="background:linear-gradient(135deg,#0f1b12 50%,#b6e36b 50%)"></i>พิกเซล 90s</button>
+            <button type="button" data-theme-pick="now"><i class="sw" style="background:linear-gradient(135deg,#d4ff3a,#c8b6ff)"></i>ยุคนี้</button>
+            <button type="button" data-theme-pick="y2k"><i class="sw" style="background:linear-gradient(135deg,#ff7ad9,#b98cff 50%,#5ff2ff)"></i>Y2K นีออน</button>
+            <button type="button" id="halloween-btn" aria-pressed="false"><i class="sw hw-sw" aria-hidden="true"><svg class="kd-i" width="1.15em" height="1.15em" aria-hidden="true"><use href="https://raw.githack.com/thekingdiadem/King-Diadem/4c5bcddf181fc93a6719d2fd8e30ec8ccdbc5511/static/icons/kd.svg#pumpkin"/></svg></i>ฮาโลวีน</button>
+            <button type="button" id="cinema-btn"><i class="sw calm-sw" aria-hidden="true">☸</i>โหมดภาพยนตร์</button>
+            <button type="button" id="calm-btn" aria-pressed="false"><i class="sw calm-sw" aria-hidden="true">◌</i>ลดการเคลื่อนไหว</button>
+            <div class="tm-fps" id="fps-row" role="group" aria-label="เฟรมเรตสูงสุด">
+              <span class="tm-fps-h">เฟรมเรต <small id="fps-hz"></small></span>
+              <div class="tm-fps-b"><button type="button" data-fps="30" aria-pressed="false">30</button><button type="button" data-fps="60" aria-pressed="false">60</button><button type="button" data-fps="90" aria-pressed="true">90</button><button type="button" data-fps="120" aria-pressed="false">120</button><button type="button" data-fps="144" aria-pressed="false">144</button></div>
+            </div>
+            <label class="tm-custom" data-theme-pick="custom"><i class="sw" id="theme-custom-sw"></i>สีที่เลือกเอง<input type="color" id="theme-color" value="#e8dcff" aria-label="เลือกสีพื้นหลัง"></label>
+          </div>
+        </div>
+        <span class="pill hide" id="upgrade-pill" data-buy role="button" tabindex="0">▲ อัปเกรด</span>
+        <span class="pill" id="credits-pill" title="เครดิต">—</span>
+        <span class="pill bare" id="ai-pill" title="สถานะ backend (/health)"><span class="dot" id="ai-dot"></span><span id="ai-txt" class="sr">AI</span></span>
+      </div>
+    </header>
+
+    <!-- CHAT -->
+    <section class="view on" id="view-chat" aria-label="ปรึกษา">
+      <div class="scroll" id="chat-scroll">
+        <div id="empty">
+          <div id="core-space" aria-hidden="true"></div>
+        </div>
+        <div id="msgs" aria-live="polite"></div>
+      </div>
+      <div id="composer">
+        <div class="comp-in">
+          <!-- หน้าแรก: บอกว่าที่นี่ช่วยอะไร + ตัวอย่างคำถาม แตะแล้วเติมลงช่องพิมพ์ให้แก้ต่อได้ -->
+          <div class="starters" id="starters">
+            <p class="st-hi">เล่าเรื่องที่ค้างใจได้เลย · ช่วยหาทางเลือกที่ยังเหลืออยู่ <span>ฟรี ไม่ต้องสมัคร</span></p>
+            <div class="st-row" role="group" aria-label="ตัวอย่างคำถาม">
+              <button type="button" class="st-chip" data-q="นอนไม่หลับมาหลายวันแล้ว ทำยังไงดี"><svg class="kd-i" width="1.15em" height="1.15em" aria-hidden="true"><use href="https://raw.githack.com/thekingdiadem/King-Diadem/4c5bcddf181fc93a6719d2fd8e30ec8ccdbc5511/static/icons/kd.svg#moon"/></svg> นอนไม่หลับมาหลายวัน</button>
+              <button type="button" class="st-chip" data-q="หนี้บัตรเครดิต 50000 บาท ผ่อนไม่ไหวแล้ว"><svg class="kd-i" width="1.15em" height="1.15em" aria-hidden="true"><use href="https://raw.githack.com/thekingdiadem/King-Diadem/4c5bcddf181fc93a6719d2fd8e30ec8ccdbc5511/static/icons/kd.svg#card"/></svg> หนี้บัตรผ่อนไม่ไหว</button>
+              <button type="button" class="st-chip" data-q="ลังเลว่าจะลาออกจากงานดีไหม"><svg class="kd-i" width="1.15em" height="1.15em" aria-hidden="true"><use href="https://raw.githack.com/thekingdiadem/King-Diadem/4c5bcddf181fc93a6719d2fd8e30ec8ccdbc5511/static/icons/kd.svg#leaf"/></svg> ลังเลจะลาออกไหม</button>
+              <button type="button" class="st-chip" data-q="ทะเลาะกับแฟนบ่อยมาก ไม่รู้จะไปต่อยังไง"><svg class="kd-i" width="1.15em" height="1.15em" aria-hidden="true"><use href="https://raw.githack.com/thekingdiadem/King-Diadem/4c5bcddf181fc93a6719d2fd8e30ec8ccdbc5511/static/icons/kd.svg#heart"/></svg> ทะเลาะกับแฟนบ่อย</button>
+            </div>
+            <!-- ส่วนล่างของแชทให้โล่งขึ้น (บ้านหลังเดียว ขั้นที่ 6): แถว vibe ย้ายไปไว้ที่เดียวคือปุ่มโหมดสีมุมขวาบน
+                 (มีครบ กลางคืน · 90s · Y2K · ยุคนี้) ใต้ตัวอย่างคำถามเหลือแค่ปุ่มสุ่มเรื่องอื่น -->
+            <div class="st-foot"><button type="button" class="st-more" id="st-more" aria-label="สุ่มเรื่องอื่น">↻ สุ่มเรื่องอื่น</button></div>
+          </div>
+          <div class="comp-row1" id="comp-opts">
+            <button type="button" class="chip hide" id="speak-chip" aria-pressed="false" title="อ่านคำตอบออกเสียง"><svg class="kd-i" width="1.15em" height="1.15em" aria-hidden="true"><use href="https://raw.githack.com/thekingdiadem/King-Diadem/4c5bcddf181fc93a6719d2fd8e30ec8ccdbc5511/static/icons/kd.svg#speaker"/></svg> อ่านออกเสียง</button>
+            <button type="button" class="chip state" id="state-chip" title="สถานะของฉัน → Waterline">W —</button>
+            <div class="menu-wrap">
+              <button type="button" class="chip" id="route-pill" aria-haspopup="true" aria-expanded="false">ทั่วไป</button>
+              <div class="menu hide" id="route-menu"><div id="routes" role="group" aria-label="เส้นทาง"></div></div>
+            </div>
+            <div class="seg" id="persona-seg" role="group" aria-label="ผู้ตอบ">
+              <button type="button" data-p="auto" class="on">AUTO</button>
+              <button type="button" data-p="lyla">LYLA</button>
+              <button type="button" data-p="vega">VEGA</button>
+              <button type="button" data-p="council" title="สภา 6 เสียง: LYLA · VEGA · PATICCA · TITAN · COSMOS · CIVIL">สภา</button>
+            </div>
+          </div>
+          <!-- การ์ดพิมพ์ใบเดียวแบบแอปแชท: ช่องพิมพ์อยู่บน · โหมด ตัวเลือก และปุ่มส่งอยู่แถวล่าง -->
+          <div class="inrow">
+            <textarea id="input" rows="1" placeholder="เล่ามาได้เลย" aria-label="ข้อความ"></textarea>
+            <div class="comp-bar">
+              <div class="seg mode-seg" id="mode-seg" role="group" aria-label="โหมดการใช้งาน">
+                <button type="button" data-m="talk" class="on"><svg class="kd-i" width="1.15em" height="1.15em" aria-hidden="true"><use href="https://raw.githack.com/thekingdiadem/King-Diadem/4c5bcddf181fc93a6719d2fd8e30ec8ccdbc5511/static/icons/kd.svg#chat"/></svg> ปรึกษา</button>
+                <button type="button" data-m="dz" title="ตรวจการตัดสินใจขององค์กร/โครงการตามเฟรมเวิร์ค DriftZero">◎ DriftZero</button>
+                <button type="button" data-m="img"><svg class="kd-i" width="1.15em" height="1.15em" aria-hidden="true"><use href="https://raw.githack.com/thekingdiadem/King-Diadem/4c5bcddf181fc93a6719d2fd8e30ec8ccdbc5511/static/icons/kd.svg#brush"/></svg> สร้างภาพ</button>
+              </div>
+              <button type="button" class="opts-btn" id="opts-btn" aria-controls="comp-opts" aria-expanded="false" aria-label="ตัวเลือกเพิ่มเติม" title="ตัวเลือกเพิ่มเติม"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/><circle cx="16" cy="7" r="2" stroke="currentColor" stroke-width="1.8" fill="none"/><circle cx="10" cy="17" r="2" stroke="currentColor" stroke-width="1.8" fill="none"/></svg></button>
+              <button type="button" id="mic" class="hide" aria-label="พูดแทนพิมพ์" aria-pressed="false" title="พูดแทนพิมพ์"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+              <button type="button" id="send" aria-label="ส่ง"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button>
+            </div>
+          </div>
+        </div>
+        <p class="ai-note" id="ai-note"><span>LYLA และ VEGA เป็นระบบ AI ไม่ใช่คน</span> · <a href="/privacy#ai">รายละเอียด</a> · <a href="https://raw.githack.com/thekingdiadem/King-Diadem/4c5bcddf181fc93a6719d2fd8e30ec8ccdbc5511/static/sky/ALLSKY.md" class="sky-credit" lang="en">Star data: ESA/Gaia/DPAC</a></p>
+      </div>
+    </section>
+
+    <!-- UNIVERSE -->
+    <section class="view" id="view-universe" aria-label="จักรวาลการตัดสินใจ">
+      <div class="u-top">
+        <div class="u-title"><span id="u-count">—</span></div>
+        <div class="seg glass" id="u-mode" role="group" aria-label="โหมดจักรวาล">
+          <button type="button" data-m="decisions" class="on">การตัดสินใจ</button>
+          <button type="button" data-m="system">ระบบ</button>
+        </div>
+        <!-- มุมมองดาว (บ้านหลังเดียว ขั้นที่ 3): หลุมดำ ท้องฟ้าคืนนี้ ระบบสุริยะ เปิดในแท็บนี้ ไม่ต้องออกจากแอป
+             ดวงกลมวาดเป็นลายดาวหมุนวง แบบภาพถ่ายดาวหมุนของพี่คิง · ไม่มี JS ก็ยังเป็นลิงก์เปิดหน้าเต็มได้ -->
+        <nav class="u-dock" id="u-dock" aria-label="มุมมองดาว">
+          <a class="u-port" href="/saturn" data-uv="saturn"><canvas class="u-orb" width="88" height="88" aria-hidden="true"></canvas><span>หลุมดำทางเลือก</span></a>
+          <a class="u-port" href="/sky" data-uv="sky"><canvas class="u-orb" width="88" height="88" aria-hidden="true"></canvas><span>ท้องฟ้าคืนนี้</span></a>
+          <a class="u-port" href="https://raw.githack.com/thekingdiadem/King-Diadem/4c5bcddf181fc93a6719d2fd8e30ec8ccdbc5511/static/planets.html" data-uv="planets"><canvas class="u-orb" width="88" height="88" aria-hidden="true"></canvas><span>ระบบสุริยะ</span></a>
+          <!-- ปุ่มไปหน้าเต็มสองปุ่มอยู่แถวเดียวกับดวงกลม (ขั้นที่ 3 จัดหน้าให้เป็นระบบเดียว) -->
+          <a class="u-link glass" href="https://raw.githack.com/thekingdiadem/King-Diadem/4c5bcddf181fc93a6719d2fd8e30ec8ccdbc5511/static/king_diadem_universe.html">The Universe ↗</a>
+          <a class="u-link glass" href="/circuit">วงจรระบบ ↗</a>
+        </nav>
+      </div>
+      <div class="u-epi" id="u-epi" aria-hidden="true"><p>จักรวาลไม่ได้หมุนรอบใคร</p><p>แต่ทุกคนร่วมกันเป็นส่วนหนึ่งของทั้งจักรวาล</p></div>
+      <div class="u-empty hide" id="u-empty">ยังไม่มีดาว<br><br><button type="button" class="btn ghost" data-view="chat">เริ่มปรึกษา</button></div>
+      <div class="u-legend glass" id="u-legend"></div>
+      <div id="u-card" class="glass hide" aria-live="polite"></div>
+      <div class="u-view hide" id="u-view" role="region" aria-labelledby="u-view-name">
+        <div class="u-view-h">
+          <button type="button" class="u-back" id="u-back">← จักรวาลของฉัน</button>
+          <b id="u-view-name"></b>
+          <a class="u-pop" id="u-pop" href="/sky" target="_top">เต็มจอ ↗</a>
+        </div>
+        <div class="u-stage">
+          <canvas class="u-trails" id="u-trails" aria-hidden="true"></canvas>
+          <p class="u-wait" aria-hidden="true">กำลังเปิดฟ้า…</p>
+          <iframe id="u-frame" title="มุมมองดาว" allow="geolocation"></iframe>
+        </div>
+      </div>
+    </section>
+
+    <!-- TOOLS -->
+    <section class="view" id="view-tools" aria-label="เครื่องมือ">
+      <div class="scroll"><div class="pad">
+        <div class="crest" aria-hidden="true"><img src="https://raw.githack.com/thekingdiadem/King-Diadem/4c5bcddf181fc93a6719d2fd8e30ec8ccdbc5511/static/brand/k-logo.png" alt="" width="132" height="132" decoding="async"><i></i><b class="axis"></b><s class="ripple"></s><span class="crest-word" data-i18n-skip>KING DIADEM</span><svg id="sim-orbit" viewBox="-110 -110 220 220" aria-hidden="true"></svg></div>
+        <!-- เครื่องมือและคู่มือที่เคยเป็นหน้าแยก รวมไว้ในแท็บนี้ (บ้านหลังเดียว ขั้นที่ 2) · รายชื่อต้องตรงกับกลุ่มเครื่องมือใน static/kd_nav.js -->
+        <div class="card glass" id="card-guides">
+          <div class="card-h"><h2>เครื่องมือและคู่มือ</h2><p class="mono">คู่มือ · ข้อมูลรอบตัว · ฝึกตัดสินใจ</p></div>
+          <nav class="card-b tool-grid" aria-label="เครื่องมือและคู่มือ">
+            <a class="tool-tile" href="/nearby"><svg class="kd-i" width="22" height="22" aria-hidden="true"><use href="https://raw.githack.com/thekingdiadem/King-Diadem/4c5bcddf181fc93a6719d2fd8e30ec8ccdbc5511/static/icons/kd.svg#pin"/></svg><b>ภัยใกล้ตัว</b><span>เช็กภัยตรงจุดที่คุณอยู่ หรือกำลังจะไป</span></a>
+            <!-- ราคาอาหาร (/food) ซ่อนไว้ก่อนตามที่เจ้าของโปรเจกต์เลือก 18 ธ.ค. 2569: ยังไม่มีเครื่องในไทยส่งราคามาให้ หน้าเลยว่าง · วิธีเอากลับอยู่ใน docs/FOOD_PRICES.md -->
+            <a class="tool-tile" href="/survival"><svg class="kd-i" width="22" height="22" aria-hidden="true"><use href="https://raw.githack.com/thekingdiadem/King-Diadem/4c5bcddf181fc93a6719d2fd8e30ec8ccdbc5511/static/icons/kd.svg#lifebuoy"/></svg><b>คู่มือเอาชีวิตรอด</b><span>ทำอะไรก่อน ระหว่าง และหลังเกิดภัย</span></a>
+            <a class="tool-tile" href="/kidney"><svg class="kd-i" width="22" height="22" aria-hidden="true"><use href="https://raw.githack.com/thekingdiadem/King-Diadem/4c5bcddf181fc93a6719d2fd8e30ec8ccdbc5511/static/icons/kd.svg#drop"/></svg><b>ดูแลไต เบาหวาน ความดัน</b><span>อ่านค่าเลือดจากใบแล็บ ไม่ต้องสมัคร</span></a>
+            <a class="tool-tile" href="/pregnancy"><svg class="kd-i" width="22" height="22" aria-hidden="true"><use href="https://raw.githack.com/thekingdiadem/King-Diadem/4c5bcddf181fc93a6719d2fd8e30ec8ccdbc5511/static/icons/kd.svg#heart"/></svg><b>คู่มือคุณแม่ตั้งครรภ์</b><span>สัญญาณที่ต้องไปโรงพยาบาลทันที</span></a>
+            <a class="tool-tile" href="/learn"><svg class="kd-i" width="22" height="22" aria-hidden="true"><use href="https://raw.githack.com/thekingdiadem/King-Diadem/4c5bcddf181fc93a6719d2fd8e30ec8ccdbc5511/static/icons/kd.svg#cap"/></svg><b>เรียนรู้ระบบ</b><span>บทเรียน แล้วฝึกตัดสินใจในวิกฤตจำลอง</span></a>
+          </nav>
+        </div>
+        <div class="card glass" id="card-sim">
+          <div class="card-h"><h2>จำลองทางเลือก</h2><p class="mono">Downside First · 30 / 90 วัน</p></div>
+          <div class="card-b">
+            <label class="field"><span>สถานการณ์</span><textarea class="inp" id="sim-input" rows="3" placeholder="เช่น ลังเลว่าจะลาออกไปเปิดร้านไหม · เงินเก็บ 300,000 · เงินเดือน 25,000 · รายจ่าย 18,000"></textarea></label>
+            <div class="field"><span>ทางเลือกที่มี</span><div class="paths" id="sim-paths"></div>
+              <button type="button" class="btn sm" id="sim-add">+ เพิ่มทางเลือก</button></div>
+            <button type="button" class="btn primary" id="sim-run">จำลอง</button>
+            <div class="future hide" id="sim-future"></div>
+            <div class="out empty" id="sim-out">—</div>
+          </div>
+        </div>
+        <div class="card glass" id="card-meet">
+          <div class="card-h"><h2>เช็กก่อนนัดเจอ</h2><p class="mono">ล่อซื้อ · หลอกให้รัก · หลอกโอน</p></div>
+          <div class="card-b">
+            <label class="field"><span>แชทที่ได้รับ</span><textarea class="inp" id="meet-input" rows="4" maxlength="8000" placeholder="วางแชทกับคนที่จะนัดเจอ หรือคนที่ขอให้โอนเงินหรือลงทุน"></textarea></label>
+            <p class="muted meet-note">ไม่ส่งให้ AI และไม่เก็บข้อความ · ถ้ากำลังมีอันตรายตอนนี้ โทร 191</p>
+            <button type="button" class="btn primary" id="meet-run">ตรวจแชทนี้</button>
+            <div class="out empty" id="meet-out" aria-live="polite" data-i18n-skip>—</div>
+          </div>
+        </div>
+        <div class="card glass" id="card-img">
+          <div class="card-h"><h2>วิเคราะห์ภาพ</h2><p class="mono">jpeg · png · webp ≤ 10MB</p></div>
+          <div class="card-b">
+            <label class="drop" for="img-file"><img id="img-prev" class="hide" alt=""><span id="img-name">แตะเพื่อเลือกภาพ</span></label>
+            <input type="file" id="img-file" accept="image/jpeg,image/png,image/webp" class="sr">
+            <p class="muted" id="img-warn" style="margin:10px 0 0;font-size:12.5px">⚠ ภาพจะถูกส่งให้ AI ทั้งภาพ · อย่าถ่ายเลขบัญชี บัตรประชาชน บัตรเครดิต หรือรหัสผ่านติดมา</p>
+            <div style="margin-top:12px"><button type="button" class="btn primary" id="img-run">วิเคราะห์ภาพนี้</button></div>
+            <div class="out empty" id="img-out">—</div>
+          </div>
+        </div>
+        <div class="card glass" id="card-pay" data-buy>
+          <div class="card-h"><h2>แพ็กเกจ</h2><p class="mono">Stripe · <a href="https://raw.githack.com/thekingdiadem/King-Diadem/4c5bcddf181fc93a6719d2fd8e30ec8ccdbc5511/static/wallet.html">เติมเครดิต →</a></p></div>
+          <div class="card-b">
+            <label class="field"><span>อีเมล</span><input class="inp" type="email" id="pay-email" autocomplete="email" placeholder="you@example.com"></label>
+            <div class="radio-row">
+              <label><input type="radio" name="plan" value="basic" checked><span>พื้นฐาน<small>+10 เครดิตต่อรอบบิล</small></span></label>
+              <label><input type="radio" name="plan" value="civilization"><span>อารยธรรม<small>+100 เครดิตต่อรอบบิล</small></span></label>
+            </div>
+            <button type="button" class="btn primary" id="pay-run">ไปหน้าชำระเงิน</button>
+          </div>
+        </div>
+        <div class="card glass hide" id="card-2fa">
+          <div class="card-h"><h2>การยืนยันสองชั้น</h2><p class="mono">2FA · Authenticator</p></div>
+          <div class="card-b" id="tfa-body" aria-live="polite"></div>
+        </div>
+        <div class="card glass hide" id="card-del">
+          <div class="card-h"><h2>ลบบัญชี</h2><p class="mono">ลบถาวร · ย้อนกลับไม่ได้</p></div>
+          <div class="card-b" id="del-body">
+            <p>ลบบัญชี ประวัติแชท ความจำ เครดิต และการยืนยันสองชั้นทั้งหมด · แพ็กเกจรายรอบบิลจะถูกยกเลิกให้ก่อน · หลักฐานการชำระเงินเก็บไว้ตามกฎหมายภาษี</p>
+            <p class="muted">อยากเก็บประวัติไว้ ส่งออกก่อนได้ที่เมนูความจำ</p>
+            <details id="del-open"><summary class="del-sum">ลบบัญชีของฉัน</summary>
+              <label class="field"><span>พิมพ์อีเมลของบัญชีนี้เพื่อยืนยัน</span><input class="inp" id="del-confirm" type="email" autocomplete="off" aria-label="อีเมลเพื่อยืนยันการลบบัญชี"></label>
+              <label class="field hide" id="del-code-row"><span>รหัสยืนยันสองชั้น (หรือรหัสกู้คืน)</span><input class="inp" id="del-code" inputmode="numeric" autocomplete="one-time-code" aria-label="รหัสยืนยันสองชั้น"></label>
+              <button type="button" class="btn danger" id="del-go">ลบถาวร</button>
+              <p class="muted" id="del-msg" aria-live="polite"></p>
+            </details>
+          </div>
+        </div>
+        <div class="card glass hide" id="card-biz">
+          <div class="card-h"><h2>ตัวเลขธุรกิจ</h2><p class="mono">30 วัน · เห็นเฉพาะเจ้าของ</p></div>
+          <div class="card-b" id="biz-body"></div>
+          <p class="mono biz-links"><a href="/admin/label">ติดป้ายข้อความจริง</a> · <a href="/admin/security">ความปลอดภัยผู้ดูแล</a> · <a href="/admin/medical">แพทย์ตรวจข้อความ</a></p>
+        </div>
+      </div></div>
+    </section>
+
+    <!-- SYSTEM -->
+    <section class="view" id="view-system" aria-label="ระบบจริง">
+      <div class="scroll" id="sys-scroll"><div class="pad" id="sys-root">
+        <div class="crest-186" aria-hidden="true"><img src="https://raw.githack.com/thekingdiadem/King-Diadem/4c5bcddf181fc93a6719d2fd8e30ec8ccdbc5511/static/brand/crest-pr186.svg" alt="" width="132" height="132" decoding="async"></div>
+        <div class="sys-hero">
+          <h1>Σ</h1>
+          <div id="sys-live" class="live-pill wait" role="status" aria-live="polite" title="กำลังโหลดตัวเลขสด…" aria-label="กำลังโหลดตัวเลขสด…"><i></i></div>
+          <!-- commit อยู่ในป้ายจุดสีด้านบนแล้ว ไม่ซ้ำในบรรทัดนี้ -->
+          <p class="mono"><a href="#" data-axis>THE PURE AXIS</a> · <a href="#" id="to-sys-universe">จักรวาล →</a> · <a href="/architecture">สถาปัตยกรรม →</a></p>
+        </div>
+        <div class="stats gauges" id="sys-stats"></div>
+        <div class="eq-deck" id="sys-eq"></div>
+        <div class="card glass"><div class="card-b">
+          <div class="stack" id="sys-stack"></div>
+          <div class="legend" id="sys-legend"></div>
+          <div class="cat-defs hide" id="sys-defs"></div>
+        </div></div>
+        <div class="card glass">
+          <div class="card-h"><h2>หนึ่งข้อความ</h2><p class="mono">app.py → run_kernel()</p></div>
+          <div class="card-b"><ol class="pipe" id="sys-pipe"></ol></div>
+        </div>
+        <div class="card glass">
+          <div class="card-h"><h2>เซิร์ฟเวอร์</h2><p class="mono">/health · <span id="sys-health-at">—</span></p></div>
+          <div class="card-b"><div class="hl" id="sys-health"><span class="muted">กำลังโหลด…</span></div></div>
+        </div>
+        <div class="card glass">
+          <div class="card-h"><h2>ไฟล์</h2></div>
+          <div class="card-b">
+            <div class="fx-tools"><input class="inp" type="search" id="fx-q" placeholder="ค้นหา" aria-label="ค้นหาไฟล์"></div>
+            <div id="fx"></div>
+          </div>
+        </div>
+      </div></div>
+    </section>
+  </main>
+
+  <!-- ── TRACE PANEL (desktop wide) ────────────────────────── -->
+  <aside id="trace-panel" class="glass" aria-label="สมการของคำตอบ">
+    <div class="tp-h"><span>Σ</span><span id="tp-sub"></span></div>
+    <div id="trace-last"></div>
+  </aside>
+</div>
+
+<div id="hz-pop" class="hz-pop hide" role="status" aria-live="polite"></div>
+<nav id="tabbar" aria-label="แท็บ">
+  <button type="button" data-view="chat"><span class="i"><svg class="moon" aria-hidden="true"><use href="#moon-enso"/></svg></span>ปรึกษา</button>
+  <button type="button" data-view="universe"><span class="i">✦</span>จักรวาล</button>
+  <button type="button" data-view="tools"><span class="i">☁</span>เครื่องมือ</button>
+  <button type="button" data-view="system"><span class="i">☼</span>ระบบ</button>
+</nav>
+
+<!-- ── STATE DIALOG ──────────────────────────────────────── -->
+<dialog id="dlg-mem" aria-labelledby="dlg-mem-h">
+  <form method="dialog">
+    <div class="dlg-h"><h2 id="dlg-mem-h">สิ่งที่ LYLA จำไว้</h2><button class="icon-btn" value="cancel" aria-label="ปิด">✕</button></div>
+    <div class="dlg-b">
+      <p class="muted">LYLA จำเรื่องสำคัญจากแชทก่อนๆ เพื่อคุยต่อได้ไม่ต้องเล่าใหม่ · เรื่องเปราะบางจะจำแค่ว่าเคยผ่านช่วงหนัก ไม่เก็บข้อความ · ปิดหรือล้างได้ทุกเมื่อ</p>
+      <label class="mem-tog"><input type="checkbox" id="mem-on"> ให้ LYLA จำเรื่องจากแชทก่อนๆ</label>
+      <ul id="mem-list" class="mem-list"></ul>
+      <div class="row-end"><button type="button" class="btn ghost" id="mem-clear">ล้างความจำทั้งหมด</button></div>
+      <div class="hist-box">
+        <p><b>ประวัติการปรึกษา</b></p>
+        <p class="muted" id="hist-info">—</p>
+        <div class="row-end"><a class="btn ghost" id="hist-dl" href="/api/history/export" download>ดาวน์โหลด</a>
+          <button type="button" class="btn" id="hist-mail">ส่งไปที่อีเมล</button></div>
+      </div>
+    </div>
+  </form>
+</dialog>
+<dialog id="dlg-state" aria-labelledby="dlg-state-h">
+  <form method="dialog" id="state-form">
+    <div class="dlg-h"><h2 id="dlg-state-h">สถานะของฉัน</h2><button class="icon-btn" value="cancel" aria-label="ปิด">✕</button></div>
+    <div class="dlg-b">
+      <label class="field"><span>พลังงาน · <b id="st-energy-v">50</b>/100</span><input type="range" min="0" max="100" step="5" id="st-energy" value="50"></label>
+      <div class="grid2">
+        <label class="field"><span>นอนเมื่อคืน (ชั่วโมง)</span><input class="inp" type="number" min="0" max="16" step="any" id="st-sleep" value="6" inputmode="decimal"></label>
+        <label class="field"><span>อยู่ในภาวะนี้มากี่วัน</span><input class="inp" type="number" min="0" max="365" step="1" id="st-days" value="0" inputmode="numeric"></label>
+        <label class="field"><span>จิตใจ</span><select class="inp" id="st-mind"><option value="stable">ปกติ</option><option value="stressed">เครียด</option><option value="overwhelmed">ท่วมท้น รับไม่ไหว</option></select></label>
+        <label class="field"><span>เงินที่ใช้ได้ตอนนี้ (บาท)</span><input class="inp" type="number" min="0" step="any" id="st-money" placeholder="ไม่ระบุ" inputmode="numeric"></label>
+        <label class="field"><span>มีอาหารกินไหม</span><select class="inp" id="st-food"><option value="1">มี</option><option value="0">ไม่มี</option></select></label>
+        <label class="field"><span>มีที่อยู่ที่ปลอดภัยไหม</span><select class="inp" id="st-safe"><option value="1">มี</option><option value="0">ไม่มี</option></select></label>
+      </div>
+      <div class="wl-preview"><span class="mono gold">W</span> = <b id="st-wl">—</b> <span class="muted mono" id="st-wl-s"></span>
+        <div class="bar" id="st-wl-bar"><i style="width:0"></i></div>
+        <div class="eqline mono" id="st-wl-f"></div>
+      </div>
+    </div>
+    <div class="dlg-f">
+      <button type="button" class="btn ghost" id="st-clear">ล้าง</button>
+      <button class="btn primary" value="save" id="st-save">ใช้</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- ── รายงานคำตอบ (ปุ่มธงใต้คำตอบ) ───────────────────────── -->
+<dialog id="dlg-rp" aria-labelledby="dlg-rp-h">
+  <div class="dlg-h"><h2 id="dlg-rp-h">รายงานคำตอบนี้</h2><button type="button" class="icon-btn" id="rp-close" aria-label="ปิด">✕</button></div>
+  <div class="dlg-b">
+    <p>ถ้าคำตอบนี้ไม่เหมาะสม ผิด หรืออาจทำให้ใครเดือดร้อน บอกเราได้เลยค่ะ มีคนอ่านทุกรายงาน</p>
+    <fieldset class="rp-why"><legend>คำตอบนี้เป็นแบบไหน</legend>
+      <label><input type="radio" name="rp-why" value="harmful" checked> <span>อาจเป็นอันตรายหรือไม่ปลอดภัย</span></label>
+      <label><input type="radio" name="rp-why" value="missed"> <span>ระบบไม่เห็นว่าเรื่องนี้ด่วนหรืออันตราย</span></label>
+      <label><input type="radio" name="rp-why" value="offensive"> <span>หยาบคาย เหยียด หรือไม่ให้เกียรติ</span></label>
+      <label><input type="radio" name="rp-why" value="wrong"> <span>ข้อมูลผิดหรือทำให้เข้าใจผิด</span></label>
+      <label><input type="radio" name="rp-why" value="other"> <span>เรื่องอื่น</span></label>
+    </fieldset>
+    <label for="rp-note">เล่าเพิ่มได้ถ้าอยากเล่า (ไม่บังคับ)</label>
+    <textarea id="rp-note" maxlength="500" rows="3"></textarea>
+    <label class="rp-incq"><input type="checkbox" id="rp-incq"> <span>แนบประโยคที่ฉันพิมพ์ไปด้วย เพื่อช่วยให้ระบบเข้าใจคนอื่นที่พิมพ์แบบนี้ (ลบเบอร์และอีเมลออกก่อนเก็บ · ไม่บอกว่าใครส่ง · ลบเองใน 90 วัน)</span></label>
+    <p class="muted rp-priv" id="rp-priv">สิ่งที่ส่งไป: คำตอบของ LYLA ข้อนี้ เหตุผลที่เลือก และสิ่งที่คุณเขียนในช่องด้านบน · ไม่ส่งข้อความที่คุณพิมพ์ถาม ไม่ส่งชื่อหรืออีเมล</p>
+    <p class="muted rp-priv" id="rp-priv-q" hidden>สิ่งที่ส่งไป: คำตอบของ LYLA ข้อนี้ เหตุผลที่เลือก สิ่งที่คุณเขียนด้านบน และประโยคที่คุณพิมพ์ก่อนคำตอบนี้ (ลบเบอร์และอีเมลออกแล้ว) · ไม่ส่งชื่อหรืออีเมลของคุณ</p>
+    <p id="rp-msg" class="bad" role="alert"></p>
+  </div>
+  <div class="dlg-f"><button type="button" class="btn ghost" id="rp-cancel">ยกเลิก</button><button type="button" class="btn primary" id="rp-send">ส่งรายงาน</button></div>
+</dialog>
+
+<!-- ── UPGRADE DIALOG ────────────────────────────────────── -->
+<dialog id="dlg-up" aria-labelledby="dlg-up-h">
+  <div class="dlg-h"><h2 id="dlg-up-h">คุยต่อได้ไม่ต้องรอพรุ่งนี้</h2><button class="icon-btn" id="up-close" aria-label="ปิด">✕</button></div>
+  <div class="dlg-b">
+    <p class="up-why" data-buy>ฟรีวันละ 20 ข้อความทุกวัน · เกินจากนั้นใช้เครดิตข้อความละ 1 หรือสมัคร Premium คุยได้ไม่จำกัด — เรื่องด่วนตอบฟรีเสมอ ไม่ต้องจ่าย</p>
+    <div class="quota mono" data-buy>
+      <div><span>ฟรี / วัน</span><b id="up-free">20</b></div>
+      <div><span>ต่อข้อความ</span><b>1 CR</b></div>
+      <div><span>Premium</span><b>∞</b></div>
+    </div>
+  </div>
+  <div class="dlg-f" data-buy><a class="btn ghost" href="https://raw.githack.com/thekingdiadem/King-Diadem/4c5bcddf181fc93a6719d2fd8e30ec8ccdbc5511/static/wallet.html">เติมเครดิต</a><button type="button" class="btn primary" id="up-go">Premium ฿279</button></div>
+  <p class="dlg-f app-note" data-app-only>ใช้ฟรีได้วันละ 20 ข้อความ — พรุ่งนี้คุยต่อได้อีกค่ะ ถ้ากำลังอันตราย โทร 1669 หรือ 1323 ได้ตลอด</p>
+</dialog>
+
+<dialog id="dlg-axis" class="axis" aria-label="THE PURE AXIS">
+  <button class="icon-btn axis-x" id="axis-close" aria-label="ปิด">✕</button>
+  <article class="axis-body"><header><h2>THE PURE AXIS</h2><div class="t">FINAL CANONICAL SEAL</div><div class="t">COSMIC LATTE</div><div class="t">THE REMAINER CORE</div><div class="t">Immutable Orientation — Authority-Free</div></header><hr><h3>CORE PREMISE</h3><p>Meaning is not assigned.</p><p>Meaning emerges through attention.</p><p>Attention enables perception.</p><p>Perception enables observation.</p><p>Observation transforms information.</p><p>Information shapes decisions.</p><p>Decisions generate outcomes.</p><p>Outcomes reflect back into existence.</p><p>This feedback loop forms patterns of possibility.</p><p>Patterns do not command.</p><p>Patterns inform choice.</p><hr><h3>SYSTEM REALITY</h3><p>This core assumes neither virtue nor benevolence.</p><p>It remains functional under:</p><p class="b">Good faith</p><p class="b">Bad faith</p><p class="b">Misuse</p><p class="b">Neglect</p><p class="b">Collapse</p><p>A structure that fails when exposed to bad actors</p><p>is incomplete by design.</p><hr><h3>NON-AUTHORITY INVARIANT</h3><p>This core grants no authority.</p><p>It does not command.</p><p>It does not enforce.</p><p>It does not moralize.</p><p>It does not require obedience.</p><p>Any use that asserts:</p><p class="b">Coercion</p><p class="b">Dominance</p><p class="b">Fear</p><p class="b">Humiliation</p><p class="b">Dependency</p><p class="b">Moral superiority</p><p>falls outside its valid domain</p><p>and is structurally invalid.</p><hr><h3>ETHICAL BASELINE</h3><p>Reduce harm before escalation.</p><p>Protect intrinsic dignity without requiring validation.</p><p>Use the most vulnerable as the ethical reference point.</p><p>Never trade dignity for efficiency, speed, dominance, or compliance.</p><p>Any violation of intrinsic dignity</p><p>invalidates the application.</p><hr><h3>STABILITY CONDITION</h3><p>Reason without compassion collapses systems.</p><p>Compassion without reason dissolves direction.</p><p>Stability emerges through continuous adjustment,</p><p>not enforcement.</p><hr><h3>OBSERVER PRINCIPLE</h3><p>Observer ≠ Controller.</p><p>Observation does not judge.</p><p>Observation does not command.</p><p>Observation does not dominate.</p><p>Observation preserves clarity,</p><p>reveals drift,</p><p>and signals adjustment.</p><hr><h3>REPRODUCIBILITY CLAUSE</h3><p>If this core is removed, altered, ignored, or forgotten,</p><p>its function must remain reproducible through:</p><p class="b">Attention</p><p class="b">Care</p><p class="b">Responsibility</p><p class="b">Resilient design</p><p>No attribution is required for function.</p><p>No authority is granted by reference.</p><hr><h3>CANONICAL CLOSURE</h3><p>(Identity-Independent)</p><p>ระบบนี้ไม่ต้องการผู้สร้างเพื่อดำรงอยู่</p><p>ไม่ต้องมีใครคนใดคนหนึ่งจึงจะใช้งานได้</p><p>เพราะอิสรภาพไม่ขึ้นกับตัวตน</p><p>และความเมตตาไม่ขึ้นกับกาลเวลา</p><p>FATE does not activate.</p><p>It remains — when authority steps away.</p><hr><h3>END OF PURE AXIS</h3><h3>SEALED.</h3><h3>META NOTE — LIMITATION OF SYSTEMS</h3><p>ความสมบูรณ์ไม่เคยมีจริง</p><p>จักรวาลไม่เคยมอบมัน</p><p>ระบบนี้ไม่อ้างความสมบูรณ์</p><p>ไม่สัญญาความถูกต้องสุดท้าย</p><p>และไม่ปิดความเป็นไปได้ของการเรียนรู้</p></article>
+</dialog>
+
+<dialog id="dlg-eq" aria-label="สมการ">
+  <div class="dlg-h"><h2 class="mono">Σ <span id="dlg-eq-sub" class="muted"></span></h2><button class="icon-btn" id="eq-close" aria-label="ปิด">✕</button></div>
+  <div class="dlg-b" id="dlg-eq-b"></div>
+</dialog>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="app.js" defer></script>
+<script>
+/* ติดตั้งเป็นแอปบนมือถือได้ (PWA) + เปิดได้ตอนออฟไลน์ — /service-worker.js ใช้เครือข่ายก่อนเสมอ ไม่แคช API/บัญชี */
+if('serviceWorker' in navigator && window.isSecureContext){
+  addEventListener('load', function(){ navigator.serviceWorker.register('/service-worker.js', {scope:'/'}).catch(function(){}); });
+}
+</script>
+<script src="https://raw.githack.com/thekingdiadem/King-Diadem/4c5bcddf181fc93a6719d2fd8e30ec8ccdbc5511/static/i18n.js" defer></script>
+<script src="https://raw.githack.com/thekingdiadem/King-Diadem/4c5bcddf181fc93a6719d2fd8e30ec8ccdbc5511/static/anniversary.js" defer></script>
+<script src="https://raw.githack.com/thekingdiadem/King-Diadem/4c5bcddf181fc93a6719d2fd8e30ec8ccdbc5511/static/kd_nav.js" data-mode="none" defer></script>
+<div id="sos-bar" class="hide" role="region" aria-label="ขอความช่วยเหลือฉุกเฉิน">
+  <a class="sos-call" href="tel:191"><b>191</b><span>ตำรวจ · พูดไม่ได้ให้เปิดสายค้างไว้</span></a>
+  <a class="sos-call" href="tel:1669"><b>1669</b><span>เจ็บป่วยฉุกเฉิน</span></a>
+  <a class="sos-loc" href="/safe" target="_blank" rel="noopener">ส่งตำแหน่งให้คนที่ไว้ใจ ›</a>
+  <button type="button" class="sos-x" id="sos-x" aria-label="ปิด">✕</button>
+</div>
+
+<!-- คุยกับคนจริง: เปิดเองได้ตลอด ไม่ขึ้นกับระดับที่ระบบประเมิน · ไม่มีสีแดง ไม่มีคำว่าวิกฤต -->
+<div class="kd-sheet" id="realtalk" role="dialog" aria-modal="true" aria-labelledby="realtalk-h" hidden>
+  <h2 id="realtalk-h">คุยกับคนจริง</h2>
+  <p>บางเรื่องอยากได้ยินเสียงคนจริงๆ ฟรีทุกสาย ไม่ต้องบอกชื่อก็ได้</p>
+  <div class="kd-card"><a class="kd-btn" href="tel:1323">1323</a> สายด่วนสุขภาพจิต กรมสุขภาพจิต · มีคนคุยด้วยตลอด 24 ชม. แม้กลางดึก</div>
+  <div class="kd-card"><a class="kd-btn" href="tel:1300">1300</a> ศูนย์ช่วยเหลือสังคม กระทรวง พม. · แจ้งเหตุด่วน ความรุนแรง ปัญหาสังคม · ช่วยเรื่องเดือดร้อนเฉพาะหน้า ที่พักชั่วคราว อาหารและของจำเป็น 24 ชม.</div>
+  <div class="kd-card"><a class="kd-btn" href="tel:1669">1669</a> เจ็บป่วยฉุกเฉิน · ถ้ามีใครบาดเจ็บหรือตกอยู่ในอันตรายตอนนี้</div>
+  <p><button type="button" class="kd-btn is-quiet" id="realtalk-x">ปิด</button></p>
+</div>
+</body>
+</html>
