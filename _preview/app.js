@@ -565,7 +565,7 @@ $('#up-go').addEventListener('click', async function(){
     if(d.url) location.href = d.url; else toast(d.error || 'เชื่อมต่อ Stripe ไม่ได้', true);
   }catch(e){
     /* ยังไม่ล็อกอิน: เดิมขึ้นแค่ข้อความแล้วจบ ไม่มีทางไปต่อ — พาไปล็อกอิน แล้วเปิดหน้าสมัครให้อีกทีเมื่อกลับมา (ล็อกอินด้วย Google ก็ได้) */
-    if(e.status === 401){ afterLogin('upgrade'); toast(_t('เข้าสู่ระบบก่อนนะคะ แล้วจะพากลับมาหน้าสมัครให้'), false, 2500); setTimeout(function(){ location.href = 'https://raw.githack.com/thekingdiadem/King-Diadem/3fc1e965dcf50773f54ded5111e69acb4a8f8a95/static/login.html'; }, 900); }
+    if(e.status === 401){ afterLogin('upgrade'); toast(_t('เข้าสู่ระบบก่อนนะคะ แล้วจะพากลับมาหน้าสมัครให้'), false, 2500); setTimeout(function(){ location.href = 'https://raw.githack.com/thekingdiadem/King-Diadem/339bff8e7d46436868e125a1b33cd98782f0b63a/static/login.html'; }, 900); }
     else toast(e.message, true);
   }
   finally{ b.disabled = false; }
@@ -1337,11 +1337,11 @@ var Cosmos = (function(){
         gl.activeTexture(gl.TEXTURE0); SKY_TEX = tx; kick();
       };
       im.onerror = function(){ SKY_TEX = 'failed'; };
-      im.src = 'https://raw.githack.com/thekingdiadem/King-Diadem/3fc1e965dcf50773f54ded5111e69acb4a8f8a95/static/sky/allsky.jpg';
+      im.src = 'https://raw.githack.com/thekingdiadem/King-Diadem/339bff8e7d46436868e125a1b33cd98782f0b63a/static/sky/allsky.jpg';
     }
     function loadEarth(){
       if(!DAWN || EARTH_TEX) return; EARTH_TEX = 'loading';
-      var srcs = ['https://raw.githack.com/thekingdiadem/King-Diadem/3fc1e965dcf50773f54ded5111e69acb4a8f8a95/static/earth/day.webp', 'https://raw.githack.com/thekingdiadem/King-Diadem/3fc1e965dcf50773f54ded5111e69acb4a8f8a95/static/earth/lights.webp', 'https://raw.githack.com/thekingdiadem/King-Diadem/3fc1e965dcf50773f54ded5111e69acb4a8f8a95/static/earth/clouds.jpg'], fmt = [gl.RGB, gl.LUMINANCE, gl.LUMINANCE], imgs = [], left = srcs.length;
+      var srcs = ['https://raw.githack.com/thekingdiadem/King-Diadem/339bff8e7d46436868e125a1b33cd98782f0b63a/static/earth/day.webp', 'https://raw.githack.com/thekingdiadem/King-Diadem/339bff8e7d46436868e125a1b33cd98782f0b63a/static/earth/lights.webp', 'https://raw.githack.com/thekingdiadem/King-Diadem/339bff8e7d46436868e125a1b33cd98782f0b63a/static/earth/clouds.jpg'], fmt = [gl.RGB, gl.LUMINANCE, gl.LUMINANCE], imgs = [], left = srcs.length;
       srcs.forEach(function(src, i){
         var im = new Image(); im.decoding = 'async';
         im.onload = function(){ imgs[i] = im; if(--left === 0) upload(); };
@@ -1369,7 +1369,7 @@ var Cosmos = (function(){
           if(!gl || gl.getParameter(gl.MAX_TEXTURE_SIZE) < 4096 || conn.saveData || /2g/.test(conn.effectiveType || '') || mem < 4 || px < 640) return;
         }catch(_){ return; }
         /* ไฟเมืองคงไฟล์ 2K: ไฟล์ 4K เป็นจุดเล็กกว่ามาก พอย่อลงเป็นลูกโลกทั้งใบไฟจะจางหาย (ลองแล้ว) */
-        ['https://raw.githack.com/thekingdiadem/King-Diadem/3fc1e965dcf50773f54ded5111e69acb4a8f8a95/static/earth/day_4k.webp', null, 'https://raw.githack.com/thekingdiadem/King-Diadem/3fc1e965dcf50773f54ded5111e69acb4a8f8a95/static/earth/clouds_4k.jpg'].forEach(function(src, i){
+        ['https://raw.githack.com/thekingdiadem/King-Diadem/339bff8e7d46436868e125a1b33cd98782f0b63a/static/earth/day_4k.webp', null, 'https://raw.githack.com/thekingdiadem/King-Diadem/339bff8e7d46436868e125a1b33cd98782f0b63a/static/earth/clouds_4k.jpg'].forEach(function(src, i){
           if(!src) return;
           var im = new Image(); im.decoding = 'async';
           im.onload = function(){
@@ -2042,11 +2042,11 @@ var Cosmos = (function(){
   function openPleiades(h){
     function go(){ if(window.KD_pleiades) KD_pleiades.open({ x: h.x, y: h.y, k: h.k, stars: SKY.data.stars, onClose: kick }); }
     if(window.KD_pleiades) return go();
-    var sc = document.createElement('script'); sc.src = 'https://raw.githack.com/thekingdiadem/King-Diadem/3fc1e965dcf50773f54ded5111e69acb4a8f8a95/static/pleiades_view.js'; sc.onload = go; document.head.appendChild(sc);
+    var sc = document.createElement('script'); sc.src = 'https://raw.githack.com/thekingdiadem/King-Diadem/339bff8e7d46436868e125a1b33cd98782f0b63a/static/pleiades_view.js'; sc.onload = go; document.head.appendChild(sc);
   }
   function loadSky(){
     if(SKY.data || SKY.busy) return; SKY.busy = true;
-    fetch('https://raw.githack.com/thekingdiadem/King-Diadem/3fc1e965dcf50773f54ded5111e69acb4a8f8a95/static/earth/sky_taurus.json').then(function(r){ return r.ok ? r.json() : null; })
+    fetch('https://raw.githack.com/thekingdiadem/King-Diadem/339bff8e7d46436868e125a1b33cd98782f0b63a/static/earth/sky_taurus.json').then(function(r){ return r.ok ? r.json() : null; })
       .then(function(d){ if(d && d.stars && d.stars.length){ SKY.data = d; kick(); } }).catch(function(){})
       .then(function(){ SKY.busy = false; });
   }
@@ -2822,7 +2822,7 @@ function msgEl(m){
   return el;
 }
 /* ไอคอนลายเส้นของเราเอง (static/icons/kd.svg) — ใช้แทนอิโมจิทั้งหน้า สีตามตัวอักษรรอบข้าง */
-function kdIcon(n){ return '<svg class="kd-i" width="1.15em" height="1.15em" aria-hidden="true"><use href="https://raw.githack.com/thekingdiadem/King-Diadem/3fc1e965dcf50773f54ded5111e69acb4a8f8a95/static/icons/kd.svg#' + n + '"/></svg>'; }
+function kdIcon(n){ return '<svg class="kd-i" width="1.15em" height="1.15em" aria-hidden="true"><use href="https://raw.githack.com/thekingdiadem/King-Diadem/339bff8e7d46436868e125a1b33cd98782f0b63a/static/icons/kd.svg#' + n + '"/></svg>'; }
 /* ── ปุ่มปฏิกิริยา (รักเลย · ฮา · ซึ้ง · ปัง): ส่งความรู้สึกต่อคำตอบแบบแอปแชท
    เก็บไว้ในเครื่องกับแชทนั้นเท่านั้น ไม่ส่งไปเซิร์ฟเวอร์ · แตะซ้ำ = เอาออก · ไอคอนจาก kd.svg ไม่ใช้อิโมจิ ── */
 var RX = [['heart', 'รักเลย'], ['laugh', 'ฮา'], ['teary', 'ซึ้ง'], ['fire', 'ปัง']];
@@ -3518,7 +3518,7 @@ function stFill(set){
   $$('#starters .st-chip').forEach(function(b, i){
     var it = set[i]; if(!it) return;
     b.setAttribute('data-q', it[2]);
-    b.innerHTML = '<svg class="kd-i" width="1.15em" height="1.15em" aria-hidden="true"><use href="https://raw.githack.com/thekingdiadem/King-Diadem/3fc1e965dcf50773f54ded5111e69acb4a8f8a95/static/icons/kd.svg#' + it[0] + '"/></svg> ';
+    b.innerHTML = '<svg class="kd-i" width="1.15em" height="1.15em" aria-hidden="true"><use href="https://raw.githack.com/thekingdiadem/King-Diadem/339bff8e7d46436868e125a1b33cd98782f0b63a/static/icons/kd.svg#' + it[0] + '"/></svg> ';
     b.appendChild(document.createTextNode(it[1]));
   });
 }
@@ -3679,7 +3679,7 @@ $('#img-run').addEventListener('click', async function(){
 });
 $('#pay-run').addEventListener('click', async function(){
   var btn = this, email = $('#pay-email').value.trim(), plan = ($('input[name=plan]:checked') || {}).value || 'basic';
-  if(!Auth.loggedIn){ toast('เข้าสู่ระบบก่อนนะคะ เครดิตจะได้เข้าบัญชีของคุณ', true); setTimeout(function(){ location.href = 'https://raw.githack.com/thekingdiadem/King-Diadem/3fc1e965dcf50773f54ded5111e69acb4a8f8a95/static/login.html'; }, 900); return; }
+  if(!Auth.loggedIn){ toast('เข้าสู่ระบบก่อนนะคะ เครดิตจะได้เข้าบัญชีของคุณ', true); setTimeout(function(){ location.href = 'https://raw.githack.com/thekingdiadem/King-Diadem/339bff8e7d46436868e125a1b33cd98782f0b63a/static/login.html'; }, 900); return; }
   btn.disabled = true;
   try{
     var d = await readJson(await fetch('/create-checkout-session', { method:'POST', credentials:'same-origin', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ plan:plan, email:email, api_key:email }) }));
@@ -3786,7 +3786,7 @@ function loadLiveMap(){
   }
   function done(){ mapLoading = false; if(sysBuilt) sysStats(); }
   /* ชุดที่สร้างไว้ (แคชได้) ขึ้นภาพก่อน แล้วค่อยแทนด้วยตัวเลขสดจากเซิร์ฟเวอร์ */
-  getJ('https://raw.githack.com/thekingdiadem/King-Diadem/3fc1e965dcf50773f54ded5111e69acb4a8f8a95/static/system_map.json').then(function(d){ if(!mapLive) got(d, false); })
+  getJ('https://raw.githack.com/thekingdiadem/King-Diadem/339bff8e7d46436868e125a1b33cd98782f0b63a/static/system_map.json').then(function(d){ if(!mapLive) got(d, false); })
     .then(function(){ return getJ('/api/system_map', { cache: 'no-cache' }, 20000); })
     .then(function(d){ got(d, true); })
     .then(done, done);
@@ -3918,7 +3918,7 @@ addEventListener('keydown', function(e){ if(e.key === 'Escape') closeDrawer(); }
   document.addEventListener('visibilitychange', function(){ if(!document.hidden && Date.now() - Health.at > 60000) checkHealth(); });
   var changed = await refreshMe();
   if(changed){ Chat.load(); renderAll(); }
-  if(Auth.loggedIn){ var next = takeAfterLogin(); if(next === 'upgrade' && !Auth.premium) openUpgrade('after_login'); else if(next === 'wallet') location.href = 'https://raw.githack.com/thekingdiadem/King-Diadem/3fc1e965dcf50773f54ded5111e69acb4a8f8a95/static/wallet.html'; }
+  if(Auth.loggedIn){ var next = takeAfterLogin(); if(next === 'upgrade' && !Auth.premium) openUpgrade('after_login'); else if(next === 'wallet') location.href = 'https://raw.githack.com/thekingdiadem/King-Diadem/339bff8e7d46436868e125a1b33cd98782f0b63a/static/wallet.html'; }
   await Cloud.pull();
   if(qs.get('new') === '1') Chat.create();
 })();
