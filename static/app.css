@@ -667,7 +667,7 @@ html.opening #lb::after{bottom:0;box-shadow:0 -1px 0 rgba(255,198,161,.16);anima
 @keyframes kd-draw{to{stroke-dashoffset:0}}
 @keyframes kd-burst{to{transform:scale(3.6);opacity:0}}
 @keyframes kd-flash{0%{opacity:0;transform:scale(.4)}18%{opacity:.95}100%{opacity:0;transform:scale(2.2)}}
-@keyframes kd-word{0%{opacity:1;clip-path:inset(0 50% 0 50%)}44%{clip-path:inset(0 0 0 0)}66%{opacity:1;transform:none;clip-path:inset(0 0 0 0)}100%{opacity:0;transform:translateY(-6px);clip-path:inset(0 0 0 0)}}
+@keyframes kd-word{0%{opacity:1;clip-path:inset(0 50% -40px 50%)}44%{clip-path:inset(0 0 -40px 0)}66%{opacity:1;transform:none;clip-path:inset(0 0 -40px 0)}100%{opacity:0;transform:translateY(-6px);clip-path:inset(0 0 -40px 0)}}
 @keyframes kd-flare{0%{opacity:0;transform:scaleX(0)}50%{opacity:1;transform:scaleX(1)}100%{opacity:0;transform:scaleX(1.15)}}
 @keyframes kd-tag{0%{opacity:0;transform:translateY(4px)}35%{opacity:.68;transform:none}60%{opacity:.68}100%{opacity:0}}
 html.opening #topbar{animation:kd-in-d 1.1s var(--ease) 2.95s both}
