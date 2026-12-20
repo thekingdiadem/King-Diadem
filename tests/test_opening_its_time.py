@@ -36,7 +36,9 @@ def test_opening_stays_sharp():
     assert "html.opening #cosmos" not in CSS
     assert "will-change" not in OPEN
     # ชื่อแบรนด์ยังเป็นฟอนต์โลโก้ (Orbitron ที่เดียวของหน้า) เปิดจากกลางออกด้วย clip-path
-    assert 'font:600 clamp(15px,4.4vw,24px)/1 "Orbitron"' in OPEN and "clip-path:inset(0 50% 0 50%)" in OPEN
+    assert 'font:600 clamp(15px,4.4vw,24px)/1 "Orbitron"' in OPEN and "clip-path:inset(0 50% -40px 50%)" in OPEN
+    # ขอบล่างของกรอบตัดเผื่อไว้ 40px ไม่งั้นเส้นแสงใต้ชื่อ (b::after) ถูกตัดหายไปด้วย
+    assert "clip-path:inset(0 0 -40px 0)}100%" in OPEN
 
 
 def test_skippable_and_calm():
