@@ -17,4 +17,5 @@ def test_globe_opening_scene_still_plays_and_can_be_skipped():
     assert "d.classList.add('opening');" in head and "sessionStorage.setItem('kd_opened', '1');" in head
     assert "prefers-reduced-motion: reduce" in head
     assert "addEventListener('pointerdown', end, { once:true, capture:true });" in head
-    assert "html.opening #cosmos-gl,html.opening #cosmos{animation:kd-dolly" in PAGE
+    # ไม่ขยาย canvas เต็มจอระหว่างเปิดเรื่องแล้ว — ภาพที่ถูกยืดจะนุ่ม ลูกโลกโผล่ผ่านม่านที่ค่อยจางแทน
+    assert "kd-dolly" not in PAGE and "html.opening #lb{" in PAGE

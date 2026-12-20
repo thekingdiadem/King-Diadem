@@ -14,7 +14,7 @@ def test_opening_plays_once_per_tab_and_can_be_skipped():
     assert "sessionStorage.getItem('kd_opened')" in HEAD and "sessionStorage.setItem('kd_opened', '1')" in HEAD
     assert "/[?&]payment=/.test(location.search)" in HEAD
     assert "matchMedia('(prefers-reduced-motion: reduce)').matches" in HEAD
-    assert "setTimeout(end, 3400);" in HEAD
+    assert "setTimeout(end, 4400);" in HEAD
     assert "addEventListener('pointerdown', end" in HEAD and "addEventListener('keydown', end" in HEAD
     # ม่านไม่รับคลิก — ระหว่างเปิดเรื่องยังพิมพ์/กดได้ · ชื่อแบรนด์ไม่ถูกแปล
     assert "html.opening #lb{display:block;position:fixed;inset:0;z-index:97;pointer-events:none;" in CSS
@@ -38,11 +38,11 @@ def test_decorative_motion_does_not_drain_battery():
 
 
 def test_messages_focus_in_once():
-    """ข้อความใหม่ดึงโฟกัสจากเบลอเป็นคม แต่ข้อความเก่าไม่ขยับซ้ำทุกครั้งที่วาดใหม่ (ตอนส่ง/ได้คำตอบ)"""
+    """ข้อความใหม่ลอยขึ้นมาแบบคมตลอด (ไม่เบลอก่อน — เจ้าของโปรเจกต์อยากให้คมแบบวิดีโอเปิดตัว) แต่ข้อความเก่าไม่ขยับซ้ำทุกครั้งที่วาดใหม่ (ตอนส่ง/ได้คำตอบ)"""
     assert "var SEEN = Object.create(null), CHANT_TS = 0;" in HTML
     assert "if(!SEEN[k]){ SEEN[k] = 1;" in HTML
     assert ".m.enter{animation:kd-focus" in CSS
-    assert "@keyframes kd-focus{from{opacity:0;transform:translateY(12px);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}" in CSS
+    assert "@keyframes kd-focus{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}" in CSS
 
 
 def test_thinking_ring_follows_the_real_request():

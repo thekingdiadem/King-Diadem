@@ -79,7 +79,7 @@ def test_founder_epigraph_once_and_translated():
     assert "'แต่ทุกคนร่วมกันเป็นส่วนหนึ่งของทั้งจักรวาล': [" in I18N
     # ค้างให้อ่านชัดก่อนจาง — เดิมคีย์เฟรมไม่ล็อก blur ไว้ ตัวหนังสือค่อยๆ เบลอตั้งแต่ยังค้างอยู่
     assert "74%{opacity:1;filter:blur(0)}" in HTML
-    assert "78%{opacity:1;filter:blur(0)}" in HTML                     # ชื่อเรื่องตอนเปิดเว็บก็เช่นกัน
+    # ชื่อเรื่องตอนเปิดเว็บไม่เบลอเลย (tests/test_opening_its_time.py)
 
 
 def test_shared_light_reaches_everyone():
