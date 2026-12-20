@@ -16,6 +16,7 @@ Live demo: https://king-diadem.onrender.com
 | Streaming | `/run` supports Server-Sent Events; unreviewed AI text is never streamed to the user |
 | Quantum readiness | honest write-up: why QKD cannot apply to a web app, which parts are already quantum-safe, and the one real risk (TLS key exchange) with its PQC fix — [`SECURITY/QUANTUM_READINESS.md`](SECURITY/QUANTUM_READINESS.md), checked by `tests/test_quantum_readiness.py` |
 | Where to start reading | [`docs/PROJECT_MAP.md`](docs/PROJECT_MAP.md) (which topic lives in which file) · [`KERNEL/dhamma-that-runs.md`](KERNEL/dhamma-that-runs.md) (design principles ↔ code) |
+| Why it exists | [The Stick-Figure Way](docs/stick-figure/README.md) — the founder's story in 9 points, and how each one became a rule in this system ([ภาษาไทย](docs/stick-figure/th.md)) |
 
 [![Website](https://img.shields.io/badge/Website-king--diadem.onrender.com-181717?style=for-the-badge&logo=render&logoColor=white)](https://king-diadem.onrender.com)
 [![Instagram](https://img.shields.io/badge/Instagram-@thekingdiadem-E4405F?style=for-the-badge&logo=instagram&logoColor=white)](https://www.instagram.com/thekingdiadem)
@@ -34,6 +35,7 @@ Live demo: https://king-diadem.onrender.com
 - ราคาอาหารที่ `/food` พร้อมการ์ดเอลนีโญและดัชนีราคาอาหารโลก (FAO) ที่ระบบดึงเองวันละครั้ง
 - เรื่องหนักใจตอบ 2 ระดับ: เศร้า/ท้อ → คุยด้วยก่อน พร้อมปุ่ม "คุยกับคนจริง" ข้างจอ (มีเบอร์ 1323 · 1300 · 1669) · มีสัญญาณอันตรายเฉพาะหน้า → ให้เบอร์ทันที (ไทยและอังกฤษ)
 - ที่มาของหลักคิดในโค้ด (พระสูตรอ้างอิง และเหตุที่รันได้จริง): [`KERNEL/dhamma-that-runs.md`](KERNEL/dhamma-that-runs.md)
+- เรื่องตอนเด็กของผู้สร้างที่กลายเป็นกฎของระบบ: [วิธีการ์ตูนก้างปลา](docs/stick-figure/th.md) · แนวทางต่อตามลำดับ ROADMAP: [`docs/stick-figure/NEXT.md`](docs/stick-figure/NEXT.md)
 - ระบบไม่ตัดสินใจแทนคน — **คุณเป็นคนตัดสินใจเสมอ**
 
 ลองใช้: https://king-diadem.onrender.com
@@ -232,7 +234,7 @@ Numbers as of December 2026 (counted from the code):
 
 | | |
 |---|---|
-| Pull requests | 480+ merged |
+| Pull requests | 548 merged (20 Dec 2026) |
 | Test files · test functions | 664 · 3,400+ (the full suite must pass before every commit) |
 | Blind (held-out) set | 4,887 messages · dangerous messages missed entirely **0 / 2,350** · false alarms **2 / 2,423** (`python scripts/blind_score.py`) |
 | Regression corpus | 2,400+ labelled messages that must keep their answer forever (`tests/corpus/`) |
@@ -367,6 +369,8 @@ Food prices (`/food`) and location-based alerts (`/nearby`) are now built too.
 
 Remaining: real-user evaluation data (labeling tool ready at `/admin/label`), medical review of health text (paused until a doctor
 or pharmacist is available), Play Store release, and supply-chain feeds. See [ROADMAP.md](ROADMAP.md).
+
+How each of these next steps connects to the founder's story, in the same order as the roadmap: [`docs/stick-figure/NEXT.md`](docs/stick-figure/NEXT.md).
 
 ---
 
