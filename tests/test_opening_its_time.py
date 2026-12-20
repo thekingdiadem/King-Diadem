@@ -1,5 +1,5 @@
 """เปิดเรื่องหน้าแรกฟีลเพลง It's Time (เจ้าของโปรเจกต์ขอ 20 ธ.ค. 2569: หน้าเว็บต้องคมและลื่นเท่าวิดีโอเปิดตัว)
-เริ่มเงียบ (จอดำ ดาวทีละดวง) → ค่อยไต่ (ลูกโลกโผล่ สายแสงทองกับแสงจันทร์วาดตัวเอง) → ยิ่งใหญ่ (วงแสงแตกออก ม่านหาย)
+เริ่มเงียบ (จอดำ ดาวทีละดวง) → ค่อยไต่ (ลูกโลกโผล่ สายแสงทองกับแสงจันทร์วาดตัวเอง) → ยิ่งใหญ่แบบสงบ (วงแสงคลายออก รุ่งสางสีคอสมิกลาเต้ขึ้นจากขอบล่าง)
 คม: ไม่เบลอ ไม่ยืดตัวอักษร ไม่ขยาย canvas · ลื่น: transform/opacity/เส้น SVG · ข้ามได้ · ลดการเคลื่อนไหว = ไม่เล่น"""
 import re
 from tests._front import front_page
@@ -15,8 +15,11 @@ def test_quiet_then_build_then_big():
     assert PAGE.count('<g class="lb-stars"') == 1 and "animation:kd-star" in OPEN
     assert '<g class="lb-rib a"' in PAGE and '<g class="lb-rib b"' in PAGE
     assert "animation:kd-comet 1.15s" in OPEN and "animation:kd-draw .6s" in OPEN
-    assert "animation:kd-burst .95s cubic-bezier(.2,.8,.2,1) 2.72s both" in OPEN
-    assert "animation:kd-flash 1s ease-out 2.68s both" in OPEN
+    # จุดสูงสุดเป็นรุ่งสางที่สงบ (เจ้าของโปรเจกต์): วงแสงคลายออกช้าๆ + แสงคอสมิกลาเต้ขึ้นจากขอบล่าง ไม่ใช่แสงวาบระเบิดกลางจอ
+    assert "animation:kd-release 1.4s cubic-bezier(.22,1,.36,1) 2.7s both" in OPEN
+    assert "#lb .lb-dawn{" in OPEN and "radial-gradient(closest-side,#fff8e7," in OPEN
+    assert "animation:kd-sunrise 1.8s cubic-bezier(.22,1,.36,1) 2.55s both" in OPEN and 2.55 + 1.8 <= 4.4
+    assert "kd-flash{" not in OPEN and "kd-burst" not in OPEN
     assert "@keyframes kd-dawn{0%,26%{opacity:1}62%{opacity:.5}78%{opacity:.42}100%{opacity:0}}" in OPEN
     assert "#lb .lb-veil{position:absolute;inset:0;background:#000;animation:kd-dawn 3.5s linear both}" in OPEN
 
