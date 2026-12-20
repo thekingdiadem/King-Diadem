@@ -656,7 +656,7 @@ html.opening #lb::after{bottom:0;box-shadow:0 -1px 0 rgba(255,198,161,.16);anima
 #lb .rg{stroke-width:1.6;stroke-dasharray:1 1;stroke-dashoffset:1;animation:kd-draw .6s cubic-bezier(.2,.7,.2,1) 1.95s both}
 #lb .rg.b{animation-delay:2.05s}
 /* รุ่งสาง: แสงสีคอสมิกลาเต้ (#fff8e7 สีเฉลี่ยของจักรวาล) ค่อยขึ้นจากขอบล่างแล้วจางไป — สงบ ใส ไม่ระเบิด */
-#lb .lb-dawn{z-index:1;position:absolute;left:-25%;right:-25%;bottom:-34vh;height:72vh;border-radius:50%;opacity:0;transform:translateY(18vh);background:radial-gradient(closest-side,#fff8e7,color-mix(in srgb,var(--moon) 38%,transparent) 46%,transparent);animation:kd-sunrise 1.8s cubic-bezier(.22,1,.36,1) 2.55s both}
+#lb .lb-dawn{z-index:1;position:absolute;left:-25%;right:-25%;bottom:-28vh;height:72vh;border-radius:50%;opacity:0;transform:translateY(18vh);background:radial-gradient(closest-side,#fff8e7,color-mix(in srgb,var(--moon) 38%,transparent) 46%,transparent);animation:kd-sunrise 1.8s cubic-bezier(.22,1,.36,1) 2.55s both}
 #lb b{z-index:2;position:absolute;left:0;right:0;top:50%;margin-top:-.5em;text-align:center;white-space:nowrap;font:600 clamp(15px,4.4vw,24px)/1 "Orbitron",system-ui,sans-serif;letter-spacing:.52em;padding-left:.52em;color:transparent;background:linear-gradient(90deg,#b9c6ec 0%,#fff3d9 40%,#ffd39a 66%,#ffb35c 100%);-webkit-background-clip:text;background-clip:text;animation:kd-word 1.6s var(--ease) 1.95s both}
 #lb b::after{content:"";position:absolute;left:50%;top:calc(100% + 14px);width:min(64vw,520px);height:1px;translate:-50% 0;background:linear-gradient(90deg,rgba(169,188,255,0),rgba(169,188,255,.85) 30%,#fff6e0 50%,rgba(255,179,92,.85) 70%,rgba(255,179,92,0));animation:kd-flare 1.2s var(--ease) 2.05s both}
 #lb .lb-tag{z-index:2;position:absolute;left:0;right:0;top:calc(50% + 2.6em);text-align:center;white-space:nowrap;font:500 clamp(8.5px,2.3vw,11px)/1 var(--f-title);font-style:normal;letter-spacing:.34em;padding-left:.34em;color:var(--moon);opacity:0;animation:kd-tag 1.3s ease 2.3s both}
@@ -668,7 +668,7 @@ html.opening #lb::after{bottom:0;box-shadow:0 -1px 0 rgba(255,198,161,.16);anima
 @keyframes kd-comet{to{stroke-dashoffset:-1.24}}
 @keyframes kd-draw{to{stroke-dashoffset:0}}
 @keyframes kd-release{to{transform:scale(2.2);opacity:0}}
-@keyframes kd-sunrise{40%{opacity:.45;transform:translateY(0)}100%{opacity:0;transform:translateY(-6vh)}}
+@keyframes kd-sunrise{40%{opacity:.62;transform:translateY(0)}100%{opacity:0;transform:translateY(-6vh)}}
 @keyframes kd-word{0%{opacity:1;clip-path:inset(0 50% -40px 50%)}44%{clip-path:inset(0 0 -40px 0)}66%{opacity:1;transform:none;clip-path:inset(0 0 -40px 0)}100%{opacity:0;transform:translateY(-6px);clip-path:inset(0 0 -40px 0)}}
 @keyframes kd-flare{0%{opacity:0;transform:scaleX(0)}50%{opacity:1;transform:scaleX(1)}100%{opacity:0;transform:scaleX(1.15)}}
 @keyframes kd-tag{0%{opacity:0;transform:translateY(4px)}35%{opacity:.68;transform:none}60%{opacity:.68}100%{opacity:0}}
