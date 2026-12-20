@@ -234,6 +234,7 @@ POST /run → run_kernel
 | `WHITEPAPER.md`, `MANIFESTO.md`, `FATE.md` | แนวคิดและหลักการ |
 | `docs/CREATOR.md` | กรอบความคิดของผู้สร้าง (ทางสายกลาง · Shutdown & Recovery · ลำดับความสำคัญ · เงื่อนไขหยุด) — ไม่ใช่บทของ LYLA/VEGA |
 | `docs/BANG_YAI_UTURN.md` | เรื่องยูเทิร์นบางใหญ่ตอนอายุ 17 + หลักคลายทางตัน 6 ขั้น · การถนอมแรงคือปัญญา |
+| `docs/stick-figure/README.md` · `docs/stick-figure/th.md` | วิธีการ์ตูนก้างปลา: บทความร่างแบบ Medium (อังกฤษ · ไทย) · พรอมพ์ AI `docs/stick-figure/PROMPT.md` · แนวทางต่อ `docs/stick-figure/NEXT.md` |
 | `ROADMAP.md` | แผนงาน |
 | `docs/LESSONS.md` | บทเรียนจากความผิดพลาด |
 | `การสงสัยของพี่คิง/` | คำถามที่พี่คิงสงสัย ตอบด้วยงานวิจัยต้นฉบับพร้อมแหล่งอ้างอิง (เริ่มที่ README ในโฟลเดอร์) |
