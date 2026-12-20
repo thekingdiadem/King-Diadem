@@ -202,6 +202,7 @@ POST /run → run_kernel
 | อ่านหน้าแรกเป็นหน้าเดียว | `tests/_front.py` → `front_page` |
 | ตรวจ CSP inline | `tests/test_csp_inline.py` |
 | ตรวจแผนที่นี้ | `tests/test_project_map.py` |
+| CI แบ่งเทสต์เป็นหลายเครื่อง | `tests/_shard.py` (ตั้ง `KD_SHARD=K/N`) · เวลาต่อไฟล์ `tests/ci_durations.json` · ตรวจที่ `tests/test_ci_shards.py` · sweep แบ่งด้วย `--shard K/N` |
 
 กลุ่มเทสต์ใหญ่: `test_random_*` (สุ่มประโยค), `test_driftzero_*`, `test_sweep_*`, `test_universe_*`
 หาเทสต์ของเรื่องใด: `ls tests | grep <คำ>` หรือ `grep -rln "<ฟังก์ชัน>" tests/`
