@@ -13,7 +13,7 @@ services:
       - key: DB_PATH
         value: /var/data/king_diadem.db
       - key: PYTHON_VERSION
-        value: "3.11.0"
+        value: "3.13"     # ตรงกับที่ CI รันเทสต์ (.python-version ก็บอก Render เลขเดียวกัน)
       - key: GEMINI_API_KEY
         sync: false
       - key: GEMINI_API_KEY2
