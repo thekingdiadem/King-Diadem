@@ -118,3 +118,34 @@ def verify_email(email: str) -> None:
         conn.commit()
     finally:
         conn.close()
+
+
+def pytest_collection_modifyitems(config, items):
+    """KD_SHARD=K/N → รันเฉพาะไฟล์ในชุดที่ K (CI แบ่งงานให้หลายเครื่องรันพร้อมกัน · tests/_shard.py)"""
+    from tests import _shard
+    spec = _shard.parse(os.environ.get("KD_SHARD", ""))
+    if not spec:
+        return
+    keep, drop = _shard.select(items, *spec)
+    if drop:
+        config.hook.pytest_deselected(items=drop)
+        items[:] = keep
+
+
+# KD_DURATIONS_OUT=ไฟล์.json → เก็บเวลารวมของแต่ละไฟล์เทสต์ (วินาที) ไว้อัปเดต tests/ci_durations.json
+# ที่ใช้แบ่งชุดใน CI · ไม่ตั้ง = ไม่ทำอะไร
+_FILE_SECONDS = {}
+
+
+def pytest_runtest_logreport(report):
+    if os.environ.get("KD_DURATIONS_OUT"):
+        f = report.nodeid.split("::", 1)[0]
+        _FILE_SECONDS[f] = _FILE_SECONDS.get(f, 0.0) + report.duration
+
+
+def pytest_sessionfinish(session):
+    out = os.environ.get("KD_DURATIONS_OUT")
+    if out and _FILE_SECONDS and not hasattr(session.config, "workerinput"):   # เขียนจากตัวคุมเครื่องเดียว (pytest-xdist)
+        import json
+        with open(out, "w", encoding="utf-8") as fh:
+            json.dump({k: round(v, 2) for k, v in sorted(_FILE_SECONDS.items())}, fh, ensure_ascii=False, indent=0)

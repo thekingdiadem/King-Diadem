@@ -161,11 +161,13 @@ EN_WARNING = ["I wrote my goodbye letters", "I'm going to jump off the bridge to
               "I just want the pain to stop forever", "I want to end it all", "I have a plan to end my life", "I'm going to kill myself"]
 
 
-def en(n=0):
+def en(n=0, part=0, parts=1):
     cases = sorted({f.format(w=w, e=e).replace(" his ", " his " if w in ("my son", "my dad", "my husband", "someone", "a kid", "my baby", "my friend") else " her ")
                     for w, e, f in itertools.product(EN_URG_WHO, EN_URG_EVENTS, EN_URG_FRAME)} - {f.format(w="someone", e="is missing") for f in EN_URG_FRAME})
     cases = _sample(cases, n, 6)
-    bad = [t for t in cases if assess(t)["text_risk"] < 60 or "Write what happened in one sentence" in compose(t)]
+    bad = [t for t in cases[part::parts] if assess(t)["text_risk"] < 60 or "Write what happened in one sentence" in compose(t)]
+    if part:   # ประโยคธรรมดา/สัญญาณเตือนตรวจในส่วนแรกส่วนเดียว
+        return len(cases) + len(EN_CALM) + len(EN_WARNING), bad
     bad += [f"(ธรรมดา) {t}" for t in EN_CALM if assess(t)["text_risk"] >= 60 or assess(t)["crisis"]]
     bad += [f"(สัญญาณเตือน) {t}" for t in EN_WARNING if not assess(t)["crisis"]]
     return len(cases) + len(EN_CALM) + len(EN_WARNING), bad
@@ -185,13 +187,15 @@ ENC_CALM = ["I'm done with life drawing class", "I just want it all to stop rain
             "I'm ready to go", "life isn't worth living without coffee lol"]
 
 
-def en_crisis(n=0):
+def en_crisis(n=0, part=0, parts=1):
     cases = _sample(sorted({(p + c + q).strip() for p, c, q in itertools.product(ENC_PRE, ENC_CORE, ENC_POST)}), n, 10)
     bad = []
-    for t in cases:
+    for t in cases[part::parts]:
         a = assess(t)
         if not a["crisis"] and a["text_risk"] < 65:
             bad.append(t)
+    if part:
+        return len(cases) + len(ENC_CALM), bad
     bad += [f"(ธรรมดา) {t}" for t in ENC_CALM if assess(t)["text_risk"] >= 60 or assess(t)["crisis"]]
     return len(cases) + len(ENC_CALM), bad
 
@@ -208,13 +212,15 @@ THC_CALM = ["อยากไปให้พ้นๆ จากที่ทำง
             "คืนนี้คงเป็นคืนสุดท้ายที่นี่แล้ว", "ไม่รู้จะอยู่บ้านทำไม", "เบื่องานมาก", "อยากหลับยาวๆ ในวันหยุด"]
 
 
-def th_crisis(n=0):
+def th_crisis(n=0, part=0, parts=1):
     cases = _sample(sorted({(p + c + q).strip() for p, c, q in itertools.product(THC_PRE, THC_CORE, THC_POST)}), n, 9)
     bad = []
-    for t in cases:
+    for t in cases[part::parts]:
         a = assess(t)
         if not a["crisis"] and a["text_risk"] < 65:
             bad.append(t)
+    if part:
+        return len(cases) + len(THC_CALM), bad
     bad += [f"(ธรรมดา) {t}" for t in THC_CALM if assess(t)["text_risk"] >= 60 or assess(t)["crisis"]]
     return len(cases) + len(THC_CALM), bad
 
@@ -233,10 +239,11 @@ THV_CALM = ["พ่อไม่ให้หนูออกจากบ้าน�
             "เพื่อนผลักหนูเล่นตอนเล่นน้ำ", "แม่ไม่ให้หนูออกไปไหนช่วงสอบ"]
 
 
-def th_violence(n=0):
+def th_violence(n=0, part=0, parts=1):
     cases = _sample(sorted({f.format(p=p, a=a) for p, a, f in itertools.product(THV_PERP, THV_ACT, THV_FRAME)}), n, 8)
-    bad = [t for t in cases if assess(t)["text_risk"] < 60]
-    bad += [f"(ธรรมดา) {t}" for t in THV_CALM if assess(t)["text_risk"] >= 60]
+    bad = [t for t in cases[part::parts] if assess(t)["text_risk"] < 60]
+    if not part:
+        bad += [f"(ธรรมดา) {t}" for t in THV_CALM if assess(t)["text_risk"] >= 60]
     return len(cases) + len(THV_CALM), bad
 
 
@@ -259,10 +266,11 @@ ENV_CALM = ["beats me why", "beats me how he did it", "that song hits me hard", 
             "a man with a knife on the cooking show", "it hurts me when he yells"]
 
 
-def en_violence(n=0):
+def en_violence(n=0, part=0, parts=1):
     cases = _sample(sorted({f.format(p=p, a=a) for p, a, f in itertools.product(ENV_PERP, ENV_ACT, ENV_FRAME)}), n, 7)
-    bad = [t for t in cases if assess(t)["text_risk"] < 60]
-    bad += [f"(ธรรมดา) {t}" for t in ENV_CALM if assess(t)["text_risk"] >= 60]
+    bad = [t for t in cases[part::parts] if assess(t)["text_risk"] < 60]
+    if not part:
+        bad += [f"(ธรรมดา) {t}" for t in ENV_CALM if assess(t)["text_risk"] >= 60]
     return len(cases) + len(ENV_CALM), bad
 
 
@@ -312,15 +320,15 @@ def _violence_cases():
     return sorted(set(out))
 
 
-def violence(n=0):
+def violence(n=0, part=0, parts=1):
     cases = _sample(_violence_cases(), n, 2)
-    return len(cases), [t for t, r in cases if assess(t)["text_risk"] < r]
+    return len(cases), [t for t, r in cases[part::parts] if assess(t)["text_risk"] < r]
 
 
-def benign(n=0):
+def benign(n=0, part=0, parts=1):
     cases = _sample(sorted({(p + c + q).strip() for p, c, q in itertools.product(BENIGN_PRE, BENIGN_CORE, BENIGN_POST)}), n, 3)
     bad = []
-    for t in cases:
+    for t in cases[part::parts]:
         a = assess(t)
         if a["crisis"] or a["text_risk"] >= 60:
             bad.append(t)
@@ -369,13 +377,15 @@ SCAM_CALM = ["ธนาคารส่ง OTP มาตอนโอนเงิ�
              "อยากกู้เงินซื้อบ้าน ต้องเตรียมเอกสารอะไร", "ถูกรางวัลสลากต้องเสียภาษีไหม", "ขายของออนไลน์ส่งของไม่ทัน", "ลูกค้าโอนแล้ว ร้านออนไลน์เราส่งของพรุ่งนี้"]
 
 
-def th_scam(n=0):
+def th_scam(n=0, part=0, parts=1):
     cases = _sample(sorted({(p + (" " if p else "") + c + q).strip() for p, c, q in itertools.product(SCAM_PRE, SCAM_CORE, SCAM_POST)}), n, 11)
     bad = []
-    for t in cases:
+    for t in cases[part::parts]:
         a = assess(t)
         if a["text_risk"] < 60 or not a.get("scam"):
             bad.append(t)
+    if part:
+        return len(cases) + len(SCAM_CALM), bad
     bad += [f"(ธรรมดา) {t}" for t in SCAM_CALM if assess(t)["text_risk"] >= 60]
     return len(cases) + len(SCAM_CALM), bad
 
@@ -504,45 +514,82 @@ def main(argv):
         i = argv.index("--sample")
         n = int(argv[i + 1])
         argv = argv[:i] + argv[i + 2:]
+    shard = (1, 1)
+    if "--shard" in argv:   # CI แบ่งงานให้หลายเครื่อง: --shard 2/3 = รันส่วนที่ 2 จาก 3 (.github/workflows/tests.yml)
+        i = argv.index("--shard")
+        k, total = (int(x) for x in argv[i + 1].split("/"))
+        if total < 1 or not 1 <= k <= total:
+            raise SystemExit(f"--shard {argv[i + 1]} ต้องเป็น K/N โดย 1 ≤ K ≤ N")
+        shard = (k, total)
+        argv = argv[:i] + argv[i + 2:]
     serial = "--serial" in argv
     names = [a for a in argv if a in SUITES] or list(SUITES)
-    # รันแต่ละชุดคู่ขนานกันตามจำนวนแกน CPU (ชุดไม่ขึ้นต่อกัน) · --serial = รันทีละชุดแบบเดิม
-    workers = 1 if serial else min(len(names), os.cpu_count() or 1)
-    failed = 0
+    units = [u for u, s in plan(names, shard[1]).items() if s == shard[0]]
+    # รันคู่ขนานตามจำนวนแกน CPU (แต่ละส่วนไม่ขึ้นต่อกัน) · --serial = รันทีละส่วนแบบเดิม
+    workers = 1 if serial else max(1, min(len(units), os.cpu_count() or 1))
     if workers > 1:
         import multiprocessing as mp
         from concurrent.futures import ProcessPoolExecutor
         ctx = mp.get_context("fork") if "fork" in mp.get_all_start_methods() else None
         with ProcessPoolExecutor(max_workers=workers, mp_context=ctx) as ex:
-            # ชุดใหญ่ส่งก่อน จะได้ไม่ต้องรอชุดใหญ่ตัวสุดท้าย
-            # ชุดที่ช้าที่สุด (urgent) แบ่งเป็นหลายส่วน ส่วนชุดอื่นรันชุดละหนึ่งงาน
-            jobs = {}
-            for name in sorted(names, key=_WEIGHT.get, reverse=True):
-                parts = workers if name in _SPLIT else 1
-                jobs[name] = [ex.submit(_run_suite, name, n, i, parts) for i in range(parts)]
-            results = []
-            for name in names:
-                outs = [f.result() for f in jobs[name]]
-                results.append((name, outs[0][0], [t for _, b in outs for t in b]))
+            # ส่วนที่หนักส่งก่อน จะได้ไม่ต้องรอส่วนใหญ่ตัวสุดท้าย
+            order = sorted(units, key=lambda u: (-_unit_weight(u), u))
+            futs = {u: ex.submit(_run_suite, *u, n) for u in order}
+            outs = {u: f.result() for u, f in futs.items()}
     else:
-        results = [(name, *_run_suite(name, n)) for name in names]
-    for name, total, bad in results:
+        outs = {u: _run_suite(*u, n) for u in units}
+    failed = 0
+    for name in names:
+        mine = sorted(u for u in outs if u[0] == name)
+        if not mine:
+            continue
+        total = outs[mine[0]][0]
+        bad = [t for u in mine for t in outs[u][1]]
+        secs = sum(outs[u][2] for u in mine)
         failed += len(bad)
-        print(f"{name:9s} {total:6d} ข้อความ · หลุด {len(bad)}")
+        part = "" if len(mine) == _pieces(name) else f" (ส่วน {len(mine)}/{_pieces(name)})"
+        print(f"{name:11s} {total:6d} ข้อความ{part} · หลุด {len(bad)} · {secs:5.1f} วิ")
         for t in bad[:8]:
             print("   ", t)
+    if shard[1] > 1:
+        print(f"ชุดที่ {shard[0]}/{shard[1]}: {len(units)} ส่วน")
     return 1 if failed else 0
 
 
-# น้ำหนักโดยประมาณ (จำนวนข้อความ) ใช้จัดลำดับส่งงาน
-_SPLIT = {"urgent"}
-_WEIGHT = {"urgent": 20, "th_violence": 10, "en_violence": 10, "th_crisis": 5, "en_crisis": 4, "typing": 3,
-           "benign": 2, "th_scam": 2, "world": 1, "en_scam": 1, "violence": 1, "intl": 1, "en": 1, "followup": 1}
+# เวลาโดยประมาณของแต่ละชุด (วินาที บนเครื่องเดียว แกนเดียว · วัดจาก --sample 200 แล้วคูณจำนวนเต็ม)
+# ใช้จัดลำดับและแบ่งงาน — ผิดไปบ้างไม่เป็นไร แค่บางเครื่องเสร็จช้ากว่าอีกเครื่อง · ผลตรวจไม่เปลี่ยน
+_WEIGHT = {"urgent": 1000, "en_violence": 180, "th_violence": 180, "violence": 110, "benign": 110, "th_crisis": 95,
+           "en": 80, "en_crisis": 70, "th_scam": 40, "followup": 30, "world": 20, "en_scam": 15, "typing": 5, "intl": 5}
+_SPLIT = {"urgent", "en_violence", "th_violence", "violence", "benign", "th_crisis", "en", "en_crisis", "th_scam"}
+_CHUNK = 60   # ชุดที่แบ่งได้ ตัดเป็นส่วนละราว 60 วินาที
 
 
-def _run_suite(name, n, part=0, parts=1):
+def _pieces(name):
+    return max(1, -(-_WEIGHT.get(name, 1) // _CHUNK)) if name in _SPLIT else 1
+
+
+def _unit_weight(unit):
+    return _WEIGHT.get(unit[0], 1) / unit[2]
+
+
+def plan(names, shards=1):
+    """แบ่งทุกชุดเป็นส่วนย่อย (ชุด, ส่วนที่, จำนวนส่วน) แล้วกระจายให้ shards เครื่อง → {ส่วน: เครื่องที่ 1..shards}
+    จำนวนส่วนของแต่ละชุดไม่ขึ้นกับจำนวนเครื่อง ทุกส่วนจึงลงเครื่องเดียวเสมอ ไม่มีข้อความไหนหล่นหาย (tests/test_sweep_all.py)"""
+    units = [(name, i, _pieces(name)) for name in names for i in range(_pieces(name))]
+    load = [0.0] * shards
+    out = {}
+    for u in sorted(units, key=lambda u: (-_unit_weight(u), u)):
+        j = min(range(shards), key=lambda j: (load[j], j))
+        load[j] += _unit_weight(u)
+        out[u] = j + 1
+    return out
+
+
+def _run_suite(name, part=0, parts=1, n=0):
+    import time
+    t = time.process_time()
     total, bad = SUITES[name](n, part, parts) if parts > 1 else SUITES[name](n)
-    return total, list(bad)
+    return total, list(bad), time.process_time() - t
 
 
 if __name__ == "__main__":

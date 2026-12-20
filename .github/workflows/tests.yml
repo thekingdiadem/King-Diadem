@@ -10,16 +10,18 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # แยกเป็นสามงานที่รันพร้อมกัน และแต่ละงานใช้ทุกแกนของเครื่อง (pytest-xdist -n auto)
-  # เดิมรันต่อกันทีละขั้นในงานเดียว ~20–28 นาที · ตอนนี้เวลารวมเท่ากับงานที่ช้าที่สุด (~5–6 นาที)
+  # เทสต์ทั้งชุด ~17,700 ข้อ แบ่งเป็น 3 ส่วนตามไฟล์ (tests/_shard.py) × ฐานข้อมูล 2 แบบ = 6 เครื่องรันพร้อมกัน
+  # แต่ละเครื่องใช้ทุกแกน (pytest-xdist -n auto) · เดิมเครื่องละทั้งชุด ~14–20 นาที
+  # ทุกไฟล์ลงส่วนเดียวเสมอ ไม่มีเทสต์ไหนหล่นหาย (tests/test_ci_shards.py ตรวจไว้)
   pytest:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
         db: [local, hrana-fake]   # local = ไฟล์ในเครื่อง · hrana-fake = ตัวต่อ Turso (DATABASE/turso.py) กับเซิร์ฟเวอร์จำลอง
-    name: pytest (${{ matrix.db }})
+        shard: [1, 2, 3]
+    name: pytest (${{ matrix.db }} ${{ matrix.shard }}/3)
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -31,11 +33,23 @@ jobs:
       - name: pytest
         env:
           KD_DB_DRIVER: ${{ matrix.db == 'hrana-fake' && 'hrana-fake' || '' }}
-        run: python -m pytest -q -p no:warnings -n auto
+          KD_SHARD: ${{ matrix.shard }}/3
+          KD_DURATIONS_OUT: durations.json
+        # worksteal = แกนที่ว่างแย่งงานจากแกนที่ยังค้าง เทสต์ยาวๆ จะไม่กองรอตัวเดียวตอนท้าย
+        run: python -m pytest -p no:warnings -n auto --dist worksteal --durations=10
+      - name: เวลาของแต่ละไฟล์ (ไว้อัปเดต tests/ci_durations.json)
+        if: always()
+        run: cat durations.json 2>/dev/null || true
 
+  # ชุดกวาดข้อความ (sweep_all — หลุดแม้ข้อเดียวก็ล้ม) แบ่งเป็น 2 เครื่อง แต่ละเครื่องรันคู่ขนานตามจำนวนแกน
   sweep:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    name: sweep (${{ matrix.shard }}/2)
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -44,10 +58,23 @@ jobs:
           cache: pip
           cache-dependency-path: requirements-dev.txt
       - run: pip install -r requirements-dev.txt
-      - name: ชุดกวาดข้อความ (sweep_all — หลุดแม้ข้อเดียวก็ล้ม · รันคู่ขนานตามจำนวนแกนอยู่แล้ว)
+      - name: ชุดกวาดข้อความ ส่วนที่ ${{ matrix.shard }}/2
         env:
           KD_AI: "off"
-        run: python scripts/sweep_all.py
+        run: python scripts/sweep_all.py --shard ${{ matrix.shard }}/2
+
+  # สองอย่างนี้เดิมรันต่อท้าย sweep ในเครื่องเดียวกัน (~3 นาที) — แยกออกมาให้ไม่ต้องรอกัน
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - run: pip install -r requirements-dev.txt
       - name: สกอร์บอร์ดชุดปิดตา (รายงานอย่างเดียว ไม่ทำให้ล้ม — กันการจูนกับข้อสอบ)
         env:
           KD_AI: "off"
