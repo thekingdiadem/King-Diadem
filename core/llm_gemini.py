@@ -99,6 +99,7 @@ def ai_status() -> dict:
     return {"available": not (forced or left or capped), "reason": reason, "paused_for_s": left,
             "billed_today": billed_today(), "daily_cap": cap or None,
             "image_billed_today": billed_today("image"), "image_daily_cap": daily_cap("image") or None,
+            "code_billed_today": billed_today("code"), "code_daily_cap": daily_cap("code") or None,
             "count_store": "db" if _store_on() else "memory",
             "max_billed_per_message": _max_billed_per_call()}
 
@@ -116,7 +117,8 @@ def ai_status() -> dict:
 _billed_lock = threading.Lock()
 _billed = {"day": "", "n": 0}
 _image_billed = {"day": "", "n": 0}
-_CAP_ENV = {"llm": "LLM_DAILY_CAP", "image": "IMAGE_DAILY_CAP"}
+_code_billed = {"day": "", "n": 0}            # โหมดเขียนโค้ด (core/llm_anthropic) — คนละผู้ให้บริการ คนละราคา จึงนับแยก
+_CAP_ENV = {"llm": "LLM_DAILY_CAP", "image": "IMAGE_DAILY_CAP", "code": "CODE_DAILY_CAP"}
 
 
 def _today_th() -> str:
@@ -125,7 +127,7 @@ def _today_th() -> str:
 
 def _counter(kind: str) -> dict:
     # อ่านชื่อตอนเรียก (ไม่ผูกไว้ตอน import) — เทสต์แทน _billed ทั้งก้อนได้
-    return _image_billed if kind == "image" else _billed
+    return _image_billed if kind == "image" else _code_billed if kind == "code" else _billed
 
 
 def _store_on() -> bool:
@@ -168,7 +170,7 @@ def _sync_s() -> float:
 
 
 def billed_today(kind: str = "llm") -> int:
-    """จำนวนครั้งที่ถูกคิดเงินวันนี้ (ทั้งระบบ เมื่อเก็บลงฐานข้อมูลได้) · kind: llm (ข้อความ + vision) | image"""
+    """จำนวนครั้งที่ถูกคิดเงินวันนี้ (ทั้งระบบ เมื่อเก็บลงฐานข้อมูลได้) · kind: llm (ข้อความ + vision) | image | code"""
     d = _today_th()
     c = _counter(kind)
     with _billed_lock:

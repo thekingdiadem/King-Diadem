@@ -1304,6 +1304,12 @@ body.mode-dz .comp-row1,body.mode-img .comp-row1,body.mode-dz #starters,body.mod
 .dz-note{color:#ffd99a;margin:8px 0 0}.dz-talk{margin:10px 0 0;padding:8px 14px;border-radius:var(--r-pill);border:1px solid rgba(255,217,154,.45);background:rgba(255,217,154,.08);color:#ffe7bd;font:inherit;font-size:13.5px;cursor:pointer}.dz-talk:hover{background:rgba(255,217,154,.16)}.dz-foot{color:var(--ink-3);font-size:12px;margin:10px 0 0}
 .gen-img{margin:10px 0 0}.gen-img img{display:block;max-width:100%;border-radius:14px;border:1px solid var(--line-2)}
 .gen-img figcaption{margin-top:6px;font-size:13px}.gen-img a{color:var(--gold-hi,#ffd28f);cursor:pointer}
+/* โหมดเขียนโค้ด: กล่องโค้ดตัวอักษรเท่ากัน เลื่อนแนวนอนได้ (มือถือจอแคบไม่ตัดบรรทัดโค้ด) + ปุ่มคัดลอก */
+.code-blk{margin:10px 0;border:1px solid var(--line-2);border-radius:12px;overflow:hidden;background:rgba(0,0,0,.28)}
+.code-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 10px;font-size:12px;color:var(--ink-2);border-bottom:1px solid var(--line)}
+.code-hd button{padding:4px 10px;border-radius:var(--r-pill);border:1px solid var(--line);background:none;color:var(--ink-2);font:inherit;cursor:pointer}.code-hd button:hover{color:var(--ink)}
+.code-blk pre{margin:0;padding:10px 12px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.code-blk code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.5;white-space:pre;color:var(--ink)}
 .gen-gone{color:var(--ink-3);font-size:13px;margin:8px 0 0}
 
 /* Waterline gauge: จุด = หลังตัดสินใจ · เส้นกลาง = เส้นขั้นต่ำ (L0) */

@@ -775,5 +775,11 @@ window.KD_I18N_BASE = {
     'อันตรายตอนนี้': ['Danger now', '今危険'],
     'ระวังมาก': ['High risk', '要警戒'],
     'สังเกตไว้': ['Keep an eye on it', '様子を見て'],
-    'ไม่เจอสัญญาณ': ['No signs found', 'サインなし']
+    'ไม่เจอสัญญาณ': ['No signs found', 'サインなし'],
+    'เขียนโค้ด': ['Write code', 'コードを書く'],
+    'เขียน แก้ และอธิบายโค้ด': ['Write, fix and explain code', 'コードを書く・直す・説明する'],
+    'บอกโค้ดที่อยากได้ เช่น สคริปต์ Python รวมไฟล์ Excel หลายไฟล์เป็นไฟล์เดียว': ['Describe the code you want, e.g. a Python script that merges several Excel files into one', '欲しいコードを書いてください 例：複数のExcelファイルを1つにまとめるPythonスクリプト'],
+    'เขียนโค้ดต้องเข้าสู่ระบบก่อนนะคะ': ['Please sign in to write code', 'コードを書くにはログインしてください'],
+    'กำลังเขียนโค้ด…': ['Writing code…', 'コードを作成中…'],
+    'คัดลอกโค้ด': ['Copy code', 'コードをコピー']
 };
