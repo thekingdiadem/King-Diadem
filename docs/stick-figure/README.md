@@ -39,9 +39,13 @@ The most exciting part was always the beginning and the end. How does the story 
 
 Real life at eight years old was the opposite. I could not decide where my life went, or even follow the things I liked. The world in my head and the world outside were two different places.
 
-As I grew up, that feeling came back to me, again and again. It became a question I still carry: **what would it take to give people back a choice?**
+As I grew up, that feeling came back to me, again and again.
 
-In KING DIADEM, that question became the first rule of the whole system. We write it like this: *as long as a person has at least one real choice left, they have not collapsed.* In short: Choice(t) ≥ 1. The job is to keep at least one door open.
+Here is the plainest way I can describe it. Imagine you are in a hallway, and you have your eye on a door as your way out. You open it, and it is the wrong way. You try the next one. Wrong again. One by one, every door turns out to be wrong, and the walls start pressing in, until it feels like there is no exit at all. At that moment, a person's focus breaks down completely. You cannot think. You can only panic.
+
+That is what running out of choices feels like. It became a question I still carry: **what would it take to give people back a door?**
+
+In KING DIADEM, that question became the first rule of the whole system. We write it like this: *as long as a person has at least one real choice left, they have not collapsed.* In short: Choice(t) ≥ 1. The job is to keep at least one real door open, so that a person in that hallway can breathe again and think again.
 
 ---
 
