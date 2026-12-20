@@ -556,10 +556,10 @@ def main(argv):
     return 1 if failed else 0
 
 
-# เวลาโดยประมาณของแต่ละชุด (วินาที บนเครื่องเดียว แกนเดียว · วัดจาก --sample 200 แล้วคูณจำนวนเต็ม)
+# เวลาของแต่ละชุด (วินาที CPU บนเครื่อง CI · วัดจากการรันเต็มจำนวนเมื่อ 20 ธ.ค. 2026 — sweep พิมพ์ตัวเลขนี้ทุกรอบ)
 # ใช้จัดลำดับและแบ่งงาน — ผิดไปบ้างไม่เป็นไร แค่บางเครื่องเสร็จช้ากว่าอีกเครื่อง · ผลตรวจไม่เปลี่ยน
-_WEIGHT = {"urgent": 1000, "en_violence": 180, "th_violence": 180, "violence": 110, "benign": 110, "th_crisis": 95,
-           "en": 80, "en_crisis": 70, "th_scam": 40, "followup": 30, "world": 20, "en_scam": 15, "typing": 5, "intl": 5}
+_WEIGHT = {"urgent": 1420, "en_violence": 290, "th_violence": 230, "violence": 165, "th_crisis": 135, "benign": 130,
+           "en": 110, "th_scam": 100, "en_crisis": 85, "en_scam": 40, "world": 17, "followup": 13, "typing": 5, "intl": 4}
 _SPLIT = {"urgent", "en_violence", "th_violence", "violence", "benign", "th_crisis", "en", "en_crisis", "th_scam"}
 _CHUNK = 60   # ชุดที่แบ่งได้ ตัดเป็นส่วนละราว 60 วินาที
 
