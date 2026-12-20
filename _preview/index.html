@@ -51,12 +51,12 @@ window.KD_themeVars = function(t, c){
 (function(){
   var d = document.documentElement;
   try{
-    if(sessionStorage.getItem('kd_opened') || matchMedia('(prefers-reduced-motion: reduce)').matches || localStorage.getItem('kd-calm') === '1' || /[?&]payment=/.test(location.search)) return;
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches || localStorage.getItem('kd-calm') === '1' || /[?&]payment=/.test(location.search)) return;
     sessionStorage.setItem('kd_opened', '1');
   }catch(_){ return; }
   d.classList.add('opening');
   function end(){ d.classList.remove('opening'); }
-  setTimeout(end, 4400);
+  if(!/[?&]t=/.test(location.search)) setTimeout(end, 4400);
   addEventListener('pointerdown', end, { once:true, capture:true });
   addEventListener('keydown', end, { once:true, capture:true });
 })();
@@ -494,5 +494,6 @@ if('serviceWorker' in navigator && window.isSecureContext){
   <div class="kd-card"><a class="kd-btn" href="tel:1669">1669</a> เจ็บป่วยฉุกเฉิน · ถ้ามีใครบาดเจ็บหรือตกอยู่ในอันตรายตอนนี้</div>
   <p><button type="button" class="kd-btn is-quiet" id="realtalk-x">ปิด</button></p>
 </div>
+<script>(function(){var m=/[?&]t=([\d.]+)/.exec(location.search);if(!m)return;var T=+m[1]*1000;function f(){document.getAnimations().forEach(function(a){try{a.pause();a.currentTime=T;}catch(e){}});}f();setTimeout(f,400);setTimeout(f,1500);setTimeout(f,3000);})();</script>
 </body>
 </html>
