@@ -3741,6 +3741,17 @@ def _compose(text: str, route: str = "general", voice_mode: str = "lyla",
             if _w:
                 return _w
 
+    # ── ชวนงานต่างประเทศแบบกับดัก/ค่าไถ่ญาติ ในภาษาพม่า เบงกาลี ลาว เขมร (core/asia_replies._TRAP) ──
+    # เดิมตัวจับเจอแล้ว แต่คำตอบเป็นภาษาอังกฤษ ซึ่งญาติของผู้เสียหายหลายคนอ่านไม่ออก
+    if a["topics"] and a["topics"][0] in _KP_OWN_ANSWER and not a["crisis"]:
+        from core.asia_replies import asia_lang as _al_trap
+        from core.world_replies import compose_world as _cw_trap
+        _lg_trap = _al_trap(text)
+        if _lg_trap in ("my", "bn", "lo", "km"):
+            _out_trap = _cw_trap(_lg_trap, a["topics"][0][3:], status_line(a, _lg_trap), sign, footer)
+            if _out_trap:
+                return _out_trap
+
     # ── ภาษาเอเชียที่มีคำตอบเรื่องด่วนของตัวเอง (พม่า เขมร ลาว เวียดนาม ฮินดี ฯลฯ) ──
     if world_urgent(text):
         from core.world_replies import world_lang, compose_world as compose_asia

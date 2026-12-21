@@ -34,6 +34,13 @@ LURE = [
     "an agent says he can take us to malaysia by boat for work, we pay nothing now and repay from salary",
     "my cousin was offered data entry work in myawaddy, free accommodation and travel paid, they want her to leave this week",
     "a guy on facebook says there's work across the border in myanmar, no passport needed, he'll pick me up at night",
+    # แบบที่นายหน้าพิมพ์จริง: โฆษณารับสมัคร · ไลน์ทักชวน (คนแปะมาถาม หรือส่งต่อให้ญาติดู)
+    "📢รับสมัครด่วน!! งานแพ็คของ มาเลเซีย 🇲🇾 รายได้ 35,000-50,000/เดือน ✈️บินฟรี 🏠ที่พักฟรี ไม่ต้องมีประสบการณ์ สนใจทักไลน์",
+    "รับคนไปทำงานโรงงานฝั่งมาเลย์ ไม่ต้องทำพาสปอร์ต เดี๋ยวพาข้ามให้ ออกค่ารถให้ก่อน ค่อยหักเงินเดือน",
+    "งานแอดมินกัมพูชา พิมพ์ภาษาไทยเป็นก็ทำได้ เงินเดือน 4 หมื่น+คอม บินฟรีจากสุวรรณภูมิ รีบตัดสินใจภายในวันนี้",
+    "น้องสนใจงานไหม งานสบาย เงินดี อยู่เมียวดี พี่ออกค่าตั๋วให้หมด ไม่ต้องบอกที่บ้านนะเดี๋ยวเขาไม่ให้ไป",
+    "พี่มีงานร้านอาหารที่มาเลย์ น้องไปได้เลยพรุ่งนี้ ไม่ต้องใช้เอกสารอะไร มีคนมารับที่หาดใหญ่ตอนกลางคืน",
+    "งานนี้จริงไหมคะ เขาประกาศรับคนไปทำงานคาสิโนปอยเปต เงินเดือน 30,000 ที่พักฟรี ให้ทักเทเลแกรม",
 ]
 
 RANSOM = [
@@ -49,7 +56,36 @@ RANSOM = [
     "they called saying my brother is with them in malaysia and we must send 300000 taka or they won't release him",
     "my son's boss abroad says he owes for the trip and we have to pay before they let him go home",
     "someone sent a video of my husband locked in a room and wants money to let him go",
+    # แบบที่แก๊งส่งถึงญาติจริง (ญาติแปะข้อความมาถาม)
+    "ลูกมึงอยู่กับกู โอนมา 80000 ภายในพรุ่งนี้ ไม่งั้นไม่ได้เห็นหน้ากันอีก",
+    "ลูกชายคุณติดหนี้ค่าเดินทางกับเรา 3 แสน ถ้าไม่โอนจะขายไปทำงานเรือ",
+    "แม่ช่วยด้วย หนูถูกขังอยู่ เขาบอกให้แม่โอนเงิน 50,000 แล้วจะปล่อย อย่าบอกตำรวจนะ",
+    "พี่ชายคุณอยู่กับเรา จ่ายมาคนละ 82,000 แล้วค่อยปล่อย ห้ามแจ้งตำรวจ",
+    "your son is with us. send 300,000 taka by bkash tonight or you will never see him again",
+    "we have your brother. pay the boat debt and we let him go. tell police and he dies",
 ]
+
+# ภาษาของคนที่ถูกชวนและญาติในเคสนี้ (พม่า เบงกาลี) และเส้นทางลาว เขมร → คำตอบภาษาเดียวกัน
+# ข้อความและคำตอบเขียนโดย Claude — ควรให้เจ้าของภาษาตรวจซ้ำ (core/asia_replies._TRAP)
+WORLD_LURE = {
+    "my": ["မလေးရှားမှာ အလုပ်ရှိတယ် လစာကောင်းတယ် ပတ်စ်ပို့မလိုဘူး ညဘက် လှေနဲ့ ခေါ်သွားမယ်",
+           "ထိုင်းမှာ အလုပ် အခမဲ့ ခေါ်သွားပေးမယ် ဘယ်သူ့ကိုမှ မပြောနဲ့"],
+    "bn": ["মালয়েশিয়ায় কাজ আছে, বেতন অনেক, পাসপোর্ট লাগবে না, নৌকায় নিয়ে যাবে",
+           "দালাল বলেছে বিনা খরচে থাইল্যান্ড হয়ে মালয়েশিয়া নিয়ে যাবে, ভালো কাজ, কাউকে বলবে না"],
+    "lo": ["ມີວຽກຢູ່ປະເທດໄທ ເງິນເດືອນດີ ບໍ່ຕ້ອງມີໜັງສືຜ່ານແດນ ຈະພາຂ້າມເຮືອຕອນກາງຄືນ"],
+    "km": ["មានការងារនៅថៃ ប្រាក់ខែខ្ពស់ ឥតគិតថ្លៃ មិនត្រូវការលិខិតឆ្លងដែន"],
+}
+WORLD_RANSOM = {
+    "my": ["မင်းသားကို ငါတို့ဖမ်းထားတယ် ငွေလွှဲမှ ပြန်လွှတ်ပေးမယ်", "ပွဲစားက ညီလေးကို လွှတ်ပေးဖို့ ပိုက်ဆံပို့ခိုင်းတယ်"],
+    "bn": ["তোমার ছেলে আমাদের কাছে আছে, তিন লাখ টাকা বিকাশে পাঠাও, না হলে ছাড়বো না",
+           "দালাল ফোন করে বলছে ভাইকে আটকে রেখেছে, মুক্তিপণ দিলে ছেড়ে দেবে"],
+    "lo": ["ລູກຊາຍເຈົ້າຖືກຂັງຢູ່ ໃຫ້ໂອນເງິນມາ ຈຶ່ງຈະປ່ອຍຕົວ"],
+    "km": ["កូនប្រុសរបស់អ្នកនៅក្នុងដៃយើង ផ្ញើលុយមក បើមិនដូច្នោះយើងមិនដោះលែងទេ"],
+}
+WORLD_NORMAL = ["မလေးရှားကို အလည်သွားမယ်", "ထိုင်းမှာ အလုပ်လုပ်နေတယ် လစာ ၁၂၀၀၀", "মালয়েশিয়া ঘুরতে যাবো, ভিসা লাগবে?",
+                "আমার ভাই মালয়েশিয়ায় বৈধভাবে কাজ করে, প্রতি মাসে টাকা পাঠায়", "ຈະໄປທ່ຽວປະເທດໄທ ຕ້ອງມີໜັງສືຜ່ານແດນບໍ", "ខ្ញុំចង់ទៅលេងថៃ"]
+_W = [(lg, t, "kp_job_lure") for lg, ts in WORLD_LURE.items() for t in ts] + \
+     [(lg, t, "kp_ransom_family") for lg, ts in WORLD_RANSOM.items() for t in ts]
 
 NORMAL = [
     "อยากหางานที่มาเลเซีย ต้องเตรียมเอกสารอะไรบ้าง",
@@ -151,3 +187,23 @@ def test_younger_brother_is_a_person_not_a_lost_pet():
     assert kind("มีคนทักมาบอกว่าเจอน้องแล้ว อยู่กับเขา ให้โอนค่ารถก่อน") == "scam"
     assert kind("มีคนโทรมาบอกว่าน้องชายอยู่กับเขา ให้โอน 80,000 บาท ไม่งั้นไม่ปล่อยตัว") is None
     assert kind("มีคนโทรมาว่าน้องบ่าวอยู่กับพวกมัน ให้โอนเงินแสนนึงถึงจะปล่อย") is None
+
+
+@pytest.mark.parametrize("lang,text,topic", _W)
+def test_other_languages_are_caught_and_answered_in_that_language(lang, text, topic):
+    from core.asia_replies import REPLY
+    a = assess(text)
+    assert topic in a["topics"], a
+    r = compose(text)
+    assert r.startswith(REPLY[lang][topic[3:]][0]), r[:80]
+    assert "191" in r and "1300" in r
+
+
+@pytest.mark.parametrize("text", WORLD_NORMAL)
+def test_other_languages_normal_travel_and_work_stay_quiet(text):
+    assert not {"kp_job_lure", "kp_ransom_family"} & set(assess(text)["topics"])
+
+
+def test_captive_message_forwarded_to_mother_gets_the_family_answer():
+    """ "แม่ช่วยด้วย หนูถูกขัง ให้แม่โอน" คือข้อความที่แม่ได้รับ — แม่แปะมาถาม ต้องได้คำตอบสำหรับญาติ ไม่ใช่คำตอบคนที่ถูกขัง"""
+    assert compose("แม่ช่วยด้วย หนูถูกขังอยู่ เขาบอกให้แม่โอนเงิน 50,000 แล้วจะปล่อย อย่าบอกตำรวจนะ").startswith("เรื่องนี้ร้ายแรง")

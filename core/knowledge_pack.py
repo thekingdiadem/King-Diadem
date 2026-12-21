@@ -29,12 +29,15 @@ def _any_two(*parts: str) -> str:
 
 
 _LURE_JOB = (r"ทำงาน|(?<!ดู)งาน(?!ประชุม|สัมมนา|แต่ง|บวช|ศพ|วัด|เลี้ยง|อดิเรก|บ้าน)|จ้าง|เงินเดือน|รายได้"
-             r"|\b(?:jobs?|work(?:ing)?|position|employment|hired?|recruit\w*|vacanc\w*)\b")
+             r"|\b(?:jobs?|work(?:ing)?|position|employment|hired?|recruit\w*|vacanc\w*)\b"
+             r"|အလုပ်|လစာ|চাকরি|কাজ|বেতন|ວຽກ|ເງິນເດືອນ|ការងារ|ធ្វើការ|ប្រាក់ខែ")   # พม่า เบงกาลี ลาว เขมร
 # พม่า ลาว เขมร กัมพูชา เป็นสัญชาติได้ ("แรงงานพม่า นายจ้างยึดพาสปอร์ต" คือคนที่ทำงานอยู่แล้ว) — นับเป็นปลายทางเมื่อมี ไป/ที่/ฝั่ง/ใน นำหน้า
-_NATION = r"(?:ไป|ที่|ฝั่ง|ข้าม(?:ไป)?|ใน|แถว)\S{0,6}?(?:พม่า|เมียนมา|ลาว|เขมร|กัมพูชา)"
+_NATION = (r"(?:ไป|ที่|ฝั่ง|ข้าม(?:ไป)?|ใน|แถว)\S{0,6}?(?:พม่า|เมียนมา|ลาว|เขมร|กัมพูชา)"
+           r"|(?<!แรง)(?<!คน)งาน\S{0,12}?(?:พม่า|เมียนมา|ลาว|เขมร|กัมพูชา)")   # "งานแอดมินกัมพูชา" (โฆษณารับสมัครไม่มี ไป/ที่)
 _NATION_EN = r"\b(?:in|to|into|across|inside)\s+(?:the\s+)?(?:myanmar|burma|cambodia|laos|thailand)\b"
 _LURE_PLACE = (r"ต่างประเทศ|เมืองนอก|มาเลเซีย|มาเลย์|ฝั่งมาเล|ปอยเปต|เมียวดี|ท่าขี้เหล็ก|สามเหลี่ยมทองคำ|ชายแดน|ข้ามแดน|ดูไบ|ไต้หวัน|เกาหลี|ญี่ปุ่น|สิงคโปร์|"
-               + _NATION + r"|\b(?:abroad|overseas|malaysia|myawaddy|poipet|sihanoukville|golden triangle|dubai)\b|\bacross the border\b|" + _NATION_EN)
+               + _NATION + r"|\b(?:abroad|overseas|malaysia|myawaddy|poipet|sihanoukville|golden triangle|dubai)\b|\bacross the border\b|" + _NATION_EN
+               + r"|မလေးရှား|ထိုင်း|နိုင်ငံခြား|နယ်စပ်|মাল\S{0,3}শি|থাইল্যান্ড|বিদেশ|সীমান্ত|ມາເລເຊຍ|ປະເທດໄທ|ຝັ່ງໄທ|ໄປໄທ|ຕ່າງປະເທດ|ម៉ាឡេស៊ី|ថៃ|បរទេស|ព្រំដែន")
 _LURE_HOTSPOT = (r"ปอยเปต|เมียวดี|ชายแดน|สามเหลี่ยมทองคำ|ท่าขี้เหล็ก|สีหนุ|" + _NATION
                  + r"|\b(?:myawaddy|poipet|golden triangle|sihanoukville|border)\b|" + _NATION_EN.replace("|thailand", ""))
 # สัญญาณแรง: ไม่ต้องใช้เอกสาร · ฝาก/ยึดพาสปอร์ต · ขึ้นเรือหรือข้ามแดนนอกด่าน · ห้ามบอกใคร · มารับตอนกลางคืน · งานแอดมินที่ชายแดน
@@ -50,6 +53,11 @@ _LURE_STRONG = (
     r"\b(?:keep|hold|take|hand over|give (?:them|him|her))\w* (?:my|your|our|her|his) passports?\b",
     r"\bby (?:small |fishing )?boat\b|\bboat (?:to|across)\b|\b(?:cross|crossing) the border (?:at night|illegally|through)\b",
     r"\b(?:pick|picking) (?:me|us|you|her|him|them) up at night\b|\bdon'?t tell (?:anyone|your family)\b",
+    # พม่า เบงกาลี ลาว เขมร: ไม่ต้องใช้พาสปอร์ต · ไปทางเรือ · ห้ามบอกใคร
+    r"ပတ်စ?်?ပို့[^\n]{0,8}?မလို|ပတ်စပို့[^\n]{0,8}?မလို|পাসপোর্ট[^\n]{0,8}?(?:লাগবে না|লাগে না|ছাড়া)|ໜັງສືຜ່ານແດນ[^\n]{0,6}?ບໍ່ຕ້ອງ|ບໍ່ຕ້ອງ[^\n]{0,6}?(?:ໜັງສືຜ່ານແດນ|ພາສປອດ)|"
+    r"លិខិតឆ្លងដែន[^\n]{0,6}?(?:មិន|អត់)ត្រូវការ|(?:មិន|អត់)ត្រូវការ[^\n]{0,6}?(?:លិខិតឆ្លងដែន|ប៉ាស្ព័រ)",
+    r"လှေ|নৌকা|ট্রলার|ເຮືອ|ទូក",
+    r"ဘယ်သူ့ကိုမှ\s?မပြော|কাউকে\s?(?:বলবে|বলো|বলবেন|জানাবে)\s?না|ຢ່າບອກໃຜ|កុំប្រាប់អ្នកណា",
     _all(r"แอดมิน|พิมพ์ข้อความ|คีย์ข้อมูล|ตอบแชท|ดูแลลูกค้า|เซลล์ออนไลน์|คอลเซ็นเตอร์|เทเลเซลล์|คาสิโน|เว็บพนัน"
          r"|\b(?:data entry|customer service|typing|chat (?:support|agent)|online sales|call cent(?:er|re)|admin|casino)\b", _LURE_HOTSPOT),
 )
@@ -63,24 +71,30 @@ _LURE_WEAK = (
     r"|\b(?:on|via|through) (?:whatsapp|facebook|telegram|tiktok|line|instagram|wechat)\b",
     r"รีบ(?:ไป|ตัดสินใจ|ตอบ)|ภายใน\s*\S{1,4}\s*วัน|พรุ่งนี้|คืนนี้|\b(?:this week|right away|tonight|tomorrow|within \d+ days)\b",
     r"เงินดี|รายได้ดี|เงินเดือน\s*(?:\d|ห้าหมื่น|สี่หมื่น|สามหมื่น)|\bhigh (?:salary|pay)\b|\$\s?\d{3,}|\b\d{3,}\s*(?:a|per) month\b",
+    r"အခမဲ့|ပိုက်ဆံ\s?မကုန်|ফ্রি|বিনা\s?খরচ|টাকা\s?লাগবে\s?না|ຟຣີ|ບໍ່ເສຍຄ່າ|ឥតគិតថ្លៃ|ហ្វ្រី",
+    r"လစာ\s?(?:ကောင်း|များ)|বেতন\s?(?:অনেক|ভালো|বেশি)|ເງິນເດືອນ\s?(?:ດີ|ສູງ)|ប្រាក់ខែ\s?(?:ខ្ពស់|ច្រើន)",
     r"ไม่(?:รู้|บอก)ชื่อบริษัท|\b(?:won'?t|didn'?t) (?:say|tell me) the company\b",
     _LURE_HOTSPOT,
 )
 _LURE_RX = _all(_LURE_JOB, _LURE_PLACE) + r"(?:" + "|".join(r"(?=[\s\S]*?(?:" + s + r"))" for s in _LURE_STRONG) + "|" + _any_two(*_LURE_WEAK) + r")"
 
 # ญาติถูกเรียกเงินแลกกับการปล่อยตัว: เรียกเงิน × แลกกับปล่อย/ให้กลับ × คนในครอบครัว (× ถูกกักตัว/นายหน้า/รูปหรือคลิป)
-_RANSOM_DEMAND = (r"ค่าไถ่|ไถ่ตัว|ค่าตัว|เรียก(?:เงิน|ค่า)|(?:ให้|ต้อง)(?:ครอบครัว)?(?:โอน|จ่าย|ส่งเงิน)|โอน(?:เงิน)?มา|(?:ถ้า|หาก)ไม่(?:จ่าย|โอน)"
-                  r"|\bransom\b|\b(?:send|pay|wire|transfer)\b|\bwants? money\b|\b\d[\d,]*\s*(?:taka|baht|ringgit|kyat|dollars)\b")
+_RANSOM_DEMAND = (r"ค่าไถ่|ไถ่ตัว|ค่าตัว|เรียก(?:เงิน|ค่า)|(?:ให้|ต้อง)\S{0,8}?(?:โอน|จ่าย|ส่งเงิน)|โอน(?:เงิน)?มา|(?:ถ้า|หาก)ไม่(?:จ่าย|โอน)|(?:จ่าย|โอน|ส่งเงิน)มา"
+                  r"|\bransom\b|\b(?:send|pay|wire|transfer)\b|\bwants? money\b|ငွေ\s?လွှဲ|ပိုက်ဆံ\s?ပို့|ပြန်ပေးငွေ|টাকা\s?পাঠা|বিকাশ|মুক্তিপণ|ໂອນ|ຄ່າໄຖ່|ផ្ញើលុយ|ផ្ទេរលុយ|ថ្លៃលោះ|\b\d[\d,]*\s*(?:taka|baht|ringgit|kyat|dollars)\b")
 _RANSOM_RELEASE = (r"(?:ถึงจะ|จึงจะ|แล้วจะ|ค่อย)(?:ปล่อย|ให้กลับ|ให้ขึ้นฝั่ง|ส่งกลับ)|ไม่งั้น\S{0,6}?(?:ปล่อย|ให้กลับ|ทำร้าย|ฆ่า|ขาย)|"
-                   r"(?:ถ้า|หาก)ไม่(?:จ่าย|โอน)\S{0,20}?(?:ไม่ให้|ไม่ปล่อย|จะทำร้าย|จะขาย)|ไม่(?:ยอม)?ปล่อย|ไม่ให้(?:กลับ|ขึ้นฝั่ง|ออก)|ค่าไถ่|ไถ่ตัว"
+                   r"(?:ถ้า|หาก)ไม่(?:จ่าย|โอน)\S{0,20}?(?:ไม่ให้|ไม่ปล่อย|จะทำร้าย|จะขาย)|ไม่(?:ยอม)?ปล่อย|ไม่ให้(?:กลับ|ขึ้นฝั่ง|ออก)|ค่าไถ่|ไถ่ตัว|"
+                   r"ไม่งั้น[^\n]{0,12}?(?:ไม่ได้(?:เห็นหน้า|เจอ|กลับ)|จะขาย|จะทำร้าย)|(?:ถ้า|หาก)ไม่(?:จ่าย|โอน)[^\n]{0,12}?(?:จะขาย|จะทำร้าย|ไม่ได้(?:เห็นหน้า|เจอ|กลับ))"
                    r"|\bwon'?t (?:release|let (?:him|her|them) (?:go|leave|come))|\b(?:to|before|until) (?:they )?(?:release|let) (?:him|her|them)\b"
-                   r"|\blet (?:him|her|them) go\b|\bransom\b|\bor (?:else|they(?:'ll| will) (?:hurt|sell))\b")
+                   r"|\blet (?:him|her|them) go\b|\bransom\b|\bor (?:else|they(?:'ll| will) (?:hurt|sell))\b|\bnever see (?:him|her|them) again\b"
+                   r"|ပြန်ပေးဆွဲ|ပြန်ပေးငွေ|လွှတ်ပေး|ပြန်လွှတ်|মুক্তিপণ|ছেড়ে\s?দে|ছাড়ব|ছাড়বে|মুক্তি\s?দে|ປ່ອຍ|ຄ່າໄຖ່|ដោះលែង|ថ្លៃលោះ")
 _RANSOM_KIN = (r"ลูก(?!ค้า|น้อง|หนี้|จ้าง|ทีม)|น้อง|พี่|พ่อ(?!ค้า)|แม่(?!ค้า|น้ำ)|สามี|ภรรยา|ผัว|เมีย|แฟน|หลาน|ญาติ|ลุง|ป้า|ปู่|ย่า|ยาย|ครอบครัว|บ่าว"
-               r"|\b(?:my|our) (?:son|daughter|brother|sister|husband|wife|father|dad|mother|mom|mum|cousin|nephew|niece|uncle|aunt|relative|boyfriend|girlfriend|child|kid)\b")
-_RANSOM_HELD = (r"อยู่กับ(?:เขา|มัน|พวก)|อยู่ในมือ|(?:ถูก|โดน)(?:ขัง|กักตัว|กักขัง|จับ|ควบคุมตัว|ทำร้าย|ซ้อม)|ขังไว้|ติดหนี้ค่า(?:เดินทาง|นายหน้า|เรือ|หัว)|"
+               r"|\b(?:my|our|your) (?:son|daughter|brother|sister|husband|wife|father|dad|mother|mom|mum|cousin|nephew|niece|uncle|aunt|relative|boyfriend|girlfriend|child|kid)\b"
+               r"|သား|သမီး|ညီ|မောင်|အစ်ကို|ယောက်ျား|ခင်ပွန်း|ছেলে|মেয়ে|ভাই|স্বামী|বাবা|ລູກ|ນ້ອງ|ອ້າຍ|ຜົວ|កូន|ប្អូន|បង|ប្តី")
+_RANSOM_HELD = (r"อยู่กับ(?:เขา|มัน|พวก|กู|เรา)|ห้ามแจ้งตำรวจ|อย่า(?:บอก|แจ้ง)ตำรวจ|อยู่ในมือ|(?:ถูก|โดน)(?:ขัง|กักตัว|กักขัง|จับ|ควบคุมตัว|ทำร้าย|ซ้อม)|ขังไว้|ติดหนี้ค่า(?:เดินทาง|นายหน้า|เรือ|หัว)|"
                 r"นายหน้า|นายจ้าง|ส่ง(?:รูป|คลิป)|คลิป|เบอร์(?:ต่างประเทศ|มาเลเซีย|มาเลย์|กัมพูชา|พม่า)|ไปทำงาน|ค่าไถ่|ไถ่ตัว"
-                r"|\bis with them\b|\bheld\b|\blocked\b|\bcaptive\b|\bkidnap\w*|\bowes?\b|\bboss\b|\bagent\b|\brecruiter\b|\bvideo\b|\bphoto\b|\babroad\b"
-                r"|\bin (?:malaysia|cambodia|myanmar|thailand|laos)\b|\bransom\b")
+                r"|\bis with them\b|\bwith us\b|\bwe have (?:your|ur)\b|\bdebt\b|\b(?:tell|call) (?:the )?police\b|\bheld\b|\blocked\b|\bcaptive\b|\bkidnap\w*|\bowes?\b|\bboss\b|\bagent\b|\brecruiter\b|\bvideo\b|\bphoto\b|\babroad\b"
+                r"|\bin (?:malaysia|cambodia|myanmar|thailand|laos)\b|\bransom\b"
+                r"|ဖမ်း|ချုပ်|လက်ထဲ|ပွဲစား|ပြန်ပေး|আটক|বন্দি|আমাদের কাছে|দালাল|মুক্তিপণ|ຖືກກັກ|ຖືກຂັງ|ນາຍໜ້າ|ຄ່າໄຖ່|ឃុំ|ចាប់|ក្នុងដៃ|មេខ្យល់|ថ្លៃលោះ")
 _RANSOM_RX = _all(_RANSOM_DEMAND, _RANSOM_RELEASE, _RANSOM_KIN, _RANSOM_HELD)
 
 # ไม่ใช่เรื่องของผู้ใช้: เรื่องแต่ง (ไม่มีข้อยกเว้น) · ข่าว/บทความที่ไม่มีคนใกล้ตัวอยู่ในเรื่อง
@@ -1003,7 +1017,10 @@ NEG = {
     "kp_job_lure": _NOT_MINE_KP + r"|[\s\S]*?(?:ถูกขัง|โดนขัง|ขังไว้|ขังอยู่|กักตัว|หนีไม่ได้|หนีออกมา|ค่าไถ่|ไถ่ตัว|เรือสำราญ|ดูงาน|ประชุม|สัมมนา"
                    r"|\b(?:locked (?:in|up)|being held|trapped|escaped|cruise|conference)\b)",
     "kp_ransom_family": _NOT_MINE_KP + r"|[\s\S]*?(?:ไถ่ถอน|โรงรับจำนำ|ขายฝาก|จำนอง|ประกันตัว|เงินประกัน|ค่าประกัน|ศาล|อู่|ค่าซ่อม"
-                        r"|(?:ฉัน|ผม|หนู|กู)\S{0,6}?(?:ถูก|โดน)(?:ขัง|กักตัว)|\b(?:bail|court|mechanic|garage|ransomware|i(?:'m| am) (?:being held|locked))\b)",
+                        r"|\b(?:bail|court|mechanic|garage|ransomware)\b)"
+                        # คนที่ถูกขังพิมพ์มาเอง → คำตอบ trafficking เดิม · แต่ข้อความที่ขึ้นต้นว่า "แม่ช่วยด้วย หนูถูกขัง" คือสิ่งที่ญาติได้รับ
+                        r"|(?![\s\S]*?(?:แม่|พ่อ|พี่)\S{0,4}?ช่วย(?:ด้วย|หนู|ผม)|[\s\S]*?\b(?:mom|dad|mum)\b[^\n]{0,10}?\bhelp\b)"
+                        r"[\s\S]*?(?:(?:ฉัน|ผม|หนู|กู)\S{0,6}?(?:ถูก|โดน)(?:ขัง|กักตัว)|\bi(?:'m| am) (?:being held|locked)\b)",
     # กินไปแล้ว = ยาเกินขนาด (overdose) ไม่ใช่คำถามเรื่องขนาดยา
     "kp_paracetamol": r"[\s\S]*(?:กิน\S{0,14}?(?:ไป|แล้ว)|กลืน|\btook\b|\bhave taken\b|\bswallowed\b)",
     # เมาค้างเล่าย้อนหลัง — "เมื่อคืนเมาจนหลับไม่รู้สึกตัว ตื่นมาปวดหัว"
