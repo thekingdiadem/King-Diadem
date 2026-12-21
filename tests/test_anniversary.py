@@ -24,7 +24,9 @@ def test_wording_and_calm_mode():
 @pytest.mark.skipif(not shutil.which("node"), reason="ต้องมี node")
 def test_window_is_only_22_to_24_december_after_birth_year():
     code = ("global.window={};global.location={search:''};global.matchMedia=()=>({matches:true});"
-            "global.document={documentElement:{classList:{contains:()=>false}}};" + JS +
+            # ช่วง 22–24 ธ.ค. สคริปต์จะสร้าง style จริง ต้องมี document ปลอมที่ครบพอ ไม่งั้นเทสต์ล้มเฉพาะช่วงวันนั้น
+            "global.document={documentElement:{classList:{contains:()=>false}},createElement:()=>({}),"
+            "head:{appendChild:()=>{}},readyState:'loading',addEventListener:()=>{}};" + JS +
             ";const f=window.KD_anniversary.inWindow;console.log(JSON.stringify(["
             "f({y:2026,m:12,d:21}),f({y:2026,m:12,d:22}),f({y:2026,m:12,d:23}),f({y:2026,m:12,d:24}),"
             "f({y:2026,m:12,d:25}),f({y:2025,m:12,d:23}),f({y:2027,m:12,d:23})]))")
