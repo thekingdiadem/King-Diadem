@@ -2733,7 +2733,13 @@ _SPECIFIC_FIRST = (
     ("kp_jellyfish", {"health_emergency"}),
     ("kp_end_of_life", {"grief", "diagnosis"}),
     ("kp_palliative_pain", {"grief", "diagnosis", "kp_end_of_life"}),
+    # ญาติถูกเรียกค่าไถ่: "ยังไม่โอน แจ้ง 191/1300 ลองติดต่อเขาตรงๆ" ตรงกว่าคำตอบมิจฉาชีพทั่วไป ("วางสาย") หรือคำตอบความรุนแรง/หนี้
+    ("kp_ransom_family", {"violence", "titan_exit", "scam", "debt", "relationship", "job", "money", "family", "trafficking", "someone"}),
+    # ยังไม่ได้ไป: "ชะลอไว้ก่อน ตรวจที่ 1694" ตรงกว่าคำตอบ "ถูกค้ามนุษย์ไปแล้ว" หรือคำตอบงานหลอกแบบออนไลน์
+    ("kp_job_lure", {"scam", "trafficking", "job", "money", "relationship", "decision", "study_or_work"}),
 )
+# หัวข้อที่ต้องได้คำตอบของตัวเองแม้มีธงมิจฉาชีพ "งาน" หรือความสัมพันธ์วิกฤตร่วม (คำตอบงานหลอกออนไลน์/"ความปลอดภัยของคุณ" ไม่ตรงเรื่อง)
+_KP_OWN_ANSWER = ("kp_job_lure", "kp_ransom_family")
 # risk จากข้อความของหัวข้อที่เพิ่มในรอบหาบั๊ก 2
 _TOPIC_RISK = {"intrusive": 55, "post_harm": 85, "post_danger": 85, "newborn_danger": 85, "preg_danger": 85, "preg_alone": 45, "control_en": 60, "minor_adult": 70, "soft_check": 45, "trafficking": 80, "postpartum": 70, "needlestick": 60, "online_grooming": 75, "en_assault": 85, "en_infant_fever": 85, "en_preg_bleed": 85, "en_spiked": 80, "swallowed": 85, "household": 60, "sleepless": 50, "pet_poison": 70, "adult_invite": 55, "threat": 65, "harm_others": 80, "witness": 70, "elder_abuse": 75, "sextortion": 75, "first_aid": 75, "missing": 80, "drunk_drive": 75, "panic": 60,
                "housing": 45, "labor": 40, "psychosis": 75, "eating": 65, "caregiver": 55, "legal": 50,
@@ -4033,6 +4039,8 @@ def _compose(text: str, route: str = "general", voice_mode: str = "lyla",
         and (a["text_risk"] < 75 or bool(_lz.get("over")))     # 75–84 เฉพาะเลนส์ที่ประกาศรับเรื่องด่วนแทน (รถชนเล็กน้อยได้ 75)
     if _lz_ok and _urg:                  # เลนส์ที่รับเรื่องด่วนแทนได้ มาก่อนคำตอบด่วนแบบทั่วไป
         main, second = _lz, None
+    elif a["topics"] and a["topics"][0] in _KP_OWN_ANSWER:   # ชวนงานต่างประเทศแบบกับดัก/ค่าไถ่ญาติ: คำตอบของหัวข้อเอง
+        main, second = lib[a["topics"][0]], None
     elif a["offer_flags"]:               # ข้อเสนอที่มีโครงสร้างของการหลอก มาก่อนหัวข้ออื่น
         main, second = OFFER, None
     elif "recovery" in (a["scam"] or []):  # หลอกซ้ำ: เสนอตามเงินคืนแลกค่าธรรมเนียม — มาก่อน "โดนโกงแล้ว"
@@ -4684,7 +4692,9 @@ def compose_council(text: str, footer: bool = True) -> str:
     biz_ok = (a["text_risk"] < 60 and not a["crisis"] and not a["offer_flags"] and not a.get("scam") and not dz
               and not set(a["topics"]) & set(_URGENT_TOPICS) and not (a["topics"] and a["topics"][0] in _KP.NAMES))
     biz = None
-    if a["offer_flags"]:
+    if a["topics"] and a["topics"][0] in _KP_OWN_ANSWER:
+        pass                             # main = คำตอบของหัวข้อเอง (ตั้งไว้ด้านบนแล้ว)
+    elif a["offer_flags"]:
         main = OFFER
     elif "recovery" in (a.get("scam") or []):
         main = SCAM_RECOVERY_D

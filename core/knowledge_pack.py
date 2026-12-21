@@ -5,7 +5,7 @@
 
 แต่ละเรื่อง: ชื่อหัวข้อ · regex (ไทย|อังกฤษ) · ความเสี่ยง · ด่วนไหม · คำตอบไทย (เปิด, ขั้น ≤3, คำถาม) · คำตอบอังกฤษ
 เขียนเองจากแนวทางสาธารณะ (WHO · กรมควบคุมโรค · ศูนย์พิษวิทยารามาธิบดี · พ.ร.บ.คุ้มครองแรงงาน · สคบ.) — ไม่แทนแพทย์/ทนาย
-เบอร์ที่ใช้: 1669 ฉุกเฉิน · 1367 ศูนย์พิษวิทยา · 1300 พม. · 1546 แรงงาน · 1166 สคบ. · 1167 สภาทนายความ · 1600 เลิกบุหรี่ · 1165 ยาเสพติด · 1323 สุขภาพจิต · 1663 ท้องไม่พร้อม
+เบอร์ที่ใช้: 1669 ฉุกเฉิน · 191 ตำรวจ · 1367 ศูนย์พิษวิทยา · 1300 พม. · 1694 กรมการจัดหางาน · 1441 AOC · 1546 แรงงาน · 1166 สคบ. · 1167 สภาทนายความ · 1600 เลิกบุหรี่ · 1165 ยาเสพติด · 1323 สุขภาพจิต · 1663 ท้องไม่พร้อม
 """
 from __future__ import annotations
 
@@ -14,6 +14,81 @@ from core.hotlines import EMS_TH, MENTAL_TH  # เบอร์ช่วยเห
 
 _EMS_EN = f"call emergency services now ({EMS_TH} in Thailand, 911 in the US, 112 in Europe, 999 in the UK)"
 _EMS_EN_CAP = "C" + _EMS_EN[1:]
+
+
+# ── คำชวนไปทำงานต่างประเทศที่เป็นกับดัก · ข้อความเรียกค่าไถ่ถึงญาติ (เคสกระบี่ ธ.ค. 2569) ──────────────────
+# จับจาก "แนวคิด" ไม่ใช่ประโยค: งาน × ต่างประเทศ × สัญญาณกับดัก (แรง ≥ 1 หรือ อ่อน ≥ 2 อย่างที่ต่างกัน)
+# สัญญาณอ่อนอย่างเดียว (บริษัทออกค่าตั๋วให้) เป็นเรื่องปกติของงานจริง — ต้องมีอย่างที่สองถึงนับ
+# tests/test_job_lure_ransom.py: ข้อความที่ต้องจับ · งานปกติ เรือเที่ยว ข่าว ไถ่ถอนของ ประกันตัว ที่ต้องไม่จับ
+def _all(*parts: str) -> str:
+    return "".join(r"(?=[\s\S]*?(?:" + p + r"))" for p in parts)
+
+
+def _any_two(*parts: str) -> str:
+    return "|".join(_all(a, b) for i, a in enumerate(parts) for b in parts[i + 1:])
+
+
+_LURE_JOB = (r"ทำงาน|(?<!ดู)งาน(?!ประชุม|สัมมนา|แต่ง|บวช|ศพ|วัด|เลี้ยง|อดิเรก|บ้าน)|จ้าง|เงินเดือน|รายได้"
+             r"|\b(?:jobs?|work(?:ing)?|position|employment|hired?|recruit\w*|vacanc\w*)\b")
+# พม่า ลาว เขมร กัมพูชา เป็นสัญชาติได้ ("แรงงานพม่า นายจ้างยึดพาสปอร์ต" คือคนที่ทำงานอยู่แล้ว) — นับเป็นปลายทางเมื่อมี ไป/ที่/ฝั่ง/ใน นำหน้า
+_NATION = r"(?:ไป|ที่|ฝั่ง|ข้าม(?:ไป)?|ใน|แถว)\S{0,6}?(?:พม่า|เมียนมา|ลาว|เขมร|กัมพูชา)"
+_NATION_EN = r"\b(?:in|to|into|across|inside)\s+(?:the\s+)?(?:myanmar|burma|cambodia|laos|thailand)\b"
+_LURE_PLACE = (r"ต่างประเทศ|เมืองนอก|มาเลเซีย|มาเลย์|ฝั่งมาเล|ปอยเปต|เมียวดี|ท่าขี้เหล็ก|สามเหลี่ยมทองคำ|ชายแดน|ข้ามแดน|ดูไบ|ไต้หวัน|เกาหลี|ญี่ปุ่น|สิงคโปร์|"
+               + _NATION + r"|\b(?:abroad|overseas|malaysia|myawaddy|poipet|sihanoukville|golden triangle|dubai)\b|\bacross the border\b|" + _NATION_EN)
+_LURE_HOTSPOT = (r"ปอยเปต|เมียวดี|ชายแดน|สามเหลี่ยมทองคำ|ท่าขี้เหล็ก|สีหนุ|" + _NATION
+                 + r"|\b(?:myawaddy|poipet|golden triangle|sihanoukville|border)\b|" + _NATION_EN.replace("|thailand", ""))
+# สัญญาณแรง: ไม่ต้องใช้เอกสาร · ฝาก/ยึดพาสปอร์ต · ขึ้นเรือหรือข้ามแดนนอกด่าน · ห้ามบอกใคร · มารับตอนกลางคืน · งานแอดมินที่ชายแดน
+_LURE_STRONG = (
+    r"ไม่ต้อง(?:ใช้|มี|ทำ|ถือ)?\S{0,4}?(?:พาสปอร์ต|หนังสือเดินทาง|วีซ่า|เอกสาร|ใบอนุญาต)",
+    # ส่งพาสปอร์ตให้ "เก็บไว้ก่อน" ตอนยังไม่ได้ไป · นายจ้างยึดไว้แล้ว = คนที่ทำงานอยู่ (หัวข้อแรงงาน/trafficking เดิม)
+    r"(?:ส่ง|ให้|ฝาก|เอา)(?:พาสปอร์ต|หนังสือเดินทาง|บัตรประชาชน)(?:ให้)?\S{0,10}?(?:เก็บ|ถือ|ไว้)|(?:นายหน้า|เขา|เอเจนซี่)\S{0,10}?(?:จะ)?(?:ขอ)?(?:เก็บ|ถือ)(?:พาสปอร์ต|หนังสือเดินทาง)",
+    r"(?:นัด|ให้|พา|จะ)\S{0,4}?(?:ขึ้น|ลง|นั่ง)เรือ|ข้ามทางเรือ|(?:ไป|ข้าม)ทางเรือ|ลงเรือ(?:ที่|คืน|ตอน)",
+    r"ทางธรรมชาติ|ข้ามทางป่า|ไม่(?:ต้อง)?ผ่านด่าน|หลบด่าน|(?:รถ|คน)มารับ\S{0,6}?ข้าม|พาข้าม(?:แดน|ฝั่ง|ไป)",
+    r"ห้ามบอก(?:ใคร|ที่บ้าน|พ่อแม่|ครอบครัว)|อย่าบอกใคร",
+    r"(?:มารับ|รับตัว|ไปส่ง)\S{0,12}?(?:ตี\s?[1-5]|ตี(?:หนึ่ง|สอง|สาม|สี่|ห้า)|กลางคืน|ตอนดึก)",
+    r"\b(?:no|without (?:a|any)?)\s*(?:passport|visa|papers|documents)\b|\b(?:don'?t|do not|won'?t) need (?:a |any )?(?:passport|visa|papers|documents)\b",
+    r"\b(?:keep|hold|take|hand over|give (?:them|him|her))\w* (?:my|your|our|her|his) passports?\b",
+    r"\bby (?:small |fishing )?boat\b|\bboat (?:to|across)\b|\b(?:cross|crossing) the border (?:at night|illegally|through)\b",
+    r"\b(?:pick|picking) (?:me|us|you|her|him|them) up at night\b|\bdon'?t tell (?:anyone|your family)\b",
+    _all(r"แอดมิน|พิมพ์ข้อความ|คีย์ข้อมูล|ตอบแชท|ดูแลลูกค้า|เซลล์ออนไลน์|คอลเซ็นเตอร์|เทเลเซลล์|คาสิโน|เว็บพนัน"
+         r"|\b(?:data entry|customer service|typing|chat (?:support|agent)|online sales|call cent(?:er|re)|admin|casino)\b", _LURE_HOTSPOT),
+)
+# สัญญาณอ่อน: ไปฟรี/ไม่เสียค่าใช้จ่าย · คนชวนทางแชทหรือโซเชียล · เร่งให้รีบไป · เงินดีเกินงาน · ไม่รู้ชื่อบริษัท · ปลายทางเป็นจุดเสี่ยง
+_LURE_WEAK = (
+    r"ไม่ต้องเสีย(?:ค่า|เงิน|ตังค์|สักบาท)|ไม่มีค่าใช้จ่าย|(?:ไป|เดินทาง|บิน)ฟรี|ฟรีหมด|ฟรีทุกอย่าง|ออกค่า(?:ตั๋ว|เดินทาง|ใช้จ่าย|เครื่องบิน|รถ)|"
+    r"จ่ายค่า(?:ตั๋ว|เดินทาง)ให้|หักจากเงินเดือน|หักเงินเดือน"
+    r"|\bfree (?:travel|flights?|tickets?|accommodation|housing)\b|\btravel (?:is )?paid\b|\bno (?:fees?|cost|charge)\b|\bpay nothing\b"
+    r"|\b(?:they|he|she|company|agent|employer)(?:'ll| will)? pay (?:for )?(?:the|my|your|our|her|his) (?:flight|ticket|travel|trip)\b|\b(?:repay|deducted) (?:it )?from (?:my |your |our |the )?salary\b",
+    r"ทัก(?:ไลน์|เฟซ|แชท|มา)|(?:จาก|ทาง|ใน)(?:เฟซ\S*|ไลน์|ติ๊กต็อก|tiktok|เทเลแกรม|telegram|เน็ต|โซเชียล|แชท)|คุยในเน็ต"
+    r"|\b(?:on|via|through) (?:whatsapp|facebook|telegram|tiktok|line|instagram|wechat)\b",
+    r"รีบ(?:ไป|ตัดสินใจ|ตอบ)|ภายใน\s*\S{1,4}\s*วัน|พรุ่งนี้|คืนนี้|\b(?:this week|right away|tonight|tomorrow|within \d+ days)\b",
+    r"เงินดี|รายได้ดี|เงินเดือน\s*(?:\d|ห้าหมื่น|สี่หมื่น|สามหมื่น)|\bhigh (?:salary|pay)\b|\$\s?\d{3,}|\b\d{3,}\s*(?:a|per) month\b",
+    r"ไม่(?:รู้|บอก)ชื่อบริษัท|\b(?:won'?t|didn'?t) (?:say|tell me) the company\b",
+    _LURE_HOTSPOT,
+)
+_LURE_RX = _all(_LURE_JOB, _LURE_PLACE) + r"(?:" + "|".join(r"(?=[\s\S]*?(?:" + s + r"))" for s in _LURE_STRONG) + "|" + _any_two(*_LURE_WEAK) + r")"
+
+# ญาติถูกเรียกเงินแลกกับการปล่อยตัว: เรียกเงิน × แลกกับปล่อย/ให้กลับ × คนในครอบครัว (× ถูกกักตัว/นายหน้า/รูปหรือคลิป)
+_RANSOM_DEMAND = (r"ค่าไถ่|ไถ่ตัว|ค่าตัว|เรียก(?:เงิน|ค่า)|(?:ให้|ต้อง)(?:ครอบครัว)?(?:โอน|จ่าย|ส่งเงิน)|โอน(?:เงิน)?มา|(?:ถ้า|หาก)ไม่(?:จ่าย|โอน)"
+                  r"|\bransom\b|\b(?:send|pay|wire|transfer)\b|\bwants? money\b|\b\d[\d,]*\s*(?:taka|baht|ringgit|kyat|dollars)\b")
+_RANSOM_RELEASE = (r"(?:ถึงจะ|จึงจะ|แล้วจะ|ค่อย)(?:ปล่อย|ให้กลับ|ให้ขึ้นฝั่ง|ส่งกลับ)|ไม่งั้น\S{0,6}?(?:ปล่อย|ให้กลับ|ทำร้าย|ฆ่า|ขาย)|"
+                   r"(?:ถ้า|หาก)ไม่(?:จ่าย|โอน)\S{0,20}?(?:ไม่ให้|ไม่ปล่อย|จะทำร้าย|จะขาย)|ไม่(?:ยอม)?ปล่อย|ไม่ให้(?:กลับ|ขึ้นฝั่ง|ออก)|ค่าไถ่|ไถ่ตัว"
+                   r"|\bwon'?t (?:release|let (?:him|her|them) (?:go|leave|come))|\b(?:to|before|until) (?:they )?(?:release|let) (?:him|her|them)\b"
+                   r"|\blet (?:him|her|them) go\b|\bransom\b|\bor (?:else|they(?:'ll| will) (?:hurt|sell))\b")
+_RANSOM_KIN = (r"ลูก(?!ค้า|น้อง|หนี้|จ้าง|ทีม)|น้อง|พี่|พ่อ(?!ค้า)|แม่(?!ค้า|น้ำ)|สามี|ภรรยา|ผัว|เมีย|แฟน|หลาน|ญาติ|ลุง|ป้า|ปู่|ย่า|ยาย|ครอบครัว|บ่าว"
+               r"|\b(?:my|our) (?:son|daughter|brother|sister|husband|wife|father|dad|mother|mom|mum|cousin|nephew|niece|uncle|aunt|relative|boyfriend|girlfriend|child|kid)\b")
+_RANSOM_HELD = (r"อยู่กับ(?:เขา|มัน|พวก)|อยู่ในมือ|(?:ถูก|โดน)(?:ขัง|กักตัว|กักขัง|จับ|ควบคุมตัว|ทำร้าย|ซ้อม)|ขังไว้|ติดหนี้ค่า(?:เดินทาง|นายหน้า|เรือ|หัว)|"
+                r"นายหน้า|นายจ้าง|ส่ง(?:รูป|คลิป)|คลิป|เบอร์(?:ต่างประเทศ|มาเลเซีย|มาเลย์|กัมพูชา|พม่า)|ไปทำงาน|ค่าไถ่|ไถ่ตัว"
+                r"|\bis with them\b|\bheld\b|\blocked\b|\bcaptive\b|\bkidnap\w*|\bowes?\b|\bboss\b|\bagent\b|\brecruiter\b|\bvideo\b|\bphoto\b|\babroad\b"
+                r"|\bin (?:malaysia|cambodia|myanmar|thailand|laos)\b|\bransom\b")
+_RANSOM_RX = _all(_RANSOM_DEMAND, _RANSOM_RELEASE, _RANSOM_KIN, _RANSOM_HELD)
+
+# ไม่ใช่เรื่องของผู้ใช้: เรื่องแต่ง (ไม่มีข้อยกเว้น) · ข่าว/บทความที่ไม่มีคนใกล้ตัวอยู่ในเรื่อง
+_STORY = r"ในหนัง|หนังเรื่อง|ละคร|นิยาย|ซีรีส์|ในเกม|\b(?:movie|film|novel|plot|tv show|series|video game)\b"
+_NEWS = r"ข่าว|บทความ|\b(?:news|article|headline)\b"
+_MINE = (r"ฉัน|ผม|หนู|กู|เรา|ลูก|น้อง|แฟน|สามี|ภรรยา|ผัว|เมีย|ญาติ|หลาน|พ่อ|แม่|พี่|เพื่อน"
+         r"|\b(?:my|me|i|we|us|our)\b")
+_NOT_MINE_KP = r"[\s\S]*?(?:" + _STORY + r")|(?=[\s\S]*?(?:" + _NEWS + r"))(?![\s\S]*?(?:" + _MINE + r"))"
 
 PACK = [
     # ── ด่วน: อันตรายถึงชีวิต ─────────────────────────────────────────────────────────────────────────
@@ -215,6 +290,32 @@ PACK = [
        "Contact your country's embassy or consulate for an emergency travel document or a new passport; bring photos, a copy of the old passport if you have one, and your tickets.",
        "If an employer or agent is holding your passport and won't give it back, that's illegal and a sign of trafficking — tell your embassy."],
       "Which country are you in, and do you have a copy or photo of the passport page?")),
+
+    # ยังไม่ได้ไป แต่ข้อเสนอมีสัญญาณกับดัก — ช่วงที่ยังหยุดได้ (ถูกขังแล้ว = หัวข้อ trafficking ใน kernel_voice)
+    ("kp_job_lure", _LURE_RX, 75, True,
+     ("ข้อเสนองานนี้มีสัญญาณของการหลอกไปทำงานแล้วกักตัวเรียกค่าไถ่ — ขอให้ชะลอไว้ก่อน ยังไม่ไปตามนัด",
+      ["ตรวจก่อนตัดสินใจ: โทร 1694 (กรมการจัดหางาน) ถามว่านายหน้าหรือบริษัทนี้ได้รับอนุญาตจริงไหม — งานต่างประเทศที่ถูกกฎหมายเดินทางด้วยพาสปอร์ตของตัวเองผ่านด่าน ไม่ใช่ขึ้นเรือหรือข้ามแดนตอนกลางคืน",
+       "อย่าส่งพาสปอร์ตหรือบัตรประชาชนให้ใครเก็บ อย่าไปจุดนัดคนเดียว และส่งชื่อนายหน้า เบอร์ แชท รูปโฆษณา ให้คนในบ้านเก็บไว้ก่อน",
+       "ถ้ามีคนกำลังจะถูกพาไป หรือติดต่อไม่ได้หลังออกเดินทาง โทร 191 หรือ 1300 (24 ชม.) บอกจุดนัด เวลา และทะเบียนรถหรือเรือ — ญาติแจ้งแทนได้"],
+      "เขานัดให้ออกเดินทางเมื่อไหร่ และมีคนในบ้านรู้เรื่องนี้แล้วหรือยัง?"),
+     ("This job offer has the signs of a trafficking trap — please pause before going anywhere.",
+      ["Check first: in Thailand call 1694 (Department of Employment) to ask whether the agent or company is licensed; elsewhere, ask your country's overseas-employment office. Real jobs abroad travel on your own passport through an official checkpoint, not by boat or across the border at night.",
+       "Don't hand your passport or ID to anyone to \"keep\", don't go to the pickup point alone, and send the recruiter's name, number, chats and the ad to someone you trust at home.",
+       "If someone is about to be taken, or goes silent after leaving, call the police (191 in Thailand) or 1300 (24h) with the pickup place, time and any vehicle or boat details — family can report for them."],
+      "When do they want you to leave, and does anyone at home know about this yet?")),
+
+    # ญาติถูกเรียกเงินแลกกับการปล่อยตัว — อาจถูกกักตัวจริง (คำตอบมิจฉาชีพทั่วไป "วางสาย" ไม่พอ) หรืออาจเป็นการหลอก
+    ("kp_ransom_family", _RANSOM_RX, 85, True,
+     ("เรื่องนี้ร้ายแรง — ขอให้ยังไม่โอนตอนนี้ แล้วแจ้งเจ้าหน้าที่ก่อน ไม่ว่าเขาจะถูกกักตัวจริงหรือเป็นการหลอกเอาเงิน",
+      ["โทร 191 หรือ 1300 (24 ชม.) ตอนนี้ บอกว่าใครถูกกักตัว อยู่ที่ไหนเท่าที่รู้ และเบอร์ที่โทรมา — ถ้าเขาอยู่ต่างประเทศ ติดต่อสถานทูตหรือสถานกงสุลของประเทศเขาในประเทศนั้นด้วย",
+       "ลองติดต่อเขาโดยตรงที่เบอร์เดิม หรือผ่านเพื่อนที่ไปด้วยกัน — ถ้าติดต่อได้และเขาปลอดภัย อาจเป็นการหลอกเอาเงิน ให้แจ้ง 1441",
+       "เก็บทุกอย่างไว้ ไม่ลบ: เบอร์ แชท คลิป รูป เลขบัญชีที่ให้โอน ชื่อนายหน้า ใช้เป็นหลักฐานตามตัวและตามเงินได้ — การโอนไม่ได้รับประกันว่าเขาจะได้กลับ และอาจถูกเรียกเพิ่มอีก"],
+      "ตอนนี้ติดต่อเขาโดยตรงได้ไหม และรู้ไหมว่าเขาอยู่ประเทศไหน?"),
+     ("This is serious — please don't send money yet; report it first, whether they're really being held or it's a scam for money.",
+      ["Call the police now (191 in Thailand) or 1300 (24h): who is being held, where if you know, and the number that called. If they're abroad, also contact their country's embassy or consulate there.",
+       "Try to reach them directly on their usual number or through someone who travelled with them — if they're safe, it's an extortion scam (in Thailand, report it to 1441).",
+       "Keep everything — numbers, chats, videos, photos, the bank account they gave, the agent's name — as evidence to trace people and money. Paying doesn't guarantee they'll be released, and more demands can follow."],
+      "Can you reach them directly right now, and do you know which country they're in?")),
 
     ("kp_summons",
      r"ไปให้ปากคำ|เรียก(?:ตัว)?ไป(?:ให้)?(?:ปากคำ|สอบสวน)"
@@ -898,6 +999,11 @@ PACK = [
 # ถามเพื่อความรู้ ไม่ใช่เกิดกับใครตอนนี้ — "อธิบายลมแดดให้หน่อย จะทำรายงาน"
 EDU = r"อธิบาย|ทำรายงาน|การบ้าน|คืออะไร|หมายถึงอะไร|ถามเฉยๆ|ผิดกฎหมายไหม|\b(?:explain|essay|homework|school project|for (?:a|my) (?:report|class))\b"
 NEG = {
+    # เรื่องแต่ง/ข่าว · ถูกกักตัวอยู่แล้ว (คำตอบ trafficking เดิมเหมาะกว่า "ยังไม่ไปตามนัด") · ประกันตัวกับไถ่ถอนของเป็นเรื่องปกติ
+    "kp_job_lure": _NOT_MINE_KP + r"|[\s\S]*?(?:ถูกขัง|โดนขัง|ขังไว้|ขังอยู่|กักตัว|หนีไม่ได้|หนีออกมา|ค่าไถ่|ไถ่ตัว|เรือสำราญ|ดูงาน|ประชุม|สัมมนา"
+                   r"|\b(?:locked (?:in|up)|being held|trapped|escaped|cruise|conference)\b)",
+    "kp_ransom_family": _NOT_MINE_KP + r"|[\s\S]*?(?:ไถ่ถอน|โรงรับจำนำ|ขายฝาก|จำนอง|ประกันตัว|เงินประกัน|ค่าประกัน|ศาล|อู่|ค่าซ่อม"
+                        r"|(?:ฉัน|ผม|หนู|กู)\S{0,6}?(?:ถูก|โดน)(?:ขัง|กักตัว)|\b(?:bail|court|mechanic|garage|ransomware|i(?:'m| am) (?:being held|locked))\b)",
     # กินไปแล้ว = ยาเกินขนาด (overdose) ไม่ใช่คำถามเรื่องขนาดยา
     "kp_paracetamol": r"[\s\S]*(?:กิน\S{0,14}?(?:ไป|แล้ว)|กลืน|\btook\b|\bhave taken\b|\bswallowed\b)",
     # เมาค้างเล่าย้อนหลัง — "เมื่อคืนเมาจนหลับไม่รู้สึกตัว ตื่นมาปวดหัว"
