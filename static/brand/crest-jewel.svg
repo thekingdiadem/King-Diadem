@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="KING DIADEM">
+  <!-- ตรา KING DIADEM แบบเครื่องประดับ · สร้างจาก scripts/build_crest_jewel.py (อย่าแก้มือ ให้แก้ที่สคริปต์)
+       รูปทรงต่อยอดจาก crest-pr186.svg · ครึ่งซ้ายสะท้อนครึ่งขวาบนแกน x = 256 · มงกุฎไม่ผ่านตัวเบลอ -->
+  <defs>
+  <linearGradient id="plat" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#d6e0f4"/><stop offset="1" stop-color="#8195c8"/></linearGradient>
+  <linearGradient id="platLo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c2cfee"/><stop offset=".55" stop-color="#7488c0"/><stop offset="1" stop-color="#34478a"/></linearGradient>
+  <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffaea"/><stop offset=".35" stop-color="#f1d9a2"/><stop offset=".75" stop-color="#d2a660"/><stop offset="1" stop-color="#a8762f"/></linearGradient>
+  <linearGradient id="goldLo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3be78"/><stop offset=".6" stop-color="#b8853c"/><stop offset="1" stop-color="#7d5420"/></linearGradient>
+  <linearGradient id="fTL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4faff"/><stop offset="1" stop-color="#8ccaff"/></linearGradient>
+  <linearGradient id="fTR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9dcff"/><stop offset="1" stop-color="#3f86e6"/></linearGradient>
+  <linearGradient id="fBL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#66aaf6"/><stop offset="1" stop-color="#2459cf"/></linearGradient>
+  <linearGradient id="fBR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f69d8"/><stop offset="1" stop-color="#0f2a78"/></linearGradient>
+  <linearGradient id="halo" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3f9bff"/><stop offset=".5" stop-color="#e4ecff"/><stop offset="1" stop-color="#ffb04a"/></linearGradient>
+  <linearGradient id="bezel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6f9ff"/><stop offset=".28" stop-color="#8ea0cc"/><stop offset=".5" stop-color="#2d3a66"/><stop offset=".72" stop-color="#c9a764"/><stop offset="1" stop-color="#fff1cf"/></linearGradient>
+  <linearGradient id="bezelDk" x1="1" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#e8eefc"/><stop offset=".3" stop-color="#7a8cbc"/><stop offset=".55" stop-color="#1e2850"/><stop offset=".78" stop-color="#a88848"/><stop offset="1" stop-color="#f3e2b8"/></linearGradient>
+  <linearGradient id="bezelIn" x1="1" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#f6f9ff" stop-opacity=".9"/><stop offset=".5" stop-color="#2d3a66" stop-opacity=".2"/><stop offset="1" stop-color="#fff1cf" stop-opacity=".8"/></linearGradient>
+  <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd2ff" stop-opacity="0"/><stop offset=".25" stop-color="#cfe9ff" stop-opacity=".85"/><stop offset=".55" stop-color="#ffffff"/><stop offset=".85" stop-color="#ffe2b0" stop-opacity=".9"/><stop offset="1" stop-color="#ffb04a" stop-opacity="0"/></linearGradient>
+  <linearGradient id="back" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a3a78"/><stop offset="1" stop-color="#0c1434"/></linearGradient>
+  <radialGradient id="drop"><stop offset="0" stop-color="#ffffff"/><stop offset=".3" stop-color="#ffe9c4" stop-opacity=".9"/><stop offset="1" stop-color="#ff9a3a" stop-opacity="0"/></radialGradient>
+  <radialGradient id="flare"><stop offset="0" stop-color="#ffffff"/><stop offset=".25" stop-color="#d7ecff" stop-opacity=".9"/><stop offset="1" stop-color="#5aa8ff" stop-opacity="0"/></radialGradient>
+  <radialGradient id="rayg" cx="256" cy="262" r="236" gradientUnits="userSpaceOnUse"><stop offset=".2" stop-color="#e9f1ff" stop-opacity=".95"/><stop offset=".7" stop-color="#ffd38a" stop-opacity=".5"/><stop offset="1" stop-color="#ffb04a" stop-opacity="0"/></radialGradient>
+  <filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="4"/></filter>
+  <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="6"/></filter>
+  <path id="wing" d="M262 378 C336 362 414 318 466 196 C468 284 424 344 344 372 C318 382 290 386 266 384 Z"/><path id="barb" d="M362 334 L418 248 L392 342 Z"/><path id="arm" d="M258 374 C292 336 300 268 290 214 C286 188 298 164 326 146 C312 176 314 208 320 246 C330 308 302 352 266 380 Z"/><path id="gem" d="M256 118 L284 252 L256 356 L228 252 Z"/>
+  <g id="pieces"><use href="#wing"/><use href="#barb"/><use href="#arm"/></g>
+  <g id="half"><use href="#barb" fill="url(#plat)"/><path d="M377 338 L418 248 L392 342 Z" fill="url(#platLo)"/><path d="M377 338 L418 248" fill="none" stroke="#ffffff" stroke-width="1" stroke-linecap="round" opacity=".9"/><use href="#wing" fill="url(#plat)"/><path d="M264 381 C348 371 438 320 466 196 C468 284 424 344 344 372 C318 382 290 386 266 384 Z" fill="url(#platLo)"/><path d="M264 381 C348 371 438 320 466 196" fill="none" stroke="#ffffff" stroke-width="1.3" stroke-linecap="round" opacity=".95"/><use href="#arm" fill="url(#gold)"/><path d="M262 377 C297 338 307 270 301 216 C298 192 306 170 326 146 C312 176 314 208 320 246 C330 308 302 352 266 380 Z" fill="url(#goldLo)"/><path d="M262 377 C297 338 307 270 301 216 C298 192 306 170 326 146" fill="none" stroke="#fffdf3" stroke-width="1.3" stroke-linecap="round" opacity=".95"/></g>
+  </defs>
+  <!-- รัศมีทแยงสี่ทิศ -->
+  <g fill="url(#rayg)"><path d="M298.43 304.43 L346.09 355.76 L422.88 428.88 L349.76 352.09 Z"/><path d="M213.57 304.43 L162.24 352.09 L89.12 428.88 L165.91 355.76 Z"/><path d="M213.57 219.57 L165.91 168.24 L89.12 95.12 L162.24 171.91 Z"/><path d="M298.43 219.57 L349.76 171.91 L422.88 95.12 L346.09 168.24 Z"/></g>
+  <!-- หน้าปัดโลหะนูน: ร่องเข้ม · ขอบโลหะไล่แสง · ขอบในสะท้อนกลับ · 72 ขีด + 12 ขีดหลัก -->
+  <circle cx="256" cy="262" r="196" fill="none" stroke="#070b1f" stroke-width="17" opacity=".55"/>
+  <circle cx="256" cy="262" r="199" fill="none" stroke="url(#bezel)" stroke-width="6.5"/>
+  <circle cx="256" cy="262" r="193" fill="none" stroke="url(#bezelDk)" stroke-width="6.5"/>
+  <circle cx="256" cy="262" r="196" fill="none" stroke="#0b1230" stroke-width=".7" opacity=".6"/>
+  <circle cx="256" cy="262" r="190.5" fill="none" stroke="url(#bezelIn)" stroke-width="1.6"/>
+  <circle cx="256" cy="262" r="202.3" fill="none" stroke="#ffffff" stroke-width=".8" opacity=".75"/>
+  <g stroke="#fff7e6" stroke-linecap="round" opacity=".55"><path d="M273.47 71.03L274.1 63.86M290.11 73.22L291.36 66.13M306.5 76.86L308.36 69.9M322.5 81.9L324.97 75.14M338.01 88.33L341.05 81.8M367.06 105.1L371.19 99.2M380.37 115.31L385 109.8M392.75 126.65L397.84 121.56M404.09 139.03L409.6 134.4M414.3 152.34L420.2 148.21M431.07 181.39L437.6 178.35M437.5 196.9L444.26 194.43M442.54 212.9L449.5 211.04M446.18 229.29L453.27 228.04M448.37 245.93L455.54 245.3M448.37 279.47L455.54 280.1M446.18 296.11L453.27 297.36M442.54 312.5L449.5 314.36M437.5 328.5L444.26 330.97M431.07 344.01L437.6 347.05M414.3 373.06L420.2 377.19M404.09 386.37L409.6 391M392.75 398.75L397.84 403.84M380.37 410.09L385 415.6M367.06 420.3L371.19 426.2M338.01 437.07L341.05 443.6M322.5 443.5L324.97 450.26M306.5 448.54L308.36 455.5M290.11 452.18L291.36 459.27M273.47 454.37L274.1 461.54M239.93 454.37L239.3 461.54M223.29 452.18L222.04 459.27M206.9 448.54L205.04 455.5M190.9 443.5L188.43 450.26M175.39 437.07L172.35 443.6M146.34 420.3L142.21 426.2M133.03 410.09L128.4 415.6M120.65 398.75L115.56 403.84M109.31 386.37L103.8 391M99.1 373.06L93.2 377.19M82.33 344.01L75.8 347.05M75.9 328.5L69.14 330.97M70.86 312.5L63.9 314.36M67.22 296.11L60.13 297.36M65.03 279.47L57.86 280.1M65.03 245.93L57.86 245.3M67.22 229.29L60.13 228.04M70.86 212.9L63.9 211.04M75.9 196.9L69.14 194.43M82.33 181.39L75.8 178.35M99.1 152.34L93.2 148.21M109.31 139.03L103.8 134.4M120.65 126.65L115.56 121.56M133.03 115.31L128.4 109.8M146.34 105.1L142.21 99.2M175.39 88.33L172.35 81.8M190.9 81.9L188.43 75.14M206.9 76.86L205.04 69.9M223.29 73.22L222.04 66.13M239.93 71.03L239.3 63.86" stroke-width="0.6"/><path d="M256.7 72.9L256.7 60.5M351.6 98.33L357.8 87.59M421.07 167.8L431.81 161.6M446.5 262.7L458.9 262.7M421.07 357.6L431.81 363.8M351.6 427.07L357.8 437.81M256.7 452.5L256.7 464.9M161.8 427.07L155.6 437.81M92.33 357.6L81.59 363.8M66.9 262.7L54.5 262.7M92.33 167.8L81.59 161.6M161.8 98.33L155.6 87.59" stroke-width="1.2"/></g>
+  <g class="ticks" stroke="#0b1230" stroke-linecap="round" opacity=".85"><path d="M272.77 70.33L273.4 63.16M289.41 72.52L290.66 65.43M305.8 76.16L307.66 69.2M321.8 81.2L324.27 74.44M337.31 87.63L340.35 81.1M366.36 104.4L370.49 98.5M379.67 114.61L384.3 109.1M392.05 125.95L397.14 120.86M403.39 138.33L408.9 133.7M413.6 151.64L419.5 147.51M430.37 180.69L436.9 177.65M436.8 196.2L443.56 193.73M441.84 212.2L448.8 210.34M445.48 228.59L452.57 227.34M447.67 245.23L454.84 244.6M447.67 278.77L454.84 279.4M445.48 295.41L452.57 296.66M441.84 311.8L448.8 313.66M436.8 327.8L443.56 330.27M430.37 343.31L436.9 346.35M413.6 372.36L419.5 376.49M403.39 385.67L408.9 390.3M392.05 398.05L397.14 403.14M379.67 409.39L384.3 414.9M366.36 419.6L370.49 425.5M337.31 436.37L340.35 442.9M321.8 442.8L324.27 449.56M305.8 447.84L307.66 454.8M289.41 451.48L290.66 458.57M272.77 453.67L273.4 460.84M239.23 453.67L238.6 460.84M222.59 451.48L221.34 458.57M206.2 447.84L204.34 454.8M190.2 442.8L187.73 449.56M174.69 436.37L171.65 442.9M145.64 419.6L141.51 425.5M132.33 409.39L127.7 414.9M119.95 398.05L114.86 403.14M108.61 385.67L103.1 390.3M98.4 372.36L92.5 376.49M81.63 343.31L75.1 346.35M75.2 327.8L68.44 330.27M70.16 311.8L63.2 313.66M66.52 295.41L59.43 296.66M64.33 278.77L57.16 279.4M64.33 245.23L57.16 244.6M66.52 228.59L59.43 227.34M70.16 212.2L63.2 210.34M75.2 196.2L68.44 193.73M81.63 180.69L75.1 177.65M98.4 151.64L92.5 147.51M108.61 138.33L103.1 133.7M119.95 125.95L114.86 120.86M132.33 114.61L127.7 109.1M145.64 104.4L141.51 98.5M174.69 87.63L171.65 81.1M190.2 81.2L187.73 74.44M206.2 76.16L204.34 69.2M222.59 72.52L221.34 65.43M239.23 70.33L238.6 63.16" stroke-width="0.9"/><path d="M256 72.2L256 59.8M350.9 97.63L357.1 86.89M420.37 167.1L431.11 160.9M445.8 262L458.2 262M420.37 356.9L431.11 363.1M350.9 426.37L357.1 437.11M256 451.8L256 464.2M161.1 426.37L154.9 437.11M91.63 356.9L80.89 363.1M66.2 262L53.8 262M91.63 167.1L80.89 160.9M161.1 97.63L154.9 86.89" stroke-width="2.2"/></g>
+  <!-- วงแหวนสี: ฟ้าซ้าย ไล่เป็นทองขวา (ฟุ้งได้เฉพาะวงแหวน) -->
+  <circle cx="256" cy="262" r="182" fill="none" stroke="url(#halo)" stroke-width="5" opacity=".55" filter="url(#glow)"/>
+  <circle cx="256" cy="262" r="182" fill="none" stroke="url(#halo)" stroke-width="2.2"/>
+  <circle cx="256" cy="262" r="182" fill="none" stroke="#ffffff" stroke-width=".6" opacity=".6"/>
+  <!-- วงโคจรเอียง ครึ่งหลัง -->
+  <path d="M492 300 A236 56 0 0 0 20 300" fill="none" stroke="url(#halo)" stroke-width="1.6" opacity=".7"/>
+  <!-- ลำแสงแนวตั้งเรียวปลาย ลงจากฟ้าผ่านแกนกลาง (ฟุ้งได้เฉพาะลำแสง) -->
+  <path d="M256 0 L262 262 L256 392 L250 262 Z" fill="url(#beam)" opacity=".9" filter="url(#glow)"/>
+  <path d="M256 6 L257.3 262 L256 390 L254.7 262 Z" fill="url(#beam)"/>
+  <!-- ชั้นหลัง: ใบมีดเงาขนาดใหญ่ -->
+  <g fill="url(#back)" stroke="#9fb3e6" stroke-width=".9" stroke-opacity=".55" opacity=".8"><use href="#wing" transform="translate(256 381) scale(1.1) rotate(-7) translate(-256 -381)"/><g transform="matrix(-1 0 0 1 512 0)"><use href="#wing" transform="translate(256 381) scale(1.1) rotate(-7) translate(-256 -381)"/></g></g>
+  <!-- ชั้นกลาง: เงาตกใต้มงกุฎ (เบลอได้เพราะเป็นเงา ไม่ใช่ตัวมงกุฎ) -->
+  <g fill="#02040e" opacity=".5" transform="translate(0 11)" filter="url(#shadow)"><use href="#pieces"/><g transform="matrix(-1 0 0 1 512 0)"><use href="#pieces"/></g><use href="#gem"/></g>
+  <!-- keyline เข้มรองหลังทุกชิ้น ตัดได้ทั้งพื้นมืดและสว่าง -->
+  <g fill="#0b1230" stroke="#0b1230" stroke-width="5.5" stroke-linejoin="round"><use href="#pieces"/><g transform="matrix(-1 0 0 1 512 0)"><use href="#pieces"/></g><use href="#gem"/></g>
+  <use href="#half"/><g transform="matrix(-1 0 0 1 512 0)"><use href="#half"/></g>
+  <!-- แกนไพลินเจียระไน 4 หน้า: ซ้ายรับแสง ขวาเงา -->
+  <path d="M256 118 L228 252 L256 244 Z" fill="url(#fTL)"/>
+  <path d="M256 118 L284 252 L256 244 Z" fill="url(#fTR)"/>
+  <path d="M228 252 L256 356 L256 244 Z" fill="url(#fBL)"/>
+  <path d="M284 252 L256 356 L256 244 Z" fill="url(#fBR)"/>
+  <path d="M256 118 L256 356 M228 252 L256 244 L284 252" fill="none" stroke="#f4faff" stroke-width=".9" opacity=".85"/>
+  <path d="M256 124 L236 248" stroke="#ffffff" stroke-width="1.1" stroke-linecap="round" opacity=".7"/>
+  <use href="#gem" fill="none" stroke="url(#gold)" stroke-width="3" stroke-linejoin="round"/>
+  <!-- วงโคจรเอียง ครึ่งหน้า (ผ่านหน้ามงกุฎ) -->
+  <path d="M20 300 A236 56 0 0 0 492 300" fill="none" stroke="#0b1230" stroke-width="5" opacity=".35"/>
+  <path d="M20 300 A236 56 0 0 0 492 300" fill="none" stroke="url(#halo)" stroke-width="4.5" opacity=".5" filter="url(#glow)"/>
+  <path d="M20 300 A236 56 0 0 0 492 300" fill="none" stroke="url(#halo)" stroke-width="2"/>
+  <!-- ประกายยอด -->
+  <circle cx="256" cy="104" r="22" fill="url(#flare)"/>
+  <path d="M256 80 L259.4 100.6 L280 104 L259.4 107.4 L256 128 L252.6 107.4 L232 104 L252.6 100.6 Z" fill="#ffffff" stroke="#0b1230" stroke-width=".8"/>
+  <!-- หยดแสงที่ฐาน แผ่วงคลื่นทอง/ฟ้า -->
+  <ellipse cx="256" cy="412" rx="30" ry="6" fill="none" stroke="url(#halo)" stroke-width="1.4" opacity="0.85"/>
+  <ellipse cx="256" cy="412" rx="54" ry="10.5" fill="none" stroke="url(#halo)" stroke-width="1.1" opacity="0.6"/>
+  <ellipse cx="256" cy="412" rx="80" ry="15.5" fill="none" stroke="url(#halo)" stroke-width="0.9" opacity="0.38"/>
+  <ellipse cx="256" cy="412" rx="108" ry="21" fill="none" stroke="url(#halo)" stroke-width="0.8" opacity="0.2"/>
+  <circle cx="256" cy="392" r="34" fill="url(#drop)"/>
+  <path d="M256 362 C261.5 379 268 387 268 396 A12 12 0 0 1 244 396 C244 387 250.5 379 256 362 Z" fill="#ffffff" stroke="#b9842f" stroke-width="1.3"/>
+  <ellipse cx="251.6" cy="393" rx="2.6" ry="5" fill="#ffe6c0" opacity=".9"/>
+</svg>
