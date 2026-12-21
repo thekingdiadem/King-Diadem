@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "generated_at": "2026-12-20T09:22:41+07:00",
+ "generated_at": "2026-12-21T09:40:27+07:00",
  "errors": [],
  "enso": {
   "status": "el_nino_advisory",
@@ -11,7 +11,7 @@
    "anom": 2.73
   },
   "source": "https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso_advisory/ensodisc.shtml",
-  "fetched_at": "2026-12-20T09:22:41+07:00"
+  "fetched_at": "2026-12-21T09:40:27+07:00"
  },
  "ffpi": {
   "month": "2026-11",
@@ -26,10 +26,16 @@
   "year_ago_month": "2025-11",
   "year_ago_food": 125.2,
   "source": "https://www.fao.org/worldfoodsituation/FoodPricesIndex",
-  "fetched_at": "2026-12-20T09:22:41+07:00"
+  "fetched_at": "2026-12-21T09:40:27+07:00"
  },
  "outbreaks": {
   "items": [
+   {
+    "title": "Middle East respiratory syndrome (MERS) - China",
+    "date": "2026-12-20",
+    "don_id": "2026-DON638",
+    "url": "https://www.who.int/emergencies/disease-outbreak-news/item/2026-DON638"
+   },
    {
     "title": "Nipah virus infection-India",
     "date": "2026-12-19",
@@ -83,15 +89,9 @@
     "date": "2026-11-23",
     "don_id": "2026-DON628",
     "url": "https://www.who.int/emergencies/disease-outbreak-news/item/2026-DON628"
-   },
-   {
-    "title": "Ebola disease caused by Bundibugyo virus- Democratic Republic of the Congo, Kenya and Nigeria",
-    "date": "2026-11-20",
-    "don_id": "2026-DON630",
-    "url": "https://www.who.int/emergencies/disease-outbreak-news/item/2026-DON630"
    }
   ],
   "source": "https://www.who.int/emergencies/disease-outbreak-news",
-  "fetched_at": "2026-12-20T09:22:41+07:00"
+  "fetched_at": "2026-12-21T09:40:27+07:00"
  }
 }
