@@ -30,3 +30,11 @@ def test_safe_calc_rejects_inf_and_domain_errors_in_thai():
     assert "ใหญ่เกินไป" in _safe_calc("1e400")["error"]
     assert "คำนวณค่านี้ไม่ได้" in _safe_calc("sqrt(-1)")["error"]
     assert _safe_calc("().__class__")["error"]
+
+
+def test_math_domain_errors_stay_thai_on_every_python_version():
+    # Python 3.14+ เปลี่ยนข้อความเป็น "expected a nonnegative input" ฯลฯ — ผู้ใช้ต้องเห็นภาษาไทยเหมือนเดิม
+    for expr in ("sqrt(-1)", "log(0)", "log(-5)", "pow(-1, 0.5)"):
+        err = _safe_calc(expr)["error"]
+        assert "คำนวณค่านี้ไม่ได้" in err, (expr, err)
+        assert "expected" not in err and "domain" not in err, (expr, err)
