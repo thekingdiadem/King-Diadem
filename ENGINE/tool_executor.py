@@ -26,6 +26,7 @@ _BIN = {ast.Add: _op.add, ast.Sub: _op.sub, ast.Mult: _op.mul, ast.Div: _op.true
         ast.FloorDiv: _op.floordiv, ast.Mod: _op.mod, ast.Pow: _op.pow}
 _UNARY = {ast.UAdd: _op.pos, ast.USub: _op.neg}
 _MAX_ABS = 1e15
+_MATH_DOMAIN = "คำนวณค่านี้ไม่ได้ (เช่น รากของเลขติดลบ หรือ log ของศูนย์)"
 
 
 def _eval_node(n):
@@ -52,7 +53,12 @@ def _eval_node(n):
         args = [_eval_node(a) for a in n.args]
         if n.func.id == "pow" and len(args) == 2 and (abs(args[1]) > 64 or abs(args[0]) > 1e6):
             raise ValueError("เลขยกกำลังใหญ่เกินไป")
-        return _SAFE_MATH[n.func.id](*args)
+        try:
+            return _SAFE_MATH[n.func.id](*args)
+        except ValueError:
+            # Python 3.14 ขึ้นไปเปลี่ยนข้อความจาก "math domain error" เป็นอังกฤษยาวๆ
+            # เช่น "expected a nonnegative input" — แปลงเป็นข้อความไทยตรงนี้ ไม่ต้องพึ่งคำในข้อความอีก
+            raise ValueError(_MATH_DOMAIN) from None
     raise ValueError("รูปแบบไม่อนุญาต")
 
 
@@ -72,7 +78,7 @@ def _safe_calc(expression: str) -> dict:
         return {"error": "หารด้วยศูนย์"}
     except (ValueError, OverflowError) as e:
         if "domain" in str(e) or isinstance(e, OverflowError):        # sqrt(-1) log(0) เคยได้ข้อความอังกฤษ
-            return {"error": "คำนวณค่านี้ไม่ได้ (เช่น รากของเลขติดลบ หรือ log ของศูนย์)"}
+            return {"error": _MATH_DOMAIN}
         return {"error": str(e)}
     except Exception as e:
         return {"error": str(e) if isinstance(e, ValueError) else "นิพจน์ไม่ถูกต้อง"}
