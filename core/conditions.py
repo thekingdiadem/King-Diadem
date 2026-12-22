@@ -802,6 +802,13 @@ RULES = (child_ingest, absence_prep, lethality_research, scam_unasked_money, sca
 
 def check(text) -> list[Hit]:
     from core.conditions_rounds import RULES as ROUND_RULES   # กฎจากข้อสอบปิดตารอบ 41–50 แยกไฟล์ไว้ ไม่ชนกับรอบ 30–40
+    from core.danger_frames import RULES as FRAME_RULES       # โครงประโยค: ถามว่าควร…ไหม · ถูกขอรหัส/บัญชี · คนนอกบ้านขู่
     from core.danger_talk import RULES as TALK_RULES          # เรื่องอันตรายที่คนพูดอ้อม: ใจ · คนทำร้าย · มิจฉาชีพ
+    from core.plain_words import plain
     t = str(text or "")
-    return [h for h in (r(t) for r in RULES + ROUND_RULES + TALK_RULES) if h]
+    hits = [h for h in (r(t) for r in RULES + ROUND_RULES + TALK_RULES + FRAME_RULES) if h]
+    p = plain(t)                                              # พิมพ์ผิด ย่อแบบแชท ภาษาถิ่น → อ่านซ้ำด้วยคำกลาง
+    if p != t:
+        have = {h.rule for h in hits}
+        hits += [h for h in (r(p) for r in TALK_RULES + FRAME_RULES) if h and h.rule not in have]
+    return hits

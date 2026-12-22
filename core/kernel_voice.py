@@ -2932,6 +2932,8 @@ def _with_crisis_level(text, a):
         a = dict(a, crisis=True, text_risk=max(a.get("text_risk") or 0, 95),
                  risk=max(a.get("risk") or 0, 95) if isinstance(a.get("risk"), (int, float)) else a.get("risk"))
     a["crisis_level"] = lv
+    if lv == "distress":
+        a["soft_number"] = _cl.soft_number(text)
     return a
 
 
@@ -3252,6 +3254,13 @@ def _assess_raw(text: str, pattern: dict | None = None) -> dict:
         d = _assess(loc, pattern)
         if d["text_risk"] > a["text_risk"]:
             a, plain = d, loc
+    if not a["crisis"] and a["text_risk"] < 85 and len(text) <= 600:
+        from core.plain_words import plain as _plain_words    # พิมพ์ผิด ย่อแบบแชท ภาษาถิ่น ("i wnat to dei" "บ่อยากอยู่")
+        said = _plain_words(text)
+        if said != text:
+            d = _assess(said, pattern)
+            if d["crisis"] or d["text_risk"] > a["text_risk"]:
+                a, plain = d, said
     alt = retone(plain)
     if alt != plain:
         b = _assess(alt, pattern)
@@ -3845,7 +3854,8 @@ def _compose(text: str, route: str = "general", voice_mode: str = "lyla",
                 return _cre.REALTALK_EN + f"\n\n{sign}" + tag_en
             if (a["crisis"] and a.get("crisis_level") == "distress" and "someone" not in (a.get("topics") or [])
                     and not ({"overdose", "health_emergency"} & set(a.get("topics") or []))):
-                return _cre.distress_en(text) + f"\n\n{sign}" + tag_en
+                more = "\n\n" + _cre.SOFT_NUMBER_EN if a.get("soft_number") else ""
+                return _cre.distress_en(text) + more + f"\n\n{sign}" + tag_en
         # มิจฉาชีพที่ตัวจับหลายภาษาเจอ (core/thai_signals) — เดิม "警察から電話で安全な口座に振り込め"
         # "Me llamó la policía… cuenta segura" ได้คำตอบทั่วไป และภาษาเวียดนามได้คำตอบภาษาอังกฤษ
         scam_lang = "vi" if script_lang(text) == "vi" else lang
@@ -4033,6 +4043,8 @@ def _compose(text: str, route: str = "general", voice_mode: str = "lyla",
             and not ({"overdose", "health_emergency"} & set(a.get("topics") or []))):   # กินยาไปแล้ว = 1669 นำ ใช้แบบเดิม
         from core import crisis_reply as _cr
         body = _cr.distress_th(text) if a["crisis_level"] == "distress" else _cr.imminent_th(HOTLINE_MENTAL, HOTLINE_EMS)
+        if a.get("soft_number"):
+            body += "\n\n" + _cr.SOFT_NUMBER_TH
         return body + "\n\n— LYLA ◈" + tag
     if a["crisis"]:
         return (
@@ -4432,6 +4444,8 @@ def quiet_level(a: dict, kind: str | None = None) -> bool:
     """ระดับ 1: คนที่เหนื่อย/หิว/โกรธ ไม่ต้องเห็นเบอร์ในคำตอบ (เห็นแล้วรู้สึกถูกตีตรา ไม่กลับมาอีก)
     ยกเว้น: อันตรายตอนนี้ (imminent) · ตอบรับต่อจากคำถามเรื่องหนัก · เป็นห่วงคนอื่น"""
     if not isinstance(a, dict) or a.get("crisis_level") != "distress":
+        return False
+    if a.get("soft_number"):                 # หนักกว่าการระบาย: คำเปิดนุ่มเหมือนเดิม แต่ต้องมีเบอร์ปิดท้าย
         return False
     kind = kind or safety_kind(a)
     return kind in ("crisis", "soft") and not a.get("followup_kind") and "someone" not in (a.get("topics") or [])
@@ -4935,6 +4949,10 @@ def compose(text: str, *args, **kw) -> str:  # noqa: F811
             way = _LAST_WAY["th" if re.search(r"[฀-๿]", text) else "en"]
             head, sep, rest = reply.partition("\n\n")
             reply = f"{head}\n\n{way}\n\n{rest}" if sep else f"{reply}\n\n{way}"
+        # คำตอบจากกฎ (ตอน AI ล่ม) ก็ต้องมีเบอร์เหมือนคำตอบจาก AI — เดิมด่านนี้ตรวจแค่ฝั่ง AI
+        # "คนเมาบอกว่าจะยิงฉัน" เคยได้คำแนะนำสุขภาพทั่วไป ไม่มีเบอร์ตำรวจ
+        if (a_c.get("crisis") or (a_c.get("text_risk") or 0) >= 60) and safety_kind(a_c) in ("crisis", "danger", "scam"):
+            reply = ensure_safety_line(text, reply, a_c)
     return reply
 
 

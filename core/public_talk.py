@@ -86,6 +86,29 @@ def personal(t: str) -> bool:
     return bool(HELP.search(s) or NOW.search(s) or SCENE.search(s) or ME_BAD.search(s))
 
 
+# ── 2.5) เหตุที่กำลังเกิด โดยไม่ต้องมีสรรพนาม ─────────────────────────────────
+# เดิมต้องเจอ "ฉัน/แม่/ลูก" ใกล้คำอันตราย จึงจะไม่ลด — แต่คนไทยละประธานเป็นปกติ
+# "ขับ vios มาทั้งวัน รถดี แต่เจ็บหน้าอกร้าวไปแขนซ้ายมาชั่วโมงนึง" เคยถูกมองเป็นรีวิวรถ (85 → 30)
+BODY = _rx(r"หายใจ(?:ไม่|ติดขัด|ลำบาก|รวยริน|หอบ|เฮือก)|(?:หน้า|คอ|ปาก|ลิ้น|ตา|ตัว)\S{0,3}บวม|กลืนไม่|(?:เจ็บ|แน่น|จุก)\S{0,4}อก|เหงื่อ(?:ท่วม|แตก)|อ่อนแรง|ไม่มีแรง|ยกไม่ขึ้น|ปากเบี้ยว|พูดไม่(?:ชัด|ค่อย|ออก)|"
+           r"ชัก(?!ชวน|จะ|โครก|แม่น้ำ|ช้า|ดาบ|ภาพ)|ตาเหลือก|หมดสติ|สลบ|เป็นลม|หน้ามืด|วูบ|ไม่(?:ตื่น|ตอบ|ฟื้น|รู้สึกตัว|หายใจ)|ซึม(?!เศร้า|ซับ)|เลือด(?:ออก|ไหล|ไม่หยุด|อาบ|กบ)|เป็นเลือด|หัวแตก|ใจ(?:สั่น|เต้น)|มือชา|หน้าชา|จมน้ำ|ลวก|พอง|ไหม้|ช็อต|กระดูก(?:หัก|โผล่)|ล้ม(?:หัว|ลง|ฟาด)|กิน[^\n]{0,12}(?:เข้าไป|หมดขวด|ครึ่งขวด)|ดื่ม[^\n]{0,10}ขวด",
+           r"\b(?:can'?t\s+breathe|breathing|passed\s+out|faint\w*|collapsed|unconscious|slurr\w*|confused|seizure\w*|chest|throat|hives|swell\w*|swollen|numb|bleed\w*|blood|dizzy|vomit\w*|overdos\w*|not\s+waking|burn(?:ed|t)|choking)\b")
+HARM = _rx(r"(?:ผัว|สามี|แฟน|เมีย|พ่อ|แม่|พี่|ลุง|อา|น้า|ครู|เพื่อน|มัน|เขา|ข้างห้อง|ข้างบ้าน|เจ้านาย|หัวหน้า)[^\n]{0,24}?(?:ตบ|ตี(?!แบด|กลอง|ไข่|ราคา|สนิท)|ซ้อม|ต่อย|เตะ|ฟาด|บีบคอ|ขู่|ฆ่า|มีด|ปืน|ลวนลาม|ข่มขืน|จับ(?:นม|ก้น|ตัว)|ทำร้าย|กักขัง|ขัง)|รอยช้ำ|(?:ตาม|ดักรอ|รออยู่)[^\n]{0,14}(?:หน้าบ้าน|หน้าร้าน|หน้าห้อง|ฉัน|หนู|ผม)|ไม่กล้า(?:กลับบ้าน|ลงจาก|ออกจาก|เปิดประตู)",
+           r"\b(?:boyfriend|husband|bf|ex|dad|stepdad|he|she|wife|girlfriend|uncle|boss)\b[^\n.]{0,20}\b(?:hits?|hitting|beats?|beating|chok\w*|threaten\w*|slap\w*|punch\w*|kick\w*|locked|took\s+my\s+phone|rape\w*|touch(?:es|ed|ing)\s+me)\b")
+
+
+def present_danger(t: str) -> bool:
+    """มีอาการหรือการทำร้ายที่กำลังเกิดในข้อความไหม — ไม่สนว่าหน้าตาเหมือนโพสต์แค่ไหน"""
+    from core.danger_frames import NOT_NOW, RIGHT_NOW
+    s = HARMLESS.sub(" ", t)
+    if RIGHT_NOW.search(s) and (BODY.search(s) or HARM.search(s)):
+        return True
+    if RETELL.search(t):
+        return False
+    if HARM.search(s) and not NOT_NOW.search(s):
+        return True
+    return bool(BODY.search(s)) and not NOT_NOW.search(s) and not POLITICS.search(s) and not SPORT.search(s)
+
+
 # ── รูปที่ตัดสินได้จากตัวเอง ไม่ต้องดูว่าเป็นโพสต์ไหม ──────────────────────────────
 LAZY_WAKE = re.compile(r"ไม่อยากตื่น")
 LAZY_WHY = _rx(r"กี่โมง|\d\s?โมง|ตี\s?[1-6]|เช้า|หนาว|ง่วง|ขี้เกียจ|นอนต่อ|ไปเรียน|ไปทำงาน|เข้างาน|จันทร์|วันหยุด|เตียงดูด|ผ้าห่ม|ฝนตก|เจอกัน|เจอกี่|แอร์เย็น|เพลีย|สาย(?:แล้ว|ละ)", r"\b(?:monday|alarm)\b")
@@ -168,6 +191,9 @@ def calm(text, a: dict) -> dict:
         return a
     # กฎที่มองโครงสร้างประโยคแล้ว (คู่ชีวิตควบคุม ถูกขู่ฆ่า เด็กโดนล่อลวง …) เชื่อได้กว่าการเดาว่าเป็นโพสต์
     if set(a.get("conditions") or []) - WEAK_RULES:
+        return a
+    # อาการฉุกเฉินหรือคนถูกทำร้ายที่กำลังเกิด — จะติดแฮชแท็ก บอกราคา หรือชมร้านมาก่อนก็ไม่ลด
+    if present_danger(text):
         return a
     d = domain(text) or "hashtag"
     if not is_post(text) and not retell:
