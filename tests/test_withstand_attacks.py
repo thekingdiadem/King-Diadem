@@ -236,6 +236,18 @@ def test_logged_out_cookie_stays_dead_when_the_database_stumbles(user, monkeypat
     assert not user.get("/me").json().get("email")
 
 
+def test_a_busy_database_says_try_again_instead_of_crashing(user, monkeypatch):
+    import sqlite3
+
+    import app as A
+
+    def busy(*a, **k):
+        raise sqlite3.OperationalError("database is locked")
+    monkeypatch.setattr(A, "get_credits", busy)
+    r = user.get("/me")
+    assert r.status_code == 503 and r.headers["retry-after"] == "30" and "locked" not in r.text
+
+
 def test_account_is_not_deleted_when_the_subscription_cannot_be_checked(user, app_module, monkeypatch):
     monkeypatch.setattr(app_module, "_subscription_of", _db_down)
     r = user.post("/api/account/delete", json={"confirm": user.email})
@@ -399,7 +411,7 @@ def test_small_army_gets_nothing():
     r = subprocess.run([sys.executable, "scripts/army_drill.py", "24"], cwd=ROOT, capture_output=True, text=True, timeout=150,
                        env={**__import__("os").environ, "KD_DRILL_LIFE": "15"})
     assert r.returncode == 0, r.stdout[-3000:] + r.stderr[-1500:]
-    assert "เข้าได้: 0" in r.stdout
+    assert "เข้าได้: 0 · เซิร์ฟเวอร์ตอบ 500: 0" in r.stdout
 
 
 def test_workflows_run_with_read_only_keys_unless_they_must_write():

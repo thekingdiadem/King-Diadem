@@ -19,6 +19,7 @@ import hashlib
 import re
 from core import problem_lens as _lens
 from core import person_reading as _person
+from core import two_sides as _ts
 from core import self_heal as _heal
 from core import roadside as _roadside  # รถเสียกลางทาง
 
@@ -3631,8 +3632,17 @@ def _compose(text: str, route: str = "general", voice_mode: str = "lyla",
     vega = voice_mode == "vega" or route == "vega"
     if vega and detect_lang(text) == "th" and a["text_risk"] < 60 and not a["crisis"] and not a.get("scam") and not a["offer_flags"]:
         from core import decision_brief as _db
+        if _db.applies(text) and _db.analyze(text)["runway"] is not None:
+            _brief = _db.vega(text, footer=footer)     # VEGA: ด้านเสียจากตัวเลขจริง + ประตูเดินหน้า/หยุด
+            return _heal.guard("two_sides", _ts.wrap_brief, text, _brief) or _brief
+    # "ทำดีไหม" (core/two_sides.py): ชี้ขาด · ดี · เสีย · คนมักมองข้าม — เดิมได้ข้อความกลางเดียวกันทุกเรื่อง
+    # แล้วให้ผู้ใช้ไปเขียนข้อเสียเอง · เรื่องด่วน การแพทย์ ถูกทำร้าย กลโกง ไม่เข้าทางนี้
+    _two = _heal.guard("two_sides", _ts.reply, text, a, vega, footer, _URGENT_TOPICS)
+    if _two:
+        return _two
+    if vega and detect_lang(text) == "th" and a["text_risk"] < 60 and not a["crisis"] and not a.get("scam") and not a["offer_flags"]:
         if _db.applies(text):
-            return _db.vega(text, footer=footer)     # VEGA: ด้านเสียจากตัวเลขจริง + ประตูเดินหน้า/หยุด
+            return _db.vega(text, footer=footer)
     end = "ครับ" if vega else "ค่ะ"
     sign = "— VEGA ◆" if vega else "— LYLA ◈"
     tag = "\n· ตอบจากสมการของระบบ — ไม่ได้ใช้ AI" if footer else ""
@@ -4555,6 +4565,10 @@ def compose(text: str, *args, **kw) -> str:
                     lab = lab.replace("— LYLA ◈", "— VEGA ◆")
                 return lab
     out = _compose(text, *args, **kw)
+    # "ทำดีไหม" ที่ไม่มีการ์ดและได้แค่ข้อความกลาง → ตอบสองด้านตามรูปแบบของการตัดสินใจ (core/two_sides.SHAPES)
+    if text and (kw.get("voice_mode") or (args[1] if len(args) > 1 else "")) != "council":
+        out = _heal.guard("two_sides", _ts.replace_generic, text, out, assess(text), "— VEGA ◆" in out,
+                          kw.get("footer", True), _URGENT_TOPICS) or out
     return _distress_line(text, _soften_joking_crisis(text, out))
 
 

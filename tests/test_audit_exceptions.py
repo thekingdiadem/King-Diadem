@@ -6,14 +6,14 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-FLOWS = [(ROOT / ".github" / "workflows" / n).read_text(encoding="utf-8") for n in ("tests.yml", "self-check.yml")]
+FLOWS = {p.name: p.read_text(encoding="utf-8") for p in (ROOT / ".github" / "workflows").glob("*.yml")}
 PILLOW = re.search(r"^Pillow==(\S+)", (ROOT / "requirements.txt").read_text(encoding="utf-8"), re.M).group(1)
 
 
 def test_only_the_known_pillow_issue_is_ignored_and_only_on_13_0_0():
     allowed = {"CVE-2026-137940"} if PILLOW == "13.0.0" else set()
-    for flow in FLOWS:
-        assert "pip-audit -r requirements.txt" in flow
+    assert "pip-audit -r requirements.txt" in FLOWS["tests.yml"]     # self-check.yml เรียก tests.yml ทุกคืน
+    for flow in FLOWS.values():
         ignored = set(re.findall(r"--ignore-vuln[ =](\S+)", flow))
         assert ignored <= allowed, f"Pillow เป็น {PILLOW} แล้ว ลบ --ignore-vuln ออกจาก workflow ได้เลย: {ignored - allowed}"
 
