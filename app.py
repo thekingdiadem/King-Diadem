@@ -3019,13 +3019,16 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
         sig_ctx.append(_pet_hint(_pk, user_input, followup=_pk_next))
     # รถเสีย (core/roadside.py) — AI ชอบตอบเป็นตำราซ่อมรถยาวๆ ทั้งที่คนอยากออกจากตรงนั้น · เรื่องด่วนกว่ามีคำใบ้ของมันเอง
     try:
-        from core.roadside import kind as _road_kind, coach_hint as _road_hint
+        from core.roadside import kind as _road_kind, coach_hint as _road_hint, followup_kind as _road_next
         from core.kernel_voice import _HEAT_SYMPTOM as _hot_rx
-        _rk, _rk_sick = _road_kind(user_input), bool(_hot_rx.search(user_input))
+        _rk, _rk_next, _rk_sick = _road_kind(user_input), False, bool(_hot_rx.search(user_input))
+        if not _rk and not k_assess.get("crisis"):
+            _rk = _road_next(history, user_input)
+            _rk_next = bool(_rk)
     except Exception:
         _rk = None
     if _rk and not k_assess.get("crisis"):
-        sig_ctx.append(_road_hint(_rk, user_input, hot_sick=_rk_sick))
+        sig_ctx.append(_road_hint(_rk, user_input, hot_sick=_rk_sick, followup=_rk_next))
     if (not _fk or _fk == "threat") and "sextortion" in k_topics:
         sig_ctx.append("[ผู้ใช้ถูกขู่ปล่อยคลิป/รูป แบล็กเมล์ หรือถูกแอบถ่าย: บอกว่าเขาไม่ผิด ไม่จ่ายเงิน ไม่ส่งรูปเพิ่ม เก็บหลักฐานก่อนบล็อก "
                        "แจ้ง 1441 หรือ thaipoliceonline.go.th · report บัญชีในแอป · StopNCII.org · อายุไม่ถึง 18 โทร 1387]")
@@ -3571,6 +3574,13 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
                     result["ai_response"] = _ph_carry_w(result["ai_response"], *_carry)
             except Exception as e:
                 print(f"⚠ pressure_hold carry: {type(e).__name__}")
+        # รถเสีย (core/roadside.py): ตัดเบอร์ที่ไม่อยู่ในทะเบียนและคำรับปากว่าจะหาเบอร์ แล้วเติมปุ่มอู่กับเบอร์จริงถ้า AI ไม่ได้บอก
+        try:
+            from core.roadside import guard as _road_guard
+            if isinstance(result.get("ai_response"), str) and not k_assess.get("crisis"):
+                result["ai_response"] = _road_guard(user_input, result["ai_response"], history)
+        except Exception as e:
+            print(f"⚠ roadside guard: {type(e).__name__}")
         # ทางสายกลาง: เชียร์อย่างเดียวไม่บอกด้านเสีย หรือห้ามจนไม่เหลือทางไป → เติมด้านที่ขาด (core/middle_path.py)
         try:
             from core.middle_path import balance as _mp_balance

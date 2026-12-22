@@ -10,7 +10,7 @@ import pytest
 from core import hotlines as hl
 from core.engine_bridge import nearby
 from core.kernel_voice import assess, compose
-from core.roadside import coach_hint, kind, reply
+from core.roadside import coach_hint, followup_kind, guard, kind, reply
 
 ROAD = [
     "รถพังกลางทาง แดดร้อน ทำไงดี", "รถใหญ่เสียข้างทาง เครื่องโอเวอร์ฮีท", "รถเสียข้างทาง", "ยางแตกบนทางด่วน",
@@ -123,3 +123,76 @@ def test_ai_is_told_not_to_write_a_repair_manual(client):
     assert "ไม่สอนวิธีซ่อม" in sent
     assert "นอนยกขา" in coach_hint("road", "รถพังกลางแดด หน้ามืด", hot_sick=True)
     assert "ไม่แต่งชื่อหรือเบอร์อู่" in coach_hint("broken")
+
+
+# ── ตรวจหลัง AI ตอบ (guard) ─────────────────────────────────────────────────────
+# คำตอบจริงของ LYLA บนเว็บ 22 ธ.ค. 2569: ไม่พูดถึงปุ่ม ไม่ให้เบอร์ และรับปากว่าจะหาเบอร์ให้ ทั้งที่ค้นไม่ได้
+LIVE = ("ใจเย็นๆ ก่อนนะ แดดร้อนแล้วก็คงเคว้งน่าดูเลยตอนนี้\n\n"
+        "อย่างแรกเลย ขยับตัวเองกับคนในรถไปยืนรอในที่ร่มหรือหลังGuard rail ห่างจากตัวรถก่อนนะ อย่าเพิ่งยืนตากแดดหรือยืนรอข้างรถอันตรายค่ะ\n\n"
+        "ตอนนี้เราพอจะขยับไปอยู่ร่มๆ ไหวไหมคะ แล้วรถอยู่แถวไหนพอจะบอกพิกัดคร่าวๆ ได้ไหม เดี๋ยวฉันช่วยหาเบอร์รถยกหรือตำรวจทางหลวงให้ค่ะ\n\n— LYLA ◈")
+ASKED = "รถพังกลางทาง แดดร้อน ทำไงดี"
+
+
+def test_live_answer_gets_the_button_and_real_numbers():
+    out = guard(ASKED, LIVE)
+    assert "ช่วยหาเบอร์" not in out and "ที่ร่ม" in out
+    assert "กดปุ่มอู่ซ่อมรถ" in out and out.endswith("— LYLA ◈")
+    # ไม่บอกถนน = ให้ทั้งสองเบอร์พร้อมบอกว่าใช้ที่ไหน ไม่ใช่เบอร์เดียวเหมือนใช้ได้ทุกถนน
+    assert "บนทางหลวง โทร 1193" in out and "บนทางด่วน รอในรถ แล้วโทร 1543" in out
+    assert guard(ASKED, out) == out                      # ตรวจซ้ำแล้วไม่เติมซ้ำ
+
+
+@pytest.mark.parametrize("text, has, no", [
+    ("ยางแตกบนทางด่วน", "1543", "1193"), ("รถเสียบนทางหลวง", "1193", "1543"),
+    ("tyre blew on the expressway", "1543", "1193"), ("my car broke down on the highway", "1193", "1543"),
+])
+def test_number_matches_the_road(text, has, no):
+    for out in (guard(text, "ok"), reply(text, "th" if re.search(r"[ก-๙]", text) else "en")):
+        assert has in out and no not in out
+
+
+@pytest.mark.parametrize("made_up", ["089-123-4567", "0891234567", "02-123-4567", "+66 89 123 4567", "1999"])
+def test_made_up_numbers_are_removed(made_up):
+    history = [{"role": "user", "content": ASKED}, {"role": "assistant", "content": "อยู่แถวไหนคะ"}]
+    for text, hist in ((ASKED, None), ("อยู่แถวบางนา", history)):      # ข้อความที่ตอบต่อคือจุดที่ AI มักแต่งเบอร์
+        out = guard(text, f"รถยกแถวนั้น โทร {made_up} ได้เลยค่ะ\n— LYLA ◈", hist)
+        assert made_up not in out and "ตัดเบอร์ที่ยืนยันไม่ได้ออก" in out
+
+
+def test_registered_and_user_given_numbers_stay():
+    assert "1669" in guard(ASKED, "ถ้าหน้ามืด โทร 1669 ค่ะ")
+    assert "02-123-4567" in guard("รถพังกลางทาง ประกันให้โทร 02-123-4567", "โทร 02-123-4567 ของประกันเลยค่ะ")
+    assert "1200 บาท" in guard(ASKED, "ค่ารถยกราว 1200 บาทค่ะ")
+
+
+def test_follow_up_is_checked_but_not_told_about_a_button_it_does_not_have():
+    history = [{"role": "user", "content": ASKED}]
+    good = "งั้นรอช่างในที่ร่มนะคะ\n— LYLA ◈"
+    assert followup_kind(history, "ไม่มีเครื่องมือเลย") == "road"
+    assert guard("ไม่มีเครื่องมือเลย", good, history) == good
+    assert followup_kind(history, "ซ่อมเสร็จแล้ว ขอบคุณ") is None
+
+
+@pytest.mark.parametrize("text, answer", [
+    ("วันนี้เหนื่อย", "ลองโทร 089-123-4567"), ("รถเสีย ซ่อมเสร็จแล้ว", "ดีใจด้วยค่ะ"),
+    ("รถพังกลางทาง", "กดปุ่มอู่ซ่อมรถด้านล่าง บนทางหลวง โทร 1193 บนทางด่วน โทร 1543\n— LYLA ◈"),
+])
+def test_other_topics_and_complete_answers_are_untouched(text, answer):
+    assert guard(text, answer) == answer
+
+
+def test_english_promise_is_removed():
+    out = guard("my car broke down on the highway", "Stay safe. I'll look up a tow number for you. Where are you?")
+    assert "look up" not in out and "Where are you?" in out and "mechanic button" in out
+
+
+def test_guard_runs_on_the_real_route(client):
+    from tests.conftest import FAKE_LLM
+    old = FAKE_LLM["text"]
+    FAKE_LLM["text"] = LIVE.replace("ตอนนี้เราพอ", "โทร 089-123-4567 ได้ ตอนนี้เราพอ")
+    try:
+        out = client.post("/run", json={"input": ASKED}).json()["ai_response"]
+    finally:
+        FAKE_LLM["text"] = old
+    assert "ปุ่มอู่ซ่อมรถ" in out and "1193" in out and "1543" in out
+    assert "089-123-4567" not in out and "ช่วยหาเบอร์" not in out
