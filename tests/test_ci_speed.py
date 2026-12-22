@@ -22,7 +22,7 @@ def test_sweep_runs_in_its_own_parallel_job():
     audit = CI.split("\n  audit:\n", 1)[1]
     assert "sweep_all.py --shard" in sweep
     assert "blind_score.py" in audit and "pip-audit" in audit   # แยกเครื่อง ไม่ต้องรอ sweep
-    assert "needs:" not in CI   # ทุกงานเริ่มพร้อมกัน ไม่มีงานไหนรออีกงาน
+    assert "needs:" not in CI.split("\n  all-green:\n", 1)[0]   # งานตรวจทุกงานเริ่มพร้อมกัน — มีแต่ช่องสรุป all-green ที่รอดูผล
 
 
 def test_speed_tests_measure_cpu_time_not_wall_clock():

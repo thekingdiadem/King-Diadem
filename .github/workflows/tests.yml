@@ -97,3 +97,18 @@ jobs:
           name: dep-issues
           path: issues.json
           retention-days: 7
+
+  # ช่องเดียวที่กฎล็อกสาขา King-Diadem รอ: เขียวเมื่อทุกงานข้างบนเขียวครบ — แบ่งส่วนใหม่หรือเปลี่ยนชื่องานได้โดยไม่ต้องแก้กฎ
+  # always() สำคัญ: ถ้าปล่อยให้งานนี้ถูกข้ามตอนงานอื่นล้ม GitHub จะนับว่าผ่าน
+  all-green:
+    name: all-green
+    needs: [pytest, sweep, audit]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "$RESULTS"
+          for r in $RESULTS; do [ "$r" = success ] || exit 1; done
