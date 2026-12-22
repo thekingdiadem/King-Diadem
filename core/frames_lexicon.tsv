@@ -1141,7 +1141,7 @@ MOTION_SICK	ko	멀미
 MOTION_SICK	ja	車酔い|船酔い
 
 # ═══ รอบ 11: เด็กหาย · ผู้สูงอายุสมองเสื่อมเดินหลง · หลงป่า/หลงบนเขา · ติดกลางทะเล ═══
-CHILD_REF	th	ลูกสาว|ลูกชาย|ลูก|หลาน|น้อง
+CHILD_REF	th	re:ลูก(?!ค้า|ทีม|บอล|จ้าง|น้อง|ชิ้น|อม|เต๋า|โป่ง|กวาด|เล่น|ศิษย์)|หลาน|น้อง
 CHILD_REF	en	daughter|son|nephew|niece|kid|child|toddler
 CHILD_REF	es	hija|hijo|sobrino|sobrina|niño|niña
 CHILD_REF	vi	con gái|con trai|cháu|con tôi|bé
@@ -1849,7 +1849,7 @@ GI_SICK	vi	nôn|tiêu chảy|đau bụng|ngất
 GI_SICK	zh	呕吐|嘔吐|拉肚子|腹泻|腹瀉|晕倒|暈倒|肚子痛
 GI_SICK	ko	토하|토했|설사|쓰러|배가 아프
 GI_SICK	ja	吐い|下痢|腹痛|嘔吐|倒れ
-RICE_WATER	th	น้ำซาวข้าว
+RICE_WATER	th	re:(?:ถ่าย|อึ|ขี้|อุจจาระ|ท้องเสีย|ท้องร่วง|อาเจียน|อ้วก)[^\n]{0,40}?น้ำซาวข้าว|น้ำซาวข้าว[^\n]{0,30}?(?:ถ่าย|อึ|อุจจาระ|ท้องเสีย|ท้องร่วง|อาเจียน|อ้วก)
 RICE_WATER	en	rice water
 RICE_WATER	es	agua de arroz
 RICE_WATER	vi	nước vo gạo

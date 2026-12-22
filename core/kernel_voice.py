@@ -2905,6 +2905,8 @@ def _with_crisis_level(text, a):
     if not isinstance(a, dict):
         return a
     from core import crisis_level as _cl
+    from core.public_talk import calm as _calm_public
+    a = _calm_public(text, a)                   # โพสต์/รีวิว/ความเห็นข่าวที่มีแค่คำน่ากลัว ไม่มีใครอันตราย
     lv = _cl.level(text, a)
     if lv == "imminent" and "someone" not in (a.get("topics") or []) and not ({"overdose", "health_emergency"} & set(a.get("topics") or []) and not a.get("crisis")):
         # กินยาเกิน/เจ็บป่วยฉุกเฉินมีทางฉุกเฉินของมันเอง (1669 · 1367) ไม่ต้องดึงไปเป็นคำตอบวิกฤต

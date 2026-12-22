@@ -71,6 +71,9 @@ def level(text: str, a: dict | None) -> str | None:
         # ภาษาอื่นยังเป็น "crisis" แบบเดิม = มีเบอร์ในคำตอบ จนกว่าจะเขียนคำตอบระดับ 1 ภาษานั้นแล้ว
         if _REPORTED.search(text or ""):
             return "crisis"            # เล่าว่ามีคนพูด / ขอคำแนะนำ ("หนูบอกว่าอยากตาย ทำไงดี") — อาจเป็นคนอื่น คงแบบเดิมที่มีเบอร์
+        from core.danger_talk import needs_number
+        if needs_number(text):
+            return "crisis"            # ถามว่าตายเจ็บไหม · กรีดแขนไปแล้ว · ยืนริมสะพาน · บอกลา = เกินการระบาย ต้องมีเบอร์
         if re.search(r"[\u0E00-\u0E7F]", text or ""):
             return "distress"
         # อังกฤษล้วน (มีคำตอบระดับ 1 แล้ว · core/crisis_reply) — ภาษาอื่นคงเบอร์ไว้จนกว่าจะเขียนคำตอบภาษานั้น
