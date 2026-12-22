@@ -44,7 +44,7 @@ def test_deterministic_and_always_a_choice():
     for t in ["ตกงาน", "", "😀" * 500, "ควรลาออกหรือทำต่อดี"]:
         a, b = compose(t), compose(t)
         assert a == b
-        assert "1)" in a or "1323" in a or "สวัสดี" in a
+        assert "1)" in a or "1323" in a or "สวัสดี" in a or ("สรุป: " in a and "เริ่มจาก: " in a)   # คำถาม "ทำดีไหม" = core/two_sides
 
 
 def test_simulate_prefers_reversible():
