@@ -308,6 +308,7 @@ async def _lifespan(_app):
     import sys as _sys
     _sys.setswitchinterval(0.0005)
     # นับไฟล์ทั้ง repo สำหรับหน้า "ระบบ" (ตัวเลขสด) ไว้ล่วงหน้าในเธรดแยก — เดิมคนแรกหลัง deploy ต้องรอ 10+ วินาที
+    # แต่ไม่เริ่มทันที: รอจนไม่มีใครถามอยู่ก่อน ไม่ให้งานนี้แย่งแรงเครื่องกับคนแรกที่ถามหลัง deploy
     import threading as _th
     _th.Thread(target=_prewarm_live_map, name="prewarm-map", daemon=True).start()
     yield
@@ -315,6 +316,8 @@ async def _lifespan(_app):
 
 def _prewarm_live_map():
     try:
+        # ว่างติดกัน 60 วินาทีค่อยนับ · คนเข้าไม่ขาดก็รอไม่เกิน 15 นาที
+        _fair.wait_quiet(60, 900)
         _build_live_map()
     except Exception as e:
         print(f"⚠ prewarm system_map: {type(e).__name__}")
@@ -4937,11 +4940,12 @@ def _analyze_image_sync(data: bytes, mime: str) -> str:
         system_instruction="คุณคือ LYLA governance scanner วิเคราะห์ภาพแล้วรายงาน risk/choice/waterline\n" + _IMAGE_RULE,
         temperature=0.5, max_output_tokens=800,
     )
-    # ลำดับเดียวกับ LLM หลัก (GEMINI_MODEL + GEMINI_FALLBACK_MODELS) — เดิมตายตัว 2 รุ่น 2.0
-    chain  = [getattr(_llm, "vision_model", None) or getattr(_llm, "model", None) or "gemini-2.0-flash"]
-    chain += list(getattr(_llm, "MODEL_FALLBACK_CHAIN", []) or ["gemini-2.0-flash-lite"])
-    models = list(dict.fromkeys(m for m in chain if m))
     from core.llm_gemini import daily_cap_reached, note_billed
+    from core.llm_provider_policy import gemini_chain as _gemini_chain
+    # ลำดับเดียวกับ LLM หลัก (GEMINI_MODEL + GEMINI_FALLBACK_MODELS) — เดิมตายตัว 2 รุ่น 2.0
+    chain  = [getattr(_llm, "vision_model", None) or getattr(_llm, "model", None)]
+    chain += list(getattr(_llm, "MODEL_FALLBACK_CHAIN", []) or _gemini_chain())
+    models = list(dict.fromkeys(m for m in chain if m))
     if daily_cap_reached("llm"):            # ครบ LLM_DAILY_CAP วันนี้ — ไม่ยิง vision (ผู้เรียกคืนโควตาให้)
         return _IMAGE_EMPTY
     last = None

@@ -11,7 +11,7 @@ KING DIADEM — AI Core v3.3 + memory injection patch
 6. Response cache 60s สำหรับ prompt ซ้ำ
 
 การแก้ไข v3.3:
-7. Default model: gemini-2.0-flash → gemini-2.0-flash-lite
+7. Default model: รายชื่อรุ่นอยู่ที่ core/llm_provider_policy.py (GEMINI_MODELS) ที่เดียว
 
 memory injection patch:
 8. build_memory_context import + fallback stub
@@ -30,6 +30,7 @@ import hashlib
 import threading
 from typing import Optional
 from core.fair_share import waiting as _waiting
+from core.llm_provider_policy import gemini_chain, gemini_model
 from core.hotlines import EMS_TH, MENTAL_TH  # เบอร์ช่วยเหลือ: แก้ที่ core/hotlines.py ที่เดียว
 # มี AI ก็ดี ไม่มีก็ต้องตอบได้: ไม่มีไลบรารี google-genai → GeminiLLM สร้างไม่ได้
 # ทั้งระบบจะใช้ core/kernel_voice (คำตอบจากสมการ) แทน แทนที่ import ทั้งโมดูลจะล้ม
@@ -1241,7 +1242,7 @@ def _build_contents(history: list, user_input: str, ctx_note: str = "") -> list:
 # ══════════════════════════════════════════════════════════════════
 class GeminiLLM:
     def __init__(self, model: str = ""):
-        model = model or os.getenv("GEMINI_MODEL", "gemini-2.0-flash-lite")
+        model = model or gemini_model()
         key1 = os.getenv("GEMINI_API_KEY")
         key2 = os.getenv("GEMINI_API_KEY2")
         key3 = os.getenv("GEMINI_API_KEY3")
@@ -1276,11 +1277,8 @@ class GeminiLLM:
             self._init_client()
             print(f"🔄 Key rotated → index {self._key_index}")
 
-    # gemini-1.5-flash-8b ถูกปลดแล้ว (404 ทุกครั้ง = เสียเวลา) — ตั้งเองได้ทาง GEMINI_FALLBACK_MODELS
-    MODEL_FALLBACK_CHAIN = [m.strip() for m in os.getenv(
-        "GEMINI_FALLBACK_MODELS",
-        "gemini-2.0-flash-lite,gemini-2.0-flash,gemini-2.5-flash-lite,gemini-2.5-flash",
-    ).split(",") if m.strip()]
+    # รายชื่ออยู่ที่ core/llm_provider_policy.py — รุ่นที่ถูกปลดได้ 404 ทุกครั้ง = เสียเวลา · ตั้งเองได้ทาง GEMINI_FALLBACK_MODELS
+    MODEL_FALLBACK_CHAIN = gemini_chain()
 
     def _call(self, system: str, contents: list,
               temperature: float = 0.72, max_tokens: int = 1024) -> str:

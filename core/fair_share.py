@@ -185,6 +185,20 @@ def ai_left_for_guests(billed: int, cap: int) -> bool:
     return cap <= 0 or billed < int(cap * (1 - RESERVED))
 
 
+def wait_quiet(quiet_s: float, max_s: float, step_s: float = 5.0, sleep=time.sleep) -> bool:
+    """งานเบื้องหลังที่กิน CPU รอตรงนี้ก่อน: ไม่มีข้อความค้างอยู่ติดต่อกัน quiet_s วินาทีค่อยเริ่ม
+    True = ว่างแล้ว · False = รอครบ max_s แล้วยังไม่ว่าง (ผู้เรียกทำต่อได้ ไม่ค้างตลอดไป)"""
+    quiet = waited = 0.0
+    while quiet < quiet_s:
+        if waited >= max_s:
+            return False
+        sleep(step_s)
+        waited += step_s
+        with _lock:
+            quiet = 0.0 if _total else quiet + step_s
+    return True
+
+
 def stats() -> dict:
     with _lock:
         return {"running": _total, "thinking": len(_active), "waiting": len(_queue), "limit": TOTAL, "shed": dict(_shed)}
