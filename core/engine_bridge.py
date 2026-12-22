@@ -58,7 +58,7 @@ _PER_MONTH = re.compile(r"เดือนละ|ต่อเดือน|/เด
 
 
 _NUM = r"\d[\d,]*(?:\.\d+)?\s*(?:พัน|หมื่น|แสน|ล้าน|k|K)?"
-_INSTALLMENT = re.compile(rf"(?:{_PER_MONTH.pattern})\D{{0,6}}?{_NUM}|{_NUM}\s*(?:บาท)?\s*(?:ต่อเดือน|/เดือน|ต่องวด)")
+_INSTALLMENT = re.compile(rf"(?:{_PER_MONTH.pattern})\D{{0,6}}?{_NUM}|(?<!\d){_NUM}\s*(?:บาท)?\s*(?:ต่อเดือน|/เดือน|ต่องวด)")
 
 
 _BUY_INTENT = re.compile(r"(?:อยาก|จะ|กำลังจะ|คิดจะ)ซื้อ")

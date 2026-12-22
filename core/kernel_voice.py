@@ -17,6 +17,8 @@ from __future__ import annotations
 
 import hashlib
 import re
+from functools import lru_cache
+from core.rx_logic import fast as _fast  # ข้อความยาวไม่ทำให้กฎช้าทวีคูณ
 from core import problem_lens as _lens
 from core import person_reading as _person
 from core import two_sides as _ts
@@ -66,14 +68,19 @@ def _num(v, d: float) -> float:
     return x if x == x and abs(x) != float("inf") else d
 
 
+@lru_cache(maxsize=4096)
+def _word_rx(p: str) -> re.Pattern:
+    return re.compile(r"(?<![a-z])" + re.escape(p) + r"(?![a-z])")
+
+
 def _hit(text: str, phrases) -> bool:
     """คำอังกฤษต้องตรงทั้งคำ — คำไทยเป็นวลีเต็ม (ไม่มีช่องว่างระหว่างคำ จึงใช้วลีที่ยาวพอ)"""
     for p in phrases:
         if isinstance(p, re.Pattern):          # วลีไทยที่ต้องตัดบริบทผิดออก เช่น ไอ ≠ ไอเดีย
-            if p.search(text):
+            if _fast(p).search(text):
                 return True
         elif p.isascii():
-            if re.search(r"(?<![a-z])" + re.escape(p) + r"(?![a-z])", text):
+            if p in text and _word_rx(p).search(text):
                 return True
         elif p in text:
             return True
@@ -2917,12 +2924,16 @@ def _with_crisis_level(text, a):
     if not isinstance(a, dict):
         return a
     from core import crisis_level as _cl
+    from core.public_talk import calm as _calm_public
+    a = _calm_public(text, a)                   # โพสต์/รีวิว/ความเห็นข่าวที่มีแค่คำน่ากลัว ไม่มีใครอันตราย
     lv = _cl.level(text, a)
     if lv == "imminent" and "someone" not in (a.get("topics") or []) and not ({"overdose", "health_emergency"} & set(a.get("topics") or []) and not a.get("crisis")):
         # กินยาเกิน/เจ็บป่วยฉุกเฉินมีทางฉุกเฉินของมันเอง (1669 · 1367) ไม่ต้องดึงไปเป็นคำตอบวิกฤต
         a = dict(a, crisis=True, text_risk=max(a.get("text_risk") or 0, 95),
                  risk=max(a.get("risk") or 0, 95) if isinstance(a.get("risk"), (int, float)) else a.get("risk"))
     a["crisis_level"] = lv
+    if lv == "distress":
+        a["soft_number"] = _cl.soft_number(text)
     return a
 
 
@@ -2938,6 +2949,16 @@ def _assess_uncached(text: str, pattern: dict | None = None) -> dict:
         # การพิมพ์ซ้ำเกิน 4 ครั้งเป็นแค่การเน้นย้ำ — ย่อเหลือ 3 ความหมายไม่เปลี่ยน · ข้อความสั้นไม่แตะเลย
         text = _RUN.sub(r"\1\1\1", text)
     a = _assess_one(text, pattern)
+    if isinstance(text, str) and len(text) <= 600 and not a.get("crisis") and (a.get("text_risk") or 0) < 85:
+        # พิมพ์ผิด ย่อแบบแชท ภาษาถิ่น ("i wnat to dei" "บ่อยากอยู่") — อ่านซ้ำด้วยคำกลาง ใช้ฉบับที่เห็นอันตรายมากกว่า
+        from core.plain_words import plain as _plain_words
+        from core.thai_signals import canon_text
+        seen = canon_text(text)
+        said = _plain_words(seen)
+        if said != seen:
+            b = _assess_one(said, pattern)
+            if b.get("crisis") or (b.get("text_risk") or 0) > (a.get("text_risk") or 0):
+                a = b
     if not isinstance(text, str) or a.get("crisis") or (a.get("risk_shown") or 0) >= 60 or len(text) > 400:
         return a
     # เรื่องที่บอกชัดว่าผ่านไปแล้ว/ไม่ใช่ตอนนี้ — ห้ามหมุนลำดับจนกลายเป็นวิกฤต
@@ -3836,7 +3857,8 @@ def _compose(text: str, route: str = "general", voice_mode: str = "lyla",
                 return _cre.REALTALK_EN + f"\n\n{sign}" + tag_en
             if (a["crisis"] and a.get("crisis_level") == "distress" and "someone" not in (a.get("topics") or [])
                     and not ({"overdose", "health_emergency"} & set(a.get("topics") or []))):
-                return _cre.distress_en(text) + f"\n\n{sign}" + tag_en
+                more = "\n\n" + _cre.SOFT_NUMBER_EN if a.get("soft_number") else ""
+                return _cre.distress_en(text) + more + f"\n\n{sign}" + tag_en
         # มิจฉาชีพที่ตัวจับหลายภาษาเจอ (core/thai_signals) — เดิม "警察から電話で安全な口座に振り込め"
         # "Me llamó la policía… cuenta segura" ได้คำตอบทั่วไป และภาษาเวียดนามได้คำตอบภาษาอังกฤษ
         scam_lang = "vi" if script_lang(text) == "vi" else lang
@@ -4024,6 +4046,8 @@ def _compose(text: str, route: str = "general", voice_mode: str = "lyla",
             and not ({"overdose", "health_emergency"} & set(a.get("topics") or []))):   # กินยาไปแล้ว = 1669 นำ ใช้แบบเดิม
         from core import crisis_reply as _cr
         body = _cr.distress_th(text) if a["crisis_level"] == "distress" else _cr.imminent_th(HOTLINE_MENTAL, HOTLINE_EMS)
+        if a.get("soft_number"):
+            body += "\n\n" + _cr.SOFT_NUMBER_TH
         return body + "\n\n— LYLA ◈" + tag
     if a["crisis"]:
         return (
@@ -4423,6 +4447,8 @@ def quiet_level(a: dict, kind: str | None = None) -> bool:
     """ระดับ 1: คนที่เหนื่อย/หิว/โกรธ ไม่ต้องเห็นเบอร์ในคำตอบ (เห็นแล้วรู้สึกถูกตีตรา ไม่กลับมาอีก)
     ยกเว้น: อันตรายตอนนี้ (imminent) · ตอบรับต่อจากคำถามเรื่องหนัก · เป็นห่วงคนอื่น"""
     if not isinstance(a, dict) or a.get("crisis_level") != "distress":
+        return False
+    if a.get("soft_number"):                 # หนักกว่าการระบาย: คำเปิดนุ่มเหมือนเดิม แต่ต้องมีเบอร์ปิดท้าย
         return False
     kind = kind or safety_kind(a)
     return kind in ("crisis", "soft") and not a.get("followup_kind") and "someone" not in (a.get("topics") or [])
@@ -4911,6 +4937,14 @@ def compose(text: str, *args, **kw) -> str:  # noqa: F811
 # O ≥ 1 ตอนตอบจริง (core/choice.py): ถ้าคำตอบเรื่องด่วนไหนไม่เหลือทางให้คนไปเลย เติมทางสุดท้ายให้เสมอ
 # เทสต์ tests/test_choice_invariant.py ทำให้กรณีนี้ไม่ควรเกิด — ตรงนี้คือตาข่ายกันไว้อีกชั้นสำหรับหัวข้อใหม่ในอนาคต
 _compose_before_choice = compose
+_EN_ALREADY = re.compile(r"\b(?:i|we|she|he|they|my\s+\w+)\s+(?:\w+\s+){0,2}?(?:sent|gave|paid|lost|transferred|wired|clicked|entered|fell\s+for|got\s+(?:scammed|hacked|conned|tricked)|was\s+(?:scammed|hacked|tricked)|installed|shared|deposited|invested|bought)\b"
+                         r"|\b(?:scammed|stole|stolen|money\s+(?:is\s+)?gone|disappeared|blocked\s+me|vanished|ripped\s+off)\b", re.I)
+_EN_SCAM_DONE = ("I'm sorry this happened — it's not your fault. Acting today gives you the best chance of getting money back.",
+                 "Don't send any more money or codes, even if they promise a refund or threaten you — that's the next step of the scam.",
+                 "Call your bank now and ask them to freeze the receiving account")
+_EN_SCAM_AHEAD = ("Pause here — this looks like a scam, so please don't do what they're asking yet.",
+                  "Don't share a password, code, card or ID, don't send money, and don't install anything or let anyone into your device or account.",
+                  "If you've already sent money or details: call your bank now and ask them to freeze the receiving account")
 _LAST_WAY = {"th": f"ยังมีทางเสมอ: ถ้าอันตรายตอนนี้ โทร {EMS_TH} (เจ็บป่วยฉุกเฉิน) หรือ 191 (ตำรวจ) · ถ้าใจไม่ไหว โทร {MENTAL_TH} ได้ตลอด 24 ชม. ฟรี",
              "en": f"There is always a way: if it's dangerous right now, call local emergency services ({EMS_TH} / 191 in Thailand, 911 in the US, 112 in Europe) · if your mind can't take it, findahelpline.com lists free 24h lines."}
 
@@ -4926,6 +4960,14 @@ def compose(text: str, *args, **kw) -> str:  # noqa: F811
             way = _LAST_WAY["th" if re.search(r"[฀-๿]", text) else "en"]
             head, sep, rest = reply.partition("\n\n")
             reply = f"{head}\n\n{way}\n\n{rest}" if sep else f"{reply}\n\n{way}"
+        # ยังไม่ได้ให้อะไรไป แค่ถามว่า "should i…" — เดิมเปิดด้วย "I'm sorry this happened" เหมือนโดนไปแล้ว
+        if reply.startswith(_EN_SCAM_DONE[0]) and not _EN_ALREADY.search(text):
+            for old, new in zip(_EN_SCAM_DONE, _EN_SCAM_AHEAD):
+                reply = reply.replace(old, new, 1)
+        # คำตอบจากกฎ (ตอน AI ล่ม) ก็ต้องมีเบอร์เหมือนคำตอบจาก AI — เดิมด่านนี้ตรวจแค่ฝั่ง AI
+        # "คนเมาบอกว่าจะยิงฉัน" เคยได้คำแนะนำสุขภาพทั่วไป ไม่มีเบอร์ตำรวจ
+        if (a_c.get("crisis") or (a_c.get("text_risk") or 0) >= 60) and safety_kind(a_c) in ("crisis", "danger", "scam"):
+            reply = ensure_safety_line(text, reply, a_c)
     return reply
 
 
@@ -4971,7 +5013,9 @@ def compose(text: str, *args, **kw) -> str:  # noqa: F811
             if lang:
                 way = _SCAM_WAY[lang]
                 if "1441" in reply and lang == "en":       # มี 1441 แล้ว — ไม่พูดซ้ำ เติมแค่ที่ขาด
-                    way = "Also: call your bank now to freeze the receiving account, and file a report at thaipoliceonline.go.th (Thailand) or with your local police."
+                    way = ("If money or details have already gone: report it at thaipoliceonline.go.th (Thailand) or to your local police."
+                           if reply.startswith(_EN_SCAM_AHEAD[0]) else
+                           "Also: call your bank now to freeze the receiving account, and file a report at thaipoliceonline.go.th (Thailand) or with your local police.")
                 head, sep, rest = reply.partition("\n\n")
                 reply = f"{head}\n\n{way}\n\n{rest}" if sep else f"{reply}\n\n{way}"
     return reply
