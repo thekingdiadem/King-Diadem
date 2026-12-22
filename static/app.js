@@ -193,7 +193,7 @@ async function fetchRetry(url, opts, tries){
 /* ════════════════════════════════════════════════════════════════
    SYSTEM MAP DATA — ข้อมูลจริงจาก repo (static/system_map.json · โหลดตามหลัง)
    ════════════════════════════════════════════════════════════════ */
-var MAP = {commit:'', files:[], edges:[]};   /* โหลดตามหลังด้วย loadLiveMap() — หน้าแรกจะได้เบาลง ~75KB */
+var MAP = {commit:'', files:[], edges:[]};   /* โหลดตามหลังด้วย loadBaseMap() — หน้าแรกจะได้เบาลง ~75KB */
 var CATS = [
   ['boot',    'ทำงานตอนบูต',        'โหลดทันทีที่เซิร์ฟเวอร์เริ่ม และอยู่ในเส้นทางของ /run'],
   ['request', 'ทำงานตอนตอบ',        'ถูก import ตอนมีข้อความเข้ามา ผ่าน system_orchestrator'],
@@ -3811,30 +3811,35 @@ function buildSystem(){
 }
 /* แผนผังสด: เซิร์ฟเวอร์นับจากไฟล์ที่รันอยู่จริงหลัง deploy ล่าสุด (/api/system_map)
    เดิมตัวเลขมาจากชุดที่ฝังไว้ในหน้านี้ตอน commit — ลืมรันสคริปต์ทีไรตัวเลขก็ค้าง · โหลดไม่ได้ก็ใช้ชุดเดิมต่อ */
-var mapLive = false, mapLoading = false;
+/* ตัวเลขสดขอเมื่อเปิดหน้า "ระบบ" หรือ "จักรวาล" เท่านั้น — เดิมหน้าแรกขอทุกครั้งที่เปิด เซิร์ฟเวอร์เลยเริ่มนับไฟล์ทั้งโปรเจกต์
+   ตอนที่คนแรกหลังอัปเดตกำลังพิมพ์ถามพอดี แล้วแย่งแรงกับคำตอบของเขา */
+var mapLive = false, mapLoading = false, mapBase = null;
+function gotMap(d, live){
+  if(!d || !d.files || !d.files.length) return false;
+  MAP = d; mapLive = live;
+  /* วาดพังที่จุดใดก็ไม่ให้ลากป้ายค้าง "กำลังโหลด" ไปด้วย */
+  try { if(window.Cosmos) Cosmos.setMap(d); } catch(e){}
+  try { if(sysBuilt){ sysStats(); renderFiles(); } } catch(e){}
+  if($('#nav-files')) $('#nav-files').textContent = MAP.files.length;
+  return true;
+}
+/* ตัวเลขสดรอได้ไม่เกิน 20 วินาที (เซิร์ฟเวอร์ฟรีตื่นช้า) — เกินแล้วใช้ชุดที่ฝังไว้ ป้ายไม่ค้าง */
+function getJ(u, opt, ms){
+  var t, req = fetch(u, opt).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; });
+  if(!ms) return req;
+  return Promise.race([req, new Promise(function(ok){ t = setTimeout(function(){ ok(null); }, ms); })]).then(function(d){ clearTimeout(t); return d; });
+}
+/* ชุดที่สร้างไว้ (แคชได้) ขึ้นภาพก่อน แล้วค่อยแทนด้วยตัวเลขสดจากเซิร์ฟเวอร์ */
+function loadBaseMap(){
+  return mapBase || (mapBase = getJ('/static/system_map.json').then(function(d){ if(!mapLive) gotMap(d, false); }));
+}
 function loadLiveMap(){
   if(mapLive || mapLoading) return;
   mapLoading = true;
-  function got(d, live){
-    if(!d || !d.files || !d.files.length) return false;
-    MAP = d; mapLive = live;
-    /* วาดพังที่จุดใดก็ไม่ให้ลากป้ายค้าง "กำลังโหลด" ไปด้วย */
-    try { if(window.Cosmos) Cosmos.setMap(d); } catch(e){}
-    try { if(sysBuilt){ sysStats(); renderFiles(); } } catch(e){}
-    if($('#nav-files')) $('#nav-files').textContent = MAP.files.length;
-    return true;
-  }
-  /* ตัวเลขสดรอได้ไม่เกิน 20 วินาที (เซิร์ฟเวอร์ฟรีตื่นช้า) — เกินแล้วใช้ชุดที่ฝังไว้ ป้ายไม่ค้าง */
-  function getJ(u, opt, ms){
-    var t, req = fetch(u, opt).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; });
-    if(!ms) return req;
-    return Promise.race([req, new Promise(function(ok){ t = setTimeout(function(){ ok(null); }, ms); })]).then(function(d){ clearTimeout(t); return d; });
-  }
   function done(){ mapLoading = false; if(sysBuilt) sysStats(); }
-  /* ชุดที่สร้างไว้ (แคชได้) ขึ้นภาพก่อน แล้วค่อยแทนด้วยตัวเลขสดจากเซิร์ฟเวอร์ */
-  getJ('/static/system_map.json').then(function(d){ if(!mapLive) got(d, false); })
+  loadBaseMap()
     .then(function(){ return getJ('/api/system_map', { cache: 'no-cache' }, 20000); })
-    .then(function(d){ got(d, true); })
+    .then(function(d){ gotMap(d, true); })
     .then(done, done);
 }
 function sysStats(){
@@ -3922,6 +3927,7 @@ function setView(v){
   if(prev !== v || !vt.classList.contains('cut')){ vt.classList.remove('cut'); void vt.offsetWidth; vt.classList.add('cut'); }
   syncTrace(v);
   if(v === 'system') buildSystem();
+  if(v === 'universe') loadLiveMap();
   if(v === 'chat') scrollBottom();
   document.body.dataset.view = v;
   if(v !== 'universe') UView.close(true);                  // ออกจากแท็บจักรวาล ปิดมุมมองดาวด้วย (หน้าในกรอบไม่วิ่งค้าง)
@@ -3949,7 +3955,7 @@ addEventListener('keydown', function(e){ if(e.key === 'Escape') closeDrawer(); }
   syncChips(); MyState.chip();
   Chat.load();
   Cosmos.init();
-  loadLiveMap();
+  loadBaseMap();
   renderAll();
   var qs = new URLSearchParams(location.search), tab = qs.get('tab');
   setView(VIEW_TITLE[tab] ? tab : 'chat');

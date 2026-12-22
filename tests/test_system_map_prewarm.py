@@ -1,5 +1,9 @@
 """ตัวเลขสดหน้า "ระบบ" — นับไว้ล่วงหน้าตอนเปิดเซิร์ฟเวอร์ ไม่ให้คนแรกรอ 10+ วินาที"""
+import shutil
+import subprocess
 from pathlib import Path
+
+import pytest
 
 SRC = Path("app.py").read_text(encoding="utf-8")
 
@@ -37,3 +41,28 @@ def test_wait_quiet_gives_up_so_the_count_still_happens():
     slept = []
     assert F.wait_quiet(15, 60, step_s=5, sleep=slept.append) is False and sum(slept) == 60
     F.reset_for_tests()
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="ต้องมี node")
+def test_opening_the_front_page_does_not_start_the_count():
+    """หน้าแรกเคยขอ /api/system_map ทุกครั้งที่เปิด = สั่งนับไฟล์ตอนคนแรกหลังอัปเดตกำลังพิมพ์ถาม — ขอเมื่อเปิดหน้าระบบ/จักรวาลเท่านั้น"""
+    js = Path("static/app.js").read_text(encoding="utf-8")
+    boot = js[js.index("(async function boot(){"):]
+    assert "  loadBaseMap();\n" in boot and "loadLiveMap(" not in boot
+    view = js[js.index("\nfunction setView(v){"):]
+    assert "if(v === 'system') buildSystem();\n  if(v === 'universe') loadLiveMap();" in view[:view.index("\n}")]
+    code = """
+var asked = [], sysBuilt = false, MAP = {files: []};
+function sysStats(){} function renderFiles(){} function $(){ return null; } var window = {};
+function fetch(u){ asked.push(u); return Promise.resolve({ok: true, json: function(){ return {files: [[u]]}; }}); }
+""" + js[js.index("var mapLive = false"):js.index("function sysStats(){")] + """
+(async function(){
+  await loadBaseMap(); console.log(asked.join(' '), mapLive, MAP.files[0][0]);
+  loadLiveMap(); loadLiveMap(); await new Promise(function(r){ setTimeout(r, 20); });
+  console.log(asked.join(' '), mapLive, mapLoading, MAP.files[0][0]);
+})();
+"""
+    out = subprocess.run(["node", "-e", code], capture_output=True, text=True, timeout=40)
+    first, then = out.stdout.strip().splitlines()
+    assert first == "/static/system_map.json false /static/system_map.json"
+    assert then == "/static/system_map.json /api/system_map true false /api/system_map"       # ขอครั้งเดียวแม้กดซ้ำ

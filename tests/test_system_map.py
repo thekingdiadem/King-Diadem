@@ -55,7 +55,7 @@ def test_live_endpoint_counts_running_files(client):
 def test_system_page_prefers_live_map():
     html = open(sm.INDEX, encoding="utf-8").read()
     js = open(sm.INDEX.replace("index.html", "app.js"), encoding="utf-8").read()     # สคริปต์หน้าแรกอยู่ static/app.js
-    assert "getJ('/api/system_map'" in js and "MAP = d; mapLive = live;" in js and "got(d, true)" in js
+    assert "getJ('/api/system_map'" in js and "MAP = d; mapLive = live;" in js and "gotMap(d, true)" in js
     # ป้ายเด่นใต้ Σ บอกว่าตัวเลขสดไหม (เดิมเป็นคำเล็กๆ ท้าย commit เจ้าของโปรเจกต์หาไม่เจอ)
     assert '<div id="sys-live" class="live-pill wait" role="status"' in html
     assert "'สด · นับจากโค้ดที่รันอยู่จริง'" in js and "'ชุดที่ฝังไว้ · ยังโหลดตัวเลขสดไม่ได้'" in js
@@ -86,7 +86,7 @@ def test_front_page_no_longer_embeds_the_map():
     assert 'id="system-map"' not in html and "#system-map" not in js
     assert len(html.encode()) < 120_000
     assert "getJ('/static/system_map.json')" in js and "Cosmos.setMap(d)" in js
-    assert js.index("  Cosmos.init();\n  loadLiveMap();") > 0          # จักรวาลหน้าแรกได้ข้อมูลเองหลังเปิดหน้า
+    assert js.index("  Cosmos.init();\n  loadBaseMap();") > 0          # จักรวาลหน้าแรกได้ข้อมูลเองหลังเปิดหน้า (ตัวเลขสดขอตอนเปิดหน้าระบบ/จักรวาล)
 
 
 def test_web_assets_follow_what_pages_load():
