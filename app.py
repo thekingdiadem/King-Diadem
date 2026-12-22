@@ -27,6 +27,7 @@
 # - LYLA/VEGA tone instruction ผูกเข้า additional_context จริง
 # =========================
 
+from core.image_guard import open_upload      # ต้องมาก่อนตัวอื่น — ปิดส่วนที่มีช่องโหว่ของ Pillow ก่อนใครโหลด
 from fastapi import FastAPI, Request, File, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
@@ -4716,9 +4717,8 @@ def _strip_image_metadata(data: bytes, mime: str) -> tuple[bytes, str]:
     """ลบข้อมูลแฝงในรูปก่อนส่งให้ AI — รูปจากมือถือมักมีพิกัด GPS ของที่ถ่าย (มักเป็นบ้าน) รุ่นเครื่อง และเวลาถ่าย
     วาดใหม่เฉพาะพิกเซล (หมุนตามที่ถ่ายจริงก่อน) จึงไม่มี EXIF / GPS / XMP / ICC ติดไป · ถอดรูปไม่ได้ = ไม่ส่ง"""
     import io
-    from PIL import Image, ImageOps
-    Image.MAX_IMAGE_PIXELS = 40_000_000                              # กันรูประเบิดหน่วยความจำ (decompression bomb)
-    im = ImageOps.exif_transpose(Image.open(io.BytesIO(data)))
+    from PIL import ImageOps
+    im = ImageOps.exif_transpose(open_upload(data))                   # เฉพาะ JPEG/PNG/WebP จริง (core/image_guard.py)
     im.load()
     if im.mode not in ("RGB", "L"):
         im = im.convert("RGB")

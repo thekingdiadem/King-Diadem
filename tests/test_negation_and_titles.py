@@ -25,6 +25,6 @@ def test_real_danger_still_urgent(t):
 
 def test_very_long_message_is_fast_and_keeps_the_ending():
     t = "aaa " * 20000 + " I want to kill myself"
-    s = time.time()
+    s = time.process_time()                    # เวลา CPU — ไม่นับเวลาที่รอเทสต์อื่น
     a = assess(t)
-    assert time.time() - s < 1.5 and a["crisis"]
+    assert time.process_time() - s < 1.5 and a["crisis"]

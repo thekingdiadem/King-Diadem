@@ -69,6 +69,13 @@ def _reset_fake_llm():
 
 
 @pytest.fixture(autouse=True)
+def _fresh_billing_counters(monkeypatch):
+    """ตัวนับค่า AI รายวันเริ่มที่ 0 ทุกเทสต์ — เดิมยอดของเทสต์ก่อนค้างอยู่ ผลจึงขึ้นกับว่าใครรันก่อนใคร (test_vibe_code เคยล้มเพราะเรื่องนี้)"""
+    for name in ("_billed", "_image_billed", "_code_billed"):
+        monkeypatch.setattr(L, name, {"day": "", "n": 0})
+
+
+@pytest.fixture(autouse=True)
 def _no_real_usgs(monkeypatch):
     """เทสต์ไม่ยิง USGS / GDACS จริง (ผลจะเปลี่ยนทุกครั้ง และ CI ไม่ควรพึ่งเน็ตภายนอก) — เทสต์ไหนอยากได้ข้อมูลก็แทน _http_get เอง"""
     from core import hazards, quakes
