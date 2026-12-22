@@ -38,9 +38,9 @@ def _walk(x, out, depth=0):
 def _patterns() -> list:
     """regex ทุกตัวในไฟล์ที่ใช้ทางลัด — มากกว่าที่ใช้จริงได้ เผื่อวันหน้าย้ายตัวอื่นมาใช้ด้วย"""
     conditions.check("ทดสอบ")                 # โหลดกฎจากไฟล์กฎรายรอบด้วย
-    from core import conditions_rounds
+    from core import conditions_rounds, danger_frames, danger_talk, plain_words, public_talk
     out = {}
-    for mod in (conditions, conditions_rounds, kernel_voice, lang_signals, second_layer, thai_signals):
+    for mod in (conditions, conditions_rounds, danger_frames, danger_talk, plain_words, public_talk, kernel_voice, lang_signals, second_layer, thai_signals):
         _walk({k: v for k, v in vars(mod).items() if not k.startswith("__")}, out)
     for by in frames._lexicon_src().values():
         src = "|".join(by.values())

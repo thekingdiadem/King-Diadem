@@ -482,10 +482,10 @@ INVEST_OK = _rx(r"ก\.ล\.ต|กองทุนรวม|ปันผลป�
 _N = r"(\d[\d,]*(?:\.\d+)?)\s*(k|พัน|หมื่น|แสน|ล้าน)?"
 PUT_GET = _rx(r"(?:ลงทุน|ลง|ฝาก|โอน|เติม|ใส่)(?:เงิน|แค่|ไป|ก่อน|เพียง)*\s*" + _N + r"(?:\s*บาท)?[^\n\d]{0,22}?(?:ได้(?:คืน|กลับ|รับ|เงิน|กำไร)?|ถอน(?:ได้)?|รับ(?:คืน)?|คืน|กลับมา|เป็น)(?:\s*เงิน|\s*คืน)*\s*" + _N,
               r"\b(?:invest|put(?:\s+in)?|deposit|send|give|turn)\s+(?:my\s+|him\s+|them\s+|me\s+|just\s+|only\s+)*[$£€]?\s*" + _N + r"[^\n\d]{0,26}?\b(?:get|receive|make|earn|turn\s+it\s+into|becomes?|returns?|back|into)\b[^\n\d]{0,14}[$£€]?\s*" + _N)
-FAST = _rx(r"(?:\d+|หนึ่ง|สอง|สาม|นึง|เดียว)?\s*(?:นาที|ชั่วโมง|ชม|วัน|อาทิตย์|สัปดาห์|เดือน)(?:เดียว|นึง|หนึ่ง)?|ทันที|คืนเดียว", r"\b(?:minutes?|hours?|days?|weeks?|overnight|month|by\s+(?:tomorrow|friday|monday|next\s+week))\b")
+FAST = _rx(r"(?:นาที|ชั่วโมง|ชม|วัน|อาทิตย์|สัปดาห์|เดือน)(?:เดียว|นึง|หนึ่ง)?|ทันที|คืนเดียว", r"\b(?:minutes?|hours?|days?|weeks?|overnight|month|by\s+(?:tomorrow|friday|monday|next\s+week))\b")
 OWN_TRADE = _rx(r"ขาย(?:ได้|ของ|หมด)|ตลาดนัด|ต้นทุน|ร้าน|วัตถุดิบ|กำไรขั้นต้น|ฝากประจำ|ออมสิน|สลาก|ปลูก|เลี้ยง|ค่าแรง|ส่วนลด|เงินเดือน|(?:\d+|หลาย)\s*ปี", r"\b(?:years?|sell|sold|shop|inventory|salary|wage|discount|cashback)\b")
 _MUL = {"k": 1e3, "พัน": 1e3, "หมื่น": 1e4, "แสน": 1e5, "ล้าน": 1e6}
-PCT = _rx(r"(?:กำไร|ผลตอบแทน|ปันผล|รายได้)[^\n%\d]{0,14}?(?P<p1>เดือน|วัน|สัปดาห์|อาทิตย์)(?:ละ)?[^\n%\d]{0,4}(?P<n1>\d+(?:\.\d+)?)\s*(?:%|เปอร์เซ็น)", r"(?P<n2>\d+(?:\.\d+)?)\s*%\s*(?P<p2>daily|weekly|monthly|(?:a|per|every)\s+(?:day|week|month))[^\n]{0,14}(?:returns?|profits?|interest)?")
+PCT = _rx(r"(?:กำไร|ผลตอบแทน|ปันผล|รายได้)[^\n%\d]{0,14}?(?P<p1>เดือน|วัน|สัปดาห์|อาทิตย์)(?:ละ)?[^\n%\d]{0,4}(?P<n1>\d+(?:\.\d+)?)\s*(?:%|เปอร์เซ็น)", r"(?<!\d)(?P<n2>\d{1,6}(?:\.\d+)?)\s{0,3}%\s*(?P<p2>daily|weekly|monthly|(?:a|per|every)\s+(?:day|week|month))[^\n]{0,14}(?:returns?|profits?|interest)?")
 PCT_OK = _rx(r"หนี้|กู้|บัตร|ผ่อน|ยอดขาย|ร้าน|เงินเฟ้อ|จีดีพี|บริษัท|กลั่น|ค่าแรง|สอบ", r"\b(?:loan|debt|credit\s+card|inflation|sales|battery|humidity|raise|discount)\b")
 
 

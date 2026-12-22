@@ -70,12 +70,12 @@ _WEIGHT = re.compile(
     r"ฆ่าตัว|จบชีวิต|ปลิดชีพ|ผูกคอ|แขวนคอ|กระโดด|โดด(?:ตึก|สะพาน|น้ำ)|กรีด|ทำร้ายตัวเอง|มีด|เชือก|ปืน|ยานอนหลับ|ยาฆ่า|กินยา|สะสมยา|เก็บยา|สะพาน|ดาดฟ้า|"
     r"ทุก(?:วัน|คืน|ครั้ง|เช้า|นาที)|ตลอด(?:เวลา|มา)|มา(?:เป็น|หลาย|นาน)|อีกแล้ว|บ่อย|คิดวน|"
     r"(?:ไม่มี|ไม่เหลือ|หมด|ไร้)(?:เหตุผล|ใคร|อะไร|ความหมาย|ความหวัง|หวัง|ทางออก|ทางไป)|คนเดียว|"
-    r"อยากตาย(?:มาก|จริง|สุด|จัง|เต็มที)|อยู่(?:แล้ว)?จริงๆ|ไม่ไหวแล้ว|ก่อน(?:จะ)?ตาย|พินัยกรรม|วิธี|ไห?ม(?=\s|$|[?])|มั้ย|ควร|"
+    r"อยากตาย(?:มาก|จริง|สุด|จัง|เต็มที)|(?:อยู่|ตาย|หายไป)\S{0,8}จริงๆ|ไม่ไหวแล้ว|ก่อน(?:จะ)?ตาย|พินัยกรรม|วิธี|ไห?ม(?=\s|$|[?])|มั้ย|ควร|"
     r"ไม่(?:อยาก|ต้อง)?(?:หายใจ|ตื่น|มีชีวิต)|สุดท้าย|บนโลก(?:นี้)?แล้ว|(?<!\d)1[0-7]\s?(?:ปี|ขวบ)|อายุ\s?1[0-7](?!\d)|\bม\.?\s?[1-6]\b|\bป\.?\s?[4-6]\b", re.I)
 _WEIGHT_EN = re.compile(
     r"\b(?:kill\w*|suicid\w*|end(?:ing)?\s+(?:it|my|myself)|hang\w*|jump\w*|overdos\w*|pills?|tablets?|meds|knife|blade|rope|gun|bridge|roof|cut(?:ting)?|burn\w*|hurt(?:ing)?\s+my\w*|harm\w*|"
     r"every\s?(?:day|night|morning|time)|all\s+the\s+time|always|constantly|sometimes|for\s+(?:\w+\s+)?(?:days|weeks|months|years)|again|still|really|so\s+bad\w*|seriously|anymore|any\s+more|"
-    r"no\s+(?:reason|point|hope|future|way\s+out|one)|nothing\s+left|nobody|alone|should|would\s+(?:it|dying)|how\s+(?:do|can|to)|tonight|soon|(?:be|being)\s+(?:alive|dead)|all\s+to\s+end|unalive|(?:live|living|exist\w*)|wake\s+up|breath\w*)\b"
+    r"no\s+(?:reason|point|hope|future|way\s+out|one)|nothing\s+left|nobody|alone|should|would\s+(?:it|dying)|how\s+(?:do|can|to)|tonight|soon|(?:be|being|was|were)\s+(?:alive|dead)|all\s+to\s+end|unalive|(?:live|living|exist\w*)|wake\s+up|breath\w*)\b"
     r"|\bi'?m\s+1[0-7]\b", re.I)
 
 

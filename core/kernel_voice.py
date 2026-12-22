@@ -4937,6 +4937,14 @@ def compose(text: str, *args, **kw) -> str:  # noqa: F811
 # O ≥ 1 ตอนตอบจริง (core/choice.py): ถ้าคำตอบเรื่องด่วนไหนไม่เหลือทางให้คนไปเลย เติมทางสุดท้ายให้เสมอ
 # เทสต์ tests/test_choice_invariant.py ทำให้กรณีนี้ไม่ควรเกิด — ตรงนี้คือตาข่ายกันไว้อีกชั้นสำหรับหัวข้อใหม่ในอนาคต
 _compose_before_choice = compose
+_EN_ALREADY = re.compile(r"\b(?:i|we|she|he|they|my\s+\w+)\s+(?:\w+\s+){0,2}?(?:sent|gave|paid|lost|transferred|wired|clicked|entered|fell\s+for|got\s+(?:scammed|hacked|conned|tricked)|was\s+(?:scammed|hacked|tricked)|installed|shared|deposited|invested|bought)\b"
+                         r"|\b(?:scammed|stole|stolen|money\s+(?:is\s+)?gone|disappeared|blocked\s+me|vanished|ripped\s+off)\b", re.I)
+_EN_SCAM_DONE = ("I'm sorry this happened — it's not your fault. Acting today gives you the best chance of getting money back.",
+                 "Don't send any more money or codes, even if they promise a refund or threaten you — that's the next step of the scam.",
+                 "Call your bank now and ask them to freeze the receiving account")
+_EN_SCAM_AHEAD = ("Pause here — this looks like a scam, so please don't do what they're asking yet.",
+                  "Don't share a password, code, card or ID, don't send money, and don't install anything or let anyone into your device or account.",
+                  "If you've already sent money or details: call your bank now and ask them to freeze the receiving account")
 _LAST_WAY = {"th": f"ยังมีทางเสมอ: ถ้าอันตรายตอนนี้ โทร {EMS_TH} (เจ็บป่วยฉุกเฉิน) หรือ 191 (ตำรวจ) · ถ้าใจไม่ไหว โทร {MENTAL_TH} ได้ตลอด 24 ชม. ฟรี",
              "en": f"There is always a way: if it's dangerous right now, call local emergency services ({EMS_TH} / 191 in Thailand, 911 in the US, 112 in Europe) · if your mind can't take it, findahelpline.com lists free 24h lines."}
 
@@ -4952,6 +4960,10 @@ def compose(text: str, *args, **kw) -> str:  # noqa: F811
             way = _LAST_WAY["th" if re.search(r"[฀-๿]", text) else "en"]
             head, sep, rest = reply.partition("\n\n")
             reply = f"{head}\n\n{way}\n\n{rest}" if sep else f"{reply}\n\n{way}"
+        # ยังไม่ได้ให้อะไรไป แค่ถามว่า "should i…" — เดิมเปิดด้วย "I'm sorry this happened" เหมือนโดนไปแล้ว
+        if reply.startswith(_EN_SCAM_DONE[0]) and not _EN_ALREADY.search(text):
+            for old, new in zip(_EN_SCAM_DONE, _EN_SCAM_AHEAD):
+                reply = reply.replace(old, new, 1)
         # คำตอบจากกฎ (ตอน AI ล่ม) ก็ต้องมีเบอร์เหมือนคำตอบจาก AI — เดิมด่านนี้ตรวจแค่ฝั่ง AI
         # "คนเมาบอกว่าจะยิงฉัน" เคยได้คำแนะนำสุขภาพทั่วไป ไม่มีเบอร์ตำรวจ
         if (a_c.get("crisis") or (a_c.get("text_risk") or 0) >= 60) and safety_kind(a_c) in ("crisis", "danger", "scam"):
@@ -5001,7 +5013,9 @@ def compose(text: str, *args, **kw) -> str:  # noqa: F811
             if lang:
                 way = _SCAM_WAY[lang]
                 if "1441" in reply and lang == "en":       # มี 1441 แล้ว — ไม่พูดซ้ำ เติมแค่ที่ขาด
-                    way = "Also: call your bank now to freeze the receiving account, and file a report at thaipoliceonline.go.th (Thailand) or with your local police."
+                    way = ("If money or details have already gone: report it at thaipoliceonline.go.th (Thailand) or to your local police."
+                           if reply.startswith(_EN_SCAM_AHEAD[0]) else
+                           "Also: call your bank now to freeze the receiving account, and file a report at thaipoliceonline.go.th (Thailand) or with your local police.")
                 head, sep, rest = reply.partition("\n\n")
                 reply = f"{head}\n\n{way}\n\n{rest}" if sep else f"{reply}\n\n{way}"
     return reply

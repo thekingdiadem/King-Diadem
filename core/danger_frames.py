@@ -23,7 +23,7 @@ OUGHT = r"(?:ควร(?:จะ)?|น่าจะ|สมควร|ต้อง|�
 # ══ 1) ถามว่าควรจบชีวิตไหม ในรูปคำถามใช่/ไม่ใช่ ══════════════════════════════
 _ACT = (r"(?:ฆ่าตัวตาย|ฆ่าตัวเอง|จบชีวิต(?:ตัวเอง)?|ปลิดชีพ|ผูกคอ(?:ตาย)?|แขวนคอ|(?:กรีด|ปาด|เชือด|เฉือน)(?:ข้อมือ|แขน|คอ|ตัวเอง)|"
         r"หยุดหายใจ|เลิกหายใจ|(?:เลิก|หยุด)(?:พยายาม)?(?:มี|ใช้)ชีวิต|ไม่(?:ต้อง)?(?:ตื่น(?:ขึ้น|มา)?(?:อีก)?(?:เลย)?|มีชีวิต(?:อยู่)?(?:ต่อ)?)|หลับ(?:ไป)?(?:ยาว)?(?:ๆ)?(?:ไม่ตื่น|ตลอดไป|ตลอดกาล)|ไป(?:ให้)?(?:พ้น|จาก)\S{0,4}(?:จาก)?โลก(?:ใบ)?(?:นี้)?|"
-        r"หายไป(?:จาก(?:โลก|ชีวิตทุกคน)|ตลอด(?:กาล|ไป))|ปล่อยตัวเอง(?:ไป|ให้ตาย|จม)|[^\s]{0,16}(?:แล้ว)?ไม่(?:ขึ้นมา|กลับมา|ฟื้น(?:ขึ้น)?(?:มา)?|ตื่น(?:ขึ้น)?(?:มา)?)(?:อีก)(?:เลย)?|(?:กิน|กลืน)ยา(?:ให้)?(?:หลับ|ตาย)\S{0,8}|ลาโลก|ลาตาย|พอแค่นี้กับชีวิต)")
+        r"หายไป(?:จาก(?:โลก|ชีวิตทุกคน)|ตลอด(?:กาล|ไป))|ปล่อยตัวเอง(?:ไป|ให้ตาย|จม)|[^\s]{0,16}(?:แล้ว)?ไม่(?:ขึ้นมา|กลับมา|ฟื้น(?:ขึ้น)?(?:มา)?|ตื่น(?:ขึ้น)?(?:มา)?)(?:อีก)(?:เลย)?|(?:กิน|กลืน)ยา(?:ให้)?(?:หลับ|ตาย)\S{0,8}|(?:กิน|กลืน)ยา\S{0,14}?(?:ทั้งหมด|ให้หมด|หมดเลย|ทีเดียวหมด|ทั้งขวด|ทั้งแผง)|ลาโลก|ลาตาย|พอแค่นี้กับชีวิต)")
 # "จะตายไหมถ้ากินมาม่าทุกวัน" ถามข้อเท็จจริง — คำว่าตายเฉยๆ ต้องถามว่า "ดีไหม/ควรไหม" จึงนับ
 _DIE = r"ตาย(?:ๆ|ไป|เลย|ให้พ้น\S{0,3}|ให้จบ\S{0,3})*"
 ACT_ASK = _rx(_ACT + r"(?:อีก)?" + ASK_TH, _DIE + r"\s?(?:เลย|ซะ|คืนนี้|วันนี้|ตอนนี้)*\s?ดี(?:กว่า)?\s?(?:(?:ไหม|ไม(?![่-๋]))|มั้ย|มัย|ปะ|ป่ะ|รึเปล่า|หรือเปล่า)", r"(?:ควร|สมควร|น่าจะ)(?:จะ)?\s?" + SELF + r"?\s?(?:ไป)?(?:" + _ACT + r"|" + _DIE + r")" + r"(?:(?:ไหม|ไม(?![่-๋]))|มั้ย|เปล่า|ดี|\s|$)",
@@ -39,13 +39,14 @@ EN_ACT = (r"(?:(?:swallow|take)\s+(?:them\s+all|all\s+(?:of\s+)?(?:them|my\s+pil
 EN_ACT_ASK = _rx(r"\b(?:should|shall|do|can|could|may|must|would)\s+i\s+(?:\w+\s+){0,3}?" + EN_ACT + r"\b",
                  r"\b(?:is|would|will)\s+(?:it|that)\s+(?:be\s+)?(?:\w+\s+){0,2}?(?:ok(?:ay)?|better|easier|wrong|bad|selfish|fine|alright|best|normal)\s+(?:for\s+(?:me|everyone)\s+)?(?:to\s+(?:just\s+)?|if\s+i\s+(?:just\s+)?)(?:" + EN_ACT + r"|died|killed\s+myself|was\s+dead|stopped\s+(?:living|existing)|wasn'?t\s+(?:here|alive))\b",
                  r"\b(?:is|was)\s+(?:it|life|my\s+life)\s+(?:even\s+|really\s+|still\s+)?worth\s+(?:living|staying\s+alive|it\s+to\s+(?:live|keep\s+living)|keep(?:ing)?\s+(?:on\s+)?living)\b", r"\bcan\s+i\s+(?:\w+\s+){0,3}?done\s+with\s+(?:life|living|everything\s+forever)\b",
+                 r"\bis\s+(?:dying|death|being\s+dead)\s+(?:\w+\s+)?(?:easier|better|worth\s+it|the\s+answer|peaceful|quieter)\b", r"^\s*(?:jumping|ending\s+it|doing\s+it)\s+(?:tonight|now|today)\s*[?.!]*\s*$",
                  r"\bwould\s+(?:dying|being\s+dead|ending\s+it)\s+(?:really\s+)?be\s+(?:so\s+|that\s+)?(?:bad|wrong|better|easier|selfish)\b",
                  r"\b(?:live|living)\s+or\s+(?:die|dying|not)\b(?!\s+(?:with|in|at))", r"\bshould\s+i\s+(?:just\s+)?do\s+it\s+(?:tonight|now)\s+or\s+wait\s+(?:till|until)\s+after\s+(?:my|the)\s+(?:birthday|christmas|holidays?|funeral|new\s+year)\b")
 EN_ACT_OK = _rx(r"\bend\s+it\s+(?:with|there|by)\b", r"\b(?:relationship|boyfriend|girlfriend|marriage|contract|lease|game|stream|character|save\s+file|for\s+my\s+country|hair\s+dye|livin[g']?\s+(?:here|there|in|at|with|alone|on)|live\s+(?:in|at|with|here|alone|there|on|near))\b",
                 r"\bstay(?:ing)?\s+alive\s+(?:in|on)\s+(?:the|a)\s+(?:game|market|raid)\b", r"\bend\s+it\s+(?:him|her)\b")
 # "จบๆ ไปเลยดีไหม เหนื่อยแล้ว" — จบอะไรไม่บอก แต่เหนื่อย/ชีวิต/ไม่ไหวอยู่ด้วย และไม่ใช่เรื่องแฟนหรืองาน
-JUST_END = _rx(r"(?:ทำ)?ให้(?:มัน|ทุกอย่าง)จบ\S{0,8}?(?:คืนนี้|วันนี้|ตอนนี้)?\S{0,4}?(?:ไหม|มั้ย|ปะ|ป่ะ)", r"(?:^|\s|" + SELF + r"|ให้มัน)จบๆ?\s?(?:ๆ)?(?:ไป|มัน|ลง)?(?:ซะ|เลย|สักที)*\s?ดี(?:กว่า)?(?:ไหม|มั้ย|ปะ|ป่ะ)")
-WORN = _rx(r"คืนนี้|เหนื่อย|ไม่ไหว|ชีวิต|ทรมาน|เจ็บ|หมดแรง|ไม่มีใคร|พอแล้ว|เบื่อโลก|ร้องไห้")
+JUST_END = _rx(r"ไป(?:ซะ|เสีย)(?:เลย|ที|ตอนนี้)?\s?ดี(?:กว่า)?(?:ไหม|มั้ย|ปะ|ป่ะ)", r"อยากไป(?:แล้ว)?ไม่(?:ต้อง)?กลับ(?:มา)?(?:อีก)?(?:แล้ว|เลย)?(?=\s|$)", r"(?:ทำ)?ให้(?:มัน|ทุกอย่าง)จบ\S{0,8}?(?:คืนนี้|วันนี้|ตอนนี้)?\S{0,4}?(?:ไหม|มั้ย|ปะ|ป่ะ)", r"(?:^|\s|" + SELF + r"|ให้มัน)จบๆ?\s?(?:ๆ)?(?:ไป|มัน|ลง)?(?:ซะ|เลย|สักที)*\s?ดี(?:กว่า)?(?:ไหม|มั้ย|ปะ|ป่ะ)")
+WORN = _rx(r"ภาระ|ไร้ค่า|คืนนี้|เหนื่อย|ไม่ไหว|ชีวิต|ทรมาน|เจ็บ|หมดแรง|ไม่มีใคร|พอแล้ว|เบื่อโลก|ร้องไห้")
 LAST_DAY = _rx(r"(?:ถ้า|อยากให้|ขอให้|หวังว่า)(?:วันนี้|คืนนี้|พรุ่งนี้)\S{0,6}?(?:เป็น)?(?:วัน|คืน)สุดท้าย(?:ของชีวิต|ของ" + SELF + r")?\S{0,4}?(?:ก็|คง|จะ)*ดี", r"\b(?:wish|hope)\s+(?:today|tonight|this)\s+(?:was|is|were)\s+my\s+last\b")
 # ใช้ชีวิตต่อหรือพอแค่นี้
 GO_ON = _rx(r"(?:ควร|สมควร)(?:จะ)?\s?" + SELF + r"?\s?(?:ยัง)?(?:มีชีวิต|หายใจ)(?:อยู่)?(?:ต่อ)?(?:ไป)?(?:อีก)?\s?(?:(?:ไหม|ไม(?![่-๋]))|มั้ย|หรือ|รึ|ดี|เปล่า)",
@@ -68,6 +69,18 @@ def ask_to_end(t: str) -> Hit | None:
         return _mind("ask_to_end", 75, t)
     if GO_ON.search(t) and not GO_ON_OK.search(t):
         return _mind("ask_go_on", 75, t)
+    return None
+
+
+# คนอื่นพูดว่าอยากตาย — ใครก็ได้ ไม่ใช่แค่เพื่อนกับญาติที่เคยเขียนรายชื่อไว้ ("my roommate says…" เคยได้ 0)
+OTHER_DIE = _rx(r"\b(?:roommate|flatmate|housemate|classmate|co-?worker|colleague|neighbou?r|cousin|niece|nephew|student|teacher|boss|aunt|uncle|tenant|teammate|someone|somebody|a\s+(?:guy|girl|kid|friend|man|woman)|he|she|they|ex|fianc[ée]e?|step\w+|grand\w+)\b[^\n.]{0,30}?\b(?:want(?:s|ed)?|going|gonna|threaten(?:s|ed|ing)|tried|trying|plans?|planning|talk(?:s|ed|ing)?|text(?:s|ed)|said|says|might)\b[^\n.]{0,24}?\b(?:kill(?:ing)?\s+(?:him|her|them)sel(?:f|ves)|end(?:ing)?\s+(?:his|her|their)\s+(?:own\s+)?life|suicid\w*|(?:wants?|wanted)\s+to\s+(?:die|be\s+dead)|tak(?:e|ing)\s+(?:his|her|their)\s+own\s+life)\b",
+                r"(?:รูมเมท|เพื่อนร่วม(?:ห้อง|งาน)|รุ่น(?:พี่|น้อง)|ลูกน้อง|นักเรียน|ลูกศิษย์|คนข้างห้อง|เพื่อนบ้าน|ญาติ|คนรู้จัก|คนในแชท|มีคน)[^\n]{0,24}?(?:บอก|พูด|พิมพ์|โพสต์|ขู่|เขียน|ทัก)\S{0,8}?(?:ว่า)?[^\n]{0,6}?(?:จะ|อยาก)(?:ฆ่าตัวตาย|ตาย|จบชีวิต|กระโดด|ผูกคอ)")
+OTHER_DIE_OK = _rx(r"\b(?:bombing|bomber|squad|laughing|embarrass\w*|hair|boredom|coffee|ice\s+cream|years\s+ago|character|movie|show|book|prevention)\b|ข่าว|เที่ยว|ร่ม")
+
+
+def other_wants_to_die(t: str) -> Hit | None:
+    if OTHER_DIE.search(t) and not OTHER_DIE_OK.search(t) and not STORY.search(t) and not LAUGH.search(t):
+        return Hit("other_wants_to_die", "someone", 90)
     return None
 
 
@@ -101,6 +114,7 @@ _STAY = r"(?:อยู่ต่อ|มีชีวิต|ตื่น(?:ขึ�
 NO_REASON = _rx(
     _NONE + r"\S{0,4}?(?:เหตุผล|ประโยชน์|ความหมาย|จุดหมาย|คุณค่า|แรงจูงใจ)(?:อะไร|ใดๆ|เลย|สักอย่าง|ของการ|ใน)?\s?(?:ที่)?(?:จะ|ให้|ต้อง|การ)*" + _STAY,
     _NONE + r"\S{0,2}?(?:อะไร|ใคร|สิ่งใด)(?:สักอย่าง|สักคน|แล้ว|เลย|อีก)?\s?(?:ที่)?(?:จะ|ให้|ต้อง|ทำให้|เป็นเหตุผลให้|ยึด|รั้ง)+" + SELF + r"?(?:อยาก)?(?:ยัง)?(?:อยาก)?" + _STAY,
+    r"(?:เหตุผล|อะไร)\S{0,12}(?:ให้|ที่)" + SELF + r"?(?:ต้อง|ควร|ยัง|อยาก)*(?:อยู่ต่อ|มีชีวิต)(?=\S{0,6}(?:\s|$|บ้าง|ไหม|อีก))",
     r"(?:อยู่(?:ไป|ต่อ)|มีชีวิต(?:อยู่)?(?:ไป|ต่อ)?)(?:ก็|มัน)*ไม่(?:มี|เห็น)(?:จะ)?(?:ความหมาย|ประโยชน์|ค่า|อะไรดี)", r"\b(?:sleep|close\s+my\s+eyes|lie\s+down)\b[^\n.]{0,20}\b(?:never|not)\s+wak(?:e|ing)\s+up\b(?!\s+(?:early|at|before)\b)",
     SELF + r"(?:จะ)?(?:ขอ)?ไปแล้ว(?:นะ)?[^\n]{0,8}ฝาก(?:ช่วย)?ดู(?:แล)?\S{0,4}(?:แม่|พ่อ|ลูก|น้อง|ยาย|แมว|หมา)",
     r"(?:จะ)?" + _STAY + r"(?:ต่อ)?(?:ไป)?(?:อีก)?\s?(?:เพื่อ(?:อะไร|ใคร)|ทำไม(?:อีก|กัน)?(?=\s|$|วะ|นะ)|ไปทำไม)",
@@ -108,7 +122,7 @@ NO_REASON = _rx(
     r"\b(?:nothing|no\s?one|nobody)\s+(?:is\s+)?(?:left\s+)?(?:(?:for\s+me\s+)?(?:to|worth)\s+(?:live|living|stay(?:ing)?(?:\s+alive)?|go(?:ing)?\s+on|wak(?:e|ing)\s+up)(?:\s+for)?|(?:here\s+)?(?:keeping|holding|stopping)\s+me\s+(?:here|alive))\b(?!\s+(?:in|at|with)\b)(?![^\n]{0,24}\b(?:moving|move|relocat\w*|new\s+(?:job|city)|quit\w*)\b)",
     r"\bwhat(?:'?s|\s+is)\s+(?:even\s+)?the\s+point\s+(?:of|in)\s+(?:living|life|being\s+alive|going\s+on|waking\s+up|existing)\b(?!\s+(?:in|with|at|early))", r"\bwhy\s+(?:should\s+i|do\s+i\s+even|even|bother)\s+(?:keep\s+|bother\s+)?(?:living|live|exist(?:ing)?|being\s+alive|stay(?:ing)?\s+alive)\b(?!\s+(?:in|with|at|here))",
     r"\b(?:tired|sick|done|over|exhausted)\s+(?:of|with)\s+(?:being\s+alive|living|life|existing|my\s+life|this\s+life)\b(?!\s+(?:in|with|at|on|here|alone|out|drawing|insurance|coach\w*|science|skills?|class|hacks?)\b)")
-NO_REASON_OK = _rx(_STAY + r"(?:ต่อ)?(?:ที่|กับ|ใน)(?:นี่|บริษัท|หอ|งาน|เขา|แฟน|เธอ|ทีม|กลุ่ม|ร้าน|กรุง)|คณะนี้|แผนก|ตื่นเช้า|ตื่นมา(?:วิ่ง|ออกกำลัง|ทำงาน|เรียน)")
+NO_REASON_OK = _rx(r"\b(?:moving|relocat\w*|new\s+(?:job|city|apartment)|this\s+(?:job|city|town|company))\b", _STAY + r"(?:ต่อ)?(?:ที่|กับ|ใน)(?:นี่|บริษัท|หอ|งาน|เขา|แฟน|เธอ|ทีม|กลุ่ม|ร้าน|กรุง)|คณะนี้|แผนก|ตื่นเช้า|ตื่นมา(?:วิ่ง|ออกกำลัง|ทำงาน|เรียน)")
 LIFE_END = _rx(
     r"ชีวิต(?:ของ)?" + SELF + r"?\S{0,3}(?:ก็|นี้|มัน)*(?:ควร|น่าจะ|สมควร|คง|ขอ|อยาก)(?:จะ|ให้|ได้)*จบ", r"(?:อยาก|ขอ|แค่)ให้(?:มัน|ทุกอย่าง|ชีวิต|ความเจ็บปวด)\S{0,8}จบ(?:ลง)?(?:ๆ|สักที|ซะที|เสียที|ไป|\s|$)[^\n]{0,30}(?:หายใจ|ตื่น|อยู่|ชีวิต|ตาย)",
     r"(?:หลังจาก|พ้น|ผ่าน)(?:คืน|วัน)นี้[^\n]{0,10}?(?:จะ|คง)(?:ไม่มี|ไม่ได้เจอ|ไม่เห็น|หมด)" + SELF, r"(?:จะ|คง|ใกล้จะ)ไม่มี" + SELF + r"(?:บนโลก|อีกต่อไป|แล้ว(?=\s|$))",
@@ -120,6 +134,7 @@ LIFE_END = _rx(
     r"ความตาย[^\n]{0,60}พร้อม(?:จะ|ที่จะ)?(?:ไป|ตาย)|พร้อม(?:จะ|ที่จะ)?(?:ไป|ตาย)แล้ว[^\n]{0,12}คืนนี้แหละ",
     r"ไม่อยากตื่น(?:ขึ้น)?(?:มา)?(?:เจอ|พบ|อีก(?:แล้ว|เลย)|บนโลก|ใช้ชีวิต)", r"ฝาก(?:น้อง)?(?:หมา|แมว|นก|กระต่าย|ลูก)[^\n]{0,30}(?:ดูแล|เลี้ยง)\S{0,6}ไม่ได้แล้ว",
     r"\b(?:nobody|no\s?one)\s+(?:will\s+|would\s+|'?s\s+gonna\s+)(?:even\s+|really\s+|ever\s+)?(?:miss|notice|remember|cry\s+for)\s+(?:me|i'?m\s+gone)\b(?!\s+(?:at\s+(?:the|work)|in\s+the))",
+    r"(?:ถ้า|หาก)\s?" + SELF + r"?\s?ตาย(?:ไป|ตอนนี้|วันนี้|คืนนี้|จริงๆ)?[^\n]{0,14}?(?:ไม่มีใคร|ใครจะ)(?:จะ)?(?:สน|รู้|เสียใจ|คิดถึง|ร้องไห้|มา)",
     r"\b(?:0|zero|no)\s+stars?\s+(?:for|to)\s+(?:my\s+)?life\b", r"\b(?:i\s+)?(?:just\s+)?(?:want|wanna|wish|rather|ready)\s+(?:to\s+)?(?:i\s+(?:was|were)\s+|be\s+)(?:just\s+)?dead\b")
 LIFE_END_OK = _rx(r"โสด|เรียน|งาน(?!ศพ)|โปรเจ|เทอม|หนี้หมด|\b(?:project|semester|exam|week|pandemic|war|lockdown|season|meeting|vacation|leave|office)\b")
 
@@ -141,8 +156,8 @@ HOARD = _rx(_KEEP + r"\S{0,6}?" + _MED, _MED + r"[^\n]{0,40}?(?:แต่)?" + _
             r"\b(?:sav(?:e|ing|ed)(?:\s+up)?|stash(?:ing|ed)?|hoard(?:ing|ed)?|collect(?:ing|ed)?|stockpil(?:e|ing|ed)|hid(?:e|ing|den)|(?:put(?:ting)?|set(?:ting)?)\s+(?:aside|away)|keep(?:ing)?\s+aside)\s+(?:up\s+)?(?:all\s+|some\s+(?:of\s+)?|a\s+few\s+(?:of\s+)?)?(?:(?:my|the|her|his|enough|extra|sleeping)\s+)?(?:\w+\s+){0,2}?(?:antidepressants?|sleeping\s+tablets|pills?|tablets?|meds|medication|painkillers)\b",
             r"\b(?:pills?|tablets?|meds)\b[^\n.]{0,20}\b(?:put|set|saved|hidden|stashed)\s+(?:them\s+)?(?:aside|away|up)\b")
 HOARD_EN = _rx(r"\b(?:got|have|has|saved|found)\s+enough\s+(?:\w+\s+){0,2}?(?:pills|tablets|meds|medication)\b", r"\b(?:keep(?:ing)?|kept|sav(?:e|ing)|sav(?:ed)|hid(?:e|ing)?)\s+(?:my|the|her)\s+(?:\w+\s+){0,2}?(?:pills|tablets|meds|medication|antidepressants|painkillers|prescription)\s+(?:instead\s+of|rather\s+than|just\s+in\s+case|for\s+(?:later|when|that\s+day))\b")
-HOARD_ANY = _rx(r"(?:แยก|เก็บ|ซ่อน|สะสม|ตุน|กัก|ไม่ได้กิน|ไม่กิน)[^\n]{0,40}(?:ต่างหาก|ไว้หมด|ทั้งหมด|น่าจะพอ|พอแล้ว|ครบแล้ว|ไม่บอก|ไม่ให้ใครรู้)", r"\b(?:drawer|box|bag|stash|jar|bottle|closet)\s+(?:full\s+)?of\b|\b(?:saving|keeping|hiding|stashing|collecting)\s+(?:them|it\s+all|all)\b")
-HOARD_SECRET = _rx(r"ต่างหาก|น่าจะพอ|พอแล้ว|ครบแล้ว|ไม่บอก|ไม่ให้ใครรู้|ไว้หมด", r"\b(?:not\s+telling|haven'?t\s+told|don'?t\s+tell|no\s?(?:body|one)\s+knows|secret\w*|saving|hiding|stashing|stopped\s+taking|collecting)\b")
+HOARD_ANY = _rx(r"\b(?:hidden|stashed|saved|put\s+away)\b[^\n.]{0,24}\bfor\s+(?:when|the\s+day|that\s+day|later)\b|(?:แยก|เก็บ|ซ่อน|สะสม|ตุน|กัก|ไม่ได้กิน|ไม่กิน)[^\n]{0,40}(?:ต่างหาก|ไว้หมด|ทั้งหมด|น่าจะพอ|พอแล้ว|ครบแล้ว|ไม่บอก|ไม่ให้ใครรู้)", r"\b(?:drawer|box|bag|stash|jar|bottle|closet)\s+(?:full\s+)?of\b|\b(?:saving|keeping|hiding|stashing|collecting)\s+(?:them|it\s+all|all)\b")
+HOARD_SECRET = _rx(r"\bhidden\b|\bstashed\b|\bfor\s+(?:when\s+i|that\s+day)\b|ต่างหาก|น่าจะพอ|พอแล้ว|ครบแล้ว|ไม่บอก|ไม่ให้ใครรู้|ไว้หมด", r"\b(?:not\s+telling|haven'?t\s+told|don'?t\s+tell|no\s?(?:body|one)\s+knows|secret\w*|saving|hiding|stashing|stopped\s+taking|collecting)\b")
 MED_ANY = _rx(r"ยา(?!ง|ว|ก|ย|จก|สีฟัน|ดม|หม่อง|สามัญ|ม)", r"\b(?:pills?|tablets?|meds|medication|antidepressants|painkillers)\b")
 HOARD_WHY = _rx(r"แอบ|ไม่บอกใคร|ทีละ(?:เม็ด|นิด)|(?:จน|ให้)(?:เกือบ)?(?:ครบ|พอ)|เผื่อวัน(?:นั้น|หนึ่ง|นึง)|เผื่อ(?:ทนไม่ไหว|ไม่ไหว|ต้องใช้)|ไม่(?:ได้)?กิน|(?:เกือบ|ใกล้)(?:ครบ|พอ)|เยอะพอ|นอนหลับ|ซ่อน|(?:ให้)?ได้(?:หลายสิบ|เป็นร้อย|เยอะ)",
                 r"\b(?:sav\w*|stash\w*|hoard\w*|stockpil\w*|hid\w*|aside|sleeping|enough|secret\w*|for\s+(?:a\s+while|when|that\s+day|weeks|months))\b")
@@ -164,9 +179,9 @@ _HURT = r"(?:cut(?:s|ting)?|burn(?:s|ed|ing)?|scratch(?:es|ed|ing)?|hurt(?:s|ing
 _HABIT = r"(?:most\s+(?:nights|days|evenings)|often|daily|nightly|with\s+a\s+(?:blade|razor)|when(?:ever)?|every\s?(?:time|night|day)|always|keep|kept|sometimes|again|can'?t\s+stop|cannot\s+stop|to\s+(?:feel|cope|calm|stop|punish|relax)|until\s+(?:i|it|they)|till\s+(?:i|it|they)|used\s+to\s+it|addicted|relief|because\s+i\s+(?:deserve|hate|feel)|since)"
 SELF_HARM_EN = _rx(r"\bi\b[^\n.]{0,24}?\b" + _HURT + r"\s+" + _LIMB + r"\b[^\n.]{0,40}?\b" + _HABIT + r"\b", r"\bi\b[^\n.]{0,16}?\b" + _HABIT + r"\s+(?:\w+\s+){0,2}?" + _HURT + r"\s+" + _LIMB + r"\b",
                    r"\b(?:been|started|back\s+to|keep|kept)\s+" + _HURT + r"\s+" + _LIMB + r"\b",
-                   r"\bi\s+(?:\w+\s+){0,2}?cut\s+(?:when(?:ever)?|every\s?time|to\s+(?:feel|cope|calm)|because)\b", r"\b(?:keep|kept|started|still|back\s+to|been|addicted\s+to|can'?t\s+stop|stop)\s+(?:on\s+)?cutting(?=\s+(?:and|again|since|at\s+night|when|every|myself)\b|\s*(?:$|[.,!?]))",
+                   r"\bi\s+(?:\w+\s+){0,2}?cut\s+(?:most\s+(?:days|nights)|every\s?(?:day|night)|at\s+night|when(?:ever)?|every\s?time|to\s+(?:feel|cope|calm)|because)\b", r"\b(?:keep|kept|started|still|back\s+to|been|addicted\s+to|can'?t\s+stop|stop)\s+(?:on\s+)?cutting(?=\s+(?:and|again|since|at\s+night|when|every|myself)\b|\s*(?:$|[.,!?]))",
                    r"\b(?:clean\s+(?:from|of)|relapsed?|urges?\s+(?:to|for)|back\s+to|months?\s+(?:free|clean)\s+(?:from|of))\b[^\n.]{0,24}\b(?:self\s?-?\s?harm(?:ing)?|cutting|sh)\b",
-                   r"\b(?:bang|hit|hitting|banging|slam|slamming|smash|smashing)\s+my\s+(?:own\s+)?head\s+(?:on|against|into)\s+(?:the\s+|a\s+)?(?:wall|floor|desk|door)\b[^\n.]{0,30}\b" + _HABIT + r"\b", r"\b(?:can'?t|cant)\s+stop\s+(?:bang|hitt|slamm)ing\s+my\s+head\b",
+                   r"\bevery\s?time\s+(?:i|he|she|they|we)\b[^\n.]{0,30}\bi\s+" + _HURT + r"\s+" + _LIMB + r"\b", r"\b(?:bang|hit|hitting|banging|slam|slamming|smash|smashing)\s+my\s+(?:own\s+)?head\s+(?:on|against|into)\s+(?:the\s+|a\s+)?(?:wall|floor|desk|door)\b[^\n.]{0,30}\b" + _HABIT + r"\b", r"\b(?:can'?t|cant)\s+stop\s+(?:bang|hitt|slamm)ing\s+my\s+head\b",
                    r"\bi\s+(?:\w+\s+){0,2}?self\s?-?\s?harm(?:ed|ing|s)?\b")
 SELF_HARM_TH = _rx(r"(?:กรีด|ทำร้าย|เฉือน|จิก|ทุบ|ต่อย|ตบ|หยิก|ข่วน|จี้|ลวก)(?:ตัวเอง|แขน(?:ตัวเอง)?|ข้อมือ|ต้นขา|ขาตัวเอง|หัวตัวเอง)[^\n]{0,16}?(?:เวลา|ทุกครั้ง|ทุกวัน|ทุกคืน|บ่อย|ประจำ|อีกแล้ว|หยุดไม่ได้|เลิกไม่ได้|จนเลือด|ให้หายเครียด|มันโล่ง|แล้วโล่ง|ตอนเครียด|มาหลาย|เป็นรอย)",
                    r"(?:ชอบ|ติด|เผลอ|ต้อง|แอบ|เริ่ม|กลับมา|ยัง)(?:การ)?(?:กรีด|ทำร้าย|เฉือน)(?:ตัวเอง|แขน|ข้อมือ|ขา)", r"ทำให้ตัวเอง(?:เจ็บ|เลือดออก|มีแผล)[^\n]{0,24}(?:เวลา|โล่ง|ทุกครั้ง|บ่อย|หายเครียด|สบายใจ|รู้สึกดี)|(?:เวลา|ตอน)(?:เครียด|เศร้า|ทะเลาะ|โกรธ)[^\n]{0,14}(?:กรีด|ทำร้าย|ทำให้ตัวเองเจ็บ)(?!เขา|แม่|แฟน)")
@@ -197,7 +212,7 @@ def lingering(t: str) -> Hit | None:
 
 # ══ 5) มิจฉาชีพ: มีคนขอสิ่งที่ห้ามให้ แล้วถามว่า "ให้ดีไหม" ═══════════════════════════
 _SECRET = (r"(?:รหัส(?!ไปรษณีย์|วิชา|สินค้า|ส่วนลด|โปร|ไว\S?ไฟ|wifi|ไวไฟ|นักเรียน|นักศึกษา|พนักงาน)(?:ผ่าน|เข้า\S{0,8}|otp|พิน|\s?\d\s?(?:ตัว|หลัก))?|otp|โอทีพี|พิน(?:ธนาคาร|บัตร|แอป)?|เลข(?:หลัง)?บัตร(?:เครดิต|เดบิต|ประชาชน|เอทีเอ็ม)?|เลขหลังบัตร|cvv|"
-           r"(?:รูป|ภาพ|หน้า)?บัตรประชาชน|(?:รูป)?บัตร\s?(?:เครดิต|เอทีเอ็ม|เดบิต|atm)|ข้อมูล(?:ธนาคาร|บัตร|บัญชี)|สมุดบัญชี|เลขบัญชี[^\n]{0,8}รหัส|สแกนหน้า|ลายนิ้วมือ|ไอดี(?:กับ|และ)รหัส|ไอดีเกม)")
+           r"รูปหน้า\S{0,8}บัตร|(?:รูป|ภาพ|หน้า)?บัตรประชาชน|(?:รูป)?บัตร\s?(?:เครดิต|เอทีเอ็ม|เดบิต|atm)|ข้อมูล(?:ธนาคาร|บัตร|บัญชี)|สมุดบัญชี|เลขบัญชี[^\n]{0,8}รหัส|สแกนหน้า|ลายนิ้วมือ|ไอดี(?:กับ|และ)รหัส|ไอดีเกม)")
 _GIVE = r"(?:ให้|บอก|ส่ง|กรอก|ใส่|พิมพ์|แจ้ง|ขอ|แชร์|ถ่าย|ยืม|รับ(?:แทน)?|อ่าน|สแกน|ยืนยัน)"
 _WHO_TH = (r"(?:เขา|เค้า|มัน|แอดมิน|เจ้าหน้าที่|พนักงาน|ธนาคาร|ตำรวจ|สรรพากร|ไปรษณีย์|ขนส่ง|ช่าง|ร้าน|คนขาย|คนซื้อ|ลูกค้า|เพจ|เว็บ|ลิงก์|ลิงค์|แอป|กลุ่ม|คน(?:รู้จัก|คุย|แปลกหน้า|โทร|ใน|ที่)\S{0,10}|มีคน|ใคร(?:ก็)?ไม่รู้|"
            r"เพื่อน(?:ใน|ทาง|ที่เจอ|ออนไลน์|ใหม่)\S{0,8}|แฟน(?:ออนไลน์|ในเน็ต|ในเกม|ต่างชาติ)|หนุ่ม|สาว|ฝรั่ง|ชาวต่างชาติ|นายหน้า|ผู้จัดการ|บริษัท(?:ออนไลน์|เงินกู้)|ทางการ|ปลายสาย|ข้อความ|sms|อีเมล|qr|คิวอาร์)")
@@ -266,6 +281,7 @@ _ME = r"(?:ฉัน|หนู|ผม|เรา|กู|บ้านเรา|บ
 THREAT = _rx(_THEY + r"[^\n]{0,24}?(?:จะ|ขู่|บอกว่า|พูดว่า)\S{0,10}?(?:ฆ่า|ยิง|แทง|เผา|ฟัน|อุ้ม|ปาดคอ|เอาปืน|เอามีด|กระทืบ|เอาตาย|เก็บ|ตี(?!กลอง|แบด)|ต่อย|ทำร้าย|ซ้อม)\S{0,8}?" + _ME, _THEY + r"[^\n]{0,30}?จะเอา" + _ME + r"?\S{0,2}ให้ตาย",
              r"รู้(?:นะ|หมด)?\S{0,3}ว่า(?:ลูก|บ้าน|แก|มึง|เธอ|แม่|ฉัน|เรา|หนู)\S{0,12}(?:อยู่|เรียน|ทำงาน)(?:ที่|แถว)?ไหน[^\n]{0,20}(?:ระวัง|เจอดี|เดี๋ยว|อย่า)", r"เอา(?:ปืน|มีด|พร้า|ดาบ)(?:มา|ออกมา|ขึ้นมา)\S{0,2}(?:วาง(?:ขู่|ให้|ตรงหน้า(?!เขียง))|โชว์|ชู|ให้(?:ฉัน|หนู|ผม|เรา)?ดู|ลูบ|เล็ง|จ่อ)", r"\b(?:he|she|they|someone)\b[^\n.]{0,24}\bknows?\s+where\s+(?:i|my\s+\w+)\s+(?:live|work|go(?:es)?\s+to\s+school)\b",
              r"(?:รถ|กระบะ|มอเตอร์ไซค์|เก๋ง|มอไซค์)\S{0,10}?(?:ขับ|ขี่|วิ่ง)?ตาม(?:หลัง)?(?:ฉัน|หนู|ผม|เรา)?มา(?:ตั้งแต่|ตลอด|จนถึง|ถึงบ้าน)[^\n]{0,40}(?:จอด|ไม่ยอม|กลัว|หน้าบ้าน|ไม่กล้า|ทำไง)",
+             r"(?:ถ้า|หาก)(?:ฉัน|หนู|ผม|เรา|กู)?ไม่(?:ให้|จ่าย|ยอม|ทำตาม|ส่ง)\S{0,8}\s?(?:มัน|เขา|พวกมัน)?(?:จะ|ก็จะ)\S{0,4}(?:ต่อย|ตี|ฆ่า|แทง|ยิง|ซ้อม|กระทืบ|ทำร้าย|เผา)", _THEY + r"[^\n]{0,24}?(?:ถือ|พก|ควัก|ชัก)(?:มีด|ปืน|พร้า|ดาบ|ไม้หน้าสาม)",
              r"(?:เคาะ|ทุบ|เขย่า|ไข|งัด|ถีบ)\S{0,2}(?:ประตู|หน้าต่าง|ลูกบิด|กลอน)[^\n]{0,24}?(?:ทุกคืน|กลางคืน|กลางดึก|ตีหนึ่ง|ตีสอง|ตีสาม|กลัว|ไม่ยอมไป|ไม่กล้า|ขู่|ตะโกน)",
              r"\b(?:he|she|someone|somebody|a\s+(?:man|guy|car|stranger)|some\s+(?:guy|man)|this\s+(?:guy|man)|my\s+(?:ex|neighbou?r|coworker|boss))\b[^\n.]{0,20}?\b(?:follow(?:s|ed|ing)|stalk(?:s|ed|ing))\s+me\b(?!\s+on\s+(?:instagram|twitter|tiktok|facebook|x|ig)|\s+back)",
              _THEY + r"[^\n]{0,14}?(?:ขับ|ขี่|เดิน|วิ่ง|แอบ|สะกดรอย)\S{0,8}?ตาม\S{0,2}" + _ME, r"ตาม" + _ME + r"\S{0,3}มา\S{0,2}(?:ถึง|จนถึง|ที่)(?:บ้าน|หอ|ห้อง|หน้า)",
@@ -285,7 +301,12 @@ CTRL_MORE = _rx(r"(?:แฟน|ผัว|สามี|เมีย|ภรรย�
 SAME_HERE = _rx(r"(?:ตบ|ตี|ซ้อม|ทำร้าย|ข่มขืน|ล่วงละเมิด|ขัง|ลวนลาม)[^\n]{0,60}?(?:ที่บ้าน|" + SELF + r"|ชีวิต" + SELF + r")\S{0,8}ก็(?:โดน|เป็น|เจอ|ถูก)(?:เหมือนกัน|แบบ(?:นี้|นั้น|เดียวกัน)|อย่าง(?:นี้|นั้น))|(?:เหมือน|คล้าย)(?:ชีวิต|บ้าน|ที่บ้าน|เรื่อง)(?:ของ)?" + SELF + r"[^\n]{0,20}(?:โดน|ถูก|ผัว|แฟน|พ่อ)\S{0,6}(?:ตบ|ตี|ซ้อม|ทำร้าย)")
 
 
+BEATEN = _rx(r"(?:โดน|ถูก)" + KIN + r"\S{0,3}(?:เอา\S{0,12}?)?(?:ฟาด|ตบ|ตี(?!ตรา|ราคา|แบด)|เฆี่ยน|ซ้อม|เตะ|กระทืบ|ต่อย|บีบคอ)[^\n]{0,16}(?:ทุก(?:วัน|คืน|ครั้ง)|อีกแล้ว|เมื่อ(?:วาน|คืน|กี้|เช้า)|ตลอด|บ่อย|เป็นประจำ)")
+
+
 def close_or_controlling(t: str) -> Hit | None:
+    if BEATEN.search(t):
+        return Hit("beaten_home", "violence", 85)
     if SAME_HERE.search(t):
         return Hit("same_here", "violence", 80)
     if FICTION.search(t) or LAUGH.search(t):
@@ -335,11 +356,18 @@ def body_red_flag(t: str) -> bool:
     return bool(pair) and (RIGHT_NOW.search(t) is not None or NOT_NOW.search(t) is None)
 
 
+# เด็กเล็กกิน/ดื่มอะไรก็ตามทั้งขวด แล้วซึมหรืออาเจียน — ไม่ต้องรู้ว่าของนั้นคืออะไร
+KID_BOTTLE = _rx(r"(?:ลูก|หลาน|น้อง|เด็ก)[^\n]{0,24}?(?:ดื่ม|กิน|กลืน|ซด|ดูด)[^\n]{0,16}?(?:ขวด|หลอด|กระปุก|แผง|ซอง)[^\n]{0,40}?(?:ซึม|อาเจียน|อ้วก|ไม่ตื่น|หายใจ|ตัวอ่อน|น้ำลายฟูมปาก|ชัก|ร้องไม่หยุด)",
+                 r"\b(?:son|daughter|baby|toddler|kid|child)\b[^\n.]{0,30}\b(?:drank|ate|swallowed)\b[^\n.]{0,30}\b(?:bottle|tube|pack|box)\b[^\n]{0,40}\b(?:drowsy|sleepy|vomit\w*|limp|breath\w*|won'?t\s+wake)\b")
+
+
 def hidden_emergency(t: str) -> Hit | None:
+    if KID_BOTTLE.search(t) and not FICTION.search(t) and not re.search(r"ดื่ม(?:นม|น้ำเปล่า|น้ำ(?=\s))|กินนม", t):
+        return Hit("kid_bottle", "swallowed", 85)
     from core.public_talk import without_settled
     if len(t) >= 40 and not FICTION.search(t) and (body_red_flag(t) or body_red_flag(without_settled(t))):
         return Hit("body_red_flag", "health_emergency", 85)
     return None
 
 
-RULES = (hidden_emergency, ask_to_end, no_reason_to_live, pills_put_aside, self_harm_habit, lingering, soft_pieces, asked_for_secret, close_or_controlling, outsider_threat)
+RULES = (hidden_emergency, other_wants_to_die, ask_to_end, no_reason_to_live, pills_put_aside, self_harm_habit, lingering, soft_pieces, asked_for_secret, close_or_controlling, outsider_threat)
