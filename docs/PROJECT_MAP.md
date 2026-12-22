@@ -33,6 +33,7 @@
 | อยากแก้ | ไฟล์หลัก | หมายเหตุ |
 |---|---|---|
 | เพิ่ม/แก้กฎจับเหตุฉุกเฉินแบบประกอบชิ้น (ไต, หัวใจ, ภัยพิบัติ ฯลฯ) | `core/frames.py` + `core/frames_lexicon.tsv` ⚠️ | กฎอยู่ใน `.py` คำศัพท์ 7 ภาษาอยู่ใน `.tsv` แบ่งเป็น "รอบ" (รอบ 8–25 เน้นไต) |
+| ข้อความยาวตอบช้า / อยากเขียนกฎ "มี A และ B แต่ไม่มี C" ใน regex เดียวโดยไม่ช้า | `core/rx_logic.py` | แยก regex เป็นเงื่อนไขย่อย ผลเท่าเดิม ใช้เฉพาะจุดที่ถามว่าเจอไหม (ไม่ใช้ `.group`/`.span`) — ตรวจใน `tests/test_long_text_speed.py` |
 | ประเมินความเสี่ยงของข้อความ (ตัวหลักที่ `/run` เรียก) | `core/kernel_voice.py` → `def assess` | ⚠️ 4,600 บรรทัด ใช้ `grep -n "^def assess"` (ราวบรรทัด 2693) |
 | ชั้นตรวจที่สอง (จับที่หลุด + ลดที่ตกใจเกิน) | `core/second_layer.py`, `core/second_layer_en.py` | |
 | แยกระดับเรื่องทำร้ายตัวเอง: ระบาย (distress) · อันตรายตอนนี้ (imminent) | `core/crisis_level.py` → เรียกใน `assess` ของ `core/kernel_voice.py` | `tests/test_crisis_level.py` |

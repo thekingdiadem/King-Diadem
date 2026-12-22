@@ -232,8 +232,8 @@ def _start(s: str, flags: int):
     need = []
     while True:
         s = _flat(s)
-        if s.startswith("^"):
-            s = s[1:]
+        if s.startswith(("^", "\\A")):
+            s = s[1 if s[0] == "^" else 2:]
             continue
         g = _lead_group(s, "(?=")
         if g:
@@ -332,7 +332,7 @@ def _split_checks(s: str):
 def _anywhere(s: str, flags: int):
     """มีตำแหน่งไหนที่ลำดับนี้ตรงหรือไม่ — คืนข้อความ regex ถ้าแยกไม่ได้ (ใช้ค้นทั้งก้อน)"""
     s = _flat(s)
-    if s.startswith("^") and s[1:2] not in ("*", "+", "?", "{"):
+    if s.startswith(("^", "\\A")):            # ไม่มีโหมดหลายบรรทัด (re.M ไม่ถูกแยก) สองตัวนี้จึงแปลว่า "ต้นข้อความ" เหมือนกัน
         return _start(s, flags)
     rest = _strip_any(s, flags)
     if rest is not None:
