@@ -7,6 +7,7 @@ core/roadside.py — รถเสีย: ข้อความแบบไหน
 
 kind(text) → "road" (รถเสียและติดอยู่กลางทาง) | "broken" (รถเสีย ไม่รู้ว่าอยู่ที่ไหน) | None
   ทั้งสองแบบได้ปุ่มอู่ (core/engine_bridge.nearby) · เฉพาะ "road" ที่นับเป็นหัวข้อติดค้าง (stranded)
+only_the_car(text, assess, history) → True เมื่อคุยแค่เรื่องรถจริงๆ หน้าเว็บจึงไม่ขึ้นการ์ดแดงเพราะเห็นแค่เลขเบอร์ในคำตอบ
 guard(text, reply) ตรวจหลัง AI ตอบ: ตัดเบอร์ที่ไม่อยู่ในทะเบียนกับคำรับปากว่าจะหาเบอร์ แล้วเติมปุ่มกับเบอร์จริงถ้าขาด
 
 ที่มา (เปิดดูต้นฉบับก่อนแก้):
@@ -166,6 +167,7 @@ def reply(text: str, lang: str = "th", status: str = "", sign: str = "— LYLA �
 
 
 _NO_PROMISE = ("ห้ามแต่งชื่อหรือเบอร์อู่ เบอร์รถยก หรือเบอร์อื่นที่ไม่ได้อยู่ในนี้ · ห้ามรับปากว่าจะหาเบอร์หรือหาอู่ให้ (คุณค้นไม่ได้) และไม่ต้องขอพิกัด "
+               f"· {EMS_TH} คือเจ็บป่วยฉุกเฉิน ใส่เฉพาะเมื่อมีคนเจ็บหรือไม่สบาย "
                "· ไม่ไล่สาเหตุและไม่สอนวิธีซ่อม จนกว่าเขาจะบอกว่ามีเครื่องมือและอยากซ่อมเอง")
 
 
@@ -202,6 +204,28 @@ _SIG = re.compile(r"\n+(—\s*(?:LYLA|VEGA)[^\n]*)\s*$")
 _POINTS = re.compile(r"ปุ่ม|\bbutton\b", _I)
 
 
+# เว็บจริง 22 ธ.ค. 2569: ขอเบอร์รถยก AI ใส่ "แจ้งเหตุฉุกเฉินทั่วไป: 1669" (เบอร์นี้คือเจ็บป่วยฉุกเฉิน)
+_EMS_LABEL = re.compile(r"(?:แจ้ง)?เหตุ(?:ด่วน)?ฉุกเฉิน(?:ทั่วไป)?(?=[\s:*()\-]{0,8}(?:โทร\s?)?[\s*]{0,4}" + EMS_TH + r"(?!\d))")
+# มีคำพวกนี้ = อาจมีคนเจ็บ ป่วย กลัว หรือไฟไหม้ — ยอมให้การ์ดแดงขึ้นเกิน ดีกว่าขาด
+_PERSON = re.compile(
+    r"เจ็บ|เลือด|หมดสติ|สลบ|หายใจ|หน้ามืด|เวียนหัว|วิงเวียน|เป็นลม|ไม่สบาย|ป่วย|ปวด|(?<!พวงมาลัย)สั่น|ชัก|อาเจียน|อ้วก|คลื่นไส้|เพลีย|ไม่ไหว|หัวใจ|แน่นหน้าอก|ท้องแก่|คนท้อง|ตั้งครรภ์|คลอด|"
+    r"เป็นไข้|ตัวร้อน|กระดูก|แขนหัก|ขาหัก|แผล|ชน|คว่ำ|ตกน้ำ|ตกเขา|ไฟไหม้|ไฟลุก|ควัน|ฆ่า|อยากตาย|คนตาย|กลัว|ช่วยด้วย|"
+    r"\b(?:hurt\w*|injur\w*|bleed\w*|blood|unconscious|faint\w*|dizzy|sick|ill|pain\w*|pregnan\w*|labou?r|crash\w*|colli\w*|fire|smoke|breath\w*|chest|collaps\w*|vomit\w*|"
+    r"fever|broken (?:arm|leg|bone)|scared|afraid|die|dying|kill\w*|suicid\w*)\b", _I)
+
+
+def only_the_car(text: str, assess: dict | None, history=None) -> bool:
+    """คุยแค่เรื่องรถเสีย ไม่มีสัญญาณว่ามีคนเจ็บ ป่วย หรือทุกข์ใจ ทั้งข้อความนี้และข้อความก่อนหน้าในแชต
+    True → เลขเจ็บป่วยฉุกเฉินที่ AI แถมมาไม่ใช่เหตุให้ขึ้นการ์ดแดง "คิดทำร้ายตัวเอง" · ไม่แน่ใจ = False (การ์ดขึ้นตามเดิม)"""
+    a = assess if isinstance(assess, dict) and assess else None
+    if a is None or a.get("crisis") or a.get("crisis_level") or a.get("text_risk", 0) >= 60 or set(a.get("topics") or ()) - {"stranded"}:
+        return False
+    if not (kind(text) or followup_kind(history, text)):
+        return False
+    said = [str(h.get("content") or "") for h in (history if isinstance(history, list) else []) if isinstance(h, dict) and h.get("role") == "user"]
+    return not any(_PERSON.search(s) for s in [str(text or ""), *said])
+
+
 def _digits(s: str) -> str:
     d = re.sub(r"\D", "", str(s or ""))
     return "0" + d[2:] if d.startswith("66") and len(d) > 9 else d
@@ -228,7 +252,7 @@ def guard(text: str, reply: str, history=None) -> str:
                                    if isinstance(h, dict) and h.get("role") == "user")
     m = _SIG.search(reply)
     body, sig = (reply[:m.start()], "\n\n" + m.group(1)) if m else (reply.rstrip(), "")
-    fixed = _PROMISE.sub("", _cut_unknown(body, said, lang))
+    fixed = _EMS_LABEL.sub("เจ็บป่วยฉุกเฉิน", _PROMISE.sub("", _cut_unknown(body, said, lang)))
     fixed = re.sub(r"\n{3,}", "\n\n", fixed).strip()
     add = []
     if k and not _POINTS.search(fixed):

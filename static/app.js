@@ -693,7 +693,7 @@ function traceOf(d, mode, sentState){
   var p = Object.assign({}, d.human_engine || {}, d.pattern || {}), b = d.belief_audit || {};
   if(d.human_engine && d.human_engine.waterline != null) p.waterline = d.human_engine.waterline;
   return {
-    status: d.status || '', route: d.route || '', persona: d.persona || '', mode: mode, cl: d.crisis_level || '',
+    status: d.status || '', route: d.route || '', persona: d.persona || '', mode: mode, cl: d.crisis_level || '', car: d.only_car === true,
     risk: d.risk_score != null ? num(d.risk_score, null) : null,
     wl: p.waterline != null ? num(p.waterline, null) : null, hs: p.status || '', pri: p.priority || '',
     flags: Array.isArray(p.flags) ? p.flags.slice(0, 8) : [], canDecide: p.can_decide,
@@ -2736,7 +2736,9 @@ var UView = (function(){
 var PNAME = { LYLA:['LYLA','lyla'], VEGA:['VEGA','vega'], COUNCIL:['สภา 6 เสียง','council'], CRISIS:['HALT · ช่วยเหลือฉุกเฉิน','crisis'], DRIFTZERO:['LYLA · DriftZero','dz'], IMAGE:['สร้างภาพ','img'], CODE:['เขียนโค้ด','img'] };
 /* ระดับ 1 (distress): คนที่เหนื่อย หิว โกรธ เห็นกรอบแดงกับเบอร์แล้วรู้สึกถูกตีตรา ไม่กลับมาอีก
    → ไม่มีกรอบแดง ไม่มีแถบ SOS มีแค่ประตูเงียบๆ "อยากคุยกับคนจริงด้วยเสียงไหม" (และเมนูข้างจอที่อยู่ตลอด) */
-function loudCrisis(t, text){ t = t || {}; if(t.cl === 'distress') return false; return t.mode === 'crisis' || t.cl === 'imminent' || /1323|1669/.test(String(text || '')); }
+/* เลขในคำตอบอย่างเดียวขึ้นการ์ดได้ (AI เห็นสัญญาณที่ระบบไม่เห็น) ยกเว้นเซิร์ฟเวอร์บอกว่าคุยแค่เรื่องรถเสีย (t.car) — 1323 ยังขึ้นเสมอ */
+function loudNumber(t, text){ return ((t || {}).car ? /1323/ : /1323|1669/).test(String(text || '')); }
+function loudCrisis(t, text){ t = t || {}; if(t.cl === 'distress') return false; return t.mode === 'crisis' || t.cl === 'imminent' || loudNumber(t, text); }
 function quietDoor(t){ return (t && t.cl === 'distress') ? '<p class="kd-door"><button type="button" class="kd-btn is-quiet" data-realtalk="1">' + _t('อยากคุยกับคนจริงด้วยเสียงไหม · กดดู') + '</button></p>' : ''; }
 function crisisCard(){
   return '<div class="crisis-card"><b>' + _t('ถ้ากำลังอยู่ในอันตราย หรือคิดทำร้ายตัวเอง') + '</b> ' + _t('โทรหาคนที่ช่วยได้ทันที') + '<br>' +
@@ -2941,7 +2943,7 @@ function renderMsgs(){
   var c = Chat.cur(), box = $('#msgs'), n = 0, last = c.msgs.length;
   /* กำลังคุยเรื่องด่วน/วิกฤต: ซ่อนของตกแต่งตามเทศกาล (ค้างคาว ฟักทอง) — ไม่ใช่เวลาเล่นสนุก */
   var la = c.msgs.slice().reverse().find(function(m){ return m.r === 'a' && m.tr; });
-  document.documentElement.classList.toggle('kd-hush', !!(la && la.tr.cl !== 'distress' && (la.tr.mode === 'crisis' || (la.tr.risk || 0) >= 75 || /1323|1669/.test(la.t))));
+  document.documentElement.classList.toggle('kd-hush', !!(la && la.tr.cl !== 'distress' && (la.tr.mode === 'crisis' || (la.tr.risk || 0) >= 75 || loudNumber(la.tr, la.t))));
   var base = document.documentElement.classList.contains('opening') ? 1800 : 0, formEl = null; box.innerHTML = '';
   c.msgs.forEach(function(m, i){
     var el = msgEl(m), k = c.id + '|' + m.r + (m.ts || 0) + '|' + i;
