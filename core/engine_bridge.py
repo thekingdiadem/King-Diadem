@@ -928,7 +928,7 @@ LOST_PAGE_EN = {"label": "Search plan · make a flyer", "url": "/lost?lang=en"}
 _NEAR_ASK = re.compile(r"ใกล้(?:ฉัน|หนู|ผม|เรา|ๆ|ที่สุด|บ้าน)|แถวนี้|อยู่ตรงไหน|ไปที่ไหนได้|หาที่ไหน")
 _PLACE_WORDS = (("hospital", r"โรงพยาบาล|โรงบาล|รพ\.|คลินิก|ห้องฉุกเฉิน"), ("police", r"สถานีตำรวจ|โรงพัก|แจ้งความ"),
                 ("shelter", r"ศูนย์อพยพ|ศูนย์พักพิง|ที่พักพิง|ที่หลบภัย"), ("pharmacy", r"ร้านขายยา|ซื้อยา"),
-                ("fuel", r"ปั๊มน้ำมัน|เติมน้ำมัน"), ("mechanic", r"อู่ซ่อม|อู่รถ|รถเสีย|ยางแตก"))
+                ("fuel", r"ปั๊มน้ำมัน|เติมน้ำมัน"), ("mechanic", r"อู่ซ่อม|อู่รถ|(?:มี|หา)อู่|รถเสีย|ยางแตก"))
 _HEALTH_NOW = re.compile(r"เจ็บหน้าอก|แน่นหน้าอก|หายใจไม่ออก|หมดสติ|ชัก|เลือดออกไม่หยุด|แขนขาอ่อนแรง|ปากเบี้ยว")
 
 
@@ -948,6 +948,13 @@ def nearby(text: str, disaster: dict | None = None, relationship: str | None = N
         want.append("police")
     if _NEAR_ASK.search(text):
         want += [k for k, rx in _PLACE_WORDS if re.search(rx, text)]
+    # รถเสียอยู่ตอนนี้ — ปุ่มอู่ขึ้นเลย ไม่ต้องรอให้พิมพ์ว่า "ใกล้ฉัน" (คนที่ติดกลางแดดไม่ได้คิดคำค้น) · core/roadside.py
+    try:
+        from core.roadside import kind as _road_kind
+        if _road_kind(text):
+            want.append("mechanic")
+    except Exception:  # pragma: no cover
+        pass
     try:
         from ENGINE.map_bridge import near_me_link
     except Exception:  # pragma: no cover

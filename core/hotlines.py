@@ -62,6 +62,9 @@ REGISTRY: dict[str, list[Line]] = {
         Line("1205", "ป.ป.ช.", "National Anti-Corruption Commission", "legal", "nacc.go.th"),
         Line("1584", "กรมการขนส่งทางบก", "Land Transport Department", "info", "dlt.go.th"),
         Line("1586", "กรมทางหลวง", "Highways Department", "info", "doh.go.th"),
+        # รถเสียบนถนนใหญ่ (core/roadside.py) — ชื่อหน้าเว็บของหน่วยงานและข่าวในผลค้นหาตรงกัน (22 ธ.ค. 2569) แต่เปิดหน้าของหน่วยงานเองไม่ได้ และยังไม่ได้โทรทดสอบ
+        Line("1193", "ตำรวจทางหลวง (รถเสียบนทางหลวง)", "Highway Police (breakdowns on highways)", "help", "highway.police.go.th"),
+        Line("1543", "การทางพิเศษฯ (รถเสียบนทางด่วน)", "Expressway Authority (breakdowns on expressways)", "help", "exat.co.th"),
         Line("1362", "กรมอุทยานแห่งชาติฯ (สัตว์ป่า)", "National parks / wildlife", "info", "dnp.go.th"),
         # หนี้ — ปรึกษาฟรี ไม่ต้องจ่ายใครให้ "ช่วยแก้หนี้"
         Line("1213", "ศูนย์คุ้มครองผู้ใช้บริการทางการเงิน (ธปท.)", "Bank of Thailand financial consumer protection", "debt", "bot.or.th"),
