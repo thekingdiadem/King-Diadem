@@ -2687,6 +2687,9 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
     # ประวัติแชตมาจาก client — เดิมส่งต่อให้ LLM ทั้งหมดโดยไม่ตัด: ข้อความเดียวพ่วงประวัติหลาย MB
     # (ข้ามเพดาน 4000 ตัวอักษรของ input และเผาโควตา API) · เก็บ 8 รอบล่าสุด รอบละไม่เกิน 2000 ตัวอักษร
     history = _clean_history(data.get("history"))
+    # เขตเวลาของเครื่องผู้ใช้ (นาทีจาก UTC) — ใช้บอกเวลาและเทียบกำหนดวัน ไม่บันทึก (core/now.py)
+    from core import now as _now
+    _now.set_offset(data.get("tz"))
 
     if record_question: record_question()
 
@@ -3399,7 +3402,9 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
         try:
             from core.two_sides import llm_hint as _ts_hint
             from core.user_rhythm import llm_hint as _ur_hint
-            for _h in (_ts_hint(user_input, k_assess, _sides_off_topics()), _ur_hint(user_input, history)):
+            from core.glance import llm_hint as _gl_hint      # มองปราดเดียว ชั่ง เก็บเฉพาะที่ควรเก็บ (วิธีคิดของเจ้าของโปรเจกต์)
+            # เดิมไม่มีจุดไหนบอก AI ว่าวันนี้วันอะไร กี่โมง (core/now.py)
+            for _h in (_now.llm_note(), _gl_hint(user_input), _ts_hint(user_input, k_assess, _sides_off_topics()), _ur_hint(user_input, history)):
                 if _h:
                     effective += "\n\n" + _h
         except Exception as e:
@@ -3442,6 +3447,8 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
             bool(k_assess.get("crisis")) or _sk(k_assess) in ("crisis", "danger")
             or (k_assess.get("text_risk") or 0) >= 85 or prior_kind == "self_harm"
             or (bool(fu) and fu[1] in ("yes", "door"))) and os.getenv("KD_FAST_PATH", "1") != "0"
+        # ถามเวลา/วันที่ล้วนๆ: นาฬิกาตอบได้แน่นอนกว่า AI
+        fast_path = fast_path or bool(kernel_compose and not prior_kind and _now.reply(user_input))
     except Exception as e:
         print(f"⚠ fast path: {type(e).__name__}")
 

@@ -817,6 +817,10 @@ _KNOWN_NOTE = re.compile(
     r"ยังไม่ผ่าน|ผ่าน:|ทางหนี|สาเหตุ|ความเสี่ยง|โหมด|คุยต่อเนื่อง|ข้อความล่าสุดที่ต้องตอบ|บริบท|ภาษาผู้ใช้|MEMORY)[^\[\]\n]{0,300}\]")
 
 
+# โน้ตที่ยาวหลายบรรทัด (core/two_sides · user_rhythm · now · glance) — โมเดลเคยพิมพ์บริบทกลับมาให้ผู้ใช้เห็น
+_LONG_NOTE = re.compile(r"[ \t]*\[(?:คำถามนี้คือการตัดสินใจ|จังหวะการพิมพ์|เวลาของผู้ใช้ตอนนี้|วิธีมองก่อนตอบ)[^\[\]]*\]")
+
+
 def strip_notes(text):
     if not isinstance(text, str) or "[" not in text:
         return text
@@ -1024,7 +1028,7 @@ def scrub_internal(text):
     if not isinstance(text, str):
         return text
     if "[" in text:
-        text = _KNOWN_NOTE.sub("", text)
+        text = _LONG_NOTE.sub("", _KNOWN_NOTE.sub("", text))
     if not _INTERNAL_TOKENS.search(text):
         return text.strip()
     kept = [ln for ln in text.split("\n") if not _INTERNAL_TOKENS.search(ln)]

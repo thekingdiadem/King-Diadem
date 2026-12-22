@@ -278,6 +278,7 @@ async function askLyla(){
         input: situation + (paths.length ? '\n\nตัวเลือก:\n' + paths.map(function(p,i){return String.fromCharCode(65+i)+'. '+p;}).join('\n') : ''),
         route: _route,
         voice_mode: 'lyla',
+        tz: -new Date().getTimezoneOffset(),
         context: { ask_page: true, paths: paths }
       })
     });

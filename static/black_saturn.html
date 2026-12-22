@@ -269,7 +269,7 @@ input[type=range]{flex:1;accent-color:var(--gold)}
       }).catch(function(){}).then(function(){ if(on) setTimeout(poll, 350); });
     })();
     fetch('/run', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ input: text, rid: id }) })
+                    body: JSON.stringify({ input: text, rid: id, tz: -new Date().getTimezoneOffset() }) })
       .then(function(r){ return r.json().then(function(j){ if(!r.ok) throw new Error(j.error || 'ส่งไม่สำเร็จ'); return j; }); })
       .then(function(d){
         var ans = String(d.ai_response || d.message || '');

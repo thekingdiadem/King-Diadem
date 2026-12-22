@@ -3099,6 +3099,7 @@ async function send(textArg){
     setTimeout(function(){ if(!th.parentNode) return; var p = document.createElement('p'); p.className = 'wait-note'; p.setAttribute('role', 'status'); p.textContent = _t(w[1]); th.appendChild(p); scrollBottom(); }, w[0]); });
   var rid = Live.id();
   var body = { input:text, route:Route, voice_mode:mode, persona_ui:Persona, voice_hint:voiceHint(mode), history:history, rid:rid,
+    tz: -new Date().getTimezoneOffset(),   /* เขตเวลา (นาทีจาก UTC) ให้คำตอบรู้วันเวลาจริงของผู้ใช้ · core/now.py */
     context: Object.assign({ client_voice:mode, tone_notes:voiceHint(mode), route_ui:Route }, state) };
   var cell = GeoShare.get(); if(cell) body.cell = cell;
   var stopLive = Live.watch(rid, th);
