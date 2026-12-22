@@ -103,3 +103,9 @@ def test_system_page_shows_the_poster_as_a_picture_card_on_top():
         total += len(raw)
     assert (ROOT / "static/scenes/poster-640.webp").stat().st_size < 120_000   # มือถือโหลดไฟล์เล็ก
     assert ".sys-poster{" in SCENE_CSS
+
+
+def test_falling_drop_is_smaller_but_still_lands_on_the_same_spot():
+    """เจ้าของโปรเจกต์: "หยดน้ำขอเล็กกว่านี้หน่อย" — ย่อเฉพาะรูปหยด จากโคนหยด เส้นทางตกและจังหวะคงเดิม"""
+    assert ".sc-fall svg{transform:scale(.68);transform-origin:50% 100%}" in SCENE_CSS
+    assert "45.5%{transform:translateY(129px)" in SCENE_CSS
