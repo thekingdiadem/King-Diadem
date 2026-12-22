@@ -124,6 +124,8 @@ def _pack(lang, subject, a="", b="", action=True, context=""):
     subject, a, b = _clean(subject), _clean(a), _clean(b)
     if lang == "th" and re.search(r"(?:ฤกษ์|ดวง|ผล|ข่าว)ไม่$", subject):      # "เพราะฤกษ์ไม่ดีไหม": คำว่าดีเป็นของเรื่องที่เล่า
         subject += "ดี"
+    if lang == "th":                 # "เข้ากะดึกวันละ 300 เอาดีไหม": คำกริยาลอยท้ายไม่ใช่ส่วนของเรื่อง
+        subject = re.sub(r"(?<=[^\s]{5})\s(?:เอา|ทำ|ไป|รับ|ซื้อ|ลง|ให้)$", "", subject)
     if len(subject) < 2 and not (a and b):
         return None
     return {"lang": lang, "subject": subject, "a": a, "b": b, "action": action, "context": _clean(context)}
@@ -246,15 +248,19 @@ SURE = frozenset({"illegal", "unfair", "done", "others_money", "all_in", "sign",
                   "release", "app_date", "stay_for_kids", "ab_pension", "ab_pawn_sell", "own_name", "give_back", "medical",
                   "bribe", "copyright", "prenup", "pet_op", "surrender", "mortgage_home", "pawn", "preorder", "warranty", "lend_money", "take_down", "apply_job", "ab_talk_first", "retire_fund", "stop_support", "cancel_deal", "follow_up",
                   "look", "sell_credit", "ghostwrite", "move_in", "decline", "pet_care", "spend", "ab_repair", "ab_jobs", "ab_first",
-                  "postpone", "leave_group", "skip_event", "share_home", "ab_put_money"})
+                  "postpone", "leave_group", "skip_event", "share_home", "ab_put_money", "take_over", "no_notice", "borrow_invest",
+                  "counter_offer", "entrust", "payoff", "rent_out", "job_offer", "ab_time",
+                  "id_lend", "elder_join", "hobby", "return_item", "physical", "change_major", "payback", "gig", "privacy", "use_reserve", "favor", "subscribe", "credit_card", "take_along"})
 # เจาะจงกว่ารูปแบบกลางของ two_sides_cards.SHAPES แต่ยังต้องบอกว่าไม่มีข้อมูลเฉพาะเรื่อง
 SPECIFIC = frozenset({"kid_device", "kid_quits", "friends", "intervene"})
 # รูปแบบที่กว้าง: จุดที่มองข้ามกับก้าวแรกใช้ของ "เรื่อง" นั้น (decision_facts.AREAS) คำถามคนละเรื่องจะได้ไม่ได้ข้อความเดียวกัน
-BROAD = frozenset({"other", "begin", "accept", "own", "let", "switch", "stop_doing", "continue", "go_do", "habit", "ab_other", "ab_now_wait", "ab_work_change", "move", "ask_for"})
+BROAD = frozenset({"other", "worth_it", "with_person", "begin", "accept", "own", "let", "switch", "stop_doing", "continue", "go_do", "habit", "ab_other", "ab_now_wait", "ab_work_change", "move", "ask_for"})
 # ข้อเท็จจริงที่ชนะการ์ดรายเรื่อง: ผิดกฎหมาย ใช้เงินคนอื่น แอบทำ ทุ่มหมดตัว
-_OVERRIDE = ("illegal", "bribe", "copyright", "others_money", "job_fee", "kids_conflict", "unfair")
+_OVERRIDE = ("illegal", "id_lend", "borrow_invest", "bribe", "copyright", "others_money", "job_fee", "kids_conflict", "unfair")
+# ตรงเรื่องกว่าการ์ดที่จับคำใกล้เคียงได้ ("รับข้อเสนอให้อยู่ต่อ" ไม่ใช่ "ลาออกดีไหม")
+_BEATS_CARD = ("counter_offer", "job_offer", "retire_fund", "use_reserve")
 # ค้นได้ทั้งข้อความ เพราะเป็นสิ่งที่เปลี่ยนคำตอบไม่ว่าจะอยู่ท่อนไหน
-_ANYWHERE = frozenset({"illegal", "others_money", "job_fee", "kids_conflict", "stranger_deal", "all_in", "belief", "lottery", "betting", "pet_goodbye", "medical", "bribe", "copyright", "prenup", "pet_op"})
+_ANYWHERE = frozenset({"illegal", "others_money", "job_fee", "kids_conflict", "stranger_deal", "all_in", "belief", "lottery", "betting", "pet_goodbye", "medical", "bribe", "copyright", "prenup", "pet_op", "borrow_invest", "use_reserve", "id_lend", "elder_join"})
 # เรื่องที่รูปแบบกลางตอบแล้วอาจอันตราย: ของกิน อาวุธ สารเสพติด เพศ เด็กทารก ภัยรอบตัว · ปล่อยให้คำตอบเดิมของระบบทำงาน
 _NOT_HERE = re.compile(
     r"ปืน|อาวุธ|ระเบิด|กัญชา|กระท่อม|เสพ|ยาไอซ์|เซ็กซ์|มีอะไรกับ|นอนกับ|ถุงยาง|ทารก|แรกเกิด|ลูก[^\n]{0,8}\d+\s?(?:เดือน|วัน)|ให้นม|กินนม|นมแม่|น้ำท่วม|ลุยน้ำ|ฝ่าน้ำ|ฝ่าฝน|น้ำป่า|ง่วง|ไฟไหม้|ไฟดูด|แก๊สรั่ว|พายุ"
@@ -267,7 +273,7 @@ _MAYBE_LIFE = re.compile(
 
 
 # "ไปสมัครฟิตเนส" "ไปบอกเขา": การกระทำจริงคือคำที่ตามหลัง "ไป"
-_GO_AND = re.compile(r"^(?:ไป|มา)(?=สมัคร|เรียน|ซื้อ|ขอ(?!ง|น)|บอก|คุย|ถาม|เซ็น|กู้|ฟ้อง|เป็น|รับ|ง้อ|ทวง|ลง(?:ทุน|เรียน|คอร์ส))")
+_GO_AND = re.compile(r"^(?:ไป|มา)(?=เป็น|ช่วย|ถ่าย|สมัคร|เรียน|ซื้อ|ขอ(?!ง|น)|บอก|คุย|ถาม|เซ็น|กู้|ฟ้อง|เป็น|รับ|ง้อ|ทวง|ลง(?:ทุน|เรียน|คอร์ส))")
 
 
 _THING = re.compile(r"นี้|ตัว|อัน|รุ่น|ยี่ห้อ|แบรนด์|ร้าน|ครีม|สบู่|หนัง|เคส|มือถือ|หลักสูตร|คอร์ส|โรงเรียน|มหาลัย|คณะ|ที่พัก|โรงแรม|แอป|[A-Za-z]{3,}", _I)
@@ -291,7 +297,28 @@ def done(text: str) -> bool:
     return not (r and r["action"] and not _DONE.search(r["subject"]) and not re.match(r"(?:คิดว่า|ใช้|ซื้อ)", r["subject"]))
 
 
+# อีกทางหนึ่งคือ "ไม่ทำ" → ยังเป็นคำถามเรื่องเดียว ("ลาออกหรือทนต่อดี")
+NOT_DOING = re.compile(r"^(?:ไม่|รอ|ทน|อยู่(?:ต่อ|ที่เดิม|เฉย)|ทำ(?:งาน)?(?:ที่เดิม)?ต่อ|เช่าต่อ|พอแค่|ใช้(?:ของ|คัน|เครื่อง|อัน)เดิม|เก็บเงิน(?:ไว้|ก่อน)?$|เก็บไว้|ซ่อม|เหมือนเดิม|ต่อ$|ถือ)"
+                       r"|^(?:not|don'?t|wait|stay|keep|hold|leave it|repair|fix|do nothing|stick)\b", _I)
+_PAID_WORK = re.compile(r"เงินเดือน|ค่ากะ|กะดึก|ค่าแรง|ชวน(?:กลับ)?ไปทำ(?:งาน)?|\b(?:night shift|salary|pay rise|old (?:boss|job|company)|job offer)\b", _I)
+_TAKE_IT = re.compile(r"(?:กลับ(?:ไป)?|เอา|รับ|ไป|ทำ|ตกลง)$|เข้ากะ|รับกะ|(?:กลับไป)ทำ(?:ที่)?|(?:take it|go back|accept(?: it)?|say yes|take the (?:night|job|offer|shift)\w*|work (?:the )?night)", _I)
+
+
+_WORTH = re.compile(r"คุ้ม(?:ค่า)?" + _P + r"|\bworth\b", _I)
+
+
 def kind(text: str, r: dict | None = None) -> str | None:
+    """รูปแบบของคำถามนี้ · ไม่ตรงแบบไหน = แบบกลาง ซึ่งแยกอีกชั้นว่าถามเรื่องคุ้มไหม เกี่ยวกับคน หรือเรื่องของตัวเอง"""
+    r = r or read(text)
+    k = _kind(text, r)
+    if k != "other" or not r:
+        return k
+    if _WORTH.search(norm(text)):
+        return "worth_it"
+    return "with_person" if df.about_someone(r["subject"]) else k
+
+
+def _kind(text: str, r: dict | None = None) -> str | None:
     r = r or read(text)
     t = norm(text)
     if not r or _NOT_HERE.search(t) or _MAYBE_LIFE.search(r["subject"]):
@@ -306,6 +333,11 @@ def kind(text: str, r: dict | None = None) -> str | None:
         k = next((row[0] for row in _KINDS if row[0] not in _ANYWHERE and row[col].match(c)), None)
         if k:
             return k
+    if r["a"] and r["b"] and not (NOT_DOING.search(r["a"]) and NOT_DOING.search(r["b"])):
+        one = r["b"] if NOT_DOING.search(r["a"]) else r["a"] if NOT_DOING.search(r["b"]) else ""      # "ปล่อยเช่าหรือเก็บไว้": มีเรื่องให้ทำเรื่องเดียว
+        k = next((row[0] for row in _KINDS if row[0] not in BROAD and row[0] not in _ANYWHERE and row[col].match(one)), None) if one else None
+        if k:
+            return k
     if r["a"] and r["b"]:
         if _KIND_RX["give_back"][col - 1].match(r["a"]):
             return "give_back"
@@ -313,6 +345,14 @@ def kind(text: str, r: dict | None = None) -> str | None:
             if (one.search(r["a"]) and two.search(r["b"])) or (one.search(r["b"]) and two.search(r["a"])):
                 return k
         return "ab_other"
+    if col == 1 and len(s) <= 5 and r["context"]:      # "แฟนให้เลิกเล่นเกม เลิกดีไหม" "เพื่อนชวนไปเป็นนายแบบ ไปดีไหม": เรื่องอยู่ในท่อนก่อนหน้า
+        for c in reversed(_clauses(r["context"])):
+            c = _GO_AND.sub("", re.sub(r"^[^\n]{0,24}?(?:ชวน|ขอให้|อยากให้|บอกให้|ให้|ขอ)", "", c))
+            k = next((row[0] for row in _KINDS if row[0] not in BROAD and row[0] not in _ANYWHERE and row[col].match(c)), None)
+            if k:
+                return k
+    if _PAID_WORK.search(t) and _TAKE_IT.match(s):      # "เงินเดือนเพิ่ม 8,000 กลับดีไหม": คำที่ถามมีคำเดียว เรื่องอยู่ในสิ่งที่เล่า
+        return "job_offer"
     if not r["action"]:
         k = next((row[0] for row in _KINDS if row[0] not in _ANYWHERE and row[0] not in BROAD and row[col].match(s)), None)
         if k:
@@ -325,7 +365,7 @@ def kind(text: str, r: dict | None = None) -> str | None:
 
 
 # เหตุที่ผู้ใช้พูดเองว่าไม่อยาก/ไม่ชอบ/ไม่พร้อม = จุดที่เขามองข้ามอยู่ตรงหน้า
-_RELUCT_TH = re.compile(r"(?:ทั้งที่|ทั้งๆ ที่|ทั้งๆที่|แต่)\s?(?:ผม|ฉัน|หนู|เรา|ใจ|จริงๆ)?\s?((?:ก็)?(?:ยัง)?ไม่(?:ค่อย)?(?:อยาก|ชอบ|พร้อม|รัก|ถนัด|เคย|มั่นใจ|มีเวลา|มีเงิน|ไหว)[^\n?？,]{0,40}|เกลียด[^\n?？,]{1,30})")
+_RELUCT_TH = re.compile(r"(?:(?<=[ก-๙])\s(?=ไม่อยาก|ไม่ชอบ|กลัว)|ทั้งที่|ทั้งๆ ที่|ทั้งๆที่|แต่)\s?(?:ผม|ฉัน|หนู|เรา|ใจ|จริงๆ)?\s?((?:ก็)?(?:ยัง)?ไม่(?:ค่อย)?(?:อยาก|ชอบ|พร้อม|รัก|ถนัด|เคย|มั่นใจ|มีเวลา|มีเงิน|ไหว)[^\n?？,]{0,40}|(?:เกลียด|กลัว)[^\n?？,]{1,30})")
 _RELUCT_EN = re.compile(r"\b(?:even though|although|but)\s+(i (?:really )?(?:don'?t|do not|can'?t|hate|never|am not|'m not)[^\n?!.,;]{2,60})", _I)
 
 
@@ -361,7 +401,7 @@ def general(text: str, only=None) -> dict | None:
 
 def override(text: str) -> dict | None:
     """ข้อเท็จจริงในคำถามที่การ์ดรายเรื่องไม่รู้ (ผิดกฎหมาย เงินคนอื่น ต้องจ่ายก่อนได้งาน คู่ไม่ตรงกันเรื่องลูก)"""
-    return general(text, _OVERRIDE)
+    return general(text, _OVERRIDE + _BEATS_CARD)
 
 
 # ยกคำของผู้ใช้มาเฉพาะเมื่อตัดได้ครบวลี — ตัดไม่ขาดหรือขาดกลางคำ ไม่ยกดีกว่า
@@ -381,6 +421,9 @@ def _fill(k: str, lang: str, lead: str, a: str = "", b: str = "") -> dict:
     return dict(zip(("verdict", "good", "bad", "missed", "first"), (x.replace("{a}", a).replace("{b}", b) for x in row)), key=k, lang=lang, lead=lead, sure=k in SURE)
 
 
+_BIG_DAY = re.compile(r"สัมภาษณ์|ก่อนงาน|วันแต่ง|รับปริญญา|ถ่ายรูปบัตร|\b(?:interview|before (?:my|the|our)|wedding day|graduation)\b", _I)
+
+
 def _card(text: str, r: dict, k: str) -> dict:
     th = r["lang"] == "th"
     a, b = _short(r["a"], 26), _short(r["b"], 26)
@@ -394,13 +437,15 @@ def _card(text: str, r: dict, k: str) -> dict:
     else:
         lead = f"“{r['subject']}”" if quotable(r["subject"], th) else ""
     c = _fill(k, r["lang"], lead, a, b)
-    spot = df.area(r["subject"]) if k in BROAD else None
+    spot = df.area(r["subject"]) if k in BROAD and k not in ("worth_it", "with_person") else None
     if spot:
         c["missed"], c["first"] = spot
+    if k == "look" and _BIG_DAY.search(norm(text)):
+        c["verdict"] = "ยังไม่ควรทำก่อนวันสำคัญ ทำหลังวันนั้น หรือเผื่อสองสัปดาห์ไว้แก้" if th else "Not right before the big day. Do it after, or leave two weeks to fix it."
     why = reluctance(text)
     if why and k not in _OVERRIDE and k not in ("quality",):
-        c["missed"] = (f"คุณบอกเองว่า “{why}” ข้อนี้มักเป็นเหตุให้เลิกกลางทาง ถ้ายังแก้ไม่ได้ ให้ตอบข้อนี้ก่อน" if th
-                       else f"You said it yourself: “{why}”. If that isn't solved first, it's often what makes people stop halfway.")
+        c["missed"] = (f"คุณบอกเองว่า “{why}” ข้อนี้ไม่หายไปเอง คิดก่อนว่าจะรับมืออย่างไร" if th
+                       else f"You said it yourself: “{why}”. It won't go away by itself, so plan for it first.")
     return c
 
 

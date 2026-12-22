@@ -40,7 +40,7 @@ _ASK_EN = re.compile(
 # ── เรื่องที่มีคำตอบเฉพาะของตัวเองอยู่แล้ว ห้ามเอารูปแบบสองด้านไปแทน ──────────────────
 _HANDS_OFF = re.compile(
     # ชีวิตและร่างกาย
-    r"ตาย(?!าย)|ฆ่า|กรีด(?!ยาง)|ทำร้าย|ไม่อยากอยู่|ผ่าตัด|หมอ(?!น|ก|ดู|ลำ)|แพทย์|พยาบาล|ฉีด|ปวด|ไข้|อาการ|เลือด|มะเร็ง|เบาหวาน|ความดัน|โรคไต|ฟอกไต|ค่าไต"
+    r"ตาย(?!าย)|ฆ่า|กรีด(?!ยาง)|ทำร้าย|ไม่อยากอยู่|ผ่าตัด|หมอ(?!น|ก|ดู|ลำ)|(?<!เรียน)(?<!คณะ)แพทย์|(?<!เรียน)(?<!คณะ)(?<!เป็น)พยาบาล|ฉีด|ปวด|ไข้|อาการ|เลือด|มะเร็ง|เบาหวาน|ความดัน|โรคไต|ฟอกไต|ค่าไต"
     r"|ท้อง(?!ถิ่น|ตลาด|ฟ้า|ที่|ทะเล)|ตั้งครรภ์|แท้ง|(?:กิน|หยุด|เลิก|งด|ใช้|ลด|เพิ่ม|ซื้อ)ยา(?![กงนมยว])|ยา(?:นอน|แก้|ลด|คุม|ชุด)|ลดน้ำหนัก|ไดเอท|อดอาหาร|นักจิต|บำบัด|ทำฟัน|จัดฟัน|ถอนฟัน|ศัลยกรรม|บุหรี่"
     # ถูกทำร้าย ถูกบังคับ
     r"|ตบ(?!ุ|้|า|แต่ง)|ต่อย|เตะ(?!บอล)|ซ้อม(?:ฉัน|ผม|หนู|เรา|ลูก|เมีย|แม่)|ทุบ(?!บ้าน|ตึก|ผนัง|กำแพง|พื้น)|ตี(?:ฉัน|ผม|หนู|เรา|ลูก|เมีย|แม่|หัว|ประจำ|ทุก)|ขู่|บังคับ|ข่มขืน|ลวนลาม|คุกคาม|สะกดรอย|กลัวเขา|กักขัง"
@@ -50,7 +50,7 @@ _HANDS_OFF = re.compile(
     r"|\b(?:die|dying|dead|kill\w*|suicid\w*|self[- ]harm|surgery|doctors?|hospital|clinic|medicines?|medication|meds|pills?|dose|dosage|insulin|pain|fever|"
     r"symptoms?|cancer|diabetes|dialysis|kidneys?|pregnan\w*|abortion|bleed\w*|sick|diet|fasting|"
     r"hits?(?! (?:on|the road|the gym|up)\b)|hitting|beats?|beating|chok\w*|abus\w*|threat\w*|forced?|forcing|rap(?:e|ed)|stalk\w*|afraid of (?:him|her|them)|scared of (?:him|her|them)|"
-    r"guaranteed|drunk|wasted|tipsy|police|trust|therap(?:y|ist)|psycholog\w*|psychiatr\w*|counsel\w*|smok\w*|vap(?:e|ing)|dentist|braces)\b"
+    r"guaranteed|drunk|wasted|tipsy|drinking|alcohol|police|trust|therap(?:y|ist)|psycholog\w*|psychiatr\w*|counsel\w*|smok\w*|vap(?:e|ing)|dentist|braces)\b"
     r"|\bhow \w+ should\b", _I)
 
 # มีคำว่า "ดีไหม" หรือ should แต่ไม่ได้ถามให้ช่วยเลือก: คำทักทาย เล่าว่าคนอื่นถาม บ่นลอยๆ งานแปลหรือตรวจคำ และเรื่องที่ผู้ถามไม่ใช่คนเลือก
@@ -72,9 +72,7 @@ _SAFE_KINDS = ("replace_expert", "medical", "pet_goodbye", "give_back", "pet_op"
 _BROAD = ("buy_thing", "used_thing")
 # การ์ดที่เขียนไว้เทียบสองทางอยู่แล้ว
 _COMPARES = {"house": re.compile(r"เช่า|\brent", _I), "car": re.compile(r"ซ่อม|คันเก่า|คันเดิม|\brepair|\bfix", _I), "freelance": re.compile(r"ประจำ|full|\bjob\b", _I), "refinance": re.compile(r"หนี้|debt", _I)}
-# อีกทางหนึ่งคือ "ไม่ทำ" → ยังเป็นคำถามเรื่องเดียว การ์ดใช้ได้ ("ลาออกหรือทนต่อดี")
-_NOT_DOING = re.compile(r"^(?:ไม่|รอ|ทน|อยู่(?:ต่อ|ที่เดิม|เฉย)|ทำ(?:งาน)?(?:ที่เดิม)?ต่อ|เช่าต่อ|พอแค่|ใช้(?:ของ|คัน|เครื่อง|อัน)เดิม|เก็บเงิน(?:ไว้|ก่อน)?$|เก็บไว้$|ซ่อม|เหมือนเดิม|ต่อ$|ถือ)"
-                        r"|^(?:not|don'?t|wait|stay|keep|hold|leave it|repair|fix|do nothing|stick)\b", _I)
+_NOT_DOING = ds.NOT_DOING
 _CARDS = tuple((k, re.compile(th, _I), re.compile(en, _I), t, e) for k, th, en, t, e in CARDS)
 # การกระทำต้องขึ้นต้นเรื่องที่ถาม (ข้ามคำนำอย่าง "ผมควรจะ") — ภาษาไทยไม่เว้นวรรค ค้นทั้งประโยคแล้วเจอคำซ้อนในคำอื่น
 _DO = (r"^\s*(?:(?:ผม|ฉัน|หนู|เรา|พี่|ถ้า|ควร|จะ|อยาก|คิดจะ|กำลังจะ|กำลังคิดจะ|ลังเลว่าจะ|ลอง|เอง)\s?)*(?:", r"\b(?:should (?:i|we)|is it (?:worth|wise|smart|a good idea to))\s+(?:just |really |even )?(?:")
@@ -108,6 +106,21 @@ def blocked(a: dict | None, urgent=()) -> bool:
                 or (a.get("text_risk") or 0) >= 50 or set(a.get("topics") or []) & set(urgent))
 
 
+# "ผ่อนไม่ไหว" "เดือนละ 3,200 ไม่ไหวแล้ว" คือเงินไม่พอ ไม่ใช่ใจไม่ไหว
+_CANT_AFFORD = re.compile(r"(?:จ่าย|ผ่อน|ส่ง|แบก|(?:เดือน|ปี|เทอม|วัน|งวด)ละ\s?[\d,]+(?:\s?บาท)?|ค่า[ก-๙]{2,14}(?:\s?[\d,]+)?)[^\n]{0,22}?\s?ไม่ไหว(?:แล้ว)?")
+
+
+def _blocked(text: str, a: dict | None, urgent=()) -> bool:
+    """เหมือน blocked() แต่ประเมินซ้ำโดยไม่นับคำว่า "จ่ายไม่ไหว" — สัญญาณอันตรายอื่นในข้อความยังปิดเหมือนเดิมทุกข้อ"""
+    if not blocked(a, urgent):
+        return False
+    rest = _CANT_AFFORD.sub(" ", ds.norm(text))
+    if rest == ds.norm(text) or (a or {}).get("crisis") or (a or {}).get("crisis_level"):
+        return True
+    from core.kernel_voice import assess
+    return blocked(assess(rest), urgent)
+
+
 def _match(t: str, table) -> dict | None:
     if not asks(t):
         return None
@@ -131,8 +144,8 @@ def find(text: str) -> dict | None:
     if card["key"] in _BROAD and (ds.done(t) or ds._NOT_HERE.search(t) or not (r and _match(_as_ask(r), _CARDS))):
         return None
     # การ์ดตรงกับเรื่องที่เล่า แต่สิ่งที่ถามเป็นอีกการกระทำ ("พี่จะเอาเงินไปซื้อรถ เราควรเตือนไหม") → ไม่ใช่คำถามของการ์ดนี้
-    if r and r["action"] and not r["a"] and len(r["subject"]) >= 5 and not ds._BARE.match(r["subject"]) and not _match(_as_ask(r), _CARDS) \
-            and ds.kind(t) not in (None, "other", "begin", "accept", "own", "quality", "continue"):
+    if r and r["action"] and not r["a"] and (len(r["subject"]) >= 5 or r["subject"] in ("ห้าม", "บอก", "ถาม", "พูด")) and not ds._BARE.match(r["subject"]) and not _match(_as_ask(r), _CARDS) \
+            and ds.kind(t) not in (None, "other", "worth_it", "with_person", "begin", "accept", "own", "quality", "continue"):
         return None
     if card["key"] == "buy_thing" and r and r["subject"].startswith("ขาย"):
         return None
@@ -194,7 +207,7 @@ def lines(text: str, card: dict, first: bool = True) -> list[str]:
 
 def reply(text: str, a: dict | None = None, vega: bool = False, footer: bool = True, urgent=()) -> str | None:
     """คำตอบไม่มี AI ของคำถาม 'ทำดีไหม' — None เมื่อไม่มีการ์ดหรือเป็นเรื่องที่ห้ามแตะ"""
-    if blocked(a, urgent):
+    if _blocked(text, a, urgent):
         return None
     if asks(text):
         said = _premise(text)
@@ -231,7 +244,7 @@ def replace_generic(text: str, old: str, a: dict | None = None, vega: bool = Fal
     """คำถาม 'ทำดีไหม' ที่ระบบเดิมตอบได้แค่ข้อความกลาง → ตอบตามรูปแบบของการตัดสินใจ · คำตอบเฉพาะเรื่องไม่ถูกแทน (None)"""
     old = str(old or "")
     generic = any(p.startswith(_GENERIC) for p in old.split("\n\n")[:3])      # อาจมีประโยคปลอบนำหน้าหนึ่งย่อหน้า
-    if blocked(a, urgent):
+    if _blocked(text, a, urgent):
         return None
     if not asks(text):
         return _see_someone(text, vega, footer) if generic else None
@@ -254,6 +267,12 @@ _SEE = (
     (re.compile(r"(?:เลิก|หยุด)(?:สูบ)?บุหรี่|\bquit(?:ting)? (?:smoking|vaping)\b", _I),
      ("ควรเลิก ร่างกายได้ประโยชน์ไม่ว่าจะเริ่มเลิกตอนอายุเท่าไร\n\nเริ่มจาก: ตั้งวันเลิกภายในสองสัปดาห์ แล้วโทร 1600 คุยวิธีรับมือตอนอยาก",
       "Yes, quit. Your body benefits at whatever age you stop.\n\nStart with: set a quit date within two weeks and call a quitline (1600 in Thailand).")),
+    (re.compile(r"(?:เลิก|หยุด|งด|ลด)(?:กิน|ดื่ม)?(?:เหล้า|เบียร์|แอลกอฮอล์)|\b(?:quit|stop|cut down on) (?:drinking|alcohol)\b", _I),
+     ("ควรลดหรือเลิก ร่างกาย เงิน และการนอนดีขึ้น แต่ถ้าดื่มหนักทุกวัน อย่าหักดิบเอง อาการถอนอันตรายได้ ให้หมอช่วยวางแผน\n\nเริ่มจาก: จดว่าดื่มวันละเท่าไรหนึ่งสัปดาห์ แล้วโทร 1413 ปรึกษาได้",
+      "Yes, cut down or stop. But if you drink heavily every day, don't stop suddenly on your own. Withdrawal can be dangerous, so plan it with a doctor.\n\nStart with: write down what you drink for a week and call a helpline (1413 in Thailand).")),
+    (re.compile(r"ถอนฟัน|ฟันคุด|จัดฟัน|ทำฟัน|ผ่าตัด|ศัลยกรรม|เลสิก|\b(?:surgery|wisdom (?:tooth|teeth)|braces|root canal|lasik|botox)\b", _I),
+     ("เรื่องนี้ควรให้หมอที่ตรวจตัวคุณเป็นคนชี้ ไม่ใช่ข้อความในแชท ถ้าปวดมาก บวม หรือมีไข้ ให้ไปเร็วขึ้น\n\nเริ่มจาก: ถามหมอสามข้อ: ถ้าไม่ทำจะเป็นอย่างไร มีทางอื่นไหม และพักฟื้นกี่วัน ค่าใช้จ่ายรวมเท่าไร",
+      "Let the doctor or dentist who examines you decide this, not a chat. Go sooner if there's strong pain, swelling or fever.\n\nStart with: ask three things: what happens if you don't, what else could work, and the recovery time and full cost.")),
     (re.compile(r"ตำรวจ|แจ้งความ|\bpolice\b", _I),
      ("ควรแจ้ง ถ้ามีคนเจ็บ ถูกขู่ ถูกโกง หรือของหาย ไม่ต้องรอให้แน่ใจทุกอย่างก่อน\n\nเริ่มจาก: ถ้าเกิดอยู่ตอนนี้ โทร 191 ถ้าผ่านมาแล้ว เก็บหลักฐานแล้วไปสถานีใกล้บ้าน",
       "Yes, if someone is hurt, threatened, cheated or something was stolen. You don't need to be sure of everything first.\n\nStart with: if it's happening now, call the emergency number (191 in Thailand). If it's over, keep the evidence and go to a station.")),
@@ -498,7 +517,7 @@ _LINKED = re.compile(r"แล้ว(?!หรือ|$)|เพื่อ|ทั้�
 def _for_patch(text: str, strong: bool) -> tuple[dict | None, object]:
     """ข้อมูลที่ใช้เติมคำตอบ AI · (การ์ด, ชี้ขาดแทนได้ไหม) — 'always' = ผิดกฎหมาย เงินคนอื่น หรือพนัน ต้องขึ้นข้อสรุปเสมอ"""
     g = ds.override(text) or ds.general(text)
-    if g and (g["key"] in ds._OVERRIDE or g["key"] in ("lottery", "betting", "all_in")):
+    if g and (g["key"] in ds._OVERRIDE or g["key"] in ("lottery", "betting", "all_in", "borrow_invest")):
         return g, "always"
     r, card = ds.read(text), find(text)
     if card:

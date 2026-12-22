@@ -242,7 +242,7 @@ AREAS = (
     ("look", r"ผม(?=สั้น|ยาว|สี|หน้าม้า|หยิก|ตรง)|หน้าม้า|ย้อมผม|เล็บ|แต่งหน้า|เสื้อผ้า|ใส่ชุด|หนวด|เครา", r"\b(?:hair|bangs|nails|make ?up|beard|outfit|dress|dye)\b",
      ("รูปในเน็ตจัดแสงและจัดทรงแล้ว วันธรรมดาคุณต้องดูแลเอง", "ลองแบบชั่วคราวหรือใช้แอปดูก่อน และเผื่อเวลาแก้ก่อนวันสำคัญ"),
      ("Photos are styled and lit. On ordinary days the upkeep is yours.", "Try a temporary version first, and leave time to fix it before a big day.")),
-    ("child", r"ลูก(?!ค้า|น้อง|จ้าง|หนี้|บอล|เล่น)|หลาน|เด็ก", r"\b(?:kids?|child|children|son|daughter|baby|toddler|teen\w*|year[- ]old)\b",
+    ("child", r"ลูก(?!ค้า|น้อง|จ้าง|หนี้|บอล|เล่น)|หลาน|เด็ก", r"\b(?:kids?|child|children|son|daughter|baby|toddler|teen\w*|year[- ]old)\b(?!'s)",
      ("เด็กมักไม่พูดตรงๆ ว่าไม่ไหว แต่จะเห็นจากการนอน การกิน และอารมณ์", "ถามเขาก่อนว่าคิดอย่างไร แล้วลองช่วงสั้นๆ ที่มีวันจบ"),
      ("Children rarely say they're struggling. It shows in sleep, food and mood.", "Ask what they think, then try a short period with an end date.")),
     ("elder", r"(?:ให้|พา|ชวน|ย้าย|ดูแล|ฝาก|ส่ง|บอก)(?:คุณ)?(?:พ่อ(?!ค้า)|แม่(?!บ้าน|ค้า|น้ำ|เหล็ก|สาย)|ตา(?=ไป|มา|อยู่)|ยาย|ปู่|ย่า(?!ง))|ผู้สูงอายุ|คนแก่", r"\b(?:mom|mum|dad|mother|father|parents?|grand(?:ma|pa|mother|father))\b(?!'s)",
@@ -283,3 +283,9 @@ def area(subject: str) -> tuple[str, str] | None:
         if (th if lang == "th" else en).search(subject or ""):
             return t if lang == "th" else e
     return None
+
+
+def about_someone(subject: str) -> bool:
+    """เรื่องที่ถามมีคนอื่นอยู่ด้วยไหม (เด็ก ผู้ใหญ่ในบ้าน คู่ เพื่อน)"""
+    lang = _lang(subject)
+    return any(k in ("child", "elder", "love") and (th if lang == "th" else en).search(subject or "") for k, th, en, _, _ in _AREAS)
