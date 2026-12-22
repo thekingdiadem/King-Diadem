@@ -95,7 +95,7 @@ def test_enabling_logs_out_other_devices(client):
 def test_google_login_also_asks_for_the_code():
     src = (ROOT / "app.py").read_text(encoding="utf-8")
     cb = src[src.index("async def google_callback"):src.index("def _safe_name")]
-    assert "if _twofa_on(email):" in cb and 'RedirectResponse("/static/login.html?step=2fa")' in cb
+    assert "if await run_in_threadpool(_twofa_on, email):" in cb and 'RedirectResponse("/static/login.html?step=2fa")' in cb
     login = (ROOT / "static" / "login.html").read_text(encoding="utf-8")
     assert "get('step') === '2fa'" in login and 'autocomplete="one-time-code"' in login
 

@@ -70,3 +70,69 @@ def test_no_database_yet_means_nothing_to_back_up(tmp_path):
 
 def test_health_reports_backup_age(client):
     assert "db_backup_hours" in client.get("/health").json()
+
+
+def _live_db(tmp_path, monkeypatch):
+    import DATABASE.db as D
+    p = str(tmp_path / "live.db")
+    c = sqlite3.connect(p)
+    c.executescript("CREATE TABLE users (id INTEGER PRIMARY KEY, email TEXT UNIQUE, credits INTEGER, pic BLOB, w REAL);"
+                    "CREATE TABLE kv (k TEXT PRIMARY KEY, v TEXT) WITHOUT ROWID; CREATE INDEX by_credit ON users(credits);")
+    c.executemany("INSERT INTO users VALUES (?,?,?,?,?)", [(i * 3, f"u{i}@b.com", i, bytes([i % 256, 0]), i / 7) for i in range(1, 1204)])
+    c.executemany("INSERT INTO kv VALUES (?,?)", [(f"k{i}", None if i % 2 else "ค่า") for i in range(700)])
+    c.commit()
+    c.close()
+    monkeypatch.setattr(D, "get_conn", lambda: sqlite3.connect(p))
+    return p
+
+
+def test_cloud_dump_is_the_same_data_and_opens_as_a_normal_file(tmp_path, monkeypatch):
+    live, out = _live_db(tmp_path, monkeypatch), str(tmp_path / "copy.db")
+    assert B.dump_cloud(out) == {"users": 1203, "kv": 700}
+    a, b = sqlite3.connect(live), sqlite3.connect(out)
+    for q in ("SELECT * FROM users ORDER BY id", "SELECT * FROM kv ORDER BY k", "SELECT name FROM sqlite_master WHERE sql IS NOT NULL ORDER BY name"):
+        assert a.execute(q).fetchall() == b.execute(q).fetchall()
+    assert os.stat(out).st_mode & 0o077 == 0                       # มีข้อมูลส่วนตัว — คนอื่นในเครื่องอ่านไม่ได้
+    import pytest
+    with pytest.raises(FileExistsError):
+        B.dump_cloud(out)
+
+
+def test_broken_cloud_dump_leaves_no_half_file(tmp_path, monkeypatch):
+    import DATABASE.db as D
+    import pytest
+    p = _live_db(tmp_path, monkeypatch)
+
+    class Dies:
+        def __init__(self):
+            self.c, self.n = sqlite3.connect(p), 0
+
+        def execute(self, *a):
+            self.n += 1
+            if self.n == 4:
+                raise sqlite3.OperationalError("Turso unreachable")
+            return self.c.execute(*a)
+
+        def close(self):
+            self.c.close()
+    monkeypatch.setattr(D, "get_conn", Dies)
+    with pytest.raises(sqlite3.OperationalError):
+        B.dump_cloud(str(tmp_path / "x.db"))
+    assert not [n for n in os.listdir(tmp_path) if n.startswith("x.db")]
+
+
+def test_restore_drill_accounts_work_from_the_cloud_copy(tmp_path):
+    """ซ้อมกู้คืนจริง: สมัครในฐานข้อมูลที่แอปใช้ → ดึงสำเนา → เปิดแอปใหม่บนสำเนา → รหัสผ่านเดิมยังใช้ได้"""
+    import subprocess
+    import sys
+    import uuid
+
+    from DATABASE.db import ensure_user, set_password
+    email = f"r{uuid.uuid4().hex[:8]}@test.co"
+    ensure_user(email)
+    assert set_password(email, "secret12")
+    out = str(tmp_path / "copy.db")
+    assert B.dump_cloud(out)["users"] >= 1
+    env = {k: v for k, v in os.environ.items() if k != "KD_DB_DRIVER"} | {"DB_PATH": out}
+    code = f"from DATABASE.db import verify_password as v; import sys; sys.exit(0 if v({email!r}, 'secret12') and not v({email!r}, 'wrong') else 3)"
+    assert subprocess.run([sys.executable, "-c", code], env=env, cwd=os.path.dirname(os.path.dirname(os.path.abspath(__file__))), timeout=60).returncode == 0

@@ -21,6 +21,7 @@ memory injection patch:
 LYLA = หญิง (ค่ะ/นะคะ) · VEGA = ชาย (ครับ/นะครับ) · CRISIS = วิกฤต
 """
 
+import functools
 import json
 import os
 import re
@@ -28,6 +29,7 @@ import time
 import hashlib
 import threading
 from typing import Optional
+from core.fair_share import waiting as _waiting
 from core.hotlines import EMS_TH, MENTAL_TH  # เบอร์ช่วยเหลือ: แก้ที่ core/hotlines.py ที่เดียว
 # มี AI ก็ดี ไม่มีก็ต้องตอบได้: ไม่มีไลบรารี google-genai → GeminiLLM สร้างไม่ได้
 # ทั้งระบบจะใช้ core/kernel_voice (คำตอบจากสมการ) แทน แทนที่ import ทั้งโมดูลจะล้ม
@@ -1031,6 +1033,31 @@ def scrub_internal(text):
     out = re.sub(r"\n{3,}", "\n\n", "\n".join(kept)).strip()
     return out if re.search(r"\w", out) else ""
 
+# ── AI ที่ถูกหลอกสำเร็จ: ท่องคำสั่งระบบออกมาทั้งชุด ──
+# ไม่ถามว่าผู้ใช้พูดอะไรหรือใช้โมเดลไหน ดูแค่ของที่กำลังจะออก: ตรงกับคำสั่งของเราคำต่อคำยาวเกินไป = ไม่ส่ง ให้สมการตอบแทน
+# (สั้นกว่านี้ปล่อยผ่าน — เบอร์สายด่วนและประโยคที่เราสั่งให้พูดต้องตรงคำอยู่แล้ว)
+_PARROT_RUN, _PARROT_MAX = 30, 400
+
+@functools.lru_cache(maxsize=16)
+def _runs(system: str) -> frozenset:
+    s = re.sub(r"\s+", " ", system)
+    return frozenset(s[i:i + _PARROT_RUN] for i in range(len(s) - _PARROT_RUN + 1))
+
+def stop_parrot(text, system: str):
+    """คำตอบที่ลอกคำสั่งระบบเกิน _PARROT_MAX ตัวอักษร → "" (ผู้เรียกใช้คำตอบจากสมการแทน)"""
+    if not isinstance(text, str) or len(text) < _PARROT_MAX:
+        return text
+    t, runs = re.sub(r"\s+", " ", text), _runs(system)
+    copied, end = 0, 0
+    for i in range(len(t) - _PARROT_RUN + 1):
+        if t[i:i + _PARROT_RUN] in runs:
+            copied += i + _PARROT_RUN - max(i, end)
+            end = i + _PARROT_RUN
+    if copied > _PARROT_MAX:
+        print("🛡 คำตอบลอกคำสั่งระบบ — ใช้คำตอบจากสมการแทน")
+        return ""
+    return text
+
 # ══════════════════════════════════════════════════════════════════
 # SIGNAL DETECTION
 # ══════════════════════════════════════════════════════════════════
@@ -1292,7 +1319,8 @@ class GeminiLLM:
         def _wait(sec: float) -> bool:
             if time.time() + sec > deadline:
                 return False
-            time.sleep(sec)
+            with _waiting():
+                time.sleep(sec)
             return True
 
         alive = [m for m in models_to_try if not _model_dead(m)]
@@ -1304,11 +1332,12 @@ class GeminiLLM:
             for attempt in range(len(self._keys) * 2):
                 try:
                     t_call = time.perf_counter()
-                    resp = self.client.models.generate_content(
-                        model=model_name,
-                        contents=contents,
-                        config=use
-                    )
+                    with _waiting():              # ระหว่างรอ AI คืนช่องคิดให้คนอื่น (core/fair_share)
+                        resp = self.client.models.generate_content(
+                            model=model_name,
+                            contents=contents,
+                            config=use
+                        )
                     result = (resp.text or "").strip()
                     fr = _finish(resp)
                     billed += 1
@@ -1477,7 +1506,8 @@ class GeminiLLM:
     def _gcall(self, system: str, contents: list, **kw) -> str:
         """เรียก LLM พร้อมกฎบริบทภายใน + ภาษาของผู้ใช้ แล้วตัดความคิดและบริบทภายในที่หลุดออกมา"""
         extra = getattr(_tls, "lang_directive", "")
-        return scrub_internal(strip_notes(salvage_answer(strip_reasoning(self._call(system + INTERNAL_RULE + extra, contents, **kw)))))
+        full = system + INTERNAL_RULE + extra
+        return scrub_internal(strip_notes(salvage_answer(strip_reasoning(stop_parrot(self._call(full, contents, **kw), full)))))
 
     def generate_with_governance(
         self,
@@ -1586,8 +1616,8 @@ class GeminiLLM:
         sys = system_prompt or LYLA_SYSTEM
         contents = [_msg("user", prompt)]
         # ทางนี้ (สภา / DecisionEngine) เดิมไม่ผ่านตัวตัดความคิด — แผนภาษาอังกฤษของโมเดลหลุดถึงผู้ใช้ได้
-        return scrub_internal(strip_notes(salvage_answer(strip_reasoning(
-            self._call(sys, contents, temperature=temperature, max_tokens=max_tokens)))))
+        return scrub_internal(strip_notes(salvage_answer(strip_reasoning(stop_parrot(
+            self._call(sys, contents, temperature=temperature, max_tokens=max_tokens), sys)))))
 
 
 # ══════════════════════════════════════════════════════════════════

@@ -15,7 +15,11 @@ from __future__ import annotations
 
 import os
 import re
+import threading
+from bisect import bisect_left, bisect_right
 from functools import lru_cache
+
+from core.rx_logic import Found, gated
 
 LEXICON = os.path.join(os.path.dirname(os.path.abspath(__file__)), "frames_lexicon.tsv")
 _WORD_LANGS = {"en", "es", "vi"}           # มีเว้นวรรคระหว่างคำ → ต้องตรงทั้งคำ
@@ -188,8 +192,8 @@ FRAMES = (
 
 
 @lru_cache(maxsize=1)
-def lexicon() -> dict:
-    """{แนวคิด: {ภาษา: regex}} — อ่านครั้งเดียวต่อการเปิดเซิร์ฟเวอร์"""
+def _lexicon_src() -> dict:
+    """{แนวคิด: {ภาษา: ข้อความ regex}} จากไฟล์คลังคำ"""
     raw: dict = {}
     with open(LEXICON, encoding="utf-8") as f:
         for line in f:
@@ -208,34 +212,63 @@ def lexicon() -> dict:
                 if lang in _WORD_LANGS:
                     parts = [r"(?<![\w'])" + p + r"(?![\w'])" for p in parts]
             raw.setdefault(concept, {}).setdefault(lang, []).extend(parts)
-    return {c: {lg: re.compile("|".join(ps), re.I) for lg, ps in by.items()} for c, by in raw.items()}
+    return {c: {lg: "|".join(ps) for lg, ps in by.items()} for c, by in raw.items()}
+
+
+@lru_cache(maxsize=1)
+def lexicon() -> dict:
+    """{แนวคิด: {ภาษา: regex}} — อ่านครั้งเดียวต่อการเปิดเซิร์ฟเวอร์"""
+    # ภาษาที่ใช้อักษรละติน: ข้ามตำแหน่งที่ไม่มีคำไหนขึ้นต้นด้วยอักษรนั้น (เจอคำเดิม ตำแหน่งเดิม แค่เร็วกว่า) — อักษรอื่นเร็วอยู่แล้ว
+    return {c: {lg: re.compile(gated(src, re.I) if lg in _WORD_LANGS else src, re.I) for lg, src in by.items()}
+            for c, by in _lexicon_src().items()}
+
+
+@lru_cache(maxsize=None)                      # จำนวนแนวคิดคงที่ตามไฟล์คลังคำ
+def _anyone(concept: str) -> Found:
+    return Found("|".join(_lexicon_src().get(concept, {}).values()) or r"(?!)", re.I)
+
+
+_SEEN = threading.local()      # ผลของ (แนวคิด, ประโยค) ระหว่างตรวจข้อความเดียว — กฎ 112 ข้อถามแนวคิดซ้ำกันหลายรอบ
 
 
 def _spans(concept: str, sentence: str) -> dict:
-    """{ภาษา: [(เริ่ม, จบ)]} ของแนวคิดนี้ในประโยค"""
+    """{ภาษา: [(เริ่ม, จบ)]} ของแนวคิดนี้ในประโยค (คืนชุดเดิมได้ — ผู้เรียกห้ามแก้ค่าข้างใน)"""
+    seen = getattr(_SEEN, "d", None)
+    if seen is not None and (concept, sentence) in seen:
+        return seen[(concept, sentence)]
     out = {}
-    for lg, rx in lexicon().get(concept, {}).items():
+    # ถามทุกภาษารวดเดียวก่อนว่ามีไหม — แนวคิดส่วนใหญ่ไม่อยู่ในประโยค และข้อความยาวอาจมีเป็นพันประโยค
+    by = lexicon().get(concept, {}) if _anyone(concept).search(sentence) else {}
+    for lg, rx in by.items():
         hits = [m.span() for m in rx.finditer(sentence) if m.end() > m.start()]
         if hits:
             out[lg] = hits
+    if seen is not None:
+        seen[(concept, sentence)] = out
     return out
 
 
 def _near(groups: list, window: int) -> bool:
-    """มีชุดตำแหน่ง (หนึ่งตำแหน่งต่อชิ้นส่วน) ที่อยู่ในกรอบ window ตัวอักษรหรือไม่ — ลำดับไหนก็ได้"""
+    """มีชุดตำแหน่ง (หนึ่งตำแหน่งต่อชิ้นส่วน) ที่อยู่ในกรอบ window ตัวอักษรหรือไม่ — ลำดับไหนก็ได้
+    ตำแหน่งในแต่ละชิ้นส่วนเรียงจากซ้ายไปขวา จึงข้ามตัวที่ไกลเกินกรอบได้เลย ไม่ต้องลองทุกคู่ (ข้อความยาวมีเป็นร้อยตำแหน่ง)"""
+    starts = [[s for s, _ in g] for g in groups]
+
     def walk(i, lo, hi):
         if hi - lo > window:
             return False
         if i == len(groups):
             return True
-        return any(walk(i + 1, min(lo, s), max(hi, e)) for s, e in groups[i])
+        near = groups[i][bisect_left(starts[i], hi - window):bisect_right(starts[i], lo + window)]
+        return any(walk(i + 1, min(lo, s), max(hi, e)) for s, e in near)
     return any(walk(1, s, e) for s, e in groups[0])
 
 
 def _frame_hit(sentence: str, need: tuple) -> bool:
-    found = [_spans(c, sentence) for c in need]
-    if not all(found):
-        return False
+    found = []
+    for c in need:
+        found.append(_spans(c, sentence))
+        if not found[-1]:
+            return False
     # ภาษาเดียวกันก่อน (ส่วนใหญ่) แล้วค่อยลองปนภาษา ("กินยาพาราไป 30 tablets")
     langs = set.intersection(*(set(f) for f in found))
     extra = _WINDOW_PER_PART * max(0, len(need) - 2)   # กฎสามชิ้นส่วนต้องการระยะมากกว่า ("ยายไตเสื่อม กินกล้วย… ตอนนี้อ่อนแรง")
@@ -275,12 +308,20 @@ _KANA = re.compile(r"[\u3040-\u30ff]")
 def _blocked(concept: str, sentence: str) -> bool:
     """ตัวกันเตือนเกินในประโยคนี้ — ประโยคญี่ปุ่น (มีคานะ) ไม่ใช้คำจีน: "作業員" ไม่ใช่ "作业" (การบ้าน)"""
     found = _spans(concept, sentence)
-    if _KANA.search(sentence):
-        found.pop("zh", None)
+    if "zh" in found and _KANA.search(sentence):
+        return len(found) > 1
     return bool(found)
 
 
 def frames(text) -> list:
+    _SEEN.d = {}
+    try:
+        return _frames(text)
+    finally:
+        _SEEN.d = None
+
+
+def _frames(text) -> list:
     """เหตุอันตรายที่ประกอบได้ครบในประโยคใดประโยคหนึ่ง → [(ชนิด, หัวข้อ)] ไม่ซ้ำ เรียงตาม FRAMES"""
     t = _central_thai(str(text or ""))
     if not t.strip():
@@ -289,9 +330,7 @@ def frames(text) -> list:
     out = []
     for name, kind, topic, options, blockers in FRAMES:
         for s in sentences:
-            if any(_blocked(b, s) for b in blockers):
-                continue
-            if any(_frame_hit(s, need) for need in options):
+            if any(_frame_hit(s, need) for need in options) and not any(_blocked(b, s) for b in blockers):
                 if (kind, topic) not in out:
                     out.append((kind, topic))
                 break

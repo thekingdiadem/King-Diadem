@@ -10,6 +10,8 @@ from __future__ import annotations
 
 import re
 
+from core.rx_logic import fast as _fast  # ข้อความยาวไม่ทำให้กฎช้าทวีคูณ
+
 _P = r"(?:ฉัน|หนู|ผม|เรา|กู|ตัวเอง|ดิฉัน)"
 _WHO = r"(?:เพื่อน|แม่(?!ค้า|น้ำ|บ้าน)|พ่อ(?!ค้า|บ้าน)|ลูก(?!ค้า|หนี้|จ้าง|ชิ้น|เต๋า|ศิษย์|น้อง)|น้อง|พี่|ยาย|ตา|ปู่|ย่า|แฟน|สามี|ภรรยา|ผัว|เมีย|หลาน|คน)"
 
@@ -525,7 +527,7 @@ def apply(text: str, a: dict) -> dict:
     # อังกฤษที่ลงท้ายด้วยคำไทย ("disappear foreverครับ") — \\b ไม่ตัดระหว่างอักษรอังกฤษกับไทย
     en_text = _THAI_RUN.sub(" ", text)
     for rx, kind in UPGRADES:
-        if rx.search(en_text if (rx, kind) in _EN_SET else text):
+        if _fast(rx).search(en_text if (rx, kind) in _EN_SET else text):
             # ความรุนแรงที่เกิดในเกม/หนัง/นิยาย ("เกมนี้บอสขู่จะฆ่าเราหมด" เคยได้ Risk 85) — เว้นแต่บอกว่าเกิดจริง
             if kind == "violence" and _FICTION_ONLY.search(text):
                 continue

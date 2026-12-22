@@ -28,6 +28,7 @@ import urllib.error
 import urllib.request
 
 from core import llm_gemini as _g
+from core.fair_share import waiting as _waiting
 
 
 class OpenAICompatLLM(_g.GeminiLLM):
@@ -105,7 +106,8 @@ class OpenAICompatLLM(_g.GeminiLLM):
             if left <= 1:
                 break
             try:
-                data = self._post(payload, timeout=min(left, 40))
+                with _waiting():          # ระหว่างรอ AI คืนช่องคิดให้คนอื่น (core/fair_share)
+                    data = self._post(payload, timeout=min(left, 40))
                 choice = (data.get("choices") or [{}])[0]
                 text = str((choice.get("message") or {}).get("content") or "").strip()
                 if text and choice.get("finish_reason") != "length":
@@ -126,7 +128,8 @@ class OpenAICompatLLM(_g.GeminiLLM):
                     self._rotate_key()
                     if time.time() + 2 > deadline:
                         break
-                    time.sleep(2)
+                    with _waiting():
+                        time.sleep(2)
                     continue
                 print(f"⚠️ {self.provider} HTTP {e.code}")
             except Exception as e:                         # เครือข่ายล่ม/ค้าง/JSON เพี้ยน

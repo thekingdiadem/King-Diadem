@@ -42,9 +42,30 @@ jobs:
           sys.exit(0 if r["ok"] else 1)
           PY
 
+  # ช่องโหว่ของไลบรารี: เปิด issue ให้เรื่องใหม่ และปิดเองเมื่อหายไป (รายการจากงาน audit ใน tests.yml)
+  vulns:
+    needs: [tests]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dep-issues
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const want = JSON.parse(require("fs").readFileSync("issues.json", "utf8"));
+            const at = {owner: context.repo.owner, repo: context.repo.repo};
+            const seen = await github.paginate(github.rest.issues.listForRepo, {...at, state: "all", labels: "dep-vuln", per_page: 100});
+            for (const w of want)
+              if (!seen.some(i => i.title === w.title)) await github.rest.issues.create({...at, ...w, labels: ["dep-vuln"]});
+            for (const i of seen)
+              if (i.state === "open" && !want.some(w => w.title === i.title)) await github.rest.issues.update({...at, issue_number: i.number, state: "closed"});
+
   # แยกเป็นงานของตัวเอง — งานข้างบนล้มหรือหมดเวลา (cancelled) ก็ยังแจ้งได้ เดิมเป็นขั้นท้ายที่ไม่รันเมื่อหมดเวลา
   alert:
-    needs: [tests, heal]
+    needs: [tests, heal, vulns]
     if: always() && (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled'))
     runs-on: ubuntu-latest
     timeout-minutes: 5

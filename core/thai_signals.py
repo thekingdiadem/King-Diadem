@@ -10,6 +10,8 @@ lookahead วางไว้ "หลัง อยู่" ครอบ แล้�
 """
 import re
 
+from core.rx_logic import fast as _fast  # ข้อความยาวไม่ทำให้กฎช้าทวีคูณ
+
 # ไม่อยากอยู่ (แล้ว/ต่อ) — ยกเว้นเมื่อตามด้วยสถานที่/คน/สภาพ (ไม่ใช่ "ไม่อยากมีชีวิต")
 NOT_WANT_TO_LIVE = re.compile(
     r"ไม่อยากอยู่(?!(?:แล้ว|ต่อ)?\s*(?:ที่|กับ|บ้าน|บริษัท|ห้อง|หอ|คอนโด|ตรงนี้|ทีม|งาน|ใน|แถว|เมือง|"
@@ -29,7 +31,7 @@ NO_MONEY_ESSENTIAL = re.compile(
 def has(text: str, phrase) -> bool:
     """phrase เป็น str (substring) หรือ compiled regex"""
     if isinstance(phrase, re.Pattern):
-        return phrase.search(text) is not None
+        return bool(_fast(phrase).search(text))
     return phrase in text
 
 
