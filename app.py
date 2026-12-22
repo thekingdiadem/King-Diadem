@@ -3820,6 +3820,13 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
     # distress = คุยแบบคนข้างๆ ไม่มีกรอบแดง · imminent = อันตรายตอนนี้ ขึ้นเบอร์เต็มที่
     if k_assess.get("crisis_level"):
         result["crisis_level"] = k_assess["crisis_level"]
+    # ขอเบอร์รถยกแล้ว AI แถมเลขเจ็บป่วยฉุกเฉินมา: หน้าเว็บเคยขึ้นการ์ดแดง "คิดทำร้ายตัวเอง" เพราะดูแค่เลขในคำตอบ (core/roadside.only_the_car)
+    try:
+        from core.roadside import only_the_car as _only_car
+        if _only_car(user_input, k_assess or None, history):
+            result["only_car"] = True
+    except Exception as e:
+        print(f"⚠ only_the_car: {type(e).__name__}")
     # ข้อความสั้นที่ตอบต่อจากเรื่องฉุกเฉิน: คำตอบแบบไม่มี AI คิดจากเรื่องเดิม+ข้อความนี้ (เดิมขึ้น 85)
     # แต่รายละเอียดใช้ Risk ที่ลดตามเวลา 0.75× (64) — ตัวเลขสองที่ต้องตรงกัน คำบอกระดับก็ต้องเปลี่ยนตาม
     if prior_kind and result.get("answer_source") == "kernel" and isinstance(result.get("ai_response"), str):

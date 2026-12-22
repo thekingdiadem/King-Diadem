@@ -86,3 +86,26 @@ def test_scenes_stand_still_when_asked():
         assert cond in SCENE_JS, cond
     assert "{ passive: true }" in SCENE_JS and "t - prev < 33" in SCENE_JS     # ไม่เกิน 30 เฟรมต่อวินาที
     assert "onclick" not in _view("tools").split('id="card-guides"')[0] and "onclick" not in _view("system")
+
+
+def test_system_page_shows_the_poster_as_a_picture_card_on_top():
+    """เจ้าของโปรเจกต์เลือก "ป้ายภาพบนสุด": โปสเตอร์ทั้งใบอยู่ใต้หัวหน้าระบบ ก่อนตัวเลขสด ฉากหยดน้ำเดิมยังอยู่"""
+    system = _view("system")
+    assert system.index('<div class="sys-hero">') < system.index('<figure class="sys-poster">') < system.index('id="sys-stats"')
+    assert "scene-s" in system
+    tag = system[system.index('<figure class="sys-poster">'):system.index("</figure>")]
+    for need in ('width="1080" height="1080"', 'loading="lazy"', 'decoding="async"', 'alt="โปสเตอร์ KING DIADEM'):
+        assert need in tag, need                                       # ไม่กระตุกตอนโหลด ไม่โหลดก่อนเปิดหน้า มีคำอธิบายให้โปรแกรมอ่านจอ
+    total = 0
+    for f in ("poster.webp", "poster-640.webp"):
+        raw = (ROOT / "static/scenes" / f).read_bytes()
+        assert raw[:4] == b"RIFF" and raw[8:12] == b"WEBP", f
+        total += len(raw)
+    assert (ROOT / "static/scenes/poster-640.webp").stat().st_size < 120_000   # มือถือโหลดไฟล์เล็ก
+    assert ".sys-poster{" in SCENE_CSS
+
+
+def test_falling_drop_is_smaller_but_still_lands_on_the_same_spot():
+    """เจ้าของโปรเจกต์: "หยดน้ำขอเล็กกว่านี้หน่อย" — ย่อเฉพาะรูปหยด จากโคนหยด เส้นทางตกและจังหวะคงเดิม"""
+    assert ".sc-fall svg{transform:scale(.68);transform-origin:50% 100%}" in SCENE_CSS
+    assert "45.5%{transform:translateY(129px)" in SCENE_CSS

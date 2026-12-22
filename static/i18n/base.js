@@ -358,6 +358,7 @@ window.KD_I18N_BASE = {
     'เดินหน้าต่อแบบเดิม': ['Keep going as is', 'このまま続ける'],
     'หยุดและประเมินใหม่': ['Pause and reassess', '立ち止まって見直す'],
     'หาพันธมิตรหรือทรัพยากรเพิ่ม': ['Find partners or more resources', '仲間や資源を増やす'],
+    'โปสเตอร์ KING DIADEM: ตรามงกุฎคู่ตัว K ใต้วงโคจรกลางจักรวาล พร้อมคำว่า มากกว่าระบบ คือรากฐานของการตัดสินใจ เพื่อโลกที่ยังมีทางเลือก': ['KING DIADEM poster: the crown crest beside the letter K beneath an orbit in space, with the words “More than a system — the foundation of decisions, for a world that still has choices”', 'KING DIADEM のポスター: 宇宙の軌道の下に並ぶ王冠の紋章とK、「システム以上のもの — 選択肢が残る世界のための意思決定の土台」の言葉'],
     'ภาพจำลองอนาคต 12 เดือน': ['12-month future simulation', '12か月の未来シミュレーション'],
     'เส้น = ค่ากลาง · แถบ = ช่วงที่เป็นไปได้ 80% · คำนวณจากสมการของระบบ (ย้อนกลับได้ไหม · สถานะตอนนี้ · ตัวเลขเงินที่คุณบอก) ไม่ใช่คำทำนาย': ['line = median · band = 80% likely range · computed from the system’s equations (reversibility · current state · the money figures you gave), not a prediction', '線 = 中央値 · 帯 = 80%の範囲 · システムの式 (後戻りできるか · 今の状態 · 伝えてくれたお金の数字) から計算したもので、予言ではありません'],
     'ดูเป็นตาราง': ['View as table', '表で見る'],
