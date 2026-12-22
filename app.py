@@ -3017,6 +3017,15 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
         _pk = None
     if _pk and not k_assess.get("crisis"):
         sig_ctx.append(_pet_hint(_pk, user_input, followup=_pk_next))
+    # รถเสีย (core/roadside.py) — AI ชอบตอบเป็นตำราซ่อมรถยาวๆ ทั้งที่คนอยากออกจากตรงนั้น · เรื่องด่วนกว่ามีคำใบ้ของมันเอง
+    try:
+        from core.roadside import kind as _road_kind, coach_hint as _road_hint
+        from core.kernel_voice import _HEAT_SYMPTOM as _hot_rx
+        _rk, _rk_sick = _road_kind(user_input), bool(_hot_rx.search(user_input))
+    except Exception:
+        _rk = None
+    if _rk and not k_assess.get("crisis"):
+        sig_ctx.append(_road_hint(_rk, user_input, hot_sick=_rk_sick))
     if (not _fk or _fk == "threat") and "sextortion" in k_topics:
         sig_ctx.append("[ผู้ใช้ถูกขู่ปล่อยคลิป/รูป แบล็กเมล์ หรือถูกแอบถ่าย: บอกว่าเขาไม่ผิด ไม่จ่ายเงิน ไม่ส่งรูปเพิ่ม เก็บหลักฐานก่อนบล็อก "
                        "แจ้ง 1441 หรือ thaipoliceonline.go.th · report บัญชีในแอป · StopNCII.org · อายุไม่ถึง 18 โทร 1387]")

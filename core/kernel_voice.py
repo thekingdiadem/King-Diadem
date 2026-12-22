@@ -20,6 +20,7 @@ import re
 from core import problem_lens as _lens
 from core import person_reading as _person
 from core import self_heal as _heal
+from core import roadside as _roadside  # รถเสียกลางทาง
 
 from core.thai_signals import (INDIRECT_SELF, INDIRECT_ADMIN, INDIRECT_HARM, SAFETY_NET_SELF, SAFETY_NET_OTHER, NET_CONFINE, NET_GROOM, NET_MAIM, normalize_mixed, retone, dedialect, SOFT_CRISIS, strip_soft_crisis, THREAT, THEFT, HARM_OTHERS, WEAPON_AT_HOME, WEAPON_DANGER, NOT_WANT_TO_LIVE, OFFER_FLAG_TH, offer_red_flags, offer_risk, SELF_HARM_INDIRECT, SELF_HARM_VEILED,
                                SELF_HARM_WARNING, OVERDOSE, scam_flags, ADDICTION, UNPLANNED_PREGNANCY, GRIEF,
@@ -3388,6 +3389,13 @@ def _assess(text: str, pattern: dict | None = None) -> dict:
     # "ดูสารคดีคนหลงป่ารอดชีวิต" = เล่าเรื่องที่ดู ไม่ใช่ผู้ใช้หลงป่าอยู่ตอนนี้ (ชุดปิดตา N)
     if "stranded" in topics and _DOCU_STORY.search(text):
         topics = [t for t in topics if t != "stranded"]
+    # "รถพังกลางทาง" "รถใหญ่เสียข้างทาง เครื่องโอเวอร์ฮีท" = ติดค้างเหมือน "รถเสียกลางทาง" (เดิมจับได้แค่คำว่า "รถเสีย")
+    # ยกเว้นคนเริ่มเวียนหัว หน้ามืดกลางแดด: ใช้ขั้นเพลียแดดใน core/roadside.py ไม่ใช่ "ล็อกประตูรอในรถ"
+    elif _roadside.kind(text) == "road":
+        if _HEAT_SYMPTOM.search(text):
+            topics = [t for t in topics if t != "stranded"]
+        elif "stranded" not in topics:
+            topics.append("stranded")
     # "อ่านข่าวการล่วงละเมิดแล้วโกรธ" = อ่านข่าว ไม่ได้ถูกกระทำ · "พ่อตีก้นลูกเบาๆ ตอนเล่นกัน" = เล่นกัน (หลังรอบ 15)
     _before_calm = len(topics)
     if _NEWS_ONLY.search(text) and not _SELF_VICTIM.search(text):
@@ -3638,6 +3646,17 @@ def _compose(text: str, route: str = "general", voice_mode: str = "lyla",
             if _pl == "en":
                 return _pet_en(_pk, text, status_line(a, "en"), sign,
                                "\n· Answered from the system's equations — no AI used" if footer else "")
+
+    # ── รถเสียกลางทาง (core/roadside.py): คนพ้นแดดพ้นรถก่อน แล้วค่อยหาคนช่วย — ไม่ใช่ตำราซ่อมรถ
+    # เดิม "รถพังกลางทาง แดดร้อน" ได้ "เขียนสิ่งที่เกิดขึ้นเป็นประโยคเดียว" · มีอันตรายประกอบ (มืด หนาว เด็กเล็ก ไม่มีสัญญาณ) ใช้คำตอบติดค้างเดิม
+    _hot_sick = bool(_HEAT_SYMPTOM.search(text))
+    if a["text_risk"] < (75 if _hot_sick else 60) and not (a["crisis"] or a["scam"] or a["disaster"] or a["relationship"]) \
+            and not set(a["topics"]) & set(_URGENT_TOPICS) \
+            and (_roadside.kind(text) == "road" or (not a["topics"] and _roadside.kind(text))):
+        _rl = detect_lang(text)
+        if _rl in ("th", "en"):
+            return _roadside.reply(text, _rl, status_line(a, _rl), sign,
+                                   tag if _rl == "th" else "\n· Answered from the system's equations — no AI used" if footer else "", hot_sick=_hot_sick)
 
     # ── ภาษาเวียดนาม: เหตุ 20 อย่าง (core/first_aid_intl.VI_EVENTS) — ตอบตามชนิดเหตุ พร้อมขั้นเฉพาะเรื่อง
     # เดิม "Cháy nhà" ได้คำตอบภาษาสเปน "Bị kẹt trong thang máy" ได้ภาษาโยรูบา และแก๊สรั่ว/ลิฟต์ค้างได้แค่ "เล่าเรื่องเป็นประโยคเดียว"
