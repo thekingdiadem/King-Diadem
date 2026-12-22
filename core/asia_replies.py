@@ -497,8 +497,81 @@ _TRAP = {
                           "ឥឡូវនេះ អាចទាក់ទងគាត់ផ្ទាល់បានទេ?"),
     },
 }
+# เวียดนาม อินโด ตากาล็อก จีน — ประเทศต้นทางใหญ่ของคนที่ถูกหลอกไปศูนย์หลอกลวง (UNODC · IOM · Interpol)
+# คำที่แก๊งใช้จริง: "việc nhẹ lương cao" · "gaji fantastis, visa kunjungan" · "tourist visa, CSR" · "高薪 包吃包住 报销机票"
+_TRAP.update({
+    "vi": {
+        "job_lure": ("Lời mời làm việc này có dấu hiệu của bẫy buôn người — hãy dừng lại, đừng vội đi.",
+                     ["Việc làm hợp pháp ở nước ngoài phải đi bằng hộ chiếu của chính bạn, có visa lao động và qua cửa khẩu chính thức — không phải vượt biên hay đi đường tắt ban đêm.",
+                      "Đừng giao hộ chiếu cho ai giữ. Gửi tên người môi giới, số điện thoại và tin nhắn cho người nhà giữ.",
+                      "Nếu đang ở Thái Lan và gặp nguy hiểm, gọi 191 (cảnh sát) hoặc 1300 (hỗ trợ xã hội 24 giờ); ở Việt Nam gọi 113. Người nhà có thể báo thay."],
+                     "Họ hẹn bạn khởi hành khi nào, và gia đình đã biết chưa?"),
+        "ransom_family": ("Việc này rất nghiêm trọng — đừng chuyển tiền vội, hãy báo công an trước.",
+                          ["Gọi 113 (Việt Nam) hoặc 191 / 1300 (Thái Lan, 24 giờ): nói ai đang bị giữ, ở đâu nếu biết, và số đã gọi đến. Nếu người thân ở nước ngoài, liên hệ thêm Đại sứ quán Việt Nam tại nước đó.",
+                           "Thử gọi trực tiếp cho người thân bằng số quen thuộc — nếu họ an toàn, đây có thể là lừa đảo. Video và giọng nói có thể bị làm giả bằng AI.",
+                           "Giữ lại số điện thoại, tin nhắn, video, số tài khoản làm bằng chứng. Chuyển tiền không bảo đảm người thân được thả, và có thể bị đòi thêm."],
+                          "Bây giờ bạn có liên lạc trực tiếp được với người thân không?"),
+    },
+    "id": {
+        "job_lure": ("Tawaran kerja ini punya tanda-tanda jebakan perdagangan orang — berhenti dulu, jangan berangkat dulu.",
+                     ["Kerja resmi di luar negeri berangkat dengan paspor sendiri dan visa kerja lewat jalur resmi — bukan visa kunjungan, bukan lewat jalur tikus. Cek perusahaannya ke KemenP2MI (dulu BP2MI) sebelum berangkat.",
+                      "Jangan serahkan paspor ke siapa pun. Kirim nama perekrut, nomor telepon, dan chat ke keluarga untuk disimpan.",
+                      "Jika di Thailand dan dalam bahaya, telepon 191 (polisi) atau 1300 (bantuan sosial 24 jam); di Indonesia 110. Keluarga boleh melapor atas nama Anda."],
+                     "Kapan Anda diminta berangkat, dan apakah keluarga sudah tahu?"),
+        "ransom_family": ("Ini serius — jangan transfer uang dulu, laporkan ke polisi lebih dulu.",
+                          ["Telepon 110 (Indonesia) atau 191 / 1300 (Thailand, 24 jam): sebutkan siapa yang ditahan, di mana jika tahu, dan nomor yang menelepon. Jika di luar negeri, hubungi juga KBRI di negara itu.",
+                           "Coba hubungi langsung keluarga Anda di nomor biasanya — jika dia aman, ini kemungkinan penipuan. Video dan suara bisa dipalsukan dengan AI.",
+                           "Simpan nomor, chat, video, dan nomor rekening sebagai bukti. Membayar tidak menjamin dia dilepas, dan bisa diminta lagi."],
+                          "Apakah sekarang Anda bisa menghubunginya langsung?"),
+    },
+    "tl": {
+        "job_lure": ("May palatandaan ng bitag ng human trafficking ang alok na trabahong ito — huminto muna, huwag munang umalis.",
+                     ["Ang legal na trabaho sa abroad ay may sariling pasaporte at work visa, at dumaraan sa DMW — hindi tourist visa, at walang \"escort\" sa immigration.",
+                      "Huwag ibigay ang pasaporte kaninuman. Ipadala sa pamilya ang pangalan ng recruiter, numero at mga chat.",
+                      "Kung nasa Thailand at nasa panganib, tumawag sa 191 (pulis) o 1300 (tulong panlipunan, 24 oras); sa Pilipinas, 911. Puwedeng mag-report ang pamilya para sa iyo."],
+                     "Kailan ka pinapaalis, at alam na ba ng pamilya mo?"),
+        "ransom_family": ("Seryoso ito — huwag munang magpadala ng pera, i-report muna sa pulis.",
+                          ["Tumawag sa 911 (Pilipinas) o 191 / 1300 (Thailand, 24 oras): sabihin kung sino ang hawak, saan kung alam, at ang numerong tumawag. Kung nasa abroad, tawagan din ang Philippine Embassy doon.",
+                           "Subukang tawagan siya nang direkta sa karaniwan niyang numero — kung ligtas siya, scam ito. Puwedeng pekein ng AI ang video at boses.",
+                           "Itago ang mga numero, chat, video at account number bilang ebidensya. Hindi garantiya ang pagbabayad na pakakawalan siya, at puwedeng humingi pa."],
+                          "Matatawagan mo ba siya nang direkta ngayon?"),
+    },
+    "zh": {
+        "job_lure": ("这份工作邀请有人口贩卖陷阱的迹象——请先停下，不要急着出发。",
+                     ["正规的境外工作要用本人护照和工作签证，走正规口岸——不是偷渡，也不是用旅游签证出去打工。",
+                      "不要把护照交给任何人保管。把中介的名字、电话和聊天记录发给家人保存。",
+                      "如果在泰国遇到危险，拨打 191（警察）或 1300（社会援助，24小时）；在中国拨打 110。家人可以代为报警。"],
+                     "他们让你什么时候出发？家人知道了吗？"),
+        "ransom_family": ("这很严重——先不要转账，先报警。",
+                          ["拨打 110（中国）或 191 / 1300（泰国，24小时）：说明谁被扣押、在哪里（如果知道）、以及打来的号码。如果人在国外，也请联系当地中国大使馆。",
+                           "先用平时的号码直接联系他——如果他安全，这可能是诈骗。视频和声音都可能是 AI 伪造的。",
+                           "保留号码、聊天记录、视频和收款账号作为证据。付钱不能保证放人，还可能被要求再付。"],
+                          "现在能直接联系上他吗？"),
+    },
+})
 for _lg, _kinds in _TRAP.items():
-    REPLY[_lg].update(_kinds)
+    if _lg in REPLY:
+        REPLY[_lg].update(_kinds)
+TRAP = _TRAP
+
+_ID_JOB = re.compile(r"\b(?:lowongan|loker|gaji|kerja|tebusan|disekap|ditahan|paspor|kirim uang)\b", re.I)
+_TL_JOB = re.compile(r"\b(?:trabaho|pasaporte|tubos|pakakawalan|palalayain|kapatid|anak ko|turista)\b", re.I)
+_CJK = re.compile(r"[\u4e00-\u9fff]")
+
+
+def trap_lang(text) -> str | None:
+    """ภาษาของคำตอบเรื่องชวนงานแบบกับดัก/ค่าไถ่ญาติ (นอกจากไทย อังกฤษ) — ไม่มีคืน None"""
+    t = str(text or "")
+    a = asia_lang(t)
+    if a in TRAP:
+        return a
+    if _CJK.search(t) and not re.search(r"[\u3040-\u30ff\uac00-\ud7af]", t):   # จีน (ไม่ใช่ญี่ปุ่น/เกาหลี)
+        return "zh"
+    if _TL_JOB.search(t):
+        return "tl"
+    if _ID_JOB.search(t):
+        return "id"
+    return None
 
 
 def compose_asia(lang: str, kind: str, status: str, sign: str, footer: bool = True) -> str | None:

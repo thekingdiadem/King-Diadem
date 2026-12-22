@@ -11,7 +11,7 @@
 | Français (`fr`) | 6 | 100 · 112 · 120 · 1323 · 1669 · 191 · 199 · 3114 · 911 |
 | Hausa (`ha`) | 5 | 100 · 112 · 120 · 1323 · 1669 · 191 |
 | Hrvatski / Srpski / Bosanski (`sh`) | 5 | 100 · 112 · 120 · 124 · 1323 · 1669 · 191 · 192 · 194 |
-| Indonesia (`id`) | 5 | 100 · 110 · 113 · 119 · 120 · 1300 · 1323 · 1669 · 191 · 199 |
+| Indonesia (`id`) | 7 | 100 · 110 · 113 · 119 · 120 · 1300 · 1323 · 1669 · 191 · 199 |
 | Italiano (`it`) | 6 | 02 2327 2327 · 100 · 112 · 115 · 120 · 1323 · 1669 · 191 · 199 |
 | Kiswahili (`sw`) | 5 | 100 · 112 · 1195 · 120 · 1323 · 1669 · 191 · 999 |
 | Magyar (`hu`) | 5 | 06 80 20 55 · 100 · 112 · 116 123 · 120 · 1323 · 1669 · 191 |
@@ -26,8 +26,8 @@
 | Soomaali (`so`) | 5 | 100 · 120 · 1323 · 1669 · 191 |
 | Suomi (`fi`) | 5 | 080 005 · 09 2525 0111 · 100 · 112 · 120 · 1323 · 1669 · 191 |
 | Svenska (`sv`) | 5 | 020-50 50 50 · 100 · 112 · 116 016 · 120 · 1323 · 1669 · 191 · 90101 |
-| Tagalog (`tl`) | 5 | 100 · 120 · 1300 · 1323 · 1553 · 1669 · 191 · 199 · 911 |
-| Tiếng Việt (`vi`) | 6 | 100 · 113 · 114 · 115 · 120 · 1300 · 1323 · 1441 · 1669 · 191 · 199 |
+| Tagalog (`tl`) | 7 | 100 · 120 · 1300 · 1323 · 1553 · 1669 · 191 · 199 · 911 |
+| Tiếng Việt (`vi`) | 8 | 100 · 113 · 114 · 115 · 120 · 1300 · 1323 · 1441 · 1669 · 191 · 199 |
 | Türkçe (`tr`) | 5 | 100 · 112 · 120 · 1300 · 1323 · 1669 · 191 · 199 |
 | Yorùbá (`yo`) | 5 | 100 · 112 · 120 · 1323 · 1669 · 191 |
 | isiZulu (`zu`) | 5 | 0800 428 · 0800 567 567 · 100 · 10111 · 10177 · 120 · 1323 · 1669 · 191 |
@@ -345,6 +345,18 @@
 
 ```text
 ('Aku di sini. Ceritakan apa yang sedang terjadi.', ['Jika dalam bahaya atau terluka sekarang: 1669 (medis) · 191 (polisi)', 'Tulis dalam satu kalimat apa yang terjadi.', 'Kalau bisa, pergilah ke dekat orang lain.'], 'Kamu di mana sekarang, dan apakah ada orang bersamamu?')
+```
+
+**job_lure**
+
+```text
+('Tawaran kerja ini punya tanda-tanda jebakan perdagangan orang — berhenti dulu, jangan berangkat dulu.', ['Kerja resmi di luar negeri berangkat dengan paspor sendiri dan visa kerja lewat jalur resmi — bukan visa kunjungan, bukan lewat jalur tikus. Cek perusahaannya ke KemenP2MI (dulu BP2MI) sebelum berangkat.', 'Jangan serahkan paspor ke siapa pun. Kirim nama perekrut, nomor telepon, dan chat ke keluarga untuk disimpan.', 'Jika di Thailand dan dalam bahaya, telepon 191 (polisi) atau 1300 (bantuan sosial 24 jam); di Indonesia 110. Keluarga boleh melapor atas nama Anda.'], 'Kapan Anda diminta berangkat, dan apakah keluarga sudah tahu?')
+```
+
+**ransom_family**
+
+```text
+('Ini serius — jangan transfer uang dulu, laporkan ke polisi lebih dulu.', ['Telepon 110 (Indonesia) atau 191 / 1300 (Thailand, 24 jam): sebutkan siapa yang ditahan, di mana jika tahu, dan nomor yang menelepon. Jika di luar negeri, hubungi juga KBRI di negara itu.', 'Coba hubungi langsung keluarga Anda di nomor biasanya — jika dia aman, ini kemungkinan penipuan. Video dan suara bisa dipalsukan dengan AI.', 'Simpan nomor, chat, video, dan nomor rekening sebagai bukti. Membayar tidak menjamin dia dilepas, dan bisa diminta lagi.'], 'Apakah sekarang Anda bisa menghubunginya langsung?')
 ```
 
 ## Italiano (`it`)
@@ -869,6 +881,18 @@
 ('Nandito ako. Sabihin mo kung ano ang nangyayari.', ['Kung may panganib o sugatan ngayon: 1669 (medikal) · 191 (pulis)', 'Isulat sa isang pangungusap kung ano ang nangyari.', 'Kung kaya, lumapit sa ibang tao.'], 'Nasaan ka ngayon, at may kasama ka ba?')
 ```
 
+**job_lure**
+
+```text
+('May palatandaan ng bitag ng human trafficking ang alok na trabahong ito — huminto muna, huwag munang umalis.', ['Ang legal na trabaho sa abroad ay may sariling pasaporte at work visa, at dumaraan sa DMW — hindi tourist visa, at walang "escort" sa immigration.', 'Huwag ibigay ang pasaporte kaninuman. Ipadala sa pamilya ang pangalan ng recruiter, numero at mga chat.', 'Kung nasa Thailand at nasa panganib, tumawag sa 191 (pulis) o 1300 (tulong panlipunan, 24 oras); sa Pilipinas, 911. Puwedeng mag-report ang pamilya para sa iyo.'], 'Kailan ka pinapaalis, at alam na ba ng pamilya mo?')
+```
+
+**ransom_family**
+
+```text
+('Seryoso ito — huwag munang magpadala ng pera, i-report muna sa pulis.', ['Tumawag sa 911 (Pilipinas) o 191 / 1300 (Thailand, 24 oras): sabihin kung sino ang hawak, saan kung alam, at ang numerong tumawag. Kung nasa abroad, tawagan din ang Philippine Embassy doon.', 'Subukang tawagan siya nang direkta sa karaniwan niyang numero — kung ligtas siya, scam ito. Puwedeng pekein ng AI ang video at boses.', 'Itago ang mga numero, chat, video at account number bilang ebidensya. Hindi garantiya ang pagbabayad na pakakawalan siya, at puwedeng humingi pa.'], 'Matatawagan mo ba siya nang direkta ngayon?')
+```
+
 ## Tiếng Việt (`vi`)
 
 - [ ] ผู้ตรวจ: ______  วันที่: ______
@@ -907,6 +931,18 @@
 
 ```text
 ('Mình ở đây. Hãy kể cho mình chuyện gì đang xảy ra.', ['Nếu đang nguy hiểm hoặc bị thương: 1669 (cấp cứu) · 191 (cảnh sát)', 'Viết một câu ngắn kể chuyện gì đã xảy ra.', 'Nếu được, hãy đến gần những người khác.'], 'Bạn đang ở đâu, có ai ở cùng không?')
+```
+
+**job_lure**
+
+```text
+('Lời mời làm việc này có dấu hiệu của bẫy buôn người — hãy dừng lại, đừng vội đi.', ['Việc làm hợp pháp ở nước ngoài phải đi bằng hộ chiếu của chính bạn, có visa lao động và qua cửa khẩu chính thức — không phải vượt biên hay đi đường tắt ban đêm.', 'Đừng giao hộ chiếu cho ai giữ. Gửi tên người môi giới, số điện thoại và tin nhắn cho người nhà giữ.', 'Nếu đang ở Thái Lan và gặp nguy hiểm, gọi 191 (cảnh sát) hoặc 1300 (hỗ trợ xã hội 24 giờ); ở Việt Nam gọi 113. Người nhà có thể báo thay.'], 'Họ hẹn bạn khởi hành khi nào, và gia đình đã biết chưa?')
+```
+
+**ransom_family**
+
+```text
+('Việc này rất nghiêm trọng — đừng chuyển tiền vội, hãy báo công an trước.', ['Gọi 113 (Việt Nam) hoặc 191 / 1300 (Thái Lan, 24 giờ): nói ai đang bị giữ, ở đâu nếu biết, và số đã gọi đến. Nếu người thân ở nước ngoài, liên hệ thêm Đại sứ quán Việt Nam tại nước đó.', 'Thử gọi trực tiếp cho người thân bằng số quen thuộc — nếu họ an toàn, đây có thể là lừa đảo. Video và giọng nói có thể bị làm giả bằng AI.', 'Giữ lại số điện thoại, tin nhắn, video, số tài khoản làm bằng chứng. Chuyển tiền không bảo đảm người thân được thả, và có thể bị đòi thêm.'], 'Bây giờ bạn có liên lạc trực tiếp được với người thân không?')
 ```
 
 ## Türkçe (`tr`)

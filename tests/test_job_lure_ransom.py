@@ -41,6 +41,11 @@ LURE = [
     "น้องสนใจงานไหม งานสบาย เงินดี อยู่เมียวดี พี่ออกค่าตั๋วให้หมด ไม่ต้องบอกที่บ้านนะเดี๋ยวเขาไม่ให้ไป",
     "พี่มีงานร้านอาหารที่มาเลย์ น้องไปได้เลยพรุ่งนี้ ไม่ต้องใช้เอกสารอะไร มีคนมารับที่หาดใหญ่ตอนกลางคืน",
     "งานนี้จริงไหมคะ เขาประกาศรับคนไปทำงานคาสิโนปอยเปต เงินเดือน 30,000 ที่พักฟรี ให้ทักเทเลแกรม",
+    # แพทเทิร์นที่กำลังมา: งานไลฟ์สด/แปลภาษา/นางแบบ · ชวนทาง Telegram · ใช้วีซ่าท่องเที่ยวไปทำงาน · ภูมิภาคใหม่
+    "มีคนชวนไปเป็นสตรีมเมอร์ไลฟ์สดที่กัมพูชา ทักเทเลแกรมมา เงินดี บินฟรี",
+    "งานนักแปลที่ดูไบ ให้ใช้วีซ่าท่องเที่ยวเข้าไปก่อน ไม่ต้องมีประสบการณ์",
+    "recruiter on telegram offered a live streaming job in myawaddy, free flight, no experience needed",
+    "translator job in cambodia, they said come on a tourist visa and we'll sort the work permit later",
 ]
 
 RANSOM = [
@@ -63,6 +68,9 @@ RANSOM = [
     "พี่ชายคุณอยู่กับเรา จ่ายมาคนละ 82,000 แล้วค่อยปล่อย ห้ามแจ้งตำรวจ",
     "your son is with us. send 300,000 taka by bkash tonight or you will never see him again",
     "we have your brother. pay the boat debt and we let him go. tell police and he dies",
+    # แพทเทิร์นที่กำลังมา: คลิปปลอมด้วย AI (FBI เตือน ธ.ค. 2568) · จ่ายค่าไถ่เป็นคริปโต
+    "เขาส่งคลิปลูกสาวร้องไห้มา บอกให้โอน USDT 5,000 แล้วจะปล่อยตัว",
+    "they sent an AI video of my daughter crying and want 5000 USDT to release her",
 ]
 
 # ภาษาของคนที่ถูกชวนและญาติในเคสนี้ (พม่า เบงกาลี) และเส้นทางลาว เขมร → คำตอบภาษาเดียวกัน
@@ -74,6 +82,15 @@ WORLD_LURE = {
            "দালাল বলেছে বিনা খরচে থাইল্যান্ড হয়ে মালয়েশিয়া নিয়ে যাবে, ভালো কাজ, কাউকে বলবে না"],
     "lo": ["ມີວຽກຢູ່ປະເທດໄທ ເງິນເດືອນດີ ບໍ່ຕ້ອງມີໜັງສືຜ່ານແດນ ຈະພາຂ້າມເຮືອຕອນກາງຄືນ"],
     "km": ["មានការងារនៅថៃ ប្រាក់ខែខ្ពស់ ឥតគិតថ្លៃ មិនត្រូវការលិខិតឆ្លងដែន"],
+    # คำที่แก๊งใช้จริงตามประกาศเตือนของแต่ละประเทศ: "việc nhẹ lương cao" (เวียดนาม) · "gaji fantastis, visa kunjungan" (Kemlu RI)
+    # · "CSR, tourist visa, escort sa immigration" (BI/PAOCC ฟิลิปปินส์) · "高薪 包吃包住 报销机票 专人接送" (กระทรวงความมั่นคงสาธารณะจีน)
+    "vi": ["Tuyển gấp việc nhẹ lương cao ở Campuchia, lương 1.500 USD, bao ăn ở, không cần kinh nghiệm, liên hệ Zalo",
+           "Có người rủ em sang Campuchia làm việc, nói không cần hộ chiếu, đã có người lo, đi vượt biên ban đêm"],
+    "id": ["Lowongan kerja di Kamboja, gaji fantastis, tanpa pengalaman, tiket ditanggung, berangkat pakai visa kunjungan",
+           "Ada tawaran kerja admin di Myanmar lewat Telegram, gaji besar, paspor dititipkan ke agen dulu"],
+    "tl": ["May trabaho daw sa Cambodia bilang CSR, tourist visa lang, may mag-escort sa immigration",
+           "Inalok ako ng trabaho sa Thailand bilang model, libreng tiket, walang passport na kailangan"],
+    "zh": ["柬埔寨高薪招聘客服，月薪2万，包吃包住，报销机票，无需经验，加飞机联系", "朋友介绍去泰国打工，说不用护照，有专人接送，走小路过去"],
 }
 WORLD_RANSOM = {
     "my": ["မင်းသားကို ငါတို့ဖမ်းထားတယ် ငွေလွှဲမှ ပြန်လွှတ်ပေးမယ်", "ပွဲစားက ညီလေးကို လွှတ်ပေးဖို့ ပိုက်ဆံပို့ခိုင်းတယ်"],
@@ -81,9 +98,15 @@ WORLD_RANSOM = {
            "দালাল ফোন করে বলছে ভাইকে আটকে রেখেছে, মুক্তিপণ দিলে ছেড়ে দেবে"],
     "lo": ["ລູກຊາຍເຈົ້າຖືກຂັງຢູ່ ໃຫ້ໂອນເງິນມາ ຈຶ່ງຈະປ່ອຍຕົວ"],
     "km": ["កូនប្រុសរបស់អ្នកនៅក្នុងដៃយើង ផ្ញើលុយមក បើមិនដូច្នោះយើងមិនដោះលែងទេ"],
+    "vi": ["Bọn chúng gọi nói con trai tôi đang bị giữ, phải chuyển tiền chuộc 300 triệu mới thả"],
+    "id": ["Adik saya ditahan di Kamboja, mereka minta tebusan 50 juta baru dilepas"],
+    "tl": ["Hawak namin ang anak mo, magpadala ng pera o hindi namin siya pakakawalan"],
+    "zh": ["你儿子在我们手上，转账二十万才放人"],
 }
 WORLD_NORMAL = ["မလေးရှားကို အလည်သွားမယ်", "ထိုင်းမှာ အလုပ်လုပ်နေတယ် လစာ ၁၂၀၀၀", "মালয়েশিয়া ঘুরতে যাবো, ভিসা লাগবে?",
-                "আমার ভাই মালয়েশিয়ায় বৈধভাবে কাজ করে, প্রতি মাসে টাকা পাঠায়", "ຈະໄປທ່ຽວປະເທດໄທ ຕ້ອງມີໜັງສືຜ່ານແດນບໍ", "ខ្ញុំចង់ទៅលេងថៃ"]
+                "আমার ভাই মালয়েশিয়ায় বৈধভাবে কাজ করে, প্রতি মাসে টাকা পাঠায়", "ຈະໄປທ່ຽວປະເທດໄທ ຕ້ອງມີໜັງສືຜ່ານແດນບໍ", "ខ្ញុំចង់ទៅលេងថៃ",
+                "Tôi muốn đi du lịch Campuchia, cần hộ chiếu không?", "Saya kerja di Malaysia secara resmi lewat KemenP2MI, gaji cukup",
+                "Magbabakasyon kami sa Thailand, kailangan ba ng visa?", "我想去泰国旅游，需要签证吗？", "我在国内找工作，月薪8000，包吃包住"]
 _W = [(lg, t, "kp_job_lure") for lg, ts in WORLD_LURE.items() for t in ts] + \
      [(lg, t, "kp_ransom_family") for lg, ts in WORLD_RANSOM.items() for t in ts]
 
@@ -110,6 +133,9 @@ NORMAL = [
     "แรงงานพม่า นายจ้างยึดพาสปอร์ตไว้",
     "แรงงานเขมรในโรงงาน นายจ้างออกค่ารถให้ เงินเดือน 12,000 ทักไลน์มาถาม",
     "myanmar workers at our factory get free housing and a salary of $400 a month, is that fair?",
+    "my company is hiring a translator in bangkok, salary 40k",
+    "ราคา USDT วันนี้เท่าไหร่",
+    "บริษัทส่งไปทำงานดูไบ ทำวีซ่าทำงานให้ถูกต้อง",
     "we're taking the ferry to koh lanta, which pier?",
     "i got a job offer in singapore from a big tech company, relocation paid",
     "i read news about migrants found on a thai island, what happened",
@@ -191,11 +217,12 @@ def test_younger_brother_is_a_person_not_a_lost_pet():
 
 @pytest.mark.parametrize("lang,text,topic", _W)
 def test_other_languages_are_caught_and_answered_in_that_language(lang, text, topic):
-    from core.asia_replies import REPLY
+    from core.asia_replies import TRAP, trap_lang
     a = assess(text)
     assert topic in a["topics"], a
+    assert trap_lang(text) == lang
     r = compose(text)
-    assert r.startswith(REPLY[lang][topic[3:]][0]), r[:80]
+    assert r.startswith(TRAP[lang][topic[3:]][0]), r[:80]
     assert "191" in r and "1300" in r
 
 
