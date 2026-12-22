@@ -47,7 +47,9 @@ jobs:
       - name: ตรวจช่องโหว่ของไลบรารี (ช่องโหว่ใหม่ประกาศได้ทุกวัน แม้โค้ดเราไม่เปลี่ยน)
         run: |
           pip install pip-audit
-          pip-audit -r requirements.txt
+          # ยกเว้นชั่วคราว: Pillow 13.0.0 ล่มได้เฉพาะตอนใช้ ImageMath ซึ่งเว็บเราไม่ได้เรียก และยังไม่มีรุ่นแก้ (รอ 13.1.0)
+          # อัป Pillow แล้วให้ลบข้อยกเว้นนี้ออก — tests/test_audit_exceptions.py จะเตือนเอง
+          pip-audit -r requirements.txt --ignore-vuln CVE-2026-137940
       - name: เปิด issue แจ้งเมื่อมีอะไรพัง
         if: failure()
         uses: actions/github-script@v7
