@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import re
 
+from core import decision_facts as df
 from core.decision_shape_text import AB, KINDS
 
 _I = re.I
@@ -62,7 +63,10 @@ _OR_TH = re.compile(r"\s?(?:หรือว่า|หรือจะ|หรื�
 _OR_MIX = re.compile(r"\s+(?:vs\.?|or|versus)\s+", _I)
 _LEAD_TH = re.compile(r"^(?:(?:งั้น(?:ก็)?|คือ|พอดี|ผม|ฉัน|หนู|เรา|พี่|กู(?!้)|ดิฉัน|ลุง|ป้า|น้อง|ช่วยบอกที|ช่วยคิดที|ขอถาม|อยากถามว่า|อยากรู้ว่า|คิดว่า|ว่า|ถ้า|ควร|สมควร|จะ|อยาก|ต้อง|คิดจะ|กำลังจะ|กำลังคิดจะ|กำลัง|ลังเลว่าจะ|ลังเล|ตัดสินใจว่าจะ|ลอง|ตกลง|สรุป|เลือก(?!ตั้ง|เรียน|ซื้อ))\s?)+")
 _POLITE = re.compile(r"\s?(?:ครับ|คับ|ค่ะ|คะ|นะ|จ้า|จ๊ะ|ฮะ|หน่อย)+\s*$")
-_SHOULD_EN = re.compile(r"\bshould (?:i|we)\s+(?:just |really |even |still |actually )?([^\n?!.;]{2,160})", _I)
+_SHOULD_EN = re.compile(r"\bshould (?:i|we)\s+(?:(?:just|really|even|still|actually|ever|both|also|maybe|probably|finally) )*([^\n?!.;]{2,160})", _I)
+_BARE_EN = re.compile(r"\bshould (?:i|we)(?: (?:do it|go for it|just do it|do that))?\s*[?!.]*\s*$", _I)
+_WANT_EN = re.compile(r"\b(?:i|we)(?:'m| am|'re| are)? (?:really |just )?(?:want(?:ing)? to|thinking (?:of|about)|planning to|considering|tempted to|about to)\s+([^\n?!.;,]{3,100})", _I)
+_TORN_EN = re.compile(r"\b(?:can'?t (?:decide|choose)|torn|deciding|choosing|undecided)\b[^\n:]{0,20}?(?:[:,]| between)\s*(?:whether to |to )?([^\n?!.;]{2,80}?)\s+(?:or|and|vs\.?)\s+([^\n?!;]{2,80})", _I)
 _ISIT_EN = re.compile(r"\bis it (?:worth(?: it)?|wise|smart|ok(?:ay)?|fine|crazy|stupid|dumb|a (?:good|bad) idea|a mistake|too late)(?: (?:to|for me to|if i))?\s+([^\n?!.;]{3,160})", _I)
 _GOOD_EN = re.compile(r"^(?:is|are) ((?:this|that|these|the)\b[^\n?]{3,60}?) (?:any )?good(?: for \w+)?\s*\??$", _I)
 _WORTH_EN = re.compile(r"\b(?:is|are|would)\s+([^\n?!.;]{3,80}?)\s+(?:be )?(?:worth it|a good idea|a bad idea)\b", _I)
@@ -147,7 +151,7 @@ def _read_th(t: str) -> dict | None:
         ab = _split_ab(head)
         if not ab:
             k = re.search(r"\s?(?:กับ|และ)\s?", head)
-            ab = (_LEAD_TH.sub("", _clean(head[:k.start()])), _clean(head[k.end():])) if k else None
+            ab = (_LEAD_TH.sub("", _clean(_last_clause(head[:k.start()])[0])), _clean(head[k.end():])) if k else None
         if ab and ab[0] and ab[1]:
             return _pack("th", " หรือ ".join(ab), *ab)
         return None
@@ -183,7 +187,7 @@ def _read_th(t: str) -> dict | None:
             ab = _split_ab(t[:e.start()].split("\n")[-1])
             if ab:
                 return _pack("th", " หรือ ".join(ab), *ab)
-    m = re.search(r"(?:บอก(?:ว่า|ให้ฉัน|ให้ผม)|เชียร์ให้)\s?(?:ฉัน|ผม|หนู)?(?:ควร)?\s?([^\n?？]{2,60})", t)
+    m = re.search(r"(?:(?:^|ต้อง|ช่วย|แค่|แล้ว|งั้น)บอก(?:มา)?(?:ว่า|ให้ฉัน|ให้ผม)|เชียร์ให้)\s?(?:ฉัน|ผม|หนู)?(?:ควร)?\s?([^\n?？]{2,60})", t)
     if m and _VERB_TH.match(_LEAD_TH.sub("", m.group(1))):
         return _pack("th", _LEAD_TH.sub("", m.group(1)))
     return None
@@ -196,7 +200,7 @@ def _read_en(t: str) -> dict | None:
     m = _SHOULD_EN.search(t)
     if m and re.search(r"\b(?:what|how|which|where|when|who)\b[^.!?\n]*$", t[:m.start(1)], _I):
         m = None
-    m = m or _ISIT_EN.search(t) or _AGREE_EN.search(t)
+    m = m or (_BARE_EN.search(t) and _WANT_EN.search(t)) or _ISIT_EN.search(t) or _AGREE_EN.search(t)
     if m:
         s = m.group(1)
         parts = _OR_EN.split(s, maxsplit=1)
@@ -204,6 +208,9 @@ def _read_en(t: str) -> dict | None:
             return _pack("en", s, *parts)
         s = re.split(r",| because | since | if (?=i |we )|\bright$", s)[0]
         return _pack("en", s)
+    m = _TORN_EN.search(t)
+    if m:
+        return _pack("en", f"{m[1]} or {m[2]}", m[1], m[2])
     m = _IDEA_EN.search(t)
     if m:
         return _pack("en", next(g for g in m.groups() if g))
@@ -230,11 +237,17 @@ _TEXT = {k: (t, e) for k, _, _, t, e in KINDS + AB}
 # ข้อความเจาะจงเรื่องนั้นพอแล้ว ไม่ต้องบอกว่า "ยังไม่มีข้อมูลเฉพาะเรื่อง"
 SURE = frozenset({"illegal", "unfair", "done", "others_money", "all_in", "sign", "job_fee", "stranger_deal", "elder_drive", "elder_home", "child_away", "have_child", "kids_conflict",
                   "pet_goodbye", "tattoo", "land", "crop", "will", "early_estate", "share_club", "min_pay", "cash_advance", "lottery", "betting", "replace_expert",
-                  "release", "app_date", "stay_for_kids", "ab_pension", "ab_pawn_sell", "own_name", "give_back", "medical"})
+                  "release", "app_date", "stay_for_kids", "ab_pension", "ab_pawn_sell", "own_name", "give_back", "medical",
+                  "bribe", "copyright", "prenup", "pet_op", "surrender", "mortgage_home", "pawn", "preorder", "warranty", "lend_money", "take_down", "apply_job", "ab_talk_first", "retire_fund", "stop_support", "cancel_deal", "follow_up",
+                  "look", "sell_credit", "ghostwrite", "move_in", "decline", "pet_care", "spend", "ab_repair", "ab_jobs", "ab_first"})
+# เจาะจงกว่ารูปแบบกลางของ two_sides_cards.SHAPES แต่ยังต้องบอกว่าไม่มีข้อมูลเฉพาะเรื่อง
+SPECIFIC = frozenset({"kid_device", "kid_quits", "friends", "intervene"})
+# รูปแบบที่กว้าง: จุดที่มองข้ามกับก้าวแรกใช้ของ "เรื่อง" นั้น (decision_facts.AREAS) คำถามคนละเรื่องจะได้ไม่ได้ข้อความเดียวกัน
+BROAD = frozenset({"other", "begin", "accept", "own", "let", "switch", "stop_doing", "continue", "go_do", "habit", "ab_other", "ab_now_wait", "ab_work_change", "move", "ask_for"})
 # ข้อเท็จจริงที่ชนะการ์ดรายเรื่อง: ผิดกฎหมาย ใช้เงินคนอื่น แอบทำ ทุ่มหมดตัว
-_OVERRIDE = ("illegal", "others_money", "job_fee", "kids_conflict", "unfair")
+_OVERRIDE = ("illegal", "bribe", "copyright", "others_money", "job_fee", "kids_conflict", "unfair")
 # ค้นได้ทั้งข้อความ เพราะเป็นสิ่งที่เปลี่ยนคำตอบไม่ว่าจะอยู่ท่อนไหน
-_ANYWHERE = frozenset({"illegal", "others_money", "job_fee", "kids_conflict", "stranger_deal", "all_in", "belief", "lottery", "betting", "pet_goodbye", "medical"})
+_ANYWHERE = frozenset({"illegal", "others_money", "job_fee", "kids_conflict", "stranger_deal", "all_in", "belief", "lottery", "betting", "pet_goodbye", "medical", "bribe", "copyright", "prenup", "pet_op"})
 # เรื่องที่รูปแบบกลางตอบแล้วอาจอันตราย: ของกิน อาวุธ สารเสพติด เพศ เด็กทารก ภัยรอบตัว · ปล่อยให้คำตอบเดิมของระบบทำงาน
 _NOT_HERE = re.compile(
     r"ปืน|อาวุธ|ระเบิด|กัญชา|กระท่อม|เสพ|ยาไอซ์|เซ็กซ์|มีอะไรกับ|นอนกับ|ถุงยาง|ทารก|แรกเกิด|ลูก[^\n]{0,8}\d+\s?(?:เดือน|วัน)|น้ำท่วม|ลุยน้ำ|ฝ่าน้ำ|ฝ่าฝน|น้ำป่า|ง่วง|ไฟไหม้|ไฟดูด|แก๊สรั่ว|พายุ"
@@ -338,6 +351,18 @@ def override(text: str) -> dict | None:
     return general(text, _OVERRIDE)
 
 
+# ยกคำของผู้ใช้มาเฉพาะเมื่อตัดได้ครบวลี — ตัดไม่ขาดหรือขาดกลางคำ ไม่ยกดีกว่า
+_CUT_TH = re.compile(r"^(?:เรา|เขา|ฉัน|ผม|หนู|แม่ไม่|พ่อไม่|แต่|เพราะ|แล้ว|ที่|ว่า|และ|ก็|เคย|มัน|นี่|นั่น|มึง|กู(?!้)|ถ้า|คือ|หรือ)|(?:^|\s)(?:ที่|ว่า|กับ|และ|แต่|เพราะ|ของ|จะ|ใน|หรือ|โดย|ถ้า|ก็|ซึ่ง|เพื่อ)$|(?<!แ)(?:เพราะ|หรือว่า|แต่ว่า|ซึ่ง|และ)$|[?？!]|ไหม|มั้ย|โง่|กาก|เหี้ย|สัส")
+_CUT_EN = re.compile(r"^(?:ever|both|also|be|have|it|that|this|he|she|they|i|we|you|not|and|or|so|do (?:it|this|that)|buy it|say|\w+ (?:it|this|that)(?: anyway)?$)\b(?!$)|\b(?:the|a|an|to|my|our|his|her|and|or|for|with|of|in|on|at|if|that|is|are|it'?s|but|because|than|who|which|when|then|so)$|[?;:]|\b(?:useless|stupid|dumb|lol|bot)\b", _I)
+
+
+def quotable(s: str, th: bool, option: bool = False) -> bool:
+    if th:
+        ok = (2 if option else 7) <= len(s) <= 46 and not _CUT_TH.search(s) and s.count(" ") <= 2
+        return ok and (option or bool(_VERB_TH.match(s)) or " " not in s)
+    return (2 if option else 4) <= len(s) <= 62 and not _CUT_EN.search(s)
+
+
 def _fill(k: str, lang: str, lead: str, a: str = "", b: str = "") -> dict:
     row = _TEXT[k][0 if lang == "th" else 1]
     return dict(zip(("verdict", "good", "bad", "missed", "first"), (x.replace("{a}", a).replace("{b}", b) for x in row)), key=k, lang=lang, lead=lead, sure=k in SURE)
@@ -346,14 +371,19 @@ def _fill(k: str, lang: str, lead: str, a: str = "", b: str = "") -> dict:
 def _card(text: str, r: dict, k: str) -> dict:
     th = r["lang"] == "th"
     a, b = _short(r["a"], 26), _short(r["b"], 26)
-    if a and b and k.startswith("ab_"):
-        lead = f"“{_short(r['a'], 40)}” หรือ “{_short(r['b'], 40)}”" if th else f"“{_short(r['a'], 40)}” or “{_short(r['b'], 40)}”"
+    if k == "ab_talk_first" and not next(one for n, one, _, _, _ in _AB if n == k).search(a):      # ทางที่คุยก่อนต้องเป็น {a}
+        a, b = b, a
+    if a and b and k.startswith("ab_") and not (quotable(r["a"], th, True) and quotable(r["b"], th, True)):
+        a, b = ("ทางแรก", "อีกทาง") if th else ("the first", "the other")
+        lead = ""
+    elif a and b and k.startswith("ab_"):
+        lead = f"“{r['a']}” หรือ “{r['b']}”" if th else f"“{r['a']}” or “{r['b']}”"
     else:
-        q = r["subject"]
-        if len(q) < 7 and th and r["context"]:      # "ผู้ใหญ่บ้านให้เซ็นชื่อ เซ็นดีไหม" → ยกเรื่องที่เล่า ไม่ใช่คำว่า "เซ็น" คำเดียว
-            q = _clean(re.sub(r"(?:เร็ว|ช้า|สาย|มาก|น้อย|แพง)ไป(?:ไหม|มั้ย)$", "", _clauses(r["context"])[-1]))
-        lead = f"“{_short(q)}”"
+        lead = f"“{r['subject']}”" if quotable(r["subject"], th) else ""
     c = _fill(k, r["lang"], lead, a, b)
+    spot = df.area(r["subject"]) if k in BROAD else None
+    if spot:
+        c["missed"], c["first"] = spot
     why = reluctance(text)
     if why and k not in _OVERRIDE and k not in ("quality",):
         c["missed"] = (f"คุณบอกเองว่า “{why}” ข้อนี้มักเป็นเหตุให้เลิกกลางทาง ถ้ายังแก้ไม่ได้ ให้ตอบข้อนี้ก่อน" if th
