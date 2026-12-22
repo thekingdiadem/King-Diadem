@@ -3,7 +3,11 @@
  * พี่คิงเลือกทาง "บ้านหลังเดียว" (14 ธ.ค. 2569): เดิมแต่ละหน้าสร้างแยกกันคนละบ้าน
  * บางหน้ากลับหน้าแรกไม่ได้ (หลุมดำ /saturn · /kidney · /universe · /safe) บางหน้าไม่มีทางเข้าจากแอปเลย
  * ไฟล์นี้ให้ทุกหน้ามีปุ่มกลับบ้านกับเมนูเดียวกัน เมนูจัดกลุ่มตาม 4 แท็บของแอป (ปรึกษา · จักรวาล · เครื่องมือ · ระบบ)
- * ถึงทุกหน้าได้ในไม่เกิน 2 แตะ (เปิดเมนู → เลือกหน้า) ตามเข็มทิศข้อ 2 ใน docs/UXUI_BLUEPRINT.md
+ *
+ * 22 ธ.ค. 2569 พี่คิงบอกว่าเมนูรก: แต่ละปุ่มเรียบง่าย แต่ 23 กล่องหน้าตาเท่ากันขึ้นมาพร้อมกัน คนเลยมองว่าซับซ้อนก่อนได้อ่าน
+ * ตอนนี้เปิดเมนูแล้วเห็นแค่ ปุ่มแดงฉุกเฉิน → 5 หน้าที่คนต้องใช้ตอนมีเรื่อง (FIRST) → 3 หมวดที่แตะแล้วกางออก
+ * 5 หน้าแรกถึงใน 2 แตะ (เปิดเมนู → เลือกหน้า) ตามเข็มทิศข้อ 2 ใน docs/UXUI_BLUEPRINT.md · หน้าในหมวดเพิ่มอีก 1 แตะ
+ * ซ้อนแค่ชั้นเดียว และทุกหมวดมีบรรทัดบอกว่าข้างในมีอะไร (หลัก progressive disclosure ของ Nielsen Norman Group)
  *
  * วิธีใส่: <script src="/static/kd_nav.js" defer></script>
  *   data-mode="bar"   (ค่าเริ่มต้น) แถบบนติดหัวจอ อยู่ในเนื้อหน้า ดันเนื้อหาลงเอง — หน้าเอกสารที่เลื่อนอ่าน
@@ -11,7 +15,7 @@
  *                     data-pos = tl · tr (มุมซ้ายบน · ขวาบน)
  *   data-mode="none"  ไม่วาดแถบ ใช้แค่เมนู — หน้าแรก (แอปมีแถบของตัวเองแล้ว) เปิดด้วยปุ่มที่มี data-kdnav-open
  *
- * รายชื่อหน้าอยู่ที่ GROUPS ที่เดียว · tests/test_shared_nav.py ตรวจว่าทุกลิงก์มีหน้าจริง และทุกหน้าสาธารณะโหลดไฟล์นี้
+ * รายชื่อหน้าอยู่ที่ GROUPS ที่เดียว (FIRST แค่หยิบบางหน้าขึ้นมาก่อน หน้าที่ไม่ได้หยิบอยู่ในหมวดของมันเสมอ ไม่มีทางหาย) · tests/test_shared_nav.py ตรวจว่าทุกลิงก์มีหน้าจริง และทุกหน้าสาธารณะโหลดไฟล์นี้
  * ไม่เรียกเซิร์ฟเวอร์ ไม่ใช้ innerHTML ไม่มี onclick ในแท็ก (CSP) · ภาษา: ใช้ค่า kd_lang เดียวกับหน้าแรก ไทย/อังกฤษ
  */
 (function () {
@@ -39,11 +43,10 @@
   var L = pickLang();
   function t(th, en) { return L === 'th' ? th : en; }
 
-  // [ลิงก์, ไทย, อังกฤษ] · เรียงตาม 4 แท็บของแอป
+  // [ลิงก์, ไทย, อังกฤษ] · เรียงตาม 4 แท็บของแอป · ช่องที่ 4 ของหมวด = บรรทัดบอกว่าข้างในมีอะไร
   var GROUPS = [
     ['ปรึกษา', 'Talk', [
       ['/', 'ปรึกษา LYLA · VEGA', 'Talk with LYLA · VEGA'],
-      ['/ask', 'ถาม LYLA (หน้าเดียว)', 'Ask LYLA (single page)'],
       ['/safe', 'ไม่ปลอดภัยตอนนี้', 'Not safe right now'],
       ['/filmed', 'สงสัยว่าโดนแอบถ่าย', 'Think someone filmed you?'],
       ['/lost', 'สัตว์เลี้ยงหาย · ทำใบประกาศ', 'Lost a pet? · Make a flyer']
@@ -54,7 +57,7 @@
       ['/saturn', 'หลุมดำทางเลือก (Black Saturn)', 'Black Saturn'],
       ['/sky', 'ท้องฟ้าคืนนี้', 'Tonight’s sky'],
       ['/static/planets.html', 'ระบบสุริยะ', 'Solar system']
-    ]],
+    ], ['ดาว หลุมดำ ท้องฟ้าคืนนี้', 'Stars, black hole, tonight’s sky']],
     ['เครื่องมือ', 'Tools', [
       ['/?tab=tools', 'จำลองทางเลือก · เช็กก่อนนัดเจอ', 'Choice simulator · Meet-up check'],
       ['/nearby', 'ภัยใกล้ตัว', 'Hazards near you'],
@@ -63,7 +66,7 @@
       ['/kidney', 'ดูแลไต เบาหวาน ความดัน', 'Kidney, diabetes, blood pressure'],
       ['/pregnancy', 'คู่มือคุณแม่ตั้งครรภ์', 'Pregnancy guide'],
       ['/learn', 'เรียนรู้ระบบ · ฝึกจำลองวิกฤต', 'Learn · crisis practice']
-    ]],
+    ], ['เช็กก่อนนัดเจอ ดูแลไต คู่มือคนท้อง', 'Meet-up check, kidney care, pregnancy']],
     ['ระบบ', 'System', [
       ['/?tab=system', 'ระบบจริง', 'The live system'],
       ['/circuit', 'วงจรระบบ', 'System circuit'],
@@ -71,10 +74,13 @@
       ['/architecture', 'สถาปัตยกรรม', 'Architecture'],
       ['/equations', 'สมการ', 'Equations'],
       ['/guide', 'คู่มือการใช้งาน', 'Human guide'],
+      ['/ask', 'ถาม LYLA (หน้าเดียว)', 'Ask LYLA (single page)'],
       ['/letter', 'จดหมายจากผู้ก่อตั้ง', 'Founder’s letter'],
       ['/give', 'ส่งประโยคให้ LYLA เรียนรู้', 'Teach LYLA a sentence']
-    ]]
+    ], ['ทำงานยังไง ผลสอบจริง คู่มือ', 'How it works, real scores, guide']]
   ];
+  // หน้าที่ขึ้นมาก่อน: เรื่องที่คนต้องใช้ตอนมีเรื่องจริง (docs/CREATOR.md: คนที่ชีวิตกำลังอันตรายมาก่อน) · ไม่เกิน 5 จะได้มองแวบเดียวจบ
+  var FIRST = ['/', '/nearby', '/survival', '/filmed', '/lost'];
   var FOOT = [
     ['/support', 'ช่วยเหลือ', 'Help'],
     ['/wallet', 'เติมเครดิต', 'Credits'],
@@ -106,7 +112,6 @@
     // หน้ารายงานตั้ง nav{position:sticky;height:56px} ไว้ เมนูเลยถูกบีบ — 14 ธ.ค. เห็นบนจอจริง
     '.kdn-sheet nav,.kdn-sheet section,.kdn-sheet ul,.kdn-sheet li{display:block;position:static;top:auto;z-index:auto;height:auto;min-height:0;max-height:none;',
     'overflow:visible;margin:0;padding:0;border:0;background:none;backdrop-filter:none;-webkit-backdrop-filter:none;list-style:none;width:auto}',
-    '.kdn-sheet .kdn-g ul{display:grid}',
     '.kdn-sheet p,.kdn-sheet h2{background:none;border:0;padding:0;width:auto}',
     '.kdn-bar{position:sticky;top:0;z-index:900;display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;',
     'align-self:stretch;min-height:52px;margin:0;padding:6px max(12px,env(safe-area-inset-right)) 6px max(12px,env(safe-area-inset-left));',
@@ -124,27 +129,40 @@
     '.kdn .kdn-word{display:inline;white-space:nowrap;color:var(--kdn-gold-hi);font-weight:500;letter-spacing:.08em;font-size:13px}',
     '.kdn-float .kdn-word,.kdn.kdn-float .kdn-word{display:none}.kdn-float a.kdn-home{padding:0 6px}',
     '.kdn button.kdn-menu .kdn-bars{font-size:16px;line-height:1}',
-    '.kdn-sheet button.kdn-x{display:grid;place-items:center;flex:none;width:40px;height:40px;min-height:0;margin:0;padding:0}',
     '.kdn a:focus-visible,.kdn button:focus-visible,.kdn-sheet a:focus-visible,.kdn-sheet button:focus-visible{outline:2px solid var(--kdn-gold-hi);outline-offset:2px}',
     '.kdn-scrim{position:fixed;inset:0;z-index:9600;background:rgba(0,0,0,.55)}',
     '.kdn-sheet{position:fixed;z-index:9601;left:0;right:0;bottom:0;max-height:86vh;overflow:auto;overscroll-behavior:contain;',
-    'margin:0 auto;max-width:560px;padding:14px 16px calc(18px + env(safe-area-inset-bottom));border-radius:18px 18px 0 0;',
-    'background:var(--kdn-bg);color:var(--kdn-ink);border:1px solid var(--kdn-line);border-bottom:0;font-size:15px;line-height:1.5}',
+    'margin:0 auto;max-width:560px;padding:0 16px calc(14px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0;',
+    'background:var(--kdn-bg);color:var(--kdn-ink);border:1px solid var(--kdn-line);border-bottom:0;font-size:16px;line-height:1.5}',
     '.kdn-scrim[hidden],.kdn-sheet[hidden]{display:none}',
-    '.kdn-sh-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}',
+    // หัวเมนูติดอยู่บนสุดตอนเลื่อน ปุ่มปิดจึงไม่หายไปไหน
+    '.kdn-sh-h{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;margin:0 -16px;padding:10px 8px 8px 16px;',
+    'background:linear-gradient(90deg,rgba(212,180,94,0),var(--kdn-gold),rgba(212,180,94,0)) center top/72% 1px no-repeat,var(--kdn-bg)}',
     '.kdn-sh-h b{color:var(--kdn-gold-hi);font-weight:500;letter-spacing:.1em;font-size:13px}',
-    '.kdn-x{width:40px;height:40px;border-radius:50%;border:1px solid var(--kdn-line);background:none;color:var(--kdn-ink);font:400 22px/1 inherit;cursor:pointer}',
-    'a.kdn-sos{display:block;margin:0 0 12px;padding:11px 14px;border-radius:12px;color:var(--kdn-bad);text-decoration:none;',
-    'border:1px solid rgba(255,138,160,.35);background:rgba(255,138,160,.08);font-weight:500}',
-    '.kdn-g{margin:0 0 10px}',
-    '.kdn-g h2{margin:0 0 4px;font-size:12px;font-weight:500;letter-spacing:.12em;color:var(--kdn-gold);text-transform:uppercase}',
-    '.kdn-g ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px}',
-    '.kdn-g a{display:flex;align-items:center;min-height:44px;padding:8px 12px;border-radius:12px;color:var(--kdn-ink);text-decoration:none;',
-    'border:1px solid var(--kdn-line);background:rgba(140,190,255,.04)}',
-    '.kdn-g a[aria-current="page"]{border-color:var(--kdn-gold);color:var(--kdn-gold-hi)}',
-    '.kdn-foot{margin:12px 0 0;font-size:13px;color:var(--kdn-ink2)}',
-    '.kdn-foot a{color:var(--kdn-ink2)}',
-    '@media (max-width:360px){.kdn-g ul{grid-template-columns:1fr}}',
+    '.kdn-sheet button.kdn-x{display:flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;min-height:0;margin:0;padding:0;border-radius:50%;',
+    'border:0;background:none;color:var(--kdn-ink2);font:400 24px/1 inherit;font-family:inherit;cursor:pointer}',
+    '.kdn-sheet a.kdn-sos{display:block;margin:0 0 10px;padding:12px 14px;border-radius:14px;color:var(--kdn-bad);text-decoration:none;',
+    'border:1px solid rgba(255,138,160,.35);background:rgba(255,138,160,.08);font-size:15px;font-weight:500}',
+    // หน้าที่ขึ้นมาก่อน: ตัวใหญ่ ไม่มีกล่อง · หมวด: ตัวเล็กกว่า มีเส้นบางคั่น — น้ำหนักต่างกัน ตาจึงรู้ว่าเริ่มตรงไหน
+    '.kdn-sheet .kdn-first a{display:flex;align-items:center;min-height:50px;padding:8px 0;color:var(--kdn-ink);text-decoration:none;font-size:18px;font-weight:500;line-height:1.45}',
+    '.kdn-sheet section.kdn-g{border-top:1px solid rgba(140,190,255,.13);scroll-margin-top:62px}',
+    '.kdn-sheet .kdn-first+section.kdn-g{margin-top:8px}',
+    '.kdn-sheet .kdn-g h2{margin:0;font:inherit;letter-spacing:normal;color:inherit;text-transform:none}',
+    '.kdn-sheet button.kdn-more{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;height:auto;min-height:60px;margin:0;padding:9px 6px 9px 0;',
+    'border:0;border-radius:0;background:none;color:var(--kdn-ink);font:500 16px/1.4 inherit;font-family:inherit;letter-spacing:normal;text-align:left;white-space:normal;cursor:pointer}',
+    '.kdn-sheet .kdn-more span{display:block;margin:0;padding:0;border:0;background:none;width:auto;font:inherit;color:inherit}',
+    '.kdn-sheet .kdn-more .kdn-hint{font-size:13.5px;font-weight:400;color:var(--kdn-ink2)}',
+    '.kdn-sheet .kdn-more .kdn-chev{flex:none;width:9px;height:9px;margin:-4px 4px 0 0;border:solid var(--kdn-gold);border-width:0 1.6px 1.6px 0;transform:rotate(45deg)}',
+    '.kdn-sheet .kdn-more[aria-expanded="true"] .kdn-chev{margin-top:5px;transform:rotate(225deg)}',
+    '.kdn-sheet .kdn-more[aria-expanded="true"] .kdn-name{color:var(--kdn-gold-hi)}',
+    '.kdn-sheet .kdn-g ul{padding:0 0 10px 14px}',
+    '.kdn-sheet .kdn-g ul[hidden]{display:none}',
+    '.kdn-sheet .kdn-g a{display:flex;align-items:center;min-height:44px;padding:6px 0;color:var(--kdn-ink);text-decoration:none;font-size:16px}',
+    '.kdn-sheet nav a[aria-current="page"]{color:var(--kdn-gold-hi)}',
+    '.kdn-sheet .kdn-foot{display:flex;flex-wrap:wrap;column-gap:12px;margin:0;padding:8px 0 0;border-top:1px solid rgba(140,190,255,.13);font-size:13px;color:var(--kdn-ink2)}',
+    '.kdn-sheet .kdn-foot a{display:inline-flex;align-items:center;min-height:36px;color:var(--kdn-ink2);text-decoration:none}',
+    '.kdn-sheet .kdn-foot a[aria-current="page"]{color:var(--kdn-gold-hi)}',
+    '@media (hover:hover){.kdn-sheet nav a:hover,.kdn-sheet .kdn-foot a:hover,.kdn-sheet .kdn-more:hover .kdn-name{color:var(--kdn-gold-hi)}}',
     '@media print{.kdn,.kdn-sheet,.kdn-scrim{display:none!important}}'
   ].join('');
 
@@ -171,23 +189,48 @@
       sheet.appendChild(sos);
     }
     var nav = el('nav'); nav.setAttribute('aria-label', t('ทุกหน้า', 'All pages'));
-    GROUPS.forEach(function (g) {
-      var sec = el('section', 'kdn-g');
-      sec.appendChild(el('h2', '', t(g[0], g[1])));
-      var ul = el('ul');
-      g[2].forEach(function (it) {
-        if (it[0] === '/safe') return;                       // อยู่ในปุ่มแดงด้านบนแล้ว
-        var li = el('li'), a = el('a', '', t(it[1], it[2]));
-        a.href = it[0];
-        if (it[0] === here) a.setAttribute('aria-current', 'page');
-        li.appendChild(a); ul.appendChild(li);
+    function link(it) {
+      var li = el('li'), a = el('a', '', t(it[1], it[2]));
+      a.href = it[0];
+      if (it[0] === here) a.setAttribute('aria-current', 'page');
+      li.appendChild(a);
+      return li;
+    }
+    var first = el('ul', 'kdn-first'), more = [];
+    first.setAttribute('aria-label', t('เริ่มตรงนี้', 'Start here'));
+    FIRST.forEach(function (href) {
+      GROUPS.forEach(function (g) {
+        g[2].forEach(function (it) { if (it[0] === href) first.appendChild(link(it)); });
       });
-      sec.appendChild(ul); nav.appendChild(sec);
+    });
+    nav.appendChild(first);
+    GROUPS.forEach(function (g, i) {
+      // /safe อยู่ในปุ่มแดงด้านบนแล้ว · หน้าที่เหลือทั้งหมดอยู่ในหมวดของมัน
+      var rest = g[2].filter(function (it) { return it[0] !== '/safe' && FIRST.indexOf(it[0]) < 0; });
+      if (!rest.length) return;
+      var sec = el('section', 'kdn-g'), h = el('h2'), b = el('button', 'kdn-more'), words = el('span'), ul = el('ul');
+      b.type = 'button';
+      ul.id = 'kdn-g' + i;
+      b.setAttribute('aria-controls', ul.id);
+      words.appendChild(el('span', 'kdn-name', t(g[0], g[1])));
+      if (g[3]) words.appendChild(el('span', 'kdn-hint', t(g[3][0], g[3][1])));
+      var chev = el('span', 'kdn-chev'); chev.setAttribute('aria-hidden', 'true');
+      b.appendChild(words); b.appendChild(chev);
+      rest.forEach(function (it) { ul.appendChild(link(it)); });
+      function show(on) { ul.hidden = !on; b.setAttribute('aria-expanded', on ? 'true' : 'false'); }
+      more.push(show);
+      show(rest.some(function (it) { return it[0] === here; }));   // อยู่หน้าไหน หมวดของหน้านั้นกางรอไว้
+      b.addEventListener('click', function () {
+        var on = ul.hidden;
+        more.forEach(function (f) { f(false); });                 // กางทีละหมวด เมนูจะได้ไม่กลับไปรก
+        show(on);
+        if (on && sec.scrollIntoView) sec.scrollIntoView({ block: 'nearest' });
+      });
+      h.appendChild(b); sec.appendChild(h); sec.appendChild(ul); nav.appendChild(sec);
     });
     sheet.appendChild(nav);
     var foot = el('p', 'kdn-foot');
-    FOOT.forEach(function (it, i) {
-      if (i) foot.appendChild(document.createTextNode(' · '));
+    FOOT.forEach(function (it) {
       var a = el('a', '', t(it[1], it[2])); a.href = it[0];
       if (it[0] === here) a.setAttribute('aria-current', 'page');
       foot.appendChild(a);
