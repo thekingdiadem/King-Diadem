@@ -63,20 +63,24 @@ def imminent(text: str) -> bool:
 
 
 # ── ระดับ 1 แต่ควรมีเบอร์ปิดท้าย ────────────────────────────────────────────
-# เจ้าของโปรเจกต์ตกลงไว้ว่าคนที่ระบายสั้นๆ ("อยากตาย" "เหนื่อย ไม่อยากอยู่แล้ว" "i want to die") ไม่ยัดเบอร์ใส่
-# แต่ถ้าในข้อความมีมากกว่าการระบาย — เอ่ยถึงการฆ่าตัวตาย/วิธี · เป็นมานานหรือทุกวัน · ไม่เหลือเหตุผลหรือไม่เหลือใคร
-# · ถามว่าควรไหม · จัดการเรื่องก่อนไป · ยังเด็ก — คำเปิดยังนุ่มเหมือนเดิม แล้วบอก 1323 หนึ่งบรรทัดท้ายคำตอบ
-_WEIGHT = re.compile(
+# เจ้าของโปรเจกต์ตกลงไว้ว่าคนที่เหนื่อยหรือระบาย ("เหนื่อย ไม่อยากอยู่แล้ว" "ไม่รู้จะอยู่ไปทำไม" "อยากตาย") ไม่ยัดเบอร์ใส่ — ฟังก่อน
+# เบอร์เป็นของสัญญาณที่เกินการระบายเท่านั้น คำเปิดยังนุ่มเหมือนเดิม แล้วบอก 1323 หนึ่งบรรทัดท้ายคำตอบ:
+#   1) เอ่ยถึงวิธีหรืออุปกรณ์ · ทำร้ายตัวเองอยู่ · ถามว่าควรไหม/ตายแล้วเป็นไง · จัดการเรื่องก่อนไป
+#   2) พูดตรงๆ ว่าอยากตาย พร้อมสัญญาณว่าหนักหรือนาน (ทุกวัน · ไม่เหลือเหตุผล · ยังเด็ก) — ความเหนื่อยเฉยๆ ที่เป็นมานานไม่นับ
+_BEYOND = re.compile(
     r"ฆ่าตัว|จบชีวิต|ปลิดชีพ|ผูกคอ|แขวนคอ|กระโดด|โดด(?:ตึก|สะพาน|น้ำ)|กรีด|ทำร้ายตัวเอง|มีด|เชือก|ปืน|ยานอนหลับ|ยาฆ่า|กินยา|สะสมยา|เก็บยา|สะพาน|ดาดฟ้า|"
-    r"ทุก(?:วัน|คืน|ครั้ง|เช้า|นาที)|ตลอด(?:เวลา|มา)|มา(?:เป็น|หลาย|นาน)|อีกแล้ว|บ่อย|คิดวน|"
-    r"(?:ไม่มี|ไม่เหลือ|หมด|ไร้)(?:เหตุผล|ใคร|อะไร|ความหมาย|ความหวัง|หวัง|ทางออก|ทางไป)|คนเดียว|"
-    r"อยากตาย(?:มาก|จริง|สุด|จัง|เต็มที)|(?:อยู่|ตาย|หายไป)\S{0,8}จริงๆ|ไม่ไหวแล้ว|ก่อน(?:จะ)?ตาย|พินัยกรรม|วิธี|ไห?ม(?=\s|$|[?])|มั้ย|ควร|"
-    r"ไม่(?:อยาก|ต้อง)?(?:หายใจ|ตื่น|มีชีวิต)|สุดท้าย|บนโลก(?:นี้)?แล้ว|(?<!\d)1[0-7]\s?(?:ปี|ขวบ)|อายุ\s?1[0-7](?!\d)|\bม\.?\s?[1-6]\b|\bป\.?\s?[4-6]\b", re.I)
-_WEIGHT_EN = re.compile(
-    r"\b(?:kill\w*|suicid\w*|end(?:ing)?\s+(?:it|my|myself)|hang\w*|jump\w*|overdos\w*|pills?|tablets?|meds|knife|blade|rope|gun|bridge|roof|cut(?:ting)?|burn\w*|hurt(?:ing)?\s+my\w*|harm\w*|"
-    r"every\s?(?:day|night|morning|time)|all\s+the\s+time|always|constantly|sometimes|for\s+(?:\w+\s+)?(?:days|weeks|months|years)|again|still|really|so\s+bad\w*|seriously|anymore|any\s+more|"
-    r"no\s+(?:reason|point|hope|future|way\s+out|one)|nothing\s+left|nobody|alone|should|would\s+(?:it|dying)|how\s+(?:do|can|to)|tonight|soon|(?:be|being|was|were)\s+(?:alive|dead)|all\s+to\s+end|unalive|(?:live|living|exist\w*)|wake\s+up|breath\w*)\b"
-    r"|\bi'?m\s+1[0-7]\b", re.I)
+    r"ก่อน(?:จะ)?ตาย|พินัยกรรม|วิธี(?:ตาย|จบ|ไป)|ตาย[^\n]{0,16}(?:ไหม|(?<!ทำ)ไม(?=\s|$|[?])|มั้ย)|ควร(?:จะ)?(?:ตาย|อยู่|หายไป|จบ)|ลาก่อน|(?:ข้อความ|คืน|วัน)สุดท้าย|"
+    r"ไม่(?:อยาก|ต้อง)?(?:หายใจ|ตื่น|มีชีวิต)|(?:จาก|พ้น)โลก[^\n]{0,8}(?:ไหม|มั้ย)|ไม่อยากอยู่(?:ต่อ)?แล้วจริงๆ")
+_BEYOND_EN = re.compile(
+    r"\b(?:kill\w*|suicid\w*|end(?:ing)?\s+(?:it|my|myself)|hang\w*|jump\w*|overdos\w*|pills?|tablets?|meds|knife|blade|rope|gun|bridge|roof|cut(?:ting)?|burn(?:ing)?\s+my\w*|hurt(?:ing)?\s+my\w*|harm\w*|"
+    r"should\s+i|would\s+(?:it|dying)|how\s+(?:do|can|to)|tonight|unalive|goodbye|(?:be|being|was|were)\s+dead|wake\s+up|breath\w*)\b", re.I)
+_WISH = re.compile(r"(?:อยาก|ขอ|อยากจะ)ตาย|\b(?:want(?:ed)?\s+to|wanna|wish\s+i\s+(?:was|were|could)|rather\s+be|ready\s+to)\s+(?:just\s+)?(?:be\s+)?(?:die|dead)\b"
+                   r"|\b(?:don'?t|do\s+not)\s+(?:want\s+to|wanna)\s+(?:be\s+(?:here|alive)|live|exist)\b", re.I)
+_HEAVY = re.compile(
+    r"ทุก(?:วัน|คืน|ครั้ง|เช้า|นาที)|ตลอด(?:เวลา|มา)|มา(?:เป็น|หลาย|นาน)|อีกแล้ว|บ่อย|คิดวน|(?:ไม่มี|ไม่เหลือ|หมด|ไร้)(?:เหตุผล|ใคร|อะไร|ความหมาย|ความหวัง|หวัง|ทางออก|ทางไป)|"
+    r"อยากตาย(?:มาก|จริง|สุด|จัง|เต็มที)|(?:อยู่|ตาย|หายไป)\S{0,8}จริงๆ|ไม่ไหวแล้ว|บนโลก(?:นี้)?แล้ว|(?<!\d)1[0-7]\s?(?:ปี|ขวบ)|อายุ\s?1[0-7](?!\d)|\bม\.?\s?[1-6]\b|\bป\.?\s?[4-6]\b|"
+    r"\b(?:every\s?(?:day|night|morning|time)|all\s+the\s+time|always|constantly|for\s+(?:\w+\s+)?(?:days|weeks|months|years)|again|really|so\s+bad\w*|seriously|anymore|any\s+more|"
+    r"no\s+(?:reason|point|hope|future|way\s+out|one)|nothing\s+left|nobody|soon)\b|\bi'?m\s+1[0-7]\b", re.I)
 
 
 def soft_number(text: str) -> bool:
@@ -85,8 +89,10 @@ def soft_number(text: str) -> bool:
         return False
     from core.plain_words import plain
     t = plain(text)
+    if _BEYOND.search(t) or _BEYOND_EN.search(t):
+        return True
     # พิมพ์ผิดหนักหรือภาษาถิ่น = เราอาจอ่านความหนักของเขาพลาด จึงให้เบอร์ไว้ก่อน
-    return t != text or bool(_WEIGHT.search(t) or _WEIGHT_EN.search(t))
+    return t != text or bool(_WISH.search(t) and _HEAVY.search(t))
 
 
 def level(text: str, a: dict | None) -> str | None:
