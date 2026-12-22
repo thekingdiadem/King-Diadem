@@ -18,7 +18,7 @@ from __future__ import annotations
 import re
 
 from core import decision_facts as df
-from core.danger_talk import hands_over
+from core.danger_talk import check_first, hands_over
 from core.decision_shape_text import AB, KINDS
 
 _I = re.I
@@ -244,7 +244,7 @@ _KIND_RX = {k: (th, en) for k, th, en, _, _ in _KINDS}
 _BARE = re.compile(r"^(?:ทำ(?:ไป|เลย|ตาม|ดี|ต่อ)?|do (?:it|this|that)(?: anyway)?|go for it)$", _I)
 _TEXT = {k: (t, e) for k, _, _, t, e in KINDS + AB}
 # ข้อความเจาะจงเรื่องนั้นพอแล้ว ไม่ต้องบอกว่า "ยังไม่มีข้อมูลเฉพาะเรื่อง"
-SURE = frozenset({"handover", "illegal", "unfair", "done", "others_money", "all_in", "sign", "job_fee", "stranger_deal", "elder_drive", "elder_home", "child_away", "have_child", "kids_conflict",
+SURE = frozenset({"handover", "check_first", "check_family", "online_money", "illegal", "unfair", "done", "others_money", "all_in", "sign", "job_fee", "stranger_deal", "elder_drive", "elder_home", "child_away", "have_child", "kids_conflict",
                   "pet_goodbye", "tattoo", "land", "crop", "will", "early_estate", "share_club", "min_pay", "cash_advance", "lottery", "betting", "replace_expert",
                   "release", "app_date", "stay_for_kids", "ab_pension", "ab_pawn_sell", "own_name", "give_back", "medical",
                   "bribe", "copyright", "prenup", "pet_op", "surrender", "mortgage_home", "pawn", "preorder", "warranty", "lend_money", "take_down", "apply_job", "ab_talk_first", "retire_fund", "stop_support", "cancel_deal", "follow_up",
@@ -257,7 +257,7 @@ SPECIFIC = frozenset({"kid_device", "kid_quits", "friends", "intervene"})
 # รูปแบบที่กว้าง: จุดที่มองข้ามกับก้าวแรกใช้ของ "เรื่อง" นั้น (decision_facts.AREAS) คำถามคนละเรื่องจะได้ไม่ได้ข้อความเดียวกัน
 BROAD = frozenset({"other", "worth_it", "with_person", "begin", "accept", "own", "let", "switch", "stop_doing", "continue", "go_do", "habit", "ab_other", "ab_now_wait", "ab_work_change", "move", "ask_for"})
 # ข้อเท็จจริงที่ชนะการ์ดรายเรื่อง: ผิดกฎหมาย ใช้เงินคนอื่น แอบทำ ทุ่มหมดตัว
-_OVERRIDE = ("handover", "illegal", "job_lure", "used_safety", "id_lend", "borrow_invest", "bribe", "copyright", "others_money", "job_fee", "kids_conflict", "unfair")
+_OVERRIDE = ("handover", "check_first", "check_family", "online_money", "illegal", "job_lure", "used_safety", "id_lend", "borrow_invest", "bribe", "copyright", "others_money", "job_fee", "kids_conflict", "unfair")
 # ตรงเรื่องกว่าการ์ดที่จับคำใกล้เคียงได้ ("รับข้อเสนอให้อยู่ต่อ" ไม่ใช่ "ลาออกดีไหม")
 _BEATS_CARD = ("counter_offer", "job_offer", "retire_fund", "use_reserve", "bail_out", "lend_thing", "call_off", "kid_device")
 # ค้นได้ทั้งข้อความ เพราะเป็นสิ่งที่เปลี่ยนคำตอบไม่ว่าจะอยู่ท่อนไหน
@@ -280,9 +280,18 @@ _GO_AND = re.compile(r"^(?:ไป|มา)(?=เป็น|ช่วย|ถ่า�
 _THING = re.compile(r"นี้|ตัว|อัน|รุ่น|ยี่ห้อ|แบรนด์|ร้าน|ครีม|สบู่|หนัง|เคส|มือถือ|หลักสูตร|คอร์ส|โรงเรียน|มหาลัย|คณะ|ที่พัก|โรงแรม|แอป|[A-Za-z]{3,}", _I)
 
 
+# "ตอนเราไม่อยู่" "ช่วงที่ผมไม่อยู่" = ไม่อยู่บ้าน ไปทำงาน ไปต่างประเทศ · จดหมาย คำสั่งเสีย หรือ "ไม่อยู่แล้ว" ยังต้องถามเหมือนเดิม
+_AWAY = re.compile(r"(?:ตอน|เวลา|ช่วง|วัน|คืน|ขณะ|ระหว่าง|อาทิตย์|เดือน)(?:ที่)?\S{0,14}?ไม่(?:ค่อย)?(?:ได้)?อยู่$")
+_LAST_THINGS = re.compile(r"จดหมาย|สั่งเสีย|บอกลา|ร่ำลา|คลิป|อัดเสียง|พินัยกรรม|ตลอดไป|โลกนี้|งานศพ|ตาย")
+
+
+def _life(subject: str) -> bool:
+    return bool(_MAYBE_LIFE.search(subject)) and not (_AWAY.search(subject) and not _LAST_THINGS.search(subject))
+
+
 def maybe_life(text: str) -> bool:
     r = read(text)
-    return bool(r and _MAYBE_LIFE.search(r["subject"]))
+    return bool(r and _life(r["subject"]))
 
 
 # ทำไปแล้ว: คำถามจึงไม่ใช่ว่าควรทำไหม ("ซื้อมาแล้ว ตัวนี้ดีไหม") · "ซื้อมาแล้วขายต่อดีไหม" ยังมีเรื่องให้เลือก = ไม่นับ
@@ -319,12 +328,37 @@ def kind(text: str, r: dict | None = None) -> str | None:
     return "with_person" if df.about_someone(r["subject"] if len(r["subject"]) > 12 else norm(text)[:200]) else k
 
 
+# คำตอบที่เปิดด้วย "ยังไม่ควร" อยู่แล้ว ใช้ได้ต่อแม้เรื่องนั้นเกี่ยวกับบัตรหรือรหัส
+_NO_FIRST = re.compile(r"^(?:ยังไม่|ไม่ควร|ไม่คุ้ม|อย่า|No\b|Not\b|Don'?t\b|Never\b)")
+
+
+def _hold(text: str, r: dict | None) -> str | None:
+    """กำลังจะให้ของที่เอาคืนยาก → ชื่อรูปแบบที่บอกว่ายังไม่ควร · ทำไปแล้วไม่ใช่เรื่องนี้"""
+    k = check_first(norm(text))
+    return k if k and (k == "handover" or not (r and _life(r["subject"]))) and (k in ("handover", "online_money") or not done(text)) else None
+
+
+def safe(text: str, card: dict | None) -> dict | None:
+    """ด่านสุดท้ายของทุกการ์ด: เรื่องบัตร รหัส ลิงก์ แอป การเข้าเครื่อง หรือเงินของคนในเน็ต ห้ามเปิดด้วยคำว่าได้"""
+    if not card or _NO_FIRST.match(card["verdict"]):
+        return card
+    k = _hold(text, read(text))
+    return _fill(k, card["lang"], "") if k else card
+
+
 def _kind(text: str, r: dict | None = None) -> str | None:
     r = r or read(text)
-    t = norm(text)
-    if r and hands_over(t):            # คนที่ติดต่อมาเองขอบัญชี บัตร หรือเข้าเครื่อง: ไม่มีวันตอบว่าทำได้
+    if r and hands_over(norm(text)):   # คนที่ติดต่อมาเองขอบัญชี บัตร หรือเข้าเครื่อง: ไม่มีวันตอบว่าทำได้
         return "handover"
-    if not r or _NOT_HERE.search(t) or _MAYBE_LIFE.search(r["subject"]):
+    k = _by_words(text, r)
+    if k and k != "other" and _NO_FIRST.match(_TEXT[k][0][0]) and k not in ("with_person", "let", "accept", "worth_it"):
+        return k
+    return (_hold(text, r) if r else None) or k
+
+
+def _by_words(text: str, r: dict | None) -> str | None:
+    t = norm(text)
+    if not r or _NOT_HERE.search(t) or _life(r["subject"]):
         return None
     s = _GO_AND.sub("", r["subject"])
     col = 1 if r["lang"] == "th" else 2

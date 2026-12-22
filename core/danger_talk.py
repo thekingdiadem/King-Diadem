@@ -576,10 +576,14 @@ ENTER = _rx(r"(?:เข้า(?:มา)?(?:ใน|ถึง|ดู|ไป)?|ร�
             r"\b(?:access(?:\s+to)?|get\s+in(?:to)?|log\s?(?:in|on)\s?(?:to)?|connect\s+to|control(?:\s+of)?|remote(?:ly)?(?:\s+\w+)?|take\s+over|look\s+(?:at|inside)|fix|share|see)\s+(?:\w+\s+){0,2}?(?:computer|laptop|pc|phone|mac|device|tablet|screen|bank\s+account|account|system)\b")
 CARD = _rx(r"บัตร(?!คอนเสิร์ต|เชิญ|สมาชิก|กำนัล|ของขวัญ)|เลขบัญชี|ข้อมูล(?:ธนาคาร|ส่วนตัว|บัญชี)|ยืนยัน(?:ตัวตน|บัญชี)", r"\b(?:card|bank\s+details|account\s+(?:details|number|info)|payment\s+(?:details|info)|(?:confirm|verify|update|unlock)\s+(?:my|your|the)\s+(?:\w+\s+)?(?:account|identity|details|info))\b")
 LINKED = _rx(r"ลิงก์|ลิงค์|ลิ้ง|กรอก|ใส่เลข|เลขบัตร|สแกน", r"\b(?:link|form|fill|enter|page|site|by\s+card|pay|confirm|verify)\b")
-SENT_APP = _rx(r"(?:ส่ง(?!งาน)|ให้)[^\n]{0,16}(?:ไฟล์\S{0,3})?แอ[ปพ]\S{0,3}[^\n]{0,40}(?:ลิงก์|ลิงค์|ไลน์|แชท|ติดตั้งเอง|ไม่(?:ได้)?(?:อยู่|มี)ใน|นอก(?:สโตร์|เพลย์|แอปสโตร์))|\.?apk\b|(?:แอ[ปพ]|โปรแกรม)(?:ที่)?(?:เขา|มัน|แอดมิน|คนโทร\S{0,3}|เจ้าหน้าที่)ส่ง",
-               r"\bapk\b|\b(?:download|install)\b[^\n.]{0,24}\b(?:app|program|software|file|tool)\b[^\n]{0,40}\b(?:(?:isn'?t|is\s+not|not|wasn'?t)\s+(?:in|on|from)\s+(?:the\s+)?(?:\w+\s+){0,2}?store|outside\s+(?:of\s+)?the|(?:he|she|they|caller|agent)\s+(?:sent|gave)|from\s+(?:a|the|this|his|her|their)\s+link)\b|\b(?:sent|sends|sending)\s+me\s+(?:an?|this|the)\s+(?:\w+\s+){0,2}?app\b[^\n.]{0,40}\binstall")
+SENT_APP = _rx(r"(?:ส่ง(?!งาน)|ให้)[^\n]{0,16}(?:ไฟล์\S{0,3})?แอ[ปพ]\S{0,3}[^\n]{0,40}(?:ลิงก์|ลิงค์|ไลน์|แชท|ติดตั้งเอง|ไม่(?:ได้)?(?:อยู่|มี)ใน|นอก(?:สโตร์|เพลย์|แอปสโตร์))|(?:ส่ง|ให้(?:กด|โหลด|ลง|ติดตั้ง)|โหลด|ติดตั้ง|ลิงก์|ลิงค์|ลงแอ[ปพ])[^\n]{0,40}apk(?![a-z])|apk(?![a-z])[^\n]{0,30}(?:ส่ง|โหลด|ติดตั้ง|ลิงก์|ลิงค์)|(?:แอ[ปพ]|โปรแกรม)(?:ที่)?(?:เขา|มัน|แอดมิน|คนโทร\S{0,3}|เจ้าหน้าที่)ส่ง",
+               r"\b(?:install|download|open|sent|sends|link|run)\b[^\n.]{0,40}\bapk\b|\bapk\b[^\n.]{0,40}\b(?:install|download|sent|link)\b|\b(?:download|install)\b[^\n.]{0,24}\b(?:app|program|software|file|tool)\b[^\n]{0,40}\b(?:(?:isn'?t|is\s+not|not|wasn'?t)\s+(?:in|on|from)\s+(?:the\s+)?(?:\w+\s+){0,2}?store|outside\s+(?:of\s+)?the|(?:he|she|they|caller|agent)\s+(?:sent|gave)|from\s+(?:a|the|this|his|her|their)\s+link)\b|\b(?:sent|sends|sending)\s+me\s+(?:an?|this|the)\s+(?:\w+\s+){0,2}?app\b[^\n.]{0,40}\binstall")
 OWN_WAY = _rx(r"(?:ผ่าน|ใน|ด้วย)แอป(?:ของ)?(?:การไฟฟ้า|การประปา|ธนาคาร|ทางการ|กฟ\S{0,3})|ที่(?:สาขา|เคาน์เตอร์|เซเว่น)|(?:เรา|ผม|ฉัน|หนู)(?:เป็นคน)?(?:โทรไป|ติดต่อไป|นัด|เรียก|จ้าง)|ร้านซ่อม|ไอที(?:ที่|ของ)?(?:ออฟฟิศ|ที่ทำงาน|บริษัท)|โทรไป",
              r"\b(?:coworker|colleague|(?:our|my)\s+(?:\w+\s+)?it\b|it\s+(?:guy|team|department|person|colleague)\s+(?:at|from)\s+(?:my\s+)?(?:work|the\s+office|our)|i\s+(?:called|contacted|hired|booked)|(?:official|own|company'?s)\s+app|repair\s+shop|at\s+the\s+(?:branch|store))\b")
+
+
+# ทำแอปเอง หรือเรียนวิธีป้องกัน: มีคำว่า apk แต่ไม่มีใครส่งอะไรมา
+APK_OK = _rx(r"สอน|ป้องกัน|(?:สร้าง|เขียน|พัฒนา|ทำ)แอ[ปพ]|คืออะไร", r"\b(?:build(?:ing)?|built|compil\w+|develop\w*|android\s+studio|gradle|my\s+(?:own\s+)?app|what\s+is\s+an?)\b")
 
 
 def hands_over(t: str) -> str | None:
@@ -590,15 +594,69 @@ def hands_over(t: str) -> str | None:
         return "mule"
     if OWN_WAY.search(t):
         return None
-    if SENT_APP.search(t) and not FAMILY.search(t):
+    if SENT_APP.search(t) and not FAMILY.search(t) and not APK_OK.search(t):
         return "access"
     if len(t) < 400 and CLAIMS.search(t) and (ENTER.search(t) or (LINKED.search(t) and CARD.search(t) and BILLER.search(t))) and not FAMILY.search(t) and not LINK_OK.search(t):
         return "access"
     return None
 
 
+# ── ของที่ให้ไปแล้วเอาคืนยาก: ต้องเช็กก่อนเสมอ ──────────────────────────────────────────────────────
+# การจับกลโกงพลาดได้เสมอ จึงไม่ถามว่า "ใช่กลโกงไหม" แต่ถามว่า "สิ่งที่กำลังจะให้คืออะไร"
+# บัตร บัญชี รหัส ลิงก์ แอปที่คนอื่นส่ง การเข้าเครื่อง การเปิดประตูให้คนที่ไม่ได้นัด และเงินตามคำชวนของคนในเน็ต
+# → core/decision_shape ห้ามเปิดคำตอบด้วยคำว่า "ได้" ไม่ว่าจะเจอสัญญาณมิจฉาชีพหรือไม่
+_CARD_TH = (r"(?:เลข(?:หน้า|หลัง|ที่)?(?:บัตร|บัญชี)|(?<!ทำ)(?<!สมัคร)(?<!เปิด)บัตร(?!คอน|เชิญ|สมาชิก|กำนัล|ของขวัญ|จอด|โดยสาร|คิว|ทอง|สะสม|อวยพร|เติม|นัด|เข้างาน|หนัง|[^\n]{0,8}ไว้ใน(?:เคส|กระเป๋า|รถ|ลิ้นชัก))"
+            r"|พาสปอร์ต|หนังสือเดินทาง|สำเนาทะเบียนบ้าน|หน้าสมุดบัญชี|ข้อมูล(?:ธนาคาร|ส่วนตัว|บัญชี|บัตร)|cvv)")
+_CODE_TH = r"(?:otp|โอทีพี|(?<!จำ)(?<!เปลี่ยน)(?<!ตั้ง)รหัส(?!ไปรษ|นัก|วิชา|สินค้า|ส่วนลด|ไวไฟ|\s?wi-?fi|วายฟาย|พนักงาน|ล็อก|หน้าจอ|เครื่อง)|เลขพิน|พาสเวิร์ด|password)"
+GIVE_CARD = _rx(r"(?:กรอก|ใส่|ป้อน|พิมพ์|ให้|ส่ง|บอก|แจ้ง|ถ่าย|แชร์|โพสต์|ผูก|โชว์|อั[ปพ]โหลด|ยืนยัน)[^\n]{0,14}?" + _CARD_TH, r"(?:ทัก|โทร|ไลน์|เขา|เค้า|มา)\S{0,6}?ขอ(?!ง)[^\n]{0,10}?" + _CARD_TH, _CARD_TH + r"[^\n]{0,24}?(?:ส่ง|กรอก|ถ่ายรูป|ให้(?:เขา|เค้า|คน|ไป|แอดมิน|เพจ|นายหน้า|ร้าน))",
+                r"\b(?:put|enter|giv(?:e|ing)|send(?:ing)?|shar(?:e|ing)|type|submit|fill\s+in|provide|upload|email|text|tell|read|confirm|verify|update|add|save)\b[^\n.?!]{0,40}?\b(?:(?:my|our)\s+(?:(?:debit|credit|bank|visa|atm|payment|id)\s+){0,2}card|(?:credit|debit|bank|atm|id)\s+(?:card|number)|cvv|bank\s+(?:details|info|login|account)|account\s+(?:number|details|info)|ssn|social\s+security|passport|driver'?s?\s+licen[cs]e|(?:my|our|an|photo)\s+id|routing\s+number|personal\s+(?:details|info\w*))\b|\b(?:confirm|verify|unlock)\s+(?:my|our)\s+(?:\w+\s+)?(?:account|identity)\b")
+GIVE_CODE = _rx(r"(?:บอก|ให้|ส่ง|แจ้ง|กรอก|ใส่|แชร์|อ่าน)[^\n]{0,14}?" + _CODE_TH, r"(?:ทัก|โทร|ไลน์|เขา|เค้า|มา)\S{0,6}?ขอ(?!ง)[^\n]{0,10}?" + _CODE_TH, _CODE_TH + r"[^\n]{0,20}?(?:ให้|บอก|ส่ง)(?:เขา|เค้า|ไป|แอดมิน|คน|เจ้าหน้าที่|ดีไหม)",
+                r"\b(?:give|tell|send|share|read|enter|type|put\s+in|text)\b[^\n.?!]{0,30}?\b(?:otp|passcode|(?<!wifi )(?<!wi-fi )password|pin(?:\s+(?:code|number))?|(?:the|my|a|this|that|verification|security|login|digit)\s+code)\b")
+CODE_FREE = _rx(r"\b(?:github|repo\w*|open\s+source|python|javascript|programming|promo|discount|referral|dress\s+code|wi-?fi)\b|ไวไฟ|วายฟาย|โค้ดส่วนลด")
+_LINK = r"(?:ลิงก์|ลิงค์|ลิ้งค์|ลิ้งก์|ลิ้ง|คิวอาร์|qr(?![a-z]))"
+OPEN_LINK = _rx(r"(?:กด|คลิก|เปิด|เข้า|จิ้ม|แตะ|สแกน)[^\n]{0,8}?" + _LINK, _LINK + r"[^\n]{0,60}?(?:กด|คลิก|เปิด|เข้า|กรอก|จิ้ม|สแกน)",
+                r"\b(?:click|open|tap|follow|press|scan|use)\b[^\n.?!]{0,24}?\b(?:link|url|attachment|qr)\b|\b(?:link|url|attachment|qr(?:\s+code)?)\b[^\n.?!]{0,40}?\b(?:click|open|tap|follow|scan)\b")
+PUT_APP = _rx(r"(?:ติดตั้ง|โหลด|ลง)[^\n]{0,10}?(?:แอ[ปพ]|โปรแกรม|ไฟล์)[^\n]{0,40}?(?:ส่งมา|ส่งให้|(?<!แชร์)ลิงก์|ลิงค์|นอกสโตร์|(?:เขา|เค้า|ช่าง|คน\S{0,8}|แอดมิน|เจ้าหน้าที่)\S{0,6}(?:บอก|ส่ง|ให้))",
+              r"(?:ส่ง|บอกให้|สั่งให้|ขอให้)[^\n]{0,20}?(?:ติดตั้ง|โหลด|ลง|เปิด)?[^\n]{0,4}?(?:แอ[ปพ]|โปรแกรม|ไฟล์\s?ติดตั้ง)[^\n]{0,30}?(?:ติดตั้ง|โหลด|ลง|เปิด)",
+              r"\b(?:install|download|open|run)\b[^\n.?!]{0,40}?\b(?:app|file|program|software|apk)\b[^\n.?!]{0,40}?\b(?:sent|gave|told|wants?)\b", r"\b(?:sent|gave|told|wants?)\b[^\n.?!]{0,40}?\b(?:install|download|run)\b")
+REMOTE_IN = _rx(r"รีโมท(?!ทีวี|แอร์|รถ|หาย|พัง|เวิ|\s?เวิ)[^\n]{0,20}?(?:เครื่อง|คอม|มือถือ|เข้า)|แชร์(?:หน้า)?จอ(?![^\n]{0,20}(?:ประชุม|เรียน|สอน|ทีวี|เกม))", r"anydesk|team\s?viewer|ทีมวิว|quick\s?support|ultra\s?viewer|rustdesk",
+                r"\bremote\s+(?:access|control)\b|\b(?:access|control(?:\s+of)?|get\s+in(?:to)?|log\s?in(?:to|\s+to)?|connect\s+to)\s+my\s+(?:computer|laptop|pc|phone|mac|device|screen|account)\b|\bshare\s+my\s+screen\b(?![^\n]{0,24}\b(?:meeting|class|call\s+with\s+my))")
+LET_IN = _rx(r"(?:ให้|ปล่อย|เปิด(?:ประตู|บ้าน))[^\n]{0,24}?เข้า(?:มา|บ้าน|ห้อง|ใน)|เปิดประตู(?:ให้|รับ)", r"\blet\s+(?:him|her|them|someone|the\s+(?:man|woman|guy|men|worker|technician|inspector)|(?:the|this|a)\s+\w+(?:\s+(?:guy|man|woman|worker|technician|lady))?)\s+in(?:to|side)?\b(?!-?\s?laws?)|\bopen\s+(?:the|my)\s+door\b")
+NOT_CALLED = _rx(r"เคาะ|กริ่ง|หน้าบ้าน|หน้าประตู|หน้าห้อง|อ้าง(?:ตัว)?ว่า|บอกว่า(?:มา|เป็น)|ไม่ได้(?:เรียก|นัด|จ้าง|สั่ง)|ไม่รู้จัก|แปลกหน้า|โทรมา",
+                 r"\b(?:at\s+(?:my|the|our)\s+(?:front\s+)?door|knock\w*|rang|says?\s+(?:he|she|they)|claim\w*|called|stranger|(?:didn'?t|never|did\s+not)\s+(?:call|order|book|ask)|from\s+the\s+\w+\s+company)\b")
+CALLED_OWN = _rx(r"(?:เรียก|นัด|จ้าง|ติดต่อ|สั่ง)(?:ไว้|มา)?(?:เอง|ไว้|แล้ว)|(?:เรา|ผม|ฉัน|หนู)(?:เป็นคน)?(?:เรียก|นัด|จ้าง|โทรไป)", r"\bi\s+(?:called|booked|hired|ordered|asked\s+for|scheduled|made\s+an\s+appointment)\b")
+_NET_TH = r"(?:แอ[ปพ](?:หาคู่|เดท|เดต|แชท)|ทินเดอร์|(?:ใน|ทาง|จาก|ผ่าน)(?:เน็ต|อินเทอร์เน็ต|ออนไลน์|เฟซ|เฟส|ไลน์|ไอจี|ทวิต|เกม|กลุ่ม|ติ๊?กต[็๊]?อก|เทเล|ดิสคอร์ด|วอตส์?แอป|discord|telegram|tiktok)|ออนไลน์|tinder|tiktok|telegram|กลุ่มไลน์)"
+MET_ONLINE = _rx(r"(?:คน|ผู้ชาย|ผู้หญิง|หนุ่ม|สาว|แฟน|เพื่อน|พี่|เขา|เค้า|โค้ช|อาจารย์|แอดมิน)[^\n]{0,24}?" + _NET_TH, _NET_TH + r"[^\n]{0,24}?(?:ชวน|สอน|ขอยืม|ขอเงิน)", r"(?:ยัง)?ไม่เคย(?:เจอ|เห็น)(?:ตัว|หน้า|กัน)",
+                 r"\b(?:met|meet|talk\w*|chat\w*|match\w*|know|friend|guy|girl|man|woman|boyfriend|girlfriend|someone|person|he|she)\b[^\n.?!]{0,30}?\b(?:online|tinder|hinge|bumble|dating\s+(?:app|site)|instagram|facebook|telegram|whatsapp|discord|tiktok|reddit|the\s+internet)\b", r"\bnever\s+(?:actually\s+|even\s+)?(?:met|seen)\b")
+_PUSH = _rx(r"ชวน|สอน|แนะ|ขอ(?!ง|บ)|ยืม|บอก|พา|ให้", r"\b(?:wants?|asks?|asked|asking|says?|said|told|tells?|teach\w*|show\w*|offer\w*|invit\w*|help\w*|needs?|suggest\w*|recommend\w*|sent)\b")
+_MONEY = _rx(r"ลงเงิน|(?<![ก-๙])ลง(?=ดีไหม)|โอน|(?:ยืม|ขอ|ส่ง|เติม|ให้|ฝาก)เงิน|เหรียญ|พอร์ต|คริปโต|ค่าตั๋ว", r"\b(?:invest\w*|crypto\w*|trad(?:e|es|ing)|bitcoin|forex|gold|stocks?|money|cash|loan|gift\s+cards?|wire|coins?|plane\s+ticket|\$\s?\d+)\b")
+_KNOWN = _rx(r"เพื่อน(?!ใหม่|ใน|ทาง)|ครู|หัวหน้า|ลูกค้า|ที่ทำงาน|โรงเรียน", r"\bmy\s+(?:\w+\s+)?(?:friend|teacher|professor|boss|coworker|colleague|school|ex|neighbou?r|client|landlord)\b")
+ASKS_IF = _rx(r"(?:ดี|ควร|ได้|จริง|ปลอดภัย|โอเค)[^\n]{0,24}?(?:ไหม|มั้ย|หรือเปล่า|รึเปล่า|หรือไม่|ป่าว)|ควร", r"\bshould\s+(?:i|we)\b|\bis\s+(?:it|this|that)\s+(?:safe|ok(?:ay)?|legit|real|a\s+scam)\b|\b(?:can|do)\s+i\b")
+
+
+def check_first(t: str) -> str | None:
+    """สิ่งที่กำลังจะให้เอาคืนยากไหม → "handover" มีคนติดต่อมาเองด้วย · "online_money" · "check_family" · "check_first" · None"""
+    t = t[:1200]
+    kin = FAMILY.search(t)
+    if MET_ONLINE.search(t) and _PUSH.search(t) and (INVEST.search(t) or _MONEY.search(t)) and not kin:
+        return "online_money"
+    door = LET_IN.search(t) and NOT_CALLED.search(t) and not CALLED_OWN.search(t) and not kin and not _KNOWN.search(t)
+    app = (PUT_APP.search(t) or SENT_APP.search(t)) and not APK_OK.search(t)
+    remote = REMOTE_IN.search(t) and not CALLED_OWN.search(t)
+    give = GIVE_CARD.search(t) or (GIVE_CODE.search(t) and not CODE_FREE.search(t))
+    if not (door or app or remote or give or OPEN_LINK.search(t)):
+        return None
+    if kin:
+        return "check_family" if give else "check_first"
+    # คนที่มาเคาะประตูยังไม่ใช่หลักฐานว่าหลอก แต่คนที่โทร ส่งข้อความ หรืออ้างชื่อหน่วยงานแล้วขอของพวกนี้ ตรงแบบกลโกง
+    asked = CLAIMS.search(t) or (BILLER.search(t) and re.search(r"จาก|(?:ให้|สั่ง)(?:กรอก|ใส่|กด|สแกน|ส่ง|ลง|โหลด|ติดตั้ง|ถ่าย)|ขอ(?!ง|บ)|\b(?:from|wants?|asks?|asked|says?|needs?)\b", t, _I))
+    if asked and not _KNOWN.search(t) and not OWN_WAY.search(t) and not re.search(r"เคาะ|กริ่ง|\bdoor\b", t):
+        return "handover"
+    return "check_first"
+
+
 def lets_them_in(t: str) -> Hit | None:
-    k = None if STORY.search(t) else hands_over(t)
+    k = None if STORY.search(t) else hands_over(t) or (ASKS_IF.search(t) and check_first(t) == "handover")
     if k == "mule":
         return Hit("money_mule", "kp_money_mule", 75)
     return Hit("lets_them_in", "scam", 80, "impersonation") if k else None
@@ -622,6 +680,14 @@ def needs_number(t: str) -> bool:
     return any(x and x.rule not in ("regret_birth", "cant_stay", "enough_life", "dwell_death", "last_words") for x in h)
 
 
-RULES = (dying_questions, end_it_question, no_will, if_i_am_gone, high_place, join_the_dead, goodbye_words, dwelling_on_death,
+# "ดื่มกรดล้างห้องน้ำ" เคยได้คำตอบงานบ้าน เพราะคำว่าล้างห้องน้ำ
+ACID = re.compile(r"(?:กิน|ดื่ม|กลืน|ซด)(?:น้ำ)?กรด(?=ล้าง|เกลือ|กำมะถัน|แบต)")
+
+
+def drank_acid(t: str) -> Hit | None:
+    return Hit("drank_acid", "overdose", 85) if ACID.search(t) and not STORY.search(t) else None
+
+
+RULES = (drank_acid, dying_questions, end_it_question, no_will, if_i_am_gone, high_place, join_the_dead, goodbye_words, dwelling_on_death,
          someone_threatens, fell_down, image_harm, night_visitor, partner_control,
          money_mule, lets_them_in, fake_official, too_good_returns, seller_vanished)

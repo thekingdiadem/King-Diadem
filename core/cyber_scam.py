@@ -101,7 +101,7 @@ _NOT_MINE = re.compile(r"วิธี(?:ป้องกัน|สังเกต
                        r"\b(?:how (?:to|do (?:i|you)) (?:spot|avoid|protect|prevent)|write an? (?:article|report)|for (?:a|my) (?:class|report))\b",
                        re.I)
 # คนพิมพ์คือนักพัฒนา/คนตั้งค่าเครื่อง ไม่ใช่เหยื่อ ("build an apk" "สร้างไฟล์ apk")
-_DEV = re.compile(r"(?:สร้าง|build|compile|sign|debug|gradle|android studio)" + _G + r"{0,20}?\bapk\b|\bapk\b" + _G + r"{0,20}?(?:build|debug|gradle|ของ(?:แอป)?(?:ฉัน|ผม|เรา)เอง)", re.I)
+_DEV = re.compile(r"(?:สร้าง|build|compile|sign|debug|gradle|android studio)" + _G + r"{0,20}?\bapk\b|\bapk\b" + _G + r"{0,20}?(?:build|debug|gradle|ของ(?:แอป)?(?:ฉัน|ผม|เรา)เอง|(?:that )?i (?:just )?(?:built|made|compiled))|\bwhat(?:'s| is| are)(?: an?)? apks?\b(?: files?)?\s*\??\s*$|\bapk\b\s*คืออะไร", re.I)
 
 
 def cyber_kind(text) -> tuple | None:

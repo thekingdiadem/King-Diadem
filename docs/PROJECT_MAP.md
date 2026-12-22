@@ -87,7 +87,7 @@
 | เติมบรรทัดเบอร์ช่วยเหลือเมื่อ AI ลืม | `core/kernel_voice.py` → `ensure_safety_line` | |
 | ทางสายกลาง (ไม่เชียร์/ไม่ห้ามเกิน) | `core/middle_path.py` | |
 | คำถาม "ทำดีไหม": ชี้ขาด · ดี · เสีย · คนมักมองข้าม · ตัดคำอวยเปิดหัวและเติมด้านที่ AI ไม่ได้พูด ไม่ว่าโมเดลไหน | `core/two_sides.py` (กฎ) + `core/two_sides_cards.py` (ข้อความรายเรื่อง ไทย/อังกฤษ) ← `_compose` ใน `core/kernel_voice.py` และ `app.py` | `tests/test_two_sides.py` · ไม่แตะวิกฤต การแพทย์ ถูกทำร้าย กลโกง · ผลรายวันนับเป็น `ts:*` |
-| คำถาม "ทำดีไหม" ที่ไม่มีการ์ดของเรื่องนั้น: อ่านว่าถามเรื่องอะไร จับรูปแบบของทางเลือก (จำนำ ขาย เซ็น เลื่อน ให้ยืม A หรือ B) · ไม่แน่ใจใช้แบบกลาง | `core/decision_shape.py` (กฎ) + `core/decision_shape_text.py` (ข้อความ ไทย/อังกฤษ) ← `core/two_sides.py` | `tests/test_decision_shape.py` |
+| คำถาม "ทำดีไหม" ที่ไม่มีการ์ดของเรื่องนั้น: อ่านว่าถามเรื่องอะไร จับรูปแบบของทางเลือก (จำนำ ขาย เซ็น เลื่อน ให้ยืม A หรือ B) · ไม่แน่ใจใช้แบบกลาง | `core/decision_shape.py` (กฎ) + `core/decision_shape_text.py` (ข้อความ ไทย/อังกฤษ) ← `core/two_sides.py` | `tests/test_decision_shape.py`, `tests/test_not_yet_first.py` |
 | ใช้สิ่งที่ผู้ใช้บอกเองในคำถามตัดสินใจ: คิดตัวเลขต่อหนึ่งขั้น กำหนดเวลา คนที่ไม่เห็นด้วย · ข้อเท็จจริงขัดกับคำถาม · หลายคำถามในข้อความเดียว | `core/decision_facts.py` | `tests/test_decision_shape.py` |
 | AI รับปากว่าจะโทร ทัก หรือไปหาใครแทน (ทำไม่ได้จริง) → ตัดเฉพาะประโยคนั้น | `core/false_promise.py` ← `app.py` หลัง AI ตอบ | `tests/test_false_promise.py` |
 | จังหวะการพิมพ์ทั้งแชท (พิมพ์สั้น/เล่ายาว) → ความยาวคำตอบ · ไม่เก็บ ไม่จับเวลาพิมพ์ | `core/user_rhythm.py` | `tests/test_two_sides.py` |

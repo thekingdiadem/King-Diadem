@@ -128,8 +128,8 @@ def _match(t: str, table) -> dict | None:
     lg = _lang(t)
     for key, th, en, card_th, card_en in table:
         if (th if lg == "th" else en).search(t):
-            return dict(zip(("verdict", "good", "bad", "missed", "first"), card_th if lg == "th" else card_en),
-                        key=key, lang=lg)
+            return ds.safe(t, dict(zip(("verdict", "good", "bad", "missed", "first"), card_th if lg == "th" else card_en),
+                                      key=key, lang=lg))
     return None
 
 
