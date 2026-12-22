@@ -4,9 +4,11 @@ name: tests
 on:
   push:
   pull_request:
+  workflow_call:        # self-check.yml เรียกชุดเดียวกันนี้ทุกคืน
 
+# แยกกลุ่มตามชื่อ workflow — รอบกลางคืนกับรอบ push จะไม่ยกเลิกกันเอง
 concurrency:
-  group: tests-${{ github.ref }}
+  group: tests-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
