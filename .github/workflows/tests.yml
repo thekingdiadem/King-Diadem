@@ -4,9 +4,11 @@ name: tests
 on:
   push:
   pull_request:
+  workflow_call:        # self-check.yml เรียกชุดเดียวกันนี้ทุกคืน
 
+# แยกกลุ่มตามชื่อ workflow — รอบกลางคืนกับรอบ push จะไม่ยกเลิกกันเอง
 concurrency:
-  group: tests-${{ github.ref }}
+  group: tests-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -82,4 +84,6 @@ jobs:
       - name: ตรวจช่องโหว่ของไลบรารี (pip-audit)
         run: |
           pip install pip-audit
-          pip-audit -r requirements.txt
+          # ยกเว้นชั่วคราว: Pillow 13.0.0 ล่มได้เฉพาะตอนใช้ ImageMath ซึ่งเว็บเราไม่ได้เรียก และยังไม่มีรุ่นแก้ (รอ 13.1.0)
+          # อัป Pillow แล้วให้ลบข้อยกเว้นนี้ออก — tests/test_audit_exceptions.py จะเตือนเอง
+          pip-audit -r requirements.txt --ignore-vuln CVE-2026-137940
