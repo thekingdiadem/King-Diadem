@@ -95,7 +95,7 @@ def test_nav_is_csp_safe_and_never_injects_html():
 
 def test_menu_keeps_the_safety_way_out_first():
     # คนที่เปิดเมนูตอนไม่ปลอดภัยต้องเห็นทางออกก่อนอย่างอื่น
-    sos = NAV.index("kdn-sos', t('ไม่ปลอดภัยตอนนี้")
+    sos = NAV.index("kdn-now', t('ไม่ปลอดภัยตอนนี้")
     first_group = NAV.index("GROUPS.forEach")
     assert sos < first_group
 
