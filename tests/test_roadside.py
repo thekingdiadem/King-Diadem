@@ -121,8 +121,12 @@ def test_ai_is_told_not_to_write_a_repair_manual(client):
     assert [x["label"] for x in d["help_links"]] == ["อู่ซ่อมรถ"]
     sent = " ".join(FAKE_LLM["systems"][-1:] + FAKE_LLM["prompts"][-1:])
     assert "ไม่สอนวิธีซ่อม" in sent
+
+
+def test_hint_tells_the_ai_not_to_make_up_numbers():
     assert "นอนยกขา" in coach_hint("road", "รถพังกลางแดด หน้ามืด", hot_sick=True)
-    assert "ไม่แต่งชื่อหรือเบอร์อู่" in coach_hint("broken")
+    for k in ("road", "broken"):
+        assert "ห้ามแต่งชื่อหรือเบอร์อู่" in coach_hint(k) and "ห้ามรับปากว่าจะหาเบอร์" in coach_hint(k)
 
 
 # ── ตรวจหลัง AI ตอบ (guard) ─────────────────────────────────────────────────────
