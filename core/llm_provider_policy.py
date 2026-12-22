@@ -17,6 +17,23 @@ import os
 from urllib.parse import urlparse
 
 GEMINI_OFFICIAL = "https://generativelanguage.googleapis.com/"
+# รุ่น Gemini ที่ใช้เมื่อไม่ได้ตั้ง GEMINI_MODEL / GEMINI_FALLBACK_MODELS — แก้ที่นี่ที่เดียว ตัวแรกคือรุ่นหลัก
+# เดิมรายชื่อเขียนซ้ำ 3 ที่ และ 3 ใน 4 ชื่อใช้ไม่ได้แล้ว (404): หลังอัปเดตทุกครั้ง คนแรกที่ถามต้องรอระบบลองชื่อเก่าก่อน
+# วันปลดตามหน้า ai.google.dev/gemini-api/docs/deprecations: 3.5-flash-lite และ 2.5-flash ยังไม่ประกาศ · 3.1-flash-lite 7 พ.ค. 2027
+GEMINI_MODELS = ("gemini-3.5-flash-lite", "gemini-2.5-flash", "gemini-3.1-flash-lite")
+
+
+def gemini_model() -> str:
+    """รุ่นหลัก"""
+    return os.getenv("GEMINI_MODEL", "").strip() or GEMINI_MODELS[0]
+
+
+def gemini_chain() -> list[str]:
+    """รุ่นที่ลองตามลำดับเมื่อรุ่นหลักใช้ไม่ได้"""
+    env = [m.strip() for m in os.getenv("GEMINI_FALLBACK_MODELS", "").split(",") if m.strip()]
+    return env or list(GEMINI_MODELS)
+
+
 # โดเมน API ของผู้ผลิตโมเดลโดยตรง (ไม่ใช่ตัวกลาง)
 OFFICIAL_HOSTS = {
     "generativelanguage.googleapis.com": "Google (Gemini)",
@@ -73,8 +90,6 @@ def status() -> dict:
         st = check_url(GEMINI_OFFICIAL)
     else:
         st = check_url(os.getenv("LLM_BASE_URL", ""))
-    chain = [m.strip() for m in os.getenv(
-        "GEMINI_FALLBACK_MODELS", "gemini-2.0-flash-lite,gemini-2.0-flash,gemini-2.5-flash-lite,gemini-2.5-flash").split(",") if m.strip()]
     return {"provider": name, **st,
-            "fallback": {"gemini_models": chain, "provider_to_gemini": name != "gemini",
+            "fallback": {"gemini_models": gemini_chain(), "provider_to_gemini": name != "gemini",
                          "last_resort": "คำตอบจากสมการของระบบ (ไม่ส่งข้อความออกไปไหน)"}}
