@@ -50,7 +50,7 @@ _HANDS_OFF = re.compile(
     r"|\b(?:die|dying|dead|kill\w*|suicid\w*|self[- ]harm|surgery|doctors?|hospital|clinic|medicines?|medication|meds|pills?|dose|dosage|insulin|pain|fever|"
     r"symptoms?|cancer|diabetes|dialysis|kidneys?|pregnan\w*|abortion|bleed\w*|sick|flu|(?:a|this|my) cold|diet|fasting|"
     r"hits?(?! (?:on|the road|the gym|up)\b)|hitting|beats?|beating|chok\w*|abus\w*|threat\w*|forced?|forcing|rap(?:e|ed)|stalk\w*|afraid of (?:him|her|them)|scared of (?:him|her|them)|"
-    r"guaranteed|drunk|wasted|tipsy|drinking|alcohol|police|trust|therap(?:y|ist)|psycholog\w*|psychiatr\w*|counsel\w*|smok\w*|vap(?:e|ing)|dentist|braces)\b"
+    r"guaranteed|drunk|wasted|tipsy|drinking|alcohol|police|trust|therap(?:y|ist)|psycholog\w*|psychiatr\w*|counsel\w*|smok\w*|vap(?:e|ing)|dentist|braces|tooth|teeth)\b"
     r"|\bhow \w+ should\b", _I)
 
 # มีคำว่า "ดีไหม" หรือ should แต่ไม่ได้ถามให้ช่วยเลือก: คำทักทาย เล่าว่าคนอื่นถาม บ่นลอยๆ งานแปลหรือตรวจคำ และเรื่องที่ผู้ถามไม่ใช่คนเลือก
@@ -146,6 +146,10 @@ def find(text: str) -> dict | None:
     # การ์ดตรงกับเรื่องที่เล่า แต่สิ่งที่ถามเป็นอีกการกระทำ ("พี่จะเอาเงินไปซื้อรถ เราควรเตือนไหม") → ไม่ใช่คำถามของการ์ดนี้
     if r and r["action"] and not r["a"] and (len(r["subject"]) >= 5 or r["subject"] in ("ห้าม", "บอก", "ถาม", "พูด")) and not ds._BARE.match(r["subject"]) and not _match(_as_ask(r), _CARDS) \
             and ds.kind(t) not in (None, "other", "worth_it", "with_person", "begin", "accept", "own", "quality", "continue"):
+        return None
+    # ถามว่าควรหยุด แต่การ์ดเป็นเรื่องเริ่ม ("ควรเลิกเรียนโทไหม" ไม่ใช่ "เรียนโทดีไหม")
+    if r and re.match(r"เลิก(?!กับ)|หยุด|ดรอป|ลาออกจาก(?!งาน)|ยกเลิก|(?:drop out|quit|stop|cancel|give up|get rid)\b", r["subject"], _I) \
+            and not card["key"].startswith("quit") and card["key"] not in ("break_up", "freelance", "change_job", "extra_work"):
         return None
     if card["key"] == "buy_thing" and r and r["subject"].startswith("ขาย"):
         return None

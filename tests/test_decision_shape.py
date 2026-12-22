@@ -72,7 +72,7 @@ def test_a_job_with_a_free_ticket_across_the_border_is_a_warning():
 
 
 def test_a_neutral_answer_does_not_replace_real_steps():
-    assert "กยศ" in compose("กู้ กยศ เรียนดีไหม") and not compose("ซื้อหุ้นกู้ดีไหม").startswith("“")
+    assert "ก่อนกู้เรียน" in compose("กู้ กยศ เรียนดีไหม") and not compose("ซื้อหุ้นกู้ดีไหม").startswith("“")
     assert not compose("หนี้บ้าน 1,200,000 บาท ผ่อนเดือนละ 12,000 เงินเดือน 40,000 ไหวไหม").startswith("สรุป: ซื้อ")
 
 

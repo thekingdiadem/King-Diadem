@@ -291,7 +291,10 @@ def area(subject: str, pair: bool = False) -> tuple[str, str] | None:
     return None
 
 
+_PEOPLE = re.compile(r"ครู|อาจารย์|หัวหน้า|เจ้านาย|เพื่อนบ้าน|ข้างบ้าน|แขก|ลูกน้อง|พ่อ(?!ค้า)|แม่(?!ค้า|บ้าน|น้ำ)|ยาย|ปู่|\b(?:my ex|teacher|boss|co-?workers?|neighbou?rs?|guests?|classmates?|mother[- ]in[- ]law|father[- ]in[- ]law)\b", _I)
+
+
 def about_someone(subject: str) -> bool:
     """เรื่องที่ถามมีคนอื่นอยู่ด้วยไหม (เด็ก ผู้ใหญ่ในบ้าน คู่ เพื่อน)"""
     lang = _lang(subject)
-    return any(k in ("child", "elder", "love") and (th if lang == "th" else en).search(subject or "") for k, th, en, _, _ in _AREAS)
+    return bool(_PEOPLE.search(subject or "")) or any(k in ("child", "elder", "love") and (th if lang == "th" else en).search(subject or "") for k, th, en, _, _ in _AREAS)
