@@ -132,6 +132,21 @@ def test_closed_groups_stay_closed_whatever_the_page_css_says():
     assert re.search(r"\.kdn-sheet button\.kdn-more\{[^}]*min-height:60px", NAV)
 
 
+def test_menu_text_sizes_are_written_so_browsers_accept_them():
+    # font:500 16px/1.4 inherit ผิดไวยากรณ์ CSS เบราว์เซอร์ทิ้งทั้งบรรทัด ชื่อหมวดเลยเล็กเหลือ 13px บนเว็บจริง (22 ธ.ค.)
+    css = NAV.split(".kdn-scrim{position:fixed", 1)[1]
+    assert not re.search(r"font:[^;}'\"]+\sinherit", css)
+    for rule, size in ((r"button\.kdn-more", "16px"), (r"button\.kdn-x", "24px")):
+        body = re.search(r"\.kdn-sheet " + rule + r"\{([^}]*)\}", NAV).group(1)
+        assert f"font-size:{size}" in body
+
+
+def test_slash_sits_at_the_same_place_in_the_menu_and_its_header():
+    # วัดจากขอบขวาไม่ได้: แถบเลื่อนบนคอมกินที่ด้านขวาของเมนู แต่ไม่กินในหัวเมนู เส้นจึงเหลื่อมกัน
+    assert "right top/220px" not in NAV and "background-position:right" not in NAV
+    assert NAV.count("SWEEP_BG + ',var(--kdn-bg)") == 2
+
+
 @needs_node
 def test_every_item_on_the_opening_view_has_its_own_symbol_and_still_a_name():
     """คนจำรูปทรงได้ก่อนอ่าน (22 ธ.ค. 2569) — แต่ละเรื่องมีสัญลักษณ์ของตัวเอง ไม่ซ้ำกัน

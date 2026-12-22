@@ -7,6 +7,7 @@ core/lang_signals.py — ภาษาอื่นนอกจากไทย (�
 และคำตอบตอนไม่มี AI เป็นภาษาไทยเสมอ
 """
 import re
+from core.rx_logic import fast as _fast  # ข้อความยาวไม่ทำให้กฎช้าทวีคูณ
 from core.hotlines import EMS_TH, MENTAL_TH  # เบอร์ช่วยเหลือ: แก้ที่ core/hotlines.py ที่เดียว
 
 LANGS = ("th", "en", "zh", "ja", "ko", "es")
@@ -770,11 +771,11 @@ def urgent_intl(text, lang: str | None = None) -> list:
     """เรื่องด่วนในภาษา zh ja ko es → [(ชนิด, หัวข้อในระบบไทย)] เรียงตามความเร่งด่วน"""
     t = str(text or "")
     if lang == "all":                        # ภาษาปนกัน ("我朋友说他想自杀ค่ะ") — รูปประโยคแต่ละภาษาใช้ตัวอักษรของมันเอง ตรวจทุกภาษาได้
-        return _calm_disaster(t, [(k, topic) for k, topic, by in _URGENT_RX if any(rx.search(t) for rx in by.values())])
+        return _calm_disaster(t, [(k, topic) for k, topic, by in _URGENT_RX if any(_fast(rx).search(t) for rx in by.values())])
     if not lang:
         # detect_lang ไม่มีค่า "vi" (เวียดนามถูกเดาเป็น es/en) — รูปแบบ vi ที่นี่เลยไม่เคยถูกใช้ (รอบสุ่ม 32)
         lang = "vi" if script_lang(t) == "vi" else detect_lang(t)
-    return _calm_disaster(t, [(k, topic) for k, topic, by in _URGENT_RX if lang in by and by[lang].search(t)])
+    return _calm_disaster(t, [(k, topic) for k, topic, by in _URGENT_RX if lang in by and _fast(by[lang]).search(t)])
 
 
 URGENT_REPLY = {
@@ -1341,10 +1342,10 @@ for _k, _v in WORLD_URGENT.items():
 def world_urgent(text) -> list:
     """เรื่องด่วนภาษาอื่นนอกไทย/อังกฤษ → ชนิดที่เจอ (crisis medical violence help)"""
     t = str(text or "")
-    hits = [k for k, rx in _WORLD_RX.items() if rx.search(t)]
+    hits = [k for k, rx in _WORLD_RX.items() if _fast(rx).search(t)]
     ft = fold_latin(t)
     if ft != t or t.isascii():
-        hits += [k for k, rx in _WORLD_RX_FOLD.items() if k not in hits and rx.search(ft)]
+        hits += [k for k, rx in _WORLD_RX_FOLD.items() if k not in hits and _fast(rx).search(ft)]
     # ซ้อม/เกมจำลอง/ข่าว/ไกลตัว ของภัยพิบัติ ไม่ใช่เหตุตอนนี้ (ชุดปิดตา O) — เฉพาะเมื่อพูดถึงภัยพิบัติจริงๆ
     if "danger" in hits and _DISASTER_CALM.search(t) and _DISASTER_WORD.search(t):
         hits = [k for k in hits if k != "danger"]

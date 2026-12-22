@@ -6,6 +6,10 @@ on:
   pull_request:
   workflow_call:        # self-check.yml เรียกชุดเดียวกันนี้ทุกคืน
 
+# กุญแจของงานนี้อ่านได้อย่างเดียว — ไลบรารีที่ถูกฝังของร้ายก็เขียนอะไรกลับเข้า repo ไม่ได้
+permissions:
+  contents: read
+
 # แยกกลุ่มตามชื่อ workflow — รอบกลางคืนกับรอบ push จะไม่ยกเลิกกันเอง
 concurrency:
   group: tests-${{ github.workflow }}-${{ github.ref }}
@@ -82,8 +86,14 @@ jobs:
           KD_AI: "off"
         run: python scripts/blind_score.py
       - name: ตรวจช่องโหว่ของไลบรารี (pip-audit)
+        # แดงเมื่อมีรุ่นแก้แล้วแต่ยังไม่อัป · ยังไม่มีรุ่นแก้ = เตือน แล้ว self-check เปิด issue บอก (scripts/audit_deps.py)
         run: |
           pip install pip-audit
-          # ยกเว้นชั่วคราว: Pillow 13.0.0 ล่มได้เฉพาะตอนใช้ ImageMath ซึ่งเว็บเราไม่ได้เรียก และยังไม่มีรุ่นแก้ (รอ 13.1.0)
-          # อัป Pillow แล้วให้ลบข้อยกเว้นนี้ออก — tests/test_audit_exceptions.py จะเตือนเอง
-          pip-audit -r requirements.txt --ignore-vuln CVE-2026-137940
+          pip-audit -r requirements.txt -f json -o audit.json || true
+          python scripts/audit_deps.py audit.json --issues issues.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dep-issues
+          path: issues.json
+          retention-days: 7

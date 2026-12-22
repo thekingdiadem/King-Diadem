@@ -130,7 +130,7 @@
 
   // รอยดาบโค้งที่มุมขวาบน วาดเป็นภาพพื้นหลังของเมนูและหัวเมนู (หัวติดอยู่กับที่ตอนเลื่อน ลายจึงต่อกันพอดี)
   var SWEEP_BG = 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 440">' +
-    SWEEP.map(function (p) { return '<path fill="' + p[0] + '" d="' + p[1] + '"/>'; }).join('') + '</svg>') + '") right top/220px 440px no-repeat';   // จอแคบเลื่อนลายออกขวา (ดู @media ท้าย CSS) เส้นทองจะได้ไม่พาดตัวหนังสือ
+    SWEEP.map(function (p) { return '<path fill="' + p[0] + '" d="' + p[1] + '"/>'; }).join('') + '</svg>') + '") calc(100vw - 222px) 0/220px 440px no-repeat';   // จอแคบเลื่อนลายออกขวา (ดู @media ท้าย CSS) เส้นทองจะได้ไม่พาดตัวหนังสือ
 
   var CSS = [
     '.kdn,.kdn-sheet{--kdn-bg:#02030c;--kdn-ink:#f1ede4;--kdn-ink2:#c9c4ba;--kdn-gold:#d4b45e;--kdn-gold-hi:#e8cc7a;',
@@ -176,7 +176,7 @@
     'background:' + SWEEP_BG + ',var(--kdn-bg)}',
     '.kdn-sh-h b{color:var(--kdn-gold-hi);font-weight:500;letter-spacing:.1em;font-size:13px}',
     '.kdn-sheet button.kdn-x{display:flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;min-height:0;margin:0;padding:0;border-radius:50%;',
-    'border:0;background:none;color:var(--kdn-ink2);font:400 24px/1 inherit;font-family:inherit;cursor:pointer}',
+    'border:0;background:none;color:var(--kdn-ink2);font-weight:400;font-size:24px;line-height:1;font-family:inherit;cursor:pointer}',
     '.kdn-sheet a.kdn-sos{display:flex;align-items:center;gap:16px;margin:0 0 8px;padding:9px 14px 9px 0;border-radius:14px;color:var(--kdn-bad);text-decoration:none;',
     'border:1px solid rgba(255,138,160,.35);background:#2b1734;font-size:15px;font-weight:500;line-height:1.4}',
     '.kdn-sheet .kdn-sos>span{flex:1 1 auto}.kdn-sheet .kdn-sos span{display:block;margin:0;padding:0;border:0;background:none;font:inherit;color:inherit}.kdn-sheet .kdn-sos .kdn-now{font-size:18px;font-weight:600}',
@@ -186,7 +186,7 @@
     '.kdn-sheet .kdn-first+section.kdn-g{margin-top:8px}',
     '.kdn-sheet .kdn-g h2{margin:0;font:inherit;letter-spacing:normal;color:inherit;text-transform:none}',
     '.kdn-sheet button.kdn-more{display:flex;align-items:center;justify-content:flex-start;gap:16px;width:100%;height:auto;min-height:60px;margin:0;padding:9px 6px 9px 0;',
-    'border:0;border-radius:0;background:none;color:var(--kdn-ink);font:500 16px/1.4 inherit;font-family:inherit;letter-spacing:normal;text-align:left;white-space:normal;cursor:pointer}',
+    'border:0;border-radius:0;background:none;color:var(--kdn-ink);font-weight:500;font-size:16px;line-height:1.4;font-family:inherit;letter-spacing:normal;text-align:left;white-space:normal;cursor:pointer}',
     '.kdn-sheet .kdn-more span{display:block;margin:0;padding:0;border:0;background:none;width:auto;font:inherit;color:inherit}',
     '.kdn-sheet .kdn-more .kdn-words{flex:1 1 auto}',
     '.kdn-sheet .kdn-more .kdn-hint{font-size:13.5px;font-weight:400;color:var(--kdn-ink2)}',
@@ -203,7 +203,9 @@
     '.kdn-sheet .kdn-foot a{display:inline-flex;align-items:center;min-height:36px;color:var(--kdn-ink2);text-decoration:none}',
     '.kdn-sheet .kdn-foot a[aria-current="page"]{color:var(--kdn-gold-hi)}',
     '@media (hover:hover){.kdn-sheet nav a:hover,.kdn-sheet .kdn-foot a:hover,.kdn-sheet .kdn-more:hover .kdn-name{color:var(--kdn-gold-hi)}}',
-    '@media (max-width:379px){.kdn-sheet,.kdn-sh-h{background-position:right -44px top 0,0 0!important}',
+    // วัดจากขอบซ้ายเท่ากันทั้งเมนูและหัวเมนู บนคอมแถบเลื่อนกินที่ด้านขวา ถ้าวัดจากขวาเส้นจะเหลื่อมกัน (เห็นบนเว็บจริง 22 ธ.ค.)
+    '@media (min-width:560px){.kdn-sheet,.kdn-sh-h{background-position:338px 0,0 0!important}}',
+    '@media (max-width:379px){.kdn-sheet,.kdn-sh-h{background-position:calc(100vw - 178px) 0,0 0!important}',
     '.kdn-sheet .kdn-first a{gap:12px;font-size:17px}.kdn-sheet a.kdn-sos,.kdn-sheet button.kdn-more{gap:12px}.kdn-sheet .kdn-g ul{padding-left:50px}}',
     '@media print{.kdn,.kdn-sheet,.kdn-scrim{display:none!important}}'
   ].join('');

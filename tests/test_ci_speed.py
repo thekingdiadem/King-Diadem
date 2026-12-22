@@ -4,6 +4,7 @@
 
 เทสต์ที่วัดความเร็วใช้ time.process_time() (เวลา CPU ของตัวเอง) แทนนาฬิกาจริง
 เพราะตอนรันหลายแกนพร้อมกัน นาฬิกาจริงจะนับเวลาที่รอเทสต์อื่นใช้ CPU ด้วย"""
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -25,5 +26,9 @@ def test_sweep_runs_in_its_own_parallel_job():
 
 
 def test_speed_tests_measure_cpu_time_not_wall_clock():
-    for name in ("test_random_round87.py", "test_sweep_round21.py", "test_driftzero_round22.py", "test_kernel_speed.py"):
-        assert "perf_counter" not in (ROOT / "tests" / name).read_text(encoding="utf-8"), name
+    """ทุกไฟล์เทสต์ ไม่ใช่เฉพาะที่เคยล้ม: 14 · 18 · 22 ธ.ค. 2569 CI แดง 3 ครั้งเพราะเทสต์ที่เหลือยังจับเวลาด้วยนาฬิกา
+    อยากรู้ว่า "ไม่ได้รอ" ให้ดูว่างานที่ค้างเสร็จหรือยัง แทนการจับเวลา (ดู _hang_on ใน test_food_prices.py)"""
+    clock = re.compile(r"perf_counter|time\.monotonic|assert [^\n]*time\.time\(\) - \w+ *<")
+    me = Path(__file__).name
+    bad = [p.name for p in sorted((ROOT / "tests").glob("*.py")) if p.name != me and clock.search(p.read_text(encoding="utf-8"))]
+    assert not bad, f"ใช้ time.process_time() หรือดูว่างานที่ค้างเสร็จหรือยัง แทนนาฬิกา: {bad}"
