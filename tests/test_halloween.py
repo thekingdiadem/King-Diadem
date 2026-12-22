@@ -20,7 +20,9 @@ def test_opt_in_toggle_and_remembered():
 
 def test_hidden_during_urgent_conversations():
     assert "document.documentElement.classList.toggle('kd-hush'," in HTML
-    assert "la.tr.mode === 'crisis' || (la.tr.risk || 0) >= 75 || /1323|1669/.test(la.t)" in HTML
+    # loudNumber = มีเลข 1323 หรือ 1669 ในคำตอบ ยกเว้นคุยแค่เรื่องรถเสีย (พฤติกรรมทดสอบใน test_roadside_card.py)
+    assert "la.tr.mode === 'crisis' || (la.tr.risk || 0) >= 75 || loudNumber(la.tr, la.t)" in HTML
+    assert "function loudNumber(t, text){ return ((t || {}).car ? /1323/ : /1323|1669/).test(" in HTML
 
 
 def test_bats_stay_still_when_motion_is_reduced_and_never_block_taps():
