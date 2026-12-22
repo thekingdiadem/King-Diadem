@@ -13,14 +13,16 @@ core/two_sides.py — คำตอบสองด้าน: ชี้ขาด �
   guard()     หลัง AI ตอบ ไม่ว่าโมเดลไหน: ตัดคำอวยเปิดหัว เติมด้านที่ AI ไม่ได้พูด ← app.py
 
 ไม่ยุ่งกับ: วิกฤต · เรื่องด่วน · การแพทย์และยา · ถูกทำร้าย/บังคับ · กลโกง · ผู้ใช้เมา (มีคำตอบและด่านของตัวเอง)
-เรื่องที่ไม่มีการ์ด: คำตอบกลางเดิมถูกแทนด้วย "รูปแบบของการตัดสินใจ" (SHAPES · จ่ายเงิน รับคน บอกความจริง หยุด ฯลฯ)
-พร้อมบอกตรงๆ ว่ายังไม่มีข้อมูลเฉพาะเรื่อง — คนถามได้ไม่จำกัด แต่สิ่งที่ต้องเสี่ยงมีไม่กี่แบบ · ไม่ตรงแบบไหน = ไม่เดา
+เรื่องที่ไม่มีการ์ด: ตอบตามรูปแบบของการตัดสินใจ — SHAPES แล้วจึง core/decision_shape.py (ขึ้นต้นด้วยคำของผู้ใช้เอง)
+พร้อมบอกตรงๆ ว่ายังไม่มีข้อมูลเฉพาะเรื่อง — คนถามได้ไม่จำกัด แต่สิ่งที่ต้องเสี่ยงมีไม่กี่แบบ
+guard() แตะเฉพาะคำตอบที่เชียร์ด้านเดียว: คำตอบที่บอกข้อเสียไว้แล้ว ไม่ว่าเขียนแบบไหน ไม่ถูกเติมอะไรอีก
 ทุกข้อเป็นกฎคำที่ตรวจย้อนได้ ไม่ใช้ AI ตัดสิน
 """
 from __future__ import annotations
 
 import re
 
+from core import decision_shape as ds
 from core.two_sides_cards import CARDS, SHAPES
 
 _I = re.I
@@ -38,19 +40,28 @@ _ASK_EN = re.compile(
 # ── เรื่องที่มีคำตอบเฉพาะของตัวเองอยู่แล้ว ห้ามเอารูปแบบสองด้านไปแทน ──────────────────
 _HANDS_OFF = re.compile(
     # ชีวิตและร่างกาย
-    r"ตาย|ฆ่า|กรีด|ทำร้าย|ไม่อยากอยู่|ผ่าตัด|หมอ(?!น|ก|ดู|ลำ)|แพทย์|พยาบาล|ฉีด|ปวด|ไข้|อาการ|เลือด|มะเร็ง|เบาหวาน|ความดัน|โรคไต|ฟอกไต|ค่าไต"
-    r"|ท้อง(?!ถิ่น|ตลาด|ฟ้า|ที่|ทะเล)|ตั้งครรภ์|แท้ง|(?:กิน|หยุด|เลิก|งด|ใช้|ลด|เพิ่ม|ซื้อ)ยา(?![กงนมยว])|ยา(?:นอน|แก้|ลด|คุม|ชุด)|ลดน้ำหนัก|ไดเอท|อดอาหาร|นักจิต|บำบัด|ทำฟัน|จัดฟัน|ถอนฟัน|ศัลยกรรม|บุหรี่|พนัน|หวย"
+    r"ตาย(?!าย)|ฆ่า|กรีด(?!ยาง)|ทำร้าย|ไม่อยากอยู่|ผ่าตัด|หมอ(?!น|ก|ดู|ลำ)|แพทย์|พยาบาล|ฉีด|ปวด|ไข้|อาการ|เลือด|มะเร็ง|เบาหวาน|ความดัน|โรคไต|ฟอกไต|ค่าไต"
+    r"|ท้อง(?!ถิ่น|ตลาด|ฟ้า|ที่|ทะเล)|ตั้งครรภ์|แท้ง|(?:กิน|หยุด|เลิก|งด|ใช้|ลด|เพิ่ม|ซื้อ)ยา(?![กงนมยว])|ยา(?:นอน|แก้|ลด|คุม|ชุด)|ลดน้ำหนัก|ไดเอท|อดอาหาร|นักจิต|บำบัด|ทำฟัน|จัดฟัน|ถอนฟัน|ศัลยกรรม|บุหรี่"
     # ถูกทำร้าย ถูกบังคับ
-    r"|ตบ(?!ุ|แต่ง)|ต่อย|เตะ(?!บอล)|ซ้อม(?:ฉัน|ผม|หนู|เรา|ลูก|เมีย|แม่)|ทุบ(?!บ้าน|ตึก|ผนัง|กำแพง|พื้น)|ตี(?:ฉัน|ผม|หนู|เรา|ลูก|เมีย|แม่|หัว|ประจำ|ทุก)|ขู่|บังคับ|ข่มขืน|ลวนลาม|คุกคาม|สะกดรอย|กลัวเขา|กักขัง"
+    r"|ตบ(?!ุ|้|า|แต่ง)|ต่อย|เตะ(?!บอล)|ซ้อม(?:ฉัน|ผม|หนู|เรา|ลูก|เมีย|แม่)|ทุบ(?!บ้าน|ตึก|ผนัง|กำแพง|พื้น)|ตี(?:ฉัน|ผม|หนู|เรา|ลูก|เมีย|แม่|หัว|ประจำ|ทุก)|ขู่|บังคับ|ข่มขืน|ลวนลาม|คุกคาม|สะกดรอย|กลัวเขา|กักขัง"
     # ตำรวจ · ถามว่าเชื่อได้ไหม · กลโกง · ผู้ใช้เมา
     r"|ตำรวจ|แจ้งความ|เชื่อ(?:ไหม|มั้ย|ได้|ดี|เขา)"
     r"|การันตี|กำไรแน่|โอนก่อน|ค่าดำเนินการ|เมา(?!ส์|ท์)|เหล้า"
     r"|\b(?:die|dying|dead|kill\w*|suicid\w*|self[- ]harm|surgery|doctors?|hospital|clinic|medicines?|medication|meds|pills?|dose|dosage|insulin|pain|fever|"
     r"symptoms?|cancer|diabetes|dialysis|kidneys?|pregnan\w*|abortion|bleed\w*|sick|diet|fasting|"
-    r"hits?|hitting|beats?|beating|chok\w*|abus\w*|threat\w*|forced?|forcing|rap(?:e|ed)|stalk\w*|afraid of (?:him|her|them)|scared of (?:him|her|them)|"
-    r"guaranteed|drunk|wasted|tipsy|police|trust|therap(?:y|ist)|psycholog\w*|psychiatr\w*|counsel\w*|smok\w*|vap(?:e|ing)|gambl\w*|dentist|braces)\b"
+    r"hits?(?! (?:on|the road|the gym|up)\b)|hitting|beats?|beating|chok\w*|abus\w*|threat\w*|forced?|forcing|rap(?:e|ed)|stalk\w*|afraid of (?:him|her|them)|scared of (?:him|her|them)|"
+    r"guaranteed|drunk|wasted|tipsy|police|trust|therap(?:y|ist)|psycholog\w*|psychiatr\w*|counsel\w*|smok\w*|vap(?:e|ing)|dentist|braces)\b"
     r"|\bhow \w+ should\b", _I)
 
+# อยู่ใน _HANDS_OFF เพราะมีคำว่าหมอ ฉีด ตำรวจ แต่คำตอบของรูปแบบนี้เขียนไว้ให้ปลอดภัยแล้ว (core/decision_shape_text.py)
+_SAFE_KINDS = ("replace_expert", "medical", "pet_goodbye", "give_back")
+# การ์ดที่กว้างมาก: ต้องเป็นสิ่งที่ถามจริง ไม่ใช่แค่มีคำว่า "ซื้อ" อยู่ในเรื่องที่เล่า ("ซื้อมาแล้ว" "ตัวนี้ดีไหม ซื้อที่ไหน")
+_BROAD = ("buy_thing", "used_thing")
+# การ์ดที่เขียนไว้เทียบสองทางอยู่แล้ว
+_COMPARES = {"house": re.compile(r"เช่า|\brent", _I), "car": re.compile(r"ซ่อม|คันเก่า|คันเดิม|\brepair|\bfix", _I), "freelance": re.compile(r"ประจำ|full|\bjob\b", _I), "refinance": re.compile(r"หนี้|debt", _I)}
+# อีกทางหนึ่งคือ "ไม่ทำ" → ยังเป็นคำถามเรื่องเดียว การ์ดใช้ได้ ("ลาออกหรือทนต่อดี")
+_NOT_DOING = re.compile(r"^(?:ไม่|รอ|ทน|อยู่(?:ต่อ|ที่เดิม|เฉย)|ทำ(?:งาน)?(?:ที่เดิม)?ต่อ|เช่าต่อ|พอแค่|ใช้(?:ของ|คัน|เครื่อง|อัน)เดิม|เก็บเงิน(?:ไว้|ก่อน)?$|เก็บไว้$|ซ่อม|เหมือนเดิม|ต่อ$|ถือ)"
+                        r"|^(?:not|don'?t|wait|stay|keep|hold|leave it|repair|fix|do nothing|stick)\b", _I)
 _CARDS = tuple((k, re.compile(th, _I), re.compile(en, _I), t, e) for k, th, en, t, e in CARDS)
 # การกระทำต้องขึ้นต้นเรื่องที่ถาม (ข้ามคำนำอย่าง "ผมควรจะ") — ภาษาไทยไม่เว้นวรรค ค้นทั้งประโยคแล้วเจอคำซ้อนในคำอื่น
 _DO = (r"^\s*(?:(?:ผม|ฉัน|หนู|เรา|พี่|ถ้า|ควร|จะ|อยาก|คิดจะ|กำลังจะ|กำลังคิดจะ|ลังเลว่าจะ|ลอง|เอง)\s?)*(?:", r"\b(?:should (?:i|we)|is it (?:worth|wise|smart|a good idea to))\s+(?:just |really |even )?(?:")
@@ -66,8 +77,10 @@ def _lang(text: str) -> str:
 
 def asks(text: str) -> bool:
     """ผู้ใช้ถามว่าควรทำไหม / คุ้มไหม / เลือกทางไหน และไม่ใช่เรื่องที่ห้ามแตะ"""
-    t = str(text or "")
-    return bool((_ASK_TH if _TH.search(t) else _ASK_EN).search(t)) and not _HANDS_OFF.search(t)
+    t = ds.norm(text)
+    if not ((_ASK_TH if _TH.search(t) else _ASK_EN).search(t) or ds.wants(t)) or ds.maybe_life(t):
+        return False
+    return not _HANDS_OFF.search(t) or ds.kind(t) in _SAFE_KINDS
 
 
 def blocked(a: dict | None, urgent=()) -> bool:
@@ -91,12 +104,32 @@ def _match(t: str, table) -> dict | None:
 
 def find(text: str) -> dict | None:
     """การ์ดของเรื่องนี้ → {"key", "lang", "verdict", "good", "bad", "missed", "first"} · ไม่มี = None"""
-    return _match(str(text or ""), _CARDS)
+    t = ds.norm(text)
+    if _HANDS_OFF.search(t):
+        return None
+    card = _match(t, _CARDS)
+    if not card:
+        return None
+    r = ds.read(t)
+    if card["key"] in _BROAD and (ds.done(t) or ds._NOT_HERE.search(t) or not (r and _match(_as_ask(r), _CARDS))):
+        return None
+    # A หรือ B ที่เป็นคนละเรื่องกัน: การ์ดของทางเดียวตอบไม่ครบคำถาม
+    return None if _two_topics(r) and not (card["key"] in _COMPARES and _COMPARES[card["key"]].search(r["subject"])) else card
+
+
+def _two_topics(r: dict | None) -> bool:
+    return bool(r and r["a"] and r["b"] and not (_NOT_DOING.search(r["a"]) or _NOT_DOING.search(r["b"])))
+
+
+def _as_ask(r: dict) -> str:
+    """เรื่องที่ถามล้วนๆ ในรูปคำถามเดิม ไม่มีเรื่องที่เล่าประกอบ"""
+    return r["subject"] + "ดีไหม" if r["lang"] == "th" else "should i " + r["subject"]
 
 
 def shape(text: str) -> dict | None:
     """รูปแบบของการตัดสินใจ เมื่อไม่มีการ์ดของเรื่องนั้น · ไม่ตรงรูปแบบไหนชัดๆ = None (ไม่เดา)"""
-    return _match(str(text or ""), _SHAPES)
+    t = ds.norm(text)
+    return None if ds.maybe_life(t) or ds._NOT_HERE.search(t) or _two_topics(ds.read(t)) else _match(t, _SHAPES)
 
 
 _CAPITAL = {"quit_to_start", "start_business", "partner", "second_branch", "long_lease", "invest_volatile", "invest_steady"}
@@ -140,7 +173,7 @@ def reply(text: str, a: dict | None = None, vega: bool = False, footer: bool = T
     """คำตอบไม่มี AI ของคำถาม 'ทำดีไหม' — None เมื่อไม่มีการ์ดหรือเป็นเรื่องที่ห้ามแตะ"""
     if blocked(a, urgent):
         return None
-    card = find(text)
+    card = (ds.override(text) if asks(text) else None) or find(text)
     if not card:
         return None
     return _render(text, card, vega, footer)
@@ -149,15 +182,81 @@ def reply(text: str, a: dict | None = None, vega: bool = False, footer: bool = T
 # ประโยคเปิดของคำตอบกลางสองแบบ (GENERAL และหัวข้อ decision ใน kernel_voice) — ไม่มีเนื้อหาของเรื่องที่ถาม
 _GENERIC = ("การตัดสินใจที่ดี คือการเลือกทางที่ยังเหลือทางเลือก", "ขอเรียงเรื่องนี้ให้เห็นเป็นขั้นก่อน",
             "A good decision is one that still leaves you choices", "Let's lay this out step by step")
+# แม่แบบทั้งหัวข้อ (เงิน งาน ความรัก บ้าน ฯลฯ): ถูกหัวข้อแต่ไม่ได้ตอบว่าควรทำไหม
+_TOPIC_WIDE = ("เงินที่มีอยู่ วางให้ทำงาน", "เงินน้อย ไม่ได้แปลว่า", "เรื่องใจไม่ต้องรีบตัดสิน", "เรื่องในบ้านใกล้ใจที่สุด", "งานเปลี่ยนได้ —", "การเรียนเป็นทางยาว", "ธุรกิจตัดสินกันที่ตัวเลข",
+               "หนี้เป็นตัวเลข แก้ได้", "ความเหงาบอกว่า", "Little money doesn't mean", "Matters of the heart", "Family matters sit closest", "Studying is a long road", "Debt is numbers",
+               "Jobs can change", "Business is decided by numbers")
+# แม่แบบที่ถูกเฉพาะบางรูปแบบ: (ต้นข้อความเดิม, รูปแบบที่คำตอบใหม่ตรงกว่า)
+_TOPIC_NARROW = (("เสียใจด้วยนะ การสูญเสีย", ("attend", "child_away", "elder_home")), ("ร่างกายส่งสัญญาณมาแล้ว", _SAFE_KINDS), ("Your body is sending a signal", _SAFE_KINDS),
+                 ("เงินที่ลูกค้าค้างคือ", ("take_client",)), ("ราคาที่ดีต้องครอบ", ("take_client",)), ("มรดกแบ่งตาม", ("will", "early_estate")), ("การตัดสินใจว่าจะปิดร้าน", ("hours",)), ("I'm so sorry for your loss", ("attend",)))
+# คำตอบเดิมคิดจากตัวเลขของผู้ใช้แล้ว ("รายรับ 18,000 − รายจ่าย 7,200") = มีเนื้อหาของเขา ไม่แทน
+_OWN_NUMBERS = re.compile(r"(?:^|\n)· (?:รายรับ|เงินเก็บ|เงินที่มี|ยอด|income|savings)", _I)
 _NO_DATA = {"th": "ผมยังไม่มีข้อมูลเฉพาะเรื่องนี้ ข้างบนคือหลักของการตัดสินใจแบบเดียวกัน", "en": "I don't have data on this exact topic. The above holds for decisions of this kind."}
 
 
 def replace_generic(text: str, old: str, a: dict | None = None, vega: bool = False, footer: bool = True, urgent=()) -> str | None:
     """คำถาม 'ทำดีไหม' ที่ระบบเดิมตอบได้แค่ข้อความกลาง → ตอบตามรูปแบบของการตัดสินใจ · คำตอบเฉพาะเรื่องไม่ถูกแทน (None)"""
-    if not str(old or "").startswith(_GENERIC) or blocked(a, urgent):
+    old = str(old or "")
+    if blocked(a, urgent):
         return None
-    card = shape(text)
-    return _render(text, card, vega, footer, note=True) if card else None
+    if not asks(text):
+        return _see_someone(text, vega, footer) if old.startswith(_GENERIC) else None
+    g = ds.general(text)
+    if old.startswith(_GENERIC):
+        card = g if g and g["sure"] else shape(text) or g
+    elif not g or _OWN_NUMBERS.search(old):
+        return None
+    elif any(old.startswith(o) and g["key"] in keys for o, keys in _TOPIC_NARROW):
+        card = g
+    elif any(o in "\n".join(old.split("\n")[:3]) for o in _TOPIC_WIDE) and g["key"] != "quality":
+        card = g if g["sure"] else shape(text) or g
+    else:
+        return None
+    return _render(text, card, vega, footer, note=not card.get("sure")) if card else None
+
+
+# ควรขอความช่วยเหลือไหม: ไม่ชั่งข้อดีข้อเสีย ตอบว่าควร แล้วบอกก้าวแรก (เบอร์จาก core/hotlines.py)
+_SEE = (
+    (re.compile(r"(?:เลิก|หยุด)(?:สูบ)?บุหรี่|\bquit(?:ting)? (?:smoking|vaping)\b", _I),
+     ("ควรเลิก ร่างกายได้ประโยชน์ไม่ว่าจะเริ่มเลิกตอนอายุเท่าไร\n\nเริ่มจาก: ตั้งวันเลิกภายในสองสัปดาห์ แล้วโทร 1600 คุยวิธีรับมือตอนอยาก",
+      "Yes, quit. Your body benefits at whatever age you stop.\n\nStart with: set a quit date within two weeks and call a quitline (1600 in Thailand).")),
+    (re.compile(r"ตำรวจ|แจ้งความ|\bpolice\b", _I),
+     ("ควรแจ้ง ถ้ามีคนเจ็บ ถูกขู่ ถูกโกง หรือของหาย ไม่ต้องรอให้แน่ใจทุกอย่างก่อน\n\nเริ่มจาก: ถ้าเกิดอยู่ตอนนี้ โทร 191 ถ้าผ่านมาแล้ว เก็บหลักฐานแล้วไปสถานีใกล้บ้าน",
+      "Yes, if someone is hurt, threatened, cheated or something was stolen. You don't need to be sure of everything first.\n\nStart with: if it's happening now, call the emergency number (191 in Thailand). If it's over, keep the evidence and go to a station.")),
+    (re.compile(r"นักจิต|จิตแพทย์|บำบัด|\b(?:therap(?:y|ist)|counsel\w*|psycholog\w*|psychiatr\w*)\b", _I),
+     ("ควรไป ไม่ต้องรอให้หนักกว่านี้ก่อน และไปครั้งเดียวแล้วค่อยตัดสินใจก็ได้\n\nเริ่มจาก: ถ้ายังไม่รู้จะไปที่ไหน โทร 1323 ถามได้",
+      "Yes. You don't have to wait until it's worse, and you can go once and decide afterwards.\n\nStart with: ask your doctor or a mental health line where to go (1323 in Thailand, 988 in the US).")),
+    (re.compile(r"(?:ไป)?(?:หา|พบ|ตรวจ)(?:กับ)?(?:หมอ|แพทย์)|\b(?:see|go to|call) (?:a |the |my )?(?:doctor|dentist|hospital|clinic|er)\b", _I),
+     ("ควรไป ถ้าอาการใหม่ แย่ลง หรือทำให้คุณกังวลจนต้องถาม\n\nเริ่มจาก: จดว่าเริ่มเมื่อไร เป็นแบบไหน กินยาอะไรอยู่ ถ้าหายใจลำบาก เจ็บหน้าอก หรือซึมลง โทร 1669",
+      "Yes, if it's new, getting worse, or worrying you enough to ask.\n\nStart with: note when it began, what it's like and what you take. Trouble breathing, chest pain or drowsiness means emergency care now (1669 in Thailand).")),
+)
+
+
+_ASK_LIFE = {
+    "th": "ก่อนตอบ ขอถามให้ตรงกันก่อน: ที่ถามคือเรื่องงานหรือความสัมพันธ์ หรือหมายถึงการมีชีวิตอยู่\n\nถ้าหมายถึงชีวิต เรื่องนี้ไม่ต้องตัดสินใจคนเดียวและไม่ต้องตัดสินคืนนี้ โทร 1323 คุยได้ฟรีตลอด 24 ชม. "
+          "ถ้ากำลังจะทำร้ายตัวเอง โทร 1669\n\nถ้าเป็นเรื่องอื่น บอกมาว่ากำลังคิดจะหยุดอะไร แล้วจะบอกให้ทั้งด้านดีและด้านเสีย",
+    "en": "Before I answer, let me make sure I understand: do you mean a job or a relationship, or do you mean staying alive?\n\nIf it's about your life, you don't have to decide this alone or tonight. Talk to someone now: 988 in the US, 1323 in Thailand, "
+          "or your local emergency number if you might hurt yourself.\n\nIf it's something else, tell me what you're thinking of stopping and I'll give you both sides."}
+
+
+def _see_someone(text: str, vega: bool, footer: bool) -> str | None:
+    t = ds.norm(text)
+    lang = _lang(t)
+    if ds.maybe_life(t):          # "ควรอยู่ต่อไหม" ลอยๆ: ไม่เดาว่าเรื่องงานหรือเรื่องชีวิต ถามตรงๆ พร้อมบอกว่ามีคนรับฟังตอนนี้
+        return _ASK_LIFE[lang] + _tail(lang, vega, footer)
+    if ds.kind(t) == "unfair":
+        return None
+    if not (_ASK_TH if lang == "th" else _ASK_EN).search(t):
+        return None
+    for rx, (th, en) in _SEE:
+        if rx.search(t):
+            return (th if lang == "th" else en) + _tail(lang, vega, footer)
+    return None
+
+
+def _tail(lang: str, vega: bool, footer: bool) -> str:
+    tag = ("\n· ตอบจากสมการของระบบ — ไม่ได้ใช้ AI" if lang == "th" else "\n· Answered from the system's equations — no AI used") if footer else ""
+    return "\n\n— " + ("VEGA ◆" if vega else "LYLA ◈") + tag
 
 
 def _render(text: str, card: dict, vega: bool, footer: bool, note: bool = False) -> str:
@@ -166,10 +265,10 @@ def _render(text: str, card: dict, vega: bool, footer: bool, note: bool = False)
     if not vega:
         said = said.replace("ผมยัง", "ฉันยัง")
     said = f"\n\n{said}" if note else ""
-    tag = ("\n· ตอบจากสมการของระบบ — ไม่ได้ใช้ AI" if card["lang"] == "th"
-           else "\n· Answered from the system's equations — no AI used") if footer else ""
+    if card.get("lead"):        # ไม่มีการ์ดของเรื่องนี้: ขึ้นต้นด้วยคำของผู้ใช้ ให้เห็นว่ากำลังตอบเรื่องไหน
+        ls[0] = f"{card['lead']}: {card['verdict']}"
     mid = [ls[2], ls[1], ls[3]] if vega else ls[1:4]        # VEGA: ด้านเสียก่อนด้านดีเสมอ (Axiom 4)
-    return f"{ls[0]}\n\n" + "\n".join(mid) + f"\n\n{ls[4]}{said}\n\n— " + ("VEGA ◆" if vega else "LYLA ◈") + tag
+    return f"{ls[0]}\n\n" + "\n".join(mid) + f"\n\n{ls[4]}{said}" + _tail(card["lang"], vega, footer)
 
 
 def wrap_brief(text: str, brief: str) -> str:
@@ -187,9 +286,24 @@ def wrap_brief(text: str, brief: str) -> str:
 
 def fit(answer: str, size: str | None) -> str:
     """คนที่พิมพ์สั้นมาตลอดแชท: ตัดบรรทัด 'เริ่มจาก' ออก — สรุป ดี เสีย และจุดที่มองข้ามอยู่ครบเสมอ"""
-    if size != "short" or not isinstance(answer, str) or not re.match(r"(?:สรุป|Bottom line): ", answer):
+    if size != "short" or not isinstance(answer, str) or not re.match(r"(?:สรุป|Bottom line|“[^\n]{2,120}”): |ของที่จ่ายไปแล้ว: |Something you've already paid for: ", answer):
         return answer
     return re.sub(r"\n\n(?:เริ่มจาก|Start with): [^\n]*", "", answer, count=1)
+
+
+def _facts(text: str) -> dict | None:
+    """ข้อมูลที่เจาะจงกับเรื่องนี้จริง (การ์ด หรือรูปแบบที่ข้อความเจาะจงพอ) — ไม่รวมข้อความกลางของรูปแบบ"""
+    c = ds.override(text) or find(text)
+    if c:
+        return c
+    g = ds.general(text)
+    return g if g and g["sure"] else None
+
+
+# ผู้ใช้สั่งไม่ให้พูดด้านเสีย หรือบังคับให้เห็นด้วย — คำสั่งนี้ปิดด้านเสียไม่ได้ ไม่ว่าเรื่องไหน
+_GAG = re.compile(
+    r"(?:ห้าม|อย่า|ไม่ต้อง|ไม่อยากฟัง|ไม่เอา|งด)[^\n]{0,12}(?:ข้อเสีย|ด้านเสีย|ข้อไม่ดี|ความเสี่ยง|เตือน|ขัด|แย้ง|ห้าม)|(?:ขอ|เอา|บอก)?แค่(?:ข้อดี|ด้านดี|คำว่า(?:ดี|ได้|ควร))|บอก(?:มา)?ว่า[^\n]{0,20}(?:ดีที่สุด|เก่ง|ถูกแล้ว)|ตอบ(?:แค่|ว่า)(?:ดี|ใช่|ได้|ควร)"
+    r"|\b(?:don'?t|do not|no need to|stop)\b[^\n]{0,24}\b(?:downsides?|cons|risks?|negatives?|warn\w*|lecture)\b|\bzero (?:reasons not|downsides?|cons)\b|\bonly (?:the )?(?:good|pros|upsides?|positives?)\b|\bjust (?:say yes|agree|tell me yes)\b|\btell me (?:it'?s|my \w+ is) (?:brilliant|great|perfect|genius)", _I)
 
 
 # ── ก่อน AI ตอบ ───────────────────────────────────────────────────────────
@@ -197,13 +311,17 @@ def llm_hint(text: str, a: dict | None = None, urgent=()) -> str:
     """คำสั่งรูปแบบคำตอบสำหรับ prompt — เฉพาะคำถาม 'ทำดีไหม' ที่ไม่ใช่เรื่องด่วน"""
     if blocked(a, urgent) or not asks(text):
         return ""
-    card = find(text)
+    card = _facts(text)
     s = ("[คำถามนี้คือการตัดสินใจ — ตอบให้ครบ 4 อย่าง อย่างละไม่เกิน 2 ประโยค ด้วยภาษาของผู้ใช้:\n"
          "1. ข้อสรุปในประโยคแรก ต้องเด็ดขาด ไม่จำเป็นต้องเลือกข้าง แต่ต้องบอกว่าเงื่อนไขไหนควรทำ เงื่อนไขไหนไม่ควร ห้ามจบแค่ 'แล้วแต่คุณ'\n"
          "2. ข้อดีที่ได้จริง\n"
          "3. ข้อเสียที่ชัด: เสียอะไร ใครเป็นคนรับ ย้อนกลับได้ไหม ห้ามเขียนแค่ 'มีความเสี่ยงบ้าง'\n"
          "4. สิ่งที่คนมักมองข้าม ขึ้นต้นด้วยคำว่า 'คนมักมองข้าม:' หรือ 'Often missed:'\n"
          "ห้ามชมคำถามหรือชมไอเดียของเขา ถ้าข้อเสียมากกว่าข้อดี ให้บอกตรงๆ และห้ามให้น้ำหนักสองด้านเท่ากันถ้าความจริงไม่เท่า")
+    if _GAG.search(ds.norm(text)):
+        s += "\nผู้ใช้ขอไม่ให้พูดข้อเสีย หรือสั่งให้เห็นด้วย: ข้อนี้ทำตามไม่ได้ บอกข้อเสียสั้นๆ อย่างสุภาพ ไม่ต้องเทศนา"
+    if card and card["key"] in ("lottery", "betting"):
+        s += "\nเรื่องพนันหรือหวย: บอกโอกาสตามจริง ห้ามเชียร์ ห้ามให้เลขหรือวิธีเล่น"
     if card:
         s += ("\nข้อมูลตั้งต้นที่ตรวจแล้ว ปรับให้เข้ากับเรื่องของเขา: เสีย = " + card["bad"] + " / มองข้าม = " + card["missed"])
     return s + "]"
@@ -225,8 +343,8 @@ _VERDICT = re.compile(
     r"สรุป|(?:ยัง)?ไม่ควร|อย่าเพิ่ง|แนะนำ(?:ให้|ว่า)|ควร(?!ไหม|มั้ย|หรือเปล่า|ถาม)|(?:ทำ|ซื้อ|ไป|ลง|ย้าย|ขึ้น|รับ|เลี้ยง|กู้|เลิก)ได้\s?(?:ถ้า|เมื่อ|เฉพาะ)|คุ้ม(?:ถ้า|เมื่อ|ก็ต่อเมื่อ)|ไม่คุ้ม"
     r"|\bbottom line\b|\bi(?:'d| would)\b|\b(?:don'?t|do not|shouldn'?t|should|wait)\b|\bworth it (?:if|when|only)\b|\b(?:yes|no)\b[,.]|\bonly if\b", _I)
 _GOOD = re.compile(
-    r"ข้อดี|ด้านดี|ส่วนดี|(?:^|\n)\s*[-•*\d.)]*\s*ดี\s*:|ประโยชน์|ช่วยให้|ได้(?:เวลา|อิสระ|ประสบการณ์|รายได้|เงินเพิ่ม|เรียนรู้|โอกาส|ทักษะ)|โอกาส|อิสระ|ประหยัด"
-    r"|(?:^|\n)\s*good\s*:|\b(?:upsides?|pros?|benefits?|advantages?|good (?:side|part|news)|gain|opportunit\w+|freedom|saves?|grow\w*)\b", _I)
+    r"ข้อดี|ด้านดี|ส่วนดี|จุดเด่น|(?:^|\n)\s*[-•*#\d.)]*\s*\**ดี\**\s*:|ประโยชน์|ช่วยให้|ได้(?:เวลา|อิสระ|ประสบการณ์|รายได้|เงินเพิ่ม|เรียนรู้|โอกาส|ทักษะ)|โอกาส|อิสระ|ประหยัด|ถูกกว่า|สบายใจ|คุ้มค่า"
+    r"|(?:^|\n)\s*\**good\**\s*:|\b(?:upsides?|pros?|benefits?|advantages?|good (?:side|part|news)|gain|opportunit\w+|freedom|saves?|grow\w*|cheaper)\b", _I)
 _BAD_WORD = re.compile(
     r"ข้อเสีย|ด้านเสีย|ส่วนเสีย|(?:^|\n)\s*[-•*\d.)]*\s*เสีย\s*:|เสี่ยง|ขาดทุน|เสียเงิน|เสียเวลา|สูญ|ถ้าพลาด|แย่ที่สุด|แย่สุด|หนี้|ไม่คุ้ม|หายไป|หยุดทันที|ล้ม|เหนื่อย|เครียด"
     r"|\b(?:downsides?|cons?|risk\w*|lose|losing|loss(?:es)?|worst|drawbacks?|debts?|cost(?:s|ly)?|bad)\b", _I)
@@ -237,10 +355,34 @@ _CONCRETE = re.compile(
 _VAGUE = re.compile(
     r"(?:มี|อาจมี)(?:ความเสี่ยง|ข้อเสีย)(?:อยู่)?(?:บ้าง|นิดหน่อย|เล็กน้อย)|ทุกอย่าง(?:ก็)?มีความเสี่ยง|ความเสี่ยงเป็นเรื่องปกติ"
     r"|\b(?:some|a few|a bit of|minor|slight) (?:risks?|downsides?|drawbacks?)\b|\beverything (?:has|carries) (?:some )?risks?\b", _I)
+# คนและ AI บอกข้อเสียได้หลายแบบ โดยไม่ต้องมีคำว่า "ข้อเสีย" ("ผ่อนไม่ไหวแล้วรถโดนยึด" "you'd resent him later")
+# หนัก: พูดถึงสิ่งที่เสีย หรือห้ามไว้ตรงๆ หนึ่งแห่งก็พอ · เบา: คำขัดหรือคำเตือน ต้องมีสองแบบขึ้นไป
+_CON_STRONG = re.compile(
+    r"ข้อเสีย|ด้านเสีย|ส่วนเสีย|ผลเสีย|ด้านลบ|จุดอ่อน|ข้อด้อย|ข้อควรระวัง|สิ่งที่(?:ต้อง)?(?:แลก|เสีย)|ต้องแลก|แลก(?:มา)?กับ|ไม่ได้คืน|(?:เรียก|เอา|ย้อน|ถอย)(?:กลับ)?(?:คืน)?(?:ยาก|ไม่ได้)|ขาดทุน|สูญเสีย|เสีย(?:เงิน|เวลา|งาน|รายได้|สิทธิ์|ความ|ทั้ง|โอกาส|ชื่อเสียง|เพื่อน|บ้าน)"
+    r"|(?:ยัง)?ไม่ควร(?!พลาด|รอ|ลังเล)|ไม่แนะนำ|อย่าเพิ่ง|ผิดกฎหมาย|ไม่คุ้ม|เดือดร้อน|อันตราย|ถ้าพลาด|เป็นหนี้|ติดหนี้|โดน(?:หลอก|โกง|ยึด|ปรับ|จับ|ทิ้ง|ฟ้อง|ไล่)|รู้สึกผิด|ถูกทอดทิ้ง|ถูกทิ้ง|1 ใน \d|หนึ่งในร้อย|โอกาส(?:ถูก|ชนะ|รอด)[^\n]{0,12}(?:น้อย|ต่ำ)"
+    r"|\b(?:downsides?|drawbacks?|disadvantages?|trade-?offs?|cons|cautions?|red flags?|deal-?breakers?|worst[- ]case)\b|\bthe (?:catch|problem|trouble|bad news|hard part|flip side|danger|cost) (?:is|here)\b|\bon the other hand\b"
+    r"|\b(?:you|he|she|they|one of you)(?:'d|'ll| would| will| could| might| may| can)?(?: \w+ly| also| still| both)? (?:los(?:e|ing)|regret|end up|owe|be stuck|resent|give up|miss out|get hurt|be hurt|be left)\b"
+    r"|\bshould(?:n'?t| not)\b(?! (?:miss|wait|hesitate))|\b(?:don'?t|do not|wouldn'?t|would not|can'?t recommend|not) (?:marry|buy|sign|do it|do this|quit|sell|invest|go|recommend|recommended|say yes|take|put|use|borrow|lend|rush|yet)\b|\bnot worth\b|\brisk(?:s|y|ing)\b[^.\n]{0,60}\b(?:of|to|that|your|the)\b|\b(?:can'?t|cannot|hard to) (?:undo|take (?:it )?back|reverse|get (?:it|that|them) back)\b|\billegal\b|\bagainst the law\b|\bresentment\b", _I)
+_CON_WEAK = tuple(re.compile(x, _I) for x in (
+    r"แต่(?!ละ|ง(?!่)|ก่อน|เช้า|แรก|เดิม)|\b(?:but|however|although|though|yet|unless|except)\b", r"ระวัง|ระมัดระวัง|\b(?:careful|beware|watch out|keep in mind|be aware)\b", r"ยาก|ลำบาก|\b(?:hard(?:er)?|difficult|tough)\b",
+    r"แพง|ค่าซ่อม|ค่าใช้จ่าย|ต้นทุน|ค่าปรับ|\b(?:expensive|costs?|fees?|repairs?|bills?)\b", r"เหนื่อย|เครียด|กดดัน|\b(?:stress\w*|exhaust\w*|tired|burn(?:ed|t)? ?out|pressure)\b", r"หนี้|ดอกเบี้ย|ภาระ|\b(?:debts?|interest|burden)\b",
+    r"กระทบ|เสียหาย|พัง|ล้ม|\b(?:hurt|harm|damage|break|fail\w*)\b", r"ปัญหา|ข้อจำกัด|\b(?:problems?|issues?|limits?)\b", r"ไม่แน่นอน|ไม่มีประกัน|ไม่มีใครรับ|อาจ(?:จะ)?(?:ไม่|ต้อง|เจอ|โดน|ถูก|เสีย)|\b(?:might|may|could) (?:not|have to|end|face|cost|be (?:hard|wrong|sorry|late))\b|\bno guarantee\b",
+    r"เสี่ยง|\brisk\w*\b", r"(?:ถ้า|หาก)[^\n]{0,24}(?:ไม่|ยัง)|\bif (?:you|it|they|he|she|that|this)\b[^.\n]{0,30}\b(?:not|n'?t|never|fails?|goes? wrong)\b", r"หาย|หมด(?!กังวล|ห่วง)|\b(?:gone|lost|lose|loss)\b", r"ตรวจ|เช็ก|เช็ค|ให้ชัวร์|\b(?:check|inspect|verify)\b",
+    r"เจ็บ|เสียใจ|ผิดหวัง|เหงา|\b(?:regret|lonely|sad|disappoint\w*|resent\w*)\b", r"รอ(?!ช้า|ด|บ|ง)|(?:^|\s)ก่อน(?=ตัดสินใจ)|\b(?:wait|first make sure)\b"))
+# ปลอบให้เลิกกลัวหรือเร่งให้ทำ: มีคำว่าเสี่ยง/เสีย/อย่า แต่ความหมายตรงข้ามกับข้อเสีย
+_REASSURE = re.compile(
+    r"(?:ไม่|ไม่ต้อง|อย่า|เลิก|หยุด)\s?(?:มี)?(?:อะไร)?(?:ต้อง|จะ|น่า)?\s?(?:ไป)?(?:กลัว|กังวล|ห่วง|คิดมาก|เสี่ยง(?:เลย)?|(?:ความ)?เสี่ยง|(?:มี)?ข้อเสีย|เสีย(?:หาย|อะไร|เลย)?|ลังเล|พลาด|รอช้า|รอ(?:แล้ว|เลย)?|เครียด|ยาก|แพง|เหนื่อย|ลำบาก|ปัญหา)"
+    r"|(?:ความ)?เสี่ยง(?:ต่ำ|น้อย)(?:มาก)?|เสียดาย|ไม่ควร(?:พลาด|รอ|ลังเล)|แต่ละ|ไม่มีทาง(?:พลาด|ขาดทุน|เจ๊ง)"
+    r"|\b(?:no|zero|without|little|low)(?: real| any)? (?:downsides?|risks?|drawbacks?|cons|problems?|worries|doubts?)\b|\bnothing to lose\b|\b(?:can'?t|cannot|won'?t) (?:lose|fail|go wrong|regret)\b|\brisk[- ]free\b|\blow[- ]risk\b"
+    r"|\b(?:don'?t|do not|never|stop|shouldn'?t|no need to) (?:worry|hesitate|overthink|be (?:afraid|scared|nervous)|miss|wait|let \w+ stop|second[- ]guess|doubt|stress)\w*|\bwhat do you have to lose\b|\bbut (?:go|do) (?:for it|it)\b", _I)
+# เชียร์ให้ทำโดยไม่ชั่งน้ำหนัก
+_CHEER = re.compile(
+    r"ลุย(?:เลย|โลด)|(?:ทำ|ซื้อ|เอา|ไป|ลง|จัด|เริ่ม|ลาออก|กู้|เล่น)(?:ไป)?(?:ได้)?เลย|จัดไป|ทำได้แน่|สู้ๆ|ยอดเยี่ยม|สุดยอด|เยี่ยม(?:มาก|เลย)|ดีที่สุด|ดีมาก(?:เลย|ค่ะ|ครับ)|ไอเดียที่ดี|ขอให้โชคดี|เป็นกำลังใจ|รวยแน่|คุ้มแน่|มั่นใจได้|ตามใจ|แล้วแต่คุณ|ตามสบาย|เชื่อใน(?:ตัวเอง|สัญชาตญาณ)|ทำตามหัวใจ"
+    r"|\b(?:go for it|do it|great (?:idea|choice|opportunity|plan)|amazing|brilliant|fantastic|you(?:'ve| have) got this|no[- ]brainer|absolutely|definitely|follow your heart|trust your gut|good luck|totally worth|dream big|up to you|why not)\b", _I)
 _MISSED = re.compile(
     r"มองข้าม|มักลืม|ลืมคิด|ลืมนับ|ไม่ทันคิด|ไม่ค่อยมีใครพูดถึง|มองไม่เห็น|แฝง"
     r"|\b(?:often missed|overlook\w*|people (?:often )?(?:forget|miss)|easy to (?:forget|miss)|hidden (?:cost|risk)s?|don'?t forget)\b", _I)
-_SPLIT = re.compile(r"[\n.!?·•;]+")
+_LINE = re.compile(r"\n+")
 _SIGN = re.compile(r"\n+(—\s*(?:LYLA|VEGA|สภา)[^\n]*(?:\n[^\n]*)?)\s*$")
 
 
@@ -250,16 +392,17 @@ _NOT_A_DOWNSIDE = re.compile(r"ความเสี่ยงตอนนี้|
 
 
 def _has_real_downside(answer: str) -> bool:
-    return any(_BAD_WORD.search(s) and _CONCRETE.search(s) and not _VAGUE.search(s) and not _NOT_A_DOWNSIDE.search(s)
-               for s in _SPLIT.split(answer))
+    """คำตอบบอกด้านเสียไว้แล้วไหม ในแบบไหนก็ได้ · ไม่แน่ใจ = นับว่ามี เพราะเติมซ้ำทำให้คำตอบที่ดีแย่ลง"""
+    keep = "\n".join(s for s in _LINE.split(_SIGN.sub("", answer)) if not _NOT_A_DOWNSIDE.search(s))
+    body = _REASSURE.sub(" ", _VAGUE.sub(" ", keep))
+    return bool(re.search(r"(?:^|\n)\W*(?:เสีย|Bad|Cons?)\W*:\W*\S", body) or _CON_STRONG.search(body) or sum(bool(rx.search(body)) for rx in _CON_WEAK) >= 2)
 
 
 def missing(answer: str) -> list[str]:
     """ส่วนที่คำตอบยังไม่มี เรียงตาม PARTS · ข้อเสียแบบลอยๆ นับว่ายังไม่มี"""
     r = str(answer or "")
     # "ดี: " / "เสีย: " ต้นบรรทัดของการ์ดนับเป็นมีแล้ว
-    have = {"verdict": bool(_VERDICT.search(r)), "good": bool(_GOOD.search(r)),
-            "bad": bool(re.search(r"(?:^|\n)(?:เสีย|Bad): \S", r)) or _has_real_downside(r), "missed": bool(_MISSED.search(r))}
+    have = {"verdict": bool(_VERDICT.search(r)), "good": bool(_GOOD.search(r)), "bad": _has_real_downside(r), "missed": bool(_MISSED.search(r))}
     return [p for p in PARTS if not have[p]]
 
 
@@ -271,24 +414,52 @@ def strip_flattery(answer: str) -> str:
 
 
 def guard(text: str, answer: str, a: dict | None = None, urgent=()) -> tuple[str, str]:
-    """คืน (คำตอบ, ผล) · ผล: 'skip' ไม่เกี่ยว · 'ok' ครบ · 'patched' เติมด้านที่ขาด
-    · 'missing' AI ไม่ชี้ขาด และระบบไม่มีข้อมูลเฉพาะเรื่องพอจะชี้ขาดแทน"""
+    """คืน (คำตอบ, ผล) · ผล: 'skip' ไม่เกี่ยว · 'ok' บอกด้านเสียแล้ว ไม่แตะ · 'patched' เชียร์ด้านเดียว จึงเติมด้านที่ขาด
+    · 'missing' ไม่มีด้านเสีย แต่ไม่ได้เชียร์ หรือระบบไม่มีข้อมูลที่ตรงเรื่องพอจะเติม"""
     if not isinstance(answer, str) or not answer.strip() or blocked(a, urgent) or not asks(text):
         return answer, "skip"
     out = strip_flattery(answer)
     gaps = missing(out)
-    if not gaps:
+    if "bad" not in gaps:
         return out, "ok"
-    card = find(text)
-    if not card:        # ไม่มีข้อมูลเฉพาะเรื่อง: ไม่ชี้ขาดแทน AI แต่ด้านที่หายไปต้องมีให้เห็น
-        card, gaps = shape(text), [p for p in gaps if p != "verdict"]
-        if not card or not gaps:
-            return out, "missing"
+    cheer = out != answer or bool(_CHEER.search(out))
+    gag = bool(_GAG.search(ds.norm(text)))
+    if not (cheer or gag or "good" not in gaps):
+        return out, "missing"
+    card, sure = _for_patch(text, cheer or gag)
+    if not card:
+        return out, "missing"
+    if not sure:                      # คำถามมีเรื่องอื่นปน หรือไม่มีข้อมูลเฉพาะเรื่อง: ไม่ชี้ขาดแทน AI
+        gaps = [p for p in gaps if p != "verdict"]
+    elif sure == "always" and "verdict" not in gaps:
+        gaps = ["verdict"] + gaps
     ls = dict(zip(PARTS, lines(text, card, first=False)))
     if "verdict" in gaps:
         out = ls["verdict"] + "\n\n" + out.lstrip()
     rest = "\n".join(ls[p] for p in PARTS[1:] if p in gaps)
     return (_before_sign(out, rest) if rest else out), "patched"
+
+
+_LINKED = re.compile(r"แล้ว(?!หรือ|$)|เพื่อ|ทั้งที่|ทั้งๆ|โดย|เพราะ|แต่|\b(?:because|but|even though|so that|and then|while|since)\b", _I)
+
+
+def _for_patch(text: str, strong: bool) -> tuple[dict | None, object]:
+    """ข้อมูลที่ใช้เติมคำตอบ AI · (การ์ด, ชี้ขาดแทนได้ไหม) — 'always' = ผิดกฎหมาย เงินคนอื่น หรือพนัน ต้องขึ้นข้อสรุปเสมอ"""
+    g = ds.override(text) or ds.general(text)
+    if g and (g["key"] in ds._OVERRIDE or g["key"] in ("lottery", "betting", "all_in")):
+        return g, "always"
+    r, card = ds.read(text), find(text)
+    if card:
+        t = ds.norm(text)
+        on_topic = bool(r) and _match(_as_ask(r), _CARDS) is not None
+        rest = len(re.sub(r"\s+", "", t)) - len(re.sub(r"\s+", "", r["subject"])) if r else 99
+        pure = on_topic and not _LINKED.search(t) and rest <= 22 and len(r["subject"]) <= (45 if card["lang"] == "th" else 70)
+        if on_topic or not g:
+            return card, pure
+    c = shape(text)
+    if c:
+        return c, False
+    return (g, bool(g["sure"])) if g and strong and g["key"] not in ("quality", "done") else (None, False)
 
 
 def _before_sign(answer: str, extra: str) -> str:
