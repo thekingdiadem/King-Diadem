@@ -3770,6 +3770,13 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
                 result["ai_response"] = _road_guard(user_input, result["ai_response"], history)
         except Exception as e:
             print(f"⚠ roadside guard: {type(e).__name__}")
+        # AI รับปากว่าจะโทร ทัก หรือไปหาใครแทนผู้ใช้ ทั้งที่ทำไม่ได้ → ตัดเฉพาะประโยคนั้น (core/false_promise.py)
+        try:
+            from core.false_promise import guard as _fp_guard
+            if isinstance(result.get("ai_response"), str):
+                result["ai_response"] = _fp_guard(user_input, result["ai_response"])
+        except Exception as e:
+            print(f"⚠ false promise: {type(e).__name__}")
         # ทางสายกลาง: เชียร์อย่างเดียวไม่บอกด้านเสีย หรือห้ามจนไม่เหลือทางไป → เติมด้านที่ขาด (core/middle_path.py)
         try:
             from core.middle_path import balance as _mp_balance

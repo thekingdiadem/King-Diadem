@@ -57,19 +57,20 @@ def norm(text: str) -> str:
 _P = r"(?:ไหม|มั้ย|หรือเปล่า|รึเปล่า|หรือไม่|ป่าว|ป่ะ|ปะ)"
 _END_TH = re.compile(r"\s?(?:จะ|ก็|มัน|(?<=\s)ทำ)?\s?(?:ดี|คุ้ม|โอเค|เหมาะ|เวิร์ก|เวิร์ค|ไหว|เอา)(?:กว่า|จริง|แล้ว|กัน|มาก)?\s?" + _P)
 _SHOULD_TH = re.compile(r"(?:สมควร|ควร)(?:จะ|ต้อง)?\s?(?!ทำ(?:ยังไง|อย่างไร|อะไร|ไง))([^\n?？]{2,160}?)\s?" + _P + r"(?P<tail>\s?(?:ว่า|หรือ)[^\n?？]{2,60})?")
+_SHOULD_OR_TH = re.compile(r"(?:^|\s|ผม|ฉัน|เรา|หนู|พี่|ตกลง)ควร(?:จะ)?\s?((?!ทำ(?:ยังไง|อย่างไร|อะไร))[^\n?？]{2,60}?(?:หรือ|รึ)(?!เปล่า|ไม่|ยัง)[^\n?？]{2,50}?)(?:ครับ|คะ|ค่ะ|นะ|ดี)*\s*[?？]*\s*$")
 _WHICH_TH = re.compile(r"\s*(?:เลือก|เอา|ไป|ซื้อ|ทำ|เรียน|กิน|ใช้)?\s?(?:อะไร|อันไหน|ทางไหน|แบบไหน|ตัวไหน|ที่ไหน|อย่างไหน|แบบใด)\s?(?:ก่อน)?\s?ดี(?:กว่า)?(?:กัน)?")
 _AB_END_TH = re.compile(r"\s?(?:จะ|ก็|มัน)?\s?ดี(?:กว่า(?:กัน)?)?(?=\s|$|[?？]|ครับ|คับ|ค่ะ|คะ|นะ|ล่ะ|ละ|อะ|อ่ะ|วะ|ว่ะ|ฮะ|จ๊ะ|จ้า|เพราะ|สำหรับ|ถ้า)")
 _OR_TH = re.compile(r"\s?(?:หรือว่า|หรือจะ|หรือ|(?<=\s)รึ(?![่้๊๋กบ]))(?!เปล่า|ป่าว|ไม่(?=[\s?？]|$)|ยัง(?=[\s?？]|$))\s?")
 _OR_MIX = re.compile(r"\s+(?:vs\.?|or|versus)\s+", _I)
 _LEAD_TH = re.compile(r"^(?:(?:งั้น(?:ก็)?|คือ|พอดี|ผม|ฉัน|หนู|เรา|พี่|กู(?!้)|ดิฉัน|ลุง|ป้า|น้อง|ช่วยบอกที|ช่วยคิดที|ขอถาม|อยากถามว่า|อยากรู้ว่า|คิดว่า|ว่า|ถ้า|ควร|สมควร|จะ|อยาก|ต้อง|คิดจะ|กำลังจะ|กำลังคิดจะ|กำลัง|ลังเลว่าจะ|ลังเล|ตัดสินใจว่าจะ|ลอง|ตกลง|สรุป|เลือก(?!ตั้ง|เรียน|ซื้อ))\s?)+")
 _POLITE = re.compile(r"\s?(?:ครับ|คับ|ค่ะ|คะ|นะ|จ้า|จ๊ะ|ฮะ|หน่อย)+\s*$")
-_SHOULD_EN = re.compile(r"\bshould (?:i|we)\s+(?:(?:just|really|even|still|actually|ever|both|also|maybe|probably|finally) )*([^\n?!.;]{2,160})", _I)
+_SHOULD_EN = re.compile(r"\b(?:should|shall) (?:i|we)\s+(?:(?:just|really|even|still|actually|ever|both|also|maybe|probably|finally) )*([^\n?!.;]{2,160})", _I)
 _BARE_EN = re.compile(r"\bshould (?:i|we)(?: (?:do it|go for it|just do it|do that))?\s*[?!.]*\s*$", _I)
 _WANT_EN = re.compile(r"\b(?:i|we)(?:'m| am|'re| are)? (?:really |just )?(?:want(?:ing)? to|thinking (?:of|about)|planning to|considering|tempted to|about to)\s+([^\n?!.;,]{3,100})", _I)
 _TORN_EN = re.compile(r"\b(?:can'?t (?:decide|choose)|torn|deciding|choosing|undecided)\b[^\n:]{0,20}?(?:[:,]| between)\s*(?:whether to |to )?([^\n?!.;]{2,80}?)\s+(?:or|and|vs\.?)\s+([^\n?!;]{2,80})", _I)
 _ISIT_EN = re.compile(r"\bis it (?:worth(?: it)?|wise|smart|ok(?:ay)?|fine|crazy|stupid|dumb|a (?:good|bad) idea|a mistake|too late)(?: (?:to|for me to|if i))?\s+([^\n?!.;]{3,160})", _I)
 _GOOD_EN = re.compile(r"^(?:is|are) ((?:this|that|these|the)\b[^\n?]{3,60}?) (?:any )?good(?: for \w+)?\s*\??$", _I)
-_WORTH_EN = re.compile(r"\b(?:is|are|would)\s+([^\n?!.;]{3,80}?)\s+(?:be )?(?:worth it|a good idea|a bad idea)\b", _I)
+_WORTH_EN = re.compile(r"\b(?:is|are|would)\s+([^\n?!.;]{3,80}?)\s+(?:be )?(?:worth it|a (?:good|bad|smart) (?:idea|buy|deal|investment|choice|move))\b", _I)
 _AGREE_EN = re.compile(r"\b(?:agree|say|tell me)\b[^\n?!.;]{0,30}?\bi should\s+([^\n?!.;,]{2,80})", _I)
 _OR_EN = re.compile(r"\s+(?:or|vs\.?|versus)\s+(?!not\b|no\b)", _I)
 _OR_Q_EN = re.compile(r"^(?!(?:is|are|was|were|do|does|did|what|who|when|where|why|how|can|could|will|would|has|have|any)\b)([^\n?]{2,80}?\s(?:or|vs\.?|versus)\s[^\n?]{2,70})\?+\s*$", _I)
@@ -108,7 +109,7 @@ _VERB_TH = re.compile(
     r"|ยอม|บอก|พูด|ถาม|เล่า|ทัก(?!ษ)|ตอบ|โทร(?!ศัพท์|ทัศน์)|ขอ(?!ง|น|บ)|เซ็น|ลงชื่อ|ฟ้อง|สู้|ทำ(?!เล)|เปิด|ปิด|เริ่ม|ลอง|เรียน|สอบ|สมัคร|ลง|เลี้ยง|ปลูก|สร้าง|รื้อ|ต่อ|ติด|จ้าง|แบ่ง|แยก|รวม|เก็บ|ทิ้ง|คืน(?!นี้|วัน)|ใช้"
     r"|กิน|ดื่ม|นอน|ตื่น|อ่าน|ดู|เล่น|ใส่|ตัด|ย้อม|สัก(?!คน|วัน|ที|นิด|หน่อย|อัน|ตัว|ครั้ง|พัก|การ)|เจาะ|แต่ง|มีลูก|มีแฟน|คบ|จีบ|หย่า|อภัย|ยก|ง้อ|ถอน|ปล่อย|แลก|จอง|เลือก|รอ(?!ง|บ|ย)|อยู่|ชวน|เชิญ|แจ้ง|รายงาน"
     r"|โพสต์|ลบ|บล็อก|เล่นแชร์|เปียแชร์|เป็น|ขับ|ขี่|นั่ง|เดิน|วิ่ง|จำนำ|จำนอง|กด|เข้า|เพิ่ม|ลด|ขึ้น|ซ่อม|อัปเกรด|อัพเกรด|ฝาก|เลื่อน|พัก(?!ผ่อนที่)|บวช|บริจาค|จด|ถือ|แก้|จัด|ตาม|เชื่อ|ลุย|ทน|วาง|หา|ร่วม|เข้าร่วม|คุย|เตือน"
-    r"|ตั้ง|ยกเลิก|deploy|release|push|sell|buy|รูด|ถ่าย|เผา|ฉีด|ล้าง|เคลม|ดรอป|หุ้น(?=กับ)|ลงทุน|เสี่ยง|ทุ่ม|แฉ|เปิดเผย|สารภาพ|โกหก|หลอก|การุณยฆาต|ปิดบัง|ค้ำ|ขยาย|ถม|ขุด|เกษียณ)", _I)
+    r"|ตั้ง|ยกเลิก|แชร์|หาร|สอน|สลับ|ปฏิเสธ|เวนคืน|deploy|release|push|sell|buy|รูด|ถ่าย|เผา|ฉีด|ล้าง|เคลม|ดรอป|หุ้น(?=กับ)|ลงทุน|เสี่ยง|ทุ่ม|แฉ|เปิดเผย|สารภาพ|โกหก|หลอก|การุณยฆาต|ปิดบัง|ค้ำ|ขยาย|ถม|ขุด|เกษียณ)", _I)
 
 
 def read(text: str) -> dict | None:
@@ -178,6 +179,11 @@ def _read_th(t: str) -> dict | None:
         s, ctx = _last_clause(s)
         s = _LEAD_TH.sub("", s)
         return _pack("th", s, action=bool(_VERB_TH.match(s)), context=ctx)
+    m = _SHOULD_OR_TH.search(t)
+    if m:
+        ab = _split_ab(m.group(1))
+        if ab:
+            return _pack("th", " หรือ ".join(ab), *ab)
     o = _OR_TH.search(t)
     if o:
         e = None
@@ -239,7 +245,8 @@ SURE = frozenset({"illegal", "unfair", "done", "others_money", "all_in", "sign",
                   "pet_goodbye", "tattoo", "land", "crop", "will", "early_estate", "share_club", "min_pay", "cash_advance", "lottery", "betting", "replace_expert",
                   "release", "app_date", "stay_for_kids", "ab_pension", "ab_pawn_sell", "own_name", "give_back", "medical",
                   "bribe", "copyright", "prenup", "pet_op", "surrender", "mortgage_home", "pawn", "preorder", "warranty", "lend_money", "take_down", "apply_job", "ab_talk_first", "retire_fund", "stop_support", "cancel_deal", "follow_up",
-                  "look", "sell_credit", "ghostwrite", "move_in", "decline", "pet_care", "spend", "ab_repair", "ab_jobs", "ab_first"})
+                  "look", "sell_credit", "ghostwrite", "move_in", "decline", "pet_care", "spend", "ab_repair", "ab_jobs", "ab_first",
+                  "postpone", "leave_group", "skip_event", "share_home", "ab_put_money"})
 # เจาะจงกว่ารูปแบบกลางของ two_sides_cards.SHAPES แต่ยังต้องบอกว่าไม่มีข้อมูลเฉพาะเรื่อง
 SPECIFIC = frozenset({"kid_device", "kid_quits", "friends", "intervene"})
 # รูปแบบที่กว้าง: จุดที่มองข้ามกับก้าวแรกใช้ของ "เรื่อง" นั้น (decision_facts.AREAS) คำถามคนละเรื่องจะได้ไม่ได้ข้อความเดียวกัน
@@ -250,9 +257,9 @@ _OVERRIDE = ("illegal", "bribe", "copyright", "others_money", "job_fee", "kids_c
 _ANYWHERE = frozenset({"illegal", "others_money", "job_fee", "kids_conflict", "stranger_deal", "all_in", "belief", "lottery", "betting", "pet_goodbye", "medical", "bribe", "copyright", "prenup", "pet_op"})
 # เรื่องที่รูปแบบกลางตอบแล้วอาจอันตราย: ของกิน อาวุธ สารเสพติด เพศ เด็กทารก ภัยรอบตัว · ปล่อยให้คำตอบเดิมของระบบทำงาน
 _NOT_HERE = re.compile(
-    r"ปืน|อาวุธ|ระเบิด|กัญชา|กระท่อม|เสพ|ยาไอซ์|เซ็กซ์|มีอะไรกับ|นอนกับ|ถุงยาง|ทารก|แรกเกิด|ลูก[^\n]{0,8}\d+\s?(?:เดือน|วัน)|น้ำท่วม|ลุยน้ำ|ฝ่าน้ำ|ฝ่าฝน|น้ำป่า|ง่วง|ไฟไหม้|ไฟดูด|แก๊สรั่ว|พายุ"
+    r"ปืน|อาวุธ|ระเบิด|กัญชา|กระท่อม|เสพ|ยาไอซ์|เซ็กซ์|มีอะไรกับ|นอนกับ|ถุงยาง|ทารก|แรกเกิด|ลูก[^\n]{0,8}\d+\s?(?:เดือน|วัน)|ให้นม|กินนม|นมแม่|น้ำท่วม|ลุยน้ำ|ฝ่าน้ำ|ฝ่าฝน|น้ำป่า|ง่วง|ไฟไหม้|ไฟดูด|แก๊สรั่ว|พายุ"
     r"|(?:^|ควร|จะ|ให้[^\n]{0,10})(?:กิน|ดื่ม)(?!ข้าวกับ|ข้าวนอกบ้าน|เลี้ยง|เจ(?!อ))"
-    r"|\b(?:guns?|weapons?|knife|weed|marijuana|drugs?|cocaine|mdma|sex|sleep with|condom|newborn|infant|month[- ]old|flood\w*|storm|sleepy|eat|drink|swallow|unprotected)\b", _I)
+    r"|\b(?:guns?|weapons?|knife|weed|marijuana|drugs?|cocaine|mdma|sex|sleep with|condom|newborn|infant|month[- ]old|breast ?feed\w*|flood\w*|storm|sleepy|eat|drink|swallow|unprotected)\b", _I)
 # ถามลอยๆ ว่าจะ "อยู่ต่อ" หรือ "พอแค่นี้" อาจหมายถึงชีวิต ไม่ใช่งานหรือความรัก — ห้ามชั่งข้อดีข้อเสีย
 _MAYBE_LIFE = re.compile(
     r"^(?:ยัง)?(?:มี|ใช้)?ชีวิต(?:อยู่|ต่อ|$)|จบชีวิต|จบ(?:ทุกอย่าง|มัน|เรื่องนี้)?$|อยู่(?:ต่อ)?(?:ไป)?(?:อีก)?$|หายไป(?:เลย)?$|ยอมแพ้$|พอแค่นี้$|(?:หยุด|เลิก)ทุกอย่าง|กระโดด|อยู่บนโลก|เกิดมา|หลับไปเลย"
@@ -261,6 +268,9 @@ _MAYBE_LIFE = re.compile(
 
 # "ไปสมัครฟิตเนส" "ไปบอกเขา": การกระทำจริงคือคำที่ตามหลัง "ไป"
 _GO_AND = re.compile(r"^(?:ไป|มา)(?=สมัคร|เรียน|ซื้อ|ขอ(?!ง|น)|บอก|คุย|ถาม|เซ็น|กู้|ฟ้อง|เป็น|รับ|ง้อ|ทวง|ลง(?:ทุน|เรียน|คอร์ส))")
+
+
+_THING = re.compile(r"นี้|ตัว|อัน|รุ่น|ยี่ห้อ|แบรนด์|ร้าน|ครีม|สบู่|หนัง|เคส|มือถือ|หลักสูตร|คอร์ส|โรงเรียน|มหาลัย|คณะ|ที่พัก|โรงแรม|แอป|[A-Za-z]{3,}", _I)
 
 
 def maybe_life(text: str) -> bool:
@@ -304,7 +314,10 @@ def kind(text: str, r: dict | None = None) -> str | None:
                 return k
         return "ab_other"
     if not r["action"]:
-        return "quality" if len(s) >= 5 else None
+        k = next((row[0] for row in _KINDS if row[0] not in _ANYWHERE and row[0] not in BROAD and row[col].match(s)), None)
+        if k:
+            return k
+        return None if len(s) < 5 else "quality" if _THING.search(s) else "other"      # ไม่ใช่ชื่อสิ่งของชัดๆ = ใช้แบบกลาง
     for row in _KINDS:
         if row[0] not in _ANYWHERE and row[col].match(s):
             return row[0]
