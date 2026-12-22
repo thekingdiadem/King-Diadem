@@ -444,6 +444,136 @@ REPLY = {
 }
 
 
+# ── คำชวนไปทำงานต่างประเทศแบบกับดัก · ญาติถูกเรียกค่าไถ่ (core/knowledge_pack.py kp_job_lure · kp_ransom_family) ──
+# เคสกระบี่ ธ.ค. 2569 ผู้เสียหายเป็นชาวบังกลาเทศ เมียนมา โรฮิงญา — ญาติและคนที่ถูกชวนมักอ่านภาษาไทย/อังกฤษไม่ได้
+# เบอร์ในไทยก่อน (191 ตำรวจ · 1300 ช่วยเหลือสังคม) เพราะเส้นทางผ่านไทย · ข้อความเขียนโดย Claude ควรให้เจ้าของภาษาตรวจซ้ำ
+_TRAP = {
+    "my": {
+        "job_lure": ("ဒီအလုပ်ကမ်းလှမ်းချက်မှာ လူကုန်ကူးခံရနိုင်တဲ့ လက္ခဏာတွေ ရှိပါတယ်။ ခဏရပ်ပြီး မသွားသေးပါနဲ့။",
+                     ["တရားဝင်အလုပ်က ကိုယ်ပိုင် ပတ်စ်ပို့နဲ့ နယ်စပ်ဂိတ်ကနေ သွားရပါတယ်။ ညဘက် လှေနဲ့ ခိုးသွားခိုင်းတာ၊ ပတ်စ်ပို့ မလိုဘူးပြောတာ အန္တရာယ်ရှိပါတယ်။",
+                      "ပတ်စ်ပို့ကို ဘယ်သူ့ကိုမှ အပ်မထားပါနဲ့။ ပွဲစားနာမည်၊ ဖုန်းနံပါတ်၊ စာတိုတွေကို ယုံကြည်ရတဲ့ မိသားစုဆီ ပို့ထားပါ။",
+                      "ထိုင်းနိုင်ငံမှာ အန္တရာယ်ရှိရင် 191 (ရဲ) သို့မဟုတ် 1300 (၂၄ နာရီ လူမှုအကူအညီ) ကို ခေါ်ပါ။ မိသားစုက ကိုယ်စား တိုင်ကြားလို့ရပါတယ်။"],
+                     "ဘယ်တော့ ထွက်ခိုင်းထားလဲ၊ မိသားစု သိပြီလား?"),
+        "ransom_family": ("ဒါက အရေးကြီးပါတယ်။ ငွေမလွှဲသေးပါနဲ့။ အရင် တိုင်ကြားပါ။",
+                          ["ထိုင်းမှာ 191 (ရဲ) သို့မဟုတ် 1300 (၂၄ နာရီ) ကို ခေါ်ပြီး ဘယ်သူ ဖမ်းခံထားရလဲ၊ ဘယ်နေရာလဲ၊ ဖုန်းဆက်တဲ့နံပါတ် ပြောပါ။ နိုင်ငံခြားမှာဆိုရင် သံရုံးကိုလည်း ဆက်သွယ်ပါ။",
+                           "သူ့ကို ပုံမှန်ဖုန်းနံပါတ်နဲ့ တိုက်ရိုက် ဆက်ကြည့်ပါ။ ဘေးကင်းနေရင် ငွေလိမ်တာ ဖြစ်နိုင်ပါတယ်။",
+                           "နံပါတ်၊ စာတို၊ ဗီဒီယို၊ ဘဏ်အကောင့်နံပါတ်တွေကို မဖျက်ဘဲ သက်သေအဖြစ် သိမ်းထားပါ။ ငွေပေးလည်း ပြန်လွှတ်မယ်လို့ အာမခံချက် မရှိပါ။"],
+                          "အခု သူ့ကို တိုက်ရိုက် ဆက်သွယ်လို့ရလား?"),
+    },
+    "bn": {
+        "job_lure": ("এই কাজের প্রস্তাবে মানব পাচারের ফাঁদের লক্ষণ আছে — এখনই যাবেন না, একটু থামুন।",
+                     ["বৈধ বিদেশি চাকরিতে নিজের পাসপোর্ট নিয়ে সরকারি সীমান্ত চেকপোস্ট দিয়ে যেতে হয় — রাতে নৌকায় বা পাসপোর্ট ছাড়া যাওয়া বিপজ্জনক। বাংলাদেশে এজেন্সি বৈধ কিনা BMET-এ যাচাই করুন।",
+                      "পাসপোর্ট কারও কাছে জমা রাখবেন না। দালালের নাম, ফোন নম্বর আর মেসেজ পরিবারের কাছে পাঠিয়ে রাখুন।",
+                      "থাইল্যান্ডে বিপদে পড়লে 191 (পুলিশ) বা 1300 (সামাজিক সহায়তা, ২৪ ঘণ্টা) নম্বরে ফোন করুন; বাংলাদেশে 999। পরিবার আপনার হয়ে জানাতে পারে।"],
+                     "কবে রওনা দিতে বলেছে, আর পরিবার কি জানে?"),
+        "ransom_family": ("এটা গুরুতর — এখনই টাকা পাঠাবেন না, আগে পুলিশকে জানান।",
+                          ["বাংলাদেশে 999, থাইল্যান্ডে 191 বা 1300 (২৪ ঘণ্টা) নম্বরে ফোন করে বলুন কে আটক, কোথায়, আর কোন নম্বর থেকে ফোন এসেছে। বিদেশে থাকলে সেই দেশের বাংলাদেশ দূতাবাসেও জানান।",
+                           "তার নিজের নম্বরে সরাসরি ফোন করে দেখুন — নিরাপদ থাকলে এটা টাকা আদায়ের প্রতারণা হতে পারে।",
+                           "নম্বর, মেসেজ, ভিডিও, বিকাশ বা ব্যাংক নম্বর মুছবেন না — প্রমাণ হিসেবে রাখুন। টাকা দিলেও ছাড়বে এমন নিশ্চয়তা নেই, আরও টাকা চাইতে পারে।"],
+                          "এখন কি তার সঙ্গে সরাসরি যোগাযোগ করতে পারছেন?"),
+    },
+    "lo": {
+        "job_lure": ("ວຽກນີ້ມີສັນຍານຂອງການຫຼອກລວງໄປຄ້າມະນຸດ — ກະລຸນາຢຸດກ່ອນ ຢ່າຟ້າວໄປ.",
+                     ["ວຽກຕ່າງປະເທດທີ່ຖືກກົດໝາຍ ຕ້ອງເດີນທາງດ້ວຍໜັງສືຜ່ານແດນຂອງຕົນເອງ ຜ່ານດ່ານ — ບໍ່ແມ່ນຂ້າມເຮືອຕອນກາງຄືນ.",
+                      "ຢ່າເອົາໜັງສືຜ່ານແດນໃຫ້ໃຜຮັກສາ. ສົ່ງຊື່ນາຍໜ້າ ເບີໂທ ແລະ ຂໍ້ຄວາມໃຫ້ຄອບຄົວເກັບໄວ້.",
+                      "ຖ້າຢູ່ປະເທດໄທ ແລະ ມີອັນຕະລາຍ ໂທ 191 (ຕຳຫຼວດ) ຫຼື 1300 (ຊ່ວຍເຫຼືອສັງຄົມ 24 ຊົ່ວໂມງ). ຄອບຄົວແຈ້ງແທນໄດ້."],
+                     "ເຂົາໃຫ້ອອກເດີນທາງເມື່ອໃດ ແລະ ຄອບຄົວຮູ້ແລ້ວບໍ?"),
+        "ransom_family": ("ເລື່ອງນີ້ຮ້າຍແຮງ — ຢ່າຟ້າວໂອນເງິນ ແຈ້ງເຈົ້າໜ້າທີ່ກ່ອນ.",
+                          ["ຢູ່ປະເທດໄທ ໂທ 191 ຫຼື 1300 (24 ຊົ່ວໂມງ) ບອກວ່າໃຜຖືກກັກຕົວ ຢູ່ໃສ ແລະ ເບີທີ່ໂທມາ. ຖ້າຢູ່ຕ່າງປະເທດ ຕິດຕໍ່ສະຖານທູດນຳ.",
+                           "ລອງໂທຫາລາວໂດຍກົງທີ່ເບີເດີມ — ຖ້າລາວປອດໄພ ອາດເປັນການຫຼອກເອົາເງິນ.",
+                           "ເກັບເບີ ຂໍ້ຄວາມ ວິດີໂອ ແລະ ເລກບັນຊີໄວ້ເປັນຫຼັກຖານ. ການໂອນເງິນບໍ່ຮັບປະກັນວ່າລາວຈະໄດ້ກັບມາ."],
+                          "ຕອນນີ້ຕິດຕໍ່ລາວໂດຍກົງໄດ້ບໍ?"),
+    },
+    "km": {
+        "job_lure": ("ការផ្តល់ការងារនេះមានសញ្ញានៃអន្ទាក់ជួញដូរមនុស្ស — សូមឈប់សិន កុំទាន់ទៅ។",
+                     ["ការងារស្របច្បាប់នៅបរទេស ត្រូវធ្វើដំណើរដោយលិខិតឆ្លងដែនផ្ទាល់ខ្លួន តាមច្រកព្រំដែនផ្លូវការ — មិនមែនជិះទូក ឬឆ្លងព្រំដែនពេលយប់ទេ។",
+                      "កុំប្រគល់លិខិតឆ្លងដែនឱ្យអ្នកណារក្សាទុក។ ផ្ញើឈ្មោះមេខ្យល់ លេខទូរស័ព្ទ និងសារ ទៅគ្រួសារទុក។",
+                      "បើនៅប្រទេសថៃ ហើយមានគ្រោះថ្នាក់ ហៅ 191 (ប៉ូលិស) ឬ 1300 (ជំនួយសង្គម ២៤ម៉ោង)។ គ្រួសារអាចរាយការណ៍ជំនួសបាន។"],
+                     "គេឱ្យចេញដំណើរពេលណា ហើយគ្រួសារដឹងហើយឬនៅ?"),
+        "ransom_family": ("រឿងនេះធ្ងន់ធ្ងរ — កុំទាន់ផ្ញើលុយ សូមរាយការណ៍ជាមុនសិន។",
+                          ["នៅថៃ ហៅ 191 ឬ 1300 (២៤ម៉ោង) ប្រាប់ថាអ្នកណាត្រូវគេឃុំ នៅឯណា និងលេខដែលហៅមក។ បើនៅបរទេស ទាក់ទងស្ថានទូតផងដែរ។",
+                           "សាកល្បងទាក់ទងគាត់ផ្ទាល់តាមលេខធម្មតា — បើគាត់មានសុវត្ថិភាព វាអាចជាការបោកយកលុយ។",
+                           "រក្សាលេខ សារ វីដេអូ និងលេខគណនី ទុកជាភស្តុតាង។ ការផ្ញើលុយមិនធានាថាគេនឹងដោះលែងទេ។"],
+                          "ឥឡូវនេះ អាចទាក់ទងគាត់ផ្ទាល់បានទេ?"),
+    },
+}
+# เวียดนาม อินโด ตากาล็อก จีน — ประเทศต้นทางใหญ่ของคนที่ถูกหลอกไปศูนย์หลอกลวง (UNODC · IOM · Interpol)
+# คำที่แก๊งใช้จริง: "việc nhẹ lương cao" · "gaji fantastis, visa kunjungan" · "tourist visa, CSR" · "高薪 包吃包住 报销机票"
+_TRAP.update({
+    "vi": {
+        "job_lure": ("Lời mời làm việc này có dấu hiệu của bẫy buôn người — hãy dừng lại, đừng vội đi.",
+                     ["Việc làm hợp pháp ở nước ngoài phải đi bằng hộ chiếu của chính bạn, có visa lao động và qua cửa khẩu chính thức — không phải vượt biên hay đi đường tắt ban đêm.",
+                      "Đừng giao hộ chiếu cho ai giữ. Gửi tên người môi giới, số điện thoại và tin nhắn cho người nhà giữ.",
+                      "Nếu đang ở Thái Lan và gặp nguy hiểm, gọi 191 (cảnh sát) hoặc 1300 (hỗ trợ xã hội 24 giờ); ở Việt Nam gọi 113. Người nhà có thể báo thay."],
+                     "Họ hẹn bạn khởi hành khi nào, và gia đình đã biết chưa?"),
+        "ransom_family": ("Việc này rất nghiêm trọng — đừng chuyển tiền vội, hãy báo công an trước.",
+                          ["Gọi 113 (Việt Nam) hoặc 191 / 1300 (Thái Lan, 24 giờ): nói ai đang bị giữ, ở đâu nếu biết, và số đã gọi đến. Nếu người thân ở nước ngoài, liên hệ thêm Đại sứ quán Việt Nam tại nước đó.",
+                           "Thử gọi trực tiếp cho người thân bằng số quen thuộc — nếu họ an toàn, đây có thể là lừa đảo. Video và giọng nói có thể bị làm giả bằng AI.",
+                           "Giữ lại số điện thoại, tin nhắn, video, số tài khoản làm bằng chứng. Chuyển tiền không bảo đảm người thân được thả, và có thể bị đòi thêm."],
+                          "Bây giờ bạn có liên lạc trực tiếp được với người thân không?"),
+    },
+    "id": {
+        "job_lure": ("Tawaran kerja ini punya tanda-tanda jebakan perdagangan orang — berhenti dulu, jangan berangkat dulu.",
+                     ["Kerja resmi di luar negeri berangkat dengan paspor sendiri dan visa kerja lewat jalur resmi — bukan visa kunjungan, bukan lewat jalur tikus. Cek perusahaannya ke KemenP2MI (dulu BP2MI) sebelum berangkat.",
+                      "Jangan serahkan paspor ke siapa pun. Kirim nama perekrut, nomor telepon, dan chat ke keluarga untuk disimpan.",
+                      "Jika di Thailand dan dalam bahaya, telepon 191 (polisi) atau 1300 (bantuan sosial 24 jam); di Indonesia 110. Keluarga boleh melapor atas nama Anda."],
+                     "Kapan Anda diminta berangkat, dan apakah keluarga sudah tahu?"),
+        "ransom_family": ("Ini serius — jangan transfer uang dulu, laporkan ke polisi lebih dulu.",
+                          ["Telepon 110 (Indonesia) atau 191 / 1300 (Thailand, 24 jam): sebutkan siapa yang ditahan, di mana jika tahu, dan nomor yang menelepon. Jika di luar negeri, hubungi juga KBRI di negara itu.",
+                           "Coba hubungi langsung keluarga Anda di nomor biasanya — jika dia aman, ini kemungkinan penipuan. Video dan suara bisa dipalsukan dengan AI.",
+                           "Simpan nomor, chat, video, dan nomor rekening sebagai bukti. Membayar tidak menjamin dia dilepas, dan bisa diminta lagi."],
+                          "Apakah sekarang Anda bisa menghubunginya langsung?"),
+    },
+    "tl": {
+        "job_lure": ("May palatandaan ng bitag ng human trafficking ang alok na trabahong ito — huminto muna, huwag munang umalis.",
+                     ["Ang legal na trabaho sa abroad ay may sariling pasaporte at work visa, at dumaraan sa DMW — hindi tourist visa, at walang \"escort\" sa immigration.",
+                      "Huwag ibigay ang pasaporte kaninuman. Ipadala sa pamilya ang pangalan ng recruiter, numero at mga chat.",
+                      "Kung nasa Thailand at nasa panganib, tumawag sa 191 (pulis) o 1300 (tulong panlipunan, 24 oras); sa Pilipinas, 911. Puwedeng mag-report ang pamilya para sa iyo."],
+                     "Kailan ka pinapaalis, at alam na ba ng pamilya mo?"),
+        "ransom_family": ("Seryoso ito — huwag munang magpadala ng pera, i-report muna sa pulis.",
+                          ["Tumawag sa 911 (Pilipinas) o 191 / 1300 (Thailand, 24 oras): sabihin kung sino ang hawak, saan kung alam, at ang numerong tumawag. Kung nasa abroad, tawagan din ang Philippine Embassy doon.",
+                           "Subukang tawagan siya nang direkta sa karaniwan niyang numero — kung ligtas siya, scam ito. Puwedeng pekein ng AI ang video at boses.",
+                           "Itago ang mga numero, chat, video at account number bilang ebidensya. Hindi garantiya ang pagbabayad na pakakawalan siya, at puwedeng humingi pa."],
+                          "Matatawagan mo ba siya nang direkta ngayon?"),
+    },
+    "zh": {
+        "job_lure": ("这份工作邀请有人口贩卖陷阱的迹象——请先停下，不要急着出发。",
+                     ["正规的境外工作要用本人护照和工作签证，走正规口岸——不是偷渡，也不是用旅游签证出去打工。",
+                      "不要把护照交给任何人保管。把中介的名字、电话和聊天记录发给家人保存。",
+                      "如果在泰国遇到危险，拨打 191（警察）或 1300（社会援助，24小时）；在中国拨打 110。家人可以代为报警。"],
+                     "他们让你什么时候出发？家人知道了吗？"),
+        "ransom_family": ("这很严重——先不要转账，先报警。",
+                          ["拨打 110（中国）或 191 / 1300（泰国，24小时）：说明谁被扣押、在哪里（如果知道）、以及打来的号码。如果人在国外，也请联系当地中国大使馆。",
+                           "先用平时的号码直接联系他——如果他安全，这可能是诈骗。视频和声音都可能是 AI 伪造的。",
+                           "保留号码、聊天记录、视频和收款账号作为证据。付钱不能保证放人，还可能被要求再付。"],
+                          "现在能直接联系上他吗？"),
+    },
+})
+for _lg, _kinds in _TRAP.items():
+    if _lg in REPLY:
+        REPLY[_lg].update(_kinds)
+TRAP = _TRAP
+
+_ID_JOB = re.compile(r"\b(?:lowongan|loker|gaji|kerja|tebusan|disekap|ditahan|paspor|kirim uang)\b", re.I)
+_TL_JOB = re.compile(r"\b(?:trabaho|pasaporte|tubos|pakakawalan|palalayain|kapatid|anak ko|turista)\b", re.I)
+_CJK = re.compile(r"[\u4e00-\u9fff]")
+
+
+def trap_lang(text) -> str | None:
+    """ภาษาของคำตอบเรื่องชวนงานแบบกับดัก/ค่าไถ่ญาติ (นอกจากไทย อังกฤษ) — ไม่มีคืน None"""
+    t = str(text or "")
+    a = asia_lang(t)
+    if a in TRAP:
+        return a
+    if _CJK.search(t) and not re.search(r"[\u3040-\u30ff\uac00-\ud7af]", t):   # จีน (ไม่ใช่ญี่ปุ่น/เกาหลี)
+        return "zh"
+    if _TL_JOB.search(t):
+        return "tl"
+    if _ID_JOB.search(t):
+        return "id"
+    return None
+
+
 def compose_asia(lang: str, kind: str, status: str, sign: str, footer: bool = True) -> str | None:
     """คำตอบเรื่องด่วนในภาษานั้น — ไม่มีภาษาหรือชนิดนี้คืน None ให้ใช้ทางเดิม"""
     r = REPLY.get(lang, {}).get(kind)

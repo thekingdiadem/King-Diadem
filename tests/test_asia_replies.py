@@ -28,6 +28,8 @@ def test_asia_lang_detection(t, lang):
 def test_every_language_has_all_four_kinds():
     for lang, kinds in REPLY.items():
         # ทุกภาษาต้องมีครบสี่ชนิด · "disaster" (ไฟไหม้/ภัยพิบัติ) เพิ่มได้ทีละภาษา (รอบสุ่ม 12 เริ่มที่เวียดนาม)
-        assert {"crisis", "medical", "violence", "help"} <= set(kinds) <= {"crisis", "medical", "violence", "help", "disaster"}, lang
+        # "job_lure" "ransom_family" (คำชวนงานแบบกับดัก/ค่าไถ่ญาติ) มีในภาษาของเส้นทางนี้: พม่า เบงกาลี ลาว เขมร เวียดนาม อินโด ตากาล็อก
+        extra = {"job_lure", "ransom_family"} if lang in ("my", "bn", "lo", "km", "vi", "id", "tl") else set()
+        assert {"crisis", "medical", "violence", "help"} | extra <= set(kinds) <= {"crisis", "medical", "violence", "help", "disaster"} | extra, lang
         for opener, steps, ask in kinds.values():
             assert opener and ask and len(steps) == 3

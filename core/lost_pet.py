@@ -99,7 +99,9 @@ def kind(text: str) -> str | None:
     t = str(text or "")[:3000]
     if not t.strip():
         return None
-    if _SCAM.search(t) and (_species_hits(t) or re.search(_SP_ANY, t, _I) or re.search(r"น้อง", t)):
+    # "น้อง" เฉยๆ ใช้เรียกสัตว์เลี้ยงได้ แต่ "น้องชาย น้องสาว น้องบ่าว" เป็นคน — "น้องชายอยู่กับเขา ให้โอน ไม่งั้นไม่ปล่อย"
+    # คือค่าไถ่คน (core/knowledge_pack.py kp_ransom_family) เคยได้คำตอบ "กลโกงที่เจอบ่อยกับคนที่สัตว์หาย"
+    if _SCAM.search(t) and (_species_hits(t) or re.search(_SP_ANY, t, _I) or re.search(r"น้อง(?!ชาย|สาว|บ่าว|เขย|สะใภ้)", t)):
         return "scam"
     if _FOUND.search(t) and not re.search(r"(?:ของ(?:เรา|ฉัน|ผม|หนู)|\bmy\b|\bour\b)\S{0,4}\s?(?:" + _SP_ANY + r")\S{0,10}?(?:หาย|is missing|ran away)", t, _I):
         return "found" if not _NOT.search(t) or re.search(r"หลง", t) else None
