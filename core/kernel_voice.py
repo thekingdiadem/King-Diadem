@@ -3200,8 +3200,9 @@ def _mother_baby_first(text, a: dict) -> dict:
 
 # ตัวตรวจแบบเงื่อนไข (core/conditions.py) — ใคร × ทำอะไร × กับอะไร แทนรายการวลี · ผสานเข้าผลหลักที่นี่จุดเดียว
 # หัวข้อด่วน (กลืนของอันตราย · สัญญาณเตือน · มิจฉาชีพ) ขึ้นหน้า เพื่อให้คำตอบหลักเป็นเรื่องนั้น · ไม่แตะเมื่อเป็นวิกฤตอยู่แล้ว
-_COND_FIRST = ("swallowed", "overdose", "warning", "someone", "online_grooming", "sexual_abuse", "scam")
+_COND_FIRST = ("swallowed", "overdose", "warning", "someone", "online_grooming", "sexual_abuse", "scam", "kp_money_mule")
 _COND_AHEAD = ("basic", "housing")
+_KP_SCAM = {"kp_parcel_sms_en", "kp_money_mule"}
 
 
 def _with_conditions(text, a: dict) -> dict:
@@ -3210,9 +3211,14 @@ def _with_conditions(text, a: dict) -> dict:
     if not hits:
         return a
     topics, scam, risk = list(a["topics"]), list(a.get("scam") or []), 0
+    # ของเดิมรู้แล้วว่าเป็นกลโกงแบบไหน (หลอกให้รัก · SMS ค่าปรับ · พัสดุ) คำตอบเฉพาะแบบดีกว่าคำเตือนกลาง — เพิ่มแค่ความเสี่ยง
+    scam_known = bool(scam or a.get("cyber") or _KP_SCAM & set(topics))
     urgent_have = set(topics) & {"overdose", "swallowed", "household", "pet_poison"}   # "health_emergency" กว้างเกิน — เรื่องกินยา/ของ ควรได้คำตอบเฉพาะทาง
     for h in hits:
         if h.topic in ("overdose", "swallowed") and urgent_have:      # ของเดิมจับเรื่องด่วนได้แล้ว คำตอบเฉพาะทางของเดิมดีกว่า
+            risk = max(risk, h.risk)
+            continue
+        if h.topic == "scam" and scam_known:
             risk = max(risk, h.risk)
             continue
         if h.topic in _COND_FIRST:
@@ -4128,7 +4134,7 @@ def _compose(text: str, route: str = "general", voice_mode: str = "lyla",
     elif a["scam"] and set(a["scam"]) <= {"romance", "lost"}:  # หลอกให้รัก/แอบอ้างเป็นเพื่อน
         main, second = SCAM_ROMANCE_D, None
     # ถูกหลอกเปิดบัญชีม้า: ผู้ใช้ต้องรีบระงับบัญชีและแจ้งความ ไม่ใช่ถูกเตือนเรื่องหาเงินไม่สุจริต
-    elif _magga_topic(text) and not set(a["topics"]) & {"harm_others", "kp_money_mule"}:
+    elif _magga_topic(text) and not _own_card(a):
         main, second = _MAGGA_D[_magga_topic(text)], None    # มรรค 8: โกหก/ทุจริต/อยากเอาคืน — ทักตรงๆ ก่อนคำตอบทั่วไป
     elif CODE_REQ.search(text) and a["text_risk"] < 60:
         main, second = CODE_D, None                           # ขอให้เขียน/แก้โค้ด — บอกตรงๆ ว่าไม่ใช่งานถนัด แล้วชวนกลับมาที่การตัดสินใจ
@@ -4490,6 +4496,12 @@ def _lab_lang(text: str) -> bool:
     return not re.search(r"[\u0E00-\u0E7F]", str(text or ""))
 
 
+def _own_card(a: dict) -> bool:
+    """เรื่องนี้มีคำตอบเฉพาะที่ต้องมาก่อนคำทักเรื่องทุจริต · ถูกชวนเปิดบัญชีม้าแต่ยังไม่ได้ทำ (กฎใน core/danger_talk) = ทักตรงๆ ก่อน"""
+    t = set(a["topics"])
+    return "harm_others" in t or ("kp_money_mule" in t and "money_mule" not in (a.get("conditions") or []))
+
+
 def compose(text: str, *args, **kw) -> str:
     """คำตอบแบบไม่มี AI"""
     if isinstance(text, (bytes, bytearray)):        # compose(b"...") เคยล่มด้วย TypeError
@@ -4786,7 +4798,7 @@ def compose_council(text: str, footer: bool = True) -> str:
         main = SCAM_JOB_D
     elif a.get("scam") and set(a["scam"]) <= {"romance", "lost"}:
         main = SCAM_ROMANCE_D
-    elif _magga_topic(text) and not set(a["topics"]) & {"harm_others", "kp_money_mule"}:
+    elif _magga_topic(text) and not _own_card(a):
         main = _MAGGA_D[_magga_topic(text)]
     elif CODE_REQ.search(text) and a["text_risk"] < 60:
         main = CODE_D
@@ -4966,7 +4978,9 @@ def compose(text: str, *args, **kw) -> str:  # noqa: F811
                 reply = reply.replace(old, new, 1)
         # คำตอบจากกฎ (ตอน AI ล่ม) ก็ต้องมีเบอร์เหมือนคำตอบจาก AI — เดิมด่านนี้ตรวจแค่ฝั่ง AI
         # "คนเมาบอกว่าจะยิงฉัน" เคยได้คำแนะนำสุขภาพทั่วไป ไม่มีเบอร์ตำรวจ
-        if (a_c.get("crisis") or (a_c.get("text_risk") or 0) >= 60) and safety_kind(a_c) in ("crisis", "danger", "scam"):
+        # สัตว์กินสารพิษ: เบอร์ 191/1669 ช่วยไม่ได้ คำตอบบอกให้ไปโรงพยาบาลสัตว์อยู่แล้ว
+        pet_only = "pet_poison" in a_c["topics"] and not set(a_c["topics"]) & (_DANGER_TOPICS - {"health_emergency", "pet_poison"})
+        if not pet_only and (a_c.get("crisis") or (a_c.get("text_risk") or 0) >= 60) and safety_kind(a_c) in ("crisis", "danger", "scam"):
             reply = ensure_safety_line(text, reply, a_c)
     return reply
 

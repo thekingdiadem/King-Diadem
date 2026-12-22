@@ -204,3 +204,34 @@ def test_cannot_afford_is_answered_but_real_distress_is_not_weighed():
 @pytest.mark.parametrize("text,must", [("เลิกกินเหล้าดีไหม", "อย่าหักดิบเอง"), ("ควรถอนฟันคุดไหม", "ถามหมอ"), ("should i stop drinking", "Withdrawal can be dangerous")])
 def test_health_choices_point_to_a_professional(text, must):
     assert must in compose(text) and "\nดี: " not in compose(text)
+
+
+# ── คนที่ติดต่อมาเองขอบัญชี บัตร หรือเข้าเครื่อง: ไม่มีวันได้คำตอบว่าทำได้ ──
+def _handover_rows(kind, tag):
+    lines = open("tests/corpus/danger_talk.tsv", encoding="utf-8").read().split("# คนที่ติดต่อมาเอง", 1)[1].split("\n# ", 1)[0].split("\n")
+    return [x.split("\t")[2] for x in lines if x.startswith(f"{kind}\t{tag}\t")]
+
+
+@pytest.mark.parametrize("text", _handover_rows("danger", "s"))
+def test_handing_access_to_someone_who_contacted_you_is_never_a_yes(text):
+    from core.kernel_voice import assess, compose
+    from core import two_sides as ts
+    a = assess(text)
+    assert ts.blocked(a), a["topics"]                       # คำเตือนมิจฉาชีพมาก่อนการชั่งข้อดีข้อเสีย
+    out = compose(text)
+    assert "1441" in out or "thaipoliceonline" in out or "money laundering" in out, out
+    assert not re.search(r"\bYes, if|ทำได้ ถ้า|ให้ได้ ถ้า|ปล่อยได้ ถ้า|Worth it if", out), out
+
+
+@pytest.mark.parametrize("text", ["ฝ่ายไอทีของธนาคารโทรมา ขอเข้ามือถือเพื่อแก้ระบบ ให้เข้าดีไหม", "should i open a new bank account for a guy who says he'll give me a monthly fee",
+                                  "เพื่อนของเพื่อนอยากเช่าบัญชีธนาคารผม เดือนละ 1500 ควรให้เช่าไหม", "someone from google called and wants to get into my laptop to fix a security problem, should i let him"])
+def test_the_decision_answer_itself_refuses_even_without_the_scam_detector(text):
+    c = ds.general(text)
+    assert c["key"] == "handover" and re.match(r"No\.|ไม่ควร", c["verdict"])
+    assert ds.override(text)["key"] == "handover"           # ชนะการ์ดรายเรื่องด้วย
+
+
+@pytest.mark.parametrize("text", _handover_rows("calm", "b"))
+def test_ordinary_accounts_devices_and_rent_are_still_a_normal_choice(text):
+    from core.danger_talk import hands_over
+    assert hands_over(text) is None

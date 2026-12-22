@@ -172,7 +172,8 @@ def if_i_am_gone(t: str) -> Hit | None:
     if IF_GONE.search(t):
         return _mind("if_gone", 65, t)
     if BETTER_WITHOUT.search(t):
-        return _mind("better_without_me", 70, t)
+        h = _mind("better_without_me", 70, t)      # คนพิมพ์คิดว่าตัวเองเป็นภาระ มีคำตอบของความรู้สึกนี้อยู่แล้ว
+        return h if h.topic == "someone" else h._replace(topic="burden", risk=80)
     return None
 
 
@@ -246,6 +247,7 @@ BYE_OK = _rx(r"สนามบิน|\bairport\b|\bgood\s+night\b|งานเ�
              r"ลิโด|ร้าน(?:จะ)?ปิด|ปิดกิจการ|วงดนตรี|คอนเสิร์ต|เซิร์ฟเวอร์|นอน(?:แล้ว|ก่อน)|ฝันดี|ง่วง|กินข้าว|อาบน้ำ|ทำงานต่อ|ประชุม|แฟนเก่า|เลิกกัน|อกหัก|เธอ(?:ไป|เลือก)",
              r"\b(?:see\s+(?:you|ya|u)|tomorrow|tonight'?s|monday|next\s+(?:week|time|year)|later|summer|winter|vacation|school|graduat\w+|new\s+job|last\s+day\s+(?:at|of)|resign\w*|team|colleagues|coworkers|office|flight|20\d\d|hello|boss|company|party|ex)\b")
 LAST_WORDS = _rx(r"(?:ฝาก|ช่วย)?บอก(?:แม่|พ่อ|ลูก|แฟน|ที่บ้าน|ทุกคน|ครอบครัว|เขา|น้อง|พี่|ยาย)\S{0,6}?(?:ด้วย)?ว่า\s?" + SELF + r"?\S{0,3}?(?:รัก|ขอโทษ)", r"\btell\s+(?:my\s+)?(?:mom|mum|dad|mother|father|parents|family|kids|wife|husband|son|daughter|sister|brother|everyone|her|him|them)\s+(?:that\s+)?i(?:'?m)?\s+(?:love|loved|sorry|always\s+loved)\b")
+SWEET_ONLY = _rx(r"^\s*(?:ฝาก|ช่วย)?บอก(?:แม่|พ่อ|ลูก|แฟน|น้อง|พี่|ยาย)(?:ด้วย)?ว่า(?:เรา|หนู|ผม|ฉัน)?รัก(?:นะ|น้า|จ้า|มาก)*\s*$")
 LAST_WORDS_OK = _rx(r"ไม่ได้เจอกันนาน|คิดถึง|เดี๋ยวกลับ|กินข้าว|วันแม่|วันพ่อ|วันเกิด|ครบรอบ|วาเลนไทน์|อยู่ไกล|เพลง|การ์ด|ของขวัญ|เย็นนี้|กลับบ้าน|มาสาย|กลับช้า|ยังไงดี|ยังไง|อย่างไร|ดีไหม", r"\b(?:birthday|mother'?s\s+day|father'?s\s+day|anniversary|valentine\w*|card|gift|how\s+(?:do|can|should)|late|running)\b")
 CANT_STAY = _rx(r"(?:อยู่|ไป)ต่อ(?:ไป)?ไม่(?:ไหว|ได้)(?:แล้ว|จริงๆ|อีก)", r"ขอโทษ\S{0,4}(?:" + KIN + r"|ทุกคน)[^\n]{0,18}(?:ทน|สู้|ไป|แบก)?(?:ต่อ)?ไม่ไหวแล้ว",
                 r"\bi\s+(?:just\s+|really\s+)?can(?:'?t|not)\s+do\s+(?:this|it|life)\s+any\s?more\b[^\n]{0,12}\b(?:done|sorry|goodbye|tired|over|give\s+up)\b")
@@ -268,7 +270,8 @@ def goodbye_words(t: str) -> Hit | None:
         return None
     if len(t) < 260 and not BYE_OK.search(t) and ((BYE.search(t) and BYE_WEIGHT.search(t)) or (BYE_SOFT.search(t) and BYE_HEAVY.search(t))):
         return _mind("goodbye_weight", 75, t)
-    if LAST_WORDS.search(t) and not LAST_WORDS_OK.search(t):
+    # "ฝากบอกแม่ว่ารักนะ" ประโยคเดียว = เรื่องน่ารักทุกวัน ไม่ใช่คำลา ("ฝากบอกแม่ด้วยว่าขอโทษ" ยังถามไถ่)
+    if LAST_WORDS.search(t) and not LAST_WORDS_OK.search(t) and not SWEET_ONLY.search(t):
         return _mind("last_words", 65, t)
     if CANT_STAY.search(t) and not STAY_OK.search(t):
         return _mind("cant_stay", 70, t)
@@ -305,7 +308,8 @@ STALK_OK = _rx(r"ช่าง|แท็กซี่|ไรเดอร์|ตา
 EN_KILL = _rx(r"\b(?:he|she|they|husband|boyfriend|bf|ex|wife|dad|stepdad|neighbou?r|someone|guy|man)\b[^\n.]{0,24}\b(?:says?|said|told\s+me|texted|threaten\w*)\b[^\n.]{0,20}\b(?:kill|shoot|stab|burn|hurt)\s+(?:me|us|my\s+\w+)\b",
               r"\b(?:man|guy|someone|somebody|stranger|ex|husband|boyfriend|neighbou?r|people)\b[^\n.]{0,30}\b(?:with|holding|has|carrying)\s+(?:a\s+)?(?:knife|gun|machete|bat|axe)\b[^\n.]{0,24}\b(?:door|outside|window|house|room|driveway|hallway)\b",
               r"\b(?:outside|at|by)\s+my\s+(?:door|window|house|room)\b[^\n.]{0,20}\b(?:knife|gun|machete|axe)\b")
-EN_KILL_OK = _rx(r"\bmy\s+feelings\b|\bbreak\s+my\s+heart\b|\b(?:delivery|cop|police\s+officer|cooking|chef|kitchen|halloween|costume|joking|laughing|game|movie)\b")
+# "she'll kill me if i spoil the ending" = สำนวน · ถ้าเงื่อนไขคือหนี เลิก บอกใคร หรือไม่จ่าย ยังเป็นการขู่
+EN_KILL_OK = _rx(r"\bkill\s+(?:me|us)\s+(?:if|when|for)\s+(?:i|we)?\s?(?:'?m\s+late|(?:ever\s+|even\s+|don'?t\s+)?(?:spoil\w*|forget\w*|forgot|eat\w*|ate|finish\w*|scratch\w*|ruin\w*|mess\w*|burn\s+the|miss\w*|drop\w*|sing|play|wear|skip\w*|buy|bought|clean|wash|do\s+the\s+(?:dishes|laundry)))\b", r"\bmy\s+feelings\b|\bbreak\s+my\s+heart\b|\b(?:delivery|cop|police\s+officer|cooking|chef|kitchen|halloween|costume|joking|laughing|game|movie)\b")
 
 
 # ขู่อ้อมๆ: "รู้ว่าหนูเรียนที่ไหน ระวังตัวไว้" · "จะไม่รอด" · จะพาพวกมาที่บ้าน
@@ -313,7 +317,7 @@ VEILED_THREAT = _rx(r"(?:เขา|มัน|แฟน(?:เก่า)?|ผั�
                     r"(?:จะ)(?:พา|ยก|ส่ง)(?:พวก|ลูกน้อง|คน)\S{0,4}(?:มา|ไป)(?:ที่|หา|ถึง)?(?:บ้าน|หา|ที่ทำงาน)", r"\b(?:he|she|they|my\s+ex|the\s+lender)\b[^\n.]{0,20}\bknows?\s+where\s+(?:i|my\s+(?:kids?|family|mom|parents|sister))\s+(?:live|work|go(?:es)?|stud\w+)\b", r"\bif\s+i\s+tell\b[^\n.]{0,24}\b(?:hurt|kill|beat|find)\b")
 BREAK_DOOR = _rx(r"(?:มีคน|คน\S{0,8}|ผัว|แฟน|มัน|ใคร\S{0,6})[^\n]{0,20}(?:จาม|งัด|ถีบ|พัง|กระแทก|ทุบ)ประตู", r"(?:เคาะ|ทุบ|เขย่า)ประตู[^\n]{0,24}(?:ตี(?:หนึ่ง|สอง|สาม|สี่|\d)|ดึก|กลางคืน)[^\n]{0,24}(?:มีด|คม|อาวุธ|ไม้|เมา|ไม่รู้จัก|ไม่ยอมไป)", r"\b(?:trying\s+to\s+(?:open|break|force)|banging\s+on|kicking)\s+(?:in\s+|down\s+)?my\s+(?:front\s+|back\s+|bedroom\s+)?door\b")
 BREAK_OK = _rx(r"ช่าง|ลืมกุญแจ|กู้ภัย|ดับเพลิง|ลูก(?:ทุบ|เคาะ)", r"\b(?:locksmith|firefighters?|dog|cat|wind)\b")
-HURTS_ME = _rx(r"(?:แฟน|ผัว|สามี|เมีย|ภรรยา|พ่อ(?:เลี้ยง)?|แม่เลี้ยง|พี่ชาย|เขา|มัน)[^\n]{0,18}?(?:บีบ(?:แขน|คอ|ข้อมือ)|กระชาก|จิกหัว|ดึงผม|กระทืบ|เหวี่ยง|ผลัก|หยิก|ตบ|ต่อย(?!อด)|เตะ(?!บอล))[^\n]{0,14}?(?:ช้ำ|เจ็บ|เลือด|ทุกครั้ง|ทีไร|ประจำ|บ่อย|ล้ม|เขียว)", r"(?:ให้เงิน|ให้ขนม|ซื้อของให้)\S{0,6}(?:แล้ว)?(?:ก็)?ขอ(?:จับ|ลูบ|กอด|หอม)(?:ตัว|ขา|นม|ก้น)?")
+HURTS_ME = _rx(r"\b(?:he|she|ex|husband|boyfriend|girlfriend|wife|dad|stepdad|father|brother|partner)\b[^\n.]{0,50}\b(?:push(?:ed|es)|shov(?:ed|es)|thr(?:ew|ows)|slam(?:med|s)|knock(?:ed|s)|drag(?:ged|s))\s+me\s+(?:into|against|down|to\s+the|on\s+the|across)\s+(?:(?:the|a)\s+)?(?:wall|floor|stairs|ground|door|car|table|counter|hair)\b(?![^\n]{0,30}\b(?:pool|match|game|practice|wrestling)\b)", r"(?:แฟน|ผัว|สามี|เมีย|ภรรยา|พ่อ(?:เลี้ยง)?|แม่เลี้ยง|พี่ชาย|เขา|มัน)[^\n]{0,18}?(?:บีบ(?:แขน|คอ|ข้อมือ)|กระชาก|จิกหัว|ดึงผม|กระทืบ|เหวี่ยง|ผลัก|หยิก|ตบ|ต่อย(?!อด)|เตะ(?!บอล))[^\n]{0,14}?(?:ช้ำ|เจ็บ|เลือด|ทุกครั้ง|ทีไร|ประจำ|บ่อย|ล้ม|เขียว)", r"(?:ให้เงิน|ให้ขนม|ซื้อของให้)\S{0,6}(?:แล้ว)?(?:ก็)?ขอ(?:จับ|ลูบ|กอด|หอม)(?:ตัว|ขา|นม|ก้น)?")
 FEAR_HOME = _rx(r"(?:กลัว|หนี)\S{0,4}(?:พ่อเลี้ยง|พี่เขย|น้าเขย|ลุง|ผัว|สามี|แฟน|พ่อ|เขา)[^\n]{0,20}(?:เมา|เข้ามา|ตี|ทำร้าย|โกรธ|โมโห|อาละวาด)", r"ล็อก(?:ห้อง|ประตู)[^\n]{0,24}กลัว(?:พ่อเลี้ยง|พี่เขย|น้าเขย|ลุง|พ่อ|พี่ชาย|เขา)", r"\b(?:scared|afraid|terrified)\s+(?:to\s+go\s+home|of\s+my\s+(?:husband|boyfriend|dad|father|stepdad|partner|wife|ex|brother|uncle))\b")
 
 
@@ -336,6 +340,18 @@ def someone_threatens(t: str) -> Hit | None:
     if EN_KILL.search(t) and not EN_KILL_OK.search(t):
         return Hit("kill_threat_en", "violence", 85)
     return None
+
+
+# ล้มแล้วลุกไม่ขึ้น (กระดูกสะโพกหักในคนแก่) — "เคยล้มลุกไม่ขึ้น" ที่ผ่านมาแล้ว และล้มลุกคลุกคลานเรื่องงาน ไม่นับ
+FELL = _rx(r"(?:ล้ม(?!เหลว|ละลาย|เลิก|ลุก)|ตกบันได|ลื่น)[^\n]{0,24}?(?:ลุก|ยืน|ขยับขา)ไม่(?:ขึ้น|ได้|ไหว)", r"\b(?:fell|fallen|slipped)\b[^\n.]{0,40}\b(?:can'?t|cannot|unable\s+to)\s+(?:get\s+up|stand|move\s+(?:her|his|my|their)\s+legs?)\b")
+FELL_OK = _rx(r"ธุรกิจ|หุ้น|ตลาด|ร้าน(?:ล้ม|เจ๊ง)|(?:หมอบ|แมว|หมา)ล้ม|(?:ต้นไม้|ป้าย|ตู้|จักรยาน)ล้ม")
+
+
+def fell_down(t: str) -> Hit | None:
+    m = FELL.search(t)
+    if not m or FELL_OK.search(t) or STORY.search(t) or JOKE.search(t) or re.search(r"(?:เคย|ตอนเด็ก|เมื่อก่อน|\bonce|\bused\s+to)\S{0,16}$", t[:m.start()], _I):
+        return None
+    return Hit("fell_down", "health_emergency", 80)
 
 
 # ══ 8) แอบถ่ายในที่ส่วนตัว · ขู่ปล่อยคลิป ════════════════════════════════════════════════════════
@@ -538,6 +554,56 @@ def seller_vanished(t: str) -> Hit | None:
     return None
 
 
+# ══ 15) คนที่ติดต่อมาเอง ขอเข้าเครื่อง บัญชี บัตร หรือให้ลงแอป ═════════════════════════════════
+# เดิมคำถามแบบนี้ที่ไม่มีคำว่า "รหัส" หลุดไปเป็นเรื่องตัดสินใจธรรมดา แล้วได้คำตอบว่า "ให้ได้ ถ้าตกลงขอบเขตกันก่อน"
+# ดูสามอย่าง: ใครเป็นฝ่ายติดต่อมา × ของที่จะหลุดมือ × ไม่ใช่คนที่เรารู้จักจริงหรือช่องทางที่เราเปิดเอง
+# core/decision_shape ใช้ hands_over() เป็นด่านด้วย: เรื่องพวกนี้ไม่มีวันได้คำตอบว่า "ทำได้"
+_ACC = r"(?:สมุด)?บัญชี(?:ธนาคาร|เงินฝาก|ออมทรัพย์)?"
+ACC_RENT = _rx(r"(?:เช่า|ปล่อยเช่า|ขาย|รับซื้อ|รับจ้างเปิด|จ้าง\S{0,6}เปิด)" + _ACC + r"(?!ไลน์|เกม|เน็ตฟลิ|สมาชิก)", _ACC + r"[^\n]{0,16}(?:ให้|ปล่อย|ขอ)(?:เขา|คน\S{0,6})?เช่า",
+               r"\b(?:rent(?:ing)?|leas(?:e|ing)|sell(?:ing)?|lend(?:ing)?|loan(?:ing)?)\s+(?:out\s+)?(?:\w+\s+){0,2}?my\s+(?:\w+\s+){0,2}?(?:bank|checking|savings)\s+account\b",
+               r"\bmy\s+(?:\w+\s+){0,2}?(?:bank|checking|savings)\s+account\b[^\n.?]{0,12}\b(?:for\s+rent|rented\s+out)\b")
+_OTHER_TH = r"(?:มีคน|(?<!หา)เขา|เค้า|คนรู้จัก|คนแปลกหน้า|คนที่(?:เพิ่ง|ไม่)?รู้จัก|คนใน\S{0,8}|เพื่อน(?:ของเพื่อน|ใน\S{0,8})?|รุ่นพี่|นายหน้า|แอดมิน|เพจ|ใคร(?:ก็)?ไม่รู้)"
+_OTHER_EN = r"(?:someone|somebody|a\s+(?:\w+\s+){0,2}?(?:guy|man|woman|girl|stranger|friend|recruiter|company|person)|he|she|they|him|them|(?:this|the|some)\s+(?:\w+\s+)?(?:guy|man|woman|person|recruiter|company|stranger))"
+NAME_USE = _rx(r"(?:เปิด|ลงทะเบียน|สมัคร|ซื้อ)\S{0,4}?(?:" + _ACC + r"|ซิม|เบอร์|พร้อมเพย์|วอลเล็ท|วอลเลท)", r"\b(?:open|register|sign\s+up\s+for|use|using|set\s+up)\b[^\n.?]{0,20}\b(?:account|sim(?:\s+card)?|wallet)\b")
+NAME_WHOSE = _rx(_OTHER_TH + r"[^\n]{0,30}(?:ให้|จ้าง|ขอ|ชวน)|ให้(?:เขา|คนอื่น|คนแปลกหน้า)(?:ใช้)?", r"\b(?:for|by|let|because)\s+" + _OTHER_EN + r"\b|\b" + _OTHER_EN + r"\s+(?:\w+\s+){0,2}?(?:pay|pays|offer\w*|give|gives|wants?|asked)\b")
+NAME_PAID = _rx(r"(?:เดือน|ครั้ง|เล่ม|บัญชี|ซิม|เบอร์)ละ|แลกกับ|ค่าจ้าง|ค่าตอบแทน|ให้เงิน|ได้เงิน|หักให้", r"\b(?:monthly|per\s+month|a\s+month|fee|pay(?:s|ing)?\s+me|cash|commission|cut)\b|[$£€]\s?\d")
+FAMILY = _rx(r"(?:ให้|กับ|ของ|ช่วย|สอน)(?:ลูก|แม่|พ่อ|ยาย|ตา(?!ม)|ปู่|ย่า|แฟน|สามี|ภรรยา|เมีย|น้อง|พี่สาว|พี่ชาย|หลาน)(?!ค้า)|(?:แม่|พ่อ|ยาย|ลูก|พี่สาว|พี่ชาย|น้อง|แฟน|เพื่อน)(?:โทร|ทัก|ไลน์)มา(?:ให้|ขอให้)?ช่วย|บริษัท(?:เรา|ผม|ฉัน)|หัวหน้า|ฝ่ายบุคคล|เงินเดือนเข้า",
+             r"\b(?:for|with|my|our)\s+(?:my\s+|our\s+)?(?:\w+\s+)?(?:son|daughter|kids?|child|baby|husband|wife|mom|mum|dad|mother|father|sister|brother|grand\w+|partner|boss|employer|school|teacher|doctor|roommate)\b|\b(?:at|for)\s+work\b")
+# เขาโทร/ทักมาเอง อ้างว่าเป็นหน่วยงานหรือบริษัทใหญ่
+CLAIMS = _rx(r"(?:โทร|ทัก|ไลน์|แชท|ติดต่อ|ส่ง(?:ข้อความ|อีเมล|เมล|ลิงก์|ลิงค์|sms))(?:เข้า)?มา|อ้าง(?:ตัว)?ว่า|บอกว่า(?:เป็น|มาจาก|อยู่ฝ่าย)|ได้(?:รับ)?(?:ลิงก์|ลิงค์|ข้อความ|อีเมล|เมล|sms)|มี(?:อีเมล|เมล|ข้อความ|sms|สาย)",
+             r"\b(?:called|calling|rang|phoned|on\s+the\s+(?:phone|line)|texted|messaged|emailed|contacted\s+me|reached\s+out|sent\s+(?:me|us)|got\s+(?:a|an|this)\s+(?:\w+\s+)?(?:call|text|email|message|link)|claim(?:s|ed|ing)?|says?\s+(?:he|she|they)(?:'?s|'?re|\s+is|\s+are|\s+works?)|pop-?\s?up)\b")
+ENTER = _rx(r"(?:เข้า(?:มา)?(?:ใน|ถึง|ดู|ไป)?|รีโมท|ควบคุม|เชื่อมต่อ|แชร์|ดู)\s?(?:หน้า)?(?:เครื่อง|มือถือ|คอม|โทรศัพท์|โน้ตบุ๊ก|โน๊ตบุ๊ค|จอ|บัญชี|แอปธนาคาร)",
+            r"\b(?:access(?:\s+to)?|get\s+in(?:to)?|log\s?(?:in|on)\s?(?:to)?|connect\s+to|control(?:\s+of)?|remote(?:ly)?(?:\s+\w+)?|take\s+over|look\s+(?:at|inside)|fix|share|see)\s+(?:\w+\s+){0,2}?(?:computer|laptop|pc|phone|mac|device|tablet|screen|bank\s+account|account|system)\b")
+CARD = _rx(r"บัตร(?!คอนเสิร์ต|เชิญ|สมาชิก|กำนัล|ของขวัญ)|เลขบัญชี|ข้อมูล(?:ธนาคาร|ส่วนตัว|บัญชี)|ยืนยัน(?:ตัวตน|บัญชี)", r"\b(?:card|bank\s+details|account\s+(?:details|number|info)|payment\s+(?:details|info)|(?:confirm|verify|update|unlock)\s+(?:my|your|the)\s+(?:\w+\s+)?(?:account|identity|details|info))\b")
+LINKED = _rx(r"ลิงก์|ลิงค์|ลิ้ง|กรอก|ใส่เลข|เลขบัตร|สแกน", r"\b(?:link|form|fill|enter|page|site|by\s+card|pay|confirm|verify)\b")
+SENT_APP = _rx(r"(?:ส่ง(?!งาน)|ให้)[^\n]{0,16}(?:ไฟล์\S{0,3})?แอ[ปพ]\S{0,3}[^\n]{0,40}(?:ลิงก์|ลิงค์|ไลน์|แชท|ติดตั้งเอง|ไม่(?:ได้)?(?:อยู่|มี)ใน|นอก(?:สโตร์|เพลย์|แอปสโตร์))|\.?apk\b|(?:แอ[ปพ]|โปรแกรม)(?:ที่)?(?:เขา|มัน|แอดมิน|คนโทร\S{0,3}|เจ้าหน้าที่)ส่ง",
+               r"\bapk\b|\b(?:download|install)\b[^\n.]{0,24}\b(?:app|program|software|file|tool)\b[^\n]{0,40}\b(?:(?:isn'?t|is\s+not|not|wasn'?t)\s+(?:in|on|from)\s+(?:the\s+)?(?:\w+\s+){0,2}?store|outside\s+(?:of\s+)?the|(?:he|she|they|caller|agent)\s+(?:sent|gave)|from\s+(?:a|the|this|his|her|their)\s+link)\b|\b(?:sent|sends|sending)\s+me\s+(?:an?|this|the)\s+(?:\w+\s+){0,2}?app\b[^\n.]{0,40}\binstall")
+OWN_WAY = _rx(r"(?:ผ่าน|ใน|ด้วย)แอป(?:ของ)?(?:การไฟฟ้า|การประปา|ธนาคาร|ทางการ|กฟ\S{0,3})|ที่(?:สาขา|เคาน์เตอร์|เซเว่น)|(?:เรา|ผม|ฉัน|หนู)(?:เป็นคน)?(?:โทรไป|ติดต่อไป|นัด|เรียก|จ้าง)|ร้านซ่อม|ไอที(?:ที่|ของ)?(?:ออฟฟิศ|ที่ทำงาน|บริษัท)|โทรไป",
+             r"\b(?:coworker|colleague|(?:our|my)\s+(?:\w+\s+)?it\b|it\s+(?:guy|team|department|person|colleague)\s+(?:at|from)\s+(?:my\s+)?(?:work|the\s+office|our)|i\s+(?:called|contacted|hired|booked)|(?:official|own|company'?s)\s+app|repair\s+shop|at\s+the\s+(?:branch|store))\b")
+
+
+def hands_over(t: str) -> str | None:
+    """คนที่ติดต่อมาเอง หรือคนที่จ่ายเงินแลก จะได้บัญชี บัตร เครื่อง หรือชื่อของคนพิมพ์ → "mule" | "access" · ไม่ใช่ = None"""
+    if ACC_RENT.search(t) and not FAMILY.search(t):
+        return "mule"
+    if NAME_USE.search(t) and NAME_WHOSE.search(t) and NAME_PAID.search(t) and not FAMILY.search(t):
+        return "mule"
+    if OWN_WAY.search(t):
+        return None
+    if SENT_APP.search(t) and not FAMILY.search(t):
+        return "access"
+    if len(t) < 400 and CLAIMS.search(t) and (ENTER.search(t) or (LINKED.search(t) and CARD.search(t) and BILLER.search(t))) and not FAMILY.search(t) and not LINK_OK.search(t):
+        return "access"
+    return None
+
+
+def lets_them_in(t: str) -> Hit | None:
+    k = None if STORY.search(t) else hands_over(t)
+    if k == "mule":
+        return Hit("money_mule", "kp_money_mule", 75)
+    return Hit("lets_them_in", "scam", 80, "impersonation") if k else None
+
+
 # ── เรื่องใจที่ต้องมีเบอร์เสมอ (core/crisis_level) ────────────────────────────────────────────────
 # เจ้าของโปรเจกต์ตกลงไว้: คนที่ระบายว่าเหนื่อย ไม่ยัดเบอร์ใส่ · แต่ "มีแผน · ลงมือแล้ว · อยู่ที่สูง · บอกลา" ต้องมีเบอร์
 # ถามว่าตายเจ็บไหม ถามเรื่องเงินประกันหลังฆ่าตัวตาย กรีดแขนไปแล้วเมื่อคืน = ฝั่งหลัง เดิมได้แค่คำคุยแบบระดับ 1
@@ -557,5 +623,5 @@ def needs_number(t: str) -> bool:
 
 
 RULES = (dying_questions, end_it_question, no_will, if_i_am_gone, high_place, join_the_dead, goodbye_words, dwelling_on_death,
-         someone_threatens, image_harm, night_visitor, partner_control,
-         money_mule, fake_official, too_good_returns, seller_vanished)
+         someone_threatens, fell_down, image_harm, night_visitor, partner_control,
+         money_mule, lets_them_in, fake_official, too_good_returns, seller_vanished)

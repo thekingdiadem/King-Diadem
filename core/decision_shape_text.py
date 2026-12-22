@@ -141,6 +141,21 @@ KINDS = (
       "Money borrowed from your own reserve rarely gets chased.",
       "Use no more than half, and set an automatic monthly transfer until it's back.")),
 
+    # ไม่มีคำค้น: decision_shape._kind เลือกจาก danger_talk.hands_over ก่อนรูปแบบอื่นทั้งหมด
+    ("handover",
+     r"(?!)",
+     r"(?!)",
+     ("ไม่ควรให้ ลักษณะนี้ตรงกับมิจฉาชีพ หยุดไว้ก่อน ยังไม่ต้องกด กรอก ลงแอป หรือเปิดบัญชีให้ใคร",
+      "ถ้าเป็นเรื่องจริง คุณแค่ช้าไปไม่กี่นาทีเพราะเช็กก่อน",
+      "ให้ไปแล้วเอาคืนยาก เงินหายได้ และถ้าเป็นบัญชีหรือซิม คนที่ถูกดำเนินคดีคือคุณ",
+      "หน่วยงานและบริษัทจริงไม่โทรมาขอเข้าเครื่อง ไม่ส่งลิงก์ขอเลขบัตร และไม่มีใครจ่ายค่าเช่าบัญชีเพื่อเรื่องสุจริต",
+      "วางสายหรือปิดแชท แล้วโทรหาหน่วยงานนั้นเองจากเบอร์ในเว็บทางการหรือหลังบัตร"),
+     ("No. This matches a common scam. Don't click, fill in, install or open anything for them yet.",
+      "If it's real, checking first only costs you a few minutes.",
+      "Once handed over it's hard to take back: money can go, and with an account or SIM the case lands on you.",
+      "Real companies and offices don't call to get into your device or send links asking for card details, and nobody honest rents bank accounts.",
+      "Hang up or close the chat, then call the company yourself using the number on its official site or your card.")),
+
     ("id_lend",
      r"(?:ยืม|ให้|เอา|ใช้|ขอ)[^\n]{0,24}(?:บัตรประชาชน|บัญชี(?:ธนาคาร|เรา|ผม|ฉัน|ม้า)?(?=[^\n]{0,12}(?:รับโอน|ให้|ไปใช้|เปิด))|พาสปอร์ต|ชื่อ(?:เรา|ผม|ฉัน))[^\n]{0,24}|เปิด(?:ซิม|บัญชี|เบอร์)ให้(?:คน|เพื่อน|เขา|หลาน|ญาติ|พี่|น้อง)",
      r"\b(?:lend|let|give|loan|use|borrow)\b[^\n?]{0,30}\b(?:my|someone'?s|another \w+'?s) (?:id|i\.d\.|passport|bank account|driver'?s licen[cs]e|ssn|sim|identity)\b",

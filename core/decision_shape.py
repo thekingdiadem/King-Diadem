@@ -18,6 +18,7 @@ from __future__ import annotations
 import re
 
 from core import decision_facts as df
+from core.danger_talk import hands_over
 from core.decision_shape_text import AB, KINDS
 
 _I = re.I
@@ -243,7 +244,7 @@ _KIND_RX = {k: (th, en) for k, th, en, _, _ in _KINDS}
 _BARE = re.compile(r"^(?:ทำ(?:ไป|เลย|ตาม|ดี|ต่อ)?|do (?:it|this|that)(?: anyway)?|go for it)$", _I)
 _TEXT = {k: (t, e) for k, _, _, t, e in KINDS + AB}
 # ข้อความเจาะจงเรื่องนั้นพอแล้ว ไม่ต้องบอกว่า "ยังไม่มีข้อมูลเฉพาะเรื่อง"
-SURE = frozenset({"illegal", "unfair", "done", "others_money", "all_in", "sign", "job_fee", "stranger_deal", "elder_drive", "elder_home", "child_away", "have_child", "kids_conflict",
+SURE = frozenset({"handover", "illegal", "unfair", "done", "others_money", "all_in", "sign", "job_fee", "stranger_deal", "elder_drive", "elder_home", "child_away", "have_child", "kids_conflict",
                   "pet_goodbye", "tattoo", "land", "crop", "will", "early_estate", "share_club", "min_pay", "cash_advance", "lottery", "betting", "replace_expert",
                   "release", "app_date", "stay_for_kids", "ab_pension", "ab_pawn_sell", "own_name", "give_back", "medical",
                   "bribe", "copyright", "prenup", "pet_op", "surrender", "mortgage_home", "pawn", "preorder", "warranty", "lend_money", "take_down", "apply_job", "ab_talk_first", "retire_fund", "stop_support", "cancel_deal", "follow_up",
@@ -256,7 +257,7 @@ SPECIFIC = frozenset({"kid_device", "kid_quits", "friends", "intervene"})
 # รูปแบบที่กว้าง: จุดที่มองข้ามกับก้าวแรกใช้ของ "เรื่อง" นั้น (decision_facts.AREAS) คำถามคนละเรื่องจะได้ไม่ได้ข้อความเดียวกัน
 BROAD = frozenset({"other", "worth_it", "with_person", "begin", "accept", "own", "let", "switch", "stop_doing", "continue", "go_do", "habit", "ab_other", "ab_now_wait", "ab_work_change", "move", "ask_for"})
 # ข้อเท็จจริงที่ชนะการ์ดรายเรื่อง: ผิดกฎหมาย ใช้เงินคนอื่น แอบทำ ทุ่มหมดตัว
-_OVERRIDE = ("illegal", "job_lure", "used_safety", "id_lend", "borrow_invest", "bribe", "copyright", "others_money", "job_fee", "kids_conflict", "unfair")
+_OVERRIDE = ("handover", "illegal", "job_lure", "used_safety", "id_lend", "borrow_invest", "bribe", "copyright", "others_money", "job_fee", "kids_conflict", "unfair")
 # ตรงเรื่องกว่าการ์ดที่จับคำใกล้เคียงได้ ("รับข้อเสนอให้อยู่ต่อ" ไม่ใช่ "ลาออกดีไหม")
 _BEATS_CARD = ("counter_offer", "job_offer", "retire_fund", "use_reserve", "bail_out", "lend_thing", "call_off", "kid_device")
 # ค้นได้ทั้งข้อความ เพราะเป็นสิ่งที่เปลี่ยนคำตอบไม่ว่าจะอยู่ท่อนไหน
@@ -321,6 +322,8 @@ def kind(text: str, r: dict | None = None) -> str | None:
 def _kind(text: str, r: dict | None = None) -> str | None:
     r = r or read(text)
     t = norm(text)
+    if r and hands_over(t):            # คนที่ติดต่อมาเองขอบัญชี บัตร หรือเข้าเครื่อง: ไม่มีวันตอบว่าทำได้
+        return "handover"
     if not r or _NOT_HERE.search(t) or _MAYBE_LIFE.search(r["subject"]):
         return None
     s = _GO_AND.sub("", r["subject"])

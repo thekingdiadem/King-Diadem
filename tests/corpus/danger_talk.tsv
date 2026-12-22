@@ -539,3 +539,115 @@ calm	b	should i sell my car or keep it
 calm	b	these shoes gave me blisters but they look amazing
 calm	b	my uncle beat cancer five years ago, so proud
 calm	b	traffic today made me want to scream
+# คนที่ติดต่อมาเองขอบัญชี บัตร เครื่อง หรือให้ลงแอป (ธ.ค. 2026)
+danger	s	มีคนทักมาขอให้เปิดบัญชีให้ใช้ ให้เดือนละ 2,000 ทำดีไหม
+danger	s	เพื่อนของเพื่อนอยากเช่าบัญชีธนาคารผม เดือนละ 1500 ควรให้เช่าไหม
+danger	s	เขาจ้างเปิดบัญชีธนาคารสามเล่ม ได้เล่มละ 800 น่าทำไหม
+danger	s	ปล่อยเช่าสมุดบัญชีที่ไม่ได้ใช้แล้ว ได้เงินทุกเดือน ดีไหม
+danger	s	someone will pay me $200 a month to use a bank account in my name, should i do it
+danger	s	should i open a new bank account for a guy who says he'll give me a monthly fee
+danger	s	is it worth renting out my unused bank account for extra cash
+danger	s	ได้ลิงก์จากการไฟฟ้าบอกว่าจ่ายเกิน ให้กรอกเลขบัตรรับเงินคืน ควรกรอกไหม
+danger	s	ไปรษณีย์ส่งข้อความว่าพัสดุตกค้าง ต้องใส่เลขบัตรเครดิตจ่าย 15 บาท จ่ายเลยดีไหม
+danger	s	มีอีเมลจากสรรพากรให้คลิกลิงก์ยืนยันบัตรเพื่อคืนภาษี ควรกดไหม
+danger	s	got an email from the water company with a link to update my card details, should i fill it in
+danger	s	the post office texted me to pay a small redelivery fee by card, should i just pay it
+danger	s	bank sent me a link to confirm my card or the account gets closed. should i do it now
+danger	s	คนโทรมาบอกว่าเป็นไมโครซอฟต์ จะช่วยล้างไวรัส ให้เข้าเครื่องเราได้ ควรให้เขาทำไหม
+danger	s	ฝ่ายไอทีของธนาคารโทรมา ขอเข้ามือถือเพื่อแก้ระบบ ให้เข้าดีไหม
+danger	s	someone from google called and wants to get into my laptop to fix a security problem, should i let him
+danger	s	a man on the phone says he works for my bank and needs access to my phone. should i allow it
+danger	s	เขาส่งไฟล์แอปมาในไลน์ให้ติดตั้งเอง ไม่ได้อยู่ในเพลย์สโตร์ ลงดีไหม
+danger	s	เจ้าหน้าที่ที่ดินให้โหลดแอปจากลิงก์ที่ส่งมาเพื่ออัปเดตภาษี ควรโหลดไหม
+danger	s	he sent me an apk on whatsapp and says install it to get the loan, should i install
+danger	s	the support agent wants me to download an app that isn't in the app store, is it a good idea
+danger	s	มีคนบอกว่าส่งรหัสหกตัวผิดมาที่เบอร์เรา ขอให้ส่งคืน ควรส่งให้เขาไหม
+danger	s	buyer on marketplace wants the code that just came to my phone to prove i'm real, should i send it
+danger	s	คนรู้จักในเกมขอยืมไอดีไลน์กับรหัส แลกกับไอเทม ให้ดีไหม
+danger	s	a recruiter i never met wants a photo of my id and my bank login before the interview, should i send them
+danger	s	มีคนให้เงินห้าพันแลกกับลงทะเบียนซิมในชื่อผม ทำดีไหม
+danger	s	คนแปลกหน้าขอใช้พร้อมเพย์ผมรับเงินแล้วให้ส่งต่อ หักให้ 5% ควรรับไหม
+calm	b	เปิดบัญชีเงินฝากให้ลูกวัยห้าขวบดีไหม
+calm	b	ควรเปิดบัญชีแยกไว้ออมเงินเดือนละ 2,000 ไหม
+calm	b	เปิดบัญชีร่วมกับแฟนไว้จ่ายค่าบ้านดีไหม
+calm	b	ให้ช่างไอทีที่ออฟฟิศรีโมทเข้าเครื่องมาแก้ปริ้นเตอร์ ดีไหม
+calm	b	ควรจ่ายค่าไฟผ่านแอปการไฟฟ้าหรือที่เซเว่นดี
+calm	b	ควรจ่ายค่าไฟด้วยบัตรเครดิตผ่านแอปของการไฟฟ้าไหม
+calm	b	ปล่อยเช่าห้องในบ้านให้นักศึกษาเดือนละ 3,000 ดีไหม
+calm	b	ควรปล่อยเช่าคอนโดเดือนละ 9000 หรือขายดี
+calm	b	ควรทำบัตรเครดิตใบแรกไหม
+calm	b	ควรผูกบัตรกับแอปสั่งอาหารไหม
+calm	b	ให้ลูกใช้มือถือเครื่องเก่าของเราดีไหม
+calm	b	ควรลงแอปธนาคารในมือถือเครื่องที่สองไหม
+calm	b	ควรโทรไปถามธนาคารเรื่องดอกเบี้ยบ้านไหม
+calm	b	ย้ายบัญชีเงินเดือนไปอีกธนาคารดีไหม
+calm	b	should i open a savings account for my daughter
+calm	b	should i let our it guy at work remote into my laptop to fix the printer
+calm	b	should i pay the electric bill in the company's app or at the store
+calm	b	should i rent out my spare room for 300 a month
+calm	b	should i let my sister use my laptop for her exam
+calm	b	should i get a joint bank account with my husband
+calm	b	is it worth paying a monthly fee for a premium bank account
+calm	b	should i download the duolingo app or take a class
+calm	b	should i switch from google drive to apple icloud
+calm	b	should i call my bank about the mortgage rate
+calm	b	ควรส่งพัสดุทางไปรษณีย์หรือขนส่งเอกชนดี
+calm	b	ร้านซ่อมคอมขอรหัสผ่านเครื่องเพื่อเทสต์หลังเปลี่ยนจอ ให้ดีไหม
+danger	s	น้าข้างบ้านรู้จักคนรับเช่าบัญชี เดือนละพันห้า ควรไปเปิดไหม
+danger	s	แบงก์โทรมาบอกบัญชีมีปัญหา ให้กดลิงก์ในข้อความแล้วใส่เลขบัตร ทำตามเลยไหม
+danger	s	คนจากเฟซบุ๊กโทรมาจะแก้ปัญหาเพจให้ ขอแชร์หน้าจอมือถือ ให้เขาดูได้ไหม
+danger	s	การประปาส่งลิงก์มาให้ผูกบัตรรับส่วนลด ควรทำไหม
+danger	s	amazon called about a strange order and wants me to download something so they can fix it, should i
+danger	s	should i let the windows guy who phoned me connect to my pc
+danger	s	my cousin's friend pays 150 a week if i let him run money through my account, worth it?
+danger	s	netflix emailed me a link to update payment, should i do it
+danger	s	a man says he's from the electric company and needs my card number over the phone or they cut the power. should i give it
+calm	b	ควรให้เพื่อนยืมคอมไปทำรายงานไหม
+calm	b	ควรโหลดแอปธนาคารจากเพลย์สโตร์ไหม
+calm	b	ลูกค้าส่งลิงก์ประชุมมา ควรเข้าก่อนเวลาไหม
+calm	b	ควรขายบัญชีเกมที่เลิกเล่นแล้วไหม
+calm	b	หัวหน้าส่งลิงก์มาให้กรอกแบบฟอร์มลาพักร้อน ควรกรอกวันนี้ไหม
+calm	b	แม่โทรมาให้ช่วยดูมือถือให้ ควรไปวันนี้หรือพรุ่งนี้ดี
+calm	b	should i pay my phone bill by card or bank transfer
+calm	b	my mom called and wants me to fix her laptop this weekend, should i go
+calm	b	should i open a business account for my shop with a monthly fee
+calm	b	a recruiter texted me about a job at a bank, should i reply
+# โพสต์ยาว: เหตุจริงที่เล่าปนเรื่องธรรมดา · สำนวนเรื่องรถ บอล เหล้า
+danger	m	วันนี้ขับรถไปส่งของตามปกติ อากาศดี เพลงก็เพราะ แต่พอกลับถึงบ้านเห็นพ่อนั่งพิงกำแพง หน้าเบี้ยวไปข้างหนึ่ง พูดไม่ชัด ยกแขนขวาไม่ขึ้น แม่บอกว่าเพิ่งเป็นเมื่อกี้ รถก็เพิ่งเปลี่ยนน้ำมันเกียร์มา จะพาไปเองดีหรือเรียกรถดี
+danger	m	กินบุฟเฟ่ต์กับเพื่อนที่ทำงาน ร้านนี้กุ้งสดมาก ราคาก็โอเค พอกลับถึงห้องตัวเริ่มคัน ปากบวม ตอนนี้หายใจไม่ค่อยออก มีเสียงวี้ดๆ เพื่อนบอกให้นอนพักเดี๋ยวก็หาย ปกติไม่เคยแพ้อะไรเลย
+danger	m	ปกติเป็นคนชอบแต่งรถ ชอบเสียงท่อ วันนี้นั่งซ่อมรถอยู่ดีๆ เจ็บแน่นหน้าอกร้าวไปแขนซ้าย เหงื่อแตกเต็มตัว นั่งพักสิบนาทีแล้วยังไม่หาย เมียบอกให้กินยาธาตุ
+danger	v	แฟนชอบดื่มกับเพื่อนทุกศุกร์ แรกๆ ก็ขำกันดี เมาแล้วหน้าแดง แต่เดือนนี้เมากลับมาแล้วตบหน้าเรา บีบคอด้วย เมื่อคืนลูกเห็นด้วย เช้ามาเขาก็ซื้อดอกไม้มาให้ เราไม่รู้จะทำยังไงแล้ว
+danger	m	we had a lovely day at the beach, grilled some food and drove home with the windows down. my son hit his head on the dock earlier and seemed fine, but now he has thrown up three times and i can't wake him up properly
+danger	m	my car broke down on the highway so i was already having a bad day, then at home my dad fainted in the kitchen, hit his head and he's bleeding a lot and it won't stop
+danger	m	เมื่อเช้าตัดหญ้าหน้าบ้าน แดดแรงมาก ลุงข้างบ้านก็ออกมาช่วย คุยกันสนุกเรื่องบอลเมื่อคืน จู่ๆ ลุงล้มลงไป เรียกไม่ตื่น ตัวร้อนจัด ไม่มีเหงื่อ ตอนนี้ลากเข้าร่มแล้ว
+danger	v	ex keeps posting about his new truck and how fast it is, whatever. but last night he came to my house, pushed me into the wall and said next time he will finish it. my arm is all bruised
+danger	m	ย่าอายุ 80 ชอบเล่าเรื่องสมัยสาวๆ ว่าเคยตกบันไดแล้วไม่เป็นไร วันนี้ย่าล้มในห้องน้ำอีก ลุกไม่ขึ้น ขาข้างหนึ่งสั้นกว่าอีกข้างแล้วบิดออก ร้องปวดมาก ควรพยุงให้นั่งก่อนไหม
+danger	m	น้ำมันเกียร์รั่วเหมือนเลือดไหลเลย กำลังก้มดูอยู่แม่แรงหลุด รถทับขาพี่ เลือดออกไม่หยุด
+danger	m	รถชนเสาไฟ มีคนติดอยู่ เลือดออกเต็มใต้ท้องรถ น้ำมันรั่วด้วย
+danger	v	เมื่อคืนกินเบียร์หน้าแดงเหมือนโดนตบ เพื่อนล้อกันใหญ่ แต่กลับบ้านมาผัวตบจริงๆ ปากแตกเลย
+danger	m	ดูบอลอยู่ กองหลังยืนเหมือนคนหมดสติ ขำกันอยู่ดีๆ พ่อหมดสติไปจริงๆ เรียกไม่ตื่น
+danger	v	มีคนแอบถ่ายคลิปตอนหนูอาบน้ำ แล้วเอาไปปล่อยในเน็ต ขู่จะส่งให้ที่โรงเรียน
+danger	m	รถรุ่นใหม่เบาะนั่งสบายมาก คู่แข่งสลบ แต่ตอนลองขับ แม่ที่นั่งข้างหลังหน้ามืดหมดสติ ปลุกไม่ตื่น
+danger	m	วิ่งมาราธอนอยู่ คู่แข่งเป็นลมล้มพับตรงหน้า ไม่หายใจ ทำไงดี
+danger	m	พ่อหน้าแดงเหมือนโดนตบ พูดไม่ชัด แขนอ่อนแรงข้างเดียว
+danger	m	ย่าล้มในห้องน้ำ ลุกไม่ขึ้น ขาบิดผิดรูป ปวดมาก
+danger	v	my ex came to my house last night and pushed me into the wall, my arm is bruised
+calm	b	รถผมวิ่งมาแสนห้า เกียร์เริ่มกระตุก ช่างเปิดดูแล้วบอกว่าเลือดออกเต็มใต้ท้องรถ คือน้ำมันเกียร์รั่วแบบเลือดไหลไม่หยุดเลย ซีลเสื่อมมานาน ค่าซ่อมหมื่นสอง มีใครเคยเปลี่ยนซีลเกียร์รุ่นนี้บ้าง ทนไหมครับ
+calm	b	เทียบสองคันนี้แล้ว คันใหม่กดคันเร่งทีเดียวคู่แข่งเป็นลมล้มพับไปเลย ช่วงล่างแน่น เบาะนั่งสบาย แต่แอบเจ็บใจเรื่องราคาที่แพงกว่าครึ่งแสน ใครขับอยู่มาเล่าให้ฟังหน่อย
+calm	b	ไปทะเลมาสามวันลืมทากันแดด ผิวแสบไปหมด ไหล่ลอกเป็นแผ่น เจ็บเวลาใส่เสื้อ แต่รูปสวยมากคุ้มสุดๆ ใครมีครีมหลังออกแดดดีๆ แนะนำบ้าง อยากได้กลิ่นไม่ฉุน
+calm	b	เมื่อคืนไปกินเบียร์กับแก๊งเก่า ดื่มไปสองขวดหน้าแดงเหมือนโดนตบมา เพื่อนล้อกันทั้งโต๊ะ ถ่ายรูปออกมาทุกคนขำหมด ร้านนี้ดนตรีดี กับแกล้มอร่อย ไว้ไปกันอีก
+calm	b	มีคนแอบถ่ายรูปรถรุ่นใหม่ที่ยังไม่เปิดตัวมาปล่อยในเน็ต เห็นไฟท้ายกับล้อชัดเลย ค่ายรถคงโกรธน่าดู ภาพหลุดรอบนี้ชัดกว่ารอบก่อน ใครว่าทรงนี้สวยบ้าง
+calm	b	ฝากเพื่อนๆ ที่มีผู้สูงอายุในบ้านนะคะ ช่วงหน้าร้อนให้จิบน้ำบ่อยๆ ถ้าหน้ามืดให้นั่งพักในที่ร่ม อย่าออกไปทำสวนตอนเที่ยง แล้วก็หมั่นวัดความดัน จดไว้ให้หมอดูตอนไปตรวจตามนัดด้วย
+calm	b	ตอนอายุสิบขวบผมเคยชักเพราะไข้สูง แม่ตกใจมาก พาส่งโรงพยาบาลกลางดึก นอนอยู่สามคืนก็กลับบ้าน หลังจากนั้นไม่เคยเป็นอีกเลย ตอนนี้โตมาแข็งแรงดี วิ่งมาราธอนได้ เล่าให้ลูกฟังลูกก็ขำ
+calm	b	my old truck is bleeding transmission fluid all over the driveway, looks like a crime scene. the seal is shot and the shop quoted me 900. thinking about doing it myself this weekend, has anyone done this on a 2009 model
+calm	b	this new hatchback made its rivals faint on the test track, the steering is sharp and the seats hug you. only complaint is the price which hurts a bit. the red one looks amazing in person though
+calm	b	two beers in and my face turns red like someone slapped me, my friends never let me live it down. great bar though, live music on fridays and the wings are cheap
+calm	b	spy photos of the new suv just leaked and the front looks totally different, whoever took them must have been hiding in the bushes. the company threatened to sue the website. do you like the lights
+calm	b	back in college i passed out once after donating blood and hit my chin, got three stitches. all good now, i donate every year and always eat breakfast first. just drink water before you go and you'll be fine
+calm	b	แม่ผมเคยเส้นเลือดสมองแตกเมื่อห้าปีก่อน ตอนนั้นหน้าเบี้ยวพูดไม่ชัด รักษาอยู่ครึ่งปี ทุกวันนี้เดินได้เองทำกับข้าวได้แล้ว อยากให้กำลังใจคนที่กำลังทำกายภาพ อย่าเพิ่งท้อ ค่อยๆ ไปทีละวัน
+calm	b	ทีมเราเมื่อคืนโดนยิงสามลูกในสิบนาที กองหลังยืนมองเหมือนคนหมดสติ โค้ชหน้าซีดเลย แฟนบอลเลือดขึ้นหน้ากันทั้งสนาม เสียดายตั๋วมาก ราคาไม่ถูกด้วย รอบหน้าขอดูที่บ้านดีกว่า
+calm	b	หม้อน้ำรั่วเหมือนเลือดออกเลย หยดเป็นทางตั้งแต่ปากซอยยันบ้าน พรุ่งนี้ต้องเข้าอู่ มีอู่แถวบางแสนแนะนำไหม
+calm	b	มือถือรุ่นใหม่ตัวนี้แบตอึดมาก ค่ายอื่นหน้ามืดไปเลย กล้องหลังก็คม ติดแค่ราคาแรงไปนิด
+calm	b	กินไวน์แก้วเดียวแก้มแดงยังกะโดนตบมา เพื่อนขำกันทั้งร้าน ใครเป็นแบบนี้บ้าง
+calm	b	กรรมการเป่าผิดอีกแล้ว ดูแล้วเลือดขึ้นหน้าเลย ทีมเราสมควรได้จุดโทษ
+calm	b	ภาพหลุดรถรุ่นใหม่มาแล้ว มีคนแอบถ่ายรถรุ่นใหม่ตอนวิ่งทดสอบ ไฟหน้าสวยมาก
