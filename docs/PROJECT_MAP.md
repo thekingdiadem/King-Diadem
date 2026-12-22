@@ -103,6 +103,7 @@
 | อนุญาตเฉพาะปลายทางทางการ | `core/llm_provider_policy.py` |
 | บันทึกทุกครั้งที่ซ่อนข้อมูลลับ | `core/secret_audit.py` |
 | สร้างภาพ | `core/image_gen.py` |
+| เปิดรูปที่ผู้ใช้ส่งมา (เฉพาะ JPEG/PNG/WebP) และปิดส่วนที่มีช่องโหว่ของ Pillow | `core/image_guard.py` · เทสต์ `tests/test_image_guard.py` |
 | โหมดเขียนโค้ด (Vibe Code · Claude) — ปิดอยู่จนกว่าจะใส่ `ANTHROPIC_API_KEY` | `core/llm_anthropic.py` · endpoint `/api/code/generate` ใน `app.py` · กล่องโค้ด `codeFmt` ใน `static/app.js` · เทสต์ `tests/test_vibe_code.py` |
 
 ### 2.4 การแพทย์และโรคเรื้อรัง
@@ -208,6 +209,7 @@ POST /run → run_kernel
 | ตรวจ CSP inline | `tests/test_csp_inline.py` |
 | ตรวจแผนที่นี้ | `tests/test_project_map.py` |
 | CI แบ่งเทสต์เป็นหลายเครื่อง | `tests/_shard.py` (ตั้ง `KD_SHARD=K/N`) · เวลาต่อไฟล์ `tests/ci_durations.json` · ตรวจที่ `tests/test_ci_shards.py` · sweep แบ่งด้วย `--shard K/N` |
+| ช่องโหว่ไลบรารี: เมื่อไหร่ CI แดง เมื่อไหร่แค่เตือน | `scripts/audit_deps.py` · เทสต์ `tests/test_audit_exceptions.py` |
 
 กลุ่มเทสต์ใหญ่: `test_random_*` (สุ่มประโยค), `test_driftzero_*`, `test_sweep_*`, `test_universe_*`
 หาเทสต์ของเรื่องใด: `ls tests | grep <คำ>` หรือ `grep -rln "<ฟังก์ชัน>" tests/`
