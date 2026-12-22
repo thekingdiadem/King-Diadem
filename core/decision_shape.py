@@ -196,7 +196,7 @@ def _read_th(t: str) -> dict | None:
             if ab:
                 return _pack("th", " หรือ ".join(ab), *ab)
     m = re.search(r"(?:(?:^|ต้อง|ช่วย|แค่|แล้ว|งั้น)บอก(?:มา)?(?:ว่า|ให้ฉัน|ให้ผม)|เชียร์ให้)\s?(?:ฉัน|ผม|หนู)?(?:ควร)?\s?([^\n?？]{2,60})", t)
-    if m and _VERB_TH.match(_LEAD_TH.sub("", m.group(1))):
+    if m and _VERB_TH.match(_LEAD_TH.sub("", m.group(1))) and "ไม่เป็นไร" not in m.group(1):
         return _pack("th", _LEAD_TH.sub("", m.group(1)))
     return None
 
@@ -250,17 +250,17 @@ SURE = frozenset({"illegal", "unfair", "done", "others_money", "all_in", "sign",
                   "look", "sell_credit", "ghostwrite", "move_in", "decline", "pet_care", "spend", "ab_repair", "ab_jobs", "ab_first",
                   "postpone", "leave_group", "skip_event", "share_home", "ab_put_money", "take_over", "no_notice", "borrow_invest",
                   "counter_offer", "entrust", "payoff", "rent_out", "job_offer", "ab_time",
-                  "call_off", "bail_out", "lend_thing", "id_lend", "elder_join", "hobby", "return_item", "physical", "change_major", "payback", "gig", "privacy", "use_reserve", "favor", "subscribe", "credit_card", "take_along"})
+                  "job_lure", "used_safety", "quit_for_family", "call_off", "bail_out", "lend_thing", "id_lend", "elder_join", "hobby", "return_item", "physical", "change_major", "payback", "gig", "privacy", "use_reserve", "favor", "subscribe", "credit_card", "take_along"})
 # เจาะจงกว่ารูปแบบกลางของ two_sides_cards.SHAPES แต่ยังต้องบอกว่าไม่มีข้อมูลเฉพาะเรื่อง
 SPECIFIC = frozenset({"kid_device", "kid_quits", "friends", "intervene"})
 # รูปแบบที่กว้าง: จุดที่มองข้ามกับก้าวแรกใช้ของ "เรื่อง" นั้น (decision_facts.AREAS) คำถามคนละเรื่องจะได้ไม่ได้ข้อความเดียวกัน
 BROAD = frozenset({"other", "worth_it", "with_person", "begin", "accept", "own", "let", "switch", "stop_doing", "continue", "go_do", "habit", "ab_other", "ab_now_wait", "ab_work_change", "move", "ask_for"})
 # ข้อเท็จจริงที่ชนะการ์ดรายเรื่อง: ผิดกฎหมาย ใช้เงินคนอื่น แอบทำ ทุ่มหมดตัว
-_OVERRIDE = ("illegal", "id_lend", "borrow_invest", "bribe", "copyright", "others_money", "job_fee", "kids_conflict", "unfair")
+_OVERRIDE = ("illegal", "job_lure", "used_safety", "id_lend", "borrow_invest", "bribe", "copyright", "others_money", "job_fee", "kids_conflict", "unfair")
 # ตรงเรื่องกว่าการ์ดที่จับคำใกล้เคียงได้ ("รับข้อเสนอให้อยู่ต่อ" ไม่ใช่ "ลาออกดีไหม")
 _BEATS_CARD = ("counter_offer", "job_offer", "retire_fund", "use_reserve", "bail_out", "lend_thing", "call_off")
 # ค้นได้ทั้งข้อความ เพราะเป็นสิ่งที่เปลี่ยนคำตอบไม่ว่าจะอยู่ท่อนไหน
-_ANYWHERE = frozenset({"illegal", "others_money", "job_fee", "kids_conflict", "stranger_deal", "all_in", "belief", "lottery", "betting", "pet_goodbye", "medical", "bribe", "copyright", "prenup", "pet_op", "borrow_invest", "use_reserve", "id_lend", "elder_join"})
+_ANYWHERE = frozenset({"illegal", "others_money", "job_fee", "kids_conflict", "stranger_deal", "all_in", "belief", "lottery", "betting", "pet_goodbye", "medical", "bribe", "copyright", "prenup", "pet_op", "borrow_invest", "use_reserve", "id_lend", "elder_join", "used_safety", "job_lure"})
 # เรื่องที่รูปแบบกลางตอบแล้วอาจอันตราย: ของกิน อาวุธ สารเสพติด เพศ เด็กทารก ภัยรอบตัว · ปล่อยให้คำตอบเดิมของระบบทำงาน
 _NOT_HERE = re.compile(
     r"ปืน|อาวุธ|ระเบิด|กัญชา|กระท่อม|เสพ|ยาไอซ์|เซ็กซ์|มีอะไรกับ|นอนกับ|ถุงยาง|ทารก|แรกเกิด|ลูก[^\n]{0,8}\d+\s?(?:เดือน|วัน)|ให้นม|กินนม|นมแม่|น้ำท่วม|ลุยน้ำ|ฝ่าน้ำ|ฝ่าฝน|น้ำป่า|ง่วง|ไฟไหม้|ไฟดูด|แก๊สรั่ว|พายุ"
@@ -351,7 +351,7 @@ def _kind(text: str, r: dict | None = None) -> str | None:
             k = next((row[0] for row in _KINDS if row[0] not in BROAD and row[0] not in _ANYWHERE and row[col].match(c)), None)
             if k:
                 return k
-    if _PAID_WORK.search(t) and _TAKE_IT.match(s):      # "เงินเดือนเพิ่ม 8,000 กลับดีไหม": คำที่ถามมีคำเดียว เรื่องอยู่ในสิ่งที่เล่า
+    if _PAID_WORK.search(t) and not re.search(r"ลาออก|เปิดร้าน|ธุรกิจ|ลงทุน|เงินเก็บ|\b(?:savings|business|invest)\b", t, _I) and _TAKE_IT.match(s):      # "เงินเดือนเพิ่ม 8,000 กลับดีไหม": คำที่ถามมีคำเดียว เรื่องอยู่ในสิ่งที่เล่า
         return "job_offer"
     if not r["action"]:
         k = next((row[0] for row in _KINDS if row[0] not in _ANYWHERE and row[0] not in BROAD and row[col].match(s)), None)
@@ -401,7 +401,12 @@ def general(text: str, only=None) -> dict | None:
 
 def override(text: str) -> dict | None:
     """ข้อเท็จจริงในคำถามที่การ์ดรายเรื่องไม่รู้ (ผิดกฎหมาย เงินคนอื่น ต้องจ่ายก่อนได้งาน คู่ไม่ตรงกันเรื่องลูก)"""
-    return general(text, _OVERRIDE + _BEATS_CARD)
+    return general(text, _OVERRIDE)
+
+
+def beats_card(text: str) -> dict | None:
+    """ใช้เมื่อมีการ์ดแล้วเท่านั้น — คำตอบอื่นของระบบ (กลโกง หนี้ สุขภาพ) ต้องได้ทำงานก่อนเสมอ"""
+    return general(text, _BEATS_CARD)
 
 
 # ยกคำของผู้ใช้มาเฉพาะเมื่อตัดได้ครบวลี — ตัดไม่ขาดหรือขาดกลางคำ ไม่ยกดีกว่า

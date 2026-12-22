@@ -57,8 +57,8 @@ _HANDS_OFF = re.compile(
 _NOT_A_CHOICE = re.compile(
     r"สบาย(?:ใจ|กาย)?ดี(?:ไหม|มั้ย|หรือเปล่า|ป่าว|ปะ)|อากาศ[^\n]{0,12}ดี(?:ไหม|มั้ย)|หลับ(?:สบาย)?ดี(?:ไหม|มั้ย)"
     r"|(?:แม่|พ่อ|เขา|เธอ|เพื่อน|แฟน|พี่|น้อง|หัวหน้า|ลูกค้า|ลูก|ครู|ใคร|คน)[^\n]{0,8}ถาม[^\n?]{0,50}?(?:ดี|คุ้ม|ควร[^\n?]{1,40})(?:ไหม|มั้ย|หรือเปล่า)\s+(?!แล้ว|ควร|ผมควร|ฉันควร|เราควร)[^\n?]{4,}$"
-    r"|ไม่รู้(?:เหมือนกัน|เลย)?ว่า(?:มัน)?(?:จะ)?(?:ดี|คุ้ม|ไหว)(?:ไหม|มั้ย|หรือเปล่า|หรือไม่)|^(?:จะ)?(?:ดี|คุ้ม|ไหว)(?:ไหม|มั้ย|หรือเปล่า|หรือไม่)?(?:ก็)?(?:ยัง)?ไม่รู้|รอดู(?:ก่อน|อีกที)?ว่า|(?:ดี|คุ้ม|ไหว)หรือเปล่าก็ไม่รู้"
-    r"|^จะไหว(?:ไหม|มั้ย)|^\s*(?:ช่วย)?(?:แปล|เช็กคำผิด|เช็คคำผิด|ตรวจคำ|ตรวจทาน|พิสูจน์อักษร|สรุป|เขียนใหม่|เรียบเรียง)[^\n:：\"“]{0,24}[:：\"“]"
+    r"|ไม่รู้(?:เหมือนกัน|เลย)?ว่า(?:มัน)?(?:จะ)?(?:ดี|คุ้ม|ไหว)(?:ไหม|มั้ย|หรือเปล่า|หรือไม่)|^(?:จะ)?(?:ดี|คุ้ม|ไหว)(?:ไหม|มั้ย|หรือเปล่า|หรือไม่)?(?:ก็)?(?:ยัง)?ไม่รู้|รอดู(?:ก่อน|อีกที)?ว่า|(?:เขา|ใคร|คน)ถามว่า(?:ดี|คุ้ม)(?:ไหม|มั้ย)|(?:ดี|คุ้ม|ไหว)หรือเปล่าก็ไม่รู้"
+    r"|^จะไหว(?:ไหม|มั้ย)|(?:เดือนละ|เงินเดือน|รายได้|หนี้)[^\n]{0,80}ไหว(?:ไหม|มั้ย|หรือเปล่า)|^\s*(?:ช่วย)?(?:แปล|เช็กคำผิด|เช็คคำผิด|ตรวจคำ|ตรวจทาน|พิสูจน์อักษร|สรุป|เขียนใหม่|เรียบเรียง)[^\n:：\"“]{0,24}[:：\"“]"
     r"|^(?:มี)?ใคร(?:เคย|มี|ใช้|รู้)|^ทำไม[^\n]{0,24}(?:คน|เขา|ใคร)|ดีหรือไม่ดี\s*$|(?:รัฐบาล|ประเทศ|กฎหมาย|สภา|โลก|ผู้ว่า|คนไทย|พรรค)[^\n]{0,30}ควร|ควร(?:จะ)?(?:มี|ออก|แก้)กฎหมาย|โลก[^\n]{0,12}ดีกว่า"
     r"|(?:ผู้ว่า|ข่าว|เขา|แพทย์สภา|ครู|หัวหน้า|พี่|แม่|พ่อ|เพื่อน)[^\n]{0,8}บอกว่า(?![^\n]{0,300}(?:ไหม|มั้ย|หรือเปล่า|รึเปล่า|หรือไม่|(?:หรือ|กับ)[^\n]{1,40}ดี|ปะ|ป่าว))"
     r"|^\s*(?:please )?(?:translate|proofread|summari[sz]e|paraphrase|rewrite|fix (?:the |my )?grammar)\b[^\n:\"“]{0,30}[:\"“]"
@@ -214,6 +214,8 @@ def reply(text: str, a: dict | None = None, vega: bool = False, footer: bool = T
         if said:
             return said + _tail(_lang(text), vega, footer)
     card = (ds.override(text) if asks(text) else None) or find(text)
+    if card and card["key"] not in ds._OVERRIDE:
+        card = ds.beats_card(text) or card
     if not card:
         return None
     return _render(text, card, vega, footer)
@@ -226,6 +228,9 @@ _GENERIC = ("การตัดสินใจที่ดี คือการ
 _TOPIC_WIDE = ("เงินที่มีอยู่ วางให้ทำงาน", "เงินน้อย ไม่ได้แปลว่า", "เรื่องใจไม่ต้องรีบตัดสิน", "เรื่องในบ้านใกล้ใจที่สุด", "งานเปลี่ยนได้ —", "การเรียนเป็นทางยาว", "ธุรกิจตัดสินกันที่ตัวเลข",
                "หนี้เป็นตัวเลข แก้ได้", "ความเหงาบอกว่า", "Little money doesn't mean", "Matters of the heart", "Family matters sit closest", "Studying is a long road", "Debt is numbers",
                "Jobs can change", "Business is decided by numbers")
+# แม่แบบเงิน เรียน ธุรกิจ และหนี้ มีขั้นตอนของเรื่องนั้นจริง → รูปแบบกลางที่ไม่รู้เรื่องไม่ควรแทน ("กู้ กยศ เรียนดีไหม" "ซื้อหุ้นกู้ดีไหม")
+_TOPIC_NUMBERS = ("เงินที่มีอยู่ วางให้ทำงาน", "การเรียนเป็นทางยาว", "ธุรกิจตัดสินกันที่ตัวเลข", "หนี้เป็นตัวเลข แก้ได้", "Studying is a long road", "Debt is numbers", "Business is decided by numbers")
+_NEUTRAL = ("other", "worth_it", "with_person")
 # แม่แบบที่ถูกเฉพาะบางรูปแบบ: (ต้นข้อความเดิม, รูปแบบที่คำตอบใหม่ตรงกว่า)
 _TOPIC_NARROW = (("เสียใจด้วยนะ การสูญเสีย", ("attend", "child_away", "elder_home")), ("ร่างกายส่งสัญญาณมาแล้ว", _SAFE_KINDS), ("Your body is sending a signal", _SAFE_KINDS),
                  ("เงินที่ลูกค้าค้างคือ", ("take_client",)), ("ราคาที่ดีต้องครอบ", ("take_client",)), ("มรดกแบ่งตาม", ("will", "early_estate")), ("การตัดสินใจว่าจะปิดร้าน", ("hours",)), ("สอบเข้ามีหลายรอบ", ("ab_other", "ab_now_wait")), ("I'm so sorry for your loss", ("attend",)))
@@ -255,7 +260,8 @@ def replace_generic(text: str, old: str, a: dict | None = None, vega: bool = Fal
         return None
     elif any(old.startswith(o) and g["key"] in keys for o, keys in _TOPIC_NARROW):
         card = g
-    elif any(o in "\n".join(old.split("\n")[:3]) for o in _TOPIC_WIDE) and g["key"] != "quality":
+    elif any(o in "\n".join(old.split("\n")[:3]) for o in _TOPIC_WIDE) and g["key"] != "quality" \
+            and not (g["key"] in _NEUTRAL and any(o in "\n".join(old.split("\n")[:3]) for o in _TOPIC_NUMBERS)):
         card = g if g["sure"] or g["key"] in ds.SPECIFIC else shape(text) or g
     else:
         return None
@@ -357,7 +363,7 @@ def _facts(text: str) -> dict | None:
     """ข้อมูลที่เจาะจงกับเรื่องนี้จริง (การ์ด หรือรูปแบบที่ข้อความเจาะจงพอ) — ไม่รวมข้อความกลางของรูปแบบ"""
     c = ds.override(text) or find(text)
     if c:
-        return c
+        return c if c["key"] in ds._OVERRIDE else ds.beats_card(text) or c
     g = ds.general(text)
     return g if g and g["sure"] else None
 
@@ -519,7 +525,7 @@ def _for_patch(text: str, strong: bool) -> tuple[dict | None, object]:
     g = ds.override(text) or ds.general(text)
     if g and (g["key"] in ds._OVERRIDE or g["key"] in ("lottery", "betting", "all_in", "borrow_invest")):
         return g, "always"
-    r, card = ds.read(text), find(text)
+    r, card = ds.read(text), None if ds.beats_card(text) else find(text)
     if card:
         t = ds.norm(text)
         on_topic = bool(r) and _match(_as_ask(r), _CARDS) is not None

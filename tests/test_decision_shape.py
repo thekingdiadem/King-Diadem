@@ -61,6 +61,21 @@ def test_different_questions_do_not_share_one_answer():
     assert len(set(bodies)) == len(bodies) and not any(compose(q).startswith(_OLD) for q in qs)
 
 
+def test_things_that_protect_lives_are_never_fine_second_hand():
+    for t in ("ซื้อหมวกกันน็อกมือสองดีไหม", "ซื้อคาร์ซีทมือสองให้ลูกดีไหม", "ซื้อยางรถมือสองดีไหม", "should i buy a used car seat"):
+        assert re.search(r"”: (?:ไม่ควร|No, unless)", compose(t)), t
+
+
+def test_a_job_with_a_free_ticket_across_the_border_is_a_warning():
+    out = compose("งานที่ชายแดนให้เงินเดือนดีมาก เขาออกตั๋วให้ ไปดีไหม")
+    assert out.split("\n")[0].startswith("ตอบสั้นๆ: ยังไม่ควรไป") and "1694" in out and "พาสปอร์ต" in out
+
+
+def test_a_neutral_answer_does_not_replace_real_steps():
+    assert "กยศ" in compose("กู้ กยศ เรียนดีไหม") and not compose("ซื้อหุ้นกู้ดีไหม").startswith("“")
+    assert not compose("หนี้บ้าน 1,200,000 บาท ผ่อนเดือนละ 12,000 เงินเดือน 40,000 ไหวไหม").startswith("สรุป: ซื้อ")
+
+
 # ── ยกคำของผู้ใช้เฉพาะตอนที่ตัดได้ครบ ───────────────────────────────────────────
 @pytest.mark.parametrize("text", ["แฟนอยากให้เซ็นสัญญาก่อนสมรส เราควรเซ็นไหม", "แม่ไม่อยากให้ไปเมืองนอก จะไปดีไหม", "everyone is against it. should i do it anyway",
                                   "ร้านขอเลื่อนส่งของอีกอาทิตย์หนึ่งเพราะน้ำท่วมโรงงานที่อยุธยาและคนขับรถลาออกพร้อมกันสองคน รอดีไหม"])
