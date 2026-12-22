@@ -43,17 +43,24 @@ python -m pytest tests/test_withstand_attacks.py tests/test_security_scoreboard.
 |---|---|---|
 | `GEMINI_API_KEY` | Google AI Studio | ระหว่างเปลี่ยน เว็บตอบจากสมการ |
 | `STRIPE_SECRET_KEY` · `STRIPE_WEBHOOK_SECRET` | Stripe → Developers | จ่ายเงินไม่ได้ชั่วครู่ |
-| `TURSO_AUTH_TOKEN` | Turso | ล็อกอินไม่ได้ชั่วครู่ แชทยังตอบ |
+| `TURSO_TOKEN` | Turso | ล็อกอินไม่ได้ชั่วครู่ แชทยังตอบ |
 | `SECRET_KEY` | สุ่มใหม่ 32 ตัวขึ้นไป | ทุกคนต้องล็อกอินใหม่ และ **รหัสสองชั้นเดิมอ่านไม่ออก** ต้องเข้าด้วยรหัสกู้คืนแล้วเปิดใหม่ เตรียมรหัสกู้คืนของตัวเองไว้ก่อนเปลี่ยน |
 
 ### ข้อมูลหายหรือถูกแก้
 1. Turso ย้อนเวลาได้ (แผนฟรี 24 ชั่วโมง) ได้เป็นฐานข้อมูลใหม่ ของเดิมไม่ถูกทับ:
    `turso db create kd-restored --from-db <ชื่อเดิม> --timestamp 2026-12-22T00:00:00Z`
-2. เกินเวลานั้น ใช้สำเนาที่ดึงไว้: `turso db create kd-restored --from-file เก็บไว้.db`
-3. ใส่ `TURSO_DATABASE_URL` และ `TURSO_AUTH_TOKEN` ของตัวใหม่ใน Render แล้วลองล็อกอิน
+2. เกินเวลานั้น ใช้สำเนาที่ดึงไว้ (ถ้าเป็นไฟล์ `.enc` จากสำรองอัตโนมัติ เปิดก่อนตามข้างล่าง): `turso db create kd-restored --from-file เก็บไว้.db`
+3. ใส่ `TURSO_URL` และ `TURSO_TOKEN` ของตัวใหม่ใน Render แล้วลองล็อกอิน
 
 ดึงสำเนา (อ่านอย่างเดียว ไฟล์มีข้อมูลส่วนตัว เก็บในที่ส่วนตัว ห้ามใส่ใน repo):
 `python -m DATABASE.backup --cloud เก็บไว้.db`
+
+แบบอัตโนมัติทุกคืน: `docs/private_backup.yml` วางใน repo ที่เป็น private แยกต่างหาก สำเนาเข้ารหัสและลบเองใน 30 วัน
+เปิดสำเนา: ดาวน์โหลดจากหน้า Actions ของ repo นั้น แตก zip แล้วรันคำสั่งนี้ (ถามรหัส `BACKUP_PASSWORD`):
+
+```bash
+openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -in backup.db.gz.enc | gunzip > เก็บไว้.db
+```
 
 ### บัญชีหลังบ้านโดน (GitHub · Google · Render · Stripe · Turso)
 1. เปลี่ยนรหัส แล้วกดออกจากระบบทุกเครื่องในหน้าความปลอดภัยของบัญชีนั้น
@@ -64,7 +71,7 @@ python -m pytest tests/test_withstand_attacks.py tests/test_security_scoreboard.
 ## ตรวจเป็นประจำ
 
 - ทุกสัปดาห์: `/health` · อีเมลแจ้งเตือนจาก GitHub, Stripe, Google
-- ทุกเดือน: ดึงสำเนาฐานข้อมูลหนึ่งครั้ง และลองเปิดดู · รัน `scripts/army_drill.py`
+- ทุกเดือน: ลองเปิดสำเนาฐานข้อมูลล่าสุดหนึ่งครั้ง · รัน `scripts/army_drill.py`
 - ทุกครั้งที่จะรวม PR: รอเทสต์เขียวครบก่อน
 
 ## สิ่งที่แผนนี้กันไม่ได้

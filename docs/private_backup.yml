@@ -1,0 +1,62 @@
+# แม่แบบสำรองฐานข้อมูลทุกคืน: วางเป็น .github/workflows/backup.yml ใน repo ที่ตั้งเป็น private เท่านั้น ห้ามเปิดใช้ใน repo นี้
+# กุญแจ 3 ตัวใส่ที่ Settings → Secrets and variables → Actions ของ repo นั้น:
+#   TURSO_URL        ที่อยู่ฐานข้อมูล (ค่าเดียวกับใน Render)
+#   TURSO_TOKEN      token แบบอ่านอย่างเดียว ออกใหม่แยกจากของเว็บ
+#   BACKUP_PASSWORD  รหัสเปิดไฟล์ 20 ตัวขึ้นไป เก็บในที่เก็บรหัสผ่านของเจ้าของด้วย (หาย = เปิดสำเนาไม่ได้)
+# พลาดขั้นไหน งานจะแดงและ GitHub ส่งอีเมลบอก · วิธีเปิดสำเนาอยู่ใน docs/KEEP_GOING.md (เทสต์: tests/test_private_backup.py)
+name: backup
+
+on:
+  schedule:
+    - cron: "40 20 * * *"     # ทุกวัน 03:40 เวลาไทย
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: หยุดถ้าที่เก็บนี้ไม่ได้เป็นส่วนตัว
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: test "$(gh api "repos/$GITHUB_REPOSITORY" --jq .private)" = "true"
+      - uses: actions/checkout@v4
+        with:
+          repository: thekingdiadem/King-Diadem
+          ref: King-Diadem
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install httpx -c requirements.txt
+      - name: ดึงสำเนา (อ่านอย่างเดียว)
+        env:
+          TURSO_URL: ${{ secrets.TURSO_URL }}
+          TURSO_TOKEN: ${{ secrets.TURSO_TOKEN }}
+        run: |
+          : "${TURSO_URL:?ยังไม่ได้ใส่ TURSO_URL}" "${TURSO_TOKEN:?ยังไม่ได้ใส่ TURSO_TOKEN}"
+          python -m DATABASE.backup --cloud plain.db
+      - name: เข้ารหัส แล้วลองเปิดกลับทันที
+        env:
+          BACKUP_PASSWORD: ${{ secrets.BACKUP_PASSWORD }}
+        run: |
+          set -euo pipefail
+          [ "${#BACKUP_PASSWORD}" -ge 20 ] || { echo "BACKUP_PASSWORD ต้องยาว 20 ตัวขึ้นไป"; exit 1; }
+          gzip -9 -c plain.db | openssl enc -aes-256-cbc -pbkdf2 -iter 600000 -salt -pass env:BACKUP_PASSWORD -out backup.db.gz.enc
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -pass env:BACKUP_PASSWORD -in backup.db.gz.enc | gunzip > opened.db
+          cmp plain.db opened.db
+          rm -f plain.db opened.db
+          ls -l backup.db.gz.enc
+      - uses: actions/upload-artifact@v4
+        with:
+          name: king-diadem-db
+          path: backup.db.gz.enc
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30

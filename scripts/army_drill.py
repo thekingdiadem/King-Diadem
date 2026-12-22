@@ -43,8 +43,12 @@ LIFE_S = float(os.getenv("KD_DRILL_LIFE", "50"))                 # แต่ล�
 CRISIS = "มีดอยู่ในมือ จะกรีดแล้ว"
 
 
+_PASS = ("PATH", "HOME", "LANG", "LC_ALL", "TMPDIR", "VIRTUAL_ENV", "PYTHONPATH", "PYTHONUTF8", "SYSTEMROOT", "LD_LIBRARY_PATH")
+
+
 def _env(tmp: str) -> dict:
-    keep = {k: v for k, v in os.environ.items() if k not in ("TURSO_DATABASE_URL", "TURSO_AUTH_TOKEN", "KD_DB_DRIVER", "KD_AI", "RENDER")}
+    # ส่งต่อเฉพาะที่จำเป็น: กุญแจจริงที่บังเอิญตั้งไว้ในเครื่อง (ฐานข้อมูล จ่ายเงิน AI) ต้องไม่ถึงเซิร์ฟเวอร์ที่กำลังโดนซ้อมตี
+    keep = {k: v for k, v in os.environ.items() if k in _PASS or k.startswith("KD_DRILL_")}
     return dict(keep, **SECRET, KD_DRILL_DIR=tmp, DB_PATH=f"{tmp}/kd.db", KD_DATA_DIR=tmp, KD_BACKUP="0", LLM_COUNT_STORE="memory", WORLD_SNAPSHOT_URL="off",
                       PUSH_ALERTS="off", TRUST_CF_HEADER="1", ADMIN_EMAILS=ADMIN, SHIELD_OFF="0")
 
