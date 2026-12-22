@@ -17,6 +17,8 @@ from __future__ import annotations
 
 import hashlib
 import re
+from functools import lru_cache
+from core.rx_logic import fast as _fast  # ข้อความยาวไม่ทำให้กฎช้าทวีคูณ
 from core import problem_lens as _lens
 from core import person_reading as _person
 from core import two_sides as _ts
@@ -66,14 +68,19 @@ def _num(v, d: float) -> float:
     return x if x == x and abs(x) != float("inf") else d
 
 
+@lru_cache(maxsize=4096)
+def _word_rx(p: str) -> re.Pattern:
+    return re.compile(r"(?<![a-z])" + re.escape(p) + r"(?![a-z])")
+
+
 def _hit(text: str, phrases) -> bool:
     """คำอังกฤษต้องตรงทั้งคำ — คำไทยเป็นวลีเต็ม (ไม่มีช่องว่างระหว่างคำ จึงใช้วลีที่ยาวพอ)"""
     for p in phrases:
         if isinstance(p, re.Pattern):          # วลีไทยที่ต้องตัดบริบทผิดออก เช่น ไอ ≠ ไอเดีย
-            if p.search(text):
+            if _fast(p).search(text):
                 return True
         elif p.isascii():
-            if re.search(r"(?<![a-z])" + re.escape(p) + r"(?![a-z])", text):
+            if p in text and _word_rx(p).search(text):
                 return True
         elif p in text:
             return True

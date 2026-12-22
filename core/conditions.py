@@ -15,6 +15,8 @@ from __future__ import annotations
 import re
 from typing import NamedTuple
 
+from core.rx_logic import Quick
+
 
 class Hit(NamedTuple):
     rule: str
@@ -23,8 +25,8 @@ class Hit(NamedTuple):
     scam: str | None = None
 
 
-def _rx(*parts: str) -> re.Pattern:
-    return re.compile("|".join(parts), re.I)
+def _rx(*parts: str) -> Quick:
+    return Quick("|".join(parts), re.I)          # ใช้เหมือน re.compile — ข้อความยาวไม่ทำให้กฎช้าทวีคูณ
 
 
 def _near(a: re.Pattern, b: re.Pattern, text: str, gap: int = 60) -> bool:
