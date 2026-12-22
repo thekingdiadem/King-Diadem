@@ -250,7 +250,7 @@ SURE = frozenset({"illegal", "unfair", "done", "others_money", "all_in", "sign",
                   "look", "sell_credit", "ghostwrite", "move_in", "decline", "pet_care", "spend", "ab_repair", "ab_jobs", "ab_first",
                   "postpone", "leave_group", "skip_event", "share_home", "ab_put_money", "take_over", "no_notice", "borrow_invest",
                   "counter_offer", "entrust", "payoff", "rent_out", "job_offer", "ab_time",
-                  "id_lend", "elder_join", "hobby", "return_item", "physical", "change_major", "payback", "gig", "privacy", "use_reserve", "favor", "subscribe", "credit_card", "take_along"})
+                  "call_off", "bail_out", "lend_thing", "id_lend", "elder_join", "hobby", "return_item", "physical", "change_major", "payback", "gig", "privacy", "use_reserve", "favor", "subscribe", "credit_card", "take_along"})
 # เจาะจงกว่ารูปแบบกลางของ two_sides_cards.SHAPES แต่ยังต้องบอกว่าไม่มีข้อมูลเฉพาะเรื่อง
 SPECIFIC = frozenset({"kid_device", "kid_quits", "friends", "intervene"})
 # รูปแบบที่กว้าง: จุดที่มองข้ามกับก้าวแรกใช้ของ "เรื่อง" นั้น (decision_facts.AREAS) คำถามคนละเรื่องจะได้ไม่ได้ข้อความเดียวกัน
@@ -258,7 +258,7 @@ BROAD = frozenset({"other", "worth_it", "with_person", "begin", "accept", "own",
 # ข้อเท็จจริงที่ชนะการ์ดรายเรื่อง: ผิดกฎหมาย ใช้เงินคนอื่น แอบทำ ทุ่มหมดตัว
 _OVERRIDE = ("illegal", "id_lend", "borrow_invest", "bribe", "copyright", "others_money", "job_fee", "kids_conflict", "unfair")
 # ตรงเรื่องกว่าการ์ดที่จับคำใกล้เคียงได้ ("รับข้อเสนอให้อยู่ต่อ" ไม่ใช่ "ลาออกดีไหม")
-_BEATS_CARD = ("counter_offer", "job_offer", "retire_fund", "use_reserve")
+_BEATS_CARD = ("counter_offer", "job_offer", "retire_fund", "use_reserve", "bail_out", "lend_thing", "call_off")
 # ค้นได้ทั้งข้อความ เพราะเป็นสิ่งที่เปลี่ยนคำตอบไม่ว่าจะอยู่ท่อนไหน
 _ANYWHERE = frozenset({"illegal", "others_money", "job_fee", "kids_conflict", "stranger_deal", "all_in", "belief", "lottery", "betting", "pet_goodbye", "medical", "bribe", "copyright", "prenup", "pet_op", "borrow_invest", "use_reserve", "id_lend", "elder_join"})
 # เรื่องที่รูปแบบกลางตอบแล้วอาจอันตราย: ของกิน อาวุธ สารเสพติด เพศ เด็กทารก ภัยรอบตัว · ปล่อยให้คำตอบเดิมของระบบทำงาน
@@ -437,7 +437,7 @@ def _card(text: str, r: dict, k: str) -> dict:
     else:
         lead = f"“{r['subject']}”" if quotable(r["subject"], th) else ""
     c = _fill(k, r["lang"], lead, a, b)
-    spot = df.area(r["subject"]) if k in BROAD and k not in ("worth_it", "with_person") else None
+    spot = df.area(r["subject"], pair=k.startswith("ab_")) if k in BROAD and k not in ("worth_it", "with_person") else None
     if spot:
         c["missed"], c["first"] = spot
     if k == "look" and _BIG_DAY.search(norm(text)):

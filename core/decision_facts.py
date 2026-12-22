@@ -251,7 +251,7 @@ AREAS = (
     ("home", r"รั้ว|หลังคา|ต่อเติม|ทาสี|รีโนเวท|ปูน|กระเบื้อง|ห้องน้ำ|ห้องครัว|ทำครัว|ท่อ|โซล่า|ปูพื้น|ฝ้า|สร้างบ้าน|ซ่อมบ้าน", r"\b(?:roof|fence|kitchen|bathroom|renovat\w*|remodel\w*|extension|solar|tiles?|plumbing|flooring)\b",
      ("งานบ้านมักบานปลายที่ค่าแรงกับของที่เจอตอนรื้อ ไม่ใช่ค่าของ", "ขอราคาจากช่างสองราย ให้เขียนแยกค่าของ ค่าแรง และสิ่งที่ไม่รวม"),
      ("House jobs overrun on labour and what's found underneath, not on materials.", "Get two written quotes that split materials, labour and what's not included.")),
-    ("shop", r"ร้าน(?=เรา|ผม|ฉัน|ตัวเอง|กาแฟ|อาหาร|ไป|มา|$)|ลูกค้า|ขายของ|เมนู|แบรนด์|เพจ|สต็อก|ออเดอร์|กิจการ|ธุรกิจ", r"\b(?:shop|store|customers?|sell(?:ing)?|menu|brand|stock|orders?|business|cafe|café)\b",
+    ("shop", r"ร้าน(?=เรา|ผม|ฉัน|ตัวเอง|กาแฟ|อาหาร|ไป|มา|$)|ลูกค้า|ขายของ|เมนู|แบรนด์|เพจ|สต็อก|ออเดอร์|กิจการ|ธุรกิจ", r"\b(?:my (?:shop|store|business|cafe|café|menu|brand)|customers?|orders)\b",
      ("ลูกค้าประจำรู้สึกก่อนลูกค้าใหม่ และมักเงียบหายไปโดยไม่บอก", "ลองกับสินค้าเดียวหรือวันเดียว แล้วเทียบยอดก่อนกับหลัง"),
      ("Regulars notice first, and they usually leave without saying why.", "Try it on one product or one day and compare sales before and after.")),
     ("work", r"(?:ทำ|รับ|เปลี่ยน|ย้าย|หา|ออกจาก|สมัคร|กลับไปทำ)งาน(?!แต่ง|ศพ|บวช|เลี้ยง|วัด|บ้าน)|ตำแหน่ง|แผนก|กะ(?=ดึก|เช้า|บ่าย)", r"\b(?:job|shift|role|position|counter ?offer|night work|employer)\b",
@@ -276,10 +276,16 @@ AREAS = (
 _AREAS = tuple((k, re.compile(th, _I), re.compile(en, _I), t, e) for k, th, en, t, e in AREAS)
 
 
-def area(subject: str) -> tuple[str, str] | None:
+# A หรือ B: ใช้เฉพาะเรื่องที่ข้อความจริงกับทั้งสองทาง
+_PAIR_OK = ("pet", "child", "home", "vehicle", "trip")
+
+
+def area(subject: str, pair: bool = False) -> tuple[str, str] | None:
     """(คนมักมองข้าม, เริ่มจาก) ของเรื่องที่ถาม · ไม่รู้ว่าเรื่องอะไร = None"""
     lang = _lang(subject)
-    for _, th, en, t, e in _AREAS:
+    for name, th, en, t, e in _AREAS:
+        if pair and name not in _PAIR_OK:
+            continue
         if (th if lang == "th" else en).search(subject or ""):
             return t if lang == "th" else e
     return None
