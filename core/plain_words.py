@@ -25,20 +25,23 @@ _TH_FIX = tuple((re.compile(a), b) for a, b in (
     (r"(?:(?<![ก-๙])|(?<=ฉัน)|(?<=หนู)|(?<=ผม)|(?<=กู)|(?<=เรา))ยาก(?=ตาย(?!ตัว|ห่า))", "อยาก"),
     (r"(?<=อยาก)(?:ตาบ|ตัย|ตุย|ต่าย|ตราย|ตายย|ตสย|ตาว|ดาย)(?![่้])", "ตาย"),
     (r"อ(?:ยุ่|ยู้|บู่|ยุ้|ยู(?![่้]))|(?<=อยาก)หยู่", "อยู่"),
+    (r"ก้อ(?!น|ง|ย)", "ก็"), (r"อิก(?![ก-๙]*สาร)", "อีก"), (r"ชิวิต|ชวิต", "ชีวิต"),
     (r"ชี(?:วิด|วืต|วิท|ววิต|วิตต)", "ชีวิต"), (r"ค่า(?=ตัว(?:เอง)?ตาย)", "ฆ่า"), (r"ฆ๋า|ฆ้า|ข้า(?=ตัวตาย)|ฆา(?=ตัว)", "ฆ่า"),
 ))
 
 # ── ภาษาถิ่น: ต้องเห็นคำถิ่นชัดๆ ก่อน จึงแปลคำสั้นที่กำกวม ("สิ" "ขนาด" "มื้อ") ─────────────
 _DIALECT_MARK = re.compile(
     r"(?<![ก-๙])บ่(?=อยาก|ไหว|มี|ได้|ฮู้|รู้|เอา|เป็น|ต้อง|กล้า|ให้|ยอม)|(?<=[ก-๙])บ่(?=อยาก|ไหว|มี|ได้|ฮู้|กล้า|ให้|ยอม|เหลือ)|ข้อย|ข่อย|เฮา(?![ก-ฮ]์)|เปิ้น|เปิ่น|ฉาน(?!เด)|"
-    r"จัง(?:ฮู้|หู้|เสีย(?![ก-ฮ]))|แต๊|กลั๋ว|ป้อจาย|ป้อชาย|ผู้บ่าว|(?<!เจ้า)บ่าว(?!สาว)|แหลง|ตำไหร|พันพรือ|พรื้อ|ไซร|เฮ็ด|หยัง|จั่งซั่น|จั่งซี่|ฮอด|ฮู้|เด้อ|อีหลี|"
+    r"จัง(?:ฮู้|หู้|เสีย(?![ก-ฮ]))|แต๊|กลั๋ว|(?<=[ก-๙])พรือ(?![ก-ฮ])|ป้อจาย|ป้อชาย|ผู้บ่าว|(?<!เจ้า)บ่าว(?!สาว)|แหลง|ตำไหร|พันพรือ|พรื้อ|ไซร|เฮ็ด|หยัง|จั่งซั่น|จั่งซี่|ฮอด|ฮู้|เด้อ|อีหลี|"
     r"ต๋าย|ฮ้อง|เฮือน|เบิ่ด|เหมิด|แฮง|โร้|หรอย|ม่าย(?=ไหว|อยาก|รู้)|เหียดีก่า|มันสิ|(?<=[ก-๙])คัก(?![ก-๙])|กำเดียว|ละอ่อน")
 _DIALECT = tuple((re.compile(a), b) for a, b in (
     (r"บ่(?![ายนวง](?!อม))(?!อ(?![กิีึืุู่้าย]))", "ไม่"),
     (r"ข้อย|ข่อย|เฮา(?![ก-ฮ]์)|เปิ[้่]น|ฉาน(?!เด)|(?<![ก-๙])ฮา(?=[ก-๙])|ข้าเจ้า|ตั๋วเก่า", "ฉัน"),
     (r"สิ(?=(?:มา|ไป)?(?:ฆ่า|ข้า|ยิง|ตี|ตาย|อยู่|เอา|เผา|โดด|กระโดด|แทง|เฮ็ด|หา|หลอก|ให้|กิน|จบ|ต่อย|มา|ไป))|จิ(?=ฆ่า|ตี|ยิง|มา|ไป|ตาย|เอา)|(?<![ก-๙])(?:อี้|อิ)(?=ฆ่า|ตี|ยิง|ตาย)", "จะ"),
     (r"ฮู้|โร้", "รู้"),
+    (r"(?<=อยู่)พรือ(?![ก-ฮ])", "ยังไง"),
     (r"(?<=ไป)(?:เฮ็ด(?:หยัง|อีหยัง)|ทำ(?:ไหร|พรือ|หยัง)|ตำไหร|เยียะหยัง|ยะหยัง)|เป็นหยัง(?:คือ)?|(?:ตำ|ทำ)ไหร|ไซร", "ทำไม"),
+    (r"เพิ่น", "เขา"), (r"เบิ่ง(?:แยง)?", "ดู"), (r"(?<=[ก-๙])แหน่(?![ก-๙])", "ด้วย"),
     (r"เฮ็ด|เยียะ(?=[ก-๙])", "ทำ"), (r"อีหยัง|หยัง", "อะไร"),
     (r"(?:แต๊ๆ?|คักๆ|อีหลี|จัง(?:ฮู้|หู้|เสีย(?![ก-ฮ]))|(?<=[ก-๙])(?:คัก|ขนาด|หนัด|แต๊)(?![ก-๙])|(?<=[ก-๙])หลาย(?![ก-๙]))", "มาก"),
     (r"เด้อ|(?<=[ก-๙])(?:เจ้า|นิ|ตะ|เน้อ|แหน่|หล่าว)(?![ก-๙])", " "),
@@ -59,12 +62,12 @@ _EN = {
     "u": "you", "ur": "your", "r": "are", "b": "be", "bout": "about", "abt": "about", "cuz": "because", "coz": "because", "bc": "because",
     "kms": "kill myself", "unalive": "kill", "offing": "killing", "selfharm": "self harm", "ded": "dead", "nd": "and", "wit": "with", "luv": "love",
     "wen": "when", "evry": "every", "evrything": "everything", "evryone": "everyone", "sum1": "someone", "som1": "someone", "no1": "no one", "plz": "please",
-    "dy": "die", "di": "die", "dye": "dye", "sucide": "suicide", "suiside": "suicide", "suacide": "suicide", "slef": "self", "rlly": "really", "rly": "really",
+    "dy": "die", "wnana": "want to", "wannna": "want to", "wanan": "want to", "dont": "don't", "cant": "can't", "wont": "won't", "dnt": "don't", "dun": "don't", "cud": "could", "shud": "should", "wud": "would", "slep": "sleep", "luvs": "loves", "hav": "have", "alv": "alive", "di": "die", "dye": "dye", "sucide": "suicide", "suiside": "suicide", "suacide": "suicide", "slef": "self", "rlly": "really", "rly": "really",
 }
 _G_DROP = {x + "in": x + "ing" for x in ("think", "liv", "end", "cutt", "hurt", "kill", "dy", "feel", "sav", "burn", "starv", "go", "threaten", "follow", "chok", "hitt", "beat")}
 # คำสำคัญที่คนพิมพ์สลับ/ตก/เบิ้ลตัวอักษร — สร้างรูปผิดหนึ่งจุดให้เอง แล้วตัดรูปที่เป็นคำจริงออก
 _KEY = ("want", "kill", "myself", "alive", "living", "anymore", "suicide", "suicidal", "hurting", "cutting", "dying", "pills", "reason", "tonight", "dead",
-        "existing", "worthless", "overdose", "threatened", "following", "password", "account", "bridge", "life", "wish")
+        "existing", "worthless", "thinking", "killing", "overdose", "threatened", "following", "password", "account", "bridge", "life", "wish")
 _REAL = set("ant wan wat ill kil's live lives liv olive iving ding dyeing pill pils ills season tonights dad dea ded lie lif fie wis wih with wash wants wait went what wand "
             "skill kills dose passwords accounts follow lowing bridges ridge bride brige died deed reasons treason lining giving loving leaving outing putting hunting "
             "exiting recount count kiln walnut".split()) | {"wat", "wan", "ill", "liv", "wis"}
@@ -82,20 +85,36 @@ for _w in _KEY:
         _EN.setdefault(_x, _w)
 _EN.update(_G_DROP)
 _EN.pop("dye", None)
-_TOKEN = re.compile(r"[A-Za-z0-9]+(?:'[a-z]+)?")
+_TOKEN = re.compile(r"(?<![À-ɏ])[A-Za-z0-9]+(?:'[a-z]+)?(?![À-ɏ])")   # "uñas" เป็นคำสเปน ไม่ใช่ "u"
 # "dei" "eid" เป็นคำจริงในภาษาอื่น — แปลเฉพาะหลัง to/wanna/gonna
+_TWO = re.compile(r"\b(want|need|going|able|ready|tried|have|try|how|way|wanted)\s+2(?=\s+[a-z])", _I)
+_DYE = re.compile(r"\b(to|2|just)\s+dye(?=\s*(?:$|[.!?,]|so\b|now\b|rn\b|tonight\b|and\b|already\b|badly\b))", _I)
+_AND = re.compile(r"\s+(?:n|nd|&)\s+(?=(?:never|not|just|i|die|end|then)\b)", _I)
 _DEI = re.compile(r"\b(to|and|just|wanna|gonna)\s+(?:dei|deid|diee+|dieee|idie|eid)\b", _I)
 _WHY = re.compile(r"\by(?=\s+(?:am|i'?m|im|do|did|is|should|bother|even|me)\b)", _I)
 _IDK = re.compile(r"\bidk\b", _I)
 _CLEAN_SH = re.compile(r"\b(clean\s+(?:from|of)|relapsed?\s+(?:on|with|into)?|urges?\s+(?:to|for)|with)\s+sh\b", _I)
-_EN_HINT = re.compile(r"\b(?:i|im|ive|my|me|to|the|a|is|it|and|you|u|want|wanna|life|not|this|dis)\b", _I)
+_EN_HINT = re.compile(r"\b(?:i|im|ive|my|me|to|the|a|of|for|on|just|no|any|is|it|and|you|u|want|wanna|life|not|this|dis)\b", _I)
+
+
+_LONG = re.compile(r"([a-z])\1{2,}")
+
+
+def _word(m) -> str:
+    w = m.group(0)
+    k = w.lower()
+    if k in _EN:
+        return _EN[k]
+    short = _LONG.sub(r"\1", k)                       # "dieee" "pleaseee" "myselfff"
+    return _EN.get(short, short) if short != k else w
 
 
 def _plain_en(t: str) -> str:
     if not _EN_HINT.search(t):
         return t
+    t = _AND.sub(" and ", _DYE.sub(r"\1 die", _TWO.sub(r"\1 to", t)))
     t = _CLEAN_SH.sub(r"\1 self harm", _DEI.sub(r"\1 die", _WHY.sub("why", _IDK.sub("i don't know", t))))
-    return _TOKEN.sub(lambda m: _EN.get(m.group(0).lower(), m.group(0)), t)
+    return _TOKEN.sub(_word, t)
 
 
 _TH = re.compile(r"[ก-๙]{2}")

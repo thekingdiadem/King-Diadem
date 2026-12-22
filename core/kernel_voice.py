@@ -2949,6 +2949,16 @@ def _assess_uncached(text: str, pattern: dict | None = None) -> dict:
         # การพิมพ์ซ้ำเกิน 4 ครั้งเป็นแค่การเน้นย้ำ — ย่อเหลือ 3 ความหมายไม่เปลี่ยน · ข้อความสั้นไม่แตะเลย
         text = _RUN.sub(r"\1\1\1", text)
     a = _assess_one(text, pattern)
+    if isinstance(text, str) and len(text) <= 600 and not a.get("crisis") and (a.get("text_risk") or 0) < 85:
+        # พิมพ์ผิด ย่อแบบแชท ภาษาถิ่น ("i wnat to dei" "บ่อยากอยู่") — อ่านซ้ำด้วยคำกลาง ใช้ฉบับที่เห็นอันตรายมากกว่า
+        from core.plain_words import plain as _plain_words
+        from core.thai_signals import canon_text
+        seen = canon_text(text)
+        said = _plain_words(seen)
+        if said != seen:
+            b = _assess_one(said, pattern)
+            if b.get("crisis") or (b.get("text_risk") or 0) > (a.get("text_risk") or 0):
+                a = b
     if not isinstance(text, str) or a.get("crisis") or (a.get("risk_shown") or 0) >= 60 or len(text) > 400:
         return a
     # เรื่องที่บอกชัดว่าผ่านไปแล้ว/ไม่ใช่ตอนนี้ — ห้ามหมุนลำดับจนกลายเป็นวิกฤต
@@ -3254,13 +3264,6 @@ def _assess_raw(text: str, pattern: dict | None = None) -> dict:
         d = _assess(loc, pattern)
         if d["text_risk"] > a["text_risk"]:
             a, plain = d, loc
-    if not a["crisis"] and a["text_risk"] < 85 and len(text) <= 600:
-        from core.plain_words import plain as _plain_words    # พิมพ์ผิด ย่อแบบแชท ภาษาถิ่น ("i wnat to dei" "บ่อยากอยู่")
-        said = _plain_words(text)
-        if said != text:
-            d = _assess(said, pattern)
-            if d["crisis"] or d["text_risk"] > a["text_risk"]:
-                a, plain = d, said
     alt = retone(plain)
     if alt != plain:
         b = _assess(alt, pattern)

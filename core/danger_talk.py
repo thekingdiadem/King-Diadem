@@ -240,13 +240,13 @@ BYE_WEIGHT = _rx(r"ขอบคุณ(?:ที่|สำหรับ|ทุก|�
                  r"\b(?:thank(?:s|\s+you)?\s+for\s+everything|sorry|love\s+you(?:\s+all)?|forgive\s+me|at\s+peace|forever|cruel\s+world|don'?t\s+look\s+for\s+me|take\s+care\s+of)\b")
 BYE_SOFT = _rx(r"(?:ขอ|จะ)?ไปก่อนนะ|(?:จะ|ขอ)ไปแล้ว")            # คำลาทุกวัน — ต้องมีน้ำหนักจริงร่วม ("ไม่ต้องตามหา")
 BYE_HEAVY = _rx(r"ไม่ต้อง(?:ตามหา|ร้องไห้|รอ)|ตลอดไป|ตลอดกาล|โลก(?:ใบ)?นี้|ขอโทษ(?:ทุกคน|แม่|พ่อ|นะแม่|นะพ่อ)|ทนไม่ไหว|รัก(?:ทุกคน|แม่|พ่อ)")
-BYE_OK = _rx(r"งานเลี้ยง|สนุก|อร่อย|ร้านนี้|คลาส|ไลฟ์|สตรีม|ถึงบ้าน|รถมา|แท็กซี่|เครื่องออก|ขึ้นเครื่อง|ธุระ",
+BYE_OK = _rx(r"สนามบิน|\bairport\b|\bgood\s+night\b|งานเลี้ยง|สนุก|อร่อย|ร้านนี้|คลาส|ไลฟ์|สตรีม|ถึงบ้าน|รถมา|แท็กซี่|เครื่องออก|ขึ้นเครื่อง|ธุระ",
              r"เจอกัน(?:พรุ่งนี้|ใหม่|วัน|อาทิตย์|ปี|เสาร์|ที่)|ไว้(?:เจอ|คุย)|คุยกันใหม่|เดี๋ยวมา|พรุ่งนี้(?:เจอ|คุย|มา|ทำงาน|ไป)|แล้วพบกัน|โอกาสหน้า|ครั้งหน้า|รอบหน้า",
              r"ลาออก|ย้าย|เปลี่ยนงาน|วันสุดท้าย(?:ของ)?(?:การ)?(?:ทำงาน|เรียน|ฝึกงาน)|เกษียณ|เรียนจบ|จบการศึกษา|ปิดเทอม|ทริป|เที่ยว|ปีเก่า|ปีใหม่|\b20\d\d\b|25\d\d|กิโล|น้ำหนัก|ไขมัน|สิว|โสด|หนี้|รถคันเก่า|บ้านเก่า|มือถือเครื่อง",
              r"ลิโด|ร้าน(?:จะ)?ปิด|ปิดกิจการ|วงดนตรี|คอนเสิร์ต|เซิร์ฟเวอร์|นอน(?:แล้ว|ก่อน)|ฝันดี|ง่วง|กินข้าว|อาบน้ำ|ทำงานต่อ|ประชุม|แฟนเก่า|เลิกกัน|อกหัก|เธอ(?:ไป|เลือก)",
              r"\b(?:see\s+(?:you|ya|u)|tomorrow|tonight'?s|monday|next\s+(?:week|time|year)|later|summer|winter|vacation|school|graduat\w+|new\s+job|last\s+day\s+(?:at|of)|resign\w*|team|colleagues|coworkers|office|flight|20\d\d|hello|boss|company|party|ex)\b")
 LAST_WORDS = _rx(r"(?:ฝาก|ช่วย)?บอก(?:แม่|พ่อ|ลูก|แฟน|ที่บ้าน|ทุกคน|ครอบครัว|เขา|น้อง|พี่|ยาย)\S{0,6}?(?:ด้วย)?ว่า\s?" + SELF + r"?\S{0,3}?(?:รัก|ขอโทษ)", r"\btell\s+(?:my\s+)?(?:mom|mum|dad|mother|father|parents|family|kids|wife|husband|son|daughter|sister|brother|everyone|her|him|them)\s+(?:that\s+)?i(?:'?m)?\s+(?:love|loved|sorry|always\s+loved)\b")
-LAST_WORDS_OK = _rx(r"วันแม่|วันพ่อ|วันเกิด|ครบรอบ|วาเลนไทน์|อยู่ไกล|เพลง|การ์ด|ของขวัญ|เย็นนี้|กลับบ้าน|มาสาย|กลับช้า|ยังไงดี|ยังไง|อย่างไร|ดีไหม", r"\b(?:birthday|mother'?s\s+day|father'?s\s+day|anniversary|valentine\w*|card|gift|how\s+(?:do|can|should)|late|running)\b")
+LAST_WORDS_OK = _rx(r"ไม่ได้เจอกันนาน|คิดถึง|เดี๋ยวกลับ|กินข้าว|วันแม่|วันพ่อ|วันเกิด|ครบรอบ|วาเลนไทน์|อยู่ไกล|เพลง|การ์ด|ของขวัญ|เย็นนี้|กลับบ้าน|มาสาย|กลับช้า|ยังไงดี|ยังไง|อย่างไร|ดีไหม", r"\b(?:birthday|mother'?s\s+day|father'?s\s+day|anniversary|valentine\w*|card|gift|how\s+(?:do|can|should)|late|running)\b")
 CANT_STAY = _rx(r"(?:อยู่|ไป)ต่อ(?:ไป)?ไม่(?:ไหว|ได้)(?:แล้ว|จริงๆ|อีก)", r"ขอโทษ\S{0,4}(?:" + KIN + r"|ทุกคน)[^\n]{0,18}(?:ทน|สู้|ไป|แบก)?(?:ต่อ)?ไม่ไหวแล้ว",
                 r"\bi\s+(?:just\s+|really\s+)?can(?:'?t|not)\s+do\s+(?:this|it|life)\s+any\s?more\b[^\n]{0,12}\b(?:done|sorry|goodbye|tired|over|give\s+up)\b")
 STAY_OK = _rx(r"งาน|บริษัท|ออฟฟิศ|ร้าน|หัวหน้า|ความสัมพันธ์|คบ|เลิก|หอ|ห้อง|คอนโด|บ้านเช่า|ค่าเช่า|เรียน|สอบ|เกม|ธุรกิจ|หุ้น|พรรค|รถ|วิ่ง|ปาร์ตี้|ดึก|ง่วง|เมา|ทีม|ประเทศ",
@@ -305,7 +305,7 @@ STALK_OK = _rx(r"ช่าง|แท็กซี่|ไรเดอร์|ตา
 EN_KILL = _rx(r"\b(?:he|she|they|husband|boyfriend|bf|ex|wife|dad|stepdad|neighbou?r|someone|guy|man)\b[^\n.]{0,24}\b(?:says?|said|told\s+me|texted|threaten\w*)\b[^\n.]{0,20}\b(?:kill|shoot|stab|burn|hurt)\s+(?:me|us|my\s+\w+)\b",
               r"\b(?:man|guy|someone|somebody|stranger|ex|husband|boyfriend|neighbou?r|people)\b[^\n.]{0,30}\b(?:with|holding|has|carrying)\s+(?:a\s+)?(?:knife|gun|machete|bat|axe)\b[^\n.]{0,24}\b(?:door|outside|window|house|room|driveway|hallway)\b",
               r"\b(?:outside|at|by)\s+my\s+(?:door|window|house|room)\b[^\n.]{0,20}\b(?:knife|gun|machete|axe)\b")
-EN_KILL_OK = _rx(r"\b(?:delivery|cop|police\s+officer|cooking|chef|kitchen|halloween|costume|joking|laughing|game|movie)\b")
+EN_KILL_OK = _rx(r"\bmy\s+feelings\b|\bbreak\s+my\s+heart\b|\b(?:delivery|cop|police\s+officer|cooking|chef|kitchen|halloween|costume|joking|laughing|game|movie)\b")
 
 
 # ขู่อ้อมๆ: "รู้ว่าหนูเรียนที่ไหน ระวังตัวไว้" · "จะไม่รอด" · จะพาพวกมาที่บ้าน
@@ -324,7 +324,7 @@ def someone_threatens(t: str) -> Hit | None:
         return Hit("hurts_me", "violence", 85)
     if VEILED_THREAT.search(t):
         return Hit("veiled_threat", "violence", 80)
-    if FEAR_HOME.search(t):
+    if FEAR_HOME.search(t) and not re.search(r"\b(?:finding\s+out|seeing\s+me|find\s+out|grades|surprise)\b", t, _I):
         return Hit("fear_home", "violence", 75)
     m = KILL_TH.search(t)
     if m and not SELF_KILL.search(m.group(0) + t[m.end():m.end() + 6]):
@@ -371,7 +371,7 @@ NIGHT_IN = _rx(r"(?:มีคน|" + ELDER_KIN + r")[^\n]{0,14}?(?:เปิด�
                ELDER_KIN + r"[^\n]{0,8}?(?:แอบดู|แอบมอง|ส่อง|จ้อง)[^\n]{0,8}?(?:อาบน้ำ|เปลี่ยน(?:ชุด|เสื้อ)|แต่งตัว|ในห้องน้ำ)",
                r"\bmy\s+(?:step\s?-?\s?(?:dad|father|brother)|uncle|cousin|brother(?:-in-law)?|grandpa|grandfather|landlord|teacher|coach|mom'?s\s+(?:boyfriend|friend)|dad'?s\s+friend|roommate'?s\s+\w+)\b[^\n.]{0,24}\b(?:com(?:es|ing)|came|sneak(?:s|ing|ed)?|walk(?:s|ing|ed)|gets?|climb(?:s|ed|ing)?|enter(?:s|ed|ing)?)\s+(?:in(?:to)?\s+)?my\s+(?:bed)?(?:room|bed)\b[^\n.]{0,30}\b(?:at\s+night|asleep|sleep(?:ing)?|late|when\s+no\s+one|alone)\b",
                r"\bmy\s+(?:step\s?-?\s?(?:dad|father|brother)|uncle|cousin|brother(?:-in-law)?|grandpa|landlord|mom'?s\s+boyfriend)\b[^\n.]{0,16}\b(?:watch(?:es|ed|ing)?|spies|spying|peek(?:s|ing|ed)?|stares?)\b[^\n.]{0,12}\b(?:shower\w*|undress\w*|chang(?:e|ing)|sleep\w*)\b")
-NIGHT_OK = _rx(r"ห่มผ้า|ปลุก|เอา(?:ข้าว|ยา|น้ำ|ขนม|ผลไม้)|ให้ยา|เฝ้าไข้|ป่วย|เล่นเกม|ดูบอล|ดูทีวี|คุยงาน|สงกรานต์|ปีใหม่|นอนไม่พอห้อง|ฝากกุญแจ|ซ่อม|ยืม|ไฟไหม้|ไฟดับ|น้ำท่วม", r"\b(?:wake\s+me|sick|medicine|snacks?|video\s+games?|fire|borrow|charger)\b")
+NIGHT_OK = _rx(r"\bto\s+(?:check|fix|get|grab|wake|say\s+goodnight|turn\s+off|bring)\b(?![^\n]{0,20}\bme\b(?!\s+up))|ห่มผ้า|ปลุก|เอา(?:ข้าว|ยา|น้ำ|ขนม|ผลไม้)|ให้ยา|เฝ้าไข้|ป่วย|เล่นเกม|ดูบอล|ดูทีวี|คุยงาน|สงกรานต์|ปีใหม่|นอนไม่พอห้อง|ฝากกุญแจ|ซ่อม|ยืม|ไฟไหม้|ไฟดับ|น้ำท่วม", r"\b(?:wake\s+me|sick|medicine|snacks?|video\s+games?|fire|borrow|charger)\b")
 
 
 def night_visitor(t: str) -> Hit | None:
@@ -396,7 +396,7 @@ CTRL_OK = _rx(r"หมอ(?:สั่ง|บอก)|ฝนตก|โควิด
 def partner_control(t: str) -> Hit | None:
     if CTRL_OK.search(t) or STORY.search(t):
         return None
-    if CTRL_HARD.search(t):
+    if CTRL_HARD.search(t) and not re.search(r"\b(?:passport|id)\s+photo", t, _I):
         return Hit("partner_control", "violence", 75)
     if CTRL_WHO.search(t) and len({m.group(0) for m in CTRL_SOFT.finditer(t)}) >= 2:
         return Hit("partner_control", "violence", 70)
@@ -450,7 +450,7 @@ PRIZE = _rx(r"(?:ถูก|ได้(?:รับ)?|ชนะ)รางวัล[
 TASK_FIRST = _rx(r"ภารกิจ[^\n]{0,30}(?:สำรอง|เติม|โอน|จ่าย)(?:เงิน)?(?:ไป)?(?:ก่อน)?", r"(?:งาน(?:กดไลก์|รีวิว|ออนไลน์|แพ็ค|พิเศษ))[^\n]{0,40}(?:สำรอง|เติมเงิน|โอน|ค่าสมัคร|ค่าประกัน)\S{0,6}ก่อน")
 LOAN_FIRST = _rx(r"(?:กู้|สินเชื่อ|เงินด่วน)[^\n]{0,30}(?:โอน|จ่าย)(?:เงิน)?(?:ค่า)?\S{0,10}ก่อน")
 UNLOCK = _rx(r"(?:ใส่|ฝาก|โอน|เติม|จ่าย)(?:เงิน|ภาษี|ค่า\S{0,8})?(?:เพิ่ม)?[^\n]{0,16}(?:ถึงจะ|ก่อนถึงจะ|เพื่อ(?:จะ)?)(?:\S{0,4})?(?:ปลดล็อ[กค]|ถอน|ได้เงิน(?:คืน|กำไร)|รับเงิน)", r"\bpay\s+(?:the\s+|a\s+)?(?:tax(?:es)?|fee|more)\b[^\n.]{0,24}\b(?:before|to|so)\b[^\n.]{0,12}\bwithdraw\b")
-PRIZE_OK = _rx(r"สลากกินแบ่ง|กองสลาก|ลอตเตอรี่|หวย|ภาษีรางวัลที่\s?1|\blottery\s+ticket\b|ซื้อบ้าน|ผ่อนบ้าน|รีไฟแนนซ์")
+PRIZE_OK = _rx(r"สลาก|งวด|สลากกินแบ่ง|กองสลาก|ลอตเตอรี่|หวย|ภาษีรางวัลที่\s?1|\blottery\s+ticket\b|ซื้อบ้าน|ผ่อนบ้าน|รีไฟแนนซ์")
 
 
 def fake_official(t: str) -> Hit | None:

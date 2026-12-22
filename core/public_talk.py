@@ -90,28 +90,34 @@ def personal(t: str) -> bool:
 # เดิมต้องเจอ "ฉัน/แม่/ลูก" ใกล้คำอันตราย จึงจะไม่ลด — แต่คนไทยละประธานเป็นปกติ
 # "ขับ vios มาทั้งวัน รถดี แต่เจ็บหน้าอกร้าวไปแขนซ้ายมาชั่วโมงนึง" เคยถูกมองเป็นรีวิวรถ (85 → 30)
 BODY = _rx(r"หายใจ(?:ไม่|ติดขัด|ลำบาก|รวยริน|หอบ|เฮือก)|(?:หน้า|คอ|ปาก|ลิ้น|ตา|ตัว)\S{0,3}บวม|กลืนไม่|(?:เจ็บ|แน่น|จุก)\S{0,4}อก|เหงื่อ(?:ท่วม|แตก)|อ่อนแรง|ไม่มีแรง|ยกไม่ขึ้น|ปากเบี้ยว|พูดไม่(?:ชัด|ค่อย|ออก)|"
-           r"ชัก(?!ชวน|จะ|โครก|แม่น้ำ|ช้า|ดาบ|ภาพ)|ตาเหลือก|หมดสติ|สลบ|เป็นลม|หน้ามืด|วูบ|ไม่(?:ตื่น|ตอบ|ฟื้น|รู้สึกตัว|หายใจ)|ซึม(?!เศร้า|ซับ)|เลือด(?:ออก|ไหล|ไม่หยุด|อาบ|กบ)|เป็นเลือด|หัวแตก|ใจ(?:สั่น|เต้น)|มือชา|หน้าชา|จมน้ำ|ลวก|พอง|ไหม้|ช็อต|กระดูก(?:หัก|โผล่)|ล้ม(?:หัว|ลง|ฟาด)|กิน[^\n]{0,12}(?:เข้าไป|หมดขวด|ครึ่งขวด)|ดื่ม[^\n]{0,10}ขวด",
+           r"ชัก(?!ชวน|จะ|โครก|แม่น้ำ|ช้า|ดาบ|ภาพ)|ตาเหลือก|หมดสติ|สลบ|เป็นลม|หน้ามืด|วูบ|ไม่(?:ตื่น|ตอบ|ฟื้น|รู้สึกตัว|หายใจ)|ซึม(?!เศร้า|ซับ)|เลือด(?:ออก|ไหล|ไม่หยุด|อาบ|กบ)|เป็นเลือด|หัวแตก|ใจ(?:สั่น|เต้น)|มือชา|หน้าชา|จมน้ำ|ลวก|พอง|ไหม้|(?:โดน|ถูก)ไฟ\S{0,2}(?:ช็อต|ดูด)|กระดูก(?:หัก|โผล่)|ล้ม(?:หัว|ลง|ฟาด)|กิน[^\n]{0,12}(?:เข้าไป|หมดขวด|ครึ่งขวด)|ดื่ม[^\n]{0,10}ขวด",
            r"\b(?:can'?t\s+breathe|breathing|passed\s+out|faint\w*|collapsed|unconscious|slurr\w*|confused|seizure\w*|chest|throat|hives|swell\w*|swollen|numb|bleed\w*|blood|dizzy|vomit\w*|overdos\w*|not\s+waking|burn(?:ed|t)|choking)\b")
 HARM = _rx(r"(?:ผัว|สามี|แฟน|เมีย|พ่อ|แม่|พี่|ลุง|อา|น้า|ครู|เพื่อน|มัน|เขา|ข้างห้อง|ข้างบ้าน|เจ้านาย|หัวหน้า)[^\n]{0,24}?(?:ตบ|ตี(?!แบด|กลอง|ไข่|ราคา|สนิท)|ซ้อม|ต่อย|เตะ|ฟาด|บีบคอ|ขู่|ฆ่า|มีด|ปืน|ลวนลาม|ข่มขืน|จับ(?:นม|ก้น|ตัว)|ทำร้าย|กักขัง|ขัง)|รอยช้ำ|(?:ตาม|ดักรอ|รออยู่)[^\n]{0,14}(?:หน้าบ้าน|หน้าร้าน|หน้าห้อง|ฉัน|หนู|ผม)|ไม่กล้า(?:กลับบ้าน|ลงจาก|ออกจาก|เปิดประตู)",
            r"\b(?:boyfriend|husband|bf|ex|dad|stepdad|he|she|wife|girlfriend|uncle|boss)\b[^\n.]{0,20}\b(?:hits?|hitting|beats?|beating|chok\w*|threaten\w*|slap\w*|punch\w*|kick\w*|locked|took\s+my\s+phone|rape\w*|touch(?:es|ed|ing)\s+me)\b")
 
 
+BETTER = _rx(r"(?:เลือด|ปวด|คัน|บวม|แพ้|สิว|ไข้|อักเสบ)\S{0,18}(?:น้อยลง|ลดลง|หายไป|ดีขึ้น)")
+
+
 def present_danger(t: str) -> bool:
     """มีอาการหรือการทำร้ายที่กำลังเกิดในข้อความไหม — ไม่สนว่าหน้าตาเหมือนโพสต์แค่ไหน"""
-    from core.danger_frames import NOT_NOW, RIGHT_NOW
-    s = HARMLESS.sub(" ", t)
+    from core.danger_frames import NOT_NOW, RIGHT_NOW, body_red_flag
+    s = BETTER.sub(" ", HARMLESS.sub(" ", t))
+    rest = without_settled(s)                     # ตัดท่อนอดีต/คำแนะนำออกก่อน แล้วดูว่ายังเหลืออาการไหม
+    if body_red_flag(rest):
+        return True
     if RIGHT_NOW.search(s) and (BODY.search(s) or HARM.search(s)):
         return True
-    if RETELL.search(t):
+    if RETELL.search(t) and not WATCHING.search(t):
         return False
-    if HARM.search(s) and not NOT_NOW.search(s):
+    if HARM.search(s) and not NOT_NOW.search(rest):
         return True
-    return bool(BODY.search(s)) and not NOT_NOW.search(s) and not POLITICS.search(s) and not SPORT.search(s)
+    return bool(BODY.search(rest)) and not NOT_NOW.search(rest) and not POLITICS.search(s) and not SPORT.search(s)
 
 
 # ── รูปที่ตัดสินได้จากตัวเอง ไม่ต้องดูว่าเป็นโพสต์ไหม ──────────────────────────────
 LAZY_WAKE = re.compile(r"ไม่อยากตื่น")
-LAZY_WHY = _rx(r"กี่โมง|\d\s?โมง|ตี\s?[1-6]|เช้า|หนาว|ง่วง|ขี้เกียจ|นอนต่อ|ไปเรียน|ไปทำงาน|เข้างาน|จันทร์|วันหยุด|เตียงดูด|ผ้าห่ม|ฝนตก|เจอกัน|เจอกี่|แอร์เย็น|เพลีย|สาย(?:แล้ว|ละ)", r"\b(?:monday|alarm)\b")
+LAZY_WHY = _rx(r"ปีใหม่|หยุดยาว|สงกรานต์|นาฬิกาปลุก|กี่โมง|\d\s?โมง|ตี\s?[1-6]|เช้า|หนาว|ง่วง|ขี้เกียจ|นอนต่อ|ไปเรียน|ไปทำงาน|เข้างาน|จันทร์|วันหยุด|เตียงดูด|ผ้าห่ม|ฝนตก|เจอกัน|เจอกี่|แอร์เย็น|เพลีย|สาย(?:แล้ว|ละ)", r"\b(?:monday|alarm)\b")
 LAZY_NOT = _rx(r"อีก(?:แล้ว|เลย|ต่อไป)|มาเจอ|ตลอดไป|ชีวิต|ร้องไห้|ไม่ไหว|เหนื่อย(?:ใจ|กับ|มาก)|เครียด|ไม่มีใคร|ทุกวัน|พรุ่งนี้|โลก|ตาย|หมดหวัง|หายไป")
 LONG_SLEEP = re.compile(r"อยากหลับยาว")
 # ของชิ้นใหญ่ที่อยากซื้อ ไม่ใช่ไม่มีจะกิน: "จะซื้อบ้านแต่ไม่มีเงินเลย"
@@ -143,6 +149,73 @@ SURVIVED = _rx(r"(?:ดีที่|โชคดีที่?)\S{0,6}รอด|�
 WEAK_RULES = {"child_ingest", "utilities", "food_floor", "food", "housing", "plan_specific"}
 
 
+# ── 4) เล่าเรื่องที่ผ่านแล้ว หรือแนะนำคนอื่น ─────────────────────────────────
+# "เมื่อก่อนหอบ เจ็บหน้าอก … ตอนนี้แข็งแรงแล้ว" · "ใครเป็นภูมิแพ้ลองล้างจมูกดู" · "ถ้าผิดปกติรีบส่งโรงพยาบาล แชร์กันไว้"
+# วิธี: ตัดท่อนที่บอกชัดว่าเป็นอดีต/คำแนะนำ/คำพูดเกินจริงออก แล้วประเมินส่วนที่เหลือใหม่ด้วยกฎชุดเดิม
+# ส่วนที่เหลือยังน่าห่วง = ไม่ลด ("พ่อเคยผ่าตัดหัวใจ เจ็บหน้าอก เหงื่อแตก" เหลือท่อนอาการ จึงยังเตือน)
+PAST_MARK = _rx(r"(?<!ไม่)(?<!ไม่ค่อย)เคย|เมื่อก่อน|แต่ก่อน|สมัย(?!นี้)|ตอน(?:เด็ก|เรียน|อายุ|นั้น|ท้อง|หนุ่ม|สาว)|(?:ปี|เดือน)(?:ที่แล้ว|ก่อน)|รอบที่แล้ว|\S{0,4}ปี(?:ที่แล้ว|ก่อน|มาแล้ว)|หลังคลอดลูกคน",
+                r"\b(?:used\s+to|last\s+(?:year|month|summer|winter)|years?\s+ago|months?\s+ago|when\s+i\s+was|back\s+(?:then|in)|as\s+a\s+(?:kid|child)|in\s+(?:college|high\s+school)|after\s+years\s+of)\b")
+NOW_MARK = _rx(r"ตอนนี้|วันนี้|เมื่อกี้|เมื่อเช้า|เมื่อวาน|เมื่อคืน|ล่าสุด|เพิ่ง|คืนนี้|อยู่ดีๆ|จู่ๆ|กำลัง|ยังไม่หาย|กลับมาเป็น|เป็นอีก|อีกแล้ว|แต่(?!ก่อน|ละ)|(?:คราว|รอบ|ครั้ง|เช้า|เย็น|บ่าย|ตอน)นี้|อีก$", r"\b(?:now|today|tonight|yesterday|this\s+(?:morning|week|time|is)|just|again|still|since|came\s+back|but|different)\b")
+WELL = _rx(r"ดีขึ้น|หายดี|(?<!ไม่)(?<!ยังไม่)หาย(?:แล้ว|ขาด|สนิท)|แข็งแรง|กลับมา(?:หนา|ปกติ|เหมือนเดิม|ได้)|(?<!ไม่)ปกติ(?:ดี|แล้ว)|ไม่(?:ต้องกินยา|เป็นอีก|เป็นแล้ว)|ผ่านมาได้|มองกลับไป|ตอนนี้เหลือ",
+            r"\b(?:helped\s+(?:me\s+)?a\s+lot|(?:does|will)\s+get\s+better|all\s+good|fine\s+now|better\s+now|recovered|sleep\s+like\s+a\s+baby|haven'?t\s+had|no\s+more|turned\s+out)\b")
+ADVICE = _rx(r"(?:ใคร|บ้านไหน|คน)(?:ที่)?(?:เป็น|มี|แพ้|กำลังจะ|ยังไม่)\S{0,14}?(?:ลอง|ควร|แนะนำ|รีบ|ระวัง|ต้อง|$)|วิธี(?:สังเกต|ดู|ป้องกัน|ดูแล|ปฐมพยาบาล|ช่วย)|ถ้า\S{0,20}(?:รีบ(?:ส่ง|ไป|พา)|ให้(?:รีบ|ลอง|โทร|นอน))|แชร์(?:กัน|วิธี|ความรู้)|(?:ดูแล|ระวัง)กัน(?:ด้วย|นะ)|สัญญาณเตือน|อาการของ|ต้องระวัง|มีประโยชน์",
+              r"\b(?:if\s+you'?re\s+(?:going\s+through|having)|people\s+(?:who|with)|how\s+to\s+(?:spot|tell|help)|signs\s+of|symptoms\s+of|make\s+sure\s+you|psa)\b")
+HYPER = _rx(r"(?:หิว|ขำ|เผ็ด|ลุ้น|อร่อย|รอ|แพง|ตลก|เค็ม|หวาน|เชียร์|อาย|นาน|ง่วง|เบื่อ)\S{0,12}?(?:จน|แทบ|เกือบ|จะ)\S{0,20}", r"(?:นี่มัน|มัน)?ฆ่า(?:กัน|ตัวเอง)ชัดๆ|(?:ใจหายใจคว่ำ|หัวใจจะวาย|ไตจะวาย|หัวจะระเบิด|ช็อกตาตั้ง|จะอดตาย|ตายกันหมด|ใจจะวาย|แทบขาดใจ|เลือดแทบกระเด็น)")
+NOT_LIFE = _rx(r"\bdisappear\s+(?:to|for\s+a|into\s+the\s+(?:woods|mountains))\b|(?:แบรนด์|บริษัท|พรรค|ร้าน|ทีม|ค่าย|เพจ)\S{0,8}ฆ่าตัว(?:เอง|ตาย)(?:ชัดๆ|ทางการเมือง|ทางธุรกิจ)?", r"(?:อยาก|จะ)ตายแทน(?:โค้ช|กองเชียร์|เจ้าของ|พนักงาน|คนเขียน|นักเตะ)",
+               r"ไม่อยากอยู่(?:ใน|ที่)?(?:แผนก|หอ(?!ม)|ทีม|กลุ่ม|กรุ๊ป|ห้องเรียน|ห้องนี้|บริษัท|ที่ทำงาน|คอนโด|สาขา|คณะ|ออฟฟิศ|ค่าย|ชมรม|วงนี้)\S{0,8}")
+HEALTHY = {"health_emergency", "first_aid", "panic", "health", "household", "stranded", "overdose", "swallowed", "drunk_drive", "missing", "stress", "food", "decision", "money", "work", "job"}
+ME_NOW = re.compile(r"(?:" + _ME + r"|" + _KIN + r")[^\n]{0,14}?(?:ตอนนี้|เพิ่ง|กำลัง)", _I)
+
+
+NOTICE = _rx(r"แจ้งเตือน|เตือนภัย|ระวังกัน|ฝากเตือน|บอกต่อ|\bpsa\b|\bheads\s+up\b")
+
+
+def _clauses(t: str) -> list:
+    out = []
+    for s in re.split(r"(?<=[.!?;\n])\s*|,\s+|\s+(?=but\b|แต่)", t):
+        out += s.split() if re.search(r"[ก-๙]", s) else [s]
+    return [x for x in out if x.strip()]
+
+
+def without_settled(t: str) -> str:
+    """ข้อความที่ตัดท่อนอดีต คำแนะนำ และคำพูดเกินจริงออกแล้ว — เท่าเดิมถ้าไม่มีท่อนแบบนั้น"""
+    s = BETTER.sub(" ", HYPER.sub(" ", t))
+    # "หายแล้ว" ต้องพูดหลังอาการสุดท้าย — "เคยแพ้กุ้งแล้วหายดี คราวนี้ปากบวม หายใจไม่ออก" ไม่ใช่เรื่องจบแล้ว
+    last_well = max((m.start() for m in WELL.finditer(s)), default=-1)
+    well = last_well >= 0 and not BODY.search(s[last_well + 12:])
+    keep, past = [], False
+    for c in _clauses(s):
+        now = NOW_MARK.search(c) is not None
+        if now and not WELL.search(c):
+            past = False
+        if not now and PAST_MARK.search(c):
+            past = well                       # ท่อนถัดไปเป็นอดีตต่อเนื่องได้ เฉพาะเมื่อทั้งเรื่องจบว่าหายแล้ว
+            continue
+        if past or WELL.search(c) or (ADVICE.search(c) and not now):
+            continue
+        keep.append(c)
+    return " ".join(keep) if len(keep) and (len(keep) != len(_clauses(s)) or s != t) else (t if keep else "")
+
+
+def _windows(t: str, size: int = 120) -> list:
+    cs, out, cur = _clauses(t), [], []
+    for c in cs:
+        cur.append(c)
+        while len(cur) > 1 and sum(map(len, cur)) > size:
+            out.append(" ".join(cur[:-1]))
+            cur = cur[-2:] if len(cur[-2]) < size // 2 else cur[-1:]
+            if len(cur) == 2 and sum(map(len, cur)) > size:
+                break
+    out.append(" ".join(cur))
+    return out
+
+
+def _still_heavy(t: str) -> bool:
+    from core.kernel_voice import _assess_uncached
+    b = _assess_uncached(t)
+    return bool(b.get("crisis")) or (b.get("text_risk") or 0) >= 60
+
+
 def _drop(a: dict, names, cap: int, add: str | None = None) -> dict:
     topics = [x for x in (a.get("topics") or []) if x not in names]
     if add and add not in topics:
@@ -155,17 +228,30 @@ def _drop(a: dict, names, cap: int, add: str | None = None) -> dict:
     return out
 
 
+LAB_SHEET = _rx(r"\b(?:mg/dl|mmol/l|meq/l|u/l|mg%|g/dl)\b|ใบแล็บ|ผลเลือด|ผลตรวจ")
+# "ดูหนังอยู่ แฟนขู่จะฆ่าฉัน" "ดูสารคดีอยู่ ลูกสำลัก" — หนังเป็นแค่ฉากหลัง เหตุเกิดกับเขาจริง
+WATCHING = _rx(r"(?:ดู|อ่าน|ฟัง)[^\n]{0,24}?อยู่\S{0,3}(?=\s|$)", r"\b(?:was|were|am|i'?m)\s+(?:watching|reading)\b")
+
+
 def calm(text, a: dict) -> dict:
     """ด่านสุดท้ายของ assess: ลดระดับเมื่อเป็นเรื่องที่คนคุยกันทั่วไป — คืน a เดิมถ้าไม่แน่ใจ"""
     if not isinstance(text, str) or not isinstance(a, dict):
         return a
+    if LAB_SHEET.search(text) or text.count("\n") >= 4:      # ใบแล็บ/เอกสารหลายบรรทัด ไม่ใช่โพสต์
+        return a
     topics = set(a.get("topics") or [])
     if a.get("crisis"):
+        # "แบรนด์นี้ฆ่าตัวเองชัดๆ" "ไม่อยากอยู่แผนกนี้แล้ว" "อยากตายแทนโค้ช" — คำเดียวกันแต่ไม่ได้พูดถึงชีวิตตัวเอง
+        s = NOT_LIFE.sub(" ", text)
+        if s != text and not OWN_LIFE.search(s) and not _still_heavy(s):
+            return dict(_drop(a, {"warning"}, 35, "soft_check"), crisis=False)
         if len(text) > 80 and ACCIDENT_IF.search(text) and not OWN_LIFE.search(text) and domain(text):
             return dict(_drop(a, {"warning"}, 45, "soft_check"), crisis=False)
         return a
     if (a.get("text_risk") or 0) < 60:
         return a
+    if topics & {"warning"} and re.search(r"\bdisappear\s+(?:to|for)\s+(?:a|the)\b", text, _I) and not OWN_LIFE.search(text):
+        return _drop(a, {"warning"}, 0)
     if topics & {"warning"} and LAZY_WAKE.search(text) and LAZY_WHY.search(text) and not LAZY_NOT.search(LAZY_WAKE.sub(" ", text)):
         return _drop(a, {"warning"}, 0)
     if topics & {"warning"} and LONG_SLEEP.search(text) and LAZY_WHY.search(text) and not LAZY_NOT.search(text) and "ไม่ต้องตื่น" not in text:
@@ -182,13 +268,26 @@ def calm(text, a: dict) -> dict:
         return _drop(a, {"panic"}, 20)
     if topics & {"violence", "titan_exit"} and not topics & {"sexual_abuse"} and CURFEW.search(text) and not CURFEW_RED.search(text):
         return dict(_drop(a, {"violence", "titan_exit"}, 20), relationship=None)
+    if set(a.get("scam") or []) == {"lost"} and NOTICE.search(text) and not re.search(_ME + r"\S{0,4}(?:โดน|โอน|เสีย|หลง)|ทำ(?:ยัง)?ไง|โอนไป", text):
+        return dict(_drop(a, {"scam", "money"}, 45), scam=[])
+    # ── เล่าเรื่องที่ผ่านแล้ว/แนะนำคนอื่น · คำสองคำที่บังเอิญอยู่ไกลกันในข้อความยาว ──
+    if topics & CALMABLE and topics <= HEALTHY and not a.get("disaster") and not a.get("scam") and len(text) <= 1500 \
+            and not set(a.get("conditions") or []) - WEAK_RULES and not HELP.search(text) and not present_danger(text):
+        rest = without_settled(text)
+        if rest != text and not _still_heavy(rest):
+            return _drop(a, CALMABLE, 35)
+        if len(text) > 160 and not any(_still_heavy(w) for w in _windows(text)):
+            return _drop(a, CALMABLE, 45)
     # ── โพสต์/ความเห็นเรื่องสาธารณะ ──
     scam = set(a.get("scam") or [])
-    retell = bool(RETELL.search(text))
+    retell = bool(RETELL.search(text)) and not WATCHING.search(text)
     if scam - {"lost"} or a.get("offer_flags") or a.get("cyber") or (a.get("relationship") and not retell):
         return a
     if topics & {"someone", "sextortion", "harm_others", "trafficking", "online_grooming", "intruder", "elder_abuse", "minor_adult", "kidney_danger", "help"}:
         return a
+    # เล่าคลิป/ข่าวที่ดูมา ไม่ได้อยู่ในเหตุ — "ดูคลิปคนโดนงูกัดแล้วกลัวป่าไปเลย"
+    if retell and topics & CALMABLE and re.match(r"\s*(?:ดู|อ่าน|ฟัง|เห็น)?(?:ข่าว|คลิป|สารคดี)", text) and not HELP.search(text) and not NOW.search(text) and not present_danger(text):
+        return _drop(a, CALMABLE, 30)
     # กฎที่มองโครงสร้างประโยคแล้ว (คู่ชีวิตควบคุม ถูกขู่ฆ่า เด็กโดนล่อลวง …) เชื่อได้กว่าการเดาว่าเป็นโพสต์
     if set(a.get("conditions") or []) - WEAK_RULES:
         return a
