@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import os
 import re
+import threading
 from bisect import bisect_left, bisect_right
 from functools import lru_cache
 
@@ -227,13 +228,14 @@ def _anyone(concept: str) -> Found:
     return Found("|".join(_lexicon_src().get(concept, {}).values()) or r"(?!)", re.I)
 
 
-def _spans(concept: str, sentence: str, memo: dict | None = None) -> dict:
-    """{ภาษา: [(เริ่ม, จบ)]} ของแนวคิดนี้ในประโยค — memo จำไว้ในการตรวจข้อความเดียว
-    (FICTION/HYPOTHETICAL ใช้ในแทบทุกกฎ เดิมประโยคยาวจึงถูกค้นคำชุดเดิมซ้ำหลายสิบรอบ) · ผู้เรียกห้ามแก้ผลที่ได้"""
-    if memo is not None:
-        kept = memo.get((concept, sentence))
-        if kept is not None:
-            return kept
+_SEEN = threading.local()      # ผลของ (แนวคิด, ประโยค) ระหว่างตรวจข้อความเดียว — กฎ 112 ข้อถามแนวคิดซ้ำกันหลายรอบ
+
+
+def _spans(concept: str, sentence: str) -> dict:
+    """{ภาษา: [(เริ่ม, จบ)]} ของแนวคิดนี้ในประโยค (คืนชุดเดิมได้ — ผู้เรียกห้ามแก้ค่าข้างใน)"""
+    seen = getattr(_SEEN, "d", None)
+    if seen is not None and (concept, sentence) in seen:
+        return seen[(concept, sentence)]
     out = {}
     # ถามทุกภาษารวดเดียวก่อนว่ามีไหม — แนวคิดส่วนใหญ่ไม่อยู่ในประโยค และข้อความยาวอาจมีเป็นพันประโยค
     by = lexicon().get(concept, {}) if _anyone(concept).search(sentence) else {}
@@ -241,8 +243,8 @@ def _spans(concept: str, sentence: str, memo: dict | None = None) -> dict:
         hits = [m.span() for m in rx.finditer(sentence) if m.end() > m.start()]
         if hits:
             out[lg] = hits
-    if memo is not None:
-        memo[(concept, sentence)] = out
+    if seen is not None:
+        seen[(concept, sentence)] = out
     return out
 
 
@@ -261,10 +263,10 @@ def _near(groups: list, window: int) -> bool:
     return any(walk(1, s, e) for s, e in groups[0])
 
 
-def _frame_hit(sentence: str, need: tuple, memo: dict | None = None) -> bool:
+def _frame_hit(sentence: str, need: tuple) -> bool:
     found = []
     for c in need:
-        found.append(_spans(c, sentence, memo))
+        found.append(_spans(c, sentence))
         if not found[-1]:
             return False
     # ภาษาเดียวกันก่อน (ส่วนใหญ่) แล้วค่อยลองปนภาษา ("กินยาพาราไป 30 tablets")
@@ -303,24 +305,32 @@ def _central_thai(t: str) -> str:
 _KANA = re.compile(r"[\u3040-\u30ff]")
 
 
-def _blocked(concept: str, sentence: str, memo: dict | None = None) -> bool:
+def _blocked(concept: str, sentence: str) -> bool:
     """ตัวกันเตือนเกินในประโยคนี้ — ประโยคญี่ปุ่น (มีคานะ) ไม่ใช้คำจีน: "作業員" ไม่ใช่ "作业" (การบ้าน)"""
-    found = _spans(concept, sentence, memo)
-    if len(found) == 1 and "zh" in found and _KANA.search(sentence):
-        return False
+    found = _spans(concept, sentence)
+    if "zh" in found and _KANA.search(sentence):
+        return len(found) > 1
     return bool(found)
 
 
 def frames(text) -> list:
+    _SEEN.d = {}
+    try:
+        return _frames(text)
+    finally:
+        _SEEN.d = None
+
+
+def _frames(text) -> list:
     """เหตุอันตรายที่ประกอบได้ครบในประโยคใดประโยคหนึ่ง → [(ชนิด, หัวข้อ)] ไม่ซ้ำ เรียงตาม FRAMES"""
     t = _central_thai(str(text or ""))
     if not t.strip():
         return []
     sentences = [s for s in _SENTENCE.split(t) if s.strip()]
-    out, memo = [], {}
+    out = []
     for name, kind, topic, options, blockers in FRAMES:
         for s in sentences:
-            if any(_frame_hit(s, need, memo) for need in options) and not any(_blocked(b, s, memo) for b in blockers):
+            if any(_frame_hit(s, need) for need in options) and not any(_blocked(b, s) for b in blockers):
                 if (kind, topic) not in out:
                     out.append((kind, topic))
                 break

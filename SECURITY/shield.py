@@ -33,6 +33,10 @@ SECURITY/shield.py — โล่แบบแบน "เงื่อนไข" �
    ข้ามวันประตูเก่าหมดอายุ (เก็บของเมื่อวานไว้อีกวันเผื่อคนข้ามเที่ยงคืน) — สิ่งที่เขาเรียนรู้ไปเมื่อกี้กลายเป็นของเก่า
    เราไม่ต้องสร้างกับดักใหม่เอง เวลาเป็นคนหมุนให้
 
+8. ถังน้ำต่อคน — คำขอที่ถูกต้องทุกอย่างแต่มารัวผิดมนุษย์ (เอเจนต์ฝูงใหญ่) หยุดที่ประตู ไม่ถึงแอป
+   เปิดหน้าเว็บปกติใช้ราว 40 คำขอ ถังใส่ได้ FLOOD_BURST และเติม FLOOD_RATE ต่อวินาที คนใช้มือถือ IP เดียวกันหลายคนยังพอ
+   ทางแชทมีถังแยก ล้นเมื่อไรคำตอบ 429 ยังมีเบอร์ฉุกเฉินครบ — คนจริงที่ติดอยู่ใน IP เดียวกับฝูงยังได้เบอร์
+
 ความเมตตาที่ตั้งใจใส่ไว้ (คนจริงต้องไม่เดือดร้อน):
 - ไม่บล็อกถาวร ไม่ตัดใครออก — แค่ช้าลง · คนไทยหลายคนใช้ IP มือถือร่วมกัน (CGNAT) ห้ามให้คนหนึ่งทำอีกคนเข้าไม่ได้
 - ทางแชท (/run ฯลฯ) ไม่ถูกหน่วงเลย — คนในวิกฤตต้องได้เบอร์ทันที เส้นนี้มี rate limit ของตัวเองอยู่แล้ว
@@ -53,12 +57,22 @@ import re
 import time
 from collections import OrderedDict
 
+from core.hotlines import EMS_TH, MENTAL_TH
+
 HALF_LIFE_S = 600.0
 THRESHOLD = 8.0
 MAX_DELAY_S = 15.0
 EVEN_S = 0.4          # เวลาเป็นเอกภาพ: คำตอบที่ถูกปฏิเสธทุกแบบ ออกไม่เร็วกว่านี้ — จับเวลาแล้วแยกไม่ออกว่าเจออะไร
 MAX_TRAPPED = 200
 MAX_IPS = 20000
+FLOOD_BURST, FLOOD_RATE = 600.0, 20.0          # ทุกหน้า: คำขอที่มาทีเดียวได้ · เติมต่อวินาที
+CHAT_BURST, CHAT_RATE = 60.0, 1.0              # /run /decision /simulate (แอปจำกัด 20 ครั้ง/นาทีอยู่แล้ว ชั้นนี้กันไม่ให้ถึงแอป)
+CHAT_PATHS = ("/run", "/decision", "/simulate")
+_FLOOD_MSG = ("ส่งมาถี่มากในช่วงสั้นๆ ค่ะ พักหนึ่งนาทีแล้วลองใหม่นะคะ — ถ้าเป็นเรื่องด่วน โทรได้เลยไม่ต้องรอ: " + EMS_TH + " เจ็บป่วยฉุกเฉิน · 191 ตำรวจ · "
+              + MENTAL_TH + " สายด่วนสุขภาพจิต (24 ชม.) · 1300 ศูนย์ช่วยเหลือสังคม | Too many requests. If this is urgent, call now: "
+              "Thailand " + EMS_TH + " / 191 / " + MENTAL_TH + ", elsewhere your local emergency number or findahelpline.com")
+_FLOOD_CHAT = json.dumps({"error": _FLOOD_MSG}, ensure_ascii=False).encode()
+_FLOOD_PLAIN = b'{"detail":"Too Many Requests"}'
 NO_DELAY = ("/run", "/decision", "/simulate", "/health", "/api/crisis")
 WEIGHT = {404: 1.0, 405: 1.0, 401: 2.0, 403: 2.0, 400: 0.5, 413: 1.0, 422: 0.5}
 _UNIFORM = json.dumps({"detail": "Not Found"}, separators=(",", ":")).encode()   # ตรงกับ 404 ของแอปทุกไบต์ — แยกไม่ออกว่าเจอโล่หรือเจอแอป
@@ -79,6 +93,27 @@ class _Ledger:
             e[1] = now
             self.d.move_to_end(ip)
         return e
+
+
+class _Buckets:
+    """ถังโทเคนต่อคน: ใช้หนึ่งต่อคำขอ เติมเองตามเวลา · จำกัดจำนวนถัง (ฝูงเปลี่ยนที่อยู่ไม่ทำให้หน่วยความจำโต)"""
+    def __init__(self):
+        self.d: "OrderedDict[str, list]" = OrderedDict()    # key → [โทเคนที่เหลือ, เวลา]
+
+    def take(self, key: str, burst: float, rate: float, now: float) -> bool:
+        b = self.d.get(key)
+        if b is None:
+            b = self.d[key] = [burst, now]
+            while len(self.d) > MAX_IPS:
+                self.d.popitem(last=False)
+        else:
+            b[0] = min(burst, b[0] + (now - b[1]) * rate)
+            b[1] = now
+            self.d.move_to_end(key)
+        if b[0] < 1.0:
+            return False
+        b[0] -= 1.0
+        return True
 
 
 def gait_of(scope) -> str:
@@ -143,6 +178,7 @@ class ShieldMiddleware:
         self.wall = wall
         self.clock, self.sleep = clock, sleep
         self.book, self.gait, self.trapped, self._shape = _Ledger(), _Ledger(), 0, None
+        self.water, self.flooded = _Buckets(), 0
 
     def _known(self, path: str, method: str) -> bool:
         if path.startswith("/static/"):
@@ -161,6 +197,11 @@ class ShieldMiddleware:
             ip = "?"
         path, method = scope.get("path", ""), scope.get("method", "GET")
         start = self.clock()
+        chat = path in CHAT_PATHS
+        if not (self.water.take("c|" + ip, CHAT_BURST, CHAT_RATE, start) if chat
+                else self.water.take(ip, FLOOD_BURST, FLOOD_RATE, start)):
+            self.flooded += 1
+            return await _plain(send, 429, _FLOOD_CHAT if chat else _FLOOD_PLAIN)
         e = self.book.get(ip, start)
         browser = method == "GET" and b"text/html" in dict(scope.get("headers") or ()).get(b"accept", b"")
         even = not path.startswith(NO_DELAY) and not browser   # คนเปิดลิงก์เสียด้วยเบราว์เซอร์ได้หน้า 404 สวยๆ ทันที
@@ -226,7 +267,7 @@ class ShieldMiddleware:
     def stats(self) -> dict:
         now = self.clock()
         slow = sum(1 for ip in list(self.book.d) if delay_for(self.book.get(ip, now)[0]) > 0)
-        return {"watched_ips": len(self.book.d), "slowed_ips": slow, "trapped_now": self.trapped}
+        return {"watched_ips": len(self.book.d), "slowed_ips": slow, "trapped_now": self.trapped, "flood_stopped": self.flooded}
 
 
 async def _plain(send, status: int, body: bytes, ctype: bytes = b"application/json"):

@@ -65,7 +65,17 @@ from fastapi.testclient import TestClient  # noqa: E402
 @pytest.fixture(autouse=True)
 def _reset_fake_llm():
     FAKE_LLM.update(mode="ok", calls=0, systems=[], prompts=[], text=None)
+    # ทั้งชุดเทสต์ยิงจากที่อยู่เดียวกันหลายพันข้อความในนาทีเดียว — งบต่อคน (core/fair_share) เริ่มใหม่ทุกข้อ · ตรวจของจริงที่ tests/test_withstand_attacks.py
+    from core import fair_share
+    fair_share.reset_for_tests()
     yield
+
+
+@pytest.fixture(autouse=True)
+def _fresh_billing_counters(monkeypatch):
+    """ตัวนับค่า AI รายวันเริ่มที่ 0 ทุกเทสต์ — เดิมยอดของเทสต์ก่อนค้างอยู่ ผลจึงขึ้นกับว่าใครรันก่อนใคร (test_vibe_code เคยล้มเพราะเรื่องนี้)"""
+    for name in ("_billed", "_image_billed", "_code_billed"):
+        monkeypatch.setattr(L, name, {"day": "", "n": 0})
 
 
 @pytest.fixture(autouse=True)

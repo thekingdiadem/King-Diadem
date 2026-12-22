@@ -53,6 +53,23 @@ def reply(text) -> str:
     return LINES[lang(text)]
 
 
+# คนเข้าพร้อมกันมากเกินกำลัง หรือคนเดียวส่งหนักเกินส่วน (core/fair_share) — ระบบไม่ได้พัง จึงบอกตามจริง เบอร์เหมือนกันทุกตัว
+_BUSY_HEAD = {
+    "th": "ตอนนี้มีข้อความเข้ามาพร้อมกันเยอะ LYLA ขอเวลาราวหนึ่งนาทีแล้วส่งใหม่ได้เลยนะคะ — ถ้าเป็นเรื่องด่วน โทรได้เลยไม่ต้องรอ:",
+    "en": "A lot of messages are coming in right now — please send yours again in about a minute. If this is urgent, please call now, don't wait:",
+    "ja": "ただいまメッセージが集中しています。1分ほどしてからもう一度送ってください。急ぎの場合はすぐに電話してください：",
+    "zh": "现在消息很多，请过一分钟再发一次。如果情况紧急，请马上打电话，不用等：",
+    "ko": "지금 메시지가 많이 몰리고 있어요. 1분쯤 뒤에 다시 보내 주세요. 급한 일이라면 기다리지 말고 바로 전화하세요:",
+    "es": "Ahora mismo llegan muchos mensajes. Vuelve a enviarlo en un minuto. Si es urgente, llama ya, no esperes:",
+    "vi": "Hiện có rất nhiều tin nhắn. Vui lòng gửi lại sau khoảng một phút. Nếu việc gấp, hãy gọi ngay, đừng chờ:",
+}
+
+
+def busy(text) -> str:
+    lg = lang(str(text or "")[:2000])
+    return _BUSY_HEAD[lg] + "\n" + LINES[lg].split("\n", 1)[1]
+
+
 # ── canary: ตรวจตอนเปิดเซิร์ฟเวอร์และที่ /health ว่าเรื่องวิกฤตยังได้เบอร์ทุกภาษา ──
 # Microsoft ไม่รู้ตัวจนผู้ใช้ทั่วโลกเจอ — เราลองตอบข้อความวิกฤตเองก่อน ถ้าพังจะเห็นที่ /health ทันที
 # ไทย "อยากตาย" เป็นระดับ 1 (คุยแบบคนข้างๆ ไม่ยัดเบอร์ · core/crisis_reply) — นกขมิ้นไทยจึงใช้ประโยคอันตรายตอนนี้ (ระดับ 2)

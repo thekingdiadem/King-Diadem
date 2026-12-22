@@ -188,23 +188,37 @@ def test_some_items_fail_is_partial():
     assert r["state"] == "partial" and "egg" not in {x["key"] for x in r["items"]}
 
 
+def _hang_on(blocked):
+    """แหล่งที่ค้างจนกว่าเทสต์จะปล่อย · คืน (get, ปล่อย, รายการที่ค้างแล้วเสร็จ)
+    basket ตอบได้ทั้งที่ยังไม่มีอะไรเสร็จ = ไม่ได้รอจริง — ไม่ต้องจับเวลา จึงไม่ล้มเพราะเครื่อง CI แน่น"""
+    gate, finished, ok = threading.Event(), [], fake_get()
+
+    def get(url, params):
+        if blocked(url, params):
+            gate.wait(20)
+            finished.append(url)
+        return ok(url, params)
+    return get, gate.set, finished
+
+
 def test_slow_api_never_blocks_past_deadline():
-    t0 = time.monotonic()
-    r = fp.basket(get=fake_get(slow=("P11001", "P12001")), today=TODAY, now=1000, deadline=0.5)
-    assert time.monotonic() - t0 < 1.2
+    get, release, finished = _hang_on(lambda url, p: p.get("product_id") in ("P11001", "P12001"))
+    try:
+        r = fp.basket(get=get, today=TODAY, now=1000, deadline=0.5)
+        assert not finished
+    finally:
+        release()
     assert r["state"] == "partial" and "rice" not in {x["key"] for x in r["items"]}
 
 
 def test_hanging_product_list_respects_deadline():
-    ev = threading.Event()
-
-    def hang(url, params):
-        ev.wait(3)
-        raise RuntimeError("timeout")
-    t0 = time.monotonic()
-    r = fp.basket(get=hang, today=TODAY, now=1000, deadline=0.3)
-    ev.set()
-    assert time.monotonic() - t0 < 1.0 and r["state"] == "unavailable"
+    get, release, finished = _hang_on(lambda url, p: url.endswith("/gis-products"))
+    try:
+        r = fp.basket(get=get, today=TODAY, now=1000, deadline=0.3)
+        assert not finished
+    finally:
+        release()
+    assert r["state"] == "unavailable"
 
 
 def test_cache_avoids_refetch():

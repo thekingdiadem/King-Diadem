@@ -50,7 +50,7 @@
 | คำชวนไปทำงานต่างประเทศแบบกับดัก (ยังไม่ได้ไป) · ญาติถูกเรียกค่าไถ่ (เคสกระบี่ ธ.ค. 2569) · ถูกขังแล้ว = หัวข้อ `trafficking` เดิม | `core/knowledge_pack.py` → `kp_job_lure` · `kp_ransom_family` · คำตอบพม่า เบงกาลี ลาว เขมร `_TRAP` ใน `core/asia_replies.py` | `tests/test_job_lure_ransom.py` · ลำดับคำตอบที่ `_SPECIFIC_FIRST` และ `_KP_OWN_ANSWER` ใน `core/kernel_voice.py` |
 | โดนแอบถ่าย 7 แบบ (ห้องน้ำ กล้องซ่อน ที่สาธารณะ คนรู้จัก คลิปหลุด ถูกขู่ ภาพปลอม AI) → ความรู้ที่ LYLA ใช้อธิบายเองทีละขั้น (`GUIDE`) + คำตอบสั้นตอนไม่มี AI · หน้า `/filmed#<แบบ>` เป็นปุ่มสำรอง | `core/image_abuse.py` · หน้าเว็บ `static/filmed.html` | `tests/test_filmed.py` |
 | สัตว์เลี้ยงหาย: ชนิดสัตว์ (หมา แมว สัตว์เล็ก นก สัตว์เลื้อยคลาน) × เวลาที่หาย × หลุดจากคอก · คนเจอสัตว์หลง · คนอ้างว่าเจอแล้วขอเงิน → ความรู้ที่ LYLA ใช้ (`GUIDE`) + คำตอบสั้นไทย/อังกฤษตอนไม่มี AI · หน้า `/lost#<แบบ>` มีแผนตามลำดับ เช็กลิสต์ และทำใบประกาศด้วย canvas ในเครื่อง | `core/lost_pet.py` · หน้าเว็บ `static/lost.html` | `tests/test_lost_pet.py` |
-| รถเสีย: ติดอยู่กลางทาง (`road`) หรือไม่บอกว่าอยู่ไหน (`broken`) → ปุ่มอู่ขึ้นตั้งแต่ข้อความแรก + คำตอบสั้นไทย/อังกฤษที่พาคนพ้นแดดพ้นรถก่อน ไม่ใช่ตำราซ่อมรถ | `core/roadside.py` → `kind` · ปุ่มอยู่ที่ `nearby` ใน `core/engine_bridge.py` | `tests/test_roadside.py` |
+| รถเสีย: ติดอยู่กลางทาง (`road`) หรือไม่บอกว่าอยู่ไหน (`broken`) → ปุ่มอู่ขึ้นตั้งแต่ข้อความแรก + คำตอบสั้นไทย/อังกฤษที่พาคนพ้นแดดพ้นรถก่อน ไม่ใช่ตำราซ่อมรถ · หลัง AI ตอบ ตัดเบอร์ที่ไม่อยู่ในทะเบียนและเติมปุ่มกับเบอร์จริง (`guard`) | `core/roadside.py` → `kind` · ปุ่มอยู่ที่ `nearby` ใน `core/engine_bridge.py` | `tests/test_roadside.py` |
 | ตรวจแชทก่อนนัดเจอหรือก่อนโอน: ล่อซื้อ · นัดแล้วรุม · หลอกให้รัก · หลอกลงทุน → ชี้บรรทัด + ทางที่ยังเหลือ | `core/meetup_check.py` → `check` · `/api/meetup-check` · การ์ด `#card-meet` หน้าเครื่องมือ | `tests/test_meetup_check.py` · `tests/test_meetup_check_api.py` · `tests/test_meetup_check_card.py` · ไม่ใช้ AI ไม่เก็บข้อความ |
 | คำนวณจริง: เลขคณิต เปอร์เซ็นต์ แปลงหน่วย (ไร่ งาน วา) BMI ดอกเบี้ย | `core/calc.py` | |
 | ยาตีกัน | `core/drug_pairs.py` | |
@@ -103,6 +103,7 @@
 | อนุญาตเฉพาะปลายทางทางการ | `core/llm_provider_policy.py` |
 | บันทึกทุกครั้งที่ซ่อนข้อมูลลับ | `core/secret_audit.py` |
 | สร้างภาพ | `core/image_gen.py` |
+| เปิดรูปที่ผู้ใช้ส่งมา (เฉพาะ JPEG/PNG/WebP) และปิดส่วนที่มีช่องโหว่ของ Pillow | `core/image_guard.py` · เทสต์ `tests/test_image_guard.py` |
 | โหมดเขียนโค้ด (Vibe Code · Claude) — ปิดอยู่จนกว่าจะใส่ `ANTHROPIC_API_KEY` | `core/llm_anthropic.py` · endpoint `/api/code/generate` ใน `app.py` · กล่องโค้ด `codeFmt` ใน `static/app.js` · เทสต์ `tests/test_vibe_code.py` |
 
 ### 2.4 การแพทย์และโรคเรื้อรัง
@@ -122,6 +123,8 @@
 | CSP, จำกัดขนาด body, security headers | `core/http_guard.py` |
 | SEO: robots.txt · sitemap.xml · หน้ากฎหมาย | `core/site_pages.py` (`SITEMAP_PAGES`) · หัวข้อค้นหาหน้าแรก 57 ภาษา (รวมอังกฤษ UK · จีนไต้หวัน · ฮ่องกง) + hreflang แยกภูมิภาค `core/seo_langs.py` · เครื่องมือค้นหาเห็นหน้าตามภาษาที่ลิงก์ประกาศ ไม่สลับตามภาษาเครื่อง (`BOT` ใน `static/i18n.js` · `tests/test_seo_crawler_language.py`) · ป้ายแชร์ (canonical · Open Graph · JSON-LD) อยู่ใน `<head>` ของแต่ละหน้าใน `static/` — เพิ่มหน้าสาธารณะใหม่ ให้ใส่ชื่อใน `PUBLIC` ของ `tests/test_seo_every_page.py` |
 | ผลตรวจความปลอดภัยทั้งระบบ (ตารางคะแนน A–I) | `docs/SECURITY_REVIEW.md` + `docs/security/scoreboard.svg` · เทสต์ `tests/test_security_scoreboard.py` |
+| ทนการรุม: คิวข้อความแบ่งตามแรงที่ใช้ · โควตา AI ส่วนที่กันไว้ | `core/fair_share.py` · คิวล็อกอิน `_login_door` และเครื่องที่เคยเข้า `_login_key` ใน `app.py` · ถังน้ำต่อคน `SECURITY/shield.py` · เทสต์ `tests/test_withstand_attacks.py` · ซ้อมผู้โจมตี 1,000 ตัว `scripts/army_drill.py` |
+| แผนรับมือและกู้คืน (โดนรุม · กุญแจหลุด · ข้อมูลหาย · บัญชีโดน) | `docs/KEEP_GOING.md` · ดึงสำเนาฐานข้อมูลบนคลาวด์ `DATABASE/backup.py` |
 | 2FA (TOTP) | `core/totp.py` + route `/api/2fa*` ใน `app.py` |
 | สิทธิ์แอดมิน | `core/admin_access.py` + `static/admin_security.html` |
 | บันทึกการตัดสินใจแบบร้อย hash | `core/audit_log.py` |
@@ -208,6 +211,7 @@ POST /run → run_kernel
 | ตรวจ CSP inline | `tests/test_csp_inline.py` |
 | ตรวจแผนที่นี้ | `tests/test_project_map.py` |
 | CI แบ่งเทสต์เป็นหลายเครื่อง | `tests/_shard.py` (ตั้ง `KD_SHARD=K/N`) · เวลาต่อไฟล์ `tests/ci_durations.json` · ตรวจที่ `tests/test_ci_shards.py` · sweep แบ่งด้วย `--shard K/N` |
+| ช่องโหว่ไลบรารี: เมื่อไหร่ CI แดง เมื่อไหร่แค่เตือน | `scripts/audit_deps.py` · เทสต์ `tests/test_audit_exceptions.py` |
 
 กลุ่มเทสต์ใหญ่: `test_random_*` (สุ่มประโยค), `test_driftzero_*`, `test_sweep_*`, `test_universe_*`
 หาเทสต์ของเรื่องใด: `ls tests | grep <คำ>` หรือ `grep -rln "<ฟังก์ชัน>" tests/`
