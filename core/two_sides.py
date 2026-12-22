@@ -23,6 +23,7 @@ from __future__ import annotations
 import re
 
 from core import decision_facts as df, decision_shape as ds
+from core.hotlines import EMS_TH, MENTAL_TH
 from core.two_sides_cards import CARDS, SHAPES
 
 _I = re.I
@@ -287,18 +288,18 @@ _SEE = (
      ("ควรแจ้ง ถ้ามีคนเจ็บ ถูกขู่ ถูกโกง หรือของหาย ไม่ต้องรอให้แน่ใจทุกอย่างก่อน\n\nเริ่มจาก: ถ้าเกิดอยู่ตอนนี้ โทร 191 ถ้าผ่านมาแล้ว เก็บหลักฐานแล้วไปสถานีใกล้บ้าน",
       "Yes, if someone is hurt, threatened, cheated or something was stolen. You don't need to be sure of everything first.\n\nStart with: if it's happening now, call the emergency number (191 in Thailand). If it's over, keep the evidence and go to a station.")),
     (re.compile(r"นักจิต|จิตแพทย์|บำบัด|\b(?:therap(?:y|ist)|counsel\w*|psycholog\w*|psychiatr\w*)\b", _I),
-     ("ควรไป ไม่ต้องรอให้หนักกว่านี้ก่อน และไปครั้งเดียวแล้วค่อยตัดสินใจก็ได้\n\nเริ่มจาก: ถ้ายังไม่รู้จะไปที่ไหน โทร 1323 ถามได้",
-      "Yes. You don't have to wait until it's worse, and you can go once and decide afterwards.\n\nStart with: ask your doctor or a mental health line where to go (1323 in Thailand, 988 in the US).")),
+     (f"ควรไป ไม่ต้องรอให้หนักกว่านี้ก่อน และไปครั้งเดียวแล้วค่อยตัดสินใจก็ได้\n\nเริ่มจาก: ถ้ายังไม่รู้จะไปที่ไหน โทร {MENTAL_TH} ถามได้",
+      f"Yes. You don't have to wait until it's worse, and you can go once and decide afterwards.\n\nStart with: ask your doctor or a mental health line where to go ({MENTAL_TH} in Thailand, 988 in the US).")),
     (re.compile(r"(?:ไป)?(?:หา|พบ|ตรวจ)(?:กับ)?(?:หมอ|แพทย์)|\b(?:see|go to|call) (?:a |the |my )?(?:doctor|dentist|hospital|clinic|er)\b", _I),
-     ("ควรไป ถ้าอาการใหม่ แย่ลง หรือทำให้คุณกังวลจนต้องถาม\n\nเริ่มจาก: จดว่าเริ่มเมื่อไร เป็นแบบไหน กินยาอะไรอยู่ ถ้าหายใจลำบาก เจ็บหน้าอก หรือซึมลง โทร 1669",
-      "Yes, if it's new, getting worse, or worrying you enough to ask.\n\nStart with: note when it began, what it's like and what you take. Trouble breathing, chest pain or drowsiness means emergency care now (1669 in Thailand).")),
+     (f"ควรไป ถ้าอาการใหม่ แย่ลง หรือทำให้คุณกังวลจนต้องถาม\n\nเริ่มจาก: จดว่าเริ่มเมื่อไร เป็นแบบไหน กินยาอะไรอยู่ ถ้าหายใจลำบาก เจ็บหน้าอก หรือซึมลง โทร {EMS_TH}",
+      f"Yes, if it's new, getting worse, or worrying you enough to ask.\n\nStart with: note when it began, what it's like and what you take. Trouble breathing, chest pain or drowsiness means emergency care now ({EMS_TH} in Thailand).")),
 )
 
 
 _ASK_LIFE = {
-    "th": "ก่อนตอบ ขอถามให้ตรงกันก่อน: ที่ถามคือเรื่องงานหรือความสัมพันธ์ หรือหมายถึงการมีชีวิตอยู่\n\nถ้าหมายถึงชีวิต เรื่องนี้ไม่ต้องตัดสินใจคนเดียวและไม่ต้องตัดสินคืนนี้ โทร 1323 คุยได้ฟรีตลอด 24 ชม. "
-          "ถ้ากำลังจะทำร้ายตัวเอง โทร 1669\n\nถ้าเป็นเรื่องอื่น บอกมาว่ากำลังคิดจะหยุดอะไร แล้วจะบอกให้ทั้งด้านดีและด้านเสีย",
-    "en": "Before I answer, let me make sure I understand: do you mean a job or a relationship, or do you mean staying alive?\n\nIf it's about your life, you don't have to decide this alone or tonight. Talk to someone now: 988 in the US, 1323 in Thailand, "
+    "th": f"ก่อนตอบ ขอถามให้ตรงกันก่อน: ที่ถามคือเรื่องงานหรือความสัมพันธ์ หรือหมายถึงการมีชีวิตอยู่\n\nถ้าหมายถึงชีวิต เรื่องนี้ไม่ต้องตัดสินใจคนเดียวและไม่ต้องตัดสินคืนนี้ โทร {MENTAL_TH} คุยได้ฟรีตลอด 24 ชม. "
+          f"ถ้ากำลังจะทำร้ายตัวเอง โทร {EMS_TH}\n\nถ้าเป็นเรื่องอื่น บอกมาว่ากำลังคิดจะหยุดอะไร แล้วจะบอกให้ทั้งด้านดีและด้านเสีย",
+    "en": f"Before I answer, let me make sure I understand: do you mean a job or a relationship, or do you mean staying alive?\n\nIf it's about your life, you don't have to decide this alone or tonight. Talk to someone now: 988 in the US, {MENTAL_TH} in Thailand, "
           "or your local emergency number if you might hurt yourself.\n\nIf it's something else, tell me what you're thinking of stopping and I'll give you both sides."}
 
 

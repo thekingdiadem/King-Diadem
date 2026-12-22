@@ -145,7 +145,7 @@ def _split_ab(s: str):
 
 def _read_th(t: str) -> dict | None:
     m = _PROSCONS.search(t)
-    if m:
+    if m and not re.match(r"(?:แบบ)?(?:ตรง|ชัด|หน่อย|สั้น|ให้|ด้วย|ที|มา)", m.group(1) or ""):      # "ขอข้อดีข้อเสียตรงๆ" ไม่ได้บอกว่าของเรื่องอะไร
         return _pack("th", m.group(1) or m.group(2) or "")
     # A กับ B อันไหนดี / A หรือ B ซื้ออะไรก่อนดี
     w = _WHICH_TH.search(t)
@@ -250,7 +250,7 @@ SURE = frozenset({"illegal", "unfair", "done", "others_money", "all_in", "sign",
                   "look", "sell_credit", "ghostwrite", "move_in", "decline", "pet_care", "spend", "ab_repair", "ab_jobs", "ab_first",
                   "postpone", "leave_group", "skip_event", "share_home", "ab_put_money", "take_over", "no_notice", "borrow_invest",
                   "counter_offer", "entrust", "payoff", "rent_out", "job_offer", "ab_time",
-                  "job_lure", "used_safety", "quit_for_family", "call_off", "bail_out", "lend_thing", "id_lend", "elder_join", "hobby", "return_item", "physical", "change_major", "payback", "gig", "privacy", "use_reserve", "favor", "subscribe", "credit_card", "take_along"})
+                  "fx", "job_lure", "used_safety", "quit_for_family", "call_off", "bail_out", "lend_thing", "id_lend", "elder_join", "hobby", "return_item", "physical", "change_major", "payback", "gig", "privacy", "use_reserve", "favor", "subscribe", "credit_card", "take_along"})
 # เจาะจงกว่ารูปแบบกลางของ two_sides_cards.SHAPES แต่ยังต้องบอกว่าไม่มีข้อมูลเฉพาะเรื่อง
 SPECIFIC = frozenset({"kid_device", "kid_quits", "friends", "intervene"})
 # รูปแบบที่กว้าง: จุดที่มองข้ามกับก้าวแรกใช้ของ "เรื่อง" นั้น (decision_facts.AREAS) คำถามคนละเรื่องจะได้ไม่ได้ข้อความเดียวกัน

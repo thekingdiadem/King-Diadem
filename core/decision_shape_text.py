@@ -9,6 +9,7 @@ AB:    (ชื่อ, คำของทางหนึ่ง, คำของ�
 ช่องละไม่เกิน 130 ตัวอักษรไทย / 150 ตัวอักษรอังกฤษ · ไม่ใส่ตัวเลขที่ไม่มีที่มา (tests/test_decision_shape.py ตรวจ)
 ข้อความต้องจริงกับทุกเรื่องที่คำจับได้ — ถ้าไม่แน่ใจ ใช้รูปแบบที่กว้างกว่า
 """
+from core.hotlines import MENTAL_TH
 
 KINDS = (
     # ── ค้นทั้งข้อความ (ชื่ออยู่ใน decision_shape._ANYWHERE) ──────────────────────────
@@ -63,7 +64,7 @@ KINDS = (
       "ได้ลุ้นช่วงสั้นๆ และมีคนส่วนน้อยที่ถูกจริง",
       "เลขท้าย 2 ตัวมีโอกาสถูก 1 ใน 100 แปลว่าพลาด 99 ใน 100 เงินที่ซื้อส่วนใหญ่จึงหายไปทั้งงวด",
       "เลขเด็ดไม่เปลี่ยนโอกาส ทุกเลขออกได้เท่ากันทุกงวด และเรามักได้ยินแต่เรื่องคนที่ถูก",
-      "จดยอดซื้อกับยอดที่ถูกย้อนหลัง 3 เดือน แล้วตั้งเพดาน ถ้าหยุดตามเพดานไม่ได้ โทร 1323"),
+      f"จดยอดซื้อกับยอดที่ถูกย้อนหลัง 3 เดือน แล้วตั้งเพดาน ถ้าหยุดตามเพดานไม่ได้ โทร {MENTAL_TH}"),
      ("Don't count on it as a way to make money. If you play for fun, use only money you won't miss. If you're in debt, don't.",
       "You get a short thrill, and a small number of people do win.",
       "Most tickets win nothing, so the money is usually gone each draw, and the total grows the longer you play.",
@@ -77,12 +78,12 @@ KINDS = (
       "ตื่นเต้นช่วงสั้นๆ และบางตาก็ได้เงินจริง",
       "เกมตั้งไว้ให้เจ้ามือได้เปรียบ ยิ่งเล่นนาน เงินที่ได้มายิ่งไหลกลับ แล้วกินไปถึงเงินที่ต้องใช้",
       "เงินที่ได้เมื่อกี้มาจากโชค ไม่ใช่ฝีมือที่ทำซ้ำได้ และความอยากเอาคืนคือจุดที่คนเสียหนัก",
-      "ถอนเงินออกแล้วปิดแอปตอนนี้ ถ้าหยุดเองไม่ได้ โทร 1323 คุยได้ฟรี"),
+      f"ถอนเงินออกแล้วปิดแอปตอนนี้ ถ้าหยุดเองไม่ได้ โทร {MENTAL_TH} คุยได้ฟรี"),
      ("Don't. If you're ahead right now, stop now. It's the only way that money stays yours.",
       "It's exciting for a while, and some rounds really do pay.",
       "The game is built to favour the house, so the longer you play, the more your winnings, then your own money, flow back.",
       "A win came from luck, not a skill you can repeat, and trying to win losses back is where people lose heavily.",
-      "Withdraw and close the app now. If stopping is hard, call a gambling helpline (1-800-GAMBLER in the US, 1323 in Thailand).")),
+      f"Withdraw and close the app now. If stopping is hard, call a gambling helpline (1-800-GAMBLER in the US, {MENTAL_TH} in Thailand).")),
 
     ("pet_goodbye",
      r"การุณยฆาต|(?:ฉีดยา)?(?:ทำ)?ให้(?:หมา|แมว|น้องหมา|น้องแมว|สุนัข)(?:ไป)?หลับ",
@@ -537,12 +538,12 @@ KINDS = (
      ("ยังไม่ควรจ่ายแทนทั้งก้อน ถ้าเขายังทำเรื่องที่ก่อหนี้อยู่ ช่วยได้เมื่อเขาเปิดหนี้ทั้งหมดและเริ่มแก้แล้ว",
       "เจ้าหนี้หยุดตาม และเขาได้หายใจ",
       "เงินก้อนนี้มักไม่ได้คืน และถ้าต้นเหตุยังอยู่ หนี้ก้อนใหม่จะมา",
-      "ถ้าเป็นหนี้พนัน การจ่ายให้หมดทำให้เล่นต่อได้ง่ายขึ้น เรื่องเลิกพนันโทร 1323",
+      f"ถ้าเป็นหนี้พนัน การจ่ายให้หมดทำให้เล่นต่อได้ง่ายขึ้น เรื่องเลิกพนันโทร {MENTAL_TH}",
       "จ่ายตรงให้เจ้าหนี้ ไม่ผ่านมือเขา และจ่ายเป็นงวดตามที่เขาทำได้จริง"),
      ("Not the whole sum while what caused the debt is still going on. Help once they've shown every debt and begun to change.",
       "The lender stops calling and they can breathe.",
       "You probably won't get the money back, and if the cause remains, new debt will follow.",
-      "With gambling debt, clearing it all makes it easier to keep playing. In Thailand, 1323 helps people stop.",
+      f"With gambling debt, clearing it all makes it easier to keep playing. In Thailand, {MENTAL_TH} helps people stop.",
       "Pay the lender directly, not through them, and in steps tied to what they actually do.")),
 
     ("lend_thing",
@@ -1034,6 +1035,20 @@ KINDS = (
       "You lose income and work benefits, and a gap makes it harder to return.",
       "Staying home is work without days off. You need someone to take turns.",
       "Ask for shorter hours or home working first, and live on the reduced income for two months as a test.")),
+
+    ("fx",
+     r"(?:แลก|ซื้อ|เก็บ|ถือ)(?:เงิน)?(?:ดอลลาร์|ดอลล่าร์|เยน|ยูโร|หยวน|ปอนด์|เงินตรา|เงินต่างประเทศ)",
+     r"(?:buy|hold|exchange|convert)\b[^\n?]{0,20}\b(?:dollars?|euros?|yen|pounds?|currency|currencies)\b",
+     ("แลกได้ ถ้ามีวันใช้เงินสกุลนั้นจริง เช่น เรียนหรือเที่ยว ถ้าแลกเพื่อเก็งกำไร ยังไม่ควร เพราะไม่มีใครรู้ว่าค่าเงินไปทางไหน",
+      "ล็อกค่าใช้จ่ายที่ต้องจ่ายเป็นเงินต่างประเทศได้",
+      "ถ้าบาทแข็งกลับ คุณขาดทุน และเสียส่วนต่างราคาซื้อกับขายทั้งขาไปขากลับ",
+      "ข่าวว่าบาทอ่อนแปลว่าราคาแพงขึ้นไปแล้ว ไม่ได้แปลว่าจะอ่อนต่อ",
+      "แบ่งแลกเป็นหลายรอบจนถึงวันที่ใช้ และเทียบราคาซื้อขายอย่างน้อยสามร้าน"),
+     ("Yes, if you have a real date to spend that currency, like study or travel. As a bet, not yet: nobody knows which way it goes.",
+      "You fix the cost of something you must pay in that currency.",
+      "If it swings back you lose money, and you pay the buy-sell gap both ways.",
+      "News that a currency fell means it already moved, not that it will keep moving.",
+      "Split it into several rounds up to the date you need it, and compare three rates.")),
 
     ("replace_expert",
      r"(?:ให้|ใช้|เชื่อ|ถาม)\s?(?:ai|เอไอ|แชทบอท|chatgpt|แชทจีพีที|กูเกิล|google|อินเทอร์เน็ต|เน็ต)[^\n]{0,40}แทน(?:การ)?(?:ไป)?(?:หา|พบ|ถาม)?(?:หมอ|แพทย์|ทนาย|เภสัช|วิศวกร|นักบัญชี|ช่าง)",
