@@ -1,4 +1,4 @@
-"""ตรามงกุฎแบบเครื่องประดับ (static/brand/crest-jewel*.svg) — เจ้าของโปรเจกต์เลือกเก็บเป็นตราใหม่ไว้ก่อน ยังไม่ใช้บนหน้าเว็บ
+"""ตรามงกุฎแบบเครื่องประดับ (static/brand/crest-jewel*.svg) — เจ้าของโปรเจกต์เลือกรุ่นสามแทนรุ่นแรก ยังไม่ใช้บนหน้าเว็บ
 เทสต์นี้กันไม่ให้สเปกที่เจ้าของโปรเจกต์สั่งหลุด: เวกเตอร์ล้วน สมมาตร keyline ไม่มีเบลอบนตัวมงกุฎ หน้าปัด 72+12 ขีด และชื่ออยู่บนแกนกลาง"""
 import re
 import xml.etree.ElementTree as ET
@@ -21,7 +21,7 @@ def test_both_files_are_safe_pure_vector():
         ids = set(re.findall(r'id="(\w+)"', svg))
         used = set(re.findall(r"url\(#(\w+)\)", svg)) | set(re.findall(r'href="#(\w+)"', svg))
         assert used <= ids, used - ids
-    assert len(MARK) < 20000 and len(LOCK) < 30000
+    assert len(MARK) < 30000 and len(LOCK) < 40000            # รุ่นสามละเอียดขึ้น แต่ยังเบา
 
 
 def test_crown_is_mirrored_on_one_axis_and_keylined():
@@ -60,3 +60,19 @@ def test_name_sits_centred_on_the_beam_axis():
     assert len(glyphs) == 10                                    # K I N G D I A D E M (ช่องว่างไม่มีเส้น)
     xs = [float(x) for d in glyphs for x in re.findall(r"[ML]\s*(-?[\d.]+)", d)]
     assert abs((min(xs) + max(xs)) / 2 - 256) < 3               # กึ่งกลางชื่ออยู่บนแกนเดียวกับลำแสง
+
+
+def test_orbit_ring_ends_meet_on_both_sides():
+    """วงโคจรรุ่นสามเคยปลายขวาไม่บรรจบ: ทุกเส้นโค้งต้องเริ่มและจบที่ระดับเดียวกัน"""
+    arcs = re.findall(r'd="M(\d+) (\d+) A236 50 0 0 0 (\d+) (\d+)"', MARK)
+    assert len(arcs) >= 4                                       # หน้า 3 เส้น + หลัง 1 เส้น
+    for x1, y1, x2, y2 in arcs:
+        assert y1 == y2 == "292" and {x1, x2} == {"20", "492"}
+
+
+def test_v3_jewellery_details_stay_symmetric():
+    assert 'id="BAND"' in MARK or "M204 364" in MARK              # แถบทองใต้มงกุฎ
+    for x in ("229", "283"):                                     # ไพลินสองเม็ดบนแถบ อยู่ห่างแกนเท่ากัน
+        assert f'cx="{x}"' in MARK
+    assert (229 + 283) / 2 == 256
+    assert 'cx="202"' in MARK and 'cx="310"' in MARK            # มุกปิดปลายแถบ ซ้ายขวาเท่ากัน
