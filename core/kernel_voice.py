@@ -3203,6 +3203,9 @@ def _mother_baby_first(text, a: dict) -> dict:
 _COND_FIRST = ("swallowed", "overdose", "warning", "someone", "online_grooming", "sexual_abuse", "scam", "kp_money_mule")
 _COND_AHEAD = ("basic", "housing")
 _KP_SCAM = {"kp_parcel_sms_en", "kp_money_mule"}
+# กฎกว้างของ danger_talk/danger_frames: บอกได้แค่ว่าเป็นกลโกง ไม่บอกว่าแบบไหน (กฎใน conditions บอกแบบได้ จึงไม่อยู่ในนี้)
+_SCAM_GENERAL = frozenset({"bill_link", "asks_code", "fake_support", "asks_secret", "asks_access", "lets_them_in", "online_money", "pay_to_receive",
+                           "fake_office", "gift_card_boss", "paid_vanished", "pay_first_ask", "new_shop_cheap"})
 
 
 def _with_conditions(text, a: dict) -> dict:
@@ -3218,7 +3221,7 @@ def _with_conditions(text, a: dict) -> dict:
         if h.topic in ("overdose", "swallowed") and urgent_have:      # ของเดิมจับเรื่องด่วนได้แล้ว คำตอบเฉพาะทางของเดิมดีกว่า
             risk = max(risk, h.risk)
             continue
-        if h.topic == "scam" and scam_known:
+        if h.topic == "scam" and scam_known and h.rule in _SCAM_GENERAL:
             risk = max(risk, h.risk)
             continue
         if h.topic in _COND_FIRST:
