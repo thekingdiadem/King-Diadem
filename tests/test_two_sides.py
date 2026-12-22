@@ -119,6 +119,39 @@ def test_no_answer_that_looks_complete_but_misses_the_question(text):
     assert not re.match(r"(?:สรุป|Bottom line): ", compose(text))
 
 
+# ── เรื่องข้างกันต้องไม่ได้การ์ดของกัน ───────────────────────────────────────────
+@pytest.mark.parametrize("text,key", [
+    ("ซื้อรถมือสองดีไหม", "used_car"), ("ซื้อรถเก่ามาซ่อมใช้ดีไหม", "used_car"), ("ซื้อมอไซค์มือสองดีไหม", "used_car"), ("ซื้อรถ EV มือสองคุ้มไหม", "used_car"),
+    ("ออกรถป้ายแดงดีไหม", "car"), ("ซ่อมรถคันเก่าต่อหรือซื้อใหม่ดี", "car"), ("ซื้อรถไฟฟ้าดีไหม", "ev"),
+    ("ซื้อบ้านมือสองดีไหม", "used_house"), ("เช่าต่อหรือซื้อบ้านดี", "house"), ("กู้เงินซื้อบ้านดีไหม", "house"),
+    ("ซื้อไอโฟนมือสองดีไหม", "used_thing"), ("ซื้อมือถือใหม่ดีไหม", "buy_thing"),
+    ("ลาออกไปเรียนต่อดีไหม", "quit_to_study"), ("เรียนต่อโทดีไหม", "study"), ("ลาออกไปปลูกทุเรียนดีไหม", "quit_job"), ("ลาออกไปเปิดร้านดีไหม", "quit_to_start"),
+    ("ยืมเงินเพื่อนดีไหม", "borrow_friend"), ("ให้เพื่อนยืมเงินดีไหม", "lend"), ("กู้เงินให้เพื่อนดีไหม", "borrow_for_other"),
+    ("รวมหนี้ดีไหม", "refinance"), ("กู้นอกระบบมาจ่ายหนี้บัตรดีไหม", "borrow"),
+    ("ขายที่ดินไปเปิดคาเฟ่ดีไหม", "sell_to_start"), ("ขายที่ดินใช้หนี้ดีไหม", "sell_for_debt"), ("หุ้นกับเพื่อนเปิดร้านดีไหม", "partner"),
+    ("ซื้อหุ้นดีไหม", "invest_volatile"), ("ย้ายโรงเรียนลูกดีไหม", "kids_school"),
+    ("should i buy a used car", "used_car"), ("should i buy a new car", "car"), ("should i quit my job to go back to school", "quit_to_study"),
+    ("should i borrow money from my mom", "borrow_friend"), ("should i lend my friend money", "lend"), ("should i open a cafe with my friend", "partner")])
+def test_neighbouring_topics_get_their_own_answer(text, key):
+    """รอบแรก "ซื้อรถมือสอง" ได้คำตอบรถใหม่ (ค่างวด มูลค่าลดวันแรก) ไม่มีคำว่าให้ช่างตรวจเลย"""
+    assert ts.find(text)["key"] == key and ts.missing(compose(text)) == []
+
+
+@pytest.mark.parametrize("text", ["ซื้อหุ้นกู้ดีไหม", "ซื้อประกันรถดีไหม", "ให้ลูกเรียนพิเศษดีไหม", "ลาออกจากมหาลัยดีไหม", "ลาออกจากกลุ่มไลน์ดีไหม", "เช่ารถแทนซื้อดีไหม",
+                                  "ขายรถมือสองดีไหม", "ผ่อนบ้านหมดก่อนหรือลงทุนก่อนดี", "ซื้ออาหารแมวยี่ห้อนี้ดีไหม", "เปิดบริษัทหรือทำในนามบุคคลดี",
+                                  "ซื้อหมวกกันน็อกมือสองดีไหม", "ซื้อคาร์ซีทมือสองให้ลูกดีไหม", "ซื้อยางรถมือสองดีไหม",
+                                  "should i buy car insurance", "should i get the car washed", "should i buy a used car seat"])
+def test_a_neighbour_without_a_card_gets_no_card(text):
+    """ของที่เกี่ยวกับความปลอดภัย (หมวก คาร์ซีท ยาง) ห้ามตอบว่า "ซื้อได้ถ้าลองแล้ว" เพราะรอยร้าวมองไม่เห็น"""
+    assert ts.find(text) is None and not re.match(r"(?:สรุป|Bottom line): ", compose(text))
+
+
+def test_used_car_and_quitting_to_study_say_what_matters():
+    car, study = compose("ซื้อรถมือสองดีไหม"), compose("ลาออกไปเรียนต่อดีไหม")
+    assert all(w in car for w in ("ช่าง", "ชนหนัก", "ไฟแนนซ์")) and "มูลค่าลดตั้งแต่วันแรก" not in car
+    assert all(w in study for w in ("วุฒิ", "ค่าเรียน", "เงินเดือนที่หายไป"))
+
+
 @pytest.mark.parametrize("text", ["จะไปบำบัดจิตกับนักจิตวิทยา ดีไหม", "ควรแจ้งตำรวจไหม", "ควรเชื่อไหม", "เลิกบุหรี่ดีไหม", "should i trust it",
                                   "should i go to therapy", "should i quit smoking", "how often should I test the CO alarm"])
 def test_getting_help_is_never_weighed_as_pros_and_cons(text):

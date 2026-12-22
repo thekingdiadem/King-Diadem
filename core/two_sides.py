@@ -99,7 +99,7 @@ def shape(text: str) -> dict | None:
     return _match(str(text or ""), _SHAPES)
 
 
-_CAPITAL = {"quit_to_start", "start_business", "second_branch", "long_lease", "invest_volatile", "invest_steady"}
+_CAPITAL = {"quit_to_start", "start_business", "partner", "second_branch", "long_lease", "invest_volatile", "invest_steady"}
 
 
 def _money(text: str, key: str = "") -> tuple[str, str]:
