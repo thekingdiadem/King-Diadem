@@ -2673,6 +2673,12 @@ def _run_kernel(request: Request, data: dict):
     return result
 
 
+def _sides_off_topics() -> tuple:
+    """หัวข้อด่วนที่คำตอบสองด้าน (core/two_sides.py) ห้ามแตะ — ชุดเดียวกับ kernel_voice"""
+    from core.kernel_voice import _URGENT_TOPICS
+    return _URGENT_TOPICS
+
+
 def _run_kernel_impl(data: dict, user_input: str, email: str):
     # route มาจาก client — ไม่ใช่ชื่อเส้นทางจริง (เช่น dict/list) เคยทำ /run ล่ม 500 ที่ _route_bias
     route   = data.get("route") if data.get("route") in _VALID_ROUTES else "general"
@@ -3400,6 +3406,16 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
                 effective += "\n\n" + _nh
         except Exception:
             pass
+        # "ทำดีไหม" (core/two_sides.py): บอก AI ให้ชี้ขาด + ดี + เสียที่ชัด + สิ่งที่คนมองข้าม ไม่ว่าโมเดลไหน
+        # จังหวะการพิมพ์ทั้งแชท (core/user_rhythm.py): คนพิมพ์สั้นได้คำตอบสั้น — ดูแค่ความยาว ไม่เก็บ ไม่จับเวลา
+        try:
+            from core.two_sides import llm_hint as _ts_hint
+            from core.user_rhythm import llm_hint as _ur_hint
+            for _h in (_ts_hint(user_input, k_assess, _sides_off_topics()), _ur_hint(user_input, history)):
+                if _h:
+                    effective += "\n\n" + _h
+        except Exception as e:
+            print(f"⚠ two_sides hint: {type(e).__name__}")
     # ภาษาของผู้ใช้ (ดูจากข้อความดิบ — prompt ที่ต่อแล้วมีบริบทภาษาไทยปน) ให้ LLM ตอบภาษาเดียวกัน
     if detect_lang:
         u_lang = prompt_lang(user_input) if prompt_lang else detect_lang(user_input)
@@ -3543,6 +3559,12 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
                 result["ai_response"] = _ph_carry_w(result["ai_response"], *_carry)
             except Exception as e:
                 print(f"⚠ pressure_hold carry reply: {type(e).__name__}")
+        try:                       # คนที่พิมพ์สั้นมาตลอดแชท: คำตอบสองด้านเหลือแค่ 4 บรรทัดหลัก
+            from core.two_sides import fit as _ts_fit
+            from core.user_rhythm import length as _ur_len
+            result["ai_response"] = _ts_fit(result["ai_response"], _ur_len(user_input, history))
+        except Exception as e:
+            print(f"⚠ two_sides fit: {type(e).__name__}")
         _progress.note("options", "decision engine · ตอบจากสมการ ไม่ใช้ AI")
         result.setdefault("pattern", human_state)
         result.setdefault("risk_score", human_state.get("risk_score", 0))
@@ -3598,6 +3620,17 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
                 result["ai_response"] = _rh_guard(user_input, result["ai_response"], k_assess or None)
         except Exception as e:
             print(f"⚠ reply honesty: {type(e).__name__}")
+        # สองด้าน (core/two_sides.py): ตัดคำอวยเปิดหัว แล้วเติมข้อสรุป ข้อดี ข้อเสีย หรือจุดที่มองข้าม ที่ AI ไม่ได้พูด
+        # นับผลรายวันเป็นตัวเลขรวม (ts:ok · ts:patched · ts:missing) ไม่มีข้อความของผู้ใช้
+        if not prior_kind and result.get("route") not in ("crisis", "collapse", "survival"):
+            try:
+                from core.two_sides import guard as _ts_guard
+                if isinstance(result.get("ai_response"), str):
+                    result["ai_response"], _tsr = _ts_guard(user_input, result["ai_response"], k_assess or None, _sides_off_topics())
+                    if _tsr != "skip":
+                        _metric("ts:" + _tsr)
+            except Exception as e:
+                print(f"⚠ two sides: {type(e).__name__}")
 
     # risk ที่แสดง = max(สถานะ, สัญญาณในข้อความ) — สมการเดียวกับ kernel_voice.assess
     try:
