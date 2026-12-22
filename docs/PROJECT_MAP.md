@@ -120,6 +120,8 @@
 | CSP, จำกัดขนาด body, security headers | `core/http_guard.py` |
 | SEO: robots.txt · sitemap.xml · หน้ากฎหมาย | `core/site_pages.py` (`SITEMAP_PAGES`) · หัวข้อค้นหาหน้าแรก 57 ภาษา (รวมอังกฤษ UK · จีนไต้หวัน · ฮ่องกง) + hreflang แยกภูมิภาค `core/seo_langs.py` · เครื่องมือค้นหาเห็นหน้าตามภาษาที่ลิงก์ประกาศ ไม่สลับตามภาษาเครื่อง (`BOT` ใน `static/i18n.js` · `tests/test_seo_crawler_language.py`) · ป้ายแชร์ (canonical · Open Graph · JSON-LD) อยู่ใน `<head>` ของแต่ละหน้าใน `static/` — เพิ่มหน้าสาธารณะใหม่ ให้ใส่ชื่อใน `PUBLIC` ของ `tests/test_seo_every_page.py` |
 | ผลตรวจความปลอดภัยทั้งระบบ (ตารางคะแนน A–I) | `docs/SECURITY_REVIEW.md` + `docs/security/scoreboard.svg` · เทสต์ `tests/test_security_scoreboard.py` |
+| ทนการรุม: คิวข้อความแบ่งตามแรงที่ใช้ · โควตา AI ส่วนที่กันไว้ | `core/fair_share.py` · คิวล็อกอิน `_login_door` และเครื่องที่เคยเข้า `_login_key` ใน `app.py` · ถังน้ำต่อคน `SECURITY/shield.py` · เทสต์ `tests/test_withstand_attacks.py` · ซ้อมผู้โจมตี 1,000 ตัว `scripts/army_drill.py` |
+| แผนรับมือและกู้คืน (โดนรุม · กุญแจหลุด · ข้อมูลหาย · บัญชีโดน) | `docs/KEEP_GOING.md` · ดึงสำเนาฐานข้อมูลบนคลาวด์ `DATABASE/backup.py` |
 | 2FA (TOTP) | `core/totp.py` + route `/api/2fa*` ใน `app.py` |
 | สิทธิ์แอดมิน | `core/admin_access.py` + `static/admin_security.html` |
 | บันทึกการตัดสินใจแบบร้อย hash | `core/audit_log.py` |

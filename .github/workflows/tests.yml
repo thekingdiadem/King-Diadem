@@ -5,6 +5,10 @@ on:
   push:
   pull_request:
 
+# กุญแจของงานนี้อ่านได้อย่างเดียว — ไลบรารีที่ถูกฝังของร้ายก็เขียนอะไรกลับเข้า repo ไม่ได้
+permissions:
+  contents: read
+
 concurrency:
   group: tests-${{ github.ref }}
   cancel-in-progress: true

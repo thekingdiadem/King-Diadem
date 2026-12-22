@@ -12,6 +12,9 @@ on:
         description: "จำนวนคำถาม (เรียก AI จริง มีค่าใช้จ่าย)"
         default: "60"
 
+permissions:
+  contents: read
+
 concurrency:
   group: ai-stability
   cancel-in-progress: false
@@ -37,9 +40,10 @@ jobs:
       - name: วัดคำตอบ AI
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          N: ${{ github.event.inputs.n || '60' }}      # ผ่าน env เสมอ เป็นข้อมูล ไม่ใช่ส่วนหนึ่งของคำสั่ง
         run: |
           [ -f ai-stability.json ] && mv ai-stability.json prev.json || true
-          python scripts/eval_ai.py --n "${{ github.event.inputs.n || '60' }}" --prev prev.json --out ai-stability.json --strict
+          python scripts/eval_ai.py --n "$N" --prev prev.json --out ai-stability.json --strict
       - name: เก็บรายงานไว้เทียบรอบหน้า
         if: always() && hashFiles('ai-stability.json') != ''
         uses: actions/cache/save@v4

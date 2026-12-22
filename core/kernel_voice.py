@@ -2872,6 +2872,7 @@ _RUN = re.compile(r"(.{1,40}?)\1{4,}", re.S)   # ท่อนซ้ำยาว�
 # compose ชั้นต่างๆ (มิจฉาชีพ · ความสมเหตุสมผล · ทางสุดท้าย ฯลฯ) เรียก assess ข้อความเดิมซ้ำ 4 ครั้ง ครั้งละ ~6 ms
 # ชุดกวาด CI (3 หมื่นข้อความ) จึงเกิน 30 นาทีจนถูกยกเลิก · จำเฉพาะในหนึ่ง compose แล้วทิ้ง
 # (ไม่จำข้ามข้อความ/ข้ามเทสต์ — เทสต์ที่ monkeypatch ค่าไม่เจอผลเก่าค้าง) · คืนสำเนาเสมอ ผู้เรียกแก้ผลได้ไม่กระทบกัน
+import contextlib as _ctx
 import copy as _copy
 import threading as _threading
 _MEMO = _threading.local()
@@ -2887,6 +2888,17 @@ def _memo_start() -> bool:
 def _memo_stop(owner: bool) -> None:
     if owner:
         _MEMO.d = None
+
+
+@_ctx.contextmanager
+def one_request():
+    """จำผล assess ตลอดหนึ่งคำขอ — /run หนึ่งครั้งประเมินข้อความเดิมซ้ำ 8 รอบจากคนละชั้น ข้อความยาวจึงกิน CPU 8 เท่า
+    จบคำขอแล้วทิ้งทันที ไม่มีข้อความค้างในหน่วยความจำ"""
+    owner = _memo_start()
+    try:
+        yield
+    finally:
+        _memo_stop(owner)
 
 
 def assess(text: str, pattern: dict | None = None) -> dict:
