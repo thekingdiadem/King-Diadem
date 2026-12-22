@@ -4,7 +4,7 @@
 เทสต์นี้กันไม่ให้หน้าไหนกลับไปเป็นบ้านแยกอีก:
   1. ทุกหน้าสาธารณะโหลด kd_nav.js
   2. ทุกลิงก์ในเมนูมีหน้าจริง (ไม่พาไปหน้า 404)
-  3. ทุกหน้าใน sitemap อยู่ในเมนู (ถึงได้ใน 2 แตะ)
+  3. ทุกหน้าใน sitemap อยู่ในเมนู (หน้าที่ขึ้นมาก่อนถึงใน 2 แตะ ที่เหลือ 3 แตะ · tests/test_calm_menu.py)
 อ่านไฟล์ตรงๆ ไม่ต้องเปิดเซิร์ฟเวอร์ — รันได้เร็ว"""
 import re
 from pathlib import Path
@@ -95,7 +95,7 @@ def test_nav_is_csp_safe_and_never_injects_html():
 
 def test_menu_keeps_the_safety_way_out_first():
     # คนที่เปิดเมนูตอนไม่ปลอดภัยต้องเห็นทางออกก่อนอย่างอื่น
-    sos = NAV.index("kdn-sos', t('ไม่ปลอดภัยตอนนี้")
+    sos = NAV.index("kdn-now', t('ไม่ปลอดภัยตอนนี้")
     first_group = NAV.index("GROUPS.forEach")
     assert sos < first_group
 
