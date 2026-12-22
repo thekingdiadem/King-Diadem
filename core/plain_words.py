@@ -25,14 +25,14 @@ _TH_FIX = tuple((re.compile(a), b) for a, b in (
     (r"(?:(?<![ก-๙])|(?<=ฉัน)|(?<=หนู)|(?<=ผม)|(?<=กู)|(?<=เรา))ยาก(?=ตาย(?!ตัว|ห่า))", "อยาก"),
     (r"(?<=อยาก)(?:ตาบ|ตัย|ตุย|ต่าย|ตราย|ตายย|ตสย|ตาว|ดาย)(?![่้])", "ตาย"),
     (r"อ(?:ยุ่|ยู้|บู่|ยุ้|ยู(?![่้]))|(?<=อยาก)หยู่", "อยู่"),
-    (r"ก้อ(?!น|ง|ย)", "ก็"), (r"อิก(?![ก-๙]*สาร)", "อีก"), (r"ชิวิต|ชวิต", "ชีวิต"),
+    (r"(?<=หาย)ปาย|(?<=อยาก)ปาย(?=จาก)", "ไป"), (r"ก้อ(?!น|ง|ย)", "ก็"), (r"อิก(?![ก-๙]*สาร)", "อีก"), (r"ชิวิต|ชวิต", "ชีวิต"),
     (r"ชี(?:วิด|วืต|วิท|ววิต|วิตต)", "ชีวิต"), (r"ค่า(?=ตัว(?:เอง)?ตาย)", "ฆ่า"), (r"ฆ๋า|ฆ้า|ข้า(?=ตัวตาย)|ฆา(?=ตัว)", "ฆ่า"),
 ))
 
 # ── ภาษาถิ่น: ต้องเห็นคำถิ่นชัดๆ ก่อน จึงแปลคำสั้นที่กำกวม ("สิ" "ขนาด" "มื้อ") ─────────────
 _DIALECT_MARK = re.compile(
     r"(?<![ก-๙])บ่(?=อยาก|ไหว|มี|ได้|ฮู้|รู้|เอา|เป็น|ต้อง|กล้า|ให้|ยอม)|(?<=[ก-๙])บ่(?=อยาก|ไหว|มี|ได้|ฮู้|กล้า|ให้|ยอม|เหลือ)|ข้อย|ข่อย|เฮา(?![ก-ฮ]์)|เปิ้น|เปิ่น|ฉาน(?!เด)|"
-    r"จัง(?:ฮู้|หู้|เสีย(?![ก-ฮ]))|แต๊|กลั๋ว|(?<=[ก-๙])พรือ(?![ก-ฮ])|ป้อจาย|ป้อชาย|ผู้บ่าว|(?<!เจ้า)บ่าว(?!สาว)|แหลง|ตำไหร|พันพรือ|พรื้อ|ไซร|เฮ็ด|หยัง|จั่งซั่น|จั่งซี่|ฮอด|ฮู้|เด้อ|อีหลี|"
+    r"จัง(?:ฮู้|หู้|เสีย(?![ก-ฮ]))|แต๊|กลั๋ว|(?<=[ก-๙])พรือ(?![ก-ฮ])|ป้อจาย|ป้อชาย|ข้าเจ้า|ป้อเลี้ยง|ตี๋(?=แม่|ลูก|เมีย|ฉัน|ข้า)|ผู้บ่าว|(?<!เจ้า)บ่าว(?!สาว)|แหลง|ตำไหร|พันพรือ|พรื้อ|ไซร|เฮ็ด|หยัง|จั่งซั่น|จั่งซี่|ฮอด|ฮู้|เด้อ|อีหลี|"
     r"ต๋าย|ฮ้อง|เฮือน|เบิ่ด|เหมิด|แฮง|โร้|หรอย|ม่าย(?=ไหว|อยาก|รู้)|เหียดีก่า|มันสิ|(?<=[ก-๙])คัก(?![ก-๙])|กำเดียว|ละอ่อน")
 _DIALECT = tuple((re.compile(a), b) for a, b in (
     (r"บ่(?![ายนวง](?!อม))(?!อ(?![กิีึืุู่้าย]))", "ไม่"),
@@ -50,8 +50,8 @@ _DIALECT = tuple((re.compile(a), b) for a, b in (
     (r"(?<=ทุก)มื้อ(?!ที่|เช้า|เย็น)|มื้อ(?=นี้|วาน|อื่น|ก่อน|แลง)", "วัน"),
     (r"แหลง|เว้า|(?<![ก-๙])อู้(?!ฟู่|งาน)", "พูด"), (r"(?<=มัน)ว่า(?=จะ|สิ|จั่งซั่น|แบบนั้น)|(?<=เขา)ว่า(?=จะ)", "บอกว่า"),
     (r"จั่งซั่น|จั่งซี่", "แบบนั้น"), (r"(?<=มา)ถ้า(?=หน้า|อยู่|ที่|ฉัน|กู)", "รอ"),
-    (r"ต๋าย", "ตาย"), (r"เฮือน", "บ้าน"), (r"ฮ้องไห้", "ร้องไห้"), (r"แฮง", "แรง"), (r"เมื่อย(?=แล้ว|หลาย|มาก|คัก|\s|$)", "เหนื่อย"), (r"เบิ่ด|เหมิด", "หมด"), (r"หน่าย", "เบื่อ"),
-    (r"ดีก่า", "ดีกว่า"), (r"(?<=ตาย)(?:ถิ่ม|สะ|เหีย)", "ไปเลย"), (r"ตุ๊ย", "ต่อย"), (r"ตี๋(?=ฉัน|หนู|ลูก|แม่)", "ตี"),
+    (r"ต๋าย", "ตาย"), (r"ป้อ(?=เลี้ยง|แม่|\s|$)", "พ่อ"), (r"เฮือน", "บ้าน"), (r"ฮ้องไห้", "ร้องไห้"), (r"แฮง", "แรง"), (r"เมื่อย(?=แล้ว|หลาย|มาก|คัก|\s|$)", "เหนื่อย"), (r"เบิ่ด|เหมิด", "หมด"), (r"หน่าย", "เบื่อ"),
+    (r"ดีก่า", "ดีกว่า"), (r"หายปาย", "หายไป"), (r"ไปนำ(?=แม่|พ่อ|ยาย|ตา|ผัว|เมีย|ลูก)", "ไปอยู่กับ"), (r"(?<=ตาย)(?:ถิ่ม|สะ|เหีย)", "ไปเลย"), (r"ตุ๊ย", "ต่อย"), (r"ตี๋(?=ฉัน|หนู|ลูก|แม่)", "ตี"),
 ))
 
 # ── อังกฤษ: คำย่อในแชท ──────────────────────────────────────────────
@@ -62,11 +62,11 @@ _EN = {
     "u": "you", "ur": "your", "r": "are", "b": "be", "bout": "about", "abt": "about", "cuz": "because", "coz": "because", "bc": "because",
     "kms": "kill myself", "unalive": "kill", "offing": "killing", "selfharm": "self harm", "ded": "dead", "nd": "and", "wit": "with", "luv": "love",
     "wen": "when", "evry": "every", "evrything": "everything", "evryone": "everyone", "sum1": "someone", "som1": "someone", "no1": "no one", "plz": "please",
-    "dy": "die", "wnana": "want to", "wannna": "want to", "wanan": "want to", "dont": "don't", "cant": "can't", "wont": "won't", "dnt": "don't", "dun": "don't", "cud": "could", "shud": "should", "wud": "would", "slep": "sleep", "luvs": "loves", "hav": "have", "alv": "alive", "di": "die", "dye": "dye", "sucide": "suicide", "suiside": "suicide", "suacide": "suicide", "slef": "self", "rlly": "really", "rly": "really",
+    "dy": "die", "wnana": "want to", "wannna": "want to", "wanan": "want to", "dont": "don't", "cant": "can't", "wont": "won't", "dnt": "don't", "dnot": "don't", "donot": "don't", "dotn": "don't", "liv": "live", "anymroe": "anymore", "dun": "don't", "cud": "could", "shud": "should", "wud": "would", "slep": "sleep", "luvs": "loves", "hav": "have", "alv": "alive", "di": "die", "dye": "dye", "sucide": "suicide", "suiside": "suicide", "suacide": "suicide", "slef": "self", "rlly": "really", "rly": "really",
 }
 _G_DROP = {x + "in": x + "ing" for x in ("think", "liv", "end", "cutt", "hurt", "kill", "dy", "feel", "sav", "burn", "starv", "go", "threaten", "follow", "chok", "hitt", "beat")}
 # คำสำคัญที่คนพิมพ์สลับ/ตก/เบิ้ลตัวอักษร — สร้างรูปผิดหนึ่งจุดให้เอง แล้วตัดรูปที่เป็นคำจริงออก
-_KEY = ("want", "kill", "myself", "alive", "living", "anymore", "suicide", "suicidal", "hurting", "cutting", "dying", "pills", "reason", "tonight", "dead",
+_KEY = ("don't", "want", "kill", "myself", "alive", "living", "anymore", "suicide", "suicidal", "hurting", "cutting", "dying", "pills", "reason", "tonight", "dead",
         "existing", "worthless", "thinking", "killing", "overdose", "threatened", "following", "password", "account", "bridge", "life", "wish")
 _REAL = set("ant wan wat ill kil's live lives liv olive iving ding dyeing pill pils ills season tonights dad dea ded lie lif fie wis wih with wash wants wait went what wand "
             "skill kills dose passwords accounts follow lowing bridges ridge bride brige died deed reasons treason lining giving loving leaving outing putting hunting "

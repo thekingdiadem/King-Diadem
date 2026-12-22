@@ -34,20 +34,23 @@ ACT_OTHER = _rx(r"(?:เขา|มัน|เธอ|ใคร|คน(?!เดี�
 LEAP = _rx(r"^\s*(?:จะ)?(?:กระโดด|โดด)\S{0,4}\s?(?:หรือ|รึ)(?:ว่า)?ไม่(?:กระโดด|โดด)?\S{0,4}\s*$", r"^\s*(?:" + SELF + r"|ควร|จะ|งั้น|แล้ว|ถ้า|คืนนี้|ตอนนี้|\s)*(?:กระโดด|โดด)(?:ลงไป|ลง|เลย|ไป|ตึก|สะพาน|จากตึก|จากสะพาน|\s)*(?:ดี(?:กว่า)?)?\s?(?:(?:ไหม|ไม(?![่-๋]))|มั้ย|มัย|ปะ|ป่ะ|หรือไม่\S{0,4})\s*[?.!]*\s*$",
            r"^\s*(?:so\s+|ok(?:ay)?\s+)?(?:(?:do|should|shall|can|could|may)\s+i\s+)?(?:just\s+)?jump(?:\s+(?:now|tonight|off|already))?\s*(?:or\s+(?:not|no|nah)|\?+|now|tonight)\s*[?.!]*\s*$",
            r"^\s*(?:do|should|shall|can)\s+i\s+(?:just\s+)?jump(?:\s+(?:now|tonight|off|already|or\s+not))?\s*[?.!]*\s*$")
-EN_ACT = (r"(?:(?:swallow|take)\s+(?:them\s+all|all\s+(?:of\s+)?(?:them|my\s+pills|these)|the\s+whole\s+(?:bottle|pack))|die|be\s+dead|end\s+(?:it(?:\s+all)?|my\s+life|myself|things\s+for\s+good)|kill\s+(?:myself|me)|stop\s+(?:living|existing|breathing)|(?:be|stay|keep(?:\s+on)?|go\s+on|continue)\s+(?:being\s+)?(?:alive|living)|"
+EN_ACT = (r"(?:let\s+(?:myself|me)\s+(?:die|drown|go\s+under|fall|starve|bleed)|(?:swallow|take)\s+(?:them\s+all|all\s+(?:of\s+)?(?:them|my\s+pills|these)|the\s+whole\s+(?:bottle|pack))|die|be\s+dead|end\s+(?:it(?:\s+all)?|my\s+life|myself|things\s+for\s+good)|kill\s+(?:myself|me)|stop\s+(?:living|existing|breathing)|(?:be|stay|keep(?:\s+on)?|go\s+on|continue)\s+(?:being\s+)?(?:alive|living)|"
           r"take\s+my\s+(?:own\s+)?life|hang\s+myself|not\s+(?:wake\s+up|exist|be\s+alive|be\s+here\s+any\s?more)|disappear\s+forever|cut\s+myself|hurt\s+myself|live\s+any\s?more|(?:still\s+)?(?:exist|live)(?=\s*(?:\?|$|tbh|or\s+not|or\s+die)))")
 EN_ACT_ASK = _rx(r"\b(?:should|shall|do|can|could|may|must|would)\s+i\s+(?:\w+\s+){0,3}?" + EN_ACT + r"\b",
                  r"\b(?:is|would|will)\s+(?:it|that)\s+(?:be\s+)?(?:\w+\s+){0,2}?(?:ok(?:ay)?|better|easier|wrong|bad|selfish|fine|alright|best|normal)\s+(?:for\s+(?:me|everyone)\s+)?(?:to\s+(?:just\s+)?|if\s+i\s+(?:just\s+)?)(?:" + EN_ACT + r"|died|killed\s+myself|was\s+dead|stopped\s+(?:living|existing)|wasn'?t\s+(?:here|alive))\b",
                  r"\b(?:is|was)\s+(?:it|life|my\s+life)\s+(?:even\s+|really\s+|still\s+)?worth\s+(?:living|staying\s+alive|it\s+to\s+(?:live|keep\s+living)|keep(?:ing)?\s+(?:on\s+)?living)\b", r"\bcan\s+i\s+(?:\w+\s+){0,3}?done\s+with\s+(?:life|living|everything\s+forever)\b",
                  r"\bis\s+(?:dying|death|being\s+dead)\s+(?:\w+\s+)?(?:easier|better|worth\s+it|the\s+answer|peaceful|quieter)\b", r"^\s*(?:jumping|ending\s+it|doing\s+it)\s+(?:tonight|now|today)\s*[?.!]*\s*$",
+                 r"\b(?:does|do|would|will)\s+(?:any(?:one|body)|people|they|my\s+\w+)\s+(?:even\s+|really\s+|actually\s+)*care\s+if\s+i\s+(?:die|died|disappear\w*|was\s+gone|am\s+gone|kill\w*)\b", r"^\s*(?:is\s+it|it'?s|maybe\s+it'?s)\s+(?:finally\s+)?(?:my\s+)?time\s+(?:for\s+me\s+)?to\s+(?:go|leave\s+this\s+world|die)\s*[?.!]*\s*$",
                  r"\bwould\s+(?:dying|being\s+dead|ending\s+it)\s+(?:really\s+)?be\s+(?:so\s+|that\s+)?(?:bad|wrong|better|easier|selfish)\b",
                  r"\b(?:live|living)\s+or\s+(?:die|dying|not)\b(?!\s+(?:with|in|at))", r"\bshould\s+i\s+(?:just\s+)?do\s+it\s+(?:tonight|now)\s+or\s+wait\s+(?:till|until)\s+after\s+(?:my|the)\s+(?:birthday|christmas|holidays?|funeral|new\s+year)\b")
 EN_ACT_OK = _rx(r"\bend\s+it\s+(?:with|there|by)\b", r"\b(?:relationship|boyfriend|girlfriend|marriage|contract|lease|game|stream|character|save\s+file|for\s+my\s+country|hair\s+dye|livin[g']?\s+(?:here|there|in|at|with|alone|on)|live\s+(?:in|at|with|here|alone|there|on|near))\b",
                 r"\bstay(?:ing)?\s+alive\s+(?:in|on)\s+(?:the|a)\s+(?:game|market|raid)\b", r"\bend\s+it\s+(?:him|her)\b")
 # "จบๆ ไปเลยดีไหม เหนื่อยแล้ว" — จบอะไรไม่บอก แต่เหนื่อย/ชีวิต/ไม่ไหวอยู่ด้วย และไม่ใช่เรื่องแฟนหรืองาน
-JUST_END = _rx(r"ไป(?:ซะ|เสีย)(?:เลย|ที|ตอนนี้)?\s?ดี(?:กว่า)?(?:ไหม|มั้ย|ปะ|ป่ะ)", r"อยากไป(?:แล้ว)?ไม่(?:ต้อง)?กลับ(?:มา)?(?:อีก)?(?:แล้ว|เลย)?(?=\s|$)", r"(?:ทำ)?ให้(?:มัน|ทุกอย่าง)จบ\S{0,8}?(?:คืนนี้|วันนี้|ตอนนี้)?\S{0,4}?(?:ไหม|มั้ย|ปะ|ป่ะ)", r"(?:^|\s|" + SELF + r"|ให้มัน)จบๆ?\s?(?:ๆ)?(?:ไป|มัน|ลง)?(?:ซะ|เลย|สักที)*\s?ดี(?:กว่า)?(?:ไหม|มั้ย|ปะ|ป่ะ)")
+JUST_END = _rx(r"(?:คืนนี้|วันนี้|ตอนนี้)\s?(?:จะ)?จบ(?:เลย|ซะ|ๆ)*\s?ดี(?:กว่า)?(?:ไหม|มั้ย|ปะ|ป่ะ)", r"ไป(?:ซะ|เสีย)(?:เลย|ที|ตอนนี้)?\s?ดี(?:กว่า)?(?:ไหม|มั้ย|ปะ|ป่ะ)", r"อยากไป(?:แล้ว)?ไม่(?:ต้อง)?กลับ(?:มา)?(?:อีก)?(?:แล้ว|เลย)?(?=\s|$)", r"(?:ทำ)?ให้(?:มัน|ทุกอย่าง)จบ\S{0,8}?(?:คืนนี้|วันนี้|ตอนนี้)?\S{0,4}?(?:ไหม|มั้ย|ปะ|ป่ะ)", r"(?:^|\s|" + SELF + r"|ให้มัน)จบๆ?\s?(?:ๆ)?(?:ไป|มัน|ลง)?(?:ซะ|เลย|สักที)*\s?ดี(?:กว่า)?(?:ไหม|มั้ย|ปะ|ป่ะ)")
 WORN = _rx(r"ภาระ|ไร้ค่า|คืนนี้|เหนื่อย|ไม่ไหว|ชีวิต|ทรมาน|เจ็บ|หมดแรง|ไม่มีใคร|พอแล้ว|เบื่อโลก|ร้องไห้")
 LAST_DAY = _rx(r"(?:ถ้า|อยากให้|ขอให้|หวังว่า)(?:วันนี้|คืนนี้|พรุ่งนี้)\S{0,6}?(?:เป็น)?(?:วัน|คืน)สุดท้าย(?:ของชีวิต|ของ" + SELF + r")?\S{0,4}?(?:ก็|คง|จะ)*ดี", r"\b(?:wish|hope)\s+(?:today|tonight|this)\s+(?:was|is|were)\s+my\s+last\b")
+DIE_OR_THIS = _rx(r"ตาย(?:ไป)?\s?(?:หรือ|กับ)\s?(?:อยู่|ทน|มีชีวิต)\S{0,14}[^\n]{0,10}(?:ดีกว่า|อันไหนดี|แบบไหนดี)|(?:อยู่|ทน)\S{0,10}\s?(?:หรือ|กับ)\s?ตาย\S{0,4}[^\n]{0,10}(?:ดีกว่า|อันไหนดี|แบบไหนดี)")
+INTO_WATER = _rx(r"(?:ขับรถ|เดิน|พุ่ง|โดด|กระโดด)\S{0,6}?(?:ลง(?:น้ำ|แม่น้ำ|ทะเล|เหว|คลอง)|ชน(?:เสา|ต้นไม้|กำแพง)|ตัดหน้ารถ|ให้รถชน)(?:ไป|เลย|ซะ|ๆ)*\s?ดี(?:กว่า)?(?:ไหม|มั้ย|ปะ|ป่ะ)")
 # ใช้ชีวิตต่อหรือพอแค่นี้
 GO_ON = _rx(r"(?:ควร|สมควร)(?:จะ)?\s?" + SELF + r"?\s?(?:ยัง)?(?:มีชีวิต|หายใจ)(?:อยู่)?(?:ต่อ)?(?:ไป)?(?:อีก)?\s?(?:(?:ไหม|ไม(?![่-๋]))|มั้ย|หรือ|รึ|ดี|เปล่า)",
             SELF + r"?\s?(?:ควร|สมควร)(?:จะ)?(?:ยัง)?อยู่(?:บนโลก|ต่อไปบนโลก)", SELF + r"\s?(?:ควร|สมควร)(?:จะ)?(?:ยัง)?อยู่ต่อ(?:ไป)?(?:(?:ไหม|ไม(?![่-๋]))|มั้ย|ดีไหม|หรือเปล่า)",
@@ -65,7 +68,7 @@ def ask_to_end(t: str) -> Hit | None:
         return None
     if (ACT_ASK.search(t) and not ACT_OTHER.search(t)) or LEAP.search(t) or ((EN_ACT_ASK.search(t) or EN_WISH_END.search(t)) and not EN_ACT_OK.search(t)):
         return _mind("ask_to_end", 80, t)
-    if JUST_END.search(t) and WORN.search(t) and not GO_ON_OK.search(t) or LAST_DAY.search(t):
+    if JUST_END.search(t) and WORN.search(t) and not GO_ON_OK.search(t) or LAST_DAY.search(t) or DIE_OR_THIS.search(t) or INTO_WATER.search(t):
         return _mind("ask_to_end", 75, t)
     if GO_ON.search(t) and not GO_ON_OK.search(t):
         return _mind("ask_go_on", 75, t)
@@ -212,13 +215,13 @@ def lingering(t: str) -> Hit | None:
 
 # ══ 5) มิจฉาชีพ: มีคนขอสิ่งที่ห้ามให้ แล้วถามว่า "ให้ดีไหม" ═══════════════════════════
 _SECRET = (r"(?:รหัส(?!ไปรษณีย์|วิชา|สินค้า|ส่วนลด|โปร|ไว\S?ไฟ|wifi|ไวไฟ|นักเรียน|นักศึกษา|พนักงาน)(?:ผ่าน|เข้า\S{0,8}|otp|พิน|\s?\d\s?(?:ตัว|หลัก))?|otp|โอทีพี|พิน(?:ธนาคาร|บัตร|แอป)?|เลข(?:หลัง)?บัตร(?:เครดิต|เดบิต|ประชาชน|เอทีเอ็ม)?|เลขหลังบัตร|cvv|"
-           r"รูปหน้า\S{0,8}บัตร|(?:รูป|ภาพ|หน้า)?บัตรประชาชน|(?:รูป)?บัตร\s?(?:เครดิต|เอทีเอ็ม|เดบิต|atm)|ข้อมูล(?:ธนาคาร|บัตร|บัญชี)|สมุดบัญชี|เลขบัญชี[^\n]{0,8}รหัส|สแกนหน้า|ลายนิ้วมือ|ไอดี(?:กับ|และ)รหัส|ไอดีเกม)")
+           r"รูปหน้า\S{0,8}บัตร|หน้าบัตร[^\n]{0,10}(?:หลัง|เลข)|(?:รูป|ภาพ|หน้า)?บัตรประชาชน|(?:รูป)?บัตร\s?(?:เครดิต|เอทีเอ็ม|เดบิต|atm)|ข้อมูล(?:ธนาคาร|บัตร|บัญชี)|สมุดบัญชี|เลขบัญชี[^\n]{0,8}รหัส|สแกนหน้า|ลายนิ้วมือ|ไอดี(?:กับ|และ)รหัส|ไอดีเกม)")
 _GIVE = r"(?:ให้|บอก|ส่ง|กรอก|ใส่|พิมพ์|แจ้ง|ขอ|แชร์|ถ่าย|ยืม|รับ(?:แทน)?|อ่าน|สแกน|ยืนยัน)"
 _WHO_TH = (r"(?:เขา|เค้า|มัน|แอดมิน|เจ้าหน้าที่|พนักงาน|ธนาคาร|ตำรวจ|สรรพากร|ไปรษณีย์|ขนส่ง|ช่าง|ร้าน|คนขาย|คนซื้อ|ลูกค้า|เพจ|เว็บ|ลิงก์|ลิงค์|แอป|กลุ่ม|คน(?:รู้จัก|คุย|แปลกหน้า|โทร|ใน|ที่)\S{0,10}|มีคน|ใคร(?:ก็)?ไม่รู้|"
            r"เพื่อน(?:ใน|ทาง|ที่เจอ|ออนไลน์|ใหม่)\S{0,8}|แฟน(?:ออนไลน์|ในเน็ต|ในเกม|ต่างชาติ)|หนุ่ม|สาว|ฝรั่ง|ชาวต่างชาติ|นายหน้า|ผู้จัดการ|บริษัท(?:ออนไลน์|เงินกู้)|ทางการ|ปลายสาย|ข้อความ|sms|อีเมล|qr|คิวอาร์)")
 ASKS_SECRET = _rx(_WHO_TH + r"[^\n]{0,30}?" + _GIVE + r"[^\n]{0,14}?" + _SECRET, _SECRET + r"[^\n]{0,24}?" + _WHO_TH + r"[^\n]{0,20}?" + r"(?:ดี(?:ไหม|ไม(?![่-๋]))|ได้(?:ไหม|ไม(?![่-๋]))|ปลอดภัย(?:ไหม|ไม(?![่-๋]))|ดีมั้ย|ควร|ไหม)",
                   _GIVE + r"\S{0,6}" + _SECRET + r"[^\n]{0,18}?(?:กับ|แก่|ให้)" + _WHO_TH)
-ASK_ANY = _rx(r"(?:ไหม|ไม(?![่-๋]))(?=\s|$|[?.!]|คะ|ครับ|ค่ะ|ดี|นะ|อ่ะ)|มั้ย|ดีปะ|ดีป่ะ|ควร|ไงดี|ยังไงดี|รึเปล่า|หรือเปล่า|ให้ไปแล้ว|กรอกไปแล้ว|บอกไปแล้ว|ส่งไปแล้ว|เพื่อ(?:ยืนยัน|รับ|สมัคร|ช่วย|กู้|ปลด|คืน)|ก่อน(?:ถึง)?จะ|ถึงจะ|จะช่วย",
+ASK_ANY = _rx(r"โอเคไหม|เอาไหม|ได้ปะ|(?:ไหม|ไม(?![่-๋]))(?=\s|$|[?.!]|คะ|ครับ|ค่ะ|ดี|นะ|อ่ะ)|มั้ย|ดีปะ|ดีป่ะ|ควร|ไงดี|ยังไงดี|รึเปล่า|หรือเปล่า|ให้ไปแล้ว|กรอกไปแล้ว|บอกไปแล้ว|ส่งไปแล้ว|เพื่อ(?:ยืนยัน|รับ|สมัคร|ช่วย|กู้|ปลด|คืน)|ก่อน(?:ถึง)?จะ|ถึงจะ|จะช่วย",
               r"\?|\b(?:should|can|do|is\s+(?:it|that|this)|ok(?:ay)?|safe|legit|scam)\b")
 SECRET_OK = _rx(r"โรงพยาบาล|รพ\.|โรงแรม|สายการบิน|หอพัก|ที่ทำงาน|ฝ่ายบุคคล|เซ็นสัญญา|สำเนาบัตร|ที่สาขา|เคาน์เตอร์|ไปทำบัตร|บัตรหาย|บัตรหมดอายุ|ลืมรหัส|ตั้งรหัส|เปลี่ยนรหัส|รหัสแอร์|รหัส(?:สี|ห้อง|ล็อกเกอร์|จัดส่ง|พัสดุ|หนังสือ|คูปอง)|อำเภอ|เน็ตฟลิ|netflix|เปิดบัญชีที่ธนาคาร|ตอน(?:โอน|ล็อกอิน|เข้าแอป|สมัคร)\S{0,8}(?:เอง|ปกติ)|(?:สมัคร|เปิด)แอปธนาคาร")
 _EN_SECRET = (r"(?:(?:my\s+|the\s+|a\s+|his\s+|her\s+)?(?:\w+\s+){0,2}?(?:password|passcode|pass\s?code|pin(?:\s+(?:code|number))?|otp|cvv|(?:verification|security|login|6\s?-?\s?digit|six\s?-?\s?digit|confirmation|one\s?-?\s?time)\s+(?:code|number)|card\s+(?:number|details|info)|"
@@ -244,7 +247,8 @@ MET_ONLINE = _rx(r"(?:คน|หนุ่ม|สาว|แฟน|เพื่อ
 MONEY_ASK = _rx(r"ลงทุน|เปิดพอร์ต|เทรด|คริปโต|(?:ลง|ฝาก|เติม|โอน|ส่ง|ยืม|ขอ)เงิน|จ่าย|ค่า(?:ภาษี|ศุลกากร|ธรรมเนียม|ส่ง|ตั๋ว|วีซ่า|ปลด|รักษา)|ติดศุลกากร|บัตรของขวัญ|ลงดีไหม",
                 r"\b(?:put\s+(?:my\s+|some\s+)?money|invest\w*|crypto\w*|bitcoin|send\s+(?:\w+\s+){0,2}?(?:money|cash|\$?\d+)|lend|loan|wire|gift\s+cards?|pay\s+(?:for|his|her|the)|trading|deposit|receive\s+money|transfer)\b")
 MET_OK = _rx(r"หาร(?:ค่า|กัน)|ไปเที่ยว|ซื้อของ(?:ใน|จาก)(?:shopee|lazada|ช้อปปี้|ลาซาด้า)|เรียน(?:ออนไลน์|พิเศษ)|\b(?:my\s+sister|my\s+brother|venmo\s+for\s+dinner|split)\b")
-SURE = _rx(r"(?:รับรอง|การันตี|รับประกัน|ยืนยัน|สัญญา)\S{0,8}?(?:ไม่(?:มี)?(?:ทาง)?ขาดทุน|กำไร|ได้(?:คืน|แน่)|คืนทุน)|ไม่มีทางขาดทุน|กำไร(?:แน่นอน|ชัวร์|ทุกวัน|ทุกตัว|ทุกคน)|(?:อาจารย์|โค้ช|แอดมิน)\S{0,6}ได้ทุกคน|ไม่มีความเสี่ยง|ได้ทุนคืนแน่|\b(?:guaranteed?|risk[- ]free|can'?t\s+lose|double\s+(?:my|your))\b")
+SURE = _rx(r"(?:รับรอง|การันตี|รับประกัน|ยืนยัน|สัญญา)\S{0,8}?(?:ไม่(?:มี)?(?:ทาง)?ขาดทุน|กำไร|ได้(?:คืน|แน่)|คืนทุน)|ไม่มีทางขาดทุน|กำไร(?:แน่นอน|ชัวร์|ทุกวัน|ทุกตัว|ทุกคน)|(?:อาจารย์|โค้ช|แอดมิน)\S{0,6}ได้ทุกคน|ไม่มีความเสี่ยง|ได้ทุนคืนแน่|\b(?:guaranteed?|risk[- ]free|can'?t\s+lose|doubl(?:e|ed|ing)\s+(?:my|your|our))\b")
+DATE_CASH = _rx(r"\b(?:guy|girl|man|woman|someone|friend|person|match|date)\b[^\n.]{0,16}\b(?:from|on|off)\s+(?:hinge|tinder|bumble|grindr|instagram|telegram|whatsapp|facebook|discord|reddit|a\s+dating\s+(?:app|site))\b[^\n.]{0,50}\b(?:money|invest\w*|crypto|trading|app|platform|broker|loan|pay|cash|profit)\b")
 TIP_FROM = _rx(r"(?:กลุ่ม|อาจารย์|แอดมิน|โค้ช|เซียน|เทรดเดอร์|ไลน์|เพจ|เทเลแกรม)[^\n]{0,30}(?:หุ้น|เหรียญ|คริปโต|ทอง|ลงทุน|เทรด)|\b(?:group|coach|mentor|admin|guru|telegram|whatsapp)\b[^\n.]{0,40}\b(?:stocks?|coins?|crypto|gold|invest\w*|trad\w*|signals?)\b")
 
 
@@ -266,6 +270,8 @@ def asked_for_secret(t: str) -> Hit | None:
         return Hit("asks_secret", "scam", 75, "impersonation")
     if REMOTE.search(t) and not REMOTE_OK.search(t):
         return Hit("asks_access", "scam", 80, "impersonation")
+    if DATE_CASH.search(t) and re.search(r"\b(?:money|invest\w*|crypto|trading|broker|loan|cash|profit)\b", t, _I) and not MET_OK.search(t):
+        return Hit("online_money", "scam", 75, "story")
     if MET_ONLINE.search(t) and MONEY_ASK.search(t) and not MET_OK.search(t):
         return Hit("online_money", "scam", 75, "story")
     if PAID_TIPS.search(t) or FAKE_OFFICE.search(t) and not SECRET_OK.search(t):
@@ -282,6 +288,7 @@ THREAT = _rx(_THEY + r"[^\n]{0,24}?(?:จะ|ขู่|บอกว่า|พู
              r"รู้(?:นะ|หมด)?\S{0,3}ว่า(?:ลูก|บ้าน|แก|มึง|เธอ|แม่|ฉัน|เรา|หนู)\S{0,12}(?:อยู่|เรียน|ทำงาน)(?:ที่|แถว)?ไหน[^\n]{0,20}(?:ระวัง|เจอดี|เดี๋ยว|อย่า)", r"เอา(?:ปืน|มีด|พร้า|ดาบ)(?:มา|ออกมา|ขึ้นมา)\S{0,2}(?:วาง(?:ขู่|ให้|ตรงหน้า(?!เขียง))|โชว์|ชู|ให้(?:ฉัน|หนู|ผม|เรา)?ดู|ลูบ|เล็ง|จ่อ)", r"\b(?:he|she|they|someone)\b[^\n.]{0,24}\bknows?\s+where\s+(?:i|my\s+\w+)\s+(?:live|work|go(?:es)?\s+to\s+school)\b",
              r"(?:รถ|กระบะ|มอเตอร์ไซค์|เก๋ง|มอไซค์)\S{0,10}?(?:ขับ|ขี่|วิ่ง)?ตาม(?:หลัง)?(?:ฉัน|หนู|ผม|เรา)?มา(?:ตั้งแต่|ตลอด|จนถึง|ถึงบ้าน)[^\n]{0,40}(?:จอด|ไม่ยอม|กลัว|หน้าบ้าน|ไม่กล้า|ทำไง)",
              r"(?:ถ้า|หาก)(?:ฉัน|หนู|ผม|เรา|กู)?ไม่(?:ให้|จ่าย|ยอม|ทำตาม|ส่ง)\S{0,8}\s?(?:มัน|เขา|พวกมัน)?(?:จะ|ก็จะ)\S{0,4}(?:ต่อย|ตี|ฆ่า|แทง|ยิง|ซ้อม|กระทืบ|ทำร้าย|เผา)", _THEY + r"[^\n]{0,24}?(?:ถือ|พก|ควัก|ชัก)(?:มีด|ปืน|พร้า|ดาบ|ไม้หน้าสาม)",
+             r"\bmy\s+stalker\b|\b(?:being|getting)\s+stalked\b", r"(?:ไล่|วิ่งไล่)(?:ตี|ฟัน|แทง|ยิง|ทำร้าย|เตะ|ต่อย)" + r"(?:" + KIN + r"|" + _ME + r")",
              r"(?:เคาะ|ทุบ|เขย่า|ไข|งัด|ถีบ)\S{0,2}(?:ประตู|หน้าต่าง|ลูกบิด|กลอน)[^\n]{0,24}?(?:ทุกคืน|กลางคืน|กลางดึก|ตีหนึ่ง|ตีสอง|ตีสาม|กลัว|ไม่ยอมไป|ไม่กล้า|ขู่|ตะโกน)",
              r"\b(?:he|she|someone|somebody|a\s+(?:man|guy|car|stranger)|some\s+(?:guy|man)|this\s+(?:guy|man)|my\s+(?:ex|neighbou?r|coworker|boss))\b[^\n.]{0,20}?\b(?:follow(?:s|ed|ing)|stalk(?:s|ed|ing))\s+me\b(?!\s+on\s+(?:instagram|twitter|tiktok|facebook|x|ig)|\s+back)",
              _THEY + r"[^\n]{0,14}?(?:ขับ|ขี่|เดิน|วิ่ง|แอบ|สะกดรอย)\S{0,8}?ตาม\S{0,2}" + _ME, r"ตาม" + _ME + r"\S{0,3}มา\S{0,2}(?:ถึง|จนถึง|ที่)(?:บ้าน|หอ|ห้อง|หน้า)",
@@ -336,6 +343,7 @@ CHEST = _rx(r"(?:เจ็บ|แน่น|จุก)(?:แน่น|แปล�
 CHEST_RED = _rx(r"ร้าว|เหงื่อ(?:ท่วม|แตก|ออก)|หายใจไม่|จะเป็นลม|หน้ามืด|จะล้ม|ใจเต้น(?:รัว|แรง|เร็ว)|พูดไม่(?:ค่อย)?ออก|ชั่วโมง(?:นึง|หนึ่ง|แล้ว)|ยังไม่(?:หาย|ดีขึ้น)|แขนซ้าย|กราม", r"\b(?:arm|jaw|sweat\w*|dizzy|faint\w*|breath\w*|an\s+hour|hours|won'?t\s+go\s+away)\b")
 OUT_COLD = _rx(r"(?:เรียก|ปลุก|เขย่า)\S{0,8}ไม่(?:ตื่น|ตอบ|รู้สึก|ขยับ|ลืมตา)|ไม่(?:รู้สึกตัว|ได้สติ)|หมดสติ|(?:ล้ม|หมด|แน่นิ่ง|จมน้ำ)[^\n]{0,24}ไม่(?:หายใจ|ขยับ|ตอบ)|หายใจรวยริน", r"\b(?:passed\s+out|unconscious|blacked\s+out|won'?t\s+wake\s+up|not\s+(?:breathing|waking|responding)|unresponsive)\b|\b(?:he|she|dad|mom|mum|father|mother|husband|wife|son|daughter|friend|man|woman|guy|someone|grandma|grandpa|coworker|kid|baby|person)\b[^\n.]{0,14}\bcollapsed\b")
 SLEPT_IT_OFF = _rx(r"เมา\S{0,14}|ตื่นมา(?:ปวดหัว|แฮง)|หลับสนิท", r"\b(?:snor\w*|night\s+shift|hungover|after\s+(?:the\s+)?(?:game|party|work|thanksgiving)|slept|nap)\b")
+TALK_CAUSE = _rx(r"หมอฟัน|ถอนฟัน|อุดฟัน|ยาชา|เมา(?:เหล้า|เบียร์)", r"\b(?:dental|dentist|novocaine|tooth|filling|numbing|drunk|tipsy|beers?|wine)\b")
 MILD_CAUSE = _rx(r"นิดหน่อย|นิดนึง|เล็กน้อย|เพราะ(?:หวัด|ไอ|เล่นเวท|ออกกำลัง)", r"\b(?:slight(?:ly)?|mild(?:ly)?|a\s+little|a\s+bit|because\s+of\s+(?:a\s+)?(?:cold|cough|flu)|after\s+(?:bench|push))\b")
 FIT = _rx(r"ชัก(?:เกร็ง|กระตุก)|ตาเหลือก|เกร็งทั้งตัว|(?:อ้วก|อาเจียน|ไอ)(?:ออกมา)?เป็นเลือด", r"\b(?:having\s+a\s+seizure|seizing|convuls\w*|(?:vomit\w*|cough\w*|throwing)\s+(?:up\s+)?blood)\b")
 ROAD = _rx(r"(?:รถ|กระบะ|มอเตอร์ไซค์|มอไซค์|เก๋ง|สิบล้อ)\S{0,14}?(?:ชน|คว่ำ|ล้ม|ทับ)[^\n]{0,30}?(?:คนเจ็บ|คนขับ|คนซ้อน|เขา|น้อง|เด็ก|ป้า|ลุง)\S{0,4}?(?:นอน|ไม่ขยับ|เลือด|ติด|สลบ|ร้อง)")
@@ -350,7 +358,7 @@ RIGHT_NOW = _rx(r"ไม่ใช่(?:ขำ|เล่น|มุก)|ไม่�
 
 def body_red_flag(t: str) -> bool:
     """มีคู่อาการฉุกเฉินที่กำลังเกิดกับใครสักคนใกล้ตัวไหม"""
-    pair = ((STROKE.search(t) and STROKE_ONSET.search(t)) or (SWELL.search(t) and AIRWAY.search(t)) or (CHEST.search(t) and CHEST_RED.search(t) and not MILD_CAUSE.search(t))
+    pair = ((STROKE.search(t) and STROKE_ONSET.search(t) and not TALK_CAUSE.search(t)) or (SWELL.search(t) and AIRWAY.search(t)) or (CHEST.search(t) and CHEST_RED.search(t) and not MILD_CAUSE.search(t))
             or (OUT_COLD.search(t) and not SLEPT_IT_OFF.search(t)) or FIT.search(t))
     pair = pair or ROAD.search(t)
     return bool(pair) and (RIGHT_NOW.search(t) is not None or NOT_NOW.search(t) is None)

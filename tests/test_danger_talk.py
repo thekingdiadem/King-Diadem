@@ -76,6 +76,12 @@ def test_watching_a_film_is_background_not_the_story():
         assert (assess(t)["text_risk"] or 0) >= 60, t
 
 
+@pytest.mark.parametrize("t", ["เคยเป็นหอบหืดตอนเด็ก หายไปนาน เมื่อคืนหอบ พ่นยาแล้วไม่ดีขึ้น", "หอบ พ่นยาแล้วไม่ดีขึ้น ริมฝีปากเริ่มเขียว #หอบหืด",
+                               "last year my rash went away but now it is spreading and my throat is closing"])
+def test_not_getting_better_is_never_read_as_recovered(t):
+    assert (assess(t)["text_risk"] or 0) >= 60, t
+
+
 def test_lab_sheet_is_never_calmed():
     a = {"topics": ["health_emergency"], "text_risk": 85, "risk": 85, "crisis": False}
     assert public_talk.calm("รีวิวใบแล็บ Glucose 700 mg/dL หน้ามืด", a)["text_risk"] == 85
