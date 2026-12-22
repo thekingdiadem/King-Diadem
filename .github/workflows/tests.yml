@@ -6,6 +6,10 @@ on:
   pull_request:
   workflow_call:        # self-check.yml เรียกชุดเดียวกันนี้ทุกคืน
 
+# กุญแจของงานนี้อ่านได้อย่างเดียว — ไลบรารีที่ถูกฝังของร้ายก็เขียนอะไรกลับเข้า repo ไม่ได้
+permissions:
+  contents: read
+
 # แยกกลุ่มตามชื่อ workflow — รอบกลางคืนกับรอบ push จะไม่ยกเลิกกันเอง
 concurrency:
   group: tests-${{ github.workflow }}-${{ github.ref }}

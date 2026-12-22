@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import os
 import re
+import threading
 from functools import lru_cache
 
 LEXICON = os.path.join(os.path.dirname(os.path.abspath(__file__)), "frames_lexicon.tsv")
@@ -211,13 +212,21 @@ def lexicon() -> dict:
     return {c: {lg: re.compile("|".join(ps), re.I) for lg, ps in by.items()} for c, by in raw.items()}
 
 
+_SEEN = threading.local()      # ผลของ (แนวคิด, ประโยค) ระหว่างตรวจข้อความเดียว — กฎ 112 ข้อถามแนวคิดซ้ำกันหลายรอบ
+
+
 def _spans(concept: str, sentence: str) -> dict:
-    """{ภาษา: [(เริ่ม, จบ)]} ของแนวคิดนี้ในประโยค"""
+    """{ภาษา: [(เริ่ม, จบ)]} ของแนวคิดนี้ในประโยค (คืนชุดเดิมได้ — ผู้เรียกห้ามแก้ค่าข้างใน)"""
+    seen = getattr(_SEEN, "d", None)
+    if seen is not None and (concept, sentence) in seen:
+        return seen[(concept, sentence)]
     out = {}
     for lg, rx in lexicon().get(concept, {}).items():
         hits = [m.span() for m in rx.finditer(sentence) if m.end() > m.start()]
         if hits:
             out[lg] = hits
+    if seen is not None:
+        seen[(concept, sentence)] = out
     return out
 
 
@@ -275,12 +284,20 @@ _KANA = re.compile(r"[\u3040-\u30ff]")
 def _blocked(concept: str, sentence: str) -> bool:
     """ตัวกันเตือนเกินในประโยคนี้ — ประโยคญี่ปุ่น (มีคานะ) ไม่ใช้คำจีน: "作業員" ไม่ใช่ "作业" (การบ้าน)"""
     found = _spans(concept, sentence)
-    if _KANA.search(sentence):
-        found.pop("zh", None)
+    if "zh" in found and _KANA.search(sentence):
+        return len(found) > 1
     return bool(found)
 
 
 def frames(text) -> list:
+    _SEEN.d = {}
+    try:
+        return _frames(text)
+    finally:
+        _SEEN.d = None
+
+
+def _frames(text) -> list:
     """เหตุอันตรายที่ประกอบได้ครบในประโยคใดประโยคหนึ่ง → [(ชนิด, หัวข้อ)] ไม่ซ้ำ เรียงตาม FRAMES"""
     t = _central_thai(str(text or ""))
     if not t.strip():
