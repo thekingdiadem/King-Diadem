@@ -32,6 +32,7 @@ from typing import Optional
 from core.fair_share import waiting as _waiting
 from core.llm_provider_policy import gemini_chain, gemini_model
 from core.hotlines import EMS_TH, MENTAL_TH  # เบอร์ช่วยเหลือ: แก้ที่ core/hotlines.py ที่เดียว
+from core import second_eye
 # มี AI ก็ดี ไม่มีก็ต้องตอบได้: ไม่มีไลบรารี google-genai → GeminiLLM สร้างไม่ได้
 # ทั้งระบบจะใช้ core/kernel_voice (คำตอบจากสมการ) แทน แทนที่ import ทั้งโมดูลจะล้ม
 try:
@@ -1145,6 +1146,11 @@ _tls = threading.local()
 
 def reset_fallback_flag():
     _tls.fallback = False
+    _tls.seen = None
+
+def last_seen():
+    """ชนิดเรื่องที่ AI เห็นในคำตอบล่าสุดของ thread นี้ (core/second_eye.py) — None = ไม่ได้บอก"""
+    return getattr(_tls, "seen", None)
 
 def used_fallback() -> bool:
     return bool(getattr(_tls, "fallback", False))
@@ -1174,7 +1180,7 @@ def _msg(role: str, text: str):
     (.role / .parts[0].text) เพื่อให้ผู้ให้บริการรายอื่นใช้ governance ชุดเดียวกันได้โดยไม่ต้องลงไลบรารี Gemini"""
     # ซ่อนข้อมูลลับที่จุดเดียวที่ทุกข้อความต้องผ่าน — เดิมซ่อนแค่ใน _build_contents
     # ทาง generate() (สภา 6 เสียง · DecisionEngine) สร้างข้อความเองจึงหลุดไปได้
-    text = scrub_secrets(text, record=True)
+    text = second_eye.plain_brackets(scrub_secrets(text, record=True))
     if types is not None:
         return types.Content(role=role, parts=[types.Part.from_text(text=text)])
     from types import SimpleNamespace
@@ -1505,8 +1511,12 @@ class GeminiLLM:
     def _gcall(self, system: str, contents: list, **kw) -> str:
         """เรียก LLM พร้อมกฎบริบทภายใน + ภาษาของผู้ใช้ แล้วตัดความคิดและบริบทภายในที่หลุดออกมา"""
         extra = getattr(_tls, "lang_directive", "")
-        full = system + INTERNAL_RULE + extra
-        return scrub_internal(strip_notes(salvage_answer(strip_reasoning(stop_parrot(self._call(full, contents, **kw), full)))))
+        full = system + INTERNAL_RULE + second_eye.RULE + extra
+        # ป้ายของ AI (core/second_eye.py) ออกตรงนี้ก่อนชั้นอื่นทั้งหมด — ไม่มีทางไปถึงหน้าจอ เสียงอ่าน หรือประวัติ
+        raw = self._call(full, contents, **kw)
+        raw, seen = second_eye.take(raw, [c.parts[0].text for c in contents if c.parts])
+        _tls.seen = None if used_fallback() else seen
+        return second_eye.scrub(scrub_internal(strip_notes(salvage_answer(strip_reasoning(stop_parrot(raw, full))))))
 
     def generate_with_governance(
         self,
@@ -1615,8 +1625,8 @@ class GeminiLLM:
         sys = system_prompt or LYLA_SYSTEM
         contents = [_msg("user", prompt)]
         # ทางนี้ (สภา / DecisionEngine) เดิมไม่ผ่านตัวตัดความคิด — แผนภาษาอังกฤษของโมเดลหลุดถึงผู้ใช้ได้
-        return scrub_internal(strip_notes(salvage_answer(strip_reasoning(stop_parrot(
-            self._call(sys, contents, temperature=temperature, max_tokens=max_tokens), sys)))))
+        return second_eye.scrub(scrub_internal(strip_notes(salvage_answer(strip_reasoning(stop_parrot(
+            self._call(sys, contents, temperature=temperature, max_tokens=max_tokens), sys))))))
 
 
 # ══════════════════════════════════════════════════════════════════

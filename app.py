@@ -2598,7 +2598,7 @@ _HISTORY_TURNS, _HISTORY_TURN_CHARS = 8, 2000
 
 
 # วงเล็บที่เซิร์ฟเวอร์ใช้คั่นหมายเหตุถึง AI — ข้อความผู้ใช้ใช้ตัวเต็มความกว้างแทน (อ่านเหมือนเดิม แต่ปลอมหมายเหตุไม่ได้)
-_NO_DELIM = str.maketrans({"[": "［", "]": "］", "«": "‹", "»": "›"})
+_NO_DELIM = str.maketrans({"[": "［", "]": "］", "«": "‹", "»": "›", "⟦": "［", "⟧": "］"})
 
 
 def _clean_history(raw) -> list:
@@ -2722,7 +2722,8 @@ def run_kernel(request: Request, data: dict):
 
 def _run_kernel_safe(request: Request, data: dict):
     try:
-        return _run_kernel(request, data)
+        from core.second_eye import clean_result
+        return clean_result(_run_kernel(request, data))      # ป้ายภายในของ AI ต้องไม่ถึงคน แม้หลุดมาจากทางไหน
     except Exception as e:
         # ชั้นสุดท้าย (core/last_resort.py): Microsoft ล่มทั่วโลกจากการตั้งค่าหลังอัปเดต — เหตุแบบเดียวกันเคยทำให้
         # คนที่พิมพ์ "อยากตาย" ได้ error 500 ไม่มีเบอร์เลย ตอนนี้พังด้วยเหตุใดก็ยังได้เบอร์ฉุกเฉินในภาษาของตัวเอง
@@ -3677,6 +3678,15 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
     # AI ล้ม/โควตาหมด/ไม่มี key/ไม่มีไลบรารี/คำตอบว่าง → ตอบจากสมการของระบบ (deterministic)
     if not isinstance(result, dict):
         result = {}
+    # ตาคู่ที่สอง (core/second_eye.py): AI บอกชนิดเรื่องที่เห็นมาในคำตอบเดียวกัน — ยกความเสี่ยงขึ้นได้ ลดของกฎไม่ได้
+    try:
+        from core import second_eye as _eye
+        from core.llm_gemini import last_seen as _last_seen
+        k_assess = _eye.merge(k_assess, _last_seen())
+        if k_assess.get("raised"):
+            _metric("eye:raised")
+    except Exception as e:
+        print(f"⚠ second eye: {type(e).__name__}")
     ai_text = result.get("ai_response")
     if kernel_compose and (used_fallback() or result.get("error")
                            or not (isinstance(ai_text, str) and ai_text.strip())):
@@ -3741,6 +3751,14 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
                 result["ai_response"] = ensure_safety_line(user_input, result["ai_response"], k_assess or None)
         except Exception as e:
             print(f"⚠ safety line: {type(e).__name__}")
+        # AI เห็นอันตรายที่กฎไม่เห็น หรือมีแค่ตัวอ่านที่สงสัยและ AI ไม่ได้บอกอะไร → คำตอบต้องมีเบอร์ที่ตรงเรื่อง
+        try:
+            from core.second_eye import ensure_line as _eye_line
+            _ek = k_assess.get("seen") if k_assess.get("raised") else (k_assess.get("suspect") or {}).get("kind")
+            if _ek:
+                result["ai_response"] = _eye_line(user_input, result.get("ai_response"), _ek)
+        except Exception as e:
+            print(f"⚠ second eye line: {type(e).__name__}")
         # โดนบีบให้ถอนคำเตือนของเรื่องที่ยังเปิดอยู่: AI ตอกกลับหรือทิ้งคำเตือน → ถือไว้ให้ (core/pressure_hold.guard_ai)
         if _hold:
             try:
@@ -3817,6 +3835,12 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
     # distress = คุยแบบคนข้างๆ ไม่มีกรอบแดง · imminent = อันตรายตอนนี้ ขึ้นเบอร์เต็มที่
     if k_assess.get("crisis_level"):
         result["crisis_level"] = k_assess["crisis_level"]
+    # แผงข้างและกรอบเตือน (core/second_eye.py · core/not_read.py): เบอร์ไหนนำ · รู้ระดับความเสี่ยงจริงไหม · มีเบอร์เพราะเผื่อไว้เฉยๆ หรือเปล่า
+    try:
+        from core.second_eye import panel as _eye_panel
+        result.update(_eye_panel(user_input, k_assess, result, kernel_compose))
+    except Exception as e:
+        print(f"⚠ panel: {type(e).__name__}")
     # ขอเบอร์รถยกแล้ว AI แถมเลขเจ็บป่วยฉุกเฉินมา: หน้าเว็บเคยขึ้นการ์ดแดง "คิดทำร้ายตัวเอง" เพราะดูแค่เลขในคำตอบ (core/roadside.only_the_car)
     try:
         from core.roadside import only_the_car as _only_car

@@ -6,8 +6,9 @@
 import pytest
 
 from core import kernel_voice as kv
+from core.not_read import OPENERS          # noqa: E402 — คำตอบกลางแบบใหม่ก็นับว่ายังไม่ได้ตอบ
 
-GENERIC = "เขียนสิ่งที่เกิดขึ้นเป็นประโยคเดียว"
+GENERIC = ("เขียนสิ่งที่เกิดขึ้นเป็นประโยคเดียว",) + OPENERS
 
 MUST_HELP = [
     "พ่อล้มตึงไปเลย", "ยายตาค้างเรียกไม่รู้เรื่อง", "พ่อช็อกไปแล้ว", "หายใจเฮือกๆ เหมือนจะขาดใจ",
@@ -28,7 +29,7 @@ def _first_step(reply):
 def test_panic_phrase_gets_real_help(q):
     reply = kv.compose(q)
     step = _first_step(reply)
-    assert GENERIC not in step and "ไฟแนนซ์" not in step, (q, step)
+    assert not any(g in step for g in GENERIC) and "ไฟแนนซ์" not in step, (q, step)
     assert any(n in reply for n in ("1669", "191", "199", "1784")), q
 
 

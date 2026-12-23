@@ -17,6 +17,8 @@ import time
 
 from fastapi.responses import JSONResponse, StreamingResponse
 
+from core.second_eye import scrub
+
 HEADERS = {"Cache-Control": "no-cache, no-transform", "Connection": "keep-alive", "X-Accel-Buffering": "no"}
 KEEPALIVE_S = 15.0
 CHUNK = 24          # ตัวอักษรต่อชิ้น — เล็กพอให้ดูเหมือนกำลังพิมพ์ ใหญ่พอไม่ให้เฟรมเยอะเกิน
@@ -65,7 +67,7 @@ def _events(work, rid):
         seen = max(seen, len(stages))
         d = _progress.take_draft(rid) if rid else None
         if d:                                       # ขั้น 2: คำตอบจากสมการ (ตรวจแล้ว) ขึ้นก่อน AI ตอบเสร็จ
-            yield frame("draft", {"t": d})
+            yield frame("draft", {"t": scrub(d)})
             last = time.monotonic()
         if time.monotonic() - last >= KEEPALIVE_S:     # เงียบนาน proxy อาจตัดสาย — ส่งบรรทัดว่างแบบคอมเมนต์
             yield ": keepalive\n\n"
@@ -80,7 +82,7 @@ def _events(work, rid):
         yield frame("error", {**body, "status": status})
         yield frame("done", {"ok": False})
         return
-    text = str(res.get("ai_response") or "")
+    text = scrub(str(res.get("ai_response") or ""))      # ตัดป้ายภายในก่อนหั่นเป็นชิ้น — หั่นแล้วป้ายจะขาดครึ่งและจับไม่ได้
     for part in chunks(text):
         yield frame("token", {"t": part})
     meta = {k: v for k, v in res.items() if k != "ai_response"}

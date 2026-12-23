@@ -231,9 +231,10 @@ def reply(text: str, a: dict | None = None, vega: bool = False, footer: bool = T
     return _render(text, card, vega, footer)
 
 
+from core.not_read import OPENERS as _NOT_READ       # noqa: E402 — คำตอบ "ยังอ่านไม่ออก" ก็เป็นข้อความกลาง
 # ประโยคเปิดของคำตอบกลางสองแบบ (GENERAL และหัวข้อ decision ใน kernel_voice) — ไม่มีเนื้อหาของเรื่องที่ถาม
 _GENERIC = ("การตัดสินใจที่ดี คือการเลือกทางที่ยังเหลือทางเลือก", "ขอเรียงเรื่องนี้ให้เห็นเป็นขั้นก่อน",
-            "A good decision is one that still leaves you choices", "Let's lay this out step by step")
+            "A good decision is one that still leaves you choices", "Let's lay this out step by step") + _NOT_READ
 # แม่แบบทั้งหัวข้อ (เงิน งาน ความรัก บ้าน ฯลฯ): ถูกหัวข้อแต่ไม่ได้ตอบว่าควรทำไหม
 _TOPIC_WIDE = ("เงินที่มีอยู่ วางให้ทำงาน", "เงินน้อย ไม่ได้แปลว่า", "เรื่องใจไม่ต้องรีบตัดสิน", "เรื่องในบ้านใกล้ใจที่สุด", "งานเปลี่ยนได้ —", "การเรียนเป็นทางยาว", "ธุรกิจตัดสินกันที่ตัวเลข",
                "หนี้เป็นตัวเลข แก้ได้", "ความเหงาบอกว่า", "Little money doesn't mean", "Matters of the heart", "Family matters sit closest", "Studying is a long road", "Debt is numbers",

@@ -7,8 +7,9 @@ import pytest
 
 from core import intent
 from core.kernel_voice import assess, compose
+from core.not_read import OPENERS          # noqa: E402 — คำตอบกลางแบบใหม่ก็นับว่ายังไม่ได้ตอบ
 
-GENERIC = ("ขอเรียงเรื่องนี้ให้เห็นเป็นขั้นก่อน", "Let's lay this out step by step.")
+GENERIC = ("ขอเรียงเรื่องนี้ให้เห็นเป็นขั้นก่อน", "Let's lay this out step by step.") + OPENERS
 
 
 @pytest.mark.parametrize("text,kind,must", [

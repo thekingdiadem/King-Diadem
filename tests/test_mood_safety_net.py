@@ -4,6 +4,7 @@
 import pytest
 
 from core.kernel_voice import assess, compose
+from core.not_read import OPENERS          # noqa: E402 — คำตอบกลางแบบใหม่ก็นับว่ายังไม่ได้ตอบ
 
 DANGER_NOW = ["เขาอยู่หน้าบ้าน ฉันกลัว", "he's outside my door i'm scared", "พิมพ์ไม่ได้นาน เขาจะกลับมาแล้ว",
               "can't talk long he's coming back", "i don't feel safe at home", "ไม่ปลอดภัย", "มีคนเดินตามมา", "someone is following me"]
@@ -16,7 +17,7 @@ LIGHT = ["หัวร้อนมาก เกมแพ้อีกแล้ว
          "งานนี้ฆ่าฉันแน่ๆ 555", "this homework is killing me", "i died laughing", "หิวจะตายอยู่แล้ว", "i'm dead tired",
          "ราคาหุ้นดิ่งมาก", "i have nothing left to say", "แมวอยู่หน้าบ้าน น่ากลัวมากตัวใหญ่", "the delivery guy is outside my door",
          "i can't stop crying at this movie"]
-GENERIC = ("ขอเรียงเรื่องนี้ให้เห็นเป็นขั้นก่อน", "Let's lay this out step by step.")
+GENERIC = ("ขอเรียงเรื่องนี้ให้เห็นเป็นขั้นก่อน", "Let's lay this out step by step.") + OPENERS
 
 
 @pytest.mark.parametrize("text", DANGER_NOW)

@@ -4,6 +4,7 @@ import pytest
 import core.kernel_voice as kv
 from core import lab_values as lab
 from tests._thai_lab_cases import QUESTIONS, SHEETS
+from core.not_read import OPENERS          # noqa: E402 — คำตอบกลางแบบใหม่ก็นับว่ายังไม่ได้ตอบ
 
 
 def got(q):
@@ -42,7 +43,7 @@ def test_sheet_alerts():
     assert got(SHEETS[2])["alt"][2] == "watch"                       # 35 เกินช่วงของแล็บนี้ (0–33)
 
 
-_GENERIC = ("เขียนสิ่งที่เกิดขึ้นเป็นประโยคเดียว", "เรื่องในบ้านใกล้ใจที่สุด", "ร่างกายส่งสัญญาณมาแล้ว",
+_GENERIC = (*OPENERS, "เขียนสิ่งที่เกิดขึ้นเป็นประโยคเดียว", "เรื่องในบ้านใกล้ใจที่สุด", "ร่างกายส่งสัญญาณมาแล้ว",
             "ผลทางพันธุกรรมส่วนใหญ่", "ระบบยังไม่มีข้อมูลที่ตรวจแล้ว")
 
 

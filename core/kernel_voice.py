@@ -3661,6 +3661,11 @@ def shown_risk(reply: str) -> int | None:
     return int(m.group(1)) if m else None
 
 
+def _nr_vi(text, a, sign, footer):
+    from core import not_read as _nr
+    return _nr.reply(text, "vi", sign, "\n· Answered from the system's equations — no AI used" if footer else "", a=a)
+
+
 def _compose(text: str, route: str = "general", voice_mode: str = "lyla",
             pattern: dict | None = None, footer: bool = True) -> str:
     """คำตอบเต็มจากสมการ — ไม่มี AI · input เดิม → คำตอบเดิม"""
@@ -4020,7 +4025,7 @@ def _compose(text: str, route: str = "general", voice_mode: str = "lyla",
             from core.world_replies import world_lang, compose_world
             wl = world_lang(text)
             if wl and (lang == "en" or wl != "es"):
-                out = compose_world(wl, "general", status_line(a, wl) or status, sign, footer)
+                out = _nr_vi(text, a, sign, footer) if wl == "vi" else compose_world(wl, "general", status_line(a, wl) or status, sign, footer)
                 if out:
                     return out
         # ไม่เข้าหัวข้อใด — ดูเจตนาก่อนให้คำตอบกลาง ("goodnight" "my mom is not ok" "i want to wake up early")
@@ -4038,12 +4043,16 @@ def _compose(text: str, route: str = "general", voice_mode: str = "lyla",
                 from core.world_replies import world_lang as _wl, compose_world as _cw
                 wl = _wl(text) or ("vi" if script_lang(text) == "vi" else None)
                 if wl and wl not in ("en", "es", "zh", "ja", "ko", "th"):
-                    w = _cw(wl, "general", status_line(a, wl) if wl == "vi" else "", sign, footer)
+                    w = _nr_vi(text, a, sign, footer) if wl == "vi" else _cw(wl, "general", "", sign, footer)
                     if w:
                         return w
             except Exception:
                 pass
-        return compose_intl(lang, a["crisis"], status, sign, footer)
+        if not a["crisis"]:                  # ไม่มีกฎข้อไหนรู้จัก: บอกตรงๆ ว่ายังอ่านไม่ออก (core/not_read.py)
+            from core import not_read as _nr
+            from core.lang_signals import FOOTER as _FT
+            return _nr.reply(text, lang, sign, "\n" + _FT.get(lang, _FT["en"]) if footer else "", a=a)
+        return compose_intl(lang, True, status, sign, footer)
 
     # ── ถามถึงที่มาของระบบ (core/creator_story — ไม่มีชื่อหรือวันเกิดของผู้สร้าง) ──
     if not a["crisis"] and not a["topics"]:
@@ -4196,6 +4205,7 @@ def _compose(text: str, route: str = "general", voice_mode: str = "lyla",
                                      else "แก้ปัญหาได้โดยไม่ต้องฆ่า — และปลอดภัยกับคนในบ้านกว่า"],
                             "paths": an["steps"], "ask": "ตอนนี้ปัญหาหลักคืออะไร — เข้าบ้าน กัดของ หรือเรื่องสุขภาพ?"}, None
 
+    not_read = main is GENERAL                  # ไม่มีกฎข้อไหนรู้จัก: บอกตรงๆ ว่ายังอ่านไม่ออก (core/not_read.py)
     # อ่านคน (core/person_reading.py · MBTI เป็นตำราเล่มแรก): ข้อความนี้ขอข้อมูลแบบไหน ใช้เหตุผลหรือใจ อยากได้ข้อสรุปไหม
     # ปรับแค่ประโยคเปิดและคำถามปิด ขั้นตอนเหมือนเดิม · ไม่ปรับเรื่องด่วน/เสี่ยงสูง และไม่บอกผู้ใช้ว่าอ่านเขาแบบไหน
     if not a["crisis"] and a["text_risk"] < 75 and not (set(a["topics"]) & set(_URGENT_TOPICS)) and voice_mode != "council":
@@ -4259,6 +4269,9 @@ def _compose(text: str, route: str = "general", voice_mode: str = "lyla",
                   + " · ".join(OFFER_FLAG_TH[f] for f in a["offer_flags"])
                   + f" — ความตื่นเต้นเป็นเรื่องปกติ{end} แต่ข้อเสนอแบบนี้ต้องชะลอก่อนตอบ")
     status = status_line(a)
+    if not_read:
+        from core import not_read as _nr
+        return _nr.reply(text, "th", sign, tag, f"{calc_block}{opt_block}{money_line}", a=a)
 
     # ภัยต่อร่างกาย (ภัยพิบัติ · ระเบิด · เจ็บป่วยฉุกเฉิน): คนที่ตกใจอ่านได้แค่ไม่กี่บรรทัดแรก
     # ให้ขั้นที่ช่วยชีวิตขึ้นทันทีหลังประโยคเปิด — บรรทัด "ความเสี่ยงตอนนี้" ย้ายไปไว้หลังขั้นตอน
