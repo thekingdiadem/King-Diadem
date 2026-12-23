@@ -7,6 +7,7 @@ core/roadside.py — รถเสีย: ข้อความแบบไหน
 
 kind(text) → "road" (รถเสียและติดอยู่กลางทาง) | "broken" (รถเสีย ไม่รู้ว่าอยู่ที่ไหน) | None
   ทั้งสองแบบได้ปุ่มอู่ (core/engine_bridge.nearby) · เฉพาะ "road" ที่นับเป็นหัวข้อติดค้าง (stranded)
+buttons(text, history, reply) → ปุ่มแผนที่ที่ต้องอยู่ใต้คำตอบนี้ ("tow" รถยก · "mechanic" อู่) — คำตอบบอกให้กดปุ่ม ปุ่มต้องมีจริง
 only_the_car(text, assess, history) → True เมื่อคุยแค่เรื่องรถจริงๆ หน้าเว็บจึงไม่ขึ้นการ์ดแดงเพราะเห็นแค่เลขเบอร์ในคำตอบ
 guard(text, reply) ตรวจหลัง AI ตอบ: ตัดเบอร์ที่ไม่อยู่ในทะเบียนกับคำรับปากว่าจะหาเบอร์ แล้วเติมปุ่มกับเบอร์จริงถ้าขาด
 
@@ -80,9 +81,42 @@ _OVERHEAT = re.compile(_HOT + r"|หม้อน้ำ|\boverheat|\bradiator\b|\
 _NIGHT = re.compile(r"กลางคืน|กลางดึก|มืด|ดึกแล้ว|เปลี่ยว|คนเดียว|\bat night\b|\bdark\b|\balone\b", _I)
 
 
+# ── ขอเบอร์รถยก / อู่ ────────────────────────────────────────────────────────────
+# เว็บจริง 22 ธ.ค. 2569: "อยู่แถวบางนา ขอเบอร์รถยกหน่อย" ได้คำตอบ "โทร (ตัดเบอร์ที่ยืนยันไม่ได้ออก) หรือ (ตัดเบอร์ที่ยืนยันไม่ได้ออก)" และไม่มีปุ่มให้กด
+_TOW_TH = r"(?:รถยก(?!สูง|ของ|ตู้|น้ำหนัก|เครื่อง)|รถลาก|รถสไลด์|รถสไลค์|รถสไลด)"
+_TOW_ASK = re.compile(
+    r"(?:ขอ|หา|อยากได้|ต้องการ|เรียก|มี|รู้จัก|แนะนำ|เบอร์|โทร|ติดต่อ)\S{0,12}?" + _TOW_TH + r"|" + _TOW_TH + r"\S{0,8}?\s?(?:เบอร์|โทร|แถว|ใกล้|ที่ไหน|ตรงไหน|มีไหม|มีมั้ย)|"
+    r"\b(?:need|want|call|find|get|send|numbers?|phone|any)\b[^.\n]{0,24}?\b(?:tow(?:ing)?|recovery truck|roadside assistance)\b|\btow(?:ing)?\b[^.\n]{0,20}?\b(?:numbers?|near|nearby|please)\b", _I)
+# รถยกของในโกดัง · รถโดนยกเพราะจอดผิดที่ · รถคนอื่นขวางบ้าน · ทำธุรกิจรถยก — ไม่ใช่คนที่รถเสีย
+_TOW_NOT = re.compile(
+    r"โฟล์ค|โฟล์ก|โฟร์ค|พาเลท|โกดัง|โรงงาน|คลังสินค้า|อบรม|ใบเซอร์|ใบขับขี่|มือสอง|ธุรกิจ|เปิดร้าน|อาชีพ|สมัคร|รับจ้าง|ขับรถ(?:ยก|ลาก|สไล)|ซื้อรถ|ขายรถ|"
+    r"(?:โดน|ถูก)(?:ตำรวจ|เทศกิจ|เจ้าหน้าที่)?\S{0,6}(?:ยก|ลาก)|(?:ยก|ลาก)(?:รถ)?ไป|ล็อ[กค]ล้อ|ขวาง|ที่ห้ามจอด|จอดผิด|"
+    r"\b(?:towed|forklift|tow bar|tow hitch|business|job|blocking|blocked|parked)\b", _I)
+_HELP_ASK = re.compile(r"อู่(?!ข้าว)|ช่าง(?!มัน|เถอะ|ภาพ|ผม|เขา)|\b(?:garages?|mechanics?|repair shops?)\b", _I)
+_NUM_ASK = re.compile(r"เบอร์|โทรหาใคร|โทรที่ไหน|โทรไปไหน|เรียกใคร|\bnumbers?\b|\bwho (?:do|can|should) (?:i|we) call\b", _I)
+
+
+def asks_tow(text: str) -> bool:
+    t = str(text or "")[:3000]
+    return bool(_TOW_ASK.search(t)) and not _TOW_NOT.search(t)
+
+
+def _asks_help(text: str) -> bool:
+    """ใช้ต่อเมื่อรู้แล้วว่าคุยเรื่องรถเสียอยู่"""
+    t = str(text or "")
+    return asks_tow(t) or bool(_HELP_ASK.search(t) or _NUM_ASK.search(t))
+
+
 def kind(text: str) -> str | None:
     """"road" | "broken" | None — ดูหัวไฟล์"""
     t = _FEAR_HIT.sub(" ", str(text or "")[:3000])
+    k = _broken_kind(t)
+    if k or not asks_tow(t):
+        return k
+    return None if _NOT_TH.search(t) or _NOT_EN.search(t) else "broken"      # ขอรถยกอย่างเดียว = รถไปต่อไม่ได้
+
+
+def _broken_kind(t: str) -> str | None:
     if _BROKEN_TH.search(t):
         road, now, no, past, soft = _ROAD_TH, _NOW_TH, _NOT_TH, _PAST_TH, _SOFT_TH
     elif _BROKEN_EN.search(t):
@@ -107,6 +141,10 @@ _NOW = {
            "expressway": "Hazard lights on. In Thailand, stay in the car with your seat belt on, don't stand on the expressway, and call 1543 (24h)."},
 }
 _BUTTON = {"th": "กดปุ่มอู่ซ่อมรถด้านล่าง แล้วโทรถามว่ามาหาถึงที่ได้ไหม", "en": "Tap the mechanic button below and ask if they can come to you."}
+_BUTTON_TOW = {"th": "กดปุ่มรถยกด้านล่าง แผนที่จะขึ้นร้านใกล้ตัว โทรถามราคาก่อนให้มา",
+               "en": "Tap the tow truck button below. The map shows services near you. Ask the price before they come."}
+_NO_NUMBER = {"th": "ไม่มีเบอร์ร้านที่ยืนยันได้ เลยไม่บอกเบอร์มั่ว", "en": "I don't have a shop number I can verify, so I won't guess one."}
+_INSURER = {"th": "มีประกันรถ ลองโทรเบอร์ในกรมธรรม์ก่อน บางแผนมีรถยกให้", "en": "If you have car insurance, call the number on your policy first. Some plans include towing."}
 # เบอร์ต่างกันตามถนน — ห้ามบอกเบอร์เดียวเหมือนใช้ได้ทุกที่ (เบอร์ดึงจากทะเบียน core/hotlines.py)
 HIGHWAY, EXPRESSWAY = _hl.th("1193").number, _hl.th("1543").number
 _NUM_HIGHWAY = {"th": f"บนทางหลวง โทร {HIGHWAY} (ตำรวจทางหลวง)", "en": f"On a highway in Thailand, call {HIGHWAY} (Highway Police)."}
@@ -137,6 +175,7 @@ _BROKEN = {"th": ("ให้ช่างดูก่อน ดีกว่าน
 _HOT_LINE = {"th": "เครื่องร้อนอยู่ ให้ดับเครื่อง และอย่าเพิ่งเปิดฝาหม้อน้ำ น้ำเดือดพุ่งลวกได้",
              "en": "Switch the engine off and don't open the radiator cap while it's hot. It can spray boiling water."}
 _ASK_EXPRESSWAY = {"th": "ตอนนี้ทุกคนในรถปลอดภัยดีไหม?", "en": "Is everyone in the car safe right now?"}
+_ASK_SAFE = {"th": "ตอนนี้รออยู่ในที่ปลอดภัยแล้วใช่ไหม?", "en": "Are you waiting somewhere safe right now?"}
 _ASK = {"th": "ตอนนี้อยู่ในที่ปลอดภัยหรือยัง แล้วมีเครื่องมือติดรถไหม?", "en": "Are you somewhere safe now, and do you have any tools with you?"}
 
 
@@ -149,15 +188,33 @@ def _steps(text: str, lang: str, hot_sick: bool = False) -> list:
     if hot_sick:
         return [_SICK[lang], _BUTTON[lang] + (" · " if lang == "th" else " ") + numbers_line(text, lang)]
     place = _place(text)
-    out = [_NOW[lang][place], _AFTER_EXPRESSWAY[lang] if place == "expressway" else _BUTTON[lang] + (" · " if lang == "th" else " ") + numbers_line(text, lang)]
+    out = [_NOW[lang][place], _AFTER_EXPRESSWAY[lang] if place == "expressway" else _button_line(text, lang) + (" · " if lang == "th" else " ") + numbers_line(text, lang)]
     if _OVERHEAT.search(text):
         out.append(_HOT_LINE[lang])
     return out
 
 
+def _button_line(text: str, lang: str) -> str:
+    return (_BUTTON_TOW if asks_tow(text) else _BUTTON)[lang]
+
+
+def _help_steps(text: str, lang: str, where: str = "") -> str:
+    """คำตอบของคนที่ขอเบอร์รถยกหรืออู่: ปุ่มที่กดได้ + เบอร์จริง · where = ข้อความก่อนหน้าที่อาจบอกถนนไว้แล้ว"""
+    where = where or text
+    lines = [_button_line(text, lang), _INSURER[lang], numbers_line(where, lang)]
+    if _EXPRESSWAY.search(where):          # บนทางด่วน ห้ามออกมายืนหาร้านเอง
+        lines = [_NOW[lang]["expressway"] if kind(text) == "road" else _NUM_EXPRESSWAY[lang], _INSURER[lang], {"th": "ลงจากทางด่วนแล้ว ค่อย", "en": "Once you're off the expressway: "}[lang] + _button_line(text, lang)]
+    elif kind(text) == "road":             # ข้อความแรกที่ยังไม่มีใครบอกเรื่องความปลอดภัย
+        lines = [_NOW[lang][_place(text)], lines[0], lines[2]]
+    return f"{_NO_NUMBER[lang]}\n\n" + "\n".join(f"- {x}" for x in lines) + f"\n\n{_ASK_SAFE[lang]}"
+
+
 def reply(text: str, lang: str = "th", status: str = "", sign: str = "— LYLA ◈", footer: str = "", hot_sick: bool = False) -> str:
     text = str(text or "")
     mid = f"\n\n{status}" if status else ""
+    if kind(text) == "broken" and not hot_sick and asks_tow(text):
+        first, rest = _help_steps(text, lang).split("\n\n", 1)
+        return f"{first}{mid}\n\n{rest}\n\n{sign}{footer}"
     if kind(text) == "broken" and not hot_sick:
         first, now, ask = _BROKEN[lang]
         return f"{first}{mid}\n\n- {now}\n\n{ask}\n\n{sign}{footer}"
@@ -173,6 +230,9 @@ _NO_PROMISE = ("ห้ามแต่งชื่อหรือเบอร์�
 
 def coach_hint(k: str, text: str = "", hot_sick: bool = False, followup: bool = False) -> str:
     """คำใบ้ให้ AI — ห้ามกลายเป็นตำราซ่อมรถ · AI ไม่ทำตามก็ได้ จึงมี guard() ตรวจหลังตอบอีกชั้น"""
+    if not hot_sick and k == "broken" and asks_tow(text) or followup and _asks_help(text):
+        return (f"[รถเสีย และเขาขอเบอร์รถยกหรืออู่: คุณไม่มีเบอร์ร้าน บอกตรงๆ แล้วให้ทางที่ใช้ได้: {_button_line(text, 'th')} / {_INSURER['th']} / {numbers_line(text, 'th')} "
+                f"· ปุ่มอยู่ใต้คำตอบนี้ · ไม่เกิน 3 ข้อสั้นๆ · {_NO_PROMISE}]")
     if followup:      # ปุ่มอยู่ใต้คำตอบก่อนหน้า ไม่ใช่ใต้คำตอบนี้
         return (f"[ต่อจากเรื่องรถเสีย (ถ้าเขาเปลี่ยนเรื่องแล้ว ตอบเรื่องใหม่ตามปกติ): บอกขั้นถัดไปแค่ 1–2 ข้อสั้นๆ · ปุ่มอู่ซ่อมรถอยู่ใต้คำตอบแรกของเรื่องนี้ · เบอร์ที่ใช้ได้: {numbers_line(text, 'th')} · {_NO_PROMISE}]")
     rule = f"ต้องบอกให้กดปุ่มอู่ซ่อมรถใต้คำตอบนี้ · ไม่เกิน 3 ขั้นสั้นๆ · {_NO_PROMISE}"
@@ -186,8 +246,22 @@ def followup_kind(history, text: str) -> str | None:
     """ข้อความสั้นที่ตอบต่อจากเรื่องรถเสีย ("อยู่แถวบางนา" "ไม่มีเครื่องมือ") — แบบของข้อความก่อนหน้า หรือ None"""
     if kind(text) or len(str(text or "").strip()) > 200 or _NOT_TH.search(str(text or "")) or _NOT_EN.search(str(text or "")) or not isinstance(history, list):
         return None
-    last = next((h for h in reversed(history[-4:]) if isinstance(h, dict) and h.get("role") == "user"), None)
-    return kind(str(last.get("content") or "")[:2000]) if last else None
+    said = [str(h.get("content") or "")[:2000] for h in reversed(history) if isinstance(h, dict) and h.get("role") == "user"]
+    if _HELP_ASK.search(str(text or "")):      # ถามหาอู่หรือช่างหลังคุยไปหลายข้อความ ("รถพัง" → "อยู่บางนา" → "มีอู่ไหม") ก็ยังเป็นเรื่องเดิม
+        return next((k for k in map(kind, said) if k), None)
+    recent = any(isinstance(h, dict) and h.get("role") == "user" for h in history[-4:])
+    return kind(said[0]) if said and recent else None
+
+
+def buttons(text: str, history=None, reply: str = "") -> list:
+    """ปุ่มแผนที่ใต้คำตอบนี้ — ขอเบอร์ ขออู่ หรือคำตอบบอกให้กดปุ่ม ปุ่มต้องมีจริง · คุยต่อเรื่องอื่นไม่ขึ้นซ้ำให้รก"""
+    if asks_tow(text) and kind(text):
+        return ["tow", "mechanic"]
+    if kind(text):
+        return ["mechanic"]
+    if followup_kind(history, text) and (_asks_help(text) or _GARAGE_BUTTON.search(str(reply or ""))):
+        return ["mechanic"]
+    return []
 
 
 # ── ตรวจหลัง AI ตอบ (ทุกโมเดล) ─────────────────────────────────────────────────────
@@ -202,6 +276,9 @@ _PROMISE = re.compile(
     r"(?i:\b(?:i'?ll|i will|i can|let me)\b[^.\n?!]{0,24}?\b(?:find|look up|search for|get you)\b[^.\n?!]{0,40}?\b(?:numbers?|tow|garages?|mechanics?|police)\b[^.\n?!]*[.?!]?))")
 _SIG = re.compile(r"\n+(—\s*(?:LYLA|VEGA)[^\n]*)\s*$")
 _POINTS = re.compile(r"ปุ่ม|\bbutton\b", _I)
+_GARAGE_BUTTON = re.compile(r"ปุ่ม(?:อู่|รถยก)|\b(?:mechanic|tow truck) button\b", _I)
+# บอกแค่ว่าอยู่ไหน ("อยู่แถวบางนา") แล้ว AI แต่งเบอร์ร้านแถวนั้น
+_WHERE = re.compile(r"^\s*(?:ตอนนี้)?\s?(?:ผม|หนู|ฉัน|เรา|รถ)?\s?(?:อยู่|แถว|ใกล้|ตรง)|^\s*(?:i'?m |we'?re )?(?:at|near|in|around|on)\b", _I)
 
 
 # เว็บจริง 22 ธ.ค. 2569: ขอเบอร์รถยก AI ใส่ "แจ้งเหตุฉุกเฉินทั่วไป: 1669" (เบอร์นี้คือเจ็บป่วยฉุกเฉิน)
@@ -240,7 +317,8 @@ def _cut_unknown(reply: str, known_text: str, lang: str) -> str:
 
 def guard(text: str, reply: str, history=None) -> str:
     """คำตอบ AI เรื่องรถเสีย: ตัดเบอร์ที่ยืนยันไม่ได้และคำรับปากว่าจะหาเบอร์ แล้วเติมปุ่มกับเบอร์จริงถ้ายังขาด
-    เรื่องอื่นคืนข้อความเดิม · ข้อความที่ตอบต่อ (ไม่มีปุ่มใต้คำตอบ) ตรวจเบอร์อย่างเดียว"""
+    เรื่องอื่นคืนข้อความเดิม · ข้อความที่ตอบต่อ เติมปุ่มเฉพาะตอนเขาขอเบอร์หรือขออู่ (buttons)
+    เขาขอเบอร์ แล้วเบอร์ที่ AI ให้มาเป็นเบอร์แต่ง → ใช้คำตอบที่กดโทรได้จริงแทนทั้งก้อน ไม่ทิ้งประโยค "โทร (…)" ที่โทรไม่ได้"""
     if not isinstance(reply, str) or not reply.strip():
         return reply
     text = str(text or "")
@@ -252,11 +330,18 @@ def guard(text: str, reply: str, history=None) -> str:
                                    if isinstance(h, dict) and h.get("role") == "user")
     m = _SIG.search(reply)
     body, sig = (reply[:m.start()], "\n\n" + m.group(1)) if m else (reply.rstrip(), "")
-    fixed = _EMS_LABEL.sub("เจ็บป่วยฉุกเฉิน", _PROMISE.sub("", _cut_unknown(body, said, lang)))
+    cut = _cut_unknown(body, said, lang)
+    asked = asks_tow(text) or (not k and _asks_help(text))
+    # มีคนเจ็บหรือไม่สบาย ไม่แทนทั้งก้อน: คำตอบ AI อาจมีขั้นช่วยคนอยู่
+    if cut != body and (asked or (not k and _WHERE.search(text))) and not _PERSON.search(said):
+        return _help_steps(text, lang, said) + sig
+    fixed = _EMS_LABEL.sub("เจ็บป่วยฉุกเฉิน", _PROMISE.sub("", cut))
     fixed = re.sub(r"\n{3,}", "\n\n", fixed).strip()
     add = []
-    if k and not _POINTS.search(fixed):
-        add.append((_AFTER_EXPRESSWAY if _EXPRESSWAY.search(text) else _BUTTON)[lang])
+    if (k or asked or cut != body) and not _POINTS.search(fixed):
+        add.append(_AFTER_EXPRESSWAY[lang] if _EXPRESSWAY.search(text) else _button_line(text, lang))
+    if asked and k != "road" and HIGHWAY not in fixed and EXPRESSWAY not in fixed:
+        add.append(numbers_line(said, lang))
     if k == "road":
         need = [EXPRESSWAY] if _EXPRESSWAY.search(text) else [HIGHWAY] if _HIGHWAY.search(text) else [HIGHWAY, EXPRESSWAY]
         if not all(n in fixed for n in need):

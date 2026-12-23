@@ -912,12 +912,13 @@ _PLACES = {
     "water":    ("ร้านสะดวกซื้อ (น้ำดื่ม)", "ร้านสะดวกซื้อ ใกล้ฉัน"),
     "fuel":     ("ปั๊มน้ำมัน", "ปั๊มน้ำมัน ใกล้ฉัน"),
     "mechanic": ("อู่ซ่อมรถ", "อู่ซ่อมรถ ใกล้ฉัน"),
+    "tow":      ("รถยก · รถสไลด์", "รถยก รถสไลด์ ใกล้ฉัน"),
     "store":    ("ร้านสะดวกซื้อ (มีคน ไฟสว่าง)", "ร้านสะดวกซื้อ ใกล้ฉัน"),
 }
 _PLACES_EN = {"hospital": ("Hospital", "hospital near me"), "police": ("Police station", "police station near me"),
               "shelter": ("Shelter", "emergency shelter near me"), "pharmacy": ("Pharmacy", "pharmacy near me"),
               "water": ("Convenience store", "convenience store near me"), "fuel": ("Petrol station", "petrol station near me"),
-              "mechanic": ("Mechanic", "car repair near me"), "store": ("Convenience store (staff, bright)", "convenience store near me")}
+              "mechanic": ("Mechanic", "car repair near me"), "tow": ("Tow truck", "tow truck near me"), "store": ("Convenience store (staff, bright)", "convenience store near me")}
 # หน้าฉุกเฉินแตะเดียว — โทรด่วน + ส่งตำแหน่งให้คนที่ไว้ใจ (static/safe.html)
 SAFE_PAGE = {"label": "โทรด่วน · ส่งตำแหน่งให้คนที่ไว้ใจ", "url": "/safe"}
 SAFE_PAGE_EN = {"label": "Call now · send my location", "url": "/safe?lang=en"}
@@ -934,8 +935,8 @@ _PLACE_WORDS = (("hospital", r"โรงพยาบาล|โรงบาล|�
 _HEALTH_NOW = re.compile(r"เจ็บหน้าอก|แน่นหน้าอก|หายใจไม่ออก|หมดสติ|ชัก|เลือดออกไม่หยุด|แขนขาอ่อนแรง|ปากเบี้ยว")
 
 
-def nearby(text: str, disaster: dict | None = None, relationship: str | None = None) -> list:
-    """[{label, url}] ที่ควรมีปุ่มให้กด — เฉพาะตอนที่ต้องไปหาที่ช่วยจริงๆ"""
+def nearby(text: str, disaster: dict | None = None, relationship: str | None = None, history=None, reply: str = "") -> list:
+    """[{label, url}] ที่ควรมีปุ่มให้กด — เฉพาะตอนที่ต้องไปหาที่ช่วยจริงๆ · history กับ reply ใช้กับเรื่องรถเสียที่คุยต่อ"""
     from core.word_sense import settle as _settle
     text = _settle(text)
     want = []
@@ -954,9 +955,8 @@ def nearby(text: str, disaster: dict | None = None, relationship: str | None = N
         want += [k for k, rx in _PLACE_WORDS if re.search(rx, text)]
     # รถเสียอยู่ตอนนี้ — ปุ่มอู่ขึ้นเลย ไม่ต้องรอให้พิมพ์ว่า "ใกล้ฉัน" (คนที่ติดกลางแดดไม่ได้คิดคำค้น) · core/roadside.py
     try:
-        from core.roadside import kind as _road_kind
-        if _road_kind(text):
-            want.append("mechanic")
+        from core.roadside import buttons as _road_buttons
+        want += _road_buttons(text, history, reply)
     except Exception:  # pragma: no cover
         pass
     try:
