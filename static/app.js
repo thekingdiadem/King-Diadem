@@ -37,7 +37,7 @@ function fmtReply(t){
 }
 /* เบอร์สายด่วนในคำตอบ → แตะโทรได้ทันทีบนมือถือ (ไม่แตะจำนวนเงิน เช่น "1300 บาท")
    รวมเบอร์ในคำตอบ 54 ภาษา (110 จีน · 119 ญี่ปุ่น · 109 เกาหลี · 3114 ฝรั่งเศส ฯลฯ) — เดิมแตะโทรได้แค่เบอร์ไทยกับ 911/988/112/999 */
-var HOTLINES = /(^|[^\d\w.\/:-])(111|1737|191|1669|1125|1662|1479|1323|1300|1367|1784|1650|1599|1155|1111|1441|1443|1213|1195|1387|1506|1330|1332|1192|1567|1586|1543|1413|1165|1600|1663|1546|1694|1129|1130|1422|1584|1166|1167|1186|1191|1195|1205|1207|1362|1366|1570|199|911|988|994|998|112|999|016|101|102|103|108|109|110|113|114|115|116|117|119|124|142|155|158|166|188|190|192|193|194|1018|1122|1201|1480|1553|1813|1926|1990|3114|7333|9110|96110)(?![\d.,]|\s*(?:บาท|฿|baht|ปี|คน|ครั้ง|%))/g;
+var HOTLINES = /(^|[^\d\w.\/:-])(111|1737|191|1669|1125|1662|1479|1323|1300|1367|1784|1650|1599|1155|1111|1441|1443|1213|1195|1387|1506|1330|1332|1192|1567|1586|1543|1193|1413|1165|1600|1663|1546|1694|1129|1130|1422|1584|1166|1167|1186|1191|1195|1205|1207|1362|1366|1570|199|911|988|994|998|112|999|016|101|102|103|108|109|110|113|114|115|116|117|119|124|142|155|158|166|188|190|192|193|194|1018|1122|1201|1480|1553|1813|1926|1990|3114|7333|9110|96110)(?![\d.,]|\s*(?:บาท|฿|baht|ปี|คน|ครั้ง|%))/g;
 function telify(html){ return html.replace(HOTLINES, '$1<a class="tel" href="tel:$2">$2</a>'); }
 function lsGet(k){ try{ return localStorage.getItem(k); }catch(_){ return null; } }
 /* แปลข้อความที่สคริปต์ประกอบเอง (มีตัวเลข/ชื่อแทรก หรืออยู่ในกล่องแชทที่ตัวแปลอัตโนมัติไม่แตะ)
@@ -193,7 +193,7 @@ async function fetchRetry(url, opts, tries){
 /* ════════════════════════════════════════════════════════════════
    SYSTEM MAP DATA — ข้อมูลจริงจาก repo (static/system_map.json · โหลดตามหลัง)
    ════════════════════════════════════════════════════════════════ */
-var MAP = {commit:'', files:[], edges:[]};   /* โหลดตามหลังด้วย loadLiveMap() — หน้าแรกจะได้เบาลง ~75KB */
+var MAP = {commit:'', files:[], edges:[]};   /* โหลดตามหลังด้วย loadBaseMap() — หน้าแรกจะได้เบาลง ~75KB */
 var CATS = [
   ['boot',    'ทำงานตอนบูต',        'โหลดทันทีที่เซิร์ฟเวอร์เริ่ม และอยู่ในเส้นทางของ /run'],
   ['request', 'ทำงานตอนตอบ',        'ถูก import ตอนมีข้อความเข้ามา ผ่าน system_orchestrator'],
@@ -693,8 +693,8 @@ function traceOf(d, mode, sentState){
   var p = Object.assign({}, d.human_engine || {}, d.pattern || {}), b = d.belief_audit || {};
   if(d.human_engine && d.human_engine.waterline != null) p.waterline = d.human_engine.waterline;
   return {
-    status: d.status || '', route: d.route || '', persona: d.persona || '', mode: mode, cl: d.crisis_level || '',
-    risk: d.risk_score != null ? num(d.risk_score, null) : null,
+    status: d.status || '', route: d.route || '', persona: d.persona || '', mode: mode, cl: d.crisis_level || '', car: d.only_car === true, hk: d.help_kind || '', unk: d.risk_known === false, soft: d.soft_help === true,
+    risk: d.risk_known === false || d.risk_score == null ? null : num(d.risk_score, null),
     wl: p.waterline != null ? num(p.waterline, null) : null, hs: p.status || '', pri: p.priority || '',
     flags: Array.isArray(p.flags) ? p.flags.slice(0, 8) : [], canDecide: p.can_decide,
     belief: b.crisis_level ? { lvl: b.crisis_level, msg: b.message || '', arts: b.violated_articles || [], layer: b.stack_layer || '' } : null,
@@ -813,7 +813,9 @@ function eqHTML(t){
   var E = 100 - W, R = W, rf = 0.5 * E + 0.5 * (100 - R), risk = rf;
   /* ยังไม่ระบุสถานะ: E, R มาจาก W ค่าเริ่มต้น → สูตรได้ Risk 0 เสมอ เดิมโชว์ "Risk 0" คู่ "Risk* 55" ดูขัดกัน
      (หน้าจอจริง: หนี้บัตรเครดิต 50,000 ผ่อนไม่ไหว) → แสดงแถวเดียว คือความเสี่ยงจากข้อความ */
-  if(!s && t.risk != null){
+  if(!s && t.unk){
+    rows.push(eqRow('Risk', 'engine', '<b>—</b>', _t('ยังบอกไม่ได้')));
+  } else if(!s && t.risk != null){
     risk = t.risk;
     rows.push(eqRow('Risk', 'engine', '<b>' + r1(risk) + '</b>', 'สัญญาณจากข้อความ / DecisionEngine'));
   } else {
@@ -822,8 +824,8 @@ function eqHTML(t){
     if(t.risk != null && Math.abs(t.risk - rf) > 0.5){ risk = t.risk; rows.push(eqRow('Risk*', 'engine', '<b>' + r1(risk) + '</b>', 'สัญญาณจากข้อความ / DecisionEngine', 'warn')); }
   }
   var C = Math.max(1, Math.floor((100 - risk) / 20)), P = risk > 80 ? 'high' : risk > 60 ? 'moderate' : 'low';
-  rows.push(eqRow('C', 'max(1, ⌊' + r1(100 - risk) + ' / 20⌋)', '<b>' + C + '</b>'));
-  rows.push(eqRow('P', 'Risk ' + r1(risk), P, '', P === 'high' ? 'bad' : P === 'moderate' ? 'warn' : ''));
+  if(!(t.unk && !s)) rows.push(eqRow('C', 'max(1, ⌊' + r1(100 - risk) + ' / 20⌋)', '<b>' + C + '</b>'));
+  if(!(t.unk && !s)) rows.push(eqRow('P', 'Risk ' + r1(risk), P, '', P === 'high' ? 'bad' : P === 'moderate' ? 'warn' : ''));
   var paused = t.status === 'SYSTEM_PAUSE';
   rows.push(eqRow('B-1', 'C ≥ 1 → collapse = False', paused ? '⏸' : '✓', paused ? 'SYSTEM_PAUSE' : '', paused ? 'warn' : 'ok'));
   var gates = [];
@@ -839,10 +841,10 @@ function eqHTML(t){
 function plainHTML(t){
   if(!t) return eqCatalog();
   var eq = eqHTML(t), n = t._n, lv = n.P === 'high' ? 2 : n.P === 'moderate' ? 1 : 0;
-  var word = riskWord(n.risk);
+  var word = riskWord(n.risk, t.unk);
   var h = '<div class="plain">' +
     '<div class="pr"><span class="pk">ความเสี่ยงตอนนี้</span><span class="pv lv' + lv + '">' + word + '</span></div>' +
-    '<div class="pbar" role="img" aria-label="' + Math.round(n.risk) + ' / 100"><i style="width:' + Math.max(3, Math.min(100, n.risk)) + '%"></i></div>' +
+    (t.unk && !(n.risk > 60) ? '' : '<div class="pbar" role="img" aria-label="' + Math.round(n.risk) + ' / 100"><i style="width:' + Math.max(3, Math.min(100, n.risk)) + '%"></i></div>') +
     /* ไม่โชว์จำนวน C — คำตอบอาจมี 3 ทางขณะที่ C = 2 ดูขัดกัน · B-1 ถามแค่ว่ายังมีทางไปต่อไหม (C ≥ 1 เสมอ) */
     '<div class="pr"><span class="pk">ยังมีทางไปต่อไหม</span><span class="pv">มี</span></div>' +
     '<div class="pr"><span class="pk">ใครตัดสินใจ</span><span class="pv">' + (n.paused ? 'ระบบชวนพักก่อน' : 'คุณเลือกเองเสมอ') + '</span></div>' +
@@ -875,12 +877,13 @@ function eqStrip(t){
   if(!t) return '';
   /* ไม่ได้ระบุสถานะ → W 100 เป็นแค่ค่าเริ่มต้นของ backend แสดง "W —" (เดิมโชว์ W 100 คู่กับ Risk 80 ดูขัดกัน) */
   var W = t.sentState === false ? null : t.wl, risk = t.risk;
-  if(W == null && risk == null) return '';
-  if(risk == null) risk = 100 - W;
+  if(W == null && risk == null && !t.unk) return '';
+  if(risk == null) risk = W == null ? 0 : 100 - W;
   /* เดิม "W — · Risk 55 · C 2 Σ" — คนทั่วไปอ่านไม่ออก → บอกเป็นคำ ตัวเลขเต็มอยู่ในแผงเมื่อแตะ */
-  return '<span>' + _t('ความเสี่ยง') + '</span> <span>' + riskWord(risk) + '</span> · <span>' + _t('ดูที่มา') + '</span> <b>Σ</b>';
+  return '<span>' + _t('ความเสี่ยง') + '</span> <span>' + riskWord(risk, t.unk) + '</span> · <span>' + _t('ดูที่มา') + '</span> <b>Σ</b>';
 }
-function riskWord(risk){ return _t(risk > 80 ? 'ต้องดูแลด่วน' : risk > 60 ? 'ควรระวัง' : 'ยังรับมือได้'); }
+/* unk = ระบบยังอ่านเรื่องนี้ไม่ออก — ห้ามบอกว่า "ยังรับมือได้" ทั้งที่ยังไม่ได้ตรวจ */
+function riskWord(risk, unk){ return _t(unk && !(risk > 60) ? 'ยังบอกไม่ได้' : risk > 80 ? 'ต้องดูแลด่วน' : risk > 60 ? 'ควรระวัง' : 'ยังรับมือได้'); }
 
 /* ════════════════════════════════════════════════════════════════
    COSMOS — จักรวาลการตัดสินใจ วาดด้วยโค้ดล้วน ไม่มีภาพนิ่ง
@@ -2462,7 +2465,7 @@ var Cosmos = (function(){
       h += '<h3>' + esc(ROUTE_NAME[ORB[n.orb]] || ORB[n.orb]) + ' · <span style="color:' + n.col + '">' + _t('ความเสี่ยง {n}', {n: t.risk != null ? Math.round(t.risk) : '—'}) + '</span></h3>' +
         '<div class="meta">' + esc(when) + (t.wl != null ? ' · WL ' + Math.round(t.wl) : '') + ' · ' + esc(n.m.p || '') + '</div>' +
         (n.q ? '<p class="q">' + esc(n.q.slice(0, 280)) + '</p>' : '') +
-        '<p class="a">' + fmt(n.m.t.slice(0, 420) + (n.m.t.length > 420 ? '…' : '')) + '</p>' + (loudCrisis(t, n.m.t) ? crisisCard() : '') +
+        '<p class="a">' + fmt(n.m.t.slice(0, 420) + (n.m.t.length > 420 ? '…' : '')) + '</p>' + (loudCrisis(t, n.m.t) ? urgentCard(urgentKind(t, n.m.t)) : '') +
         '<details><summary>Σ</summary>' + eqHTML(t) + '</details>' +
         '<div style="margin-top:12px"><button type="button" class="btn sm primary" id="u-open">เปิดแชทนี้</button></div>';
     } else {
@@ -2736,12 +2739,23 @@ var UView = (function(){
 var PNAME = { LYLA:['LYLA','lyla'], VEGA:['VEGA','vega'], COUNCIL:['สภา 6 เสียง','council'], CRISIS:['HALT · ช่วยเหลือฉุกเฉิน','crisis'], DRIFTZERO:['LYLA · DriftZero','dz'], IMAGE:['สร้างภาพ','img'], CODE:['เขียนโค้ด','img'] };
 /* ระดับ 1 (distress): คนที่เหนื่อย หิว โกรธ เห็นกรอบแดงกับเบอร์แล้วรู้สึกถูกตีตรา ไม่กลับมาอีก
    → ไม่มีกรอบแดง ไม่มีแถบ SOS มีแค่ประตูเงียบๆ "อยากคุยกับคนจริงด้วยเสียงไหม" (และเมนูข้างจอที่อยู่ตลอด) */
-function loudCrisis(t, text){ t = t || {}; if(t.cl === 'distress') return false; return t.mode === 'crisis' || t.cl === 'imminent' || /1323|1669/.test(String(text || '')); }
+/* เลขในคำตอบอย่างเดียวขึ้นการ์ดได้ (AI เห็นสัญญาณที่ระบบไม่เห็น) ยกเว้นเซิร์ฟเวอร์บอกว่าคุยแค่เรื่องรถเสีย (t.car) — 1323 ยังขึ้นเสมอ */
+/* t.soft: เบอร์ในคำตอบมีไว้เผื่อ (ยังอ่านไม่ออก หรือแค่ถามให้แน่ใจ) ไม่ใช่เหตุที่เกิดแล้ว — ไม่ขึ้นกรอบแดง */
+function loudNumber(t, text){ return ((t || {}).car ? /1323/ : /1323|1669/).test(String(text || '')); }
+function loudCrisis(t, text){ t = t || {}; if(t.cl === 'distress') return false; return t.mode === 'crisis' || t.cl === 'imminent' || (!t.soft && loudNumber(t, text)); }
 function quietDoor(t){ return (t && t.cl === 'distress') ? '<p class="kd-door"><button type="button" class="kd-btn is-quiet" data-realtalk="1">' + _t('อยากคุยกับคนจริงด้วยเสียงไหม · กดดู') + '</button></p>' : ''; }
 function crisisCard(){
-  return '<div class="crisis-card"><b>' + _t('ถ้ากำลังอยู่ในอันตราย หรือคิดทำร้ายตัวเอง') + '</b> ' + _t('โทรหาคนที่ช่วยได้ทันที') + '<br>' +
-    '<a href="tel:1323">1323</a>' + _t('สายด่วนสุขภาพจิต 24 ชม.') + '<br><a href="tel:1669">1669</a>' + _t('เจ็บป่วยฉุกเฉิน') + ' <a href="tel:191">191</a>' + _t('ตำรวจ') + '</div>';
+  return urgentCard('self');
 }
+/* เบอร์ที่ตรงกับเรื่องต้องนำ — คนที่มีโจรอยู่ในบ้านเคยเห็นประโยคเรื่องทำร้ายตัวเองกับ 1323 ก่อน 191 */
+function urgentCard(kind){
+  var N = { 1323: _t('สายด่วนสุขภาพจิต 24 ชม.'), 1669: _t('เจ็บป่วยฉุกเฉิน'), 191: _t('ตำรวจ') };
+  var head = kind === 'threat' ? 'ถ้ามีคนทำร้ายหรือคุกคามคุณอยู่ตอนนี้' : kind === 'medical' ? 'ถ้ามีคนเจ็บหรืออาการหนักอยู่ตอนนี้' : kind === 'self' ? 'ถ้ากำลังอยู่ในอันตราย หรือคิดทำร้ายตัวเอง' : 'ถ้ายังไม่ปลอดภัยอยู่ตอนนี้';
+  var order = kind === 'self' ? [1323, 1669, 191] : kind === 'medical' ? [1669, 191, 1323] : [191, 1669, 1323];
+  var tel = order.map(function(n){ return '<a href="tel:' + n + '">' + n + '</a>' + N[n]; });
+  return '<div class="crisis-card"><b>' + _t(head) + '</b> ' + _t('โทรหาคนที่ช่วยได้ทันที') + '<br>' + tel[0] + '<br>' + tel[1] + ' ' + tel[2] + '</div>';
+}
+function urgentKind(t, text){ return (t && t.hk) || (/1323/.test(String(text || '')) ? 'self' : 'safe'); }
 /* แถบโทรฉุกเฉิน: ปิดเองได้ แต่จะกลับมาเมื่อมีคำตอบฉุกเฉินใหม่ */
 function showSos(){ setTimeout(function(){ var b = document.getElementById('sos-bar'); if(b && !b.dataset.closed){ b.classList.remove('hide'); document.documentElement.style.setProperty('--sos-h', b.offsetHeight + 'px'); } }, 0); }   // หดหน้าแชทขึ้นเท่าความสูงแถบ ช่องพิมพ์จึงไม่ถูกบัง
 // ฟังที่ document — app.js โหลดก่อนแถบ SOS ใน index.html เดิมหา #sos-x ไม่เจอ ปุ่มปิดจึงกดไม่ติดมาตลอด
@@ -2810,7 +2824,7 @@ function msgEl(m){
   var crisis = loudCrisis(t, m.t);
   var star = m.tr ? '<span class="star" style="color:' + riskColor(t.risk) + '" title="' + _t('ดาวของการตัดสินใจนี้') + '"></span>' : '';
   el.innerHTML = '<div class="who">' + star + '<span class="' + pn[1] + '">' + _t(pn[0]) + '</span><span class="tag">' + esc(tags.join(' · ')) + '</span></div>' +
-    '<div class="bubble">' + (m.code ? codeFmt(m.t) : telify(key === 'COUNCIL' ? councilFmt(m.t) : fmtReply(m.t))) + '</div>' + (m.dz ? dzCard(m.dz) : '') + (m.img ? imgCard(m) : '') + (m.q ? quakeCard(m.q) : '') + (m.hz ? hazardCard(m.hz) : '') + (m.nb ? nearbyCard(m.nb) : (m.no ? nearbyOffer() : '')) + (m.fd ? foodCard(m.fd) : '') + (m.ww ? worldCard(m.ww) : '') + (crisis ? crisisCard() : quietDoor(t)) + twCard(t) + helpCard(m.l) + survivalCard(m.s) + companionCard(m.c) +
+    '<div class="bubble">' + (m.code ? codeFmt(m.t) : telify(key === 'COUNCIL' ? councilFmt(m.t) : fmtReply(m.t))) + '</div>' + (m.dz ? dzCard(m.dz) : '') + (m.img ? imgCard(m) : '') + (m.q ? quakeCard(m.q) : '') + (m.hz ? hazardCard(m.hz) : '') + (m.nb ? nearbyCard(m.nb) : (m.no ? nearbyOffer() : '')) + (m.fd ? foodCard(m.fd) : '') + (m.ww ? worldCard(m.ww) : '') + (crisis ? urgentCard(urgentKind(t, m.t)) : quietDoor(t)) + twCard(t) + helpCard(m.l) + survivalCard(m.s) + companionCard(m.c) +
     (m.tr && eqStrip(t) ? '<button type="button" class="eqs">' + eqStrip(t) + '</button>' : '') +
     Live.card(m.u) + (m.tr ? reactRow(m) + voteRow(m) : '');
   var eb = el.querySelector('.eqs'); if(eb) eb.addEventListener('click', function(){ showEq(m); });
@@ -2941,7 +2955,7 @@ function renderMsgs(){
   var c = Chat.cur(), box = $('#msgs'), n = 0, last = c.msgs.length;
   /* กำลังคุยเรื่องด่วน/วิกฤต: ซ่อนของตกแต่งตามเทศกาล (ค้างคาว ฟักทอง) — ไม่ใช่เวลาเล่นสนุก */
   var la = c.msgs.slice().reverse().find(function(m){ return m.r === 'a' && m.tr; });
-  document.documentElement.classList.toggle('kd-hush', !!(la && la.tr.cl !== 'distress' && (la.tr.mode === 'crisis' || (la.tr.risk || 0) >= 75 || /1323|1669/.test(la.t))));
+  document.documentElement.classList.toggle('kd-hush', !!(la && la.tr.cl !== 'distress' && (la.tr.mode === 'crisis' || (la.tr.risk || 0) >= 75 || loudNumber(la.tr, la.t)) && !la.tr.soft));
   var base = document.documentElement.classList.contains('opening') ? 1800 : 0, formEl = null; box.innerHTML = '';
   c.msgs.forEach(function(m, i){
     var el = msgEl(m), k = c.id + '|' + m.r + (m.ts || 0) + '|' + i;
@@ -3812,30 +3826,35 @@ function buildSystem(){
 }
 /* แผนผังสด: เซิร์ฟเวอร์นับจากไฟล์ที่รันอยู่จริงหลัง deploy ล่าสุด (/api/system_map)
    เดิมตัวเลขมาจากชุดที่ฝังไว้ในหน้านี้ตอน commit — ลืมรันสคริปต์ทีไรตัวเลขก็ค้าง · โหลดไม่ได้ก็ใช้ชุดเดิมต่อ */
-var mapLive = false, mapLoading = false;
+/* ตัวเลขสดขอเมื่อเปิดหน้า "ระบบ" หรือ "จักรวาล" เท่านั้น — เดิมหน้าแรกขอทุกครั้งที่เปิด เซิร์ฟเวอร์เลยเริ่มนับไฟล์ทั้งโปรเจกต์
+   ตอนที่คนแรกหลังอัปเดตกำลังพิมพ์ถามพอดี แล้วแย่งแรงกับคำตอบของเขา */
+var mapLive = false, mapLoading = false, mapBase = null;
+function gotMap(d, live){
+  if(!d || !d.files || !d.files.length) return false;
+  MAP = d; mapLive = live;
+  /* วาดพังที่จุดใดก็ไม่ให้ลากป้ายค้าง "กำลังโหลด" ไปด้วย */
+  try { if(window.Cosmos) Cosmos.setMap(d); } catch(e){}
+  try { if(sysBuilt){ sysStats(); renderFiles(); } } catch(e){}
+  if($('#nav-files')) $('#nav-files').textContent = MAP.files.length;
+  return true;
+}
+/* ตัวเลขสดรอได้ไม่เกิน 20 วินาที (เซิร์ฟเวอร์ฟรีตื่นช้า) — เกินแล้วใช้ชุดที่ฝังไว้ ป้ายไม่ค้าง */
+function getJ(u, opt, ms){
+  var t, req = fetch(u, opt).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; });
+  if(!ms) return req;
+  return Promise.race([req, new Promise(function(ok){ t = setTimeout(function(){ ok(null); }, ms); })]).then(function(d){ clearTimeout(t); return d; });
+}
+/* ชุดที่สร้างไว้ (แคชได้) ขึ้นภาพก่อน แล้วค่อยแทนด้วยตัวเลขสดจากเซิร์ฟเวอร์ */
+function loadBaseMap(){
+  return mapBase || (mapBase = getJ('/static/system_map.json').then(function(d){ if(!mapLive) gotMap(d, false); }));
+}
 function loadLiveMap(){
   if(mapLive || mapLoading) return;
   mapLoading = true;
-  function got(d, live){
-    if(!d || !d.files || !d.files.length) return false;
-    MAP = d; mapLive = live;
-    /* วาดพังที่จุดใดก็ไม่ให้ลากป้ายค้าง "กำลังโหลด" ไปด้วย */
-    try { if(window.Cosmos) Cosmos.setMap(d); } catch(e){}
-    try { if(sysBuilt){ sysStats(); renderFiles(); } } catch(e){}
-    if($('#nav-files')) $('#nav-files').textContent = MAP.files.length;
-    return true;
-  }
-  /* ตัวเลขสดรอได้ไม่เกิน 20 วินาที (เซิร์ฟเวอร์ฟรีตื่นช้า) — เกินแล้วใช้ชุดที่ฝังไว้ ป้ายไม่ค้าง */
-  function getJ(u, opt, ms){
-    var t, req = fetch(u, opt).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; });
-    if(!ms) return req;
-    return Promise.race([req, new Promise(function(ok){ t = setTimeout(function(){ ok(null); }, ms); })]).then(function(d){ clearTimeout(t); return d; });
-  }
   function done(){ mapLoading = false; if(sysBuilt) sysStats(); }
-  /* ชุดที่สร้างไว้ (แคชได้) ขึ้นภาพก่อน แล้วค่อยแทนด้วยตัวเลขสดจากเซิร์ฟเวอร์ */
-  getJ('/static/system_map.json').then(function(d){ if(!mapLive) got(d, false); })
+  loadBaseMap()
     .then(function(){ return getJ('/api/system_map', { cache: 'no-cache' }, 20000); })
-    .then(function(d){ got(d, true); })
+    .then(function(d){ gotMap(d, true); })
     .then(done, done);
 }
 function sysStats(){
@@ -3923,6 +3942,7 @@ function setView(v){
   if(prev !== v || !vt.classList.contains('cut')){ vt.classList.remove('cut'); void vt.offsetWidth; vt.classList.add('cut'); }
   syncTrace(v);
   if(v === 'system') buildSystem();
+  if(v === 'universe') loadLiveMap();
   if(v === 'chat') scrollBottom();
   document.body.dataset.view = v;
   if(v !== 'universe') UView.close(true);                  // ออกจากแท็บจักรวาล ปิดมุมมองดาวด้วย (หน้าในกรอบไม่วิ่งค้าง)
@@ -3950,7 +3970,7 @@ addEventListener('keydown', function(e){ if(e.key === 'Escape') closeDrawer(); }
   syncChips(); MyState.chip();
   Chat.load();
   Cosmos.init();
-  loadLiveMap();
+  loadBaseMap();
   renderAll();
   var qs = new URLSearchParams(location.search), tab = qs.get('tab');
   setView(VIEW_TITLE[tab] ? tab : 'chat');

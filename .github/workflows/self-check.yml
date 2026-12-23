@@ -13,9 +13,14 @@ permissions:
   issues: write
 
 jobs:
-  nightly:
+  # ชุดเดียวกับตอน push (เทสต์ · ชุดกวาดข้อความ · ตรวจช่องโหว่) แบ่งหลายเครื่อง
+  # เดิมมีสำเนาของตัวเองที่รันต่อกันในเครื่องเดียว เทสต์โตขึ้นจนเกิน 25 นาที เลยถูกตัดจบก่อนถึงขั้นท้ายทุกคืนตั้งแต่ 25 พ.ย. 2569
+  tests:
+    uses: ./.github/workflows/tests.yml
+
+  heal:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -36,20 +41,36 @@ jobs:
           print(json.dumps(r, ensure_ascii=False, indent=2))
           sys.exit(0 if r["ok"] else 1)
           PY
-      - name: pytest
-        env:
-          KD_AI: "off"
-        run: python -m pytest -q -p no:warnings
-      - name: ชุดกวาดข้อความ
-        env:
-          KD_AI: "off"
-        run: python scripts/sweep_all.py
-      - name: ตรวจช่องโหว่ของไลบรารี (ช่องโหว่ใหม่ประกาศได้ทุกวัน แม้โค้ดเราไม่เปลี่ยน)
-        run: |
-          pip install pip-audit
-          pip-audit -r requirements.txt
+
+  # ช่องโหว่ของไลบรารี: เปิด issue ให้เรื่องใหม่ และปิดเองเมื่อหายไป (รายการจากงาน audit ใน tests.yml)
+  vulns:
+    needs: [tests]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dep-issues
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const want = JSON.parse(require("fs").readFileSync("issues.json", "utf8"));
+            const at = {owner: context.repo.owner, repo: context.repo.repo};
+            const seen = await github.paginate(github.rest.issues.listForRepo, {...at, state: "all", labels: "dep-vuln", per_page: 100});
+            for (const w of want)
+              if (!seen.some(i => i.title === w.title)) await github.rest.issues.create({...at, ...w, labels: ["dep-vuln"]});
+            for (const i of seen)
+              if (i.state === "open" && !want.some(w => w.title === i.title)) await github.rest.issues.update({...at, issue_number: i.number, state: "closed"});
+
+  # แยกเป็นงานของตัวเอง — งานข้างบนล้มหรือหมดเวลา (cancelled) ก็ยังแจ้งได้ เดิมเป็นขั้นท้ายที่ไม่รันเมื่อหมดเวลา
+  alert:
+    needs: [tests, heal, vulns]
+    if: always() && (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
       - name: เปิด issue แจ้งเมื่อมีอะไรพัง
-        if: failure()
         uses: actions/github-script@v7
         with:
           script: |

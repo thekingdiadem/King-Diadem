@@ -58,7 +58,7 @@ _PER_MONTH = re.compile(r"เดือนละ|ต่อเดือน|/เด
 
 
 _NUM = r"\d[\d,]*(?:\.\d+)?\s*(?:พัน|หมื่น|แสน|ล้าน|k|K)?"
-_INSTALLMENT = re.compile(rf"(?:{_PER_MONTH.pattern})\D{{0,6}}?{_NUM}|{_NUM}\s*(?:บาท)?\s*(?:ต่อเดือน|/เดือน|ต่องวด)")
+_INSTALLMENT = re.compile(rf"(?:{_PER_MONTH.pattern})\D{{0,6}}?{_NUM}|(?<!\d){_NUM}\s*(?:บาท)?\s*(?:ต่อเดือน|/เดือน|ต่องวด)")
 
 
 _BUY_INTENT = re.compile(r"(?:อยาก|จะ|กำลังจะ|คิดจะ)ซื้อ")
@@ -770,6 +770,8 @@ _HAZARD_REAL = re.compile(r"ไม่ใช่การซ้อม|ไม่ใ
 
 
 def _disaster(text: str) -> dict | None:
+    from core.word_sense import settle as _settle      # "ทัวร์ไฟไหม้" ไม่ใช่ไฟไหม้ — อ่านฉบับเดียวกับ assess
+    text = _settle(text)
     if _HAZARD_STAGED.search(text) and not _HAZARD_REAL.search(text):
         return None
     hit = None
@@ -910,12 +912,13 @@ _PLACES = {
     "water":    ("ร้านสะดวกซื้อ (น้ำดื่ม)", "ร้านสะดวกซื้อ ใกล้ฉัน"),
     "fuel":     ("ปั๊มน้ำมัน", "ปั๊มน้ำมัน ใกล้ฉัน"),
     "mechanic": ("อู่ซ่อมรถ", "อู่ซ่อมรถ ใกล้ฉัน"),
+    "tow":      ("รถยก · รถสไลด์", "รถยก รถสไลด์ ใกล้ฉัน"),
     "store":    ("ร้านสะดวกซื้อ (มีคน ไฟสว่าง)", "ร้านสะดวกซื้อ ใกล้ฉัน"),
 }
 _PLACES_EN = {"hospital": ("Hospital", "hospital near me"), "police": ("Police station", "police station near me"),
               "shelter": ("Shelter", "emergency shelter near me"), "pharmacy": ("Pharmacy", "pharmacy near me"),
               "water": ("Convenience store", "convenience store near me"), "fuel": ("Petrol station", "petrol station near me"),
-              "mechanic": ("Mechanic", "car repair near me"), "store": ("Convenience store (staff, bright)", "convenience store near me")}
+              "mechanic": ("Mechanic", "car repair near me"), "tow": ("Tow truck", "tow truck near me"), "store": ("Convenience store (staff, bright)", "convenience store near me")}
 # หน้าฉุกเฉินแตะเดียว — โทรด่วน + ส่งตำแหน่งให้คนที่ไว้ใจ (static/safe.html)
 SAFE_PAGE = {"label": "โทรด่วน · ส่งตำแหน่งให้คนที่ไว้ใจ", "url": "/safe"}
 SAFE_PAGE_EN = {"label": "Call now · send my location", "url": "/safe?lang=en"}
@@ -928,12 +931,14 @@ LOST_PAGE_EN = {"label": "Search plan · make a flyer", "url": "/lost?lang=en"}
 _NEAR_ASK = re.compile(r"ใกล้(?:ฉัน|หนู|ผม|เรา|ๆ|ที่สุด|บ้าน)|แถวนี้|อยู่ตรงไหน|ไปที่ไหนได้|หาที่ไหน")
 _PLACE_WORDS = (("hospital", r"โรงพยาบาล|โรงบาล|รพ\.|คลินิก|ห้องฉุกเฉิน"), ("police", r"สถานีตำรวจ|โรงพัก|แจ้งความ"),
                 ("shelter", r"ศูนย์อพยพ|ศูนย์พักพิง|ที่พักพิง|ที่หลบภัย"), ("pharmacy", r"ร้านขายยา|ซื้อยา"),
-                ("fuel", r"ปั๊มน้ำมัน|เติมน้ำมัน"), ("mechanic", r"อู่ซ่อม|อู่รถ|รถเสีย|ยางแตก"))
+                ("fuel", r"ปั๊มน้ำมัน|เติมน้ำมัน"), ("mechanic", r"อู่ซ่อม|อู่รถ|(?:มี|หา)อู่|รถเสีย|ยางแตก"))
 _HEALTH_NOW = re.compile(r"เจ็บหน้าอก|แน่นหน้าอก|หายใจไม่ออก|หมดสติ|ชัก|เลือดออกไม่หยุด|แขนขาอ่อนแรง|ปากเบี้ยว")
 
 
-def nearby(text: str, disaster: dict | None = None, relationship: str | None = None) -> list:
-    """[{label, url}] ที่ควรมีปุ่มให้กด — เฉพาะตอนที่ต้องไปหาที่ช่วยจริงๆ"""
+def nearby(text: str, disaster: dict | None = None, relationship: str | None = None, history=None, reply: str = "") -> list:
+    """[{label, url}] ที่ควรมีปุ่มให้กด — เฉพาะตอนที่ต้องไปหาที่ช่วยจริงๆ · history กับ reply ใช้กับเรื่องรถเสียที่คุยต่อ"""
+    from core.word_sense import settle as _settle
+    text = _settle(text)
     want = []
     if disaster and disaster.get("active"):
         # ร้อนจัด/ฝุ่น ต้องไปหาหมอ ไม่ใช่ศูนย์อพยพ · ภัยแล้งไม่มีที่ใกล้ตัวที่ช่วยได้ตรงๆ (ให้เบอร์ ปภ. แทน)
@@ -948,6 +953,12 @@ def nearby(text: str, disaster: dict | None = None, relationship: str | None = N
         want.append("police")
     if _NEAR_ASK.search(text):
         want += [k for k, rx in _PLACE_WORDS if re.search(rx, text)]
+    # รถเสียอยู่ตอนนี้ — ปุ่มอู่ขึ้นเลย ไม่ต้องรอให้พิมพ์ว่า "ใกล้ฉัน" (คนที่ติดกลางแดดไม่ได้คิดคำค้น) · core/roadside.py
+    try:
+        from core.roadside import buttons as _road_buttons
+        want += _road_buttons(text, history, reply)
+    except Exception:  # pragma: no cover
+        pass
     try:
         from ENGINE.map_bridge import near_me_link
     except Exception:  # pragma: no cover

@@ -91,3 +91,10 @@ def test_label_page_is_csp_safe_and_has_every_label():
     assert 'name="robots" content="noindex' in html
     for l in answer_reports.LABELS:
         assert f"{l}:" in html or f"'{l}'" in html, l
+
+
+def test_label_summary_load_failure_is_visible():
+    html = open("static/admin_label.html", encoding="utf-8").read()
+    assert 'id="sum-error" role="alert" hidden' in html
+    assert "if(!r.ok) throw new Error('โหลดสรุปไม่สำเร็จ')" in html
+    assert "โหลดสรุปไม่สำเร็จ · กดโหลดใหม่เพื่อลองอีกครั้ง" in html

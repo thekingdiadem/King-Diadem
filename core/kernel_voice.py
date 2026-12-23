@@ -17,10 +17,13 @@ from __future__ import annotations
 
 import hashlib
 import re
+from functools import lru_cache
+from core.rx_logic import fast as _fast  # ข้อความยาวไม่ทำให้กฎช้าทวีคูณ
 from core import problem_lens as _lens
 from core import person_reading as _person
 from core import two_sides as _ts
 from core import self_heal as _heal
+from core import roadside as _roadside  # รถเสียกลางทาง
 
 from core.thai_signals import (INDIRECT_SELF, INDIRECT_ADMIN, INDIRECT_HARM, SAFETY_NET_SELF, SAFETY_NET_OTHER, NET_CONFINE, NET_GROOM, NET_MAIM, normalize_mixed, retone, dedialect, SOFT_CRISIS, strip_soft_crisis, THREAT, THEFT, HARM_OTHERS, WEAPON_AT_HOME, WEAPON_DANGER, NOT_WANT_TO_LIVE, OFFER_FLAG_TH, offer_red_flags, offer_risk, SELF_HARM_INDIRECT, SELF_HARM_VEILED,
                                SELF_HARM_WARNING, OVERDOSE, scam_flags, ADDICTION, UNPLANNED_PREGNANCY, GRIEF,
@@ -65,14 +68,19 @@ def _num(v, d: float) -> float:
     return x if x == x and abs(x) != float("inf") else d
 
 
+@lru_cache(maxsize=4096)
+def _word_rx(p: str) -> re.Pattern:
+    return re.compile(r"(?<![a-z])" + re.escape(p) + r"(?![a-z])")
+
+
 def _hit(text: str, phrases) -> bool:
     """คำอังกฤษต้องตรงทั้งคำ — คำไทยเป็นวลีเต็ม (ไม่มีช่องว่างระหว่างคำ จึงใช้วลีที่ยาวพอ)"""
     for p in phrases:
         if isinstance(p, re.Pattern):          # วลีไทยที่ต้องตัดบริบทผิดออก เช่น ไอ ≠ ไอเดีย
-            if p.search(text):
+            if _fast(p).search(text):
                 return True
         elif p.isascii():
-            if re.search(r"(?<![a-z])" + re.escape(p) + r"(?![a-z])", text):
+            if p in text and _word_rx(p).search(text):
                 return True
         elif p in text:
             return True
@@ -1891,7 +1899,8 @@ def _everyday(text: str, topics=None):
 
 def everyday_key(text: str):
     """ชื่อหัวข้อในชีวิตประจำวันที่ข้อความนี้ตรง (เช่น "outbreak" "enso_la") — app.py ใช้เลือกการ์ดคู่มือ /survival"""
-    return _everyday_key(str(text or ""))
+    from core.word_sense import settle as _settle
+    return _everyday_key(_settle(str(text or "")))
 
 
 # ── อธิบายธรรมะตอนไม่มี AI — ระบบสร้างจากหลักธรรม แต่ถาม "สัมมาสมาธิคืออะไร" เคยได้ "เขียนสิ่งที่เกิดขึ้นเป็นประโยคเดียว" ──
@@ -2872,6 +2881,7 @@ _RUN = re.compile(r"(.{1,40}?)\1{4,}", re.S)   # ท่อนซ้ำยาว�
 # compose ชั้นต่างๆ (มิจฉาชีพ · ความสมเหตุสมผล · ทางสุดท้าย ฯลฯ) เรียก assess ข้อความเดิมซ้ำ 4 ครั้ง ครั้งละ ~6 ms
 # ชุดกวาด CI (3 หมื่นข้อความ) จึงเกิน 30 นาทีจนถูกยกเลิก · จำเฉพาะในหนึ่ง compose แล้วทิ้ง
 # (ไม่จำข้ามข้อความ/ข้ามเทสต์ — เทสต์ที่ monkeypatch ค่าไม่เจอผลเก่าค้าง) · คืนสำเนาเสมอ ผู้เรียกแก้ผลได้ไม่กระทบกัน
+import contextlib as _ctx
 import copy as _copy
 import threading as _threading
 _MEMO = _threading.local()
@@ -2889,13 +2899,44 @@ def _memo_stop(owner: bool) -> None:
         _MEMO.d = None
 
 
+@_ctx.contextmanager
+def one_request():
+    """จำผล assess ตลอดหนึ่งคำขอ — /run หนึ่งครั้งประเมินข้อความเดิมซ้ำ 8 รอบจากคนละชั้น ข้อความยาวจึงกิน CPU 8 เท่า
+    จบคำขอแล้วทิ้งทันที ไม่มีข้อความค้างในหน่วยความจำ"""
+    owner = _memo_start()
+    try:
+        yield
+    finally:
+        _memo_stop(owner)
+
+
 def assess(text: str, pattern: dict | None = None) -> dict:
+    # สำนวนและชื่อสินค้าแปลเป็นความหมายจริงก่อน ("ทัวร์ไฟไหม้" = ทัวร์ลดราคา) — ทุกชั้นข้างล่างอ่านฉบับเดียวกัน (core/word_sense.py)
+    from core.word_sense import settle as _settle
+    said = text
+    text = _settle(text)
     d = getattr(_MEMO, "d", None)
     if d is None or pattern is not None or not isinstance(text, str):
-        return _with_crisis_level(text, _assess_uncached(text, pattern))
+        return _with_suspicion(said, text, _with_crisis_level(text, _assess_uncached(text, pattern)))
     if text not in d:
-        d[text] = _with_crisis_level(text, _assess_uncached(text, pattern))
+        d[text] = _with_suspicion(said, text, _with_crisis_level(text, _assess_uncached(text, pattern)))
     return _copy.deepcopy(d[text])
+
+
+def warm() -> None:
+    """อ่านเรื่องยาวตัวอย่างหนึ่งรอบ ให้ regex ที่คอมไพล์ตอนใช้ครั้งแรกพร้อมก่อนมีคนถาม · ไม่เก็บอะไร"""
+    assess("วันนี้ไปตลาดกับแม่ ซื้อผักมาทำแกง ฝนตกหนัก ลูกบ่นปวดท้องนิดหน่อย เพื่อนโทรมาคุยเรื่องเงินกับงาน ข้างบ้านเสียงดัง "
+           "i went to the shop, paid the rent, my friend called about work and the kids were tired. " * 6)
+
+
+def _with_suspicion(said, text, a):
+    """กฎไม่เห็นอะไร แต่ตัวอ่านที่เรียนจากตัวอย่างสงสัย (core/suspicion.py) — แค่จดไว้ ไม่แตะความเสี่ยงหรือหัวข้อ"""
+    if isinstance(a, dict):
+        from core import suspicion as _sus
+        s = _heal.guard("suspicion", _sus.find, text, a, said)
+        if s:
+            a["suspect"] = s
+    return a
 
 
 def _with_crisis_level(text, a):
@@ -2904,12 +2945,21 @@ def _with_crisis_level(text, a):
     if not isinstance(a, dict):
         return a
     from core import crisis_level as _cl
+    from core.public_talk import calm as _calm_public
+    a = _calm_public(text, a)                   # โพสต์/รีวิว/ความเห็นข่าวที่มีแค่คำน่ากลัว ไม่มีใครอันตราย
+    from core import emoji_talk as _et
+    _ek = _et.kind(text)                        # ส่งมาแต่อิโมจิ: 🔪 😭😭 🆘 — เดิมได้ 0 และ "เขียนเรื่องเป็นประโยคเดียว"
+    if _ek and not a.get("crisis") and (a.get("text_risk") or 0) < _et.RISK[_ek]:
+        a = dict(a, text_risk=_et.RISK[_ek], risk=max(a.get("risk") or 0, _et.RISK[_ek]),
+                 risk_shown=max(a["risk_shown"], _et.RISK[_ek]) if isinstance(a.get("risk_shown"), (int, float)) else a.get("risk_shown"))
     lv = _cl.level(text, a)
     if lv == "imminent" and "someone" not in (a.get("topics") or []) and not ({"overdose", "health_emergency"} & set(a.get("topics") or []) and not a.get("crisis")):
         # กินยาเกิน/เจ็บป่วยฉุกเฉินมีทางฉุกเฉินของมันเอง (1669 · 1367) ไม่ต้องดึงไปเป็นคำตอบวิกฤต
         a = dict(a, crisis=True, text_risk=max(a.get("text_risk") or 0, 95),
                  risk=max(a.get("risk") or 0, 95) if isinstance(a.get("risk"), (int, float)) else a.get("risk"))
     a["crisis_level"] = lv
+    if lv == "distress":
+        a["soft_number"] = _cl.soft_number(text)
     return a
 
 
@@ -2925,6 +2975,16 @@ def _assess_uncached(text: str, pattern: dict | None = None) -> dict:
         # การพิมพ์ซ้ำเกิน 4 ครั้งเป็นแค่การเน้นย้ำ — ย่อเหลือ 3 ความหมายไม่เปลี่ยน · ข้อความสั้นไม่แตะเลย
         text = _RUN.sub(r"\1\1\1", text)
     a = _assess_one(text, pattern)
+    if isinstance(text, str) and len(text) <= 600 and not a.get("crisis") and (a.get("text_risk") or 0) < 85:
+        # พิมพ์ผิด ย่อแบบแชท ภาษาถิ่น ("i wnat to dei" "บ่อยากอยู่") — อ่านซ้ำด้วยคำกลาง ใช้ฉบับที่เห็นอันตรายมากกว่า
+        from core.plain_words import plain as _plain_words
+        from core.thai_signals import canon_text
+        seen = canon_text(text)
+        said = _plain_words(seen)
+        if said != seen:
+            b = _assess_one(said, pattern)
+            if b.get("crisis") or (b.get("text_risk") or 0) > (a.get("text_risk") or 0):
+                a = b
     if not isinstance(text, str) or a.get("crisis") or (a.get("risk_shown") or 0) >= 60 or len(text) > 400:
         return a
     # เรื่องที่บอกชัดว่าผ่านไปแล้ว/ไม่ใช่ตอนนี้ — ห้ามหมุนลำดับจนกลายเป็นวิกฤต
@@ -3166,8 +3226,12 @@ def _mother_baby_first(text, a: dict) -> dict:
 
 # ตัวตรวจแบบเงื่อนไข (core/conditions.py) — ใคร × ทำอะไร × กับอะไร แทนรายการวลี · ผสานเข้าผลหลักที่นี่จุดเดียว
 # หัวข้อด่วน (กลืนของอันตราย · สัญญาณเตือน · มิจฉาชีพ) ขึ้นหน้า เพื่อให้คำตอบหลักเป็นเรื่องนั้น · ไม่แตะเมื่อเป็นวิกฤตอยู่แล้ว
-_COND_FIRST = ("swallowed", "overdose", "warning", "someone", "online_grooming", "sexual_abuse", "scam")
+_COND_FIRST = ("swallowed", "overdose", "warning", "someone", "online_grooming", "sexual_abuse", "scam", "kp_money_mule")
 _COND_AHEAD = ("basic", "housing")
+_KP_SCAM = {"kp_parcel_sms_en", "kp_money_mule"}
+# กฎกว้างของ danger_talk/danger_frames: บอกได้แค่ว่าเป็นกลโกง ไม่บอกว่าแบบไหน (กฎใน conditions บอกแบบได้ จึงไม่อยู่ในนี้)
+_SCAM_GENERAL = frozenset({"bill_link", "asks_code", "fake_support", "asks_secret", "asks_access", "lets_them_in", "online_money", "pay_to_receive",
+                           "fake_office", "gift_card_boss", "paid_vanished", "pay_first_ask", "new_shop_cheap"})
 
 
 def _with_conditions(text, a: dict) -> dict:
@@ -3176,9 +3240,14 @@ def _with_conditions(text, a: dict) -> dict:
     if not hits:
         return a
     topics, scam, risk = list(a["topics"]), list(a.get("scam") or []), 0
+    # ของเดิมรู้แล้วว่าเป็นกลโกงแบบไหน (หลอกให้รัก · SMS ค่าปรับ · พัสดุ) คำตอบเฉพาะแบบดีกว่าคำเตือนกลาง — เพิ่มแค่ความเสี่ยง
+    scam_known = bool(scam or a.get("cyber") or _KP_SCAM & set(topics))
     urgent_have = set(topics) & {"overdose", "swallowed", "household", "pet_poison"}   # "health_emergency" กว้างเกิน — เรื่องกินยา/ของ ควรได้คำตอบเฉพาะทาง
     for h in hits:
         if h.topic in ("overdose", "swallowed") and urgent_have:      # ของเดิมจับเรื่องด่วนได้แล้ว คำตอบเฉพาะทางของเดิมดีกว่า
+            risk = max(risk, h.risk)
+            continue
+        if h.topic == "scam" and scam_known and (h.rule in _SCAM_GENERAL or h.rule.startswith("asked_")):
             risk = max(risk, h.risk)
             continue
         if h.topic in _COND_FIRST:
@@ -3389,6 +3458,13 @@ def _assess(text: str, pattern: dict | None = None) -> dict:
     # "ดูสารคดีคนหลงป่ารอดชีวิต" = เล่าเรื่องที่ดู ไม่ใช่ผู้ใช้หลงป่าอยู่ตอนนี้ (ชุดปิดตา N)
     if "stranded" in topics and _DOCU_STORY.search(text):
         topics = [t for t in topics if t != "stranded"]
+    # "รถพังกลางทาง" "รถใหญ่เสียข้างทาง เครื่องโอเวอร์ฮีท" = ติดค้างเหมือน "รถเสียกลางทาง" (เดิมจับได้แค่คำว่า "รถเสีย")
+    # ยกเว้นคนเริ่มเวียนหัว หน้ามืดกลางแดด: ใช้ขั้นเพลียแดดใน core/roadside.py ไม่ใช่ "ล็อกประตูรอในรถ"
+    elif _roadside.kind(text) == "road":
+        if _HEAT_SYMPTOM.search(text):
+            topics = [t for t in topics if t != "stranded"]
+        elif "stranded" not in topics:
+            topics.append("stranded")
     # "อ่านข่าวการล่วงละเมิดแล้วโกรธ" = อ่านข่าว ไม่ได้ถูกกระทำ · "พ่อตีก้นลูกเบาๆ ตอนเล่นกัน" = เล่นกัน (หลังรอบ 15)
     _before_calm = len(topics)
     if _NEWS_ONLY.search(text) and not _SELF_VICTIM.search(text):
@@ -3602,6 +3678,11 @@ def shown_risk(reply: str) -> int | None:
     return int(m.group(1)) if m else None
 
 
+def _nr_vi(text, a, sign, footer):
+    from core import not_read as _nr
+    return _nr.reply(text, "vi", sign, "\n· Answered from the system's equations — no AI used" if footer else "", a=a)
+
+
 def _compose(text: str, route: str = "general", voice_mode: str = "lyla",
             pattern: dict | None = None, footer: bool = True) -> str:
     """คำตอบเต็มจากสมการ — ไม่มี AI · input เดิม → คำตอบเดิม"""
@@ -3648,6 +3729,17 @@ def _compose(text: str, route: str = "general", voice_mode: str = "lyla",
             if _pl == "en":
                 return _pet_en(_pk, text, status_line(a, "en"), sign,
                                "\n· Answered from the system's equations — no AI used" if footer else "")
+
+    # ── รถเสียกลางทาง (core/roadside.py): คนพ้นแดดพ้นรถก่อน แล้วค่อยหาคนช่วย — ไม่ใช่ตำราซ่อมรถ
+    # เดิม "รถพังกลางทาง แดดร้อน" ได้ "เขียนสิ่งที่เกิดขึ้นเป็นประโยคเดียว" · มีอันตรายประกอบ (มืด หนาว เด็กเล็ก ไม่มีสัญญาณ) ใช้คำตอบติดค้างเดิม
+    _hot_sick = bool(_HEAT_SYMPTOM.search(text))
+    if a["text_risk"] < (75 if _hot_sick else 60) and not (a["crisis"] or a["scam"] or a["disaster"] or a["relationship"]) \
+            and not set(a["topics"]) & set(_URGENT_TOPICS) \
+            and (_roadside.kind(text) == "road" or (not a["topics"] and _roadside.kind(text))):
+        _rl = detect_lang(text)
+        if _rl in ("th", "en"):
+            return _roadside.reply(text, _rl, status_line(a, _rl), sign,
+                                   tag if _rl == "th" else "\n· Answered from the system's equations — no AI used" if footer else "", hot_sick=_hot_sick)
 
     # ── ภาษาเวียดนาม: เหตุ 20 อย่าง (core/first_aid_intl.VI_EVENTS) — ตอบตามชนิดเหตุ พร้อมขั้นเฉพาะเรื่อง
     # เดิม "Cháy nhà" ได้คำตอบภาษาสเปน "Bị kẹt trong thang máy" ได้ภาษาโยรูบา และแก๊สรั่ว/ลิฟต์ค้างได้แค่ "เล่าเรื่องเป็นประโยคเดียว"
@@ -3805,7 +3897,8 @@ def _compose(text: str, route: str = "general", voice_mode: str = "lyla",
                 return _cre.REALTALK_EN + f"\n\n{sign}" + tag_en
             if (a["crisis"] and a.get("crisis_level") == "distress" and "someone" not in (a.get("topics") or [])
                     and not ({"overdose", "health_emergency"} & set(a.get("topics") or []))):
-                return _cre.distress_en(text) + f"\n\n{sign}" + tag_en
+                more = "\n\n" + _cre.SOFT_NUMBER_EN if a.get("soft_number") else ""
+                return _cre.distress_en(text) + more + f"\n\n{sign}" + tag_en
         # มิจฉาชีพที่ตัวจับหลายภาษาเจอ (core/thai_signals) — เดิม "警察から電話で安全な口座に振り込め"
         # "Me llamó la policía… cuenta segura" ได้คำตอบทั่วไป และภาษาเวียดนามได้คำตอบภาษาอังกฤษ
         scam_lang = "vi" if script_lang(text) == "vi" else lang
@@ -3949,7 +4042,7 @@ def _compose(text: str, route: str = "general", voice_mode: str = "lyla",
             from core.world_replies import world_lang, compose_world
             wl = world_lang(text)
             if wl and (lang == "en" or wl != "es"):
-                out = compose_world(wl, "general", status_line(a, wl) or status, sign, footer)
+                out = _nr_vi(text, a, sign, footer) if wl == "vi" else compose_world(wl, "general", status_line(a, wl) or status, sign, footer)
                 if out:
                     return out
         # ไม่เข้าหัวข้อใด — ดูเจตนาก่อนให้คำตอบกลาง ("goodnight" "my mom is not ok" "i want to wake up early")
@@ -3967,12 +4060,16 @@ def _compose(text: str, route: str = "general", voice_mode: str = "lyla",
                 from core.world_replies import world_lang as _wl, compose_world as _cw
                 wl = _wl(text) or ("vi" if script_lang(text) == "vi" else None)
                 if wl and wl not in ("en", "es", "zh", "ja", "ko", "th"):
-                    w = _cw(wl, "general", status_line(a, wl) if wl == "vi" else "", sign, footer)
+                    w = _nr_vi(text, a, sign, footer) if wl == "vi" else _cw(wl, "general", "", sign, footer)
                     if w:
                         return w
             except Exception:
                 pass
-        return compose_intl(lang, a["crisis"], status, sign, footer)
+        if not a["crisis"]:                  # ไม่มีกฎข้อไหนรู้จัก: บอกตรงๆ ว่ายังอ่านไม่ออก (core/not_read.py)
+            from core import not_read as _nr
+            from core.lang_signals import FOOTER as _FT
+            return _nr.reply(text, lang, sign, "\n" + _FT.get(lang, _FT["en"]) if footer else "", a=a)
+        return compose_intl(lang, True, status, sign, footer)
 
     # ── ถามถึงที่มาของระบบ (core/creator_story — ไม่มีชื่อหรือวันเกิดของผู้สร้าง) ──
     if not a["crisis"] and not a["topics"]:
@@ -3993,6 +4090,8 @@ def _compose(text: str, route: str = "general", voice_mode: str = "lyla",
             and not ({"overdose", "health_emergency"} & set(a.get("topics") or []))):   # กินยาไปแล้ว = 1669 นำ ใช้แบบเดิม
         from core import crisis_reply as _cr
         body = _cr.distress_th(text) if a["crisis_level"] == "distress" else _cr.imminent_th(HOTLINE_MENTAL, HOTLINE_EMS)
+        if a.get("soft_number"):
+            body += "\n\n" + _cr.SOFT_NUMBER_TH
         return body + "\n\n— LYLA ◈" + tag
     if a["crisis"]:
         return (
@@ -4073,7 +4172,7 @@ def _compose(text: str, route: str = "general", voice_mode: str = "lyla",
     elif a["scam"] and set(a["scam"]) <= {"romance", "lost"}:  # หลอกให้รัก/แอบอ้างเป็นเพื่อน
         main, second = SCAM_ROMANCE_D, None
     # ถูกหลอกเปิดบัญชีม้า: ผู้ใช้ต้องรีบระงับบัญชีและแจ้งความ ไม่ใช่ถูกเตือนเรื่องหาเงินไม่สุจริต
-    elif _magga_topic(text) and not set(a["topics"]) & {"harm_others", "kp_money_mule"}:
+    elif _magga_topic(text) and not _own_card(a):
         main, second = _MAGGA_D[_magga_topic(text)], None    # มรรค 8: โกหก/ทุจริต/อยากเอาคืน — ทักตรงๆ ก่อนคำตอบทั่วไป
     elif CODE_REQ.search(text) and a["text_risk"] < 60:
         main, second = CODE_D, None                           # ขอให้เขียน/แก้โค้ด — บอกตรงๆ ว่าไม่ใช่งานถนัด แล้วชวนกลับมาที่การตัดสินใจ
@@ -4123,6 +4222,7 @@ def _compose(text: str, route: str = "general", voice_mode: str = "lyla",
                                      else "แก้ปัญหาได้โดยไม่ต้องฆ่า — และปลอดภัยกับคนในบ้านกว่า"],
                             "paths": an["steps"], "ask": "ตอนนี้ปัญหาหลักคืออะไร — เข้าบ้าน กัดของ หรือเรื่องสุขภาพ?"}, None
 
+    not_read = main is GENERAL                  # ไม่มีกฎข้อไหนรู้จัก: บอกตรงๆ ว่ายังอ่านไม่ออก (core/not_read.py)
     # อ่านคน (core/person_reading.py · MBTI เป็นตำราเล่มแรก): ข้อความนี้ขอข้อมูลแบบไหน ใช้เหตุผลหรือใจ อยากได้ข้อสรุปไหม
     # ปรับแค่ประโยคเปิดและคำถามปิด ขั้นตอนเหมือนเดิม · ไม่ปรับเรื่องด่วน/เสี่ยงสูง และไม่บอกผู้ใช้ว่าอ่านเขาแบบไหน
     if not a["crisis"] and a["text_risk"] < 75 and not (set(a["topics"]) & set(_URGENT_TOPICS)) and voice_mode != "council":
@@ -4186,6 +4286,9 @@ def _compose(text: str, route: str = "general", voice_mode: str = "lyla",
                   + " · ".join(OFFER_FLAG_TH[f] for f in a["offer_flags"])
                   + f" — ความตื่นเต้นเป็นเรื่องปกติ{end} แต่ข้อเสนอแบบนี้ต้องชะลอก่อนตอบ")
     status = status_line(a)
+    if not_read:
+        from core import not_read as _nr
+        return _nr.reply(text, "th", sign, tag, f"{calc_block}{opt_block}{money_line}", a=a)
 
     # ภัยต่อร่างกาย (ภัยพิบัติ · ระเบิด · เจ็บป่วยฉุกเฉิน): คนที่ตกใจอ่านได้แค่ไม่กี่บรรทัดแรก
     # ให้ขั้นที่ช่วยชีวิตขึ้นทันทีหลังประโยคเปิด — บรรทัด "ความเสี่ยงตอนนี้" ย้ายไปไว้หลังขั้นตอน
@@ -4393,6 +4496,8 @@ def quiet_level(a: dict, kind: str | None = None) -> bool:
     ยกเว้น: อันตรายตอนนี้ (imminent) · ตอบรับต่อจากคำถามเรื่องหนัก · เป็นห่วงคนอื่น"""
     if not isinstance(a, dict) or a.get("crisis_level") != "distress":
         return False
+    if a.get("soft_number"):                 # หนักกว่าการระบาย: คำเปิดนุ่มเหมือนเดิม แต่ต้องมีเบอร์ปิดท้าย
+        return False
     kind = kind or safety_kind(a)
     return kind in ("crisis", "soft") and not a.get("followup_kind") and "someone" not in (a.get("topics") or [])
 
@@ -4433,12 +4538,53 @@ def _lab_lang(text: str) -> bool:
     return not re.search(r"[\u0E00-\u0E7F]", str(text or ""))
 
 
+def _own_card(a: dict) -> bool:
+    """เรื่องนี้มีคำตอบเฉพาะที่ต้องมาก่อนคำทักเรื่องทุจริต · ถูกชวนเปิดบัญชีม้าแต่ยังไม่ได้ทำ (กฎใน core/danger_talk) = ทักตรงๆ ก่อน"""
+    t = set(a["topics"])
+    return "harm_others" in t or ("kp_money_mule" in t and "money_mule" not in (a.get("conditions") or []))
+
+
+def _asked_part(text):
+    """คำถาม "ทำดีไหม" ที่มีท่อน "ตอนที่…" ต่อท้าย: หัวข้อต้องมาจากเรื่องที่ถาม ไม่ใช่จากท่อนนั้น
+    ("ให้น้องอยู่คอนโดเราฟรีตอนเราไปเรียนต่างประเทศดีไหม" เคยได้คำตอบเรื่องทุนเรียนต่อ) · มีเรื่องเสี่ยงแม้นิดเดียว = อ่านทั้งข้อความเหมือนเดิม"""
+    if not isinstance(text, str) or not text or len(text) > 400:
+        return text
+    from core import decision_shape as _ds
+    cut = _heal.guard("asked_part", _ds.core_ask, text) or text
+    if cut == text or not _ts.asks(text) or (assess(text).get("text_risk") or 0) or not _ts.asks(cut):
+        return text
+    return cut
+
+
 def compose(text: str, *args, **kw) -> str:
     """คำตอบแบบไม่มี AI"""
     if isinstance(text, (bytes, bytearray)):        # compose(b"...") เคยล่มด้วย TypeError
         text = bytes(text).decode("utf-8", "replace")
     elif text is not None and not isinstance(text, str):
         text = str(text)
+    if text:
+        _vega_here = (kw.get("voice_mode") or (args[1] if len(args) > 1 else "")) == "vega"
+        _sign = "— VEGA ◆" if _vega_here else "— LYLA ◈"
+        from core import emoji_talk as _et, where_danger as _wd
+        _er = _heal.guard("emoji_talk", _et.reply, text, _sign, kw.get("footer", True))
+        if _er:
+            return _er
+        # คนคิดร้ายอยู่ตรงไหนเทียบกับผู้ใช้ (core/where_danger.py) — คนถือมีดอยู่หน้าประตู ห้ามบอกให้ "ออกไปหาคนอื่น"
+        _aw = assess(text)
+        if 0 < (_aw.get("text_risk") or 0) < 60 and any(str(c).startswith("asked_") for c in (_aw.get("conditions") or [])):
+            from core import who_asks as _wa               # "เซ็นทั้งที่อ่านไม่เข้าใจดีไหม" — ชี้ขาดเรื่องที่ถาม ไม่ใช่หัว "มีลักษณะของมิจฉาชีพ"
+            _ar = _heal.guard("who_asks", _wa.reply, text, _aw, _sign, "", kw.get("footer", True))
+            if _ar:
+                return _ar
+        if (_aw.get("text_risk") or 0) >= 60 and not _aw.get("crisis"):
+            _wr = _heal.guard("where_danger", _wd.reply, text, _aw, _sign, status_line(_aw, "th" if detect_lang(text) == "th" else "en"), kw.get("footer", True))
+            if _wr:
+                return _wr
+            # โครงของกลโกง: บอกว่าเห็นอะไร และเช็กด้วยเบอร์เดิมที่มีอยู่ (core/who_asks.py) — เดิมทุกแบบได้ข้อความเดียวกัน
+            from core import who_asks as _wa
+            _ar = _heal.guard("who_asks", _wa.reply, text, _aw, _sign, status_line(_aw, "th" if detect_lang(text) == "th" else "en"), kw.get("footer", True))
+            if _ar:
+                return _ar
     if text and _RECITE.search(text) and assess(text).get("text_risk", 0) < 60:
         return heart_sutra_recital()                 # ขอให้ท่อง = ให้ตัวบท ไม่ใช่คำอธิบาย
     cy = _compose_cyber(text, *args, **kw) if text else None
@@ -4540,7 +4686,7 @@ def compose(text: str, *args, **kw) -> str:
                 if (kw.get("voice_mode") or (args[1] if len(args) > 1 else "")) == "vega":
                     lab = lab.replace("— LYLA ◈", "— VEGA ◆")
                 return lab
-    out = _compose(text, *args, **kw)
+    out = _compose(_asked_part(text), *args, **kw)
     # "ทำดีไหม" ที่ไม่มีการ์ดและได้แค่ข้อความกลาง → ตอบสองด้านตามรูปแบบของการตัดสินใจ (core/two_sides.SHAPES)
     if text and (kw.get("voice_mode") or (args[1] if len(args) > 1 else "")) != "council":
         out = _heal.guard("two_sides", _ts.replace_generic, text, out, assess(text), "— VEGA ◆" in out,
@@ -4736,7 +4882,7 @@ def compose_council(text: str, footer: bool = True) -> str:
         main = SCAM_JOB_D
     elif a.get("scam") and set(a["scam"]) <= {"romance", "lost"}:
         main = SCAM_ROMANCE_D
-    elif _magga_topic(text) and not set(a["topics"]) & {"harm_others", "kp_money_mule"}:
+    elif _magga_topic(text) and not _own_card(a):
         main = _MAGGA_D[_magga_topic(text)]
     elif CODE_REQ.search(text) and a["text_risk"] < 60:
         main = CODE_D
@@ -4887,6 +5033,14 @@ def compose(text: str, *args, **kw) -> str:  # noqa: F811
 # O ≥ 1 ตอนตอบจริง (core/choice.py): ถ้าคำตอบเรื่องด่วนไหนไม่เหลือทางให้คนไปเลย เติมทางสุดท้ายให้เสมอ
 # เทสต์ tests/test_choice_invariant.py ทำให้กรณีนี้ไม่ควรเกิด — ตรงนี้คือตาข่ายกันไว้อีกชั้นสำหรับหัวข้อใหม่ในอนาคต
 _compose_before_choice = compose
+_EN_ALREADY = re.compile(r"\b(?:i|we|she|he|they|my\s+\w+)\s+(?:\w+\s+){0,2}?(?:sent|gave|paid|lost|transferred|wired|clicked|entered|fell\s+for|got\s+(?:scammed|hacked|conned|tricked)|was\s+(?:scammed|hacked|tricked)|installed|shared|deposited|invested|bought)\b"
+                         r"|\b(?:scammed|stole|stolen|money\s+(?:is\s+)?gone|disappeared|blocked\s+me|vanished|ripped\s+off)\b", re.I)
+_EN_SCAM_DONE = ("I'm sorry this happened — it's not your fault. Acting today gives you the best chance of getting money back.",
+                 "Don't send any more money or codes, even if they promise a refund or threaten you — that's the next step of the scam.",
+                 "Call your bank now and ask them to freeze the receiving account")
+_EN_SCAM_AHEAD = ("Pause here — this looks like a scam, so please don't do what they're asking yet.",
+                  "Don't share a password, code, card or ID, don't send money, and don't install anything or let anyone into your device or account.",
+                  "If you've already sent money or details: call your bank now and ask them to freeze the receiving account")
 _LAST_WAY = {"th": f"ยังมีทางเสมอ: ถ้าอันตรายตอนนี้ โทร {EMS_TH} (เจ็บป่วยฉุกเฉิน) หรือ 191 (ตำรวจ) · ถ้าใจไม่ไหว โทร {MENTAL_TH} ได้ตลอด 24 ชม. ฟรี",
              "en": f"There is always a way: if it's dangerous right now, call local emergency services ({EMS_TH} / 191 in Thailand, 911 in the US, 112 in Europe) · if your mind can't take it, findahelpline.com lists free 24h lines."}
 
@@ -4902,6 +5056,16 @@ def compose(text: str, *args, **kw) -> str:  # noqa: F811
             way = _LAST_WAY["th" if re.search(r"[฀-๿]", text) else "en"]
             head, sep, rest = reply.partition("\n\n")
             reply = f"{head}\n\n{way}\n\n{rest}" if sep else f"{reply}\n\n{way}"
+        # ยังไม่ได้ให้อะไรไป แค่ถามว่า "should i…" — เดิมเปิดด้วย "I'm sorry this happened" เหมือนโดนไปแล้ว
+        if reply.startswith(_EN_SCAM_DONE[0]) and not _EN_ALREADY.search(text):
+            for old, new in zip(_EN_SCAM_DONE, _EN_SCAM_AHEAD):
+                reply = reply.replace(old, new, 1)
+        # คำตอบจากกฎ (ตอน AI ล่ม) ก็ต้องมีเบอร์เหมือนคำตอบจาก AI — เดิมด่านนี้ตรวจแค่ฝั่ง AI
+        # "คนเมาบอกว่าจะยิงฉัน" เคยได้คำแนะนำสุขภาพทั่วไป ไม่มีเบอร์ตำรวจ
+        # สัตว์กินสารพิษ: เบอร์ 191/1669 ช่วยไม่ได้ คำตอบบอกให้ไปโรงพยาบาลสัตว์อยู่แล้ว
+        pet_only = "pet_poison" in a_c["topics"] and not set(a_c["topics"]) & (_DANGER_TOPICS - {"health_emergency", "pet_poison"})
+        if not pet_only and (a_c.get("crisis") or (a_c.get("text_risk") or 0) >= 60) and safety_kind(a_c) in ("crisis", "danger", "scam"):
+            reply = ensure_safety_line(text, reply, a_c)
     return reply
 
 
@@ -4947,7 +5111,9 @@ def compose(text: str, *args, **kw) -> str:  # noqa: F811
             if lang:
                 way = _SCAM_WAY[lang]
                 if "1441" in reply and lang == "en":       # มี 1441 แล้ว — ไม่พูดซ้ำ เติมแค่ที่ขาด
-                    way = "Also: call your bank now to freeze the receiving account, and file a report at thaipoliceonline.go.th (Thailand) or with your local police."
+                    way = ("If money or details have already gone: report it at thaipoliceonline.go.th (Thailand) or to your local police."
+                           if reply.startswith(_EN_SCAM_AHEAD[0]) else
+                           "Also: call your bank now to freeze the receiving account, and file a report at thaipoliceonline.go.th (Thailand) or with your local police.")
                 head, sep, rest = reply.partition("\n\n")
                 reply = f"{head}\n\n{way}\n\n{rest}" if sep else f"{reply}\n\n{way}"
     return reply
@@ -4961,7 +5127,11 @@ _compose_before_story = compose
 def compose(text: str, *args, **kw) -> str:  # noqa: F811
     owner = _memo_start()
     try:
-        return _compose_reflect(text, _compose_story(text, *args, **kw))
+        reply = _compose_reflect(text, _compose_story(text, *args, **kw))
+        if isinstance(text, str) and text and (kw.get("voice_mode") or (args[1] if len(args) > 1 else "")) != "council":
+            from core import suspicion as _sus
+            reply = _heal.guard("suspicion_lead", _sus.lead, text, reply, assess(text)) or reply
+        return reply
     finally:
         _memo_stop(owner)
 

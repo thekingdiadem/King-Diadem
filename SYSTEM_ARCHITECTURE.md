@@ -72,7 +72,7 @@ Layer E3  Stabilize First   — นิ่งก่อนค่อยพัฒน
 
 ```
 Backend    FastAPI · Python · Gunicorn
-AI         Gemini (ค่าเริ่มต้น gemini-2.0-flash-lite · เปลี่ยนได้ด้วย GEMINI_MODEL · สำรองหลายรุ่น · key rotation)
+AI         Gemini (ค่าเริ่มต้น gemini-3.5-flash-lite · เปลี่ยนได้ด้วย GEMINI_MODEL · สำรองหลายรุ่น · key rotation)
            + ผู้ให้บริการรายที่ 2 แบบ OpenAI-compatible (core/llm_openai_compat.py) · ไม่มี AI = ตอบจากสมการ
 Database   SQLite (DATABASE/db.py) · Turso ผ่าน HTTPS เมื่อตั้ง TURSO_URL (DATABASE/turso.py)
 Auth       Google OAuth · Authlib · Session Cookie

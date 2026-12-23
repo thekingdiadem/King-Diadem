@@ -15,6 +15,10 @@
     rm -f /var/data/king_diadem.db-wal /var/data/king_diadem.db-shm
 สำรองทันที:
     python -m DATABASE.backup
+
+ฐานข้อมูลบนคลาวด์ (ตั้ง TURSO_URL ไว้): สำเนาข้างบนเป็นของไฟล์ในเครื่องเท่านั้น — ดึงของคลาวด์ลงมาเป็นไฟล์เดียวด้วย
+    python -m DATABASE.backup --cloud เก็บไว้.db       # อ่านอย่างเดียว ไม่แตะข้อมูลบนคลาวด์
+ไฟล์นี้มีข้อมูลส่วนตัวของผู้ใช้ เก็บในที่ส่วนตัวเท่านั้น ห้ามใส่ใน repo นี้หรือ Actions ของ repo นี้ (เปิดสาธารณะ) · แบบอัตโนมัติทุกคืน: docs/private_backup.yml · ขั้นกู้คืน: docs/KEEP_GOING.md
 """
 import os
 import sqlite3
@@ -113,6 +117,59 @@ def backup_if_due(db_path=None, now=None):
     return None
 
 
+def dump_cloud(out: str, page: int = 500) -> dict:
+    """ดึงทุกตารางจากฐานข้อมูลที่แอปใช้อยู่ (get_conn) ลงไฟล์ SQLite ใหม่หนึ่งไฟล์ → {ตาราง: จำนวนแถว}
+    จำนวนแถวไม่ตรงหรือไฟล์ไม่สมบูรณ์ = ยกข้อผิดพลาดและไม่ทิ้งไฟล์ครึ่งๆ ไว้ · ไม่เขียนทับไฟล์เดิม"""
+    from DATABASE.db import get_conn
+    if os.path.exists(out):
+        raise FileExistsError(f"มีไฟล์ {out} อยู่แล้ว — ตั้งชื่อใหม่ก่อน")
+    tmp, counts = out + ".tmp", {}
+    if os.path.exists(tmp):
+        os.remove(tmp)
+    os.close(os.open(tmp, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600))      # เจ้าของเครื่องอ่านได้คนเดียว
+    src, dst = get_conn(), sqlite3.connect(tmp)
+    try:
+        items = [tuple(r) for r in src.execute("SELECT type, name, sql FROM sqlite_master WHERE sql IS NOT NULL").fetchall()]
+        items = [i for i in items if not i[1].startswith(("sqlite_", "libsql_", "_litestream"))]
+        for kind, name, sql in sorted(items, key=lambda i: i[0] != "table"):  # ตารางก่อน แล้วค่อยดัชนี
+            if kind != "table":
+                continue
+            dst.execute(sql)
+            q, last, counts[name] = '"' + name.replace('"', '""') + '"', None, 0
+            rowid = "WITHOUT ROWID" not in sql.upper()
+            while True:                                                       # ทีละหน้า — คำขอเดียวใหญ่เกินไปคลาวด์ไม่ส่ง
+                if rowid:
+                    rows = src.execute(f"SELECT rowid, * FROM {q} WHERE rowid > ? ORDER BY rowid LIMIT ?",
+                                       (-(2 ** 63) if last is None else last, page)).fetchall()
+                else:
+                    rows = src.execute(f"SELECT 0, * FROM {q} LIMIT ? OFFSET ?", (page, counts[name])).fetchall()
+                rows = [tuple(r) for r in rows]
+                if not rows:
+                    break
+                last = rows[-1][0]
+                n = len(rows[0]) - 1
+                dst.executemany(f"INSERT INTO {q} VALUES ({','.join('?' * n)})", [r[1:] for r in rows])
+                counts[name] += len(rows)
+        for kind, name, sql in items:
+            if kind != "table":
+                dst.execute(sql)
+        dst.commit()
+        if dst.execute("PRAGMA integrity_check").fetchone()[0] != "ok" or not counts:
+            raise RuntimeError("สำเนาจากคลาวด์ไม่สมบูรณ์")
+        for name, got in counts.items():
+            if dst.execute(f'SELECT COUNT(*) FROM "{name}"').fetchone()[0] != got:
+                raise RuntimeError(f"ตาราง {name} ได้ไม่ครบ")
+    except BaseException:
+        dst.close()
+        src.close()
+        os.remove(tmp)
+        raise
+    dst.close()
+    src.close()
+    os.replace(tmp, out)
+    return counts
+
+
 _started = False
 
 
@@ -141,5 +198,9 @@ if __name__ == "__main__":
     if "--list" in sys.argv:
         for f in list_backups():
             print(f, f"{os.path.getsize(f) / 1024:.0f} KB")
+    elif "--cloud" in sys.argv:
+        path = (sys.argv[sys.argv.index("--cloud") + 1:] or [f"kd-cloud-{datetime.now(timezone.utc):%Y%m%d-%H%M%S}.db"])[0]
+        got = dump_cloud(path)
+        print(f"✅ {path} · {len(got)} ตาราง · {sum(got.values())} แถว — เก็บในที่ส่วนตัว ห้ามใส่ใน repo")
     else:
         print(backup_now() or "ยังไม่มีฐานข้อมูล")

@@ -1,0 +1,16 @@
+# เฝ้า Pillow ให้เอง — ออกรุ่นใหม่เมื่อไหร่ Dependabot เปิด PR อัปให้ในรอบเช้าถัดไป CI รันให้ครบ เหลือแค่กด merge
+# เฝ้าตัวเดียว: ตัวอื่นบางตัวตั้งใจล็อกรุ่นไว้ (ดู requirements.txt) ถ้ามีช่องโหว่ self-check จะเปิด issue บอก
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: daily
+      time: "07:00"
+      timezone: Asia/Bangkok
+    cooldown:
+      default-days: 0          # ค่าเริ่มต้นรอ 3 วัน — รุ่นนี้รอเพื่อปิดช่องโหว่ จึงไม่ต้องรอ
+    allow:
+      - dependency-name: Pillow
+      - dependency-name: pillow
+    open-pull-requests-limit: 1

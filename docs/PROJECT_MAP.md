@@ -33,23 +33,39 @@
 | อยากแก้ | ไฟล์หลัก | หมายเหตุ |
 |---|---|---|
 | เพิ่ม/แก้กฎจับเหตุฉุกเฉินแบบประกอบชิ้น (ไต, หัวใจ, ภัยพิบัติ ฯลฯ) | `core/frames.py` + `core/frames_lexicon.tsv` ⚠️ | กฎอยู่ใน `.py` คำศัพท์ 7 ภาษาอยู่ใน `.tsv` แบ่งเป็น "รอบ" (รอบ 8–25 เน้นไต) |
+| ข้อความยาวตอบช้า / อยากเขียนกฎ "มี A และ B แต่ไม่มี C" ใน regex เดียวโดยไม่ช้า | `core/rx_logic.py` | แยก regex เป็นเงื่อนไขย่อย ผลเท่าเดิม ใช้เฉพาะจุดที่ถามว่าเจอไหม (ไม่ใช้ `.group`/`.span`) — ตรวจใน `tests/test_long_text_speed.py` |
 | ประเมินความเสี่ยงของข้อความ (ตัวหลักที่ `/run` เรียก) | `core/kernel_voice.py` → `def assess` | ⚠️ 4,600 บรรทัด ใช้ `grep -n "^def assess"` (ราวบรรทัด 2693) |
 | ชั้นตรวจที่สอง (จับที่หลุด + ลดที่ตกใจเกิน) | `core/second_layer.py`, `core/second_layer_en.py` | |
 | แยกระดับเรื่องทำร้ายตัวเอง: ระบาย (distress) · อันตรายตอนนี้ (imminent) | `core/crisis_level.py` → เรียกใน `assess` ของ `core/kernel_voice.py` | `tests/test_crisis_level.py` |
 | คำตอบระดับ 1 (คุยแบบคนข้างๆ ไม่มีเบอร์) · ระดับ 2 · เมนู "คุยกับคนจริง" | `core/crisis_reply.py` → `compose` · หน้าเว็บ `#realtalk` ใน `static/index.html` + `loudCrisis` ใน `static/app.js` | `tests/test_crisis_level.py` |
-| /run แบบสตรีม SSE (ขอ `Accept: text/event-stream`) · ไม่ขอ = JSON เดิม · รอ AI นาน → ส่งคำตอบจากสมการ (draft) ให้อ่านก่อน (`core/progress.py`) | `core/sse_run.py` ← `run_kernel` ใน `app.py` · หน้าเว็บ `streamRun` ใน `static/app.js` | `tests/test_sse_run.py` |
+| /run แบบสตรีม SSE (ขอ `Accept: text/event-stream`) · ไม่ขอ = JSON เดิม · รอ AI นาน → ส่งคำตอบจากสมการ (draft) ให้อ่านก่อน (`core/progress.py` · บรรทัดผลตรวจใต้ฟองรอ `risk_note`) | `core/sse_run.py` ← `run_kernel` ใน `app.py` · หน้าเว็บ `streamRun` ใน `static/app.js` | `tests/test_sse_run.py` |
 | วลีไทยที่ต้องดูบริบท | `core/thai_signals.py` ⚠️ | ใช้ร่วมกันทุก engine |
 | คำพิมพ์ผิดตอนตกใจ (กดปุ่มข้างกัน/สลับตัวอักษร) | `core/thai_typo.py` | สร้างจากผังแป้นเกษมณี เพิ่มวลีใน `DANGER_PHRASES` · คำผิดที่เขียนมือยังอยู่ใน `_PANIC_TYPO` ของ `core/thai_signals.py` |
 | คนเลี่ยงคำ: k1ll · เว้นวรรคทุกตัว · ตัวอักษรรัสเซียหน้าตาเหมือน · ตัวเต็มความกว้าง · 💊 🔪 | `core/evasion.py` | เรียกจาก `canon_text` ใน `core/thai_signals.py` · ห้าม NFKC ทั้งข้อความ (ทำให้ ำ ของไทยแตก) |
 | ภาษาอื่น (en zh ja ko es) · ตอบตามตัวอักษร/คำ (ru ar hi he el vi my lo km id) ให้ LLM ตอบภาษาเดียวกันอย่างเป็นธรรมชาติ (`_NATURAL` ใน `core/llm_gemini.py`) | `core/lang_signals.py` ⚠️ | `tests/test_lang_six.py` |
 | อารมณ์หนักที่พูดอ้อม (ja zh ko es vi) | `core/mood_intl.py` | |
 | ตัวตรวจแบบเงื่อนไข (ใคร × ทำอะไร × กับอะไร) | `core/conditions.py` | |
+| เรื่องอันตรายที่คนพูดอ้อม: ใจ · ถูกทำร้าย · มิจฉาชีพ (รายสำนวน) | `core/danger_talk.py` | เรียกจาก `check` ใน `core/conditions.py` · เทสต์ `tests/test_danger_talk.py` |
+| โครงประโยคอันตราย: "ควร…ไหม" · ไม่เหลือเหตุผล · เก็บยา · ทำร้ายตัวเองจนเป็นนิสัย · ถูกขอรหัส/บัญชี · อาการที่ซ่อนในข้อความยาว | `core/danger_frames.py` | เรียกจาก `check` เช่นกัน |
+| พิมพ์ผิด ย่อแบบแชท ภาษาถิ่น → คำกลาง (ใช้ประเมินเท่านั้น) | `core/plain_words.py` → `plain` | |
+| คำน่ากลัวที่เป็นสำนวนหรือชื่อโปรโมชัน (ทัวร์ไฟไหม้ · ขำจนตาย · เหมือนโดนตบ · killing it) → แปลเป็นความหมายจริงก่อนทุกตัวจับ (assess · ภัยพิบัติ · ปุ่มแผนที่ · คู่มือเอาชีวิตรอด · GDACS) | `core/word_sense.py` → `settle` | `tests/test_word_sense.py` · คำธรรมดารอบข้างห้ามกลบเรื่องอันตราย `tests/test_plain_danger_anywhere.py` · ข้อมูล `tests/corpus/word_sense.tsv` |
+| คนคิดร้ายอยู่ตรงไหนเทียบกับผู้ใช้ (หน้าประตู · ในบ้าน · ในรถ · ถูกตาม · ข้างนอก · ออนไลน์ · คนอื่นโดน) → ขั้นตอนคนละชุด · ตัดคำตอบ AI ที่บอกให้เดินออกไปหาอันตราย | `core/where_danger.py` | `tests/test_where_danger.py` · `tests/corpus/where_danger.tsv` |
+| กลโกงอ่านจากโครง: ใครขออะไร มาทางไหน เช็กด้วยช่องทางเดิมได้ไหม (บัญชีใหม่ · เบอร์ใหม่ · โอนเกิน · จ่ายก่อน · ขอรหัส · ลิงก์ขู่ปิดบัญชี) ใช้ได้กับทุกยี่ห้อ | `core/who_asks.py` | `tests/test_who_asks.py` · `tests/corpus/who_asks.tsv` |
+| ส่งมาแต่อิโมจิ (🔪 · 😭😭 · 🆘) | `core/emoji_talk.py` | `tests/test_plain_words.py` · `tests/corpus/plain_words.tsv` |
+| ตาคู่ที่สอง: AI บอกชนิดเรื่องที่เห็นด้วยป้ายที่คนไม่เห็น → ยกความเสี่ยง เติมเบอร์ที่ตรงเรื่อง เลือกเบอร์นำในกรอบเตือน · ตัดป้ายทุกรูปก่อนถึงคน | `core/second_eye.py` ← `core/llm_gemini.py` `_gcall` · `app.py` · `core/sse_run.py` · `static/app.js` `urgentCard` | `tests/test_second_eye.py` |
+| ตัวอ่านที่เรียนจากตัวอย่าง: สงสัยเรื่องบอกลา คนทำร้าย อาการที่รอไม่ได้ และกลโกง แม้ไม่มีคำไหนตรงกฎ (แค่สงสัย ไม่ตัดสิน) | `core/danger_reader.py` + น้ำหนัก `core/danger_reader.bin` ← ฝึกด้วย `scripts/train_danger_reader.py` จาก `tests/corpus/reader_train.tsv` · `reader_repo.tsv` | `tests/test_danger_reader.py` · แก้ข้อมูลแล้วต้องฝึกใหม่ |
+| ความสงสัยทำอะไรได้: กระซิบ AI · ตอน AI ล่มถามตรงๆ หนึ่งข้อ + ก้าวแรก + เบอร์ | `core/suspicion.py` ← `core/kernel_voice.py` `assess`/`compose` · `core/danger_notes.py` | `tests/test_danger_reader.py` |
+| สัญญาณเงียบ: จัดการงานศพของตัวเอง ใครจะมาเจอ คนใกล้ตัวเพิ่งทำร้ายตัวเอง มีคนอ่านจออยู่ ฟันหลุด หนาวจนหยุดสั่น แก๊สในห้องปิด — ถามก่อน พร้อมก้าวแรกของเรื่องนั้น | `core/quiet_signs.py` ← `core/suspicion.py` | `tests/test_quiet_signs.py` (ข้อมูล `tests/corpus/quiet_signs.tsv`) |
+| ข้อความที่กฎอ่านไม่ออก: บอกว่า "ยังบอกไม่ได้" ไม่ใช่ "ยังรับมือได้" · แยกเล่าความเหนื่อย ถามความรู้ และเรื่องที่ยังไม่เข้าใจ | `core/not_read.py` ← `core/kernel_voice.py` | `tests/test_not_read.py` |
+| หมายเหตุเรื่องความปลอดภัยที่ส่งให้ AI (สำนวน · ตำแหน่งคนร้าย · โครงกลโกง · อิโมจิ) | `core/danger_notes.py` → `notes` ← `app.py` | เรื่องที่เคยพลาดจริงทั้งหมด `tests/test_known_misses.py` |
+| โพสต์ รีวิว ข่าว เรื่องที่ผ่านแล้ว ที่แค่มีคำน่ากลัว — ลดระดับเมื่อไม่มีใครอันตรายตอนนี้ | `core/public_talk.py` → `calm` | ด่านสุดท้ายของ `assess` · `present_danger` กันไม่ให้ลดเหตุจริง |
 | กฎแบบเงื่อนไขจากข้อสอบปิดตารอบ 41–60 (แยกจากรอบ 30–40) | `core/conditions_rounds.py` | เรียกจาก `check` ใน `core/conditions.py` · กันถอยหลังที่ `tests/corpus/rounds_41_50.tsv` (เทสต์ `tests/test_blind_rounds_41_50.py`) และ `tests/corpus/rounds_51_60.tsv` (เทสต์ `tests/test_blind_rounds_51_60.py`) |
 | ความเสี่ยงชั้นแรกแบบเก่า | `ENGINE/risk_engine.py` | `app.py` import เป็น `assess_risk` |
 | กลโกงไซเบอร์ | `core/cyber_scam.py` | |
 | คำชวนไปทำงานต่างประเทศแบบกับดัก (ยังไม่ได้ไป) · ญาติถูกเรียกค่าไถ่ (เคสกระบี่ ธ.ค. 2569) · ถูกขังแล้ว = หัวข้อ `trafficking` เดิม | `core/knowledge_pack.py` → `kp_job_lure` · `kp_ransom_family` · คำตอบพม่า เบงกาลี ลาว เขมร `_TRAP` ใน `core/asia_replies.py` | `tests/test_job_lure_ransom.py` · ลำดับคำตอบที่ `_SPECIFIC_FIRST` และ `_KP_OWN_ANSWER` ใน `core/kernel_voice.py` |
 | โดนแอบถ่าย 7 แบบ (ห้องน้ำ กล้องซ่อน ที่สาธารณะ คนรู้จัก คลิปหลุด ถูกขู่ ภาพปลอม AI) → ความรู้ที่ LYLA ใช้อธิบายเองทีละขั้น (`GUIDE`) + คำตอบสั้นตอนไม่มี AI · หน้า `/filmed#<แบบ>` เป็นปุ่มสำรอง | `core/image_abuse.py` · หน้าเว็บ `static/filmed.html` | `tests/test_filmed.py` |
 | สัตว์เลี้ยงหาย: ชนิดสัตว์ (หมา แมว สัตว์เล็ก นก สัตว์เลื้อยคลาน) × เวลาที่หาย × หลุดจากคอก · คนเจอสัตว์หลง · คนอ้างว่าเจอแล้วขอเงิน → ความรู้ที่ LYLA ใช้ (`GUIDE`) + คำตอบสั้นไทย/อังกฤษตอนไม่มี AI · หน้า `/lost#<แบบ>` มีแผนตามลำดับ เช็กลิสต์ และทำใบประกาศด้วย canvas ในเครื่อง | `core/lost_pet.py` · หน้าเว็บ `static/lost.html` | `tests/test_lost_pet.py` |
+| รถเสีย: ติดอยู่กลางทาง (`road`) หรือไม่บอกว่าอยู่ไหน (`broken`) → ปุ่มอู่ขึ้นตั้งแต่ข้อความแรก + คำตอบสั้นไทย/อังกฤษที่พาคนพ้นแดดพ้นรถก่อน ไม่ใช่ตำราซ่อมรถ · หลัง AI ตอบ ตัดเบอร์ที่ไม่อยู่ในทะเบียนและเติมปุ่มกับเบอร์จริง (`guard`) · คุยแค่เรื่องรถ หน้าเว็บไม่ขึ้นการ์ดแดงเพราะเลขเจ็บป่วยฉุกเฉินในคำตอบ (`only_the_car` → `loudNumber` ใน `static/app.js`) · ขอเบอร์รถยกหรืออู่ได้ปุ่มแผนที่กับเบอร์จริง คำตอบที่พูดถึงปุ่มมีปุ่มอยู่ด้วยเสมอ (`buttons`) | `core/roadside.py` → `kind` · ปุ่มอยู่ที่ `nearby` ใน `core/engine_bridge.py` | `tests/test_roadside.py` · `tests/test_roadside_card.py` · `tests/test_roadside_tow.py` |
 | ตรวจแชทก่อนนัดเจอหรือก่อนโอน: ล่อซื้อ · นัดแล้วรุม · หลอกให้รัก · หลอกลงทุน → ชี้บรรทัด + ทางที่ยังเหลือ | `core/meetup_check.py` → `check` · `/api/meetup-check` · การ์ด `#card-meet` หน้าเครื่องมือ | `tests/test_meetup_check.py` · `tests/test_meetup_check_api.py` · `tests/test_meetup_check_card.py` · ไม่ใช้ AI ไม่เก็บข้อความ |
 | คำนวณจริง: เลขคณิต เปอร์เซ็นต์ แปลงหน่วย (ไร่ งาน วา) BMI ดอกเบี้ย | `core/calc.py` | |
 | ยาตีกัน | `core/drug_pairs.py` | |
@@ -78,11 +94,15 @@
 | คำตอบไม่มี AI: ยุโรป อเมริกา แอฟริกา | `core/world_replies.py` ⚠️ | |
 | ปฐมพยาบาลภาษาอื่น | `core/first_aid_intl.py` | |
 | เบอร์ช่วยเหลือทุกเบอร์ (แหล่งเดียว) | `core/hotlines.py` | ห้ามเขียนเบอร์ที่อื่น · เบอร์ต่างประเทศมีลิงก์หน้าทางการที่ตรวจแล้ว (ธ.ค. 2026) เบอร์ที่ยังหาที่มาไม่เจออยู่ใน `UNVERIFIED` · ตรวจด้วย `tests/test_world_hotlines_verified.py` |
+| "มีคนรับไหม" หลังกดโทร: ไม่มีคนรับ → ขึ้นเบอร์ถัดไปทันที · บรรทัดเดียวในเนื้อหน้า ไม่บังจอ ไม่เก็บว่าใครโทรหาสายไหน | `static/pickup.js` (ลำดับเบอร์ที่ `PLAN`) · โหลดในหน้าแรก `/safe` `/filmed` `/ask` | เบอร์ต้องอยู่ใน `core/hotlines.py` · เทสต์ `tests/test_pickup.py` |
 | เติมบรรทัดเบอร์ช่วยเหลือเมื่อ AI ลืม | `core/kernel_voice.py` → `ensure_safety_line` | |
 | ทางสายกลาง (ไม่เชียร์/ไม่ห้ามเกิน) | `core/middle_path.py` | |
 | คำถาม "ทำดีไหม": ชี้ขาด · ดี · เสีย · คนมักมองข้าม · ตัดคำอวยเปิดหัวและเติมด้านที่ AI ไม่ได้พูด ไม่ว่าโมเดลไหน | `core/two_sides.py` (กฎ) + `core/two_sides_cards.py` (ข้อความรายเรื่อง ไทย/อังกฤษ) ← `_compose` ใน `core/kernel_voice.py` และ `app.py` | `tests/test_two_sides.py` · ไม่แตะวิกฤต การแพทย์ ถูกทำร้าย กลโกง · ผลรายวันนับเป็น `ts:*` |
 | วันและเวลาจริงของผู้ใช้: ตอบ "กี่โมง" "วันนี้วันอะไร" "อีกกี่วัน" จากนาฬิกา และบอก AI ให้เทียบกำหนดวันกับวันนี้ (หน้าเว็บส่ง `tz` = นาทีจาก UTC ไม่บันทึก) | `core/now.py` ← `app.py`, `compose` ใน `core/kernel_voice.py`, `static/app.js` | `tests/test_now.py` |
 | วิธีมองของเจ้าของโปรเจกต์ (มอง · ตรวจ · ชั่ง · เก็บ) เป็นคำใบ้ให้ AI ไม่ใช้กับเรื่องด่วน | `core/glance.py` ← `app.py` | `tests/test_now.py` |
+| คำถาม "ทำดีไหม" ที่ไม่มีการ์ดของเรื่องนั้น: อ่านว่าถามเรื่องอะไร จับรูปแบบของทางเลือก (จำนำ ขาย เซ็น เลื่อน ให้ยืม A หรือ B) · ไม่แน่ใจใช้แบบกลาง | `core/decision_shape.py` (กฎ) + `core/decision_shape_text.py` (ข้อความ ไทย/อังกฤษ) ← `core/two_sides.py` | `tests/test_decision_shape.py`, `tests/test_not_yet_first.py` |
+| ใช้สิ่งที่ผู้ใช้บอกเองในคำถามตัดสินใจ: คิดตัวเลขต่อหนึ่งขั้น กำหนดเวลา คนที่ไม่เห็นด้วย · ข้อเท็จจริงขัดกับคำถาม · หลายคำถามในข้อความเดียว | `core/decision_facts.py` | `tests/test_decision_shape.py` |
+| AI รับปากว่าจะโทร ทัก หรือไปหาใครแทน (ทำไม่ได้จริง) → ตัดเฉพาะประโยคนั้น | `core/false_promise.py` ← `app.py` หลัง AI ตอบ | `tests/test_false_promise.py` |
 | จังหวะการพิมพ์ทั้งแชท (พิมพ์สั้น/เล่ายาว) → ความยาวคำตอบ · ไม่เก็บ ไม่จับเวลาพิมพ์ | `core/user_rhythm.py` | `tests/test_two_sides.py` |
 | ถ้าคำแนะนำผิด ใครจ่าย: ให้จ่ายเงินตอนผู้ใช้เมา · ถอยจากคำเตือนมิจฉาชีพ · ชมแทนตอบว่าเสร็จเมื่อไร · สั่งทำเลยแล้วยังถามว่าทำต่อไหม · เขียนไฟล์ใหม่แทนต่อกับไฟล์เดิม (4 เคสจริงของเจ้าของโปรเจกต์) | `core/reply_honesty.py` → `guard` | `tests/test_real_ai_failures.py` · สายอ้างไฟแนนซ์ให้โอน = ชนิด `fake_lender` ใน `core/cyber_scam.py` · เคส 5–7 (บ่นเหนื่อยไม่ใช่วิกฤต · ทำงานหนักจนเสียสุขภาพ = หัวข้อ `overwork` · นายจ้างยืมเงินไม่คืน = หัวข้อ `lent`) อยู่ใน `core/kernel_voice.py` |
 | บังคับให้คำตอบคืนทางเลือก ≥ 2 ทาง | `core/human_protocol.py` | |
@@ -101,9 +121,10 @@
 |---|---|
 | เรียก Gemini, โควตารายวัน, ลบโน้ตภายใน, ซ่อนข้อมูลลับ | `core/llm_gemini.py` ⚠️ (`get_llm`, `scrub_secrets`, `daily_cap_reached`) |
 | ผู้ให้บริการรายที่ 2 (OpenAI-compatible) | `core/llm_openai_compat.py` |
-| อนุญาตเฉพาะปลายทางทางการ | `core/llm_provider_policy.py` |
+| อนุญาตเฉพาะปลายทางทางการ · รายชื่อรุ่น Gemini ที่ใช้ (`GEMINI_MODELS` แก้ที่เดียว) | `core/llm_provider_policy.py` · เทสต์ `tests/test_gemini_models.py` |
 | บันทึกทุกครั้งที่ซ่อนข้อมูลลับ | `core/secret_audit.py` |
 | สร้างภาพ | `core/image_gen.py` |
+| เปิดรูปที่ผู้ใช้ส่งมา (เฉพาะ JPEG/PNG/WebP) และปิดส่วนที่มีช่องโหว่ของ Pillow | `core/image_guard.py` · เทสต์ `tests/test_image_guard.py` |
 | โหมดเขียนโค้ด (Vibe Code · Claude) — ปิดอยู่จนกว่าจะใส่ `ANTHROPIC_API_KEY` | `core/llm_anthropic.py` · endpoint `/api/code/generate` ใน `app.py` · กล่องโค้ด `codeFmt` ใน `static/app.js` · เทสต์ `tests/test_vibe_code.py` |
 
 ### 2.4 การแพทย์และโรคเรื้อรัง
@@ -123,6 +144,8 @@
 | CSP, จำกัดขนาด body, security headers | `core/http_guard.py` |
 | SEO: robots.txt · sitemap.xml · หน้ากฎหมาย | `core/site_pages.py` (`SITEMAP_PAGES`) · หัวข้อค้นหาหน้าแรก 57 ภาษา (รวมอังกฤษ UK · จีนไต้หวัน · ฮ่องกง) + hreflang แยกภูมิภาค `core/seo_langs.py` · เครื่องมือค้นหาเห็นหน้าตามภาษาที่ลิงก์ประกาศ ไม่สลับตามภาษาเครื่อง (`BOT` ใน `static/i18n.js` · `tests/test_seo_crawler_language.py`) · ป้ายแชร์ (canonical · Open Graph · JSON-LD) อยู่ใน `<head>` ของแต่ละหน้าใน `static/` — เพิ่มหน้าสาธารณะใหม่ ให้ใส่ชื่อใน `PUBLIC` ของ `tests/test_seo_every_page.py` |
 | ผลตรวจความปลอดภัยทั้งระบบ (ตารางคะแนน A–I) | `docs/SECURITY_REVIEW.md` + `docs/security/scoreboard.svg` · เทสต์ `tests/test_security_scoreboard.py` |
+| ทนการรุม: คิวข้อความแบ่งตามแรงที่ใช้ · โควตา AI ส่วนที่กันไว้ | `core/fair_share.py` (`wait_quiet` = งานเบื้องหลังรอจนไม่มีใครถามอยู่) · คิวล็อกอิน `_login_door` และเครื่องที่เคยเข้า `_login_key` ใน `app.py` · ถังน้ำต่อคน `SECURITY/shield.py` · เทสต์ `tests/test_withstand_attacks.py` · ซ้อมผู้โจมตี 1,000 ตัว `scripts/army_drill.py` |
+| แผนรับมือและกู้คืน (โดนรุม · กุญแจหลุด · ข้อมูลหาย · บัญชีโดน) | `docs/KEEP_GOING.md` · ดึงสำเนาฐานข้อมูลบนคลาวด์ `DATABASE/backup.py` · แม่แบบสำรองทุกคืนใน repo ส่วนตัว `docs/private_backup.yml` (เทสต์ `tests/test_private_backup.py`) |
 | 2FA (TOTP) | `core/totp.py` + route `/api/2fa*` ใน `app.py` |
 | สิทธิ์แอดมิน | `core/admin_access.py` + `static/admin_security.html` |
 | บันทึกการตัดสินใจแบบร้อย hash | `core/audit_log.py` |
@@ -160,6 +183,7 @@ POST /run → run_kernel
       11. หลัง AI ตอบ:
             ensure_safety_line   เติมเบอร์ช่วยเหลือ
             middle_path.balance  เติมด้านที่ขาด
+            false_promise.guard  ตัดคำรับปากว่าจะโทร ทัก หรือไปหาใครแทนผู้ใช้
             two_sides.guard      คำถาม "ทำดีไหม": ตัดคำอวย เติมข้อสรุป/ดี/เสีย/จุดที่มองข้ามที่ขาด (หลัง reply_honesty)
             reply_honesty.guard  ถ้าผิดใครจ่าย: เมาอยู่ · ถอยเรื่องมิจฉาชีพ · ชมแทนตอบ · สั่งแล้วยังถาม · ไม่ต่อไฟล์เดิม
             human_protocol       ต้องมีทางเลือก ≥ 2
@@ -172,7 +196,7 @@ POST /run → run_kernel
 | หน้า | ไฟล์ | หมายเหตุ |
 |---|---|---|
 | หน้าแรก / แชท | `static/index.html` (โครง) + `static/app.css` (หน้าตา, ชุดสี TIMELESS ท้ายไฟล์) + `static/app.js` ⚠️ (สคริปต์ ~3,800 บรรทัด) | เทสต์อ่านผ่าน `tests/_front.py` |
-| แถบบนกับเมนูกลาง (ทุกหน้า รวมหน้าเข้าสู่ระบบ สมัคร แอดมิน · ยกเว้นหน้าแรกที่มีแถบของแอป หน้าออฟไลน์ และคู่มือ /survival · /pregnancy ที่ตั้งใจไม่มีสคริปต์) · รายชื่อหน้าทั้งหมดอยู่ที่ `GROUPS` ที่เดียว · เปิดเมนูเห็นปุ่มฉุกเฉิน + 5 หน้าใน `FIRST` ก่อน ที่เหลืออยู่ในหมวดที่แตะกาง · หน้าเต็มจอใช้ปุ่มลอย `data-mode="float"` · หน้าไม่มีลิงก์กลับบ้านหรือแถวโลโก้ของตัวเองซ้ำใต้แถบ | `static/kd_nav.js` | `tests/test_calm_menu.py` · `tests/test_shared_nav.py` เพิ่มหน้าใหม่ต้องเพิ่มในเมนูด้วย · `tests/test_one_bar.py` |
+| แถบบนกับเมนูกลาง (ทุกหน้า รวมหน้าเข้าสู่ระบบ สมัคร แอดมิน · ยกเว้นหน้าแรกที่มีแถบของแอป หน้าออฟไลน์ และคู่มือ /survival · /pregnancy ที่ตั้งใจไม่มีสคริปต์) · รายชื่อหน้าทั้งหมดอยู่ที่ `GROUPS` ที่เดียว · เปิดเมนูเห็นปุ่มฉุกเฉิน + 5 หน้าใน `FIRST` ก่อน ที่เหลืออยู่ในหมวดที่แตะกาง · สัญลักษณ์ลายเส้นคมกับรอยดาบพื้นหลังวาดจาก `scripts/build_menu_icons.py` (แก้ที่นั่นแล้วรัน) · หน้าเต็มจอใช้ปุ่มลอย `data-mode="float"` · หน้าไม่มีลิงก์กลับบ้านหรือแถวโลโก้ของตัวเองซ้ำใต้แถบ | `static/kd_nav.js` | `tests/test_calm_menu.py` · `tests/test_shared_nav.py` เพิ่มหน้าใหม่ต้องเพิ่มในเมนูด้วย · `tests/test_one_bar.py` |
 | การ์ดเครื่องมือและคู่มือในแท็บเครื่องมือ (ภัยใกล้ตัว ราคาอาหาร เอาชีวิตรอด ดูแลไต คนท้อง เรียนรู้ระบบ) · รายชื่อต้องตรงกับกลุ่มเครื่องมือใน `GROUPS` | `static/index.html` `#card-guides` · `static/app.css` `.tool-grid` | `tests/test_tools_tab_guides.py` |
 | มุมมองดาวในแท็บจักรวาล (หลุมดำทางเลือก · ท้องฟ้าคืนนี้ · ระบบสุริยะ) เปิดในกรอบในแอป ลายดาวหมุนวาดด้วยโค้ด · `?tab=universe&view=sky` เปิดตรง · เซิร์ฟเวอร์ยอมให้ฝังเฉพาะ 3 หน้านี้ในเว็บเราเอง (`_EMBEDDABLE`) · หน้าในกรอบไม่วาดแถบเมนูซ้ำ (`kdn-embed`) · ปุ่มไปหน้าเต็ม (The Universe · วงจรระบบ) อยู่แถวเดียวกับดวงกลม และชื่อแท็บอยู่ที่แถบบนที่เดียว | `static/index.html` `#u-dock` `#u-view` · `static/app.js` `UView` · `core/http_guard.py` `_EMBEDDABLE` · `static/kd_nav.js` | `tests/test_universe_views.py` · `tests/test_main_tabs.py` |
 | ไม่ซ้ำสองที่บนจอเดียว: ท้ายแถบข้างไม่ทำลิงก์ภัยใกล้ตัว/ราคาอาหารซ้ำ (อยู่ในแท็บเครื่องมือกับเมนูหน้าทั้งหมดแล้ว) · แท็บระบบโชว์ commit ที่ป้ายจุดสีที่เดียว · หน้าปัด 5 วงบนมือถือเรียง 3 + 2 เต็มแถว | `static/index.html` `#sidebar .legal-links` `.sys-hero` · `static/app.js` `sysStats` · `static/app.css` `.stats.gauges` | `tests/test_no_duplicates.py` |
@@ -209,6 +233,7 @@ POST /run → run_kernel
 | ตรวจ CSP inline | `tests/test_csp_inline.py` |
 | ตรวจแผนที่นี้ | `tests/test_project_map.py` |
 | CI แบ่งเทสต์เป็นหลายเครื่อง | `tests/_shard.py` (ตั้ง `KD_SHARD=K/N`) · เวลาต่อไฟล์ `tests/ci_durations.json` · ตรวจที่ `tests/test_ci_shards.py` · sweep แบ่งด้วย `--shard K/N` |
+| ช่องโหว่ไลบรารี: เมื่อไหร่ CI แดง เมื่อไหร่แค่เตือน | `scripts/audit_deps.py` · เทสต์ `tests/test_audit_exceptions.py` |
 
 กลุ่มเทสต์ใหญ่: `test_random_*` (สุ่มประโยค), `test_driftzero_*`, `test_sweep_*`, `test_universe_*`
 หาเทสต์ของเรื่องใด: `ls tests | grep <คำ>` หรือ `grep -rln "<ฟังก์ชัน>" tests/`

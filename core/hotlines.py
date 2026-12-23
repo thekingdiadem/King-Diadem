@@ -40,6 +40,8 @@ REGISTRY: dict[str, list[Line]] = {
         Line("1784", "ปภ. สายด่วนนิรภัย", "Disaster prevention & mitigation", "emergency", "disaster.go.th"),
         Line("1155", "ตำรวจท่องเที่ยว (พูดอังกฤษได้)", "Tourist police (English)", "emergency", "tourist.police.go.th"),
         Line(MENTAL_TH, "สุขภาพจิต 24 ชม. (กรมสุขภาพจิต)", "Mental health, 24h", "mental", "dmh.go.th"),
+        # สายสำรองเมื่อ 1323 ไม่มีคนรับ (static/pickup.js) · เบอร์และเวลาอ่านจากหน้าติดต่อของสะมาริตันส์เอง 23 ธ.ค. 2569 · ภาษาอังกฤษกด 2
+        Line("02-113-6789", "สะมาริตันส์แห่งประเทศไทย ทุกวัน 12:00–22:00 น.", "Samaritans of Thailand, daily 12:00–22:00", "mental", "https://www.samaritansthai.com/contactus/"),
         Line("1300", "ศูนย์ช่วยเหลือสังคม พม. 24 ชม.", "Social assistance, 24h", "social", "m-society.go.th"),
         Line("1479", "สายด่วนคนพิการ", "Disability helpline", "social", "dep.go.th"),
         Line("1387", "สายด่วนเด็ก (Childline)", "Childline", "child", "childlinethailand.org"),
@@ -62,6 +64,9 @@ REGISTRY: dict[str, list[Line]] = {
         Line("1205", "ป.ป.ช.", "National Anti-Corruption Commission", "legal", "nacc.go.th"),
         Line("1584", "กรมการขนส่งทางบก", "Land Transport Department", "info", "dlt.go.th"),
         Line("1586", "กรมทางหลวง", "Highways Department", "info", "doh.go.th"),
+        # รถเสียบนถนนใหญ่ (core/roadside.py) — ชื่อหน้าเว็บของหน่วยงานและข่าวในผลค้นหาตรงกัน (22 ธ.ค. 2569) แต่เปิดหน้าของหน่วยงานเองไม่ได้ และยังไม่ได้โทรทดสอบ
+        Line("1193", "ตำรวจทางหลวง (รถเสียบนทางหลวง)", "Highway Police (breakdowns on highways)", "help", "highway.police.go.th"),
+        Line("1543", "การทางพิเศษฯ (รถเสียบนทางด่วน)", "Expressway Authority (breakdowns on expressways)", "help", "exat.co.th"),
         Line("1362", "กรมอุทยานแห่งชาติฯ (สัตว์ป่า)", "National parks / wildlife", "info", "dnp.go.th"),
         # หนี้ — ปรึกษาฟรี ไม่ต้องจ่ายใครให้ "ช่วยแก้หนี้"
         Line("1213", "ศูนย์คุ้มครองผู้ใช้บริการทางการเงิน (ธปท.)", "Bank of Thailand financial consumer protection", "debt", "bot.or.th"),

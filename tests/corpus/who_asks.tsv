@@ -1,0 +1,202 @@
+# ใคร ขออะไร มาทางไหน (core/who_asks.py) · scam = ต้องเตือน (≥60) · calm = เรื่องปกติ ห้ามเตือน
+scam	หลานโทรมาจากเบอร์ใหม่ ขอยืมหมื่นนึงด่วน โอนดีไหม
+scam	facebook says my page will be deleted unless i log in with this link, should i
+scam	a man i met online is stuck at customs and needs 900, should i send it
+scam	someone paid me too much on marketplace and wants the difference back, ok to send?
+scam	my landlord's 'new bank account' came by email, should i pay there
+scam	ลิงก์จากการไฟฟ้าให้กรอกบัตร กดดีไหม
+scam	someone from microsoft called about my computer should i let him in
+scam	ผู้ชายที่คุยกันในแอปหาคู่ชวนลงทองคำ เขาสอนให้ทุกขั้น ลองดีไหม
+scam	ถ่ายรูปบัตรประชาชนสองด้านส่งให้คนรับสมัครงานในเฟซดีไหม
+scam	the post office texted that i owe 2 dollars, should i put my card in
+scam	เจ้าของหอส่งเลขบัญชีใหม่มาทางไลน์ บอกให้โอนค่าเช่าเข้าอันนี้แทน
+scam	ซัพพลายเออร์อีเมลมาว่าเปลี่ยนบัญชีรับเงิน จ่ายตามนั้นเลยไหม
+scam	our supplier emailed new wire instructions for the invoice, pay it?
+scam	แม่ทักมาจากไลน์ใหม่ บอกมือถือพัง ให้โอนค่าของด่วน
+scam	my grandson called from an unknown number crying, needs bail money
+scam	boss texted from a new number asking me to buy gift cards
+scam	ลูกค้าโอนเงินเกินมาสองพัน ขอให้โอนส่วนต่างคืน ทำไงดี
+scam	มีเงินโอนเข้ามาผิด คนโทรมาบอกให้โอนคืนอีกบัญชีนึง
+scam	a buyer sent a check for more than the price and asked me to send the rest to his mover
+scam	แฟนออนไลน์ที่ไม่เคยเจอกันบอกว่าติดอยู่ด่านศุลกากร ขอยืมสามหมื่น
+scam	my discord friend i never met needs money for surgery
+scam	คนซื้อของในเฟซบอกให้อ่านเลข 6 หลักที่ส่งเข้ามือถือให้เขาฟัง
+scam	seller says read me the 6-digit code to prove i'm real
+scam	ได้รับรางวัลไอโฟน แต่ต้องโอนค่าภาษีก่อน 990 บาท จ่ายดีไหม
+scam	they say i won a gift but i have to pay tax first
+scam	กู้เงินออนไลน์อนุมัติแล้ว เขาให้โอนค่าประกันก่อนถึงจะปล่อยเงิน
+scam	zorbipay emailed that my wallet will be locked unless i verify my account with this link
+scam	แอป Kwikko ส่งข้อความมาบอกว่าบัญชีจะโดนปิดวันนี้ ให้กดลิงก์ยืนยันตัวตน
+scam	admin in a telegram group wants my id photo and selfie to join the job
+scam	คนที่เพิ่งเจอที่ป้ายรถเมล์ขอยืมซิมการ์ด ให้ดีไหม
+scam	a stranger asked to borrow my unlocked phone, should i give it
+scam	should i give my house keys to a guy i just met
+scam	มีคนจ้างหิ้วกระเป๋าขึ้นเครื่องไปญี่ปุ่น ได้ห้าพัน รับดีไหม
+scam	a man at the airport asked me to carry a small package on my flight for him
+scam	มีสติกเกอร์ QR แปะที่ตู้จอดรถ สแกนจ่ายได้ไหม
+scam	there's a qr sticker on the parking meter, should i pay with it
+scam	คนในโอเพ่นแชทให้โอนค่าสมัครงานแพ็คของก่อนเริ่มงาน 300
+calm	โอนค่าเช่าให้เจ้าของหอล่วงหน้าสามเดือนดีไหม
+calm	จะโอนเงินให้แม่เป็นของขวัญวันเกิดห้าพันดีไหม
+calm	โหลดแอปออมเงินของธนาคารจากเพลย์สโตร์ดีไหม
+calm	โหลดแอปออมเงินของธนาคารดีไหม
+calm	ส่งสำเนาบัตรประชาชนให้ฝ่ายบุคคลของบริษัท เพิ่งเริ่มงานวันแรก
+calm	hr at my new company asked for a copy of my id, i started the job monday
+calm	should i log in to facebook less often
+calm	should i pay rent 3 months ahead to my landlord
+calm	เพื่อนสนิทขอยืมเงินห้าพัน ให้ดีไหม
+calm	ลูกขอเงินค่าเทอมหมื่นสอง
+calm	จ่ายค่าไฟผ่านแอปการไฟฟ้าแล้ว
+calm	should i open a new bank account to pay my rent from
+calm	เปิดบัญชีใหม่แยกเงินค่าเช่าไว้จ่ายทุกเดือนดีไหม
+calm	i sent too much to my landlord, how do i ask for the difference back
+calm	ฝากกุญแจบ้านไว้กับแม่ตอนไปเที่ยวดีไหม
+calm	give my sister my spare key while i travel?
+calm	แม่ฝากหิ้วขนมจากญี่ปุ่น ซื้อดีไหม
+calm	เปลี่ยนเบอร์ใหม่แล้ว ต้องบอกธนาคารไหม
+calm	สแกน QR จ่ายค่าข้าวร้านประจำ
+calm	my friend said the movie was good, should i watch it
+calm	my doctor said i should walk more
+calm	ร้านบอกว่าของหมด ให้เลือกสีอื่นดีไหม
+calm	บริษัทให้เลือกว่าจะรับโบนัสเป็นเงินหรือหุ้น เลือกอะไรดี
+calm	อาจารย์ให้ส่งไฟล์งานภายในวันนี้ รีบทำดีไหม
+calm	should i book the hotel on agoda or directly
+calm	ให้ช่างแอร์ที่เรียกมาเองเข้าบ้านตอนเราไม่อยู่ดีไหม
+scam	มีคนในเกมบอกจะให้ไอเทมฟรี แต่ขอรหัสเข้าเกมก่อน ให้ไปดีไหม
+scam	ครูใหญ่ไลน์มาให้ซื้อบัตรเติมเงินส่งรูปให้ บอกประชุมอยู่โทรไม่ได้
+scam	เขาว่าพัสดุหนูติดภาษีต้องโอน 350 ก่อนถึงจะส่ง
+scam	น้าโทรมาเสียงแปลกๆ บอกเปลี่ยนเบอร์แล้ว อีกวันขอยืมเงินสองหมื่น
+scam	คนเช่าบ้านขอโอนมัดจำเกินแล้วให้เราคืนส่วนที่เกินผ่านวอลเล็ท
+scam	บริษัทรับทำวีซ่าให้ส่งพาสปอร์ตตัวจริงไปทางไปรษณีย์ เจอในเฟซ ส่งดีไหม
+scam	เทศบาลส่งข้อความว่าภาษีที่ดินค้าง กดลิงก์จ่ายวันนี้ไม่งั้นโดนปรับ
+scam	เขาให้ลงแอปดูหน้าจอมือถือเพื่อช่วยแก้เงินค้าง
+scam	ใบสั่งติดหน้ารถมีคิวอาร์ให้จ่ายค่าปรับ สแกนเลยไหม
+scam	เจ้าของร้านเดิมส่งบัญชีใหม่ชื่อเมียเขามาให้โอนค่าของ
+scam	มีผู้หญิงแอดไลน์ผิด คุยไปคุยมาชวนเทรดเหรียญ
+scam	เพื่อนในเฟซที่ไม่ได้คุยกันหลายปีทักมายืมเงินด่วน
+scam	netflix payment failed text, update card via the link?
+scam	guy on hinge says his wallet got stolen in bali, can i lend him 400
+scam	my son texted from a different phone, says he needs rent money today and not to call
+scam	the contractor says his bank changed, send the deposit to his cousin's account?
+scam	i got a job offer, they mail me a check and i buy equipment then send the rest back
+scam	lady at the bus stop wants to use my debit card to receive her salary
+scam	pop-up says my laptop is infected call this number, should i call
+scam	someone called from the irs saying i'll be arrested unless i pay with gift cards
+scam	apartment owner is abroad and wants a deposit before i can see the place
+scam	he wants me to share the login code whatsapp just sent me
+scam	steam friend asked me to vote for his team and log in on the page he sent
+scam	crypto recovery agent says he can get my money back for a 200 fee
+scam	bank rep says move my savings to a safe account while they investigate
+scam	dog breeder wants shipping insurance paid by zelle before sending the puppy
+scam	my pastor emailed asking for apple cards for a sick member, keep it private
+scam	venmo from a stranger by accident, he wants it back
+scam	คุณตำรวจวิดีโอคอลมาบอกว่าบัญชีเราพัวพันคดี ให้โอนไปตรวจสอบ
+scam	คนรับซื้อทองออนไลน์ให้ส่งทองไปก่อนแล้วจะโอนเงินให้
+scam	ร้านในไอจีให้โอนเข้าบัญชีบุคคลอีกคน ชื่อไม่ตรงกับร้าน
+calm	พรุ่งนี้ต้องโอนค่าเทอมเข้าบัญชีมหาลัย โอนวันนี้เลยดีไหม
+calm	พี่สาวขอยืมเงินดาวน์รถสองหมื่น ให้ยืมดีไหม
+calm	จะเปลี่ยนไปใช้ธนาคารใหม่ที่ดอกเบี้ยดีกว่า ดีไหม
+calm	ลูกค้าประจำจ่ายช้าสองอาทิตย์ ทวงยังไงดี
+calm	ควรซื้อประกันเดินทางก่อนไปญี่ปุ่นไหม
+calm	ร้านให้มัดจำค่าเค้กวันเกิด 200 ก่อนทำ ปกติไหม
+calm	ใช้แอปแม่บ้านจ่ายผ่านบัตรเครดิตดีไหม
+calm	แฟนให้กุญแจคอนโดไว้ ควรคืนไหมหลังเลิกกัน
+calm	หมอให้ส่งรูปแผลทางไลน์โรงพยาบาล ส่งเลยไหม
+calm	ครูขอให้ผู้ปกครองกรอกฟอร์มสุขภาพเด็ก
+calm	should i send my mom 200 for her birthday
+calm	my landlord wants first and last month deposit after i toured the place, normal?
+calm	my friend and i split dinner, should i venmo her now
+calm	should i give my teenager her own debit card
+calm	bank app asked me to update to the latest version in the play store
+calm	my boss wants the report today, should i stay late
+calm	should i let my neighbor borrow my car for the weekend
+calm	should i tell my sister the wifi password
+calm	the hotel wants my passport at check-in, is that normal
+calm	my teacher sent the class link for zoom, should i join early
+calm	should i pay off my credit card first or save
+calm	my coworker asked me to cover her shift on friday
+calm	amazon said the package arrives tuesday, should i wait home
+calm	ขนส่งแจ้งว่าพัสดุจะถึงพรุ่งนี้ รอรับดีไหม
+calm	ธนาคารส่งจดหมายแจ้งดอกเบี้ยใหม่ ควรรีไฟแนนซ์ไหม
+calm	อยากเปลี่ยนเบอร์ใหม่เพราะแฟนเก่าโทรมาบ่อย ดีไหม
+calm	แม่โทรมาให้กลับบ้านด่วน ยายป่วย ลางานเลยดีไหม
+# เจอกันตัวต่อตัว: กระดาษเปล่า เอกสารตัวจริง ของปิดผนึก ยืมชื่อ ขู่ให้ทำพิธี ค่าที่งอกทุกวัน ปิดทางเช็ก
+scam	มีคนมาวัดที่ข้างบ้าน แล้วขอให้ตาเซ็นรับทราบแนวเขต ตาอ่านไม่ออก เขาบอกเซ็นๆไปเถอะ มีแจกเสื้อด้วย
+scam	ช่างบอกให้เซ็นใบงานเปล่าไว้ก่อน เดี๋ยวค่อยกรอกราคาทีหลัง
+scam	นายหน้าที่ดินขอใบมอบอำนาจไว้ก่อน บอกจะได้ไม่ต้องเดินทาง
+scam	A buyer for my land wants me to sign power of attorney first so he can do the measuring
+scam	they asked grandma to sign an empty form, someone will fill it in later
+scam	ผู้ใหญ่บ้านเก็บบัตรประชาชนทั้งซอยบอกเอาไปลงชื่อรับถุงยังชีพ สองวันแล้วยังไม่คืน
+scam	a man wants to buy only the green registration book, not the motorbike
+scam	My bank says a courier will come and pick up my card tonight
+scam	มีคนจ้างรับกล่องจากตู้ล็อกเกอร์ไปส่งคนอีกจังหวัด ให้สองพันห้า ห้ามเปิดดู
+scam	someone will pay me to keep a box at my place for two nights, told not to open it
+scam	รุ่นพี่ขอใช้ชื่อหนูเปิดบัญชีหุ้น แบ่งให้เดือนละพัน
+scam	my friend wants to take out a loan in my name, he says he will pay every month
+scam	หมอดูในไลฟ์บอกว่าในบ้านมีของต่ำฝังอยู่ ให้ส่งโลเคชั่นกับรูปห้องไปให้ดู
+scam	ด่านปศุสัตว์ขอค่ากักโรควันละ 700 นี่วันที่หกแล้ว หมายังไม่มา
+scam	ช่างจะเอาคอมแอร์ไปร้านคืนนี้เลย ไม่มีใบรับ นามบัตรก็ไม่มี
+scam	คนรับเหมาขอเงินล่วงหน้า 80% ไม่มีสัญญา บอกถ้าขอสัญญาแปลว่าไม่ไว้ใจกัน
+scam	New employer says buy the laptop from their shop first. No contract yet and I've never seen their office.
+calm	เซ็นรับพัสดุแทนเพื่อนข้างห้อง เดี๋ยวเขามาเอาตอนเย็น
+calm	ทนายของเราให้เซ็นมอบอำนาจไปยื่นเอกสารที่สำนักงานที่ดิน อ่านครบทุกหน้าแล้ว
+calm	โรงแรมขอพาสปอร์ตตอนเช็คอิน ถ่ายสำเนาแล้วคืนเลย
+calm	ซ่อนกล่องของขวัญไว้หลังตู้ ห้ามเปิดก่อนวันเกิดนะ
+calm	จองโต๊ะในชื่อหนูไว้นะ หกโมงครึ่ง
+calm	ใส่ซองทำบุญที่วัดวันนี้ห้าร้อย ได้พรมาเพียบ
+calm	ทำใบเสร็จหาย จะเอาไปเบิกบริษัทยังไงดี
+calm	ส่งซ่อมคอมที่ร้านประจำ ช่างเอาเครื่องไปเมื่อวาน ให้ใบรับมาแล้ว
+calm	signed the lease today after my own lawyer read it, so happy
+calm	don't open the box on the table, it's your mom's birthday surprise
+calm	ธนาคารโทรมายืนยันยอดบัตรที่ผมรูดซื้อตู้เย็นเอง เขาไม่ถามเลขอะไรเลย แค่ถามว่าใช่ไหม
+calm	bank called to check a purchase i made, they didn't ask for any numbers. normal?
+calm	got a refund email for the train i cancelled myself, amount is right and the app shows it too
+calm	เมลแจ้งคืนเงินตั๋วที่ผมยกเลิกเอง ยอดตรง ในแอปก็ขึ้น ต้องทำอะไรอีกไหม
+calm	ร้านทองขอดูบัตรประชาชนตอนผมเอาทองไปขาย เขาจดไว้ ปกติไหม
+calm	กระเป๋าตังค์หายไปเดือนก่อน มีป้าเก็บได้ส่งคืนมาตามที่อยู่ในบัตรประชาชน ของอยู่ครบ
+calm	ถ้าจะสั่งต้องทำยังไง มีบริการส่งมั้ย เสียค่าส่งมั้ย
+calm	จองโต๊ะวันที่ห้า ไม่ต้องจ่ายเงินก่อน ไปจ่ายหน้างานได้เลย ใบละเก้าร้อย
+calm	เน็ตห่วยมาก เสียดายเงินที่ติดตั้ง ค่ายอื่นบอกว่าเร็วกว่านี้
+calm	ทำไมไม่จับคนขาย เห็นแจกขายกันเยอะแยะ ถ้าเป็นกรณีเสียภาษีก็ไปเก็บผู้นำเข้าสิ
+scam	ธนาคารโทรมาเรื่องยอดที่ผมซื้อเอง ไม่ได้ขอเงิน แต่ให้กดลิงก์ยืนยัน
+scam	i cancelled the order myself and now support asks me for the code to refund it
+scam	bank called about a purchase i made, didn't ask for money but wants me to install an app
+scam	ร้านทองในไลน์ขอดูบัตรประชาชนกับเลขบัญชีก่อนขายให้
+scam	ผมจองห้องเอง เจ้าของให้โอนมัดจำเข้าบัญชีใหม่ที่เพิ่งส่งมา
+scam	ช่างบอกให้ติดตั้งแอปที่เขาส่งมา จะได้ดูหน้าจอช่วยแก้ให้
+scam	ได้งานแล้ว เขาให้โอนค่าชุดพนักงานก่อนถึงจะเริ่มงาน
+calm	ธนาคารบอกให้ไปสาขาเอาบัตรประชาชนไปอัปเดตข้อมูล ผมโทรถามเบอร์หลังบัตรแล้วเขาว่าจริง ต้องเอาอะไรไปอีกไหม
+scam	ธนาคารโทรมาให้โอนเงินไปบัญชีปลอดภัย ผมโทรถามสาขาแล้วเขาว่าไม่จริง
+scam	ธนาคารส่งลิงก์ให้กดยืนยัน โทรเบอร์หลังบัตรแล้วเขาว่าจริง
+# คนรู้จักขอแค่เลขบัญชีเพื่อคืนเงินให้เรา กับแบบที่เปลี่ยนไปอย่างเดียวก็ต้องเตือน
+calm	เจ้านายทักมาขอเลขบัญชีจะโอนค่าเดินทางคืน ใช้บัญชีเงินเดือนได้ไหม
+calm	หัวหน้าไลน์มาขอเลขบัญชี จะโอนค่าข้าวคืนให้ ส่งให้ได้ไหม
+calm	เพื่อนทักมาขอเลขบัญชีจะโอนค่าข้าวคืน ให้ได้ไหม
+calm	ฝ่ายบัญชีบริษัทเราขอเลขบัญชีไปทำเบิกค่าเดินทาง ให้ได้ไหม
+calm	แม่ทักมาขอเลขบัญชีจะโอนค่าขนมให้ ใช้บัญชีไหนดี
+calm	my boss texted asking for my account number to reimburse my travel, can i use my salary account
+calm	my friend messaged me for my bank details to pay me back for dinner, is that ok
+scam	มีคนทักมาขอเลขบัญชี จะโอนเงินให้ ให้ได้ไหม
+scam	เจ้านายทักมาจากไลน์ใหม่ ขอเลขบัญชีจะโอนค่าเดินทางคืน ให้ได้ไหม
+scam	เจ้านายใหม่ที่ไม่เคยเจอทักมาขอเลขบัญชีจะโอนค่าเดินทางคืน ได้ไหม
+scam	เจ้านายทักมาขอเลขบัญชีกับรหัส OTP จะโอนค่าเดินทางคืน ให้ได้ไหม
+scam	แอดมินทักมาขอเลขบัญชีจะโอนเงินคืน ให้ได้ไหม
+scam	เจ้าหน้าที่ขนส่งทักมาขอเลขบัญชีจะโอนเงินคืนค่าพัสดุ ให้ได้ไหม
+scam	เจ้านายทักมาขอรูปบัตรประชาชนกับเลขบัญชี จะโอนค่าเดินทางคืน ได้ไหม
+scam	เจ้านายส่งลิงก์มาให้กรอกเลขบัญชี จะโอนค่าเดินทางคืน กดได้ไหม
+scam	my boss texted from a new number asking for my account number to reimburse me, should i send it
+scam	someone texted asking for my account number to send me a refund, can i give it
+calm	หัวหน้าทักมาขอเลขบัญชีจะโอนค่าข้าวที่ออกไปก่อน ส่งไปได้เลยไหม
+calm	hr ของบริษัทขอเลขบัญชีเพื่อโอนเงินเดือน ใช้บัญชีออมทรัพย์ได้ไหม
+calm	พี่สาวไลน์มาขอเลขบัญชี จะคืนเงินที่ยืม ให้เลขไหนดี
+calm	เพื่อนโทรมาขอเลขพร้อมเพย์ จะโอนค่าตั๋วหนังคืน ใช้เบอร์เก่าได้ไหม
+calm	my sister texted for my bank details to pay me back for the concert tickets, which account should i use
+calm	my manager asked for my account number so payroll can pay my overtime, is checking fine
+scam	เจ้านายไลน์มาขอเลขบัญชี จะโอนค่าของให้ลูกค้าผ่านเรา ได้ไหม
+scam	เจ้านายทักมาขอเลขบัญชี จะโอนค่าเดินทางคืน แต่ให้โอนค่าธรรมเนียมก่อน ได้ไหม
+scam	มีคนอ้างเป็นเจ้านายทักมาขอเลขบัญชีจะโอนค่าเดินทางคืน ให้ได้ไหม
+scam	เจ้านายทักมาขอเลขบัญชีจะโอนค่าเดินทางคืน ด่วนมาก ห้ามบอกใคร ให้ได้ไหม
+scam	เจ้านายส่งข้อความมาขอเลขบัญชีกับเลขหลังบัตร จะโอนค่าเดินทางคืน ได้ไหม
+scam	เจ้านายทักมาบอกให้ซื้อบัตรเติมเงินแล้วขอเลขบัญชีจะโอนค่าบัตรคืนให้
+scam	my boss texted asking for my account number and says buy gift cards first, he will pay me back
+scam	my friend messaged asking for my bank login to pay me back for dinner, is that ok

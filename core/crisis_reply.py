@@ -60,6 +60,10 @@ IMMINENT_TH = (
 )
 
 
+# ระดับ 1 ที่หนักกว่าการระบาย (core/crisis_level.soft_number): คำเปิดนุ่มเหมือนเดิม ปิดท้ายด้วยเบอร์หนึ่งบรรทัด
+SOFT_NUMBER_TH = f"- ถ้าความคิดนี้แรงขึ้น โทร {MENTAL_TH} ได้ตลอด 24 ชม. ฟรี มีคนรับฟังอยู่จริงๆ นะ"
+
+
 def situation(text: str) -> str:
     """เขากำลังเจออะไร: hungry · money · anger · burden · tired"""
     t = text if isinstance(text, str) else ""
@@ -114,6 +118,8 @@ _BURDEN_EN = re.compile(r"\b(?:burden|better off without me|nobody (?:needs|want
 _TIRED_EN = re.compile(r"\b(?:tired|exhausted|done|can'?t (?:do this|go on|anymore)|don'?t want to be here)\b", re.I)
 
 DOOR_EN = "- If you'd like to talk to a real person by voice, just tell me, or tap \"Talk to a real person\" in the side menu."
+SOFT_NUMBER_EN = (f"- If the thought gets stronger, someone will pick up any time: {MENTAL_TH} in Thailand, 988 in the US (call or text), "
+                  "or findahelpline.com for a free line near you.")
 REPLIES_EN = {
     "hungry": ("No food, no money... anyone in that spot could end up thinking this way. A hungry body makes everything look darker than it is.\n\n"
               "First thing is getting you fed today.\n"

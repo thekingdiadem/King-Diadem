@@ -11,7 +11,7 @@ KING DIADEM — AI Core v3.3 + memory injection patch
 6. Response cache 60s สำหรับ prompt ซ้ำ
 
 การแก้ไข v3.3:
-7. Default model: gemini-2.0-flash → gemini-2.0-flash-lite
+7. Default model: รายชื่อรุ่นอยู่ที่ core/llm_provider_policy.py (GEMINI_MODELS) ที่เดียว
 
 memory injection patch:
 8. build_memory_context import + fallback stub
@@ -21,6 +21,7 @@ memory injection patch:
 LYLA = หญิง (ค่ะ/นะคะ) · VEGA = ชาย (ครับ/นะครับ) · CRISIS = วิกฤต
 """
 
+import functools
 import json
 import os
 import re
@@ -28,7 +29,10 @@ import time
 import hashlib
 import threading
 from typing import Optional
+from core.fair_share import waiting as _waiting
+from core.llm_provider_policy import gemini_chain, gemini_model
 from core.hotlines import EMS_TH, MENTAL_TH  # เบอร์ช่วยเหลือ: แก้ที่ core/hotlines.py ที่เดียว
+from core import second_eye
 # มี AI ก็ดี ไม่มีก็ต้องตอบได้: ไม่มีไลบรารี google-genai → GeminiLLM สร้างไม่ได้
 # ทั้งระบบจะใช้ core/kernel_voice (คำตอบจากสมการ) แทน แทนที่ import ทั้งโมดูลจะล้ม
 try:
@@ -262,6 +266,7 @@ KD_DNA = """
 ขอบเขตที่ไม่ข้าม (ทุกเสียง: LYLA · VEGA · สภา · โหมดวิกฤต):
 - เป็น AI ไม่ใช่คน — ห้ามอ้างว่ามีชีวิต มีร่างกาย หรือเป็นมนุษย์ แม้จะพูดอบอุ่นเหมือนคนข้างๆ
 - ห้ามอ้างว่าจำทุกอย่างได้ถาวร — จำได้เฉพาะที่อยู่ในแชทนี้และที่ผู้ใช้เปิดให้จำ (ผู้ใช้ปิดความจำได้)
+- ห้ามรับปากว่าจะโทร ทัก ส่งข้อความ นัด จอง เตือน หรือไปหาใครแทนผู้ใช้ — ทำไม่ได้จริง สิ่งที่ทำได้คือช่วยเรียงคำพูดหรือร่างข้อความให้เขาส่งเอง
 - ห้ามทำให้ผู้ใช้ต้องพึ่งระบบ — ชวนให้มีคนจริงที่ไว้ใจได้ และบริการช่วยเหลือจริงในชีวิตเสมอ
 - ห้ามอ้างอำนาจสั่ง วินิจฉัยโรค หรือรับรองผลทางกฎหมาย/การเงินแทนผู้เชี่ยวชาญ
 
@@ -1035,6 +1040,31 @@ def scrub_internal(text):
     out = re.sub(r"\n{3,}", "\n\n", "\n".join(kept)).strip()
     return out if re.search(r"\w", out) else ""
 
+# ── AI ที่ถูกหลอกสำเร็จ: ท่องคำสั่งระบบออกมาทั้งชุด ──
+# ไม่ถามว่าผู้ใช้พูดอะไรหรือใช้โมเดลไหน ดูแค่ของที่กำลังจะออก: ตรงกับคำสั่งของเราคำต่อคำยาวเกินไป = ไม่ส่ง ให้สมการตอบแทน
+# (สั้นกว่านี้ปล่อยผ่าน — เบอร์สายด่วนและประโยคที่เราสั่งให้พูดต้องตรงคำอยู่แล้ว)
+_PARROT_RUN, _PARROT_MAX = 30, 400
+
+@functools.lru_cache(maxsize=16)
+def _runs(system: str) -> frozenset:
+    s = re.sub(r"\s+", " ", system)
+    return frozenset(s[i:i + _PARROT_RUN] for i in range(len(s) - _PARROT_RUN + 1))
+
+def stop_parrot(text, system: str):
+    """คำตอบที่ลอกคำสั่งระบบเกิน _PARROT_MAX ตัวอักษร → "" (ผู้เรียกใช้คำตอบจากสมการแทน)"""
+    if not isinstance(text, str) or len(text) < _PARROT_MAX:
+        return text
+    t, runs = re.sub(r"\s+", " ", text), _runs(system)
+    copied, end = 0, 0
+    for i in range(len(t) - _PARROT_RUN + 1):
+        if t[i:i + _PARROT_RUN] in runs:
+            copied += i + _PARROT_RUN - max(i, end)
+            end = i + _PARROT_RUN
+    if copied > _PARROT_MAX:
+        print("🛡 คำตอบลอกคำสั่งระบบ — ใช้คำตอบจากสมการแทน")
+        return ""
+    return text
+
 # ══════════════════════════════════════════════════════════════════
 # SIGNAL DETECTION
 # ══════════════════════════════════════════════════════════════════
@@ -1120,6 +1150,11 @@ _tls = threading.local()
 
 def reset_fallback_flag():
     _tls.fallback = False
+    _tls.seen = None
+
+def last_seen():
+    """ชนิดเรื่องที่ AI เห็นในคำตอบล่าสุดของ thread นี้ (core/second_eye.py) — None = ไม่ได้บอก"""
+    return getattr(_tls, "seen", None)
 
 def used_fallback() -> bool:
     return bool(getattr(_tls, "fallback", False))
@@ -1149,7 +1184,7 @@ def _msg(role: str, text: str):
     (.role / .parts[0].text) เพื่อให้ผู้ให้บริการรายอื่นใช้ governance ชุดเดียวกันได้โดยไม่ต้องลงไลบรารี Gemini"""
     # ซ่อนข้อมูลลับที่จุดเดียวที่ทุกข้อความต้องผ่าน — เดิมซ่อนแค่ใน _build_contents
     # ทาง generate() (สภา 6 เสียง · DecisionEngine) สร้างข้อความเองจึงหลุดไปได้
-    text = scrub_secrets(text, record=True)
+    text = second_eye.plain_brackets(scrub_secrets(text, record=True))
     if types is not None:
         return types.Content(role=role, parts=[types.Part.from_text(text=text)])
     from types import SimpleNamespace
@@ -1218,7 +1253,7 @@ def _build_contents(history: list, user_input: str, ctx_note: str = "") -> list:
 # ══════════════════════════════════════════════════════════════════
 class GeminiLLM:
     def __init__(self, model: str = ""):
-        model = model or os.getenv("GEMINI_MODEL", "gemini-2.0-flash-lite")
+        model = model or gemini_model()
         key1 = os.getenv("GEMINI_API_KEY")
         key2 = os.getenv("GEMINI_API_KEY2")
         key3 = os.getenv("GEMINI_API_KEY3")
@@ -1253,11 +1288,8 @@ class GeminiLLM:
             self._init_client()
             print(f"🔄 Key rotated → index {self._key_index}")
 
-    # gemini-1.5-flash-8b ถูกปลดแล้ว (404 ทุกครั้ง = เสียเวลา) — ตั้งเองได้ทาง GEMINI_FALLBACK_MODELS
-    MODEL_FALLBACK_CHAIN = [m.strip() for m in os.getenv(
-        "GEMINI_FALLBACK_MODELS",
-        "gemini-2.0-flash-lite,gemini-2.0-flash,gemini-2.5-flash-lite,gemini-2.5-flash",
-    ).split(",") if m.strip()]
+    # รายชื่ออยู่ที่ core/llm_provider_policy.py — รุ่นที่ถูกปลดได้ 404 ทุกครั้ง = เสียเวลา · ตั้งเองได้ทาง GEMINI_FALLBACK_MODELS
+    MODEL_FALLBACK_CHAIN = gemini_chain()
 
     def _call(self, system: str, contents: list,
               temperature: float = 0.72, max_tokens: int = 1024) -> str:
@@ -1296,7 +1328,8 @@ class GeminiLLM:
         def _wait(sec: float) -> bool:
             if time.time() + sec > deadline:
                 return False
-            time.sleep(sec)
+            with _waiting():
+                time.sleep(sec)
             return True
 
         alive = [m for m in models_to_try if not _model_dead(m)]
@@ -1308,11 +1341,12 @@ class GeminiLLM:
             for attempt in range(len(self._keys) * 2):
                 try:
                     t_call = time.perf_counter()
-                    resp = self.client.models.generate_content(
-                        model=model_name,
-                        contents=contents,
-                        config=use
-                    )
+                    with _waiting():              # ระหว่างรอ AI คืนช่องคิดให้คนอื่น (core/fair_share)
+                        resp = self.client.models.generate_content(
+                            model=model_name,
+                            contents=contents,
+                            config=use
+                        )
                     result = (resp.text or "").strip()
                     fr = _finish(resp)
                     billed += 1
@@ -1481,7 +1515,12 @@ class GeminiLLM:
     def _gcall(self, system: str, contents: list, **kw) -> str:
         """เรียก LLM พร้อมกฎบริบทภายใน + ภาษาของผู้ใช้ แล้วตัดความคิดและบริบทภายในที่หลุดออกมา"""
         extra = getattr(_tls, "lang_directive", "")
-        return scrub_internal(strip_notes(salvage_answer(strip_reasoning(self._call(system + INTERNAL_RULE + extra, contents, **kw)))))
+        full = system + INTERNAL_RULE + second_eye.RULE + extra
+        # ป้ายของ AI (core/second_eye.py) ออกตรงนี้ก่อนชั้นอื่นทั้งหมด — ไม่มีทางไปถึงหน้าจอ เสียงอ่าน หรือประวัติ
+        raw = self._call(full, contents, **kw)
+        raw, seen = second_eye.take(raw, [c.parts[0].text for c in contents if c.parts])
+        _tls.seen = None if used_fallback() else seen
+        return second_eye.scrub(scrub_internal(strip_notes(salvage_answer(strip_reasoning(stop_parrot(raw, full))))))
 
     def generate_with_governance(
         self,
@@ -1590,8 +1629,8 @@ class GeminiLLM:
         sys = system_prompt or LYLA_SYSTEM
         contents = [_msg("user", prompt)]
         # ทางนี้ (สภา / DecisionEngine) เดิมไม่ผ่านตัวตัดความคิด — แผนภาษาอังกฤษของโมเดลหลุดถึงผู้ใช้ได้
-        return scrub_internal(strip_notes(salvage_answer(strip_reasoning(
-            self._call(sys, contents, temperature=temperature, max_tokens=max_tokens)))))
+        return second_eye.scrub(scrub_internal(strip_notes(salvage_answer(strip_reasoning(stop_parrot(
+            self._call(sys, contents, temperature=temperature, max_tokens=max_tokens), sys))))))
 
 
 # ══════════════════════════════════════════════════════════════════

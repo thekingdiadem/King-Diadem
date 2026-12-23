@@ -1,6 +1,7 @@
 /* KING DIADEM — ภาษาเวียดนาม ของหน้าเว็บ (Tiếng Việt) · โหลดเฉพาะตอนผู้ใช้เลือกภาษานี้ (static/i18n.js)
  * คำแปลเรียบเรียงจากคอลัมน์ภาษาอังกฤษใน i18n.js — ควรให้เจ้าของภาษาตรวจอีกรอบ */
 (window.KD_I18N_PACKS = window.KD_I18N_PACKS || {})["vi"] = {
+"โปสเตอร์ KING DIADEM: ตรามงกุฎคู่ตัว K ใต้วงโคจรกลางจักรวาล พร้อมคำว่า มากกว่าระบบ คือรากฐานของการตัดสินใจ เพื่อโลกที่ยังมีทางเลือก": "Áp phích KING DIADEM: huy hiệu vương miện cạnh chữ K dưới quỹ đạo giữa vũ trụ, kèm dòng chữ “Hơn cả một hệ thống — nền tảng của quyết định, cho một thế giới vẫn còn lựa chọn”",
 "บางเรื่องอยากได้ยินเสียงคนจริงๆ ฟรีทุกสาย ไม่ต้องบอกชื่อก็ได้": "Đôi khi chỉ muốn nghe giọng một người thật. Mọi đường dây đều miễn phí, không cần nói tên.",
 "สายด่วนสุขภาพจิต กรมสุขภาพจิต · มีคนคุยด้วยตลอด 24 ชม. แม้กลางดึก": "Đường dây sức khỏe tâm thần Thái Lan · có người trò chuyện 24 giờ, kể cả nửa đêm (ngoài Thái Lan: findahelpline.com)",
 "ศูนย์ช่วยเหลือสังคม กระทรวง พม. · แจ้งเหตุด่วน ความรุนแรง ปัญหาสังคม · ช่วยเรื่องเดือดร้อนเฉพาะหน้า ที่พักชั่วคราว อาหารและของจำเป็น 24 ชม.": "Trung tâm Hỗ trợ Xã hội Thái Lan (MSDHS) · sự việc khẩn cấp, bạo lực, vấn đề xã hội · hỗ trợ khó khăn trước mắt, chỗ ở tạm thời, thức ăn và nhu yếu phẩm, 24 giờ",
@@ -172,6 +173,10 @@
 "และไม่ปิดความเป็นไปได้ของการเรียนรู้": "và không bao giờ khép lại khả năng học hỏi",
 "ความเสี่ยงตอนนี้": "Rủi ro lúc này",
 "ยังรับมือได้": "Kiểm soát được",
+"ยังบอกไม่ได้": "Chưa thể biết",
+"ถ้ามีคนทำร้ายหรือคุกคามคุณอยู่ตอนนี้": "Nếu bây giờ có người đang làm hại hoặc đe dọa bạn",
+"ถ้ามีคนเจ็บหรืออาการหนักอยู่ตอนนี้": "Nếu bây giờ có người bị thương hoặc bệnh nặng",
+"ถ้ายังไม่ปลอดภัยอยู่ตอนนี้": "Nếu bây giờ bạn vẫn chưa an toàn",
 "ลดการเคลื่อนไหว": "Giảm chuyển động",
 "ฮาโลวีน": "Halloween",
 "การยืนยันสองชั้น": "Xác minh hai bước",
@@ -937,5 +942,18 @@
 "บอกโค้ดที่อยากได้ เช่น สคริปต์ Python รวมไฟล์ Excel หลายไฟล์เป็นไฟล์เดียว":"Mô tả đoạn code bạn muốn, ví dụ: script Python gộp nhiều file Excel thành một file",
 "เขียนโค้ดต้องเข้าสู่ระบบก่อนนะคะ":"Vui lòng đăng nhập để viết code",
 "กำลังเขียนโค้ด…":"Đang viết code…",
-"คัดลอกโค้ด":"Sao chép code"
+"คัดลอกโค้ด":"Sao chép code",
+"มีคนรับไหม": "Có ai nghe máy không?",
+"มีคนรับ": "Có",
+"ไม่มีคนรับ": "Không ai nghe",
+"ดีแล้ว ถ้าอยากคุยอีก เราอยู่ตรงนี้": "Tốt rồi. Nếu muốn nói chuyện tiếp, chúng tôi vẫn ở đây.",
+"สายอาจไม่ว่าง ลองสายนี้ต่อได้เลย": "Có thể đường dây đang bận. Hãy gọi tiếp số này.",
+"สายอาจไม่ว่าง โทรซ้ำได้เลย ระหว่างนี้ไปอยู่ใกล้คนที่ไว้ใจได้": "Có thể đường dây đang bận. Bạn cứ gọi lại, và trong lúc đó hãy ở gần người bạn tin tưởng.",
+"ถ้ารอไม่ได้ ให้คนอื่นขับพาไปห้องฉุกเฉินที่ใกล้ที่สุด": "Nếu không thể chờ, hãy nhờ người khác lái xe đến phòng cấp cứu gần nhất.",
+"โทร {n} ซ้ำ": "Gọi lại {n}",
+"ส่งข้อความหา {n}": "Nhắn tin cho {n}",
+"อันตรายตอนนี้ โทร {n}": "Đang nguy hiểm? Gọi {n}",
+"ตำรวจ ช่วยประสานรถพยาบาล": "Cảnh sát, có thể giúp gọi xe cấp cứu",
+"ศูนย์ช่วยเหลือสังคม 24 ชม.": "Trung tâm hỗ trợ xã hội, 24 giờ (Thái Lan)",
+"สะมาริตันส์ รับฟังใจ 12:00–22:00 น.": "Samaritans Thái Lan, 12:00–22:00 (giờ Thái Lan)"
 };

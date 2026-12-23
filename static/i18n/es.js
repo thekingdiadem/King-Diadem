@@ -1,6 +1,7 @@
 /* KING DIADEM — ภาษาสเปน ของหน้าเว็บ (Español) · โหลดเฉพาะตอนผู้ใช้เลือกภาษานี้ (static/i18n.js)
  * คำแปลเรียบเรียงจากคอลัมน์ภาษาอังกฤษใน i18n.js — ควรให้เจ้าของภาษาตรวจอีกรอบ */
 (window.KD_I18N_PACKS = window.KD_I18N_PACKS || {})["es"] = {
+"โปสเตอร์ KING DIADEM: ตรามงกุฎคู่ตัว K ใต้วงโคจรกลางจักรวาล พร้อมคำว่า มากกว่าระบบ คือรากฐานของการตัดสินใจ เพื่อโลกที่ยังมีทางเลือก": "Póster de KING DIADEM: el escudo de la corona junto a la letra K bajo una órbita en el espacio, con las palabras «Más que un sistema: la base de las decisiones, para un mundo que aún tiene opciones»",
 "บางเรื่องอยากได้ยินเสียงคนจริงๆ ฟรีทุกสาย ไม่ต้องบอกชื่อก็ได้": "A veces solo quieres oír una voz real. Todas las líneas son gratis y no tienes que dar tu nombre.",
 "สายด่วนสุขภาพจิต กรมสุขภาพจิต · มีคนคุยด้วยตลอด 24 ชม. แม้กลางดึก": "Línea de salud mental de Tailandia · alguien con quien hablar 24 h, incluso de madrugada (fuera de Tailandia: findahelpline.com)",
 "ศูนย์ช่วยเหลือสังคม กระทรวง พม. · แจ้งเหตุด่วน ความรุนแรง ปัญหาสังคม · ช่วยเรื่องเดือดร้อนเฉพาะหน้า ที่พักชั่วคราว อาหารและของจำเป็น 24 ชม.": "Centro de Asistencia Social de Tailandia (MSDHS) · incidentes urgentes, violencia, problemas sociales · ayuda con apuros inmediatos, refugio temporal, comida y artículos básicos, 24 h",
@@ -172,6 +173,10 @@
 "และไม่ปิดความเป็นไปได้ของการเรียนรู้": "y nunca cierra la posibilidad de aprender",
 "ความเสี่ยงตอนนี้": "Riesgo ahora",
 "ยังรับมือได้": "Manejable",
+"ยังบอกไม่ได้": "Aún no se puede saber",
+"ถ้ามีคนทำร้ายหรือคุกคามคุณอยู่ตอนนี้": "Si alguien te está haciendo daño o amenazando ahora",
+"ถ้ามีคนเจ็บหรืออาการหนักอยู่ตอนนี้": "Si alguien está herido o muy enfermo ahora",
+"ถ้ายังไม่ปลอดภัยอยู่ตอนนี้": "Si ahora mismo no estás a salvo",
 "ลดการเคลื่อนไหว": "Reducir movimiento",
 "ฮาโลวีน": "Halloween",
 "การยืนยันสองชั้น": "Verificación en dos pasos",
@@ -937,5 +942,18 @@
 "บอกโค้ดที่อยากได้ เช่น สคริปต์ Python รวมไฟล์ Excel หลายไฟล์เป็นไฟล์เดียว":"Describe el código que quieres, p. ej. un script de Python que una varios archivos de Excel en uno",
 "เขียนโค้ดต้องเข้าสู่ระบบก่อนนะคะ":"Inicia sesión para escribir código",
 "กำลังเขียนโค้ด…":"Escribiendo código…",
-"คัดลอกโค้ด":"Copiar código"
+"คัดลอกโค้ด":"Copiar código",
+"มีคนรับไหม": "¿Contestó alguien?",
+"มีคนรับ": "Sí",
+"ไม่มีคนรับ": "No contestan",
+"ดีแล้ว ถ้าอยากคุยอีก เราอยู่ตรงนี้": "Bien. Si quieres volver a hablar, aquí estamos.",
+"สายอาจไม่ว่าง ลองสายนี้ต่อได้เลย": "Puede que la línea esté ocupada. Prueba ahora con esta.",
+"สายอาจไม่ว่าง โทรซ้ำได้เลย ระหว่างนี้ไปอยู่ใกล้คนที่ไว้ใจได้": "Puede que la línea esté ocupada. Puedes volver a llamar y, mientras tanto, quédate cerca de alguien de confianza.",
+"ถ้ารอไม่ได้ ให้คนอื่นขับพาไปห้องฉุกเฉินที่ใกล้ที่สุด": "Si no se puede esperar, que otra persona conduzca hasta las urgencias más cercanas.",
+"โทร {n} ซ้ำ": "Llamar otra vez al {n}",
+"ส่งข้อความหา {n}": "Enviar un mensaje al {n}",
+"อันตรายตอนนี้ โทร {n}": "¿En peligro ahora? Llama al {n}",
+"ตำรวจ ช่วยประสานรถพยาบาล": "Policía, puede ayudar a pedir una ambulancia",
+"ศูนย์ช่วยเหลือสังคม 24 ชม.": "Ayuda social, 24 horas (Tailandia)",
+"สะมาริตันส์ รับฟังใจ 12:00–22:00 น.": "Samaritans de Tailandia, 12:00–22:00 (hora tailandesa)"
 };

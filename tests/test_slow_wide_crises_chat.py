@@ -6,8 +6,9 @@ import pytest
 from core.kernel_voice import compose, everyday_key
 from core.lang_signals import detect_lang
 from core.survival_guide import ALIAS, HAZARDS
+from core.not_read import OPENERS          # noqa: E402 — คำตอบกลางแบบใหม่ก็นับว่ายังไม่ได้ตอบ
 
-GENERIC = "เขียนสิ่งที่เกิดขึ้นเป็นประโยคเดียว"
+GENERIC = ("เขียนสิ่งที่เกิดขึ้นเป็นประโยคเดียว",) + OPENERS
 
 
 @pytest.mark.parametrize("text,first", [
@@ -22,7 +23,7 @@ GENERIC = "เขียนสิ่งที่เกิดขึ้นเป็
 ])
 def test_first_step_is_there_and_comes_first(text, first):
     out = compose(text)
-    assert GENERIC not in out and first in out, out[:200]
+    assert not any(g in out for g in GENERIC) and first in out, out[:200]
     assert out.index(first) < out.index("2)")                     # ขั้นที่ช่วยชีวิตอยู่ข้อแรก
 
 

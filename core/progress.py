@@ -144,3 +144,38 @@ def take_draft(rid):
             return None
         d, r["draft"] = r.get("draft"), None
         return d
+
+
+# ── สรุปผลตรวจเรื่องด่วนใต้ฟองรอ ─────────────────────────────────────────
+_TOPIC_WORD = {"debt": "หนี้", "health": "สุขภาพ", "work": "งาน", "family": "ครอบครัว", "love": "ความรัก", "money": "เงิน"}
+_FROM_PEOPLE = {"violence", "intruder", "threat", "robbery", "weapon", "sexual_abuse", "trafficking", "sextortion", "online_grooming", "elder_abuse", "witness", "harm_others"}
+_BODY = {"health_emergency", "overdose", "first_aid", "swallowed", "household", "pet_poison", "choking", "stop_meds"}
+_MIND = {"warning", "someone", "soft_check", "burden", "psychosis", "postpartum", "post_harm"}
+
+
+def risk_note(a: dict | None) -> str:
+    """คำสั้นๆ จากผลประเมินชุดเดียวกับที่ใช้ตอบ — ต้องไม่ขัดกับคำตอบ
+    เดิม "ลาก่อนนะทุกคน ขอบคุณที่อยู่ด้วยกันมา" ได้คำตอบดูแลใจ (75) แต่บรรทัดนี้บอกว่า "ไม่พบเรื่องด่วน"
+    เพราะดูแค่วิกฤต มิจฉาชีพ ภัยพิบัติ · ไม่มีข้อความของผู้ใช้ในผลลัพธ์"""
+    a = a or {}
+    if a.get("crisis"):
+        return "พบสัญญาณด่วน · เตรียมเบอร์ช่วยเหลือ"
+    risk, topics = a.get("text_risk") or 0, set(a.get("topics") or [])
+    if a.get("scam") or a.get("cyber"):
+        return "พบลักษณะมิจฉาชีพ"
+    if a.get("disaster"):
+        return "พบเรื่องภัยพิบัติ"
+    if risk >= 60 or a.get("intl_urgent"):
+        if topics & _FROM_PEOPLE or a.get("relationship"):
+            return "พบเรื่องความปลอดภัย · เรียงขั้นที่ต้องทำก่อน"
+        if topics & _BODY:
+            return "พบเรื่องร่างกายที่ต้องรีบดู"
+        if topics & _MIND:
+            return "ข้อความนี้หนัก · ดูแลใจก่อน"
+        return "เรื่องนี้ควรระวัง · เรียงขั้นที่ต้องทำก่อน"
+    if risk >= 35:
+        return "มีเรื่องที่น่าเป็นห่วง · อ่านให้ละเอียด"
+    if (a.get("suspect") or {}).get("ask"):
+        return "ยังไม่แน่ใจ · ขอถามให้ชัดก่อน"
+    words = [_TOPIC_WORD[t] for t in (a.get("topics") or []) if t in _TOPIC_WORD]
+    return "ไม่พบเรื่องด่วน" + (" · เรื่อง" + "/".join(words[:2]) if words else "")

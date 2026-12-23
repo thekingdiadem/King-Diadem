@@ -27,12 +27,13 @@
 # - LYLA/VEGA tone instruction ผูกเข้า additional_context จริง
 # =========================
 
+from core.image_guard import open_upload      # ต้องมาก่อนตัวอื่น — ปิดส่วนที่มีช่องโหว่ของ Pillow ก่อนใครโหลด
 from fastapi import FastAPI, Request, File, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from starlette.concurrency import run_in_threadpool
 from starlette.middleware.sessions import SessionMiddleware
-import os, re, json, stripe, math, time, threading, secrets, asyncio
+import functools, hashlib, hmac, ipaddress, os, re, json, stripe, math, sqlite3, time, threading, secrets, asyncio, weakref
 from urllib.parse import quote, unquote
 
 # ── ENGINE ────────────────────────────────────────────────────────
@@ -240,6 +241,8 @@ except Exception as e:
     planetary_status = get_learning = get_nodes = None
     record_learning  = add_node = node_summary = None
 
+from core import fair_share as _fair   # คนเดียวหรือฝูงเดียวใช้แรงเซิร์ฟเวอร์เกินส่วนไม่ได้
+
 # ── DECISION AUDIT TRAIL: เขียนต่อท้าย + ร้อยด้วย hash (core/audit_log.py) ──
 from core import audit_log as _audit
 
@@ -285,6 +288,9 @@ if not _SECRET_KEY:
         "ตั้งค่าใน Render environment ก่อน: SECRET_KEY=<random 32+ chars>"
     )
 
+if _SECRET_KEY == "king-diadem-secret-2026":      # ค่านี้อยู่ในประวัติ git ที่ใครก็อ่านได้ — ใช้แล้วใครก็ปลอมคุกกี้ล็อกอินได้
+    raise RuntimeError("❌ SECRET_KEY เป็นค่าเก่าที่เคยเปิดเผยใน repo — สร้างค่าสุ่มใหม่ใน Render ก่อนเปิดเซิร์ฟเวอร์")
+
 # เธรดสำหรับงานที่รอเครือข่าย (เรียก AI · Turso) — ค่าเริ่มต้น 40 ทำให้คนที่ 41 ขึ้นไปต้องเข้าคิว
 # ยิงทดสอบ 80 คนพร้อมกันรอนานสุด 17 วินาที · การรอ AI ไม่ใช้ CPU และใช้หน่วยความจำน้อย จึงเพิ่มเป็น 120
 _THREADS = max(40, int(os.getenv("KD_THREADS", "120")))
@@ -297,17 +303,35 @@ from contextlib import asynccontextmanager
 async def _lifespan(_app):
     import anyio.to_thread
     anyio.to_thread.current_default_thread_limiter().total_tokens = _THREADS
+    # Python สลับเธรดทุก 5 มิลลิวินาที: ข้อความหนักที่กำลังคิดอยู่ทำให้คำขอสั้นๆ ของคนอื่นต้องรอทีละ 5 มิลลิวินาทีหลายสิบรอบ
+    # 400 ที่อยู่รุมพร้อมกัน (สำเนาในเครื่อง): หน้าเว็บรอ 24 วินาที → 4 วินาที เมื่อสลับถี่ขึ้นสิบเท่า
+    import sys as _sys
+    _sys.setswitchinterval(0.0005)
     # นับไฟล์ทั้ง repo สำหรับหน้า "ระบบ" (ตัวเลขสด) ไว้ล่วงหน้าในเธรดแยก — เดิมคนแรกหลัง deploy ต้องรอ 10+ วินาที
+    # แต่ไม่เริ่มทันที: รอจนไม่มีใครถามอยู่ก่อน ไม่ให้งานนี้แย่งแรงเครื่องกับคนแรกที่ถามหลัง deploy
     import threading as _th
     _th.Thread(target=_prewarm_live_map, name="prewarm-map", daemon=True).start()
+    _th.Thread(target=_prewarm_rules, name="prewarm-rules", daemon=True).start()
     yield
 
 
 def _prewarm_live_map():
     try:
+        # ว่างติดกัน 60 วินาทีค่อยนับ · คนเข้าไม่ขาดก็รอไม่เกิน 15 นาที
+        _fair.wait_quiet(60, 900)
         _build_live_map()
     except Exception as e:
         print(f"⚠ prewarm system_map: {type(e).__name__}")
+
+
+def _prewarm_rules():
+    try:
+        # กฎอ่านข้อความคอมไพล์ตอนใช้ครั้งแรก — ให้คนแรกหลัง deploy ที่พิมพ์ยาวไม่ต้องรอแทนทุกคน
+        _fair.wait_quiet(3, 60)
+        from core.kernel_voice import warm
+        warm()
+    except Exception as e:
+        print(f"⚠ prewarm rules: {type(e).__name__}")
 
 # /docs /redoc /openapi.json ปิด — เดิมเปิดสาธารณะ ลิสต์ทุก endpoint ให้คนไล่หาช่องโหว่ (ไม่มีหน้าไหนใช้)
 app = FastAPI(title="KING DIADEM OS", docs_url=None, redoc_url=None, openapi_url=None, lifespan=_lifespan)
@@ -428,8 +452,23 @@ _TRUSTED_PROXY_HOPS = max(0, int(os.getenv("TRUSTED_PROXY_HOPS", "1")))
 # (Render ตั้ง env RENDER ให้เอง) ที่อื่นปิดไว้ เว้นแต่ตั้ง TRUST_CF_HEADER=1
 _TRUST_CF_HEADER    = os.getenv("TRUST_CF_HEADER", "1" if os.getenv("RENDER") else "0") == "1"
 
+def _ip_group(raw: str) -> str:
+    """IPv6: นับทั้งวง /64 เป็นหนึ่งคน — ผู้ให้บริการแจก /64 (18 ล้านล้านล้านที่อยู่) ให้ทุกบ้านและทุกเครื่องเช่า
+    IPv4 นับทีละที่อยู่เหมือนเดิม"""
+    raw = raw.strip()[:64]
+    if ":" not in raw:
+        return raw
+    try:
+        ip = ipaddress.IPv6Address(raw.split("%", 1)[0])
+    except ValueError:
+        return raw
+    if ip.ipv4_mapped:
+        return str(ip.ipv4_mapped)
+    return str(ipaddress.IPv6Network((int(ip) >> 64 << 64, 64)))
+
+
 def _client_ip(request: Request) -> str:
-    """IP จริงของผู้ใช้หลัง proxy
+    """IP จริงของผู้ใช้หลัง proxy (IPv6 คืนเป็นวง /64 — ดู _ip_group)
 
     เดิมเชื่อ cf-connecting-ip / true-client-ip / X-Forwarded-For "ตัวแรก" ซึ่ง client ใส่เองได้
     → ผู้ใช้ไม่ล็อกอินปลอม IP ใหม่ทุกครั้ง = โควตาฟรีไม่จำกัด + หลบ rate limit + เดารหัสผ่านไม่จำกัด
@@ -437,12 +476,12 @@ def _client_ip(request: Request) -> str:
     """
     h = request.headers
     if _TRUST_CF_HEADER and h.get("cf-connecting-ip"):
-        return h.get("cf-connecting-ip").strip()
+        return _ip_group(h.get("cf-connecting-ip"))
     if _TRUSTED_PROXY_HOPS:
         parts = [p.strip() for p in h.get("x-forwarded-for", "").split(",") if p.strip()]
         if len(parts) >= _TRUSTED_PROXY_HOPS:
-            return parts[-_TRUSTED_PROXY_HOPS]
-    return request.client.host if request.client else "unknown"
+            return _ip_group(parts[-_TRUSTED_PROXY_HOPS])
+    return _ip_group(request.client.host) if request.client else "unknown"
 
 def _is_premium(email: str) -> bool:
     if not email or not get_premium_until:
@@ -651,6 +690,15 @@ def _metric(name: str, key=None, amount: float = 0):
     except Exception:
         pass
 
+try:
+    from core.kernel_voice import _clip as _clip_text, one_request as _one_request
+except Exception:                      # ตัวประเมินพัง → last_resort ยังตอบได้
+    from contextlib import nullcontext as _one_request
+
+    def _clip_text(t):
+        return t[:6000] + "\n" + t[-2000:]
+
+
 def _count_chat(who: str):
     _metric("chat")
     _metric("chatter", who)
@@ -711,6 +759,22 @@ def _reclaim_stale(force: bool = False):
             _refund({k: t.get(k) for k in ("mode", "identity", "day", "email", "what")})
     except Exception as e:
         print(f"⚠ reclaim_stale_charges: {type(e).__name__}")
+
+def _ai_share_ok(email: str, ticket: dict) -> bool:
+    """เพดาน AI ของวันเป็นของทุกคน — ฝูงที่ไม่ล็อกอิน (หรือสมัครด้วยอีเมลที่ไม่ได้ยืนยัน) ใช้ได้ถึงส่วนหนึ่ง
+    ที่เหลือกันไว้ให้คนที่จ่ายเงินหรือเข้าด้วย Google · หมดส่วน = ตอบจากสมการ ไม่หักโควตา"""
+    if ticket.get("mode") in ("premium", "credit"):
+        return True
+    try:
+        from core.llm_gemini import billed_today, daily_cap
+        cap = daily_cap("llm")
+        if not cap or _fair.ai_left_for_guests(billed_today("llm"), cap):
+            return True
+    except Exception as e:
+        print(f"⚠ ai share: {type(e).__name__}")
+        return True
+    return bool(email and email != "anonymous" and _owns_email(email))
+
 
 def _refund(ticket):
     if not ticket:
@@ -1013,6 +1077,7 @@ except Exception as _e:
 _HEALTH = {"t": 0.0, "v": None, "busy": False}
 
 
+@app.head("/health")            # ตัวเฝ้าเว็บ (UptimeRobot ฯลฯ) ถามด้วย HEAD — เดิมได้ 405 เหมือนเว็บล่ม
 @app.get("/health")
 @app.get("/healthz")          # ชื่อที่ Render และเครื่องมือตรวจส่วนใหญ่ใช้เป็นค่าเริ่มต้น
 async def health():
@@ -1032,7 +1097,8 @@ async def health():
         asyncio.get_running_loop().create_task(_refresh())
     # ภาระตอนนี้ (นับในหน่วยความจำ ถูกมาก) ต้องสดเสมอ — ส่วนที่แพง (ฐานข้อมูล ไฟล์สำรอง) มาจากผลที่เก็บไว้
     live = {"load": _safe(get_survival_stats) if get_survival_stats else None, "shield": _safe(_SHIELD.stats) if _SHIELD else None,
-            "reply_ms": _safe(_reply_ms), "model_ms": _safe(_model_ms), "middle_path": _safe(_middle_path_stats)}           # เวลาตอบ (นับในหน่วยความจำ) ต้องสดเหมือนกัน
+            "reply_ms": _safe(_reply_ms), "model_ms": _safe(_model_ms), "middle_path": _safe(_middle_path_stats),
+            "fair_share": _safe(_fair.stats)}           # เวลาตอบ (นับในหน่วยความจำ) ต้องสดเหมือนกัน
     return {**_HEALTH["v"], **live}
 
 
@@ -1078,6 +1144,7 @@ def _health_compute():
         "feedback":           _safe(feedback_loop.stats) if feedback_loop else None,
         "load":               _safe(get_survival_stats) if get_survival_stats else None,
         "shield":             _safe(_SHIELD.stats) if _SHIELD else None,
+        "fair_share":         _safe(_fair.stats),      # กำลังตอบกี่ข้อความ · ตอบทางลัดไปกี่ครั้งเพราะเกินส่วน (core/fair_share)
     }
 
 
@@ -1085,7 +1152,7 @@ def _health_compute():
 @app.post("/api/chronic-care")
 async def post_chronic_care(request: Request, data: dict):
     """แผนดูแลไต เบาหวาน ความดัน ไขมัน จากค่าของคนนั้น (core/chronic_care.py — ไม่ใช้ AI)"""
-    if not _rate_check("cc|" + _client_ip(request)):
+    if not await run_in_threadpool(_rate_check, "cc|" + _client_ip(request)):
         return JSONResponse({"ok": False, "error": "ส่งถี่ไปนิดนึงค่ะ พักสักครู่นะคะ"}, status_code=429)
     from core import chronic_care
     data = data if isinstance(data, dict) else {}
@@ -1097,7 +1164,7 @@ async def post_chronic_care(request: Request, data: dict):
 async def post_meetup_check(request: Request, data: dict):
     """ตรวจแชทก่อนนัดเจอหรือก่อนโอนเงิน: ชี้บรรทัดที่มีสัญญาณ + ทางที่ยังเลือกได้
     (core/meetup_check.py — กฎล้วน ไม่ใช้ AI · ไม่เก็บข้อความ ไม่เขียนลง log)"""
-    if not _rate_check("mc|" + _client_ip(request)):
+    if not await run_in_threadpool(_rate_check, "mc|" + _client_ip(request)):
         return JSONResponse({"ok": False, "error": "ส่งถี่ไปนิดนึงค่ะ พักสักครู่นะคะ"}, status_code=429)
     data = data if isinstance(data, dict) else {}
     text = data.get("text")
@@ -1112,7 +1179,7 @@ async def post_meetup_check(request: Request, data: dict):
 async def post_feedback(request: Request, data: dict):
     if not feedback_loop:
         return JSONResponse({"ok": False, "error": "ระบบรับความเห็นยังไม่พร้อมค่ะ"}, status_code=503)
-    if not _rate_check("fb|" + _client_ip(request)):
+    if not await run_in_threadpool(_rate_check, "fb|" + _client_ip(request)):
         return JSONResponse({"ok": False, "error": "ส่งถี่ไปนิดนึงค่ะ พักสักครู่นะคะ"}, status_code=429)
     data = data if isinstance(data, dict) else {}
     r = await run_in_threadpool(feedback_loop.record, data.get("vote"), data.get("route"), data.get("risk"))
@@ -1123,7 +1190,7 @@ async def post_feedback(request: Request, data: dict):
 # ร้านแอปกำหนดให้แอปที่ใช้ AI สร้างเนื้อหามีทางให้ผู้ใช้รายงานได้ในแอป · ส่งมาเฉพาะคำตอบของ AI ไม่มีข้อความที่ผู้ใช้ถาม
 @app.post("/api/report-answer")
 async def post_answer_report(request: Request, data: dict):
-    if not _rate_check("rp|" + _client_ip(request)):
+    if not await run_in_threadpool(_rate_check, "rp|" + _client_ip(request)):
         return JSONResponse({"ok": False, "error": "ส่งถี่ไปนิดนึงค่ะ พักสักครู่นะคะ"}, status_code=429)
     data = data if isinstance(data, dict) else {}
     from core import answer_reports
@@ -1155,7 +1222,7 @@ async def get_push_key():
 
 @app.post("/api/push/subscribe")
 async def post_push_subscribe(request: Request, data: dict):
-    if not _rate_check("push|" + _client_ip(request)):
+    if not await run_in_threadpool(_rate_check, "push|" + _client_ip(request)):
         return JSONResponse({"ok": False, "error": "rate_limited"}, status_code=429)
     from core import push_alerts
     if not push_alerts.ENABLED:
@@ -1172,7 +1239,7 @@ async def post_push_subscribe(request: Request, data: dict):
 
 @app.post("/api/push/unsubscribe")
 async def post_push_unsubscribe(request: Request, data: dict):
-    if not _rate_check("push|" + _client_ip(request)):
+    if not await run_in_threadpool(_rate_check, "push|" + _client_ip(request)):
         return JSONResponse({"ok": False, "error": "rate_limited"}, status_code=429)
     from core import push_alerts
     data = data if isinstance(data, dict) else {}
@@ -1205,7 +1272,7 @@ def _nearby_lang(data: dict) -> str:
 
 @app.post("/api/nearby")
 async def post_nearby(request: Request, data: dict):
-    if not _rate_check("nb|" + _client_ip(request)):
+    if not await run_in_threadpool(_rate_check, "nb|" + _client_ip(request)):
         return JSONResponse({"ok": False, "error": "rate_limited"}, status_code=429)
     from core import geo_risk
     data = data if isinstance(data, dict) else {}
@@ -1216,7 +1283,7 @@ async def post_nearby(request: Request, data: dict):
 @app.post("/api/nearby/trip")
 async def post_nearby_trip(request: Request, data: dict):
     """ต้นทาง → ปลายทาง: ภัยของทั้งสองจุด + คำแนะนำหนึ่งอย่าง (ทางที่ย้อนกลับได้มาก่อน)"""
-    if not _rate_check("nb|" + _client_ip(request)):
+    if not await run_in_threadpool(_rate_check, "nb|" + _client_ip(request)):
         return JSONResponse({"ok": False, "error": "rate_limited"}, status_code=429)
     from core import geo_risk
     data = data if isinstance(data, dict) else {}
@@ -1234,7 +1301,7 @@ async def post_nearby_trip(request: Request, data: dict):
 @app.get("/api/nearby/places")
 async def get_nearby_places(request: Request, q: str = "", lang: str = "th"):
     """พิมพ์ชื่อเมืองแทนการเปิด GPS — ส่งต่อไปค้นที่ Open-Meteo (core/local_weather.places)"""
-    if not _rate_check("nb|" + _client_ip(request)):
+    if not await run_in_threadpool(_rate_check, "nb|" + _client_ip(request)):
         return JSONResponse({"ok": False, "error": "rate_limited"}, status_code=429)
     from core import local_weather
     ok, rows = await run_in_threadpool(local_weather.places, q, lang)
@@ -1250,7 +1317,7 @@ async def food_page():
 
 @app.get("/api/food-prices")
 async def get_food_prices(request: Request):
-    if not _rate_check("fp|" + _client_ip(request)):
+    if not await run_in_threadpool(_rate_check, "fp|" + _client_ip(request)):
         return JSONResponse({"ok": False, "error": "rate_limited"}, status_code=429)
     from core import food_prices
     return await run_in_threadpool(food_prices.basket)
@@ -1264,7 +1331,7 @@ async def post_food_sync(request: Request):
     token = os.getenv("FOOD_SYNC_TOKEN", "")
     if not token:
         return JSONResponse({"ok": False, "error": "disabled"}, status_code=404)
-    if not _rate_check("fs|" + _client_ip(request)):
+    if not await run_in_threadpool(_rate_check, "fs|" + _client_ip(request)):
         return JSONResponse({"ok": False, "error": "rate_limited"}, status_code=429)
     got = request.headers.get("authorization", "")
     if not hmac.compare_digest(got.encode(), ("Bearer " + token).encode()):
@@ -1283,7 +1350,7 @@ async def post_food_sync(request: Request):
 # ── ข้อมูลโลกรายวัน (เอลนีโญ · ราคาอาหารโลก) จากตัวดึงบน GitHub Actions (core/world_watch.py) ──────────
 @app.get("/api/world-watch")
 async def get_world_watch(request: Request):
-    if not _rate_check("ww|" + _client_ip(request)):
+    if not await run_in_threadpool(_rate_check, "ww|" + _client_ip(request)):
         return JSONResponse({"ok": False, "error": "rate_limited"}, status_code=429)
     from core import world_watch
     return await run_in_threadpool(world_watch.snapshot)
@@ -1297,7 +1364,7 @@ async def give_page():
 
 @app.post("/api/give-sentence")
 async def post_give_sentence(request: Request, data: dict):
-    if not _rate_check("gv|" + _client_ip(request)):
+    if not await run_in_threadpool(_rate_check, "gv|" + _client_ip(request)):
         return JSONResponse({"ok": False, "error": "ส่งถี่ไปนิดนึงค่ะ พักสักครู่นะคะ"}, status_code=429)
     data = data if isinstance(data, dict) else {}
     if data.get("consent") is not True:
@@ -1309,15 +1376,15 @@ async def post_give_sentence(request: Request, data: dict):
         print(f"⚠ give_sentence: {type(e).__name__}")
         return JSONResponse({"ok": False, "error": "ตอนนี้รับไม่ได้ค่ะ ลองใหม่อีกครั้งนะคะ"}, status_code=503)
     if r.get("ok"):
-        _metric("give_sentence")
+        await run_in_threadpool(_metric, "give_sentence")
     return r if r.get("ok") else JSONResponse(r, status_code=400)
 
 
 @app.get("/api/admin/reports")
 async def admin_answer_reports(request: Request, limit: int = 50):
     """รายงานคำตอบล่าสุด (เฉพาะอีเมลใน ADMIN_EMAILS)"""
-    email = _session_email(request)
-    if not _is_admin(email):
+    email = await run_in_threadpool(_session_email, request)
+    if not await run_in_threadpool(_is_admin, email):
         return JSONResponse({"error": "not found"}, status_code=404)      # ไม่บอกว่ามีหน้านี้อยู่
     from core import answer_reports, admin_access
     await run_in_threadpool(admin_access.record, email, "admin", "view_reports", "")
@@ -1328,7 +1395,7 @@ async def admin_answer_reports(request: Request, limit: int = 50):
 # ── โต๊ะติดป้ายข้อความจริง: ประโยคที่ผู้ใช้แนบมาเอง → ผู้ดูแลติดป้าย → บรรทัดของชุดปิดตา (ผู้เขียน real-user) ──
 # ทุกเส้นทางตอบ 404 กับคนที่ไม่ใช่ผู้ดูแล (ไม่บอกว่ามีอยู่) · ประโยคถูกลบเบอร์/อีเมลตั้งแต่ตอนเก็บ และหายเองเมื่อครบ 90 วัน
 @app.get("/admin/label")
-async def admin_label_page(request: Request):
+def admin_label_page(request: Request):
     if not _can_label(_session_email(request)):
         return JSONResponse({"error": "not found"}, status_code=404)
     return FileResponse("static/admin_label.html")
@@ -1348,7 +1415,7 @@ def _label_item(r: dict) -> dict:
 
 @app.get("/api/admin/label-queue")
 async def admin_label_queue(request: Request, limit: int = 30):
-    if not _can_label(_session_email(request)):
+    if not await run_in_threadpool(lambda: _can_label(_session_email(request))):
         return JSONResponse({"error": "not found"}, status_code=404)
     from core import answer_reports
     rows = await run_in_threadpool(answer_reports.label_queue, limit)
@@ -1359,21 +1426,21 @@ async def admin_label_queue(request: Request, limit: int = 30):
 
 @app.post("/api/admin/label")
 async def admin_label_set(request: Request, data: dict):
-    email = _session_email(request)
-    if not _can_label(email):
+    email = await run_in_threadpool(_session_email, request)
+    if not await run_in_threadpool(_can_label, email):
         return JSONResponse({"error": "not found"}, status_code=404)
     from core import answer_reports, admin_access
     data = data if isinstance(data, dict) else {}
     r = await run_in_threadpool(answer_reports.set_label, data.get("id"), data.get("label"))
     if r.get("ok"):
-        await run_in_threadpool(admin_access.record, email, _admin_role(email), "label", f"#{data.get('id')} → {data.get('label')}")
+        await run_in_threadpool(admin_access.record, email, await run_in_threadpool(_admin_role, email), "label", f"#{data.get('id')} → {data.get('label')}")
     return r if r.get("ok") else JSONResponse(r, status_code=400)
 
 
 @app.get("/api/admin/label-summary")
 async def admin_label_summary(request: Request):
     """ระบบตอนนี้พลาดประโยคจริงที่ติดป้ายแล้วตรงไหน (core/answer_reports.miss_summary)"""
-    if not _can_label(_session_email(request)):
+    if not await run_in_threadpool(lambda: _can_label(_session_email(request))):
         return JSONResponse({"error": "not found"}, status_code=404)
     from core import answer_reports
     return await run_in_threadpool(answer_reports.miss_summary)
@@ -1381,11 +1448,11 @@ async def admin_label_summary(request: Request):
 
 @app.get("/api/admin/label-export")
 async def admin_label_export(request: Request):
-    email = _session_email(request)
-    if not _can_label(email):
+    email = await run_in_threadpool(_session_email, request)
+    if not await run_in_threadpool(_can_label, email):
         return JSONResponse({"error": "not found"}, status_code=404)
     from core import answer_reports, admin_access
-    await run_in_threadpool(admin_access.record, email, _admin_role(email), "export", "")
+    await run_in_threadpool(admin_access.record, email, await run_in_threadpool(_admin_role, email), "export", "")
     from fastapi.responses import PlainTextResponse
     body = await run_in_threadpool(answer_reports.export_blind_lines)
     return PlainTextResponse(body, media_type="text/tab-separated-values; charset=utf-8",
@@ -1395,7 +1462,7 @@ async def admin_label_export(request: Request):
 # ── โต๊ะแพทย์ตรวจ (/admin/medical): ข้อความทางการแพทย์ทุกข้อ → แพทย์กด ถูกต้อง/ต้องแก้ (core/medical_review) ──
 # แก้ข้อความทีหลัง = สถานะกลับเป็น "รอตรวจใหม่" เอง · ตัวเลขรวมเปิดสาธารณะ (/api/medical-review) ไม่มีชื่อแพทย์/หมายเหตุ
 @app.get("/admin/medical")
-async def admin_medical_page(request: Request):
+def admin_medical_page(request: Request):
     if not _can_review(_session_email(request)):
         return JSONResponse({"error": "not found"}, status_code=404)
     return FileResponse("static/admin_medical.html")
@@ -1403,7 +1470,7 @@ async def admin_medical_page(request: Request):
 
 @app.get("/api/admin/medical")
 async def admin_medical_list(request: Request):
-    if not _can_review(_session_email(request)):
+    if not await run_in_threadpool(lambda: _can_review(_session_email(request))):
         return JSONResponse({"error": "not found"}, status_code=404)
     from core import medical_review, admin_access
     rows = await run_in_threadpool(medical_review.listing, admin_access.mask)
@@ -1412,25 +1479,25 @@ async def admin_medical_list(request: Request):
 
 @app.post("/api/admin/medical")
 async def admin_medical_review(request: Request, data: dict):
-    email = _session_email(request)
-    if not _can_review(email):
+    email = await run_in_threadpool(_session_email, request)
+    if not await run_in_threadpool(_can_review, email):
         return JSONResponse({"error": "not found"}, status_code=404)
     from core import medical_review, admin_access
     data = data if isinstance(data, dict) else {}
     r = await run_in_threadpool(medical_review.review, str(data.get("id") or ""), data.get("verdict"), data.get("note"), email)
     if r.get("ok"):
-        await run_in_threadpool(admin_access.record, email, _admin_role(email), "medical_review", f"{data.get('id')} → {data.get('verdict')}")
+        await run_in_threadpool(admin_access.record, email, await run_in_threadpool(_admin_role, email), "medical_review", f"{data.get('id')} → {data.get('verdict')}")
     return r if r.get("ok") else JSONResponse(r, status_code=400)
 
 
 @app.get("/api/admin/medical-export")
 async def admin_medical_export(request: Request):
-    email = _session_email(request)
-    if not _can_review(email):
+    email = await run_in_threadpool(_session_email, request)
+    if not await run_in_threadpool(_can_review, email):
         return JSONResponse({"error": "not found"}, status_code=404)
     from core import medical_review, admin_access
     from fastapi.responses import PlainTextResponse
-    await run_in_threadpool(admin_access.record, email, _admin_role(email), "medical_export", "")
+    await run_in_threadpool(admin_access.record, email, await run_in_threadpool(_admin_role, email), "medical_export", "")
     body = await run_in_threadpool(medical_review.export_csv, admin_access.mask)
     return PlainTextResponse(body, media_type="text/csv; charset=utf-8",
                              headers={"Content-Disposition": 'attachment; filename="medical-review.csv"'})
@@ -1455,7 +1522,7 @@ async def medical_review_summary(request: Request):
 # ใช้ออกรายงานให้ลูกค้า/ผู้ตรวจ · ไม่มีค่าจริงของข้อมูลลับในรายงาน · เฉพาะผู้ดูแล
 @app.get("/api/admin/secret-audit")
 async def admin_secret_audit(request: Request, days: int = 30):
-    if not _is_admin(_session_email(request)):
+    if not await run_in_threadpool(lambda: _is_admin(_session_email(request))):
         return JSONResponse({"error": "not found"}, status_code=404)
     from core import secret_audit
     return await run_in_threadpool(secret_audit.report, days)
@@ -1463,8 +1530,8 @@ async def admin_secret_audit(request: Request, days: int = 30):
 
 @app.get("/api/admin/secret-audit.csv")
 async def admin_secret_audit_csv(request: Request, days: int = 30):
-    email = _session_email(request)
-    if not _is_admin(email):
+    email = await run_in_threadpool(_session_email, request)
+    if not await run_in_threadpool(_is_admin, email):
         return JSONResponse({"error": "not found"}, status_code=404)
     from core import secret_audit
     from fastapi.responses import PlainTextResponse
@@ -1475,7 +1542,7 @@ async def admin_secret_audit_csv(request: Request, days: int = 30):
 
 # ── ความปลอดภัยของบัญชีผู้ดูแล (/admin/security) — ใครมีสิทธิ์ · เปิด 2FA หรือยัง · ใครทำอะไรล่าสุด ──
 @app.get("/admin/security")
-async def admin_security_page(request: Request):
+def admin_security_page(request: Request):
     if not _is_admin(_session_email(request)):
         return JSONResponse({"error": "not found"}, status_code=404)
     return FileResponse("static/admin_security.html")
@@ -1483,8 +1550,8 @@ async def admin_security_page(request: Request):
 
 @app.get("/api/admin/security")
 async def admin_security(request: Request):
-    email = _session_email(request)
-    if not _is_admin(email):
+    email = await run_in_threadpool(_session_email, request)
+    if not await run_in_threadpool(_is_admin, email):
         return JSONResponse({"error": "not found"}, status_code=404)
     from core import admin_access
 
@@ -1662,7 +1729,7 @@ async def get_system_map():
 
 # ── DASHBOARD ─────────────────────────────────────────────────────
 @app.get("/dashboard")
-async def dashboard():
+def dashboard():
     try:    status   = planetary_status() if planetary_status else {}
     except Exception: status   = {}
     try:    learning = get_learning()     if get_learning     else []
@@ -1726,19 +1793,42 @@ _SESSION_MAX_AGE = 86400 * 30
 from itsdangerous import URLSafeTimedSerializer, BadSignature
 _session_signer = URLSafeTimedSerializer(_SECRET_KEY, salt="kd-auth-v1")
 
-def _sess_ver(email: str) -> int:
+class _AccountsDown(Exception):
+    """อ่านฐานบัญชีไม่ได้ — ด่านความปลอดภัยที่ตรวจไม่ได้ต้อง "ปิด" ไม่ใช่ "ผ่าน" """
+
+
+@app.exception_handler(_AccountsDown)
+async def _accounts_down(request: Request, exc: _AccountsDown):
+    msg = "ระบบบัญชีขอพักสักครู่นะคะ ลองใหม่อีกทีได้เลยค่ะ (คุยแบบไม่ล็อกอินได้ตามปกติ)"
+    return JSONResponse({"status": "error", "message": msg, "error": msg}, status_code=503, headers={"Retry-After": "30"})
+
+
+@app.exception_handler(sqlite3.OperationalError)
+async def _db_busy(request: Request, exc: sqlite3.OperationalError):
+    """ฐานข้อมูลไม่ว่างหรือติดต่อไม่ได้ชั่วคราว = บอกให้ลองใหม่ ไม่ใช่หน้า error 500 (ตัวต่อ Turso ใช้ error ชนิดเดียวกัน)"""
+    print(f"⚠ db busy: {request.url.path}")
+    return await _accounts_down(request, exc)
+
+
+def _sess_ver(email: str):
+    """เลขรุ่นการล็อกอิน · อ่านฐานไม่ได้ = None (ไม่ตรงกับคุกกี้ใบไหนเลย ถือว่ายังไม่ล็อกอิน)"""
     try:
         from DATABASE.db import session_version
         return session_version(email)
-    except Exception:
-        return 0
+    except Exception as e:
+        print(f"⚠ session version: {type(e).__name__}")
+        return None
 
 
 def _set_auth_cookies(response, email: str, name: str):
     # ใส่เลขรุ่นการล็อกอินในลายเซ็น — กดออกจากระบบแล้วคุกกี้ที่ถูกคัดลอกไว้ใช้ไม่ได้อีก (เดิมใช้ได้ต่อถึง 30 วัน)
-    token = _session_signer.dumps({"e": email, "v": _sess_ver(email)})
+    ver = _sess_ver(email)
+    if ver is None:
+        raise _AccountsDown()
+    token = _session_signer.dumps({"e": email, "v": ver})
     response.set_cookie("kd_email", token, max_age=_SESSION_MAX_AGE, **_COOKIE_KW)
     response.set_cookie("kd_name",  _cookie_ascii(name),  max_age=_SESSION_MAX_AGE, **_COOKIE_KW)
+    response.set_cookie("kd_known", _known_signer.dumps({"m": _known_mark(email), "n": secrets.token_hex(8)}), max_age=_KNOWN_AGE, **_COOKIE_KW)
 
 def _session_email(request: Request, default: str = "") -> str:
     """อีเมลของผู้ใช้จาก cookie ที่เซ็นแล้วเท่านั้น — cookie ปลอม/หมดอายุ = ไม่ได้ล็อกอิน"""
@@ -1753,7 +1843,7 @@ def _session_email(request: Request, default: str = "") -> str:
         email, ver = str(data.get("e") or "").strip(), data.get("v", 0)
     else:                                   # คุกกี้รุ่นก่อน (อีเมลอย่างเดียว) = รุ่น 0
         email, ver = str(data or "").strip(), 0
-    if not email or ver != _sess_ver(email):
+    if not email or ver is None or ver != _sess_ver(email):
         return default                      # ออกจากระบบไปแล้ว — คุกกี้ใบนี้หมดสิทธิ์
     return email
 
@@ -1767,15 +1857,19 @@ _twofa_signer = URLSafeTimedSerializer(_SECRET_KEY, salt="kd-2fa-ticket-v1")
 _TWOFA_TICKET_AGE = 300
 
 def _twofa_on(email: str) -> bool:
+    """อ่านไม่ได้ว่าเปิด 2FA ไหม = ยังไม่ให้เข้า (503) ให้ลองใหม่"""
     try:
         from DATABASE.db import twofa_enabled
         return twofa_enabled(email)
     except Exception as e:
         print(f"⚠ 2fa lookup: {type(e).__name__}")
-        return False
+        raise _AccountsDown() from e
 
 def _twofa_ticket(response, email: str, name: str):
-    t = _twofa_signer.dumps({"e": email, "n": name, "v": _sess_ver(email)})
+    ver = _sess_ver(email)
+    if ver is None:
+        raise _AccountsDown()
+    t = _twofa_signer.dumps({"e": email, "n": name, "v": ver})
     response.set_cookie("kd_2fa", t, max_age=_TWOFA_TICKET_AGE, **_COOKIE_KW)
 
 def _twofa_ticket_read(request: Request):
@@ -1783,7 +1877,7 @@ def _twofa_ticket_read(request: Request):
         d = _twofa_signer.loads(request.cookies.get("kd_2fa") or "", max_age=_TWOFA_TICKET_AGE)
     except BadSignature:
         return None
-    if not isinstance(d, dict) or not d.get("e") or d.get("v") != _sess_ver(d["e"]):
+    if not isinstance(d, dict) or not d.get("e") or d.get("v") is None or d.get("v") != _sess_ver(d["e"]):
         return None
     return d
 
@@ -1827,6 +1921,25 @@ def _email_key(key: str):
     head, _, rest = key.partition("|")
     return None if head in ("reg", "regok") else "email|" + rest
 
+_known_signer = URLSafeTimedSerializer(_SECRET_KEY, salt="kd-known-device-v1")
+_KNOWN_AGE = 180 * 86400
+
+def _known_mark(email: str) -> str:
+    return hashlib.sha256(f"{_SECRET_KEY}|known|{email.lower()}".encode()).hexdigest()[:24]
+
+def _login_key(request: Request, email: str) -> str:
+    """นับการเดารหัส: เครื่องที่เคยเข้าบัญชีนี้สำเร็จ (คุกกี้เซ็นแล้ว ปลอมไม่ได้) นับแยกเป็นของตัวเอง ที่เหลือนับตาม IP
+    คนอื่นใส่รหัสผิดกี่ครั้งก็ไม่กระทบเจ้าของที่ใช้เครื่องเดิมของตัวเอง
+    คุกกี้ใบนี้ไม่ใช่กุญแจ — ยังต้องใส่รหัสผ่านถูก และเดาได้ 8 ครั้งต่อ 10 นาทีเท่าเดิม"""
+    try:
+        d = _known_signer.loads(request.cookies.get("kd_known") or "", max_age=_KNOWN_AGE)
+        if isinstance(d, dict) and hmac.compare_digest(str(d.get("m")), _known_mark(email)):
+            return f"dev:{str(d.get('n'))[:32]}|{email}"
+    except BadSignature:
+        pass
+    return f"{_client_ip(request)}|{email}"
+
+
 def _login_blocked(key: str) -> bool:
     now = time.time()
     email_key = _email_key(key)
@@ -1843,7 +1956,41 @@ def _login_blocked(key: str) -> bool:
         if ip_key:
             ihits = [t for t in _login_fail.get(ip_key, []) if now - t < _LOGIN_WINDOW]
             _login_fail[ip_key] = ihits
+        if key.startswith("dev:"):               # เครื่องที่เจ้าของเคยเข้าสำเร็จ — ฝูงเดารหัสจากที่อื่นปิดประตูบ้านเขาไม่ได้ (_login_key)
+            return len(hits) >= _LOGIN_MAX
         return len(hits) >= _LOGIN_MAX or len(ehits) >= _LOGIN_MAX_PER_EMAIL or len(ihits) >= _LOGIN_MAX_PER_IP
+
+# ตรวจรหัสผ่านหนึ่งครั้งตั้งใจให้หนัก (กันเดารหัสจากฐานที่หลุด) — ฝูงที่ยิงล็อกอินพร้อมกันพันที่อยู่จึงกินทั้ง CPU และเธรดของทุกคน
+# ทำพร้อมกันได้ไม่กี่คน ต่อคิวได้จำกัด เกินนั้นบอกให้ลองใหม่ทันที · เครื่องที่เคยเข้าสำเร็จมีช่องของตัวเอง ฝูงบังไม่ได้
+_DOOR_SEATS, _DOOR_QUEUE, _DOOR_WAIT_S = 3, 40, 10
+_doors: "weakref.WeakKeyDictionary" = weakref.WeakKeyDictionary()
+
+def _login_door(fn):
+    @functools.wraps(fn)
+    async def guarded(request: Request, data: dict):
+        try:
+            known = bool(_known_signer.loads(request.cookies.get("kd_known") or "", max_age=_KNOWN_AGE))
+        except BadSignature:
+            known = False
+        doors = _doors.setdefault(asyncio.get_running_loop(), {})
+        door = doors.setdefault(known, {"sem": asyncio.Semaphore(_DOOR_SEATS), "waiting": 0})
+        full = JSONResponse({"status": "error", "message": "มีคนเข้าสู่ระบบพร้อมกันเยอะมาก รอสักหนึ่งนาทีแล้วลองใหม่นะคะ (คุยแบบไม่ล็อกอินได้ตามปกติ)"},
+                            status_code=503, headers={"Retry-After": "60"})
+        if door["waiting"] >= _DOOR_QUEUE:
+            return full
+        door["waiting"] += 1
+        try:
+            await asyncio.wait_for(door["sem"].acquire(), _DOOR_WAIT_S)
+        except asyncio.TimeoutError:
+            return full
+        finally:
+            door["waiting"] -= 1
+        try:
+            return await fn(request, data)
+        finally:
+            door["sem"].release()
+    return guarded
+
 
 def _persist(kind: str, keys, t: float):
     """เขียนตัวนับลง SQLite ด้วย — เดิมอยู่ในหน่วยความจำอย่างเดียว เซิร์ฟเวอร์รีสตาร์ท (deploy / Render พักเครื่อง)
@@ -1911,11 +2058,11 @@ async def google_callback(request: Request):
         name  = str(user.get("name") or email)[:80]
         # ensure_user ให้ 10 เครดิตครั้งแรกครั้งเดียว — เดิมเติม 10 ทุกครั้งที่ login ตอนเครดิตเป็น 0
         # (login ซ้ำ = เครดิตฟรีไม่จำกัด)
-        if user_exists and not user_exists(email):
-            _metric("signup", email)
-        if ensure_user: ensure_user(email)
+        if user_exists and not await run_in_threadpool(user_exists, email):
+            await run_in_threadpool(_metric, "signup", email)
+        if ensure_user: await run_in_threadpool(ensure_user, email)
         # Google พิสูจน์แล้วว่าเป็นเจ้าของอีเมลนี้ — รหัสผ่านที่มีคนตั้งไว้ก่อน (ยังไม่ได้ยืนยัน) ถูกลบ กันยึดบัญชี
-        if claim_verified_email and claim_verified_email(email):
+        if claim_verified_email and await run_in_threadpool(claim_verified_email, email):
             print("🔐 google login: dropped unverified password for an account")
             # ลบรหัสผ่านอย่างเดียวไม่พอ — คนที่สมัครแทนไว้ยังถือคุกกี้ที่ล็อกอินค้างไว้ได้อีก 30 วัน
             # (อ่าน/เขียนแชต ความจำ เครดิตของเจ้าของ) → เลื่อนรุ่น session ให้คุกกี้เก่าทุกใบใช้ไม่ได้
@@ -1934,12 +2081,12 @@ async def google_callback(request: Request):
                         sess.pop(k, None)
         except Exception:
             pass
-        if _twofa_on(email):                                   # เปิด 2FA ไว้ → ต้องกรอกรหัสจากแอปก่อน
+        if await run_in_threadpool(_twofa_on, email):                                   # เปิด 2FA ไว้ → ต้องกรอกรหัสจากแอปก่อน
             response = RedirectResponse("/static/login.html?step=2fa")
-            _twofa_ticket(response, email, name)
+            await run_in_threadpool(_twofa_ticket, response, email, name)
             return response
         response = RedirectResponse("/")
-        _set_auth_cookies(response, email, name)
+        await run_in_threadpool(_set_auth_cookies, response, email, name)
         return response
     except Exception as e:
         print(f"google_callback error: {repr(e)}")
@@ -1953,7 +2100,7 @@ def _safe_name(v) -> str:
 
 
 @app.get("/me")
-async def me(request: Request):
+def me(request: Request):
     email = _session_email(request)
     name  = _safe_name(unquote(request.cookies.get("kd_name")  or ""))
     if not email:
@@ -1972,7 +2119,7 @@ async def me(request: Request):
 
 @app.post("/logout")
 async def logout(request: Request):
-    email = _session_email(request)
+    email = await run_in_threadpool(_session_email, request)
     if email:
         try:
             from DATABASE.db import bump_session_version
@@ -1989,6 +2136,7 @@ async def logout(request: Request):
 # SECURITY: เดิม /login และ /register รับแค่อีเมล ไม่มีรหัสผ่าน
 # = ใครก็เข้าบัญชีใครก็ได้ ตอนนี้ต้องมีรหัสผ่าน (PBKDF2) และจำกัดการเดา
 @app.post("/register")
+@_login_door
 async def register(request: Request, data: dict):
     email    = str(data.get("email") or "").strip().lower()
     password = str(data.get("password") or "")
@@ -2007,62 +2155,64 @@ async def register(request: Request, data: dict):
                             status_code=429)
     # อีเมลที่มีอยู่แล้ว (เช่นเคยเข้าด้วย Google) ห้ามตั้งรหัสผ่านทับ — ไม่งั้นยึดบัญชีคนอื่นได้
     # PBKDF2 ใช้ CPU ~0.1 วินาที — ทำนอก event loop (เซิร์ฟเวอร์มี worker เดียว เดิมทุกคนค้างตามระหว่างแฮช)
-    if (user_exists and user_exists(email)) or not await run_in_threadpool(set_password, email, password):
-        _login_failed(reg_key)
+    if (user_exists and await run_in_threadpool(user_exists, email)) or not await run_in_threadpool(set_password, email, password):
+        await run_in_threadpool(_login_failed, reg_key)
         return JSONResponse(
             {"status": "error", "message": "อีเมลนี้เคยสมัครไว้แล้วค่ะ เข้าสู่ระบบด้วยรหัสผ่านเดิม หรือด้วย Google ได้เลยนะคะ"},
             status_code=409,
         )
-    _reg_succeeded(ip)
-    _metric("signup", email)
-    if ensure_user: ensure_user(email)
-    credits = get_credits(email) if get_credits else 0
+    await run_in_threadpool(_reg_succeeded, ip)
+    await run_in_threadpool(_metric, "signup", email)
+    if ensure_user: await run_in_threadpool(ensure_user, email)
+    credits = await run_in_threadpool(get_credits, email) if get_credits else 0
     r = JSONResponse({"status": "ok", "email": email, "credits": credits})
-    _set_auth_cookies(r, email, email)
+    await run_in_threadpool(_set_auth_cookies, r, email, email)
     return r
 
 
 @app.post("/login")
+@_login_door
 async def login_email(request: Request, data: dict):
     email    = str(data.get("email") or "").strip().lower()
     password = str(data.get("password") or "")
     ip       = _client_ip(request)
-    key      = f"{ip}|{email}"
+    key      = _login_key(request, email)
     if _login_blocked(key):
         return JSONResponse({"status": "error", "message": "ลองหลายครั้งแล้ว พักสัก 10 นาทีแล้วค่อยลองใหม่นะคะ"}, status_code=429)
     if not email or not password or not verify_password or not await run_in_threadpool(verify_password, email, password):
-        _login_failed(key)
+        await run_in_threadpool(_login_failed, key)
         return JSONResponse({"status": "error", "message": "อีเมลหรือรหัสผ่านยังไม่ตรงค่ะ ลองอีกครั้งนะคะ"}, status_code=401)
     name = _safe_name(data.get("name")) or email[:80]
-    if _twofa_on(email):
+    if await run_in_threadpool(_twofa_on, email):
         r = JSONResponse({"status": "2fa_required", "message": "กรอกรหัส 6 หลักจากแอป Authenticator ค่ะ"})
-        _twofa_ticket(r, email, name)
+        await run_in_threadpool(_twofa_ticket, r, email, name)
         return r
-    if ensure_user: ensure_user(email)
-    credits = get_credits(email) if get_credits else 0
+    if ensure_user: await run_in_threadpool(ensure_user, email)
+    credits = await run_in_threadpool(get_credits, email) if get_credits else 0
     r = JSONResponse({"status": "ok", "email": email, "credits": credits})
-    _set_auth_cookies(r, email, name)
+    await run_in_threadpool(_set_auth_cookies, r, email, name)
     return r
 
 
 @app.post("/login/2fa")
+@_login_door
 async def login_twofa(request: Request, data: dict):
     """ขั้นที่สอง: รหัสจากแอป หรือรหัสกู้คืน (ใช้ตั๋วจาก /login หรือ Google)"""
-    t = _twofa_ticket_read(request)
+    t = await run_in_threadpool(_twofa_ticket_read, request)
     if not t:
         return JSONResponse({"status": "error", "message": "หมดเวลายืนยันแล้ว เข้าสู่ระบบใหม่อีกครั้งนะคะ"}, status_code=401)
     email = t["e"]
-    key = f"{_client_ip(request)}|{email}"
+    key = _login_key(request, email)
     if _login_blocked(key):
         return JSONResponse({"status": "error", "message": "ลองหลายครั้งแล้ว พักสัก 10 นาทีแล้วค่อยลองใหม่นะคะ"}, status_code=429)
     how = await run_in_threadpool(_twofa_check, email, str(data.get("code") or ""))
     if not how:
-        _login_failed(key)
+        await run_in_threadpool(_login_failed, key)
         return JSONResponse({"status": "error", "message": "รหัสยังไม่ตรงค่ะ ดูรหัสล่าสุดในแอปแล้วลองอีกครั้งนะคะ"}, status_code=401)
-    if ensure_user: ensure_user(email)
+    if ensure_user: await run_in_threadpool(ensure_user, email)
     r = JSONResponse({"status": "ok", "email": email, "used_recovery": how == "recovery"})
     r.delete_cookie("kd_2fa", secure=True, httponly=True, samesite="lax")
-    _set_auth_cookies(r, email, _safe_name(t.get("n")) or email[:80])
+    await run_in_threadpool(_set_auth_cookies, r, email, _safe_name(t.get("n")) or email[:80])
     return r
 
 
@@ -2081,8 +2231,8 @@ async def policy_public(limit: int = 50):
 @app.get("/api/admin/metrics")
 async def admin_metrics(request: Request, days: int = 30):
     """ตัวเลขธุรกิจย้อนหลัง (เฉพาะอีเมลใน ADMIN_EMAILS) — คนเข้า → คนคุย → ชนเพดานฟรี → กดจ่าย → จ่ายจริง"""
-    email = _session_email(request)
-    if not _is_admin(email):
+    email = await run_in_threadpool(_session_email, request)
+    if not await run_in_threadpool(_is_admin, email):
         return JSONResponse({"error": "not found"}, status_code=404)      # ไม่บอกว่ามีหน้านี้อยู่
     from datetime import date, timedelta
     from DATABASE.db import metric_report
@@ -2120,7 +2270,7 @@ async def admin_metrics(request: Request, days: int = 30):
 
 
 @app.get("/api/2fa")
-async def twofa_status(request: Request):
+def twofa_status(request: Request):
     email = _session_email(request)
     if not email:
         return JSONResponse({"error": "unauthorized"}, status_code=401)
@@ -2130,7 +2280,7 @@ async def twofa_status(request: Request):
 
 
 @app.post("/api/2fa/setup")
-async def twofa_setup(request: Request):
+def twofa_setup(request: Request):
     """เริ่มเปิด 2FA: สร้างกุญแจลับใหม่ (ยังไม่มีผลจนกว่าจะกรอกรหัสยืนยัน)"""
     email = _session_email(request)
     if not email:
@@ -2146,26 +2296,26 @@ async def twofa_setup(request: Request):
 @app.post("/api/2fa/enable")
 async def twofa_enable_route(request: Request, data: dict):
     """กรอกรหัสแรกจากแอปเพื่อยืนยันว่าตั้งค่าถูก → เปิดใช้ + ได้รหัสกู้คืน 8 ชุด (แสดงครั้งเดียว)"""
-    email = _session_email(request)
+    email = await run_in_threadpool(_session_email, request)
     if not email:
         return JSONResponse({"error": "unauthorized"}, status_code=401)
-    key = f"{_client_ip(request)}|{email}"
+    key = _login_key(request, email)
     if _login_blocked(key):
         return JSONResponse({"error": "ลองหลายครั้งแล้ว พักสัก 10 นาทีนะคะ"}, status_code=429)
     from DATABASE.db import twofa_get, twofa_enable, bump_session_version
-    d = twofa_get(email)
+    d = await run_in_threadpool(twofa_get, email)
     secret = _totp.unseal(d["secret"], _SECRET_KEY) if d and not d["enabled"] else None
     st = _totp.verify(secret, str(data.get("code") or "")) if secret else None
     if st is None:
-        _login_failed(key)
+        await run_in_threadpool(_login_failed, key)
         return JSONResponse({"error": "รหัสยังไม่ตรงค่ะ ตรวจว่าเวลาในมือถือตรง แล้วลองรหัสล่าสุดนะคะ"}, status_code=400)
     codes = _totp.new_recovery_codes()
-    if not twofa_enable(email, [_totp.hash_recovery(c) for c in codes], st):
+    if not await run_in_threadpool(twofa_enable, email, [_totp.hash_recovery(c) for c in codes], st):
         return JSONResponse({"error": "เปิดการยืนยันสองชั้นไว้แล้วค่ะ"}, status_code=409)
     # ออกจากระบบทุกเครื่องอื่น (คุกกี้เก่าที่อาจถูกขโมยไปใช้ไม่ได้อีก) แต่เครื่องนี้ยังอยู่ต่อ
     await run_in_threadpool(bump_session_version, email)
     r = JSONResponse({"enabled": True, "recovery_codes": codes})
-    _set_auth_cookies(r, email, _safe_name(unquote(request.cookies.get("kd_name") or "")) or email[:80])
+    await run_in_threadpool(_set_auth_cookies, r, email, _safe_name(unquote(request.cookies.get("kd_name") or "")) or email[:80])
     return r
 
 
@@ -2173,10 +2323,10 @@ async def twofa_enable_route(request: Request, data: dict):
 async def twofa_new_recovery(request: Request, data: dict):
     """สร้างรหัสกู้คืนชุดใหม่ (ชุดเก่าใช้ไม่ได้ทันที) — ต้องใช้รหัสจากแอปเท่านั้น
     ไม่รับรหัสกู้คืน: คนที่ได้รหัสกู้คืนที่หลุดไปจะเอามาสร้างชุดใหม่ยึดบัญชีไม่ได้"""
-    email = _session_email(request)
+    email = await run_in_threadpool(_session_email, request)
     if not email:
         return JSONResponse({"error": "unauthorized"}, status_code=401)
-    key = f"{_client_ip(request)}|{email}"
+    key = _login_key(request, email)
     if _login_blocked(key):
         return JSONResponse({"error": "ลองหลายครั้งแล้ว พักสัก 10 นาทีนะคะ"}, status_code=429)
     from DATABASE.db import twofa_get, twofa_mark_step, twofa_replace_recovery
@@ -2189,43 +2339,48 @@ async def twofa_new_recovery(request: Request, data: dict):
         st = _totp.verify(secret, str(data.get("code") or ""), d["last_step"]) if secret else None
         return st is not None and twofa_mark_step(email, st)
     if not await run_in_threadpool(_ok):
-        _login_failed(key)
+        await run_in_threadpool(_login_failed, key)
         return JSONResponse({"error": "รหัสยังไม่ตรงค่ะ ใช้รหัส 6 หลักล่าสุดจากแอปนะคะ (รหัสกู้คืนใช้ตรงนี้ไม่ได้)"}, status_code=400)
     codes = _totp.new_recovery_codes()
-    if not twofa_replace_recovery(email, [_totp.hash_recovery(c) for c in codes]):
+    if not await run_in_threadpool(twofa_replace_recovery, email, [_totp.hash_recovery(c) for c in codes]):
         return JSONResponse({"error": "ยังไม่ได้เปิดการยืนยันสองชั้นค่ะ"}, status_code=409)
     return {"recovery_codes": codes}
+
+
+def _subscription_of(email: str):
+    from DATABASE.db import get_conn
+    c = get_conn()
+    try:
+        r = c.execute("SELECT stripe_subscription FROM premium WHERE lower(user_email) = ?", (email.lower(),)).fetchone()
+        return r[0] if r else None
+    finally:
+        c.close()
 
 
 @app.post("/api/account/delete")
 async def account_delete(request: Request, data: dict):
     """ลบบัญชีด้วยตัวเอง (PDPA · Play Store) — พิมพ์อีเมลตัวเองยืนยัน · ถ้าเปิด 2FA ต้องกรอกรหัสด้วย
     คนที่แค่ยืมเครื่องที่ล็อกอินค้างไว้ลบบัญชีคนอื่นไม่ได้ · ยกเลิกแพ็กเกจ Stripe ก่อน ไม่ให้ถูกตัดเงินหลังลบ"""
-    email = _session_email(request)
+    email = await run_in_threadpool(_session_email, request)
     if not email:
         return JSONResponse({"error": "เข้าสู่ระบบก่อนนะคะ"}, status_code=401)
     data = data if isinstance(data, dict) else {}
     if str(data.get("confirm") or "").strip().lower() != email.lower():
         return JSONResponse({"error": "พิมพ์อีเมลของบัญชีนี้ให้ตรงก่อนนะคะ"}, status_code=400)
-    key = f"{_client_ip(request)}|{email}"
+    key = _login_key(request, email)
     if _login_blocked(key):
         return JSONResponse({"error": "ลองหลายครั้งแล้ว พักสัก 10 นาทีนะคะ"}, status_code=429)
     from DATABASE.db import delete_account, twofa_get
     tf = await run_in_threadpool(twofa_get, email)
     if tf and tf["enabled"] and not await run_in_threadpool(_twofa_check, email, str(data.get("code") or "")):
-        _login_failed(key)
+        await run_in_threadpool(_login_failed, key)
         return JSONResponse({"error": "รหัสยืนยันสองชั้นยังไม่ตรงค่ะ", "need_code": True}, status_code=400)
-    sub = None
     try:
-        from DATABASE.db import get_conn
-        c = get_conn()
-        try:
-            r = c.execute("SELECT stripe_subscription FROM premium WHERE lower(user_email) = ?", (email.lower(),)).fetchone()
-            sub = r[0] if r else None
-        finally:
-            c.close()
-    except Exception:
-        sub = None
+        sub = await run_in_threadpool(_subscription_of, email)
+    except Exception as e:
+        # เดิมถือว่า "ไม่มีแพ็กเกจ" แล้วลบต่อ — บัญชีหายแต่ Stripe ยังตัดเงินทุกเดือน
+        print(f"⚠ account_delete lookup: {type(e).__name__}")
+        raise _AccountsDown() from e
     if sub:
         try:
             cancel = getattr(stripe.Subscription, "cancel", None) or stripe.Subscription.delete
@@ -2249,24 +2404,24 @@ async def account_delete(request: Request, data: dict):
 @app.post("/api/2fa/disable")
 async def twofa_disable_route(request: Request, data: dict):
     """ปิด 2FA ต้องกรอกรหัสจากแอปหรือรหัสกู้คืน — คนที่แค่ยืมเครื่องที่ล็อกอินค้างไว้ปิดไม่ได้"""
-    email = _session_email(request)
+    email = await run_in_threadpool(_session_email, request)
     if not email:
         return JSONResponse({"error": "unauthorized"}, status_code=401)
-    key = f"{_client_ip(request)}|{email}"
+    key = _login_key(request, email)
     if _login_blocked(key):
         return JSONResponse({"error": "ลองหลายครั้งแล้ว พักสัก 10 นาทีนะคะ"}, status_code=429)
     if not await run_in_threadpool(_twofa_check, email, str(data.get("code") or "")):
-        _login_failed(key)
+        await run_in_threadpool(_login_failed, key)
         return JSONResponse({"error": "รหัสยังไม่ตรงค่ะ"}, status_code=400)
     from DATABASE.db import twofa_disable
-    twofa_disable(email)
+    await run_in_threadpool(twofa_disable, email)
     return {"enabled": False}
 
 
 # ── CHAT STATE ────────────────────────────────────────────────────
 _CHAT_STATE_MAX_BYTES = 2 * 1024 * 1024   # กันคนยัด JSON ขนาดใหญ่เข้า SQLite
 @app.get("/api/chat-state")
-async def get_chat_state(request: Request):
+def get_chat_state(request: Request):
     email = _session_email(request)
     if not email or not load_chat_state:
         return {"state": None}
@@ -2278,7 +2433,7 @@ async def get_chat_state(request: Request):
 
 
 @app.put("/api/chat-state")
-async def put_chat_state(request: Request, data: dict):
+def put_chat_state(request: Request, data: dict):
     email = _session_email(request)
     if not email or not save_chat_state:
         return JSONResponse({"ok": False, "error": "unauthorized"}, status_code=401)
@@ -2298,7 +2453,7 @@ async def put_chat_state(request: Request, data: dict):
 async def delete_chat_state_route(request: Request):
     # ปุ่ม "ลบแชททั้งหมดตอนนี้" — คนที่ใช้มือถือร่วมกับคนในบ้านต้องลบเรื่องที่เล่าไว้ได้ในครั้งเดียว
     # ไม่ได้ล็อกอินก็ตอบ 200 (หน้าเว็บล้างในเครื่องเองอยู่แล้ว) · ฐานข้อมูลล่มก็ไม่ตอบ 500
-    email = _session_email(request)
+    email = await run_in_threadpool(_session_email, request)
     if not email or not delete_chat_state:
         return {"ok": True, "server": False}
     try:
@@ -2310,8 +2465,8 @@ async def delete_chat_state_route(request: Request):
 
 
 @app.post("/api/chat-state")
-async def post_chat_state(request: Request, data: dict):
-    return await put_chat_state(request, data)
+def post_chat_state(request: Request, data: dict):
+    return put_chat_state(request, data)
 
 
 # ══════════════════════════════════════════════════════════════════
@@ -2454,7 +2609,7 @@ _HISTORY_TURNS, _HISTORY_TURN_CHARS = 8, 2000
 
 
 # วงเล็บที่เซิร์ฟเวอร์ใช้คั่นหมายเหตุถึง AI — ข้อความผู้ใช้ใช้ตัวเต็มความกว้างแทน (อ่านเหมือนเดิม แต่ปลอมหมายเหตุไม่ได้)
-_NO_DELIM = str.maketrans({"[": "［", "]": "］", "«": "‹", "»": "›"})
+_NO_DELIM = str.maketrans({"[": "［", "]": "］", "«": "‹", "»": "›", "⟦": "［", "⟧": "］"})
 
 
 def _clean_history(raw) -> list:
@@ -2535,8 +2690,11 @@ def kernel_preview(request: Request, data: dict):
     from core.kernel_voice import assess, compose
     from core.lang_signals import detect_lang
     from core.world_replies import world_lang
-    a = assess(text)
-    reply = compose(text, footer=False)
+    with _fair.slot(_client_ip(request), len(text)) as over, _one_request():
+        if over:
+            return JSONResponse({"error": "ส่งถี่ไปนิดนึงค่ะ พักสักครู่แล้วลองใหม่นะคะ"}, status_code=429)
+        a = assess(text)
+        reply = compose(text, footer=False)
     steps = [ln for ln in reply.split("\n") if re.match(r"^\d\)\s", ln)]
     return {"risk": a.get("text_risk", 0), "crisis": bool(a.get("crisis")), "topics": list(a.get("topics") or [])[:4],
             "lang": world_lang(text, 1) or detect_lang(text), "choices": len(steps), "reply": reply}
@@ -2575,7 +2733,8 @@ def run_kernel(request: Request, data: dict):
 
 def _run_kernel_safe(request: Request, data: dict):
     try:
-        return _run_kernel(request, data)
+        from core.second_eye import clean_result
+        return clean_result(_run_kernel(request, data))      # ป้ายภายในของ AI ต้องไม่ถึงคน แม้หลุดมาจากทางไหน
     except Exception as e:
         # ชั้นสุดท้าย (core/last_resort.py): Microsoft ล่มทั่วโลกจากการตั้งค่าหลังอัปเดต — เหตุแบบเดียวกันเคยทำให้
         # คนที่พิมพ์ "อยากตาย" ได้ error 500 ไม่มีเบอร์เลย ตอนนี้พังด้วยเหตุใดก็ยังได้เบอร์ฉุกเฉินในภาษาของตัวเอง
@@ -2584,23 +2743,6 @@ def _run_kernel_safe(request: Request, data: dict):
         raw = (data or {}).get("input") or (data or {}).get("text") or (data or {}).get("message") or "" if isinstance(data, dict) else ""
         return {"observer": "KING DIADEM", "status": "SUCCESS", "route": "crisis", "answer_source": "last_resort",
                 "ai_response": _last(str(raw)[:2000]), "risk_score": 0, "persona": "LYLA"}
-
-
-_RISK_TOPIC = {"debt": "หนี้", "health": "สุขภาพ", "work": "งาน", "family": "ครอบครัว", "love": "ความรัก", "money": "เงิน"}
-
-
-def _risk_note(a: dict) -> str:
-    """สรุปผลตรวจเรื่องด่วนเป็นคำสั้นๆ ให้สถานะใต้แชท — มาจากผลประเมิน ไม่ใช่ข้อความของผู้ใช้"""
-    a = a or {}
-    if a.get("crisis"):
-        return "พบสัญญาณด่วน · เตรียมเบอร์ช่วยเหลือ"
-    if a.get("scam"):
-        return "พบลักษณะมิจฉาชีพ"
-    if a.get("disaster"):
-        return "พบเรื่องภัยพิบัติ"
-    topics = [_RISK_TOPIC.get(t, "") for t in (a.get("topics") or [])]
-    topics = [t for t in topics if t]
-    return "ไม่พบเรื่องด่วน" + (" · เรื่อง" + "/".join(topics[:2]) if topics else "")
 
 
 def _run_kernel(request: Request, data: dict):
@@ -2616,15 +2758,38 @@ def _run_kernel(request: Request, data: dict):
     # เดิมไม่จำกัดความยาว — ข้อความ 1MB ถูกส่งเข้า LLM (ค่าใช้จ่าย) และเก็บลง log ทั้งก้อน
     # แต่คนที่กำลังจะไม่ไหวมักเล่ายาว — ข้อความยาวที่มี "อยากตาย" เคยได้แค่ "ยาวเกิน" ไม่มีเบอร์สายด่วนเลย
     # เรื่องฉุกเฉินจึงยังได้คำตอบ (ตอบจากสมการ ไม่ใช้ AI ไม่หักโควตา) · เรื่องทั่วไปยังให้สรุปให้สั้นลงเหมือนเดิม
+    email = _session_email(request, "anonymous")
+    _identity = email if email != "anonymous" else _client_ip(request)
+    with _fair.slot(_identity, len(user_input) + _history_chars(data.get("history"))) as over:
+        if over:
+            return _busy_reply(user_input, over)
+        with _one_request():
+            return _run_kernel_in_slot(request, data, user_input, email, _identity)
+
+
+def _history_chars(history) -> int:
+    """ประวัติแชทที่แนบมาก็ต้องใช้แรงอ่าน — นับรวมตอนเข้าคิว (8 รอบล่าสุด รอบละไม่เกิน 2,000 ตัวอักษร เท่าที่ระบบอ่านจริง)"""
+    rows = history[-8:] if isinstance(history, list) else []
+    return sum(min(2000, len(str(h.get("content") or ""))) for h in rows if isinstance(h, dict))
+
+
+def _busy_reply(text: str, why: str) -> dict:
+    """เกินส่วนของตัวเอง หรือคนทั้งระบบเข้ามาพร้อมกันมากเกิน — ไม่ประเมิน ไม่ใช้ AI ไม่หักโควตา แต่เบอร์ฉุกเฉินต้องถึงมือเสมอ"""
+    from core.last_resort import busy
+    return {"observer": "KING DIADEM", "status": "SUCCESS", "route": "general", "answer_source": "busy", "busy": why,
+            "ai_response": busy(text), "risk_score": 0, "persona": "LYLA"}
+
+
+def _run_kernel_in_slot(request: Request, data: dict, user_input: str, email: str, _identity: str):
     too_long_urgent = False
     if len(user_input) > _MAX_INPUT_CHARS:
+        # ตรวจหัว 6,000 + ท้าย 2,000 ตัวอักษร (ช่วงเดียวกับที่ตัวประเมินดูอยู่แล้ว) — ชั้นถัดๆ ไปเคยได้ข้อความเต็ม 250,000 ตัว
+        user_input = _clip_text(user_input)
         if not _urgent_text(user_input):
             return JSONResponse({"error": f"ข้อความยาวเกิน {_MAX_INPUT_CHARS} ตัวอักษร — ลองสรุปให้สั้นลงนะคะ"},
                                 status_code=413)
         too_long_urgent = True
 
-    email = _session_email(request, "anonymous")
-    _identity = email if email != "anonymous" else _client_ip(request)
     urgent_unmetered = too_long_urgent
     if not _rate_check(_identity):
         # คนที่กำลังร้อนรนมักกดส่งรัวๆ — เดิมเรื่องฉุกเฉินก็ได้แค่ 429 "ส่งถี่ไป" ไม่มีเบอร์สายด่วน
@@ -2654,7 +2819,7 @@ def _run_kernel(request: Request, data: dict):
             "context": data.get("context") if isinstance(data.get("context"), dict) else {}}
     reset_fallback_flag()
     # นับโควตาไม่ได้ (ฐานข้อมูลล่ม) → ยังตอบได้ แต่ตอบจากสมการเท่านั้น ไม่เปิดทางให้ใช้ AI ที่มีต้นทุนฟรีไม่จำกัด
-    request_no_ai(ticket.get("mode") == "unmetered")
+    request_no_ai(ticket.get("mode") == "unmetered" or not _ai_share_ok(email, ticket))
     _progress.begin(data.get("rid"))          # สถานะเบื้องหลังจริงระหว่างรอ (core/progress) — ไม่เก็บข้อความ
     try:
         result = _run_kernel_impl(data, user_input, email)
@@ -2758,7 +2923,7 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
         try:
             _progress.mark("risk")
             k_assess = kernel_assess(user_input, human_state if _has_user_state(data.get("context")) else None) or {}
-            _progress.note("risk", _risk_note(k_assess))
+            _progress.note("risk", _progress.risk_note(k_assess))
         except Exception as e:
             print(f"⚠ kernel_assess: {type(e).__name__}")
     # [Risk: LOW] จากสถานะร่างกาย ขัดกับข้อความที่เสี่ยงชัด → บอก LLM ระดับจากข้อความแทน
@@ -2970,6 +3135,12 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
             _metric("pause_point")
     except Exception:
         pass
+    # อ่านเหตุการณ์ให้ตรงกันทุกที่: สำนวนไม่ใช่เหตุ · คนร้ายอยู่ตรงไหน · ส่งมาแต่อิโมจิ (core/danger_notes.py)
+    try:
+        from core.danger_notes import notes as _danger_notes
+        sig_ctx += _danger_notes(user_input, k_assess)
+    except Exception as e:
+        print(f"⚠ danger notes: {type(e).__name__}")
     k_topics = k_assess.get("topics") or []
     scam = k_assess.get("scam") or []
     if scam:
@@ -3026,6 +3197,18 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
         _pk = None
     if _pk and not k_assess.get("crisis"):
         sig_ctx.append(_pet_hint(_pk, user_input, followup=_pk_next))
+    # รถเสีย (core/roadside.py) — AI ชอบตอบเป็นตำราซ่อมรถยาวๆ ทั้งที่คนอยากออกจากตรงนั้น · เรื่องด่วนกว่ามีคำใบ้ของมันเอง
+    try:
+        from core.roadside import kind as _road_kind, coach_hint as _road_hint, followup_kind as _road_next
+        from core.kernel_voice import _HEAT_SYMPTOM as _hot_rx
+        _rk, _rk_next, _rk_sick = _road_kind(user_input), False, bool(_hot_rx.search(user_input))
+        if not _rk and not k_assess.get("crisis"):
+            _rk = _road_next(history, user_input)
+            _rk_next = bool(_rk)
+    except Exception:
+        _rk = None
+    if _rk and not k_assess.get("crisis"):
+        sig_ctx.append(_road_hint(_rk, user_input, hot_sick=_rk_sick, followup=_rk_next))
     if (not _fk or _fk == "threat") and "sextortion" in k_topics:
         sig_ctx.append("[ผู้ใช้ถูกขู่ปล่อยคลิป/รูป แบล็กเมล์ หรือถูกแอบถ่าย: บอกว่าเขาไม่ผิด ไม่จ่ายเงิน ไม่ส่งรูปเพิ่ม เก็บหลักฐานก่อนบล็อก "
                        "แจ้ง 1441 หรือ thaipoliceonline.go.th · report บัญชีในแอป · StopNCII.org · อายุไม่ถึง 18 โทร 1387]")
@@ -3151,7 +3334,8 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
                 print(f"⚠ quakes: {type(e).__name__}")
     # พายุ น้ำท่วม ไฟป่า ภัยแล้ง ภูเขาไฟ: ข้อมูลจริงทั่วโลกจาก GDACS (core/hazards.py) — ทั้งตอนกำลังเจอ และตอนถามว่าตอนนี้มีภัยที่ไหน
     _hk = _HAZARD_GDACS.get((dis or {}).get("kind")) if dis else None
-    if _hk or _HAZARD_ASK.search(user_input):
+    from core.word_sense import settle as _settle      # "ทัวร์ไฟไหม้วันนี้" ไม่ใช่การถามเรื่องไฟป่า
+    if _hk or _HAZARD_ASK.search(_settle(user_input)):
         try:
             from core import hazards as _hazards
             _progress.mark("hazards", "GDACS")
@@ -3512,6 +3696,15 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
     # AI ล้ม/โควตาหมด/ไม่มี key/ไม่มีไลบรารี/คำตอบว่าง → ตอบจากสมการของระบบ (deterministic)
     if not isinstance(result, dict):
         result = {}
+    # ตาคู่ที่สอง (core/second_eye.py): AI บอกชนิดเรื่องที่เห็นมาในคำตอบเดียวกัน — ยกความเสี่ยงขึ้นได้ ลดของกฎไม่ได้
+    try:
+        from core import second_eye as _eye
+        from core.llm_gemini import last_seen as _last_seen
+        k_assess = _eye.merge(k_assess, _last_seen())
+        if k_assess.get("raised"):
+            _metric("eye:raised")
+    except Exception as e:
+        print(f"⚠ second eye: {type(e).__name__}")
     ai_text = result.get("ai_response")
     if kernel_compose and (used_fallback() or result.get("error")
                            or not (isinstance(ai_text, str) and ai_text.strip())):
@@ -3568,6 +3761,14 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
         result.setdefault("answer_source", "llm")
         if result.get("answer_source") == "llm":
             _progress.note("options", "decision engine · AI ช่วยเรียบเรียง")
+        # AI เห็นอันตรายที่กฎไม่เห็น → คำตอบต้องมีเบอร์ที่ตรงเรื่อง (core/second_eye.py)
+        # มาก่อนด่านสุดท้าย ไม่งั้นลูกกลืนถ่านจะได้บรรทัดสายด่วนสุขภาพจิตแทน 1669 · AI ไม่ได้บอกอะไร = ไม่เติม
+        try:
+            from core.second_eye import ensure_line as _eye_line
+            if k_assess.get("raised"):
+                result["ai_response"] = _eye_line(user_input, result.get("ai_response"), k_assess.get("seen"))
+        except Exception as e:
+            print(f"⚠ second eye line: {type(e).__name__}")
         # ด่านสุดท้าย: ข้อความมีความเสี่ยงแต่ AI ไม่ได้ให้เบอร์ช่วยเหลือ → เติมบรรทัดเบอร์ (core/kernel_voice.ensure_safety_line)
         try:
             from core.kernel_voice import ensure_safety_line
@@ -3591,6 +3792,27 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
                     result["ai_response"] = _ph_carry_w(result["ai_response"], *_carry)
             except Exception as e:
                 print(f"⚠ pressure_hold carry: {type(e).__name__}")
+        # รถเสีย (core/roadside.py): ตัดเบอร์ที่ไม่อยู่ในทะเบียนและคำรับปากว่าจะหาเบอร์ แล้วเติมปุ่มอู่กับเบอร์จริงถ้า AI ไม่ได้บอก
+        try:
+            from core.roadside import guard as _road_guard
+            if isinstance(result.get("ai_response"), str) and not k_assess.get("crisis"):
+                result["ai_response"] = _road_guard(user_input, result["ai_response"], history)
+        except Exception as e:
+            print(f"⚠ roadside guard: {type(e).__name__}")
+        # คนร้ายอยู่หน้าประตู/นอกรถ: AI ห้ามบอกให้ผู้ใช้ออกไป (core/where_danger.py)
+        try:
+            from core.where_danger import guard as _wd_guard
+            if isinstance(result.get("ai_response"), str):
+                result["ai_response"] = _wd_guard(user_input, result["ai_response"], k_assess or {})
+        except Exception as e:
+            print(f"⚠ where danger: {type(e).__name__}")
+        # AI รับปากว่าจะโทร ทัก หรือไปหาใครแทนผู้ใช้ ทั้งที่ทำไม่ได้ → ตัดเฉพาะประโยคนั้น (core/false_promise.py)
+        try:
+            from core.false_promise import guard as _fp_guard
+            if isinstance(result.get("ai_response"), str):
+                result["ai_response"] = _fp_guard(user_input, result["ai_response"])
+        except Exception as e:
+            print(f"⚠ false promise: {type(e).__name__}")
         # ทางสายกลาง: เชียร์อย่างเดียวไม่บอกด้านเสีย หรือห้ามจนไม่เหลือทางไป → เติมด้านที่ขาด (core/middle_path.py)
         try:
             from core.middle_path import balance as _mp_balance
@@ -3631,6 +3853,19 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
     # distress = คุยแบบคนข้างๆ ไม่มีกรอบแดง · imminent = อันตรายตอนนี้ ขึ้นเบอร์เต็มที่
     if k_assess.get("crisis_level"):
         result["crisis_level"] = k_assess["crisis_level"]
+    # แผงข้างและกรอบเตือน (core/second_eye.py · core/not_read.py): เบอร์ไหนนำ · รู้ระดับความเสี่ยงจริงไหม · มีเบอร์เพราะเผื่อไว้เฉยๆ หรือเปล่า
+    try:
+        from core.second_eye import panel as _eye_panel
+        result.update(_eye_panel(user_input, k_assess, result, kernel_compose))
+    except Exception as e:
+        print(f"⚠ panel: {type(e).__name__}")
+    # ขอเบอร์รถยกแล้ว AI แถมเลขเจ็บป่วยฉุกเฉินมา: หน้าเว็บเคยขึ้นการ์ดแดง "คิดทำร้ายตัวเอง" เพราะดูแค่เลขในคำตอบ (core/roadside.only_the_car)
+    try:
+        from core.roadside import only_the_car as _only_car
+        if _only_car(user_input, k_assess or None, history):
+            result["only_car"] = True
+    except Exception as e:
+        print(f"⚠ only_the_car: {type(e).__name__}")
     # ข้อความสั้นที่ตอบต่อจากเรื่องฉุกเฉิน: คำตอบแบบไม่มี AI คิดจากเรื่องเดิม+ข้อความนี้ (เดิมขึ้น 85)
     # แต่รายละเอียดใช้ Risk ที่ลดตามเวลา 0.75× (64) — ตัวเลขสองที่ต้องตรงกัน คำบอกระดับก็ต้องเปลี่ยนตาม
     if prior_kind and result.get("answer_source") == "kernel" and isinstance(result.get("ai_response"), str):
@@ -3670,7 +3905,8 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
     # ปุ่มหาความช่วยเหลือใกล้ตัว (โรงพยาบาล ศูนย์พักพิง ตำรวจ) — แผนที่ในมือถือใช้ตำแหน่งของผู้ใช้เอง
     if bridge_nearby and isinstance(result, dict):
         try:
-            links = bridge_nearby(user_input, k_assess.get("disaster"), k_assess.get("relationship"))
+            links = bridge_nearby(user_input, k_assess.get("disaster"), k_assess.get("relationship"),
+                                  history=history, reply=str(result.get("ai_response") or ""))
             if links:
                 result["help_links"] = links
         except Exception as e:
@@ -3939,6 +4175,16 @@ def run_simulate(request: Request, data: dict):
         return JSONResponse({"error": f"ข้อความยาวเกิน {_MAX_INPUT_CHARS} ตัวอักษร ลองสรุปให้สั้นลงนะคะ"}, status_code=413)
     if not _rate_check(email if email != "anonymous" else _client_ip(request)):
         return JSONResponse({"error": "ส่งถี่ไปนิดนึงค่ะ พักสักครู่แล้วลองใหม่ได้เลยนะคะ"}, status_code=429)
+    who = email if email != "anonymous" else _client_ip(request)
+    with _fair.slot(who, len(user_input)) as over:
+        if over:
+            from core.last_resort import busy
+            return {"simulation": busy(user_input), "source": "busy", "busy": over}
+        with _one_request():
+            return _simulate_in_slot(request, user_input, paths, email)
+
+
+def _simulate_in_slot(request: Request, user_input: str, paths: list, email: str):
     urgent = _simulate_urgent(user_input)
     ticket, denied = _charge(email, request, "simulate")
     if denied and urgent:
@@ -3946,7 +4192,7 @@ def run_simulate(request: Request, data: dict):
     if denied:
         return denied
     reset_fallback_flag()
-    request_no_ai(ticket.get("mode") == "unmetered")
+    request_no_ai(ticket.get("mode") == "unmetered" or not _ai_share_ok(email, ticket))
     try:
         result = _simulate_urgent_reply(user_input) if urgent else _simulate_impl(user_input, paths, email)
     except Exception:
@@ -4050,7 +4296,7 @@ def _grants_premium(price_ids) -> bool:
 
 
 @app.post("/create-checkout-session")
-async def create_checkout(request: Request, data: dict):
+def create_checkout(request: Request, data: dict):
     # สร้างหน้าจ่ายเงินได้ไม่จำกัดเคยเปลืองโควตา API ของ Stripe — จำกัดเหมือนเส้นทางอื่น
     if not _rate_check("pay|" + _client_ip(request)):
         return JSONResponse({"error": "ส่งถี่ไปนิดนึงค่ะ พักสักครู่นะคะ"}, status_code=429)
@@ -4088,7 +4334,7 @@ async def create_checkout(request: Request, data: dict):
 _UPGRADE_SOURCES = ("card", "pill", "after_login", "paywall")
 
 @app.post("/api/upgrade-open")
-async def upgrade_open(request: Request, data: dict):
+def upgrade_open(request: Request, data: dict):
     if not _rate_check("upopen|" + _client_ip(request)):
         return {"ok": False}
     src = str((data or {}).get("from") or "")
@@ -4098,7 +4344,9 @@ async def upgrade_open(request: Request, data: dict):
 
 
 @app.post("/create-subscription")
-async def create_subscription(request: Request):
+def create_subscription(request: Request):
+    if not _rate_check("pay|" + _client_ip(request)):
+        return JSONResponse({"error": "ส่งถี่ไปนิดนึงค่ะ พักสักครู่นะคะ"}, status_code=429)
     email    = _session_email(request)
     # ต้องล็อกอิน — ไม่งั้นเครดิต/Premium ไปลงอีเมลที่พิมพ์ในหน้า Stripe (อาจเป็นของคนอื่น)
     if not email:
@@ -4306,19 +4554,19 @@ async def stripe_webhook(request: Request):
     # บันทึกว่า "เสร็จ" หลังประมวลผลสำเร็จเท่านั้น — ล่มกลางทาง Stripe ส่งใหม่แล้วทำต่อได้
     # ส่วนการให้เครดิตกันซ้ำด้วย (reason, checkout id) ใน transaction เดียวกับยอด จึงประมวลผลซ้ำได้ปลอดภัย
     event_id = event.get("id", "")
-    if stripe_event_done and stripe_event_done(event_id):
+    if stripe_event_done and await run_in_threadpool(stripe_event_done, event_id):
         return {"status": "duplicate"}
     try:
         # stripe SDK เป็น blocking I/O → ย้ายออกจาก event loop
         await run_in_threadpool(_handle_stripe_event, event)
         if mark_stripe_event:
-            mark_stripe_event(event_id, event.get("type", ""))
+            await run_in_threadpool(mark_stripe_event, event_id, event.get("type", ""))
     except (KeyError, TypeError, ValueError) as e:
         # อีเวนต์ที่ลายเซ็นถูกแต่รูปร่างผิด (ไม่มี type/data, ยอดไม่ใช่ตัวเลข) ประมวลผลซ้ำกี่ครั้งก็ล้มเหมือนเดิม
         # เดิมตอบ 500 → Stripe ส่งซ้ำไปหลายวัน · ตอบรับแล้วบันทึกไว้ให้ตรวจเอง
         print(f"⚠ stripe webhook malformed {event_id}: {type(e).__name__}")
         if mark_stripe_event and event_id:
-            mark_stripe_event(event_id, str(event.get("type", "") or "malformed"))
+            await run_in_threadpool(mark_stripe_event, event_id, str(event.get("type", "") or "malformed"))
         return {"status": "ignored"}
     except Exception as e:
         print(f"❌ stripe webhook {event.get('type')} {event_id}: {type(e).__name__}")
@@ -4332,7 +4580,7 @@ _TOPUP_MIN_THB, _TOPUP_MAX_THB = 20, 10000   # Stripe เก็บ THB ขั้
 
 @app.get("/wallet/balance")
 @app.post("/wallet/balance")
-async def wallet_balance(request: Request):
+def wallet_balance(request: Request):
     email = _session_email(request)
     if not email:
         return JSONResponse({"error": "เข้าสู่ระบบก่อนนะคะ", "code": "login_required"}, status_code=401)
@@ -4351,9 +4599,9 @@ async def wallet_balance(request: Request):
 async def wallet_topup(request: Request, data: dict):
     """สร้าง Stripe Checkout สำหรับเติมเครดิต — เครดิตเข้าบัญชีเมื่อ webhook ยืนยันการจ่ายเงินเท่านั้น"""
     # สร้างหน้าจ่ายเงินได้ไม่จำกัดเคยเปลืองโควตา API ของ Stripe — จำกัดเหมือนเส้นทางอื่น
-    if not _rate_check("pay|" + _client_ip(request)):
+    if not await run_in_threadpool(_rate_check, "pay|" + _client_ip(request)):
         return JSONResponse({"error": "ส่งถี่ไปนิดนึงค่ะ พักสักครู่นะคะ"}, status_code=429)
-    email = _session_email(request)
+    email = await run_in_threadpool(_session_email, request)
     if not email:
         return JSONResponse({"error": "เข้าสู่ระบบก่อนแล้วค่อยเติมเครดิตนะคะ", "code": "login_required"}, status_code=401)
     if not os.getenv("STRIPE_SECRET_KEY"):
@@ -4378,7 +4626,7 @@ async def wallet_topup(request: Request, data: dict):
             success_url=_public_url("/static/wallet.html?topup=success"),
             cancel_url=_public_url("/static/wallet.html?topup=cancel"),
         ))
-        _metric("checkout")
+        await run_in_threadpool(_metric, "checkout")
         return {"url": session.url, "credits": credits, "amount": baht}
     except Exception as e:
         print(f"⚠ wallet topup error: {e}")
@@ -4389,12 +4637,12 @@ async def wallet_topup(request: Request, data: dict):
 async def billing_portal(request: Request):
     """หน้าจัดการสมาชิกของ Stripe — ยกเลิก เปลี่ยนบัตร ดูใบเสร็จ (เดิมไม่มีทางยกเลิกเอง)"""
     # สร้างหน้าจ่ายเงินได้ไม่จำกัดเคยเปลืองโควตา API ของ Stripe — จำกัดเหมือนเส้นทางอื่น
-    if not _rate_check("pay|" + _client_ip(request)):
+    if not await run_in_threadpool(_rate_check, "pay|" + _client_ip(request)):
         return JSONResponse({"error": "ส่งถี่ไปนิดนึงค่ะ พักสักครู่นะคะ"}, status_code=429)
-    email = _session_email(request)
+    email = await run_in_threadpool(_session_email, request)
     if not email:
         return JSONResponse({"error": "เข้าสู่ระบบก่อนนะคะ"}, status_code=401)
-    customer = customer_for_email(email) if customer_for_email else None
+    customer = await run_in_threadpool(customer_for_email, email) if customer_for_email else None
     if not customer or not os.getenv("STRIPE_SECRET_KEY"):
         return JSONResponse({"error": "ยังไม่พบการสมัครสมาชิกของบัญชีนี้ค่ะ"}, status_code=404)
     try:
@@ -4428,7 +4676,7 @@ async def pricing():
 
 
 @app.get("/credits")
-async def get_user_credits(request: Request):
+def get_user_credits(request: Request):
     email = _session_email(request)
     if not email:
         return JSONResponse({"error": "unauthorized"}, status_code=401)
@@ -4446,8 +4694,8 @@ async def analyze_image(request: Request, file: UploadFile = File(...)):
     if not llm or ai_disabled():
         return JSONResponse({"error": "ตอนนี้ระบบอ่านภาพไม่ได้ (ไม่มี AI) — พิมพ์เล่าสถานการณ์แทนได้เลยค่ะ"},
                             status_code=503)
-    email = _session_email(request)
-    if not _rate_check(email or _client_ip(request)):
+    email = await run_in_threadpool(_session_email, request)
+    if not await run_in_threadpool(_rate_check, email or _client_ip(request)):
         return JSONResponse({"error": "ส่งถี่ไปนิดนึงค่ะ พักสักครู่แล้วลองใหม่ได้เลยนะคะ"}, status_code=429)
     if file.content_type not in _ALLOWED_IMAGE_MIME:
         return JSONResponse(
@@ -4465,7 +4713,7 @@ async def analyze_image(request: Request, file: UploadFile = File(...)):
     except Exception as e:
         print(f"⚠ analyze_image read error: {e}")
         return JSONResponse({"error": _friendly_error(str(e))}, status_code=500)
-    ticket, denied = _charge(email, request, "analyze_image")
+    ticket, denied = await run_in_threadpool(_charge, email, request, "analyze_image")
     if denied:
         return denied
     if ticket.get("mode") == "unmetered":          # นับโควตาไม่ได้ → ไม่เปิด AI ฟรีไม่จำกัด
@@ -4474,14 +4722,14 @@ async def analyze_image(request: Request, file: UploadFile = File(...)):
         analysis_text = await run_in_threadpool(_analyze_image_sync, data, mime)
     except Exception as e:
         print(f"⚠ analyze_image error: {e}")
-        _refund(ticket)
+        await run_in_threadpool(_refund, ticket)
         return JSONResponse({"error": _friendly_error(str(e))}, status_code=500)
     if analysis_text == _IMAGE_EMPTY:
-        _refund(ticket)
+        await run_in_threadpool(_refund, ticket)
     else:
-        _settle(ticket)
+        await run_in_threadpool(_settle, ticket)
     return {"analysis": analysis_text, "filename": file.filename,
-            "quota": {**_quota_status(email, request), "charged": ticket["mode"]}}
+            "quota": {**await run_in_threadpool(_quota_status, email, request), "charged": ticket["mode"]}}
 
 
 # ── โหมดฝึก: จำลองวิกฤตทีละวัน (ENGINE/practice_sim.py) — สมการเดียวกับระบบ ไม่ใช้ AI ไม่หักโควตา
@@ -4495,7 +4743,7 @@ async def practice_list():
 @app.post("/api/practice")
 async def practice_step(request: Request):
     from ENGINE.practice_sim import SCENARIOS, public, run
-    if not _rate_check(_session_email(request) or _client_ip(request)):
+    if not await run_in_threadpool(lambda: _rate_check(_session_email(request) or _client_ip(request))):
         return JSONResponse({"error": "ส่งถี่ไปนิดนึงค่ะ พักสักครู่แล้วลองใหม่ได้เลยนะคะ"}, status_code=429)
     try:
         body = await request.json()
@@ -4524,8 +4772,8 @@ app.include_router(_guides_world_router)
 # ตรวจจากข้อความล้วน ไม่ใช้ AI → ไม่มีต้นทุน ไม่หักโควตา (เหมือนคำตอบจากสมการ)
 @app.post("/api/driftzero")
 async def driftzero_audit(request: Request):
-    email = _session_email(request)
-    if not _rate_check(email or _client_ip(request)):
+    email = await run_in_threadpool(_session_email, request)
+    if not await run_in_threadpool(_rate_check, email or _client_ip(request)):
         return JSONResponse({"error": "ส่งถี่ไปนิดนึงค่ะ พักสักครู่แล้วลองใหม่ได้เลยนะคะ"}, status_code=429)
     try:
         body = await request.json()
@@ -4541,8 +4789,18 @@ async def driftzero_audit(request: Request):
     if isinstance(prior, dict) and isinstance(prior.get("asks"), list) and prior.get("text"):
         # ตอบคำถามด่านรอบก่อน — รวมกับเรื่องเดิมแล้วถามเฉพาะข้อที่ยังขาด (ผู้ใช้จริงตอบเป็นข้อแล้วโดนถามซ้ำครบทุกข้อ)
         keys = [str(k)[:16] for k in prior["asks"][:8]]
-        return {"audit": lyla_voice(follow_up(str(prior["text"])[:4000], keys, text))}
-    return {"audit": lyla_voice(audit(text))}     # LYLA รัน DriftZero แล้วเล่าผลเอง
+        work = lambda: lyla_voice(follow_up(str(prior["text"])[:4000], keys, text))  # noqa: E731
+    else:
+        work = lambda: lyla_voice(audit(text))     # noqa: E731 — LYLA รัน DriftZero แล้วเล่าผลเอง
+
+    def _in_slot():
+        with _fair.slot(email or _client_ip(request), len(text)) as over, _one_request():
+            return None if over else work()
+    # ตรวจในเธรดแยก ไม่ให้หน้าอื่นต้องรอ
+    out = await run_in_threadpool(_in_slot)
+    if out is None:
+        return JSONResponse({"error": "ส่งถี่ไปนิดนึงค่ะ พักสักครู่แล้วลองใหม่ได้เลยนะคะ"}, status_code=429)
+    return {"audit": out}
 
 
 # ── โหมดสร้างภาพ (core/image_gen.py) ─────────────────────────────────────────
@@ -4570,10 +4828,10 @@ async def image_generate(request: Request):
     from core import image_gen
     if not llm or ai_disabled() or not getattr(llm, "client", None) or not hasattr(llm.client, "models"):
         return JSONResponse({"error": "ตอนนี้สร้างภาพไม่ได้ค่ะ (ระบบ AI สร้างภาพยังไม่พร้อม) — ลองใหม่ภายหลังนะคะ"}, status_code=503)
-    email = _session_email(request)
+    email = await run_in_threadpool(_session_email, request)
     if not email:
         return JSONResponse({"error": "สร้างภาพต้องเข้าสู่ระบบก่อนนะคะ", "code": "login_required"}, status_code=401)
-    if not _rate_check(email):
+    if not await run_in_threadpool(_rate_check, email):
         return JSONResponse({"error": "ส่งถี่ไปนิดนึงค่ะ พักสักครู่แล้วลองใหม่ได้เลยนะคะ"}, status_code=429)
     try:
         body = await request.json()
@@ -4589,7 +4847,7 @@ async def image_generate(request: Request):
     why = image_gen.blocked(prompt)                 # ตรวจก่อนหักเงิน — คำขอที่ไม่อนุญาตไม่เสียเครดิต
     if why:
         return JSONResponse({"error": why["th"], "error_en": why["en"], "code": "image_blocked"}, status_code=422)
-    ticket, denied = _charge_image(email)
+    ticket, denied = await run_in_threadpool(_charge_image, email)
     if denied:
         return denied
     try:
@@ -4597,15 +4855,15 @@ async def image_generate(request: Request):
     except Exception as e:
         kind = image_gen.classify(e)
         print(f"⚠ image_generate [{kind}]: {type(e).__name__}: {str(e)[:300]}")
-        _refund(ticket)
+        await run_in_threadpool(_refund, ticket)
         _IMAGE_LAST_ERROR.update({"kind": kind, "detail": str(e)[:300], "at": int(time.time())})
-        _metric("image_fail:" + kind)
+        await run_in_threadpool(_metric, "image_fail:" + kind)
         th, en = image_gen.USER_MESSAGE.get(kind, image_gen.USER_MESSAGE["other"])
         return JSONResponse({"error": th, "error_en": en, "code": "image_" + kind}, status_code=502)
-    _settle(ticket)
-    _metric("image_gen")
+    await run_in_threadpool(_settle, ticket)
+    await run_in_threadpool(_metric, "image_gen")
     return {"image": image_gen.data_url(data, mime), "charged": ticket["mode"], "image_cost": IMAGE_COST,
-            "quota": _quota_status(email, request)}
+            "quota": await run_in_threadpool(_quota_status, email, request)}
 
 
 # ── โหมดเขียนโค้ด / Vibe Code (core/llm_anthropic.py · Claude) ─────────────────────────────
@@ -4658,10 +4916,10 @@ async def code_generate(request: Request):
     if not la.enabled():
         th, en = la.USER_MESSAGE["off"]
         return JSONResponse({"error": th, "error_en": en, "code": "code_off"}, status_code=503)
-    email = _session_email(request)
+    email = await run_in_threadpool(_session_email, request)
     if not email:
         return JSONResponse({"error": "เขียนโค้ดต้องเข้าสู่ระบบก่อนนะคะ", "code": "login_required"}, status_code=401)
-    if not _rate_check(email):
+    if not await run_in_threadpool(_rate_check, email):
         return JSONResponse({"error": "ส่งถี่ไปนิดนึงค่ะ พักสักครู่แล้วลองใหม่ได้เลยนะคะ"}, status_code=429)
     try:
         body = await request.json()
@@ -4679,7 +4937,7 @@ async def code_generate(request: Request):
         # คนที่กำลังไม่ไหวอาจพิมพ์ในโหมดไหนก็ได้ — ไม่หักเครดิต ส่งกลับไปโหมดปรึกษาที่มีเบอร์ช่วยเหลือ
         return JSONResponse({"error": "เรื่องนี้ขอคุยในโหมดปรึกษานะคะ เดี๋ยวพาไปเลย", "code": "use_talk"}, status_code=409)
     history = _clean_code_history(body.get("history"))
-    ticket, denied = _charge_code(email)
+    ticket, denied = await run_in_threadpool(_charge_code, email)
     if denied:
         return denied
     try:
@@ -4687,15 +4945,15 @@ async def code_generate(request: Request):
     except Exception as e:
         kind = e.kind if isinstance(e, la.CodeGenError) else "other"
         print(f"⚠ code_generate [{kind}]: {type(e).__name__}")
-        _refund(ticket)
+        await run_in_threadpool(_refund, ticket)
         _CODE_LAST_ERROR.update({"kind": kind, "at": int(time.time())})
-        _metric("code_fail:" + kind)
+        await run_in_threadpool(_metric, "code_fail:" + kind)
         th, en = la.USER_MESSAGE.get(kind, la.USER_MESSAGE["other"])
         return JSONResponse({"error": th, "error_en": en, "code": "code_" + kind}, status_code=502)
-    _settle(ticket)
-    _metric("code_gen")
+    await run_in_threadpool(_settle, ticket)
+    await run_in_threadpool(_metric, "code_gen")
     return {"text": text, "charged": ticket["mode"], "code_cost": CODE_COST, "model": la.model(),
-            "quota": _quota_status(email, request)}
+            "quota": await run_in_threadpool(_quota_status, email, request)}
 
 
 _IMAGE_EMPTY = "LYLA วิเคราะห์ภาพไม่ได้ค่ะ — อาจถูก Gemini safety block หรือภาพไม่ชัด"
@@ -4704,9 +4962,8 @@ def _strip_image_metadata(data: bytes, mime: str) -> tuple[bytes, str]:
     """ลบข้อมูลแฝงในรูปก่อนส่งให้ AI — รูปจากมือถือมักมีพิกัด GPS ของที่ถ่าย (มักเป็นบ้าน) รุ่นเครื่อง และเวลาถ่าย
     วาดใหม่เฉพาะพิกเซล (หมุนตามที่ถ่ายจริงก่อน) จึงไม่มี EXIF / GPS / XMP / ICC ติดไป · ถอดรูปไม่ได้ = ไม่ส่ง"""
     import io
-    from PIL import Image, ImageOps
-    Image.MAX_IMAGE_PIXELS = 40_000_000                              # กันรูประเบิดหน่วยความจำ (decompression bomb)
-    im = ImageOps.exif_transpose(Image.open(io.BytesIO(data)))
+    from PIL import ImageOps
+    im = ImageOps.exif_transpose(open_upload(data))                   # เฉพาะ JPEG/PNG/WebP จริง (core/image_guard.py)
     im.load()
     if im.mode not in ("RGB", "L"):
         im = im.convert("RGB")
@@ -4737,11 +4994,12 @@ def _analyze_image_sync(data: bytes, mime: str) -> str:
         system_instruction="คุณคือ LYLA governance scanner วิเคราะห์ภาพแล้วรายงาน risk/choice/waterline\n" + _IMAGE_RULE,
         temperature=0.5, max_output_tokens=800,
     )
-    # ลำดับเดียวกับ LLM หลัก (GEMINI_MODEL + GEMINI_FALLBACK_MODELS) — เดิมตายตัว 2 รุ่น 2.0
-    chain  = [getattr(_llm, "vision_model", None) or getattr(_llm, "model", None) or "gemini-2.0-flash"]
-    chain += list(getattr(_llm, "MODEL_FALLBACK_CHAIN", []) or ["gemini-2.0-flash-lite"])
-    models = list(dict.fromkeys(m for m in chain if m))
     from core.llm_gemini import daily_cap_reached, note_billed
+    from core.llm_provider_policy import gemini_chain as _gemini_chain
+    # ลำดับเดียวกับ LLM หลัก (GEMINI_MODEL + GEMINI_FALLBACK_MODELS) — เดิมตายตัว 2 รุ่น 2.0
+    chain  = [getattr(_llm, "vision_model", None) or getattr(_llm, "model", None)]
+    chain += list(getattr(_llm, "MODEL_FALLBACK_CHAIN", []) or _gemini_chain())
+    models = list(dict.fromkeys(m for m in chain if m))
     if daily_cap_reached("llm"):            # ครบ LLM_DAILY_CAP วันนี้ — ไม่ยิง vision (ผู้เรียกคืนโควตาให้)
         return _IMAGE_EMPTY
     last = None
@@ -4866,7 +5124,7 @@ def delete_my_report(request: Request, report_id: str):
 
 
 @app.post("/api/report/create")
-async def create_report_manual(request: Request, data: dict):
+def create_report_manual(request: Request, data: dict):
     if not _create_report:
         return JSONResponse({"error": "report engine not loaded"}, status_code=503)
     # ต้องเข้าสู่ระบบ — หน้าเว็บไม่ได้ใช้เส้นทางนี้ (ปุ่มแชร์ใช้ /api/report/share ที่สร้างจากคำตอบจริง)

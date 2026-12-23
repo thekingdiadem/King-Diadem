@@ -41,7 +41,8 @@ def evaluate_risk(text: str) -> dict:
     ("เหลือ 500 บาท" = เสี่ยง, "know" ติด "now") และ "ตาย" แบบ substring ได้แค่ +3 (ระดับกลาง)
     ตอนนี้: สัญญาณทำร้ายตัวเอง = critical ทันที
     """
-    t = normalize_mixed(text).casefold()
+    from core.word_sense import settle as _settle     # สำนวน/ชื่อสินค้าไม่ใช่เหตุ ("ทัวร์ไฟไหม้")
+    t = normalize_mixed(_settle(text)).casefold()
     score = 0
     # "เพื่อนบอกว่าอยากตาย" = ผู้ใช้กำลังช่วยคนอื่น ไม่ใช่ผู้ใช้อยากตายเอง — ดูสัญญาณของตัวผู้ใช้จากส่วนที่เหลือ
     clauses = reported_clauses(t)

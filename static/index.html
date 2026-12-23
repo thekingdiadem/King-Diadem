@@ -46,6 +46,7 @@ window.KD_themeVars = function(t, c){
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+Thai+Looped:wght@400;500;600;700&family=Noto+Serif+Thai:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/static/app.css">
+<link rel="stylesheet" href="/static/scenes/scenes.css">
 <script>
 /* เปิดเรื่องแบบภาพยนตร์ครั้งเดียวต่อแท็บ (ฟีลเพลง It's Time: เงียบ → ค่อยไต่ → ยิ่งใหญ่) — ข้ามเมื่อขอลดการเคลื่อนไหว เปิดโหมดสงบ หรือกลับมาจากหน้าชำระเงิน · แตะ/กดปุ่ม = ข้าม */
 (function(){
@@ -247,7 +248,7 @@ window.KD_themeVars = function(t, c){
     <!-- TOOLS -->
     <section class="view" id="view-tools" aria-label="เครื่องมือ">
       <div class="scroll"><div class="pad">
-        <div class="crest" aria-hidden="true"><img src="/static/brand/k-logo.png" alt="" width="132" height="132" decoding="async"><i></i><b class="axis"></b><s class="ripple"></s><span class="crest-word" data-i18n-skip>KING DIADEM</span><svg id="sim-orbit" viewBox="-110 -110 220 220" aria-hidden="true"></svg></div>
+        <div class="crest" aria-hidden="true"><img src="/static/brand/k-logo.png" alt="" width="132" height="132" decoding="async"><i></i><b class="axis"></b><s class="ripple"></s><span class="crest-word" data-i18n-skip>KING DIADEM</span><svg id="sim-orbit" viewBox="-110 -110 220 220" aria-hidden="true"></svg><span class="sc-clip"><span class="scene scene-k" aria-hidden="true"><span class="sc-par" data-d="-4.9"><span class="sc-bg"><span class="sc-img"></span><span class="sc-lit"></span><span class="sc-glow"></span><span class="sc-trav"></span></span></span><span class="sc-par" data-d="-6.3"><span class="sc-stars far"></span></span><span class="sc-par" data-d="-2.1"><span class="sc-stars mid"></span></span><span class="sc-shade"></span><span class="sc-par" data-d="4.2"><span class="sc-stars near"></span></span><span class="sc-mist"></span></span></span></div>
         <!-- เครื่องมือและคู่มือที่เคยเป็นหน้าแยก รวมไว้ในแท็บนี้ (บ้านหลังเดียว ขั้นที่ 2) · รายชื่อต้องตรงกับกลุ่มเครื่องมือใน static/kd_nav.js -->
         <div class="card glass" id="card-guides">
           <div class="card-h"><h2>เครื่องมือและคู่มือ</h2><p class="mono">คู่มือ · ข้อมูลรอบตัว · ฝึกตัดสินใจ</p></div>
@@ -329,13 +330,14 @@ window.KD_themeVars = function(t, c){
     <!-- SYSTEM -->
     <section class="view" id="view-system" aria-label="ระบบจริง">
       <div class="scroll" id="sys-scroll"><div class="pad" id="sys-root">
-        <div class="crest-186" aria-hidden="true"><img src="/static/brand/crest-pr186.svg" alt="" width="132" height="132" decoding="async"></div>
+        <div class="sc-anchor"><div class="sc-clip" aria-hidden="true"><div class="scene scene-s"><span class="sc-base"></span><span class="sc-par" data-d="-3.5"><span class="sc-water"><span class="sc-img"></span><span class="sc-lines"></span><span class="sc-streak"></span></span></span><span class="sc-par" data-d="-1.05"><span class="sc-sky"><span class="sc-img"></span><span class="sc-lit"></span><span class="sc-hit"><i class="sc-flare"></i><i class="sc-pillar"></i><i class="sc-spark"></i><i class="sc-ring"></i><i class="sc-ring r2"></i><i class="sc-ring r3"></i></span></span></span><span class="sc-par sc-skymask" data-d="-4.2"><span class="sc-stars far"></span></span><span class="sc-par sc-skymask" data-d="0"><span class="sc-stars mid"></span></span><span class="sc-fall"><svg viewBox="224 334 64 77"><defs><radialGradient id="sc-dg"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#ffe9c4" stop-opacity=".9"/><stop offset="1" stop-color="#ff9a3a" stop-opacity="0"/></radialGradient></defs><circle cx="256" cy="384" r="30" fill="url(#sc-dg)"/><path d="M256 350 C262 372 271 382 271 393 A15 15 0 0 1 241 393 C241 382 250 372 256 350 Z" fill="#fff" stroke="#c9792a" stroke-width="1.6"/><ellipse cx="251" cy="390" rx="3.2" ry="6" fill="#ffe6c0" opacity=".9"/></svg></span><span class="sc-par" data-d=".7"><span class="sc-dword" data-i18n-skip><span>KING</span><b>D</b><span>IADEM</span></span></span><span class="sc-par sc-skymask" data-d="4.9"><span class="sc-stars near"></span></span><span class="sc-mist"></span></div></div><div class="crest-186" aria-hidden="true"><img src="/static/brand/crest-pr186.svg" alt="" width="132" height="132" decoding="async"></div></div>
         <div class="sys-hero">
           <h1>Σ</h1>
           <div id="sys-live" class="live-pill wait" role="status" aria-live="polite" title="กำลังโหลดตัวเลขสด…" aria-label="กำลังโหลดตัวเลขสด…"><i></i></div>
           <!-- commit อยู่ในป้ายจุดสีด้านบนแล้ว ไม่ซ้ำในบรรทัดนี้ -->
           <p class="mono"><a href="#" data-axis>THE PURE AXIS</a> · <a href="#" id="to-sys-universe">จักรวาล →</a> · <a href="/architecture">สถาปัตยกรรม →</a></p>
         </div>
+        <figure class="sys-poster"><img src="/static/scenes/poster.webp" srcset="/static/scenes/poster-640.webp 640w, /static/scenes/poster.webp 1080w, /static/scenes/poster-1600.webp 1600w, /static/scenes/poster-2400.webp 2400w, /static/scenes/poster-3840.webp 3840w" sizes="(min-width:700px) 640px, 100vw" width="1080" height="1080" loading="lazy" decoding="async" alt="โปสเตอร์ KING DIADEM: ตรามงกุฎคู่ตัว K ใต้วงโคจรกลางจักรวาล พร้อมคำว่า มากกว่าระบบ คือรากฐานของการตัดสินใจ เพื่อโลกที่ยังมีทางเลือก"></figure>
         <div class="stats gauges" id="sys-stats"></div>
         <div class="eq-deck" id="sys-eq"></div>
         <div class="card glass"><div class="card-b">
@@ -479,6 +481,8 @@ if('serviceWorker' in navigator && window.isSecureContext){
 <script src="/static/i18n.js" defer></script>
 <script src="/static/anniversary.js" defer></script>
 <script src="/static/kd_nav.js" data-mode="none" defer></script>
+<script src="/static/scenes/scenes.js" defer></script>
+<script src="/static/pickup.js" defer></script>
 <div id="sos-bar" class="hide" role="region" aria-label="ขอความช่วยเหลือฉุกเฉิน">
   <a class="sos-call" href="tel:191"><b>191</b><span>ตำรวจ · พูดไม่ได้ให้เปิดสายค้างไว้</span></a>
   <a class="sos-call" href="tel:1669"><b>1669</b><span>เจ็บป่วยฉุกเฉิน</span></a>

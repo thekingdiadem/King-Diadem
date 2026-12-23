@@ -271,6 +271,28 @@ def _web(f: str) -> bool:
     return f.endswith((".html", ".js", ".css")) or f.endswith("manifest.json")
 
 
+# คำในข้อความ/ในชื่อไฟล์ ตัดด้วยขอบเดียวกับที่ ref_edges ใช้ค้น ((?<![\w-]) … (?![\w-]))
+_WORD_RE = re.compile(r"[\w-]+")
+
+
+def _by_word(files: list[str]) -> tuple[dict[str, list[str]], list[str]]:
+    """คำในชื่อไฟล์ → ไฟล์ที่ต้องตรวจเมื่อเจอคำนั้น (เลือกคำที่ซ้ำกับไฟล์อื่นน้อยที่สุด) · และไฟล์ที่ชื่อไม่มีคำเลย
+    ไฟล์จะถูกอ้างถึงได้ก็ต่อเมื่อทุกคำในชื่ออยู่ในข้อความครบ จึงข้ามไฟล์ที่คำไม่อยู่ได้โดยไม่พลาดเส้นไหน"""
+    words = {f: set(_WORD_RE.findall(os.path.basename(f))) for f in files}
+    n: dict[str, int] = {}
+    for ws in words.values():
+        for w in ws:
+            n[w] = n.get(w, 0) + 1
+    by: dict[str, list[str]] = {}
+    bare = []
+    for f, ws in words.items():
+        if ws:
+            by.setdefault(min(ws, key=lambda w: (n[w], w)), []).append(f)
+        else:
+            bare.append(f)
+    return by, bare
+
+
 def ref_edges(files: list[str], mods: dict[str, str], live: set[str]) -> set[tuple[str, str, int]]:
     """เส้นจากการอ้างถึงกันจริงในเนื้อไฟล์ — เดิมแผนผังนับแค่ import จาก app.py กับหน้าเว็บโหลด JS/CSS
     ไฟล์กว่าสองในสามจึงลอยเดี่ยวไม่มีเส้นต่อ ทั้งที่เทสต์ทดสอบมัน สคริปต์สร้างมัน หรือหน้าเว็บโหลดมันอยู่
@@ -280,6 +302,7 @@ def ref_edges(files: list[str], mods: dict[str, str], live: set[str]) -> set[tup
     base_n: dict[str, int] = {}
     for f in files:
         base_n[os.path.basename(f)] = base_n.get(os.path.basename(f), 0) + 1
+    by_word, bare = _by_word(files)
     out: set[tuple[str, str, int]] = set()
     for src in files:
         if src.endswith(".py") and src not in live:      # import จากเทสต์ = "ทดสอบ" (2) · สคริปต์ = import (0) — ไฟล์ที่ app.py ถึงนับไว้แล้ว
@@ -292,7 +315,9 @@ def ref_edges(files: list[str], mods: dict[str, str], live: set[str]) -> set[tup
             continue
         txt = _JOIN_RE.sub("/", _MAP_RE.sub("", txt))       # ไม่นับชื่อไฟล์ในข้อมูลแผนผังเอง
         web = _web(src) or (src in live and src.endswith(".py"))
-        for tgt in files:
+        # เดิมค้นชื่อทุกไฟล์ในเนื้อทุกไฟล์ (ล้านกว่าคู่) กิน CPU เกือบทั้งหมดของแผนผัง — บนเซิร์ฟเวอร์จริงนานเกือบ 2 นาที
+        # และแย่งแรงกับคนแรกที่ถามหลังอัปเดต ตอนนี้ตรวจเฉพาะไฟล์ที่คำในชื่อโผล่ในข้อความจริง เส้นที่ได้เท่าเดิมทุกเส้น
+        for tgt in bare + [t for w in set(_WORD_RE.findall(txt)) & by_word.keys() for t in by_word[w]]:
             if tgt == src:
                 continue
             b = os.path.basename(tgt)
