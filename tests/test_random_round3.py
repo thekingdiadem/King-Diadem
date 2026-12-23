@@ -1,8 +1,9 @@
 """เทสต์สุ่มรอบ 3 (พ.ย. 2569): หัวข้อที่เคยได้คำตอบทั่วไปหรือผิดเรื่อง"""
 import pytest
 from core.kernel_voice import assess, compose
+from core.not_read import OPENERS          # noqa: E402 — คำตอบกลางแบบใหม่ก็นับว่ายังไม่ได้ตอบ
 
-GEN = ("ขอเรียงเรื่องนี้ให้เห็นเป็นขั้นก่อน", "Let's lay this out step by step.")
+GEN = ("ขอเรียงเรื่องนี้ให้เห็นเป็นขั้นก่อน", "Let's lay this out step by step.") + OPENERS
 
 
 @pytest.mark.parametrize("q,must", [

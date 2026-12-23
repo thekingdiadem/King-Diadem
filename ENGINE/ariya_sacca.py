@@ -128,17 +128,27 @@ def _topic_key(text: str, a: dict) -> str | None:
     for k, rx in _EN_RX + _WORLD_RX:
         if rx.search(text):
             return k
-    for t in a.get("topics") or []:
+    topics = a.get("topics") or []
+    # ถามว่า "ทำดีไหม" เฉยๆ ไม่ได้แปลว่าเรื่องนั้นกำลังพัง — คำว่าเงิน งาน ร้าน ในคำถามเคยทำให้แถบข้างบอกว่า
+    # "ธุรกิจยังไม่ได้ผลอย่างที่หวัง" กับคนที่ถามเรื่องใช้เงินบำนาญแม่ · ต้องเล่าความลำบากเองก่อนจึงเรียกว่าทุกข์เรื่องนั้น
+    if "decision" in topics and (a.get("text_risk") or 0) < 35 and not _TROUBLE.search(text):
+        return "decision"
+    for t in topics:
         if t in TRUTHS:
             return t
     return None
+
+
+# เล่าว่าลำบากอยู่จริง (ไม่ใช่แค่มีคำของเรื่องนั้น)
+_TROUBLE = re.compile(r"ไม่ไหว|ไม่พอ|เครียด|กดดัน|ขาดทุน(?!ไหม|มั้ย)|เจ๊ง|ขายไม่ได้|ยอดตก|ทะเลาะ|เหนื่อย|ท้อ|เจ็บ|เสียใจ|ร้องไห้|กลัว|กังวล|เหงา|ปัญหา|ตกงาน|เลิกกัน|นอกใจ|โดน|ถูก(?!กว่า|ใจ|ต้อง|ดี|มาก)|ค้าง|ติดหนี้|ป่วย|"
+                      r"\b(?:stress\w*|struggl\w*|can'?t\s+(?:afford|cope|pay)|behind\s+on|losing|lost|fight\w*|tired|exhausted|hurt\w*|afraid|worried|lonely|problem|debt|broke|cheat\w*|sick)\b", re.I)
 
 
 def _first_step(text: str) -> str:
     try:
         from core.kernel_voice import compose
         for line in compose(text).split("\n"):
-            m = re.match(r"\s*1\)\s*(.+)", line)
+            m = re.match(r"\s*(?:1\)|เริ่มจาก:|Start with:)\s*(.+)", line)      # คำตอบสองด้าน (two_sides) ขึ้นก้าวแรกด้วย "เริ่มจาก:"
             if m:
                 return m.group(1).strip()
     except Exception:

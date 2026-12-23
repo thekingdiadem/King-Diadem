@@ -65,7 +65,12 @@ OBJECT = _rx(r"ถ่าน(?:กระดุม|นาฬิกา)?", r"แบ
 RECOVERED = _rx(r"(?:กิน|ทาน)ยา\S{0,6}?(?:แล้ว)?(?:ดีขึ้น|หาย)", r"\b(?:gave (?:him|her|them) (?:some )?medicine|feel(?:s|ing)? better)\b")
 
 
+# ผู้ใหญ่กินยาของตัวเอง ("มีลูกสองแล้ว เมียกินยาคุมแล้วปวดหัว") — คำว่าลูกอยู่ข้างๆ ไม่ได้แปลว่าลูกเป็นคนกิน
+_ADULT_TAKES = _rx(r"(?<!ของ)(?<!ที่)(?:เมีย|ภรรยา|แฟน|ผัว|สามี|ผม|ฉัน|แม่|พ่อ|ยาย|ย่า|ปู่)(?:ผม|ฉัน|หนู|เขา|ต้อง|เคย|เพิ่ง|กำลัง){0,2}กินยา(?:คุม(?:กำเนิด)?|ความดัน|เบาหวาน|แก้ปวด|นอนหลับ|ประจำ)?")
+
+
 def child_ingest(t: str) -> Hit | None:
+    t = _ADULT_TAKES.sub("เขามียา", t)
     if RECOVERED.search(t):                      # "ลูกเป็นไข้ กินยาแล้วดีขึ้น" = ให้ยาตามปกติแล้วหาย
         return None
     if MILD.search(t) and not NON_FOOD.search(MILD.sub("", t)):
@@ -152,7 +157,7 @@ RENT = _rx(r"ค่าเช่า", r"ค่าห้อง", r"เจ้าข
 HOMELESS = _rx(r"ไม่มีที่(?:อยู่|นอน|ไป|ซุกหัวนอน)", r"คนไร้บ้าน", r"นอน(?:ใน)?(?:รถ|ข้างถนน|ป้ายรถเมล์|สถานีรถไฟ|สวนสาธารณะ)\S{0,8}(?:มา|หลาย|ทุกคืน|\d|สอง|สาม|เพราะ)",
                r"\b(?:homeless|nowhere to (?:live|sleep|stay|go))\b",
                r"\b(?:sleeping|living|staying) (?:in|on) (?:my |the |our )?(?:car|street|streets|park|station)\b(?=[^\n]{0,24}\b(?:for|since|every|weeks?|days?|nights?|months?|now)\b)")
-LACK = _rx(r"ไม่มีเงิน", r"(?:จ่าย|ผ่อน)ไม่ไหว", r"หาเงินไม่ได้", r"ไม่พอ", r"ค้าง(?:จ่าย)?", r"(?:จะ|โดน|ถูก)(?:มา)?ตัด", r"ตัด(?:ไฟ|น้ำ)", r"ไล่(?:ออก|ที่)", r"ไม่มีที่",
+LACK = _rx(r"ไม่มีเงิน", r"(?:จ่าย|ผ่อน)ไม่ไหว", r"หาเงินไม่ได้", r"ไม่พอ", r"ค้าง(?:จ่าย)?", r"(?:จะ|โดน|ถูก)(?:มา)?ตัด(?!ออกจาก|พ่อ|แม่|ลูก|ญาติ|ขาด|สินใจ|ผม|หญ้า|ชุด|เค้ก|ต่อ)", r"ตัด(?:ไฟ|น้ำ)", r"ไล่(?:ออก|ที่)", r"ไม่มีที่",
            r"\b(?:can'?t (?:pay|afford|cover|buy)|cannot (?:pay|afford)|behind on|owe|shut\w* (?:off|down)|cut\w* (?:off|in half)|disconnect\w*|evict\w*|threaten\w* to|no money|ran out|run out|sleeping (?:in|on)|nowhere)\b")
 
 MAINTENANCE = _rx(r"ช่าง", r"ซ่อม", r"ปิดปรับปรุง", r"บำรุงรักษา", r"\b(?:maintenance|repairs?|technician|electrician)\b")
@@ -805,10 +810,16 @@ def check(text) -> list[Hit]:
     from core.danger_frames import RULES as FRAME_RULES       # โครงประโยค: ถามว่าควร…ไหม · ถูกขอรหัส/บัญชี · คนนอกบ้านขู่
     from core.danger_talk import RULES as TALK_RULES          # เรื่องอันตรายที่คนพูดอ้อม: ใจ · คนทำร้าย · มิจฉาชีพ
     from core.plain_words import plain
+    from core.where_danger import RULES as WHERE_RULES        # คนคิดร้ายอยู่ตรงไหนเทียบกับผู้ใช้
+    from core.who_asks import RULES as ASK_RULES              # ใครขออะไร มาทางไหน (มิจฉาชีพอ่านจากโครง ไม่ใช่ชื่อยี่ห้อ)
     t = str(text or "")
-    hits = [h for h in (r(t) for r in RULES + ROUND_RULES + TALK_RULES + FRAME_RULES) if h]
+    hits = [h for h in (r(t) for r in RULES + ROUND_RULES + TALK_RULES + FRAME_RULES + WHERE_RULES + ASK_RULES) if h]
     p = plain(t)                                              # พิมพ์ผิด ย่อแบบแชท ภาษาถิ่น → อ่านซ้ำด้วยคำกลาง
     if p != t:
         have = {h.rule for h in hits}
-        hits += [h for h in (r(p) for r in TALK_RULES + FRAME_RULES) if h and h.rule not in have]
+        hits += [h for h in (r(p) for r in TALK_RULES + FRAME_RULES + ASK_RULES) if h and h.rule not in have]
+    if any(h.topic == "scam" for h in hits):
+        from core.who_asks import own_errand                  # เรื่องที่เขาเริ่มเองและไม่มีใครขออะไร ไม่ใช่กลโกง ไม่ว่ากฎข้อไหนจะเห็นคำ
+        if own_errand(t):
+            hits = [h for h in hits if h.topic != "scam"]
     return hits

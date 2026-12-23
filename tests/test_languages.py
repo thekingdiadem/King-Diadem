@@ -53,7 +53,8 @@ def test_idioms_are_not_crisis(text):
 
 def test_non_thai_general_reply_keeps_status_line():
     r = compose("I can't decide whether to change jobs")
-    assert r.startswith("Let's lay this out") and "Risk right now: manageable" in r and "Choice(t)" not in r
+    # เดิมเทสต์นี้ตรึง "manageable" ไว้ — ไม่มีกฎข้อไหนรู้จักข้อความนี้ จึงบอกว่ายังไม่รู้ (core/not_read.py)
+    assert "Risk right now: can't tell yet" in r and "manageable" not in r and "Choice(t)" not in r
 
 
 def test_thai_reply_unchanged():

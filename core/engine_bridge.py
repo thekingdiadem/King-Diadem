@@ -770,6 +770,8 @@ _HAZARD_REAL = re.compile(r"ไม่ใช่การซ้อม|ไม่ใ
 
 
 def _disaster(text: str) -> dict | None:
+    from core.word_sense import settle as _settle      # "ทัวร์ไฟไหม้" ไม่ใช่ไฟไหม้ — อ่านฉบับเดียวกับ assess
+    text = _settle(text)
     if _HAZARD_STAGED.search(text) and not _HAZARD_REAL.search(text):
         return None
     hit = None
@@ -935,6 +937,8 @@ _HEALTH_NOW = re.compile(r"เจ็บหน้าอก|แน่นหน้�
 
 def nearby(text: str, disaster: dict | None = None, relationship: str | None = None, history=None, reply: str = "") -> list:
     """[{label, url}] ที่ควรมีปุ่มให้กด — เฉพาะตอนที่ต้องไปหาที่ช่วยจริงๆ · history กับ reply ใช้กับเรื่องรถเสียที่คุยต่อ"""
+    from core.word_sense import settle as _settle
+    text = _settle(text)
     want = []
     if disaster and disaster.get("active"):
         # ร้อนจัด/ฝุ่น ต้องไปหาหมอ ไม่ใช่ศูนย์อพยพ · ภัยแล้งไม่มีที่ใกล้ตัวที่ช่วยได้ตรงๆ (ให้เบอร์ ปภ. แทน)

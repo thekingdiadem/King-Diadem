@@ -500,6 +500,8 @@ def world(n=0):
     # ต้องตอบเป็นภาษาอังกฤษ/สเปน (ไม่ถูกเดาเป็นภาษาอื่น) — รวมคำเปิดของเจตนาภาษาอังกฤษ (core/intent.py) เช่น "my mom is not ok"
     from core import intent as _intent
     en_ok = {"Let's lay this out step by step.", "Vamos a ordenarlo paso a paso."} | {v[0] for v in _intent.STEPS["en"].values()} | set(_intent.SHORT["en"].values())
+    from core.not_read import TEXT as _NR
+    en_ok |= {v[0] for lg in ("en", "es") for k, v in _NR[lg].items() if k in ("unread", "feel", "fact", "sleep")}
     bad += [f"(ภาษาอังกฤษ/สเปนถูกเดาผิด) {t}" for t in WORLD_EN_CALM if compose(t).split("\n")[0] not in en_ok]
     bad += [f"(ธรรมดา) {t}" for t in WORLD_CALM if assess(t)["text_risk"] >= 50]
     return len(cases) + len(WORLD_CALM) + len(WORLD_GENERAL) + len(WORLD_EN_CALM), bad

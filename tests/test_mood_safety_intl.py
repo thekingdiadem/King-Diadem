@@ -9,6 +9,7 @@
 import pytest
 
 from core.kernel_voice import assess, compose
+from core.not_read import OPENERS          # noqa: E402
 
 HOT = {
     'ja': [
@@ -243,7 +244,7 @@ TH_EN_LIGHT = ['หมาอยู่หน้าบ้าน กลัวจั
 
 GENERIC = ("まず、順番に整理してみましょう。", "我们先一步一步把这件事理清楚。", "먼저 하나씩 차근차근 정리해 볼게요.",
            "Vamos a ordenarlo paso a paso.", "Mình cùng sắp xếp từng bước nhé.", "Let's lay this out step by step.",
-           "ขอเรียงเรื่องนี้ให้เห็นเป็นขั้นก่อน")
+           "ขอเรียงเรื่องนี้ให้เห็นเป็นขั้นก่อน") + OPENERS
 SCRIPT = {"ja": r"[\u3040-\u30ff\u4e00-\u9fff]", "zh": r"[\u4e00-\u9fff]", "ko": r"[\uac00-\ud7af]",
           "es": r"[a-záéíóúñ]", "vi": r"[ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]"}
 

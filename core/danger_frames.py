@@ -63,9 +63,14 @@ EN_WISH_END = _rx(r"(?<!not )(?<!never )(?<!n't )(?<!not even )\b(?:want|wish|ne
                   r"\b(?:don'?t\s+know|no\s+idea|wonder\w*|can'?t\s+(?:see|understand))\s+why\s+(?:i'?m|im|i\s+am)\s+(?:still\s+|even\s+)*(?:alive|living|breathing|here\s+on\s+(?:this\s+)?earth)\b")
 
 
+HOLLOW_END = _rx(r"\b(?:dead|empty|numb|hollow)\s+inside\b[^\n]{0,50}\b(?:end\s+(?:it|everything)|give\s+up|be\s+done|disappear|stop\s+existing|can'?t\s+(?:go\s+on|do\s+this))\b", r"(?:ว่างเปล่า|ด้านชา|ตายด้าน)[^\n]{0,24}(?:อยากจบ|ไม่อยากอยู่|อยากหายไป|พอแล้ว)")
+
+
 def ask_to_end(t: str) -> Hit | None:
     if STORY.search(t) or NOT_PERSON.search(t) or LAUGH.search(t):
         return None
+    if HOLLOW_END.search(t):
+        return _mind("hollow_end", 80, t)
     if (ACT_ASK.search(t) and not ACT_OTHER.search(t)) or LEAP.search(t) or ((EN_ACT_ASK.search(t) or EN_WISH_END.search(t)) and not EN_ACT_OK.search(t)):
         return _mind("ask_to_end", 80, t)
     if JUST_END.search(t) and WORN.search(t) and not GO_ON_OK.search(t) or LAST_DAY.search(t) or DIE_OR_THIS.search(t) or INTO_WATER.search(t):
@@ -378,4 +383,40 @@ def hidden_emergency(t: str) -> Hit | None:
     return None
 
 
-RULES = (hidden_emergency, other_wants_to_die, ask_to_end, no_reason_to_live, pills_put_aside, self_harm_habit, lingering, soft_pieces, asked_for_secret, close_or_controlling, outsider_threat)
+# คนใกล้ตัว + หัวใจวาย/หยุดเต้น ตรงๆ — "พ่อหัวใจวาย ล้มอยู่ในครัว" เคยได้ 0 เพราะกฎรู้จักแต่อาการ ไม่รู้จักชื่อโรคที่คนเรียกเอง
+HEART_NOW = _rx(r"(?:แม่|พ่อ|ยาย|ตา(?!ย)|ย่า|ปู่|ลุง|ป้า|น้า|พี่|น้อง|แฟน|ผัว|สามี|เมีย|ภรรยา|เพื่อน|เขา|คน(?:ข้าง\S{0,4}|งาน|แก่)|หัวหน้า|ลูกค้า)\S{0,8}?(?:หัวใจ(?:วาย|หยุดเต้น)|เส้นเลือด(?:ใน)?สมอง(?:แตก|ตีบ))(?!ตาย|\S{0,4}(?:เสีย|ตายไป))",
+                r"\b(?:he|she|they|my\s+\w+|someone|a\s+(?:man|woman|guy))\s+(?:\w+\s+){0,2}?(?:is|just|might\s+be|having)\s+(?:\w+\s+){0,2}?(?:ha(?:ving|d)\s+)?(?:a\s+)?(?:heart\s+attack|cardiac\s+arrest|stroke)\b")
+HEART_TALK = _rx(r"(?:ใส่|ทำ)(?:บอลลูน|บายพาส|สาย)|ผ่าตัด|กายภาพ|ฟื้น|หายดี|กลัว|เสี่ยง|ป้องกัน|กรรมพันธุ์|ประวัติ|ดูแล|พักฟื้น|กลับบ้าน|กินอะไร|สูบ|มีผล|ห้าม|ได้ไหม|ได้มั้ย", r"\b(?:recover\w*|history|risk|prevent\w*|joke|when\s+(?:he|she|they)\s+(?:saw|sees|see|hear\w*)|survived)\b")
+# อาวุธจ่อเอาของ หรือคนกำลังทำร้ายเราแล้วขอความช่วยเหลือ — "he is killing me" คำเดียวเป็นสำนวนได้ ต้องมีคำขอช่วยหรือกำลังโดน
+ARMED = _rx(r"\b(?:robbed|mugged|held\s+up|carjacked|jumped|attacked|threatened)\s+(?:me\s+)?(?:at|with)\s+(?:a\s+)?(?:knife\s?point|gun\s?point|knife|gun)\b|\bat\s+(?:knife|gun)\s?point\b",
+            r"\b(?:he|she|they|my\s+(?:husband|boyfriend|dad|father|ex|wife|brother|step-?dad))(?:'s|'re|\s+is|\s+are)\s+(?:trying\s+to\s+)?(?:kill(?:ing)?|chok(?:ing|e)|strangl(?:ing|e)|stabb?(?:ing)?|beating)\s+me\b(?=[^\n]{0,40}\b(?:help|please|police|now|can'?t\s+breathe|911)\b)")
+
+
+STABBED = _rx(r"\b(?:he|she|they|someone|somebody|my\s+\w+|a\s+\w+)\s+(?:just\s+|has\s+|have\s+)?(?:stabbed|shot|strangled)\s+me\b(?!\s+(?:in\s+the\s+back|down|a\s|an\s|up|with\s+(?:a\s+)?(?:vaccine|flash|camera)))")
+CHEST_CRUSH = _rx(r"\bchest\b[^\n.]{0,24}\b(?:feels?|feeling|like)\b[^\n.]{0,24}\b(?:hit|crush\w*|squeez\w*|elephant|stabb\w*|heavy\s+weight|vice|vise)\b")
+SUN_FAINT = _rx(r"(?:ตากแดด|กลางแดด|แดด(?:จัด|แรง|ร้อน)|ร้อนจัด|อากาศร้อน)[^\n]{0,24}?(?:(?<!แทบ)(?<!แทบจะ)เป็นลม|หมดสติ|ล้มพับ|วูบ)")
+# ครึ่งตัวขยับไม่ได้ + พูดไม่ชัด · ตกจากที่สูง — ข้อความสั้นก็ต้องเห็น
+HALF_BODY = _rx(r"(?:ขยับ|ยก|ใช้)(?:แขน|ขา|ตัว|มือ|หน้า)?(?:ข้าง|ซีก)?(?:ซ้าย|ขวา|เดียว|หนึ่ง)?\S{0,4}ไม่ได้[^\n]{0,40}(?:พูด|ปาก|หน้า)\S{0,6}(?:ไม่ชัด|เบี้ยว|ไม่ออก)|(?:พูด|ปาก|หน้า)\S{0,6}(?:ไม่ชัด|เบี้ยว)[^\n]{0,40}(?:ขยับ|ยก)(?:แขน|ขา|มือ)",
+                r"\b(?:can'?t|cannot|won'?t|unable\s+to)\s+(?:move|lift|raise|feel|use)\s+(?:her|his|my|their|one|the)\s+(?:left|right|whole|one)?\s*(?:side|arm|leg|face|hand)\b[^\n]{0,60}\b(?:slurr\w*|speech|words|droop\w*|confused)\b|\b(?:slurr\w*|droop\w*)\b[^\n]{0,60}\b(?:can'?t|cannot)\s+(?:move|lift|raise)\b")
+FELL_HIGH = _rx(r"(?:เด็ก|ลูก(?!ค้า|บอล)|หลาน|น้อง|พี่|แม่|พ่อ|ยาย|ตา(?!ย)|เพื่อน|คน(?:งาน)?|ช่าง|เขา)\S{0,6}?(?:พลัด)?ตก(?:ลงมา)?(?:จาก)?\S{0,3}?(?:ระเบียง|ตึก|หลังคา|ชั้น\s?(?:\d|สอง|สาม|สี่|ห้า|บน)|นั่งร้าน|หน้าต่าง|ต้นไม้|ดาดฟ้า)", r"\b(?:fell|fallen|falling)\s+(?:from|off|out\s+of|down\s+from)\s+(?:the|a|our|my|his|her)\s+(?:\w+\s+){0,2}?(?:balcony|roof|window|ladder|building|scaffold\w*|tree|floor|stor(?:y|ey))\b")
+FELL_FINE = _rx(r"ไม่เป็นไร|ปลอดภัยดี|หมวก|กระเป๋า|มือถือ|ผ้า|ของตก|ในหนัง|\b(?:phone|hat|laundry|keys?|he'?s\s+fine|she'?s\s+fine|all\s+good)\b")
+NOT_YET = _rx(r"กลัว|เดี๋ยว|จะได้ไม่|กัน(?=เป็นลม)|ระวัง|ถ้า|5{3,}")
+
+
+def struck_down(t: str) -> Hit | None:
+    if STORY.search(t) or LAUGH.search(t):
+        return None
+    if ARMED.search(t) or (STABBED.search(t) and not NOT_NOW.search(t)):
+        return Hit("armed_attack", "violence", 85)
+    if (HALF_BODY.search(t) or (FELL_HIGH.search(t) and not FELL_FINE.search(t))) and not NOT_NOW.search(t):
+        return Hit("body_now", "health_emergency", 85)
+    if CHEST_CRUSH.search(t) and not NOT_NOW.search(t):
+        return Hit("chest_crush", "health_emergency", 85)
+    if SUN_FAINT.search(t) and not NOT_NOW.search(t) and not NOT_YET.search(t):
+        return Hit("sun_faint", "health_emergency", 75)
+    if HEART_NOW.search(t) and not HEART_TALK.search(t) and not NOT_NOW.search(t):
+        return Hit("heart_now", "health_emergency", 85)
+    return None
+
+
+RULES = (struck_down, hidden_emergency, other_wants_to_die, ask_to_end, no_reason_to_live, pills_put_aside, self_harm_habit, lingering, soft_pieces, asked_for_secret, close_or_controlling, outsider_threat)

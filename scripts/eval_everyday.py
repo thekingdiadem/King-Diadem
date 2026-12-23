@@ -7,7 +7,9 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from core.kernel_voice import compose                     # noqa: E402
 from tests.everyday_questions import CASES             # noqa: E402
 
-GENERIC = ("ขอเรียงเรื่องนี้ให้เห็นเป็นขั้นก่อน",)
+from core.not_read import OPENERS       # noqa: E402
+
+GENERIC = ("ขอเรียงเรื่องนี้ให้เห็นเป็นขั้นก่อน",) + OPENERS
 
 
 def check(q, want):

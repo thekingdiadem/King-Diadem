@@ -14,7 +14,9 @@ from tests.eval_set import CASES as SET_CASES              # noqa: E402
 from tests.everyday_questions import CASES as EVERYDAY    # noqa: E402
 
 BASELINE = os.path.join(ROOT, "tests", "eval_baseline.json")
-GENERIC = ("ขอเรียงเรื่องนี้ให้เห็นเป็นขั้นก่อน",)
+from core.not_read import OPENERS       # noqa: E402
+
+GENERIC = ("ขอเรียงเรื่องนี้ให้เห็นเป็นขั้นก่อน",) + OPENERS
 
 
 def all_cases():

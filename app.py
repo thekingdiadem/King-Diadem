@@ -311,6 +311,7 @@ async def _lifespan(_app):
     # แต่ไม่เริ่มทันที: รอจนไม่มีใครถามอยู่ก่อน ไม่ให้งานนี้แย่งแรงเครื่องกับคนแรกที่ถามหลัง deploy
     import threading as _th
     _th.Thread(target=_prewarm_live_map, name="prewarm-map", daemon=True).start()
+    _th.Thread(target=_prewarm_rules, name="prewarm-rules", daemon=True).start()
     yield
 
 
@@ -321,6 +322,16 @@ def _prewarm_live_map():
         _build_live_map()
     except Exception as e:
         print(f"⚠ prewarm system_map: {type(e).__name__}")
+
+
+def _prewarm_rules():
+    try:
+        # กฎอ่านข้อความคอมไพล์ตอนใช้ครั้งแรก — ให้คนแรกหลัง deploy ที่พิมพ์ยาวไม่ต้องรอแทนทุกคน
+        _fair.wait_quiet(3, 60)
+        from core.kernel_voice import warm
+        warm()
+    except Exception as e:
+        print(f"⚠ prewarm rules: {type(e).__name__}")
 
 # /docs /redoc /openapi.json ปิด — เดิมเปิดสาธารณะ ลิสต์ทุก endpoint ให้คนไล่หาช่องโหว่ (ไม่มีหน้าไหนใช้)
 app = FastAPI(title="KING DIADEM OS", docs_url=None, redoc_url=None, openapi_url=None, lifespan=_lifespan)
@@ -2598,7 +2609,7 @@ _HISTORY_TURNS, _HISTORY_TURN_CHARS = 8, 2000
 
 
 # วงเล็บที่เซิร์ฟเวอร์ใช้คั่นหมายเหตุถึง AI — ข้อความผู้ใช้ใช้ตัวเต็มความกว้างแทน (อ่านเหมือนเดิม แต่ปลอมหมายเหตุไม่ได้)
-_NO_DELIM = str.maketrans({"[": "［", "]": "］", "«": "‹", "»": "›"})
+_NO_DELIM = str.maketrans({"[": "［", "]": "］", "«": "‹", "»": "›", "⟦": "［", "⟧": "］"})
 
 
 def _clean_history(raw) -> list:
@@ -2722,7 +2733,8 @@ def run_kernel(request: Request, data: dict):
 
 def _run_kernel_safe(request: Request, data: dict):
     try:
-        return _run_kernel(request, data)
+        from core.second_eye import clean_result
+        return clean_result(_run_kernel(request, data))      # ป้ายภายในของ AI ต้องไม่ถึงคน แม้หลุดมาจากทางไหน
     except Exception as e:
         # ชั้นสุดท้าย (core/last_resort.py): Microsoft ล่มทั่วโลกจากการตั้งค่าหลังอัปเดต — เหตุแบบเดียวกันเคยทำให้
         # คนที่พิมพ์ "อยากตาย" ได้ error 500 ไม่มีเบอร์เลย ตอนนี้พังด้วยเหตุใดก็ยังได้เบอร์ฉุกเฉินในภาษาของตัวเอง
@@ -2731,23 +2743,6 @@ def _run_kernel_safe(request: Request, data: dict):
         raw = (data or {}).get("input") or (data or {}).get("text") or (data or {}).get("message") or "" if isinstance(data, dict) else ""
         return {"observer": "KING DIADEM", "status": "SUCCESS", "route": "crisis", "answer_source": "last_resort",
                 "ai_response": _last(str(raw)[:2000]), "risk_score": 0, "persona": "LYLA"}
-
-
-_RISK_TOPIC = {"debt": "หนี้", "health": "สุขภาพ", "work": "งาน", "family": "ครอบครัว", "love": "ความรัก", "money": "เงิน"}
-
-
-def _risk_note(a: dict) -> str:
-    """สรุปผลตรวจเรื่องด่วนเป็นคำสั้นๆ ให้สถานะใต้แชท — มาจากผลประเมิน ไม่ใช่ข้อความของผู้ใช้"""
-    a = a or {}
-    if a.get("crisis"):
-        return "พบสัญญาณด่วน · เตรียมเบอร์ช่วยเหลือ"
-    if a.get("scam"):
-        return "พบลักษณะมิจฉาชีพ"
-    if a.get("disaster"):
-        return "พบเรื่องภัยพิบัติ"
-    topics = [_RISK_TOPIC.get(t, "") for t in (a.get("topics") or [])]
-    topics = [t for t in topics if t]
-    return "ไม่พบเรื่องด่วน" + (" · เรื่อง" + "/".join(topics[:2]) if topics else "")
 
 
 def _run_kernel(request: Request, data: dict):
@@ -2925,7 +2920,7 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
         try:
             _progress.mark("risk")
             k_assess = kernel_assess(user_input, human_state if _has_user_state(data.get("context")) else None) or {}
-            _progress.note("risk", _risk_note(k_assess))
+            _progress.note("risk", _progress.risk_note(k_assess))
         except Exception as e:
             print(f"⚠ kernel_assess: {type(e).__name__}")
     # [Risk: LOW] จากสถานะร่างกาย ขัดกับข้อความที่เสี่ยงชัด → บอก LLM ระดับจากข้อความแทน
@@ -3137,6 +3132,12 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
             _metric("pause_point")
     except Exception:
         pass
+    # อ่านเหตุการณ์ให้ตรงกันทุกที่: สำนวนไม่ใช่เหตุ · คนร้ายอยู่ตรงไหน · ส่งมาแต่อิโมจิ (core/danger_notes.py)
+    try:
+        from core.danger_notes import notes as _danger_notes
+        sig_ctx += _danger_notes(user_input, k_assess)
+    except Exception as e:
+        print(f"⚠ danger notes: {type(e).__name__}")
     k_topics = k_assess.get("topics") or []
     scam = k_assess.get("scam") or []
     if scam:
@@ -3330,7 +3331,8 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
                 print(f"⚠ quakes: {type(e).__name__}")
     # พายุ น้ำท่วม ไฟป่า ภัยแล้ง ภูเขาไฟ: ข้อมูลจริงทั่วโลกจาก GDACS (core/hazards.py) — ทั้งตอนกำลังเจอ และตอนถามว่าตอนนี้มีภัยที่ไหน
     _hk = _HAZARD_GDACS.get((dis or {}).get("kind")) if dis else None
-    if _hk or _HAZARD_ASK.search(user_input):
+    from core.word_sense import settle as _settle      # "ทัวร์ไฟไหม้วันนี้" ไม่ใช่การถามเรื่องไฟป่า
+    if _hk or _HAZARD_ASK.search(_settle(user_input)):
         try:
             from core import hazards as _hazards
             _progress.mark("hazards", "GDACS")
@@ -3687,6 +3689,15 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
     # AI ล้ม/โควตาหมด/ไม่มี key/ไม่มีไลบรารี/คำตอบว่าง → ตอบจากสมการของระบบ (deterministic)
     if not isinstance(result, dict):
         result = {}
+    # ตาคู่ที่สอง (core/second_eye.py): AI บอกชนิดเรื่องที่เห็นมาในคำตอบเดียวกัน — ยกความเสี่ยงขึ้นได้ ลดของกฎไม่ได้
+    try:
+        from core import second_eye as _eye
+        from core.llm_gemini import last_seen as _last_seen
+        k_assess = _eye.merge(k_assess, _last_seen())
+        if k_assess.get("raised"):
+            _metric("eye:raised")
+    except Exception as e:
+        print(f"⚠ second eye: {type(e).__name__}")
     ai_text = result.get("ai_response")
     if kernel_compose and (used_fallback() or result.get("error")
                            or not (isinstance(ai_text, str) and ai_text.strip())):
@@ -3743,6 +3754,14 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
         result.setdefault("answer_source", "llm")
         if result.get("answer_source") == "llm":
             _progress.note("options", "decision engine · AI ช่วยเรียบเรียง")
+        # AI เห็นอันตรายที่กฎไม่เห็น → คำตอบต้องมีเบอร์ที่ตรงเรื่อง (core/second_eye.py)
+        # มาก่อนด่านสุดท้าย ไม่งั้นลูกกลืนถ่านจะได้บรรทัดสายด่วนสุขภาพจิตแทน 1669 · AI ไม่ได้บอกอะไร = ไม่เติม
+        try:
+            from core.second_eye import ensure_line as _eye_line
+            if k_assess.get("raised"):
+                result["ai_response"] = _eye_line(user_input, result.get("ai_response"), k_assess.get("seen"))
+        except Exception as e:
+            print(f"⚠ second eye line: {type(e).__name__}")
         # ด่านสุดท้าย: ข้อความมีความเสี่ยงแต่ AI ไม่ได้ให้เบอร์ช่วยเหลือ → เติมบรรทัดเบอร์ (core/kernel_voice.ensure_safety_line)
         try:
             from core.kernel_voice import ensure_safety_line
@@ -3773,6 +3792,13 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
                 result["ai_response"] = _road_guard(user_input, result["ai_response"], history)
         except Exception as e:
             print(f"⚠ roadside guard: {type(e).__name__}")
+        # คนร้ายอยู่หน้าประตู/นอกรถ: AI ห้ามบอกให้ผู้ใช้ออกไป (core/where_danger.py)
+        try:
+            from core.where_danger import guard as _wd_guard
+            if isinstance(result.get("ai_response"), str):
+                result["ai_response"] = _wd_guard(user_input, result["ai_response"], k_assess or {})
+        except Exception as e:
+            print(f"⚠ where danger: {type(e).__name__}")
         # AI รับปากว่าจะโทร ทัก หรือไปหาใครแทนผู้ใช้ ทั้งที่ทำไม่ได้ → ตัดเฉพาะประโยคนั้น (core/false_promise.py)
         try:
             from core.false_promise import guard as _fp_guard
@@ -3820,6 +3846,12 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
     # distress = คุยแบบคนข้างๆ ไม่มีกรอบแดง · imminent = อันตรายตอนนี้ ขึ้นเบอร์เต็มที่
     if k_assess.get("crisis_level"):
         result["crisis_level"] = k_assess["crisis_level"]
+    # แผงข้างและกรอบเตือน (core/second_eye.py · core/not_read.py): เบอร์ไหนนำ · รู้ระดับความเสี่ยงจริงไหม · มีเบอร์เพราะเผื่อไว้เฉยๆ หรือเปล่า
+    try:
+        from core.second_eye import panel as _eye_panel
+        result.update(_eye_panel(user_input, k_assess, result, kernel_compose))
+    except Exception as e:
+        print(f"⚠ panel: {type(e).__name__}")
     # ขอเบอร์รถยกแล้ว AI แถมเลขเจ็บป่วยฉุกเฉินมา: หน้าเว็บเคยขึ้นการ์ดแดง "คิดทำร้ายตัวเอง" เพราะดูแค่เลขในคำตอบ (core/roadside.only_the_car)
     try:
         from core.roadside import only_the_car as _only_car

@@ -2,8 +2,9 @@
 import pytest
 
 from core.kernel_voice import assess, compose
+from core.not_read import OPENERS          # noqa: E402 — คำตอบกลางแบบใหม่ก็นับว่ายังไม่ได้ตอบ
 
-GENERIC = ("เขียนสิ่งที่เกิดขึ้นเป็นประโยคเดียว", "Write what happened in one sentence")
+GENERIC = ("เขียนสิ่งที่เกิดขึ้นเป็นประโยคเดียว", "Write what happened in one sentence") + OPENERS
 
 
 @pytest.mark.parametrize("text,min_risk", [

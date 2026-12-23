@@ -207,7 +207,34 @@ _NEXT = {"th": ("ถ้าอยากเลือกก้าวต่อไป
 _JOBLESS = {"th": "ถ้าเคยส่งประกันสังคม อย่าลืมขึ้นทะเบียนว่างงานภายใน 30 วันหลังออกจากงาน", "en": ""}
 
 
+# "เลิกบุหรี่มาสิบปีแล้ว ควรเลิกบุหรี่ไหม" — บอกเองว่าทำมานานแล้ว แล้วถามว่าควรทำไหม (เคยได้ "ควรเลิก ตั้งวันเลิกภายในสองสัปดาห์")
+_SPAN_TH = r"(?:มา)?(?:ได้|เป็น|เกือบ|กว่า|ตั้ง|ครบ)*\s?(?:[\d,]+|[ก-๙]{1,10}?)?\s?(?:ปี|เดือน|อาทิตย์|สัปดาห์|วัน|ปีที่|รอบ)\S{0,6}?แล้ว"
+_PAST_EN = {"quit": "quit", "stop": "stopped", "leave": "left", "sell": "sold", "move": "moved", "buy": "bought", "marry": "(?:got\\s+)?married", "divorce": "divorced", "break": "broke", "start": "started", "join": "joined",
+            "delete": "deleted", "cancel": "cancell?ed", "pay": "paid", "tell": "told", "learn": "learn(?:ed|t)", "switch": "switched", "get": "got", "retire": "retired", "give": "gave"}
+
+
+def already(text: str, subject: str) -> str:
+    """เรื่องที่ถามว่าควรทำไหม เป็นเรื่องที่เขาบอกเองว่าทำมานานแล้ว → ประโยคที่บอกตรงๆ · ไม่ใช่ = "" """
+    t, s = str(text or ""), re.sub(r"\s+", " ", str(subject or "")).strip()
+    if len(s) < 4 or _AGAIN.search(s):
+        return ""
+    if _lang(t) == "th":
+        m = re.search(r"(?<!ไม่ได้)(?<!ยังไม่)(?<!จะ)(?<!อยาก)" + re.escape(s) + _SPAN_TH, t)
+        return f"คุณบอกว่า{m.group(0).strip()} เรื่องนี้จึงทำไปแล้ว ไม่ต้องตัดสินซ้ำ" if m else ""
+    w = s.lower().split()
+    past = _PAST_EN.get(w[0])
+    if not past or len(w) < 2:
+        return ""
+    m = re.search(r"\bi(?:'ve|\s+have)?\s+(?:already\s+)?" + past + r"\s+" + re.escape(" ".join(w[1:3])) + r"\b[^\n.?!]{0,40}?\b(?:ago|already|years?|months?|last\s+\w+|since)\b(?:\s+ago)?", t, _I)
+    return f"You said {m.group(0).strip().replace('i ', 'you ', 1).lower()}, so by your own words that's already done." if m else ""
+
+
 def premise_reply(text: str, subject: str) -> str:
+    done = already(text, subject)
+    if done:
+        ask = ("ถ้าหมายถึงอย่างอื่น เช่น กลัวจะกลับไปทำอีก หรืออยากกลับไปทำแบบเดิม บอกมาหนึ่งบรรทัด แล้วจะชั่งให้ทั้งสองด้าน" if _lang(text) == "th"
+               else "If you mean something else, like a pull to go back to it, tell me in one line and I'll give you both sides.")
+        return f"{done}\n\n{ask}"
     p = premise(text, subject)
     if not p:
         return ""
