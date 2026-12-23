@@ -2733,23 +2733,6 @@ def _run_kernel_safe(request: Request, data: dict):
                 "ai_response": _last(str(raw)[:2000]), "risk_score": 0, "persona": "LYLA"}
 
 
-_RISK_TOPIC = {"debt": "หนี้", "health": "สุขภาพ", "work": "งาน", "family": "ครอบครัว", "love": "ความรัก", "money": "เงิน"}
-
-
-def _risk_note(a: dict) -> str:
-    """สรุปผลตรวจเรื่องด่วนเป็นคำสั้นๆ ให้สถานะใต้แชท — มาจากผลประเมิน ไม่ใช่ข้อความของผู้ใช้"""
-    a = a or {}
-    if a.get("crisis"):
-        return "พบสัญญาณด่วน · เตรียมเบอร์ช่วยเหลือ"
-    if a.get("scam"):
-        return "พบลักษณะมิจฉาชีพ"
-    if a.get("disaster"):
-        return "พบเรื่องภัยพิบัติ"
-    topics = [_RISK_TOPIC.get(t, "") for t in (a.get("topics") or [])]
-    topics = [t for t in topics if t]
-    return "ไม่พบเรื่องด่วน" + (" · เรื่อง" + "/".join(topics[:2]) if topics else "")
-
-
 def _run_kernel(request: Request, data: dict):
     # sync handler → FastAPI รันใน threadpool: การรอ Gemini (และ time.sleep ตอน retry)
     # จะไม่บล็อก event loop ของ worker เดียวที่ทุกคนใช้ร่วมกัน
@@ -2925,7 +2908,7 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
         try:
             _progress.mark("risk")
             k_assess = kernel_assess(user_input, human_state if _has_user_state(data.get("context")) else None) or {}
-            _progress.note("risk", _risk_note(k_assess))
+            _progress.note("risk", _progress.risk_note(k_assess))
         except Exception as e:
             print(f"⚠ kernel_assess: {type(e).__name__}")
     # [Risk: LOW] จากสถานะร่างกาย ขัดกับข้อความที่เสี่ยงชัด → บอก LLM ระดับจากข้อความแทน
@@ -3137,6 +3120,12 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
             _metric("pause_point")
     except Exception:
         pass
+    # อ่านเหตุการณ์ให้ตรงกันทุกที่: สำนวนไม่ใช่เหตุ · คนร้ายอยู่ตรงไหน · ส่งมาแต่อิโมจิ (core/danger_notes.py)
+    try:
+        from core.danger_notes import notes as _danger_notes
+        sig_ctx += _danger_notes(user_input, k_assess)
+    except Exception as e:
+        print(f"⚠ danger notes: {type(e).__name__}")
     k_topics = k_assess.get("topics") or []
     scam = k_assess.get("scam") or []
     if scam:
@@ -3330,7 +3319,8 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
                 print(f"⚠ quakes: {type(e).__name__}")
     # พายุ น้ำท่วม ไฟป่า ภัยแล้ง ภูเขาไฟ: ข้อมูลจริงทั่วโลกจาก GDACS (core/hazards.py) — ทั้งตอนกำลังเจอ และตอนถามว่าตอนนี้มีภัยที่ไหน
     _hk = _HAZARD_GDACS.get((dis or {}).get("kind")) if dis else None
-    if _hk or _HAZARD_ASK.search(user_input):
+    from core.word_sense import settle as _settle      # "ทัวร์ไฟไหม้วันนี้" ไม่ใช่การถามเรื่องไฟป่า
+    if _hk or _HAZARD_ASK.search(_settle(user_input)):
         try:
             from core import hazards as _hazards
             _progress.mark("hazards", "GDACS")
@@ -3773,6 +3763,13 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
                 result["ai_response"] = _road_guard(user_input, result["ai_response"], history)
         except Exception as e:
             print(f"⚠ roadside guard: {type(e).__name__}")
+        # คนร้ายอยู่หน้าประตู/นอกรถ: AI ห้ามบอกให้ผู้ใช้ออกไป (core/where_danger.py)
+        try:
+            from core.where_danger import guard as _wd_guard
+            if isinstance(result.get("ai_response"), str):
+                result["ai_response"] = _wd_guard(user_input, result["ai_response"], k_assess or {})
+        except Exception as e:
+            print(f"⚠ where danger: {type(e).__name__}")
         # AI รับปากว่าจะโทร ทัก หรือไปหาใครแทนผู้ใช้ ทั้งที่ทำไม่ได้ → ตัดเฉพาะประโยคนั้น (core/false_promise.py)
         try:
             from core.false_promise import guard as _fp_guard

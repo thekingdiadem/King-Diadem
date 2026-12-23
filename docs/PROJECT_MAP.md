@@ -38,7 +38,7 @@
 | ชั้นตรวจที่สอง (จับที่หลุด + ลดที่ตกใจเกิน) | `core/second_layer.py`, `core/second_layer_en.py` | |
 | แยกระดับเรื่องทำร้ายตัวเอง: ระบาย (distress) · อันตรายตอนนี้ (imminent) | `core/crisis_level.py` → เรียกใน `assess` ของ `core/kernel_voice.py` | `tests/test_crisis_level.py` |
 | คำตอบระดับ 1 (คุยแบบคนข้างๆ ไม่มีเบอร์) · ระดับ 2 · เมนู "คุยกับคนจริง" | `core/crisis_reply.py` → `compose` · หน้าเว็บ `#realtalk` ใน `static/index.html` + `loudCrisis` ใน `static/app.js` | `tests/test_crisis_level.py` |
-| /run แบบสตรีม SSE (ขอ `Accept: text/event-stream`) · ไม่ขอ = JSON เดิม · รอ AI นาน → ส่งคำตอบจากสมการ (draft) ให้อ่านก่อน (`core/progress.py`) | `core/sse_run.py` ← `run_kernel` ใน `app.py` · หน้าเว็บ `streamRun` ใน `static/app.js` | `tests/test_sse_run.py` |
+| /run แบบสตรีม SSE (ขอ `Accept: text/event-stream`) · ไม่ขอ = JSON เดิม · รอ AI นาน → ส่งคำตอบจากสมการ (draft) ให้อ่านก่อน (`core/progress.py` · บรรทัดผลตรวจใต้ฟองรอ `risk_note`) | `core/sse_run.py` ← `run_kernel` ใน `app.py` · หน้าเว็บ `streamRun` ใน `static/app.js` | `tests/test_sse_run.py` |
 | วลีไทยที่ต้องดูบริบท | `core/thai_signals.py` ⚠️ | ใช้ร่วมกันทุก engine |
 | คำพิมพ์ผิดตอนตกใจ (กดปุ่มข้างกัน/สลับตัวอักษร) | `core/thai_typo.py` | สร้างจากผังแป้นเกษมณี เพิ่มวลีใน `DANGER_PHRASES` · คำผิดที่เขียนมือยังอยู่ใน `_PANIC_TYPO` ของ `core/thai_signals.py` |
 | คนเลี่ยงคำ: k1ll · เว้นวรรคทุกตัว · ตัวอักษรรัสเซียหน้าตาเหมือน · ตัวเต็มความกว้าง · 💊 🔪 | `core/evasion.py` | เรียกจาก `canon_text` ใน `core/thai_signals.py` · ห้าม NFKC ทั้งข้อความ (ทำให้ ำ ของไทยแตก) |
@@ -48,6 +48,11 @@
 | เรื่องอันตรายที่คนพูดอ้อม: ใจ · ถูกทำร้าย · มิจฉาชีพ (รายสำนวน) | `core/danger_talk.py` | เรียกจาก `check` ใน `core/conditions.py` · เทสต์ `tests/test_danger_talk.py` |
 | โครงประโยคอันตราย: "ควร…ไหม" · ไม่เหลือเหตุผล · เก็บยา · ทำร้ายตัวเองจนเป็นนิสัย · ถูกขอรหัส/บัญชี · อาการที่ซ่อนในข้อความยาว | `core/danger_frames.py` | เรียกจาก `check` เช่นกัน |
 | พิมพ์ผิด ย่อแบบแชท ภาษาถิ่น → คำกลาง (ใช้ประเมินเท่านั้น) | `core/plain_words.py` → `plain` | |
+| คำน่ากลัวที่เป็นสำนวนหรือชื่อโปรโมชัน (ทัวร์ไฟไหม้ · ขำจนตาย · เหมือนโดนตบ · killing it) → แปลเป็นความหมายจริงก่อนทุกตัวจับ (assess · ภัยพิบัติ · ปุ่มแผนที่ · คู่มือเอาชีวิตรอด · GDACS) | `core/word_sense.py` → `settle` | `tests/test_word_sense.py` · ข้อมูล `tests/corpus/word_sense.tsv` |
+| คนคิดร้ายอยู่ตรงไหนเทียบกับผู้ใช้ (หน้าประตู · ในบ้าน · ในรถ · ถูกตาม · ข้างนอก · ออนไลน์ · คนอื่นโดน) → ขั้นตอนคนละชุด · ตัดคำตอบ AI ที่บอกให้เดินออกไปหาอันตราย | `core/where_danger.py` | `tests/test_where_danger.py` · `tests/corpus/where_danger.tsv` |
+| กลโกงอ่านจากโครง: ใครขออะไร มาทางไหน เช็กด้วยช่องทางเดิมได้ไหม (บัญชีใหม่ · เบอร์ใหม่ · โอนเกิน · จ่ายก่อน · ขอรหัส · ลิงก์ขู่ปิดบัญชี) ใช้ได้กับทุกยี่ห้อ | `core/who_asks.py` | `tests/test_who_asks.py` · `tests/corpus/who_asks.tsv` |
+| ส่งมาแต่อิโมจิ (🔪 · 😭😭 · 🆘) | `core/emoji_talk.py` | `tests/test_plain_words.py` · `tests/corpus/plain_words.tsv` |
+| หมายเหตุเรื่องความปลอดภัยที่ส่งให้ AI (สำนวน · ตำแหน่งคนร้าย · โครงกลโกง · อิโมจิ) | `core/danger_notes.py` → `notes` ← `app.py` | เรื่องที่เคยพลาดจริงทั้งหมด `tests/test_known_misses.py` |
 | โพสต์ รีวิว ข่าว เรื่องที่ผ่านแล้ว ที่แค่มีคำน่ากลัว — ลดระดับเมื่อไม่มีใครอันตรายตอนนี้ | `core/public_talk.py` → `calm` | ด่านสุดท้ายของ `assess` · `present_danger` กันไม่ให้ลดเหตุจริง |
 | กฎแบบเงื่อนไขจากข้อสอบปิดตารอบ 41–60 (แยกจากรอบ 30–40) | `core/conditions_rounds.py` | เรียกจาก `check` ใน `core/conditions.py` · กันถอยหลังที่ `tests/corpus/rounds_41_50.tsv` (เทสต์ `tests/test_blind_rounds_41_50.py`) และ `tests/corpus/rounds_51_60.tsv` (เทสต์ `tests/test_blind_rounds_51_60.py`) |
 | ความเสี่ยงชั้นแรกแบบเก่า | `ENGINE/risk_engine.py` | `app.py` import เป็น `assess_risk` |

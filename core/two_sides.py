@@ -138,7 +138,8 @@ def find(text: str) -> dict | None:
     t = ds.norm(text)
     if _HANDS_OFF.search(t):
         return None
-    card = _match(t, _CARDS)
+    # การ์ดต้องตรงกับเรื่องที่ถาม ไม่ใช่ท่อน "ตอนที่…" ("ให้ช่างเข้าห้องตอนผมไปทำงานต่างประเทศ" เคยได้การ์ดย้ายไปทำงานเมืองนอก)
+    card = _match(ds.core_ask(t), _CARDS)
     if not card:
         return None
     r = ds.read(t)
@@ -310,6 +311,9 @@ def _see_someone(text: str, vega: bool, footer: bool) -> str | None:
         return _ASK_LIFE[lang] + _tail(lang, vega, footer)
     if ds.kind(t) == "unfair":
         return None
+    said = _premise(text)
+    if said:
+        return said + _tail(lang, vega, footer)
     if not (_ASK_TH if lang == "th" else _ASK_EN).search(t):
         return None
     for rx, (th, en) in _SEE:

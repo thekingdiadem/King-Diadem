@@ -20,6 +20,7 @@ import re
 from core import decision_facts as df
 from core.danger_talk import check_first, hands_over
 from core.decision_shape_text import AB, KINDS
+from core.word_sense import settle as _settle
 
 _I = re.I
 _TH = re.compile(r"[฀-๿]")
@@ -41,7 +42,7 @@ _FIX_EN = ((re.compile(r"\b(?:shoud|shuold|sould|shold|shuld)\b", _I), "should")
 
 
 def norm(text: str) -> str:
-    t = str(text or "")
+    t = _settle(str(text or ""))           # "ทัวร์ไฟไหม้" ไม่ใช่เรื่องไฟที่ห้ามชั่งข้อดีข้อเสีย (core/word_sense.py)
     if _TH.search(t):
         if _DIALECT.search(t):
             for rx, to in _DIALECT_WORDS:
@@ -253,13 +254,13 @@ SURE = frozenset({"handover", "check_first", "check_family", "online_money", "il
                   "counter_offer", "entrust", "payoff", "rent_out", "job_offer", "ab_time",
                   "fx", "job_lure", "used_safety", "quit_for_family", "call_off", "bail_out", "lend_thing", "id_lend", "elder_join", "hobby", "return_item", "physical", "change_major", "payback", "gig", "privacy", "use_reserve", "favor", "subscribe", "credit_card", "take_along"})
 # เจาะจงกว่ารูปแบบกลางของ two_sides_cards.SHAPES แต่ยังต้องบอกว่าไม่มีข้อมูลเฉพาะเรื่อง
-SPECIFIC = frozenset({"kid_device", "kid_quits", "friends", "intervene"})
+SPECIFIC = frozenset({"kid_device", "kid_quits", "friends", "intervene", "let_in_worker", "cheap_trip", "prepay", "own_app", "less_of", "leave_key"})
 # รูปแบบที่กว้าง: จุดที่มองข้ามกับก้าวแรกใช้ของ "เรื่อง" นั้น (decision_facts.AREAS) คำถามคนละเรื่องจะได้ไม่ได้ข้อความเดียวกัน
 BROAD = frozenset({"other", "worth_it", "with_person", "begin", "accept", "own", "let", "switch", "stop_doing", "continue", "go_do", "habit", "ab_other", "ab_now_wait", "ab_work_change", "move", "ask_for"})
 # ข้อเท็จจริงที่ชนะการ์ดรายเรื่อง: ผิดกฎหมาย ใช้เงินคนอื่น แอบทำ ทุ่มหมดตัว
 _OVERRIDE = ("handover", "check_first", "check_family", "online_money", "illegal", "job_lure", "used_safety", "id_lend", "borrow_invest", "bribe", "copyright", "others_money", "job_fee", "kids_conflict", "unfair")
 # ตรงเรื่องกว่าการ์ดที่จับคำใกล้เคียงได้ ("รับข้อเสนอให้อยู่ต่อ" ไม่ใช่ "ลาออกดีไหม")
-_BEATS_CARD = ("counter_offer", "job_offer", "retire_fund", "use_reserve", "bail_out", "lend_thing", "call_off", "kid_device")
+_BEATS_CARD = ("let_in_worker", "cheap_trip", "prepay", "own_app", "less_of", "leave_key", "counter_offer", "job_offer", "retire_fund", "use_reserve", "bail_out", "lend_thing", "call_off", "kid_device")
 # ค้นได้ทั้งข้อความ เพราะเป็นสิ่งที่เปลี่ยนคำตอบไม่ว่าจะอยู่ท่อนไหน
 _ANYWHERE = frozenset({"illegal", "others_money", "job_fee", "kids_conflict", "stranger_deal", "all_in", "belief", "lottery", "betting", "pet_goodbye", "medical", "bribe", "copyright", "prenup", "pet_op", "borrow_invest", "use_reserve", "id_lend", "elder_join", "used_safety", "job_lure"})
 # เรื่องที่รูปแบบกลางตอบแล้วอาจอันตราย: ของกิน อาวุธ สารเสพติด เพศ เด็กทารก ภัยรอบตัว · ปล่อยให้คำตอบเดิมของระบบทำงาน
@@ -282,10 +283,24 @@ _THING = re.compile(r"นี้|ตัว|อัน|รุ่น|ยี่ห้
 
 # "ตอนเราไม่อยู่" "ช่วงที่ผมไม่อยู่" = ไม่อยู่บ้าน ไปทำงาน ไปต่างประเทศ · จดหมาย คำสั่งเสีย หรือ "ไม่อยู่แล้ว" ยังต้องถามเหมือนเดิม
 _AWAY = re.compile(r"(?:ตอน|เวลา|ช่วง|วัน|คืน|ขณะ|ระหว่าง|อาทิตย์|เดือน)(?:ที่)?\S{0,14}?ไม่(?:ค่อย)?(?:ได้)?อยู่$")
+_AWAY_NOT_HOME = re.compile(r"(?:ให้|ฝาก|จ้าง)[^\n]{0,40}?(?:เข้า|ดู|เฝ้า|ซ่อม|ส่ง|ทำ)[^\n]{0,24}?(?:ตอน|ช่วง|ระหว่าง|เวลา)(?:ที่)?\S{0,14}?ไม่(?:ได้)?อยู่")
 _LAST_THINGS = re.compile(r"จดหมาย|สั่งเสีย|บอกลา|ร่ำลา|คลิป|อัดเสียง|พินัยกรรม|ตลอดไป|โลกนี้|งานศพ|ตาย")
 
 
+# ท่อนที่บอกว่า "ตอนไหน/เพราะอะไร" ไม่ใช่เรื่องที่ถาม — "ให้ช่างแอร์เข้าห้องตอนผมไปทำงานต่างประเทศดีไหม" ถามเรื่องช่าง ไม่ใช่เรื่องไปทำงาน
+_SIDE_TH = re.compile(r"(?:ตอน|ระหว่าง|ขณะ|ช่วง|เวลา)(?:ที่)?(?=(?:ผม|ฉัน|หนู|เรา|พี่|กู|เขา|แม่|พ่อ|แฟน|ลูก|ไม่|กำลัง|ไป|อยู่))[^\n\s]{2,40}?(?=(?:จะ|มัน)?(?:ดี|คุ้ม|โอเค)(?:กว่า)?(?:ไหม|มั้ย|ปะ|หรือ)|\s|$)")
+_SIDE_EN = re.compile(r"\b(?:while|when|during|as)\s+(?:i'?m|i\s+am|i\s+work|i\s+go|my\s+\w+\s+(?:is|are)|we'?re|we\s+are|he'?s|she'?s|they'?re)\b[^\n?,.;]{0,60}", _I)
+
+
+def core_ask(text: str) -> str:
+    """ข้อความที่ตัดท่อน "ตอนที่…" ออก — เท่าเดิมถ้าตัดแล้วไม่เหลือเรื่องที่ถาม"""
+    t = str(text or "")
+    cut = _SIDE_TH.sub("", t) if _TH.search(t) else _SIDE_EN.sub("", t)
+    return cut if len(re.sub(r"\s|ดีไหม|ดีมั้ย|ไหม|มั้ย|ควร|should i", "", cut)) >= 6 else t
+
+
 def _life(subject: str) -> bool:
+    subject = core_ask(subject) if _AWAY_NOT_HOME.search(subject) else subject
     return bool(_MAYBE_LIFE.search(subject)) and not (_AWAY.search(subject) and not _LAST_THINGS.search(subject))
 
 
@@ -356,6 +371,10 @@ def _kind(text: str, r: dict | None = None) -> str | None:
     return (_hold(text, r) if r else None) or k
 
 
+_IT = re.compile(r"^(?:จอง|ซื้อ|กด|เอา|รับ|โอน|จ่าย|ไป|ลอง|ทำ|สมัคร|ตกลง|โหลด|ลง)(?:เลย|ก่อน|ไว้|ไป|ตาม|ตอนนี้|วันนี้)*$|^(?:book|buy|take|get|do|pay|grab|accept|join|try|download|install|go\s+for)(?:\s+(?:it|this|that|one|them))?(?:\s+(?:now|today))?$", _I)
+_FROM_CONTEXT = frozenset({"cheap_trip", "prepay", "own_app", "let_in_worker"})
+
+
 def _by_words(text: str, r: dict | None) -> str | None:
     t = norm(text)
     if not r or _NOT_HERE.search(t) or _life(r["subject"]):
@@ -365,6 +384,11 @@ def _by_words(text: str, r: dict | None) -> str | None:
     for row in _KINDS:
         if (row[0] in _ANYWHERE and row[col].search(t)) or (row[0] == "secret" and row[col].search(s)):
             return row[0]
+    if _IT.match(s):                               # "เจอทัวร์ลดราคา จองเลยดีไหม" "should i book it": ของที่ถามอยู่ในท่อนก่อนหน้า ไม่ใช่ในคำว่าจอง
+        near = [c for c in _clauses(r["context"] or t) if c.strip()] or [t]
+        k = next((row[0] for c in reversed(near) for row in _KINDS if row[0] in _FROM_CONTEXT and row[col].match(_LEAD_TH.sub("", c) if col == 1 else c.strip())), None)
+        if k:
+            return k
     if _BARE.match(s) and r["context"]:            # "ทำพินัยกรรมตอนสี่สิบเร็วไปไหม ควรทำไหม": เรื่องอยู่ในท่อนก่อนหน้า
         c = _LEAD_TH.sub("", _clauses(r["context"])[-1]) if r["lang"] == "th" else r["context"]
         k = next((row[0] for row in _KINDS if row[0] not in _ANYWHERE and row[col].match(c)), None)
@@ -477,7 +501,9 @@ def _card(text: str, r: dict, k: str) -> dict:
     elif a and b and k.startswith("ab_"):
         lead = f"“{r['a']}” หรือ “{r['b']}”" if th else f"“{r['a']}” or “{r['b']}”"
     else:
-        lead = f"“{r['subject']}”" if quotable(r["subject"], th) else ""
+        said = str(text or "")
+        own = _settle(said) == said or r["subject"] in said           # แปลสำนวนแล้วคำเปลี่ยน = ไม่ใช่คำของเขา ไม่ยกมาใส่เครื่องหมายคำพูด
+        lead = f"“{r['subject']}”" if own and quotable(r["subject"], th) else ""
     c = _fill(k, r["lang"], lead, a, b)
     spot = df.area(r["subject"], pair=k.startswith("ab_")) if k in BROAD and k not in ("worth_it", "with_person") else None
     if spot:

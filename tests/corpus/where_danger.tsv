@@ -1,0 +1,40 @@
+# อันตรายอยู่ตรงไหนเทียบกับผู้ใช้ (core/where_danger.py) · - = ไม่ใช่เรื่องนี้
+door	เพื่อนบ้านถือมีดมายืนหน้าประตู
+door	คนฮ้ายมาอยู่หน้าบ้าน
+door	แฟนเก่ามาทุบประตูห้องตอนนี้ ตะโกนว่าจะฆ่า
+door	มีคนเมาถือไม้มายืนตะโกนอยู่หน้ารั้วบ้าน
+door	เจ้าหนี้พาคนมาล้อมบ้าน ถีบประตูอยู่
+door	มีคนแปลกหน้าพยายามไขประตูห้องหนู
+door	my neighbor is outside my door with a knife
+door	my ex is banging on my door screaming he'll kill me
+door	someone is trying to break into my apartment right now
+door	ผู้ชายถือปืนเดินวนอยู่นอกบ้าน ควรออกไปคุยไหม
+door	ขโมยกำลังปีนระเบียงห้อง
+inside	มีคนพังประตูเข้ามาในบ้านแล้ว หนูซ่อนอยู่ในห้องน้ำ
+inside	พ่อเลี้ยงเมา ถือมีดไล่ฟันในบ้าน
+inside	แฟนกำลังตีหนูอยู่ เขาล็อกห้องไว้
+inside	there's someone in my house, i'm hiding in the closet
+inside	my husband has a gun and won't let me leave the room
+vehicle	อยู่ในรถ มีคนเอาไม้มาทุบกระจก
+vehicle	รถคันหน้าปาดแล้วลงมาถือมีดเดินมาที่รถผม
+vehicle	a guy with a bat is hitting my car and i'm inside
+ride	คนขับแท็กซี่ไม่ยอมจอด พาไปทางเปลี่ยว ล็อกประตูรถด้วย
+ride	my uber driver locked the doors and is going the wrong way
+followed	มีคนเดินตามมาตั้งแต่ลงรถเมล์
+followed	มีมอเตอร์ไซค์ขับตามหนูมาสามซอยแล้ว
+followed	a man keeps following me home, i'm scared
+remote	มีคนทักไลน์มาขู่ว่าจะตามมาฆ่า
+remote	แฟนเก่าส่งข้อความมาขู่จะเอาน้ำกรดมาสาด
+remote	some guy on instagram says he will find me and kill me
+other	ได้ยินผัวข้างบ้านตีเมีย ร้องลั่นเลย
+other	เห็นคนโดนรุมกระทืบอยู่ข้างถนน
+other	i can hear my neighbor beating his wife right now
+other	เพื่อนโทรมาบอกว่าแฟนกำลังตีเขา
+outside	โดนคนถือมีดจี้เอากระเป๋าอยู่ที่ป้ายรถเมล์
+outside	มีวัยรุ่นรุมล้อมผมหน้าเซเว่น จะต่อย
+outside	a man with a knife is coming at me on the street
+-	แฟนเก่าเคยตีหนูตอนอยู่ด้วยกัน
+-	มีคนส่งของมายืนหน้าประตู
+-	เพื่อนมาเคาะประตูชวนกินข้าว
+-	หน้าบ้านมีหมานอนอยู่
+-	แม่ถือมีดหั่นผักอยู่ในครัว

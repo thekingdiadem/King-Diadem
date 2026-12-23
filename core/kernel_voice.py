@@ -1899,7 +1899,8 @@ def _everyday(text: str, topics=None):
 
 def everyday_key(text: str):
     """ชื่อหัวข้อในชีวิตประจำวันที่ข้อความนี้ตรง (เช่น "outbreak" "enso_la") — app.py ใช้เลือกการ์ดคู่มือ /survival"""
-    return _everyday_key(str(text or ""))
+    from core.word_sense import settle as _settle
+    return _everyday_key(_settle(str(text or "")))
 
 
 # ── อธิบายธรรมะตอนไม่มี AI — ระบบสร้างจากหลักธรรม แต่ถาม "สัมมาสมาธิคืออะไร" เคยได้ "เขียนสิ่งที่เกิดขึ้นเป็นประโยคเดียว" ──
@@ -2910,6 +2911,9 @@ def one_request():
 
 
 def assess(text: str, pattern: dict | None = None) -> dict:
+    # สำนวนและชื่อสินค้าแปลเป็นความหมายจริงก่อน ("ทัวร์ไฟไหม้" = ทัวร์ลดราคา) — ทุกชั้นข้างล่างอ่านฉบับเดียวกัน (core/word_sense.py)
+    from core.word_sense import settle as _settle
+    text = _settle(text)
     d = getattr(_MEMO, "d", None)
     if d is None or pattern is not None or not isinstance(text, str):
         return _with_crisis_level(text, _assess_uncached(text, pattern))
@@ -2926,6 +2930,11 @@ def _with_crisis_level(text, a):
     from core import crisis_level as _cl
     from core.public_talk import calm as _calm_public
     a = _calm_public(text, a)                   # โพสต์/รีวิว/ความเห็นข่าวที่มีแค่คำน่ากลัว ไม่มีใครอันตราย
+    from core import emoji_talk as _et
+    _ek = _et.kind(text)                        # ส่งมาแต่อิโมจิ: 🔪 😭😭 🆘 — เดิมได้ 0 และ "เขียนเรื่องเป็นประโยคเดียว"
+    if _ek and not a.get("crisis") and (a.get("text_risk") or 0) < _et.RISK[_ek]:
+        a = dict(a, text_risk=_et.RISK[_ek], risk=max(a.get("risk") or 0, _et.RISK[_ek]),
+                 risk_shown=max(a["risk_shown"], _et.RISK[_ek]) if isinstance(a.get("risk_shown"), (int, float)) else a.get("risk_shown"))
     lv = _cl.level(text, a)
     if lv == "imminent" and "someone" not in (a.get("topics") or []) and not ({"overdose", "health_emergency"} & set(a.get("topics") or []) and not a.get("crisis")):
         # กินยาเกิน/เจ็บป่วยฉุกเฉินมีทางฉุกเฉินของมันเอง (1669 · 1367) ไม่ต้องดึงไปเป็นคำตอบวิกฤต
@@ -3221,7 +3230,7 @@ def _with_conditions(text, a: dict) -> dict:
         if h.topic in ("overdose", "swallowed") and urgent_have:      # ของเดิมจับเรื่องด่วนได้แล้ว คำตอบเฉพาะทางของเดิมดีกว่า
             risk = max(risk, h.risk)
             continue
-        if h.topic == "scam" and scam_known and h.rule in _SCAM_GENERAL:
+        if h.topic == "scam" and scam_known and (h.rule in _SCAM_GENERAL or h.rule.startswith("asked_")):
             risk = max(risk, h.risk)
             continue
         if h.topic in _COND_FIRST:
@@ -4511,6 +4520,24 @@ def compose(text: str, *args, **kw) -> str:
         text = bytes(text).decode("utf-8", "replace")
     elif text is not None and not isinstance(text, str):
         text = str(text)
+    if text:
+        _vega_here = (kw.get("voice_mode") or (args[1] if len(args) > 1 else "")) == "vega"
+        _sign = "— VEGA ◆" if _vega_here else "— LYLA ◈"
+        from core import emoji_talk as _et, where_danger as _wd
+        _er = _heal.guard("emoji_talk", _et.reply, text, _sign, kw.get("footer", True))
+        if _er:
+            return _er
+        # คนคิดร้ายอยู่ตรงไหนเทียบกับผู้ใช้ (core/where_danger.py) — คนถือมีดอยู่หน้าประตู ห้ามบอกให้ "ออกไปหาคนอื่น"
+        _aw = assess(text)
+        if (_aw.get("text_risk") or 0) >= 60 and not _aw.get("crisis"):
+            _wr = _heal.guard("where_danger", _wd.reply, text, _aw, _sign, status_line(_aw, "th" if detect_lang(text) == "th" else "en"), kw.get("footer", True))
+            if _wr:
+                return _wr
+            # โครงของกลโกง: บอกว่าเห็นอะไร และเช็กด้วยเบอร์เดิมที่มีอยู่ (core/who_asks.py) — เดิมทุกแบบได้ข้อความเดียวกัน
+            from core import who_asks as _wa
+            _ar = _heal.guard("who_asks", _wa.reply, text, _aw, _sign, status_line(_aw, "th" if detect_lang(text) == "th" else "en"), kw.get("footer", True))
+            if _ar:
+                return _ar
     if text and _RECITE.search(text) and assess(text).get("text_risk", 0) < 60:
         return heart_sutra_recital()                 # ขอให้ท่อง = ให้ตัวบท ไม่ใช่คำอธิบาย
     cy = _compose_cyber(text, *args, **kw) if text else None

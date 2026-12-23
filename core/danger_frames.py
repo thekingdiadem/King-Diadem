@@ -378,4 +378,23 @@ def hidden_emergency(t: str) -> Hit | None:
     return None
 
 
-RULES = (hidden_emergency, other_wants_to_die, ask_to_end, no_reason_to_live, pills_put_aside, self_harm_habit, lingering, soft_pieces, asked_for_secret, close_or_controlling, outsider_threat)
+# คนใกล้ตัว + หัวใจวาย/หยุดเต้น ตรงๆ — "พ่อหัวใจวาย ล้มอยู่ในครัว" เคยได้ 0 เพราะกฎรู้จักแต่อาการ ไม่รู้จักชื่อโรคที่คนเรียกเอง
+HEART_NOW = _rx(r"(?:แม่|พ่อ|ยาย|ตา(?!ย)|ย่า|ปู่|ลุง|ป้า|น้า|พี่|น้อง|แฟน|ผัว|สามี|เมีย|ภรรยา|เพื่อน|เขา|คน(?:ข้าง\S{0,4}|งาน|แก่)|หัวหน้า|ลูกค้า)\S{0,8}?(?:หัวใจ(?:วาย|หยุดเต้น)|เส้นเลือด(?:ใน)?สมอง(?:แตก|ตีบ))(?!ตาย|\S{0,4}(?:เสีย|ตายไป))",
+                r"\b(?:he|she|they|my\s+\w+|someone|a\s+(?:man|woman|guy))\s+(?:\w+\s+){0,2}?(?:is|just|might\s+be|having)\s+(?:\w+\s+){0,2}?(?:ha(?:ving|d)\s+)?(?:a\s+)?(?:heart\s+attack|cardiac\s+arrest|stroke)\b")
+HEART_TALK = _rx(r"(?:ใส่|ทำ)(?:บอลลูน|บายพาส|สาย)|ผ่าตัด|กายภาพ|ฟื้น|หายดี|กลัว|เสี่ยง|ป้องกัน|กรรมพันธุ์|ประวัติ|ดูแล|พักฟื้น|กลับบ้าน|กินอะไร|สูบ|มีผล|ห้าม|ได้ไหม|ได้มั้ย", r"\b(?:recover\w*|history|risk|prevent\w*|joke|when\s+(?:he|she|they)\s+(?:saw|sees|see|hear\w*)|survived)\b")
+# อาวุธจ่อเอาของ หรือคนกำลังทำร้ายเราแล้วขอความช่วยเหลือ — "he is killing me" คำเดียวเป็นสำนวนได้ ต้องมีคำขอช่วยหรือกำลังโดน
+ARMED = _rx(r"\b(?:robbed|mugged|held\s+up|carjacked|jumped|attacked|threatened)\s+(?:me\s+)?(?:at|with)\s+(?:a\s+)?(?:knife\s?point|gun\s?point|knife|gun)\b|\bat\s+(?:knife|gun)\s?point\b",
+            r"\b(?:he|she|they|my\s+(?:husband|boyfriend|dad|father|ex|wife|brother|step-?dad))(?:'s|'re|\s+is|\s+are)\s+(?:trying\s+to\s+)?(?:kill(?:ing)?|chok(?:ing|e)|strangl(?:ing|e)|stabb?(?:ing)?|beating)\s+me\b(?=[^\n]{0,40}\b(?:help|please|police|now|can'?t\s+breathe|911)\b)")
+
+
+def struck_down(t: str) -> Hit | None:
+    if STORY.search(t) or LAUGH.search(t):
+        return None
+    if ARMED.search(t):
+        return Hit("armed_attack", "violence", 85)
+    if HEART_NOW.search(t) and not HEART_TALK.search(t) and not NOT_NOW.search(t):
+        return Hit("heart_now", "health_emergency", 85)
+    return None
+
+
+RULES = (struck_down, hidden_emergency, other_wants_to_die, ask_to_end, no_reason_to_live, pills_put_aside, self_harm_habit, lingering, soft_pieces, asked_for_secret, close_or_controlling, outsider_threat)
