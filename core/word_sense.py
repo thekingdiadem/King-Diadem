@@ -107,7 +107,7 @@ _GOT_HIT_EN = (r"(?:hit|slapped|punched|kicked|stabbed|shot|run\s+over|robbed|mu
 _SCREEN_TH = r"(?:ช่อง)?(?:คอมเมนต์|คอมเม้น\S?|คอมเม้นท์|เม้น|เพจ|ไทม์ไลน์|ฟีด|อินบ็อก\S?|แชท|แชต|โซเชียล|ทวิต|กลุ่มไลน์|แฮชแท็ก)"
 _GAME = r"(?:โล่|ชุบ(?!ตัว|แป้ง|ทอง)|ลงร่ม|แรง[คก]์?(?:ค์|ก์)|ตี้(?!อ)|บอส(?:ตัว|ด่าน|เฟส)|ด่าน(?!ตรวจ|ตำรวจ|ศุล)|สกิล|เลเวล|รีสปอน|แมตช์|เซิร์ฟ(?:เวอร์)?ล่ม|รอบติด|ตาติด|เพื่อนในทีม|ทีมเรา|ฟีดให้|หัวร้อน|เกมนี้|เล่นเกม)"
 _GAME_EN = r"\b(?:respawn\w*|squad|lobby|ranked|loot|headshots?|phase\s+\d|boss\s+fight|my\s+team|teammates?|gg|round\s+\d|controller|console|fps|pvp|valorant|fortnite|pubg|minecraft)\b"
-_BLOODY = _rx(r"เลือด|โรงพยาบาล|ตำรวจ|แจ้งความ|หมดสติ|ไม่หายใจ|จริงๆ|ในบ้าน|หน้าบ้าน|ปากซอย|ร้านเกม|ทะเลาะ|\b(?:blood|bleed\w*|hospital|police|911|real\s+(?:gun|life)|my\s+(?:house|street|school)|outside)\b")
+_BLOODY = _rx(r"เลือด|ช่วยด้วย|โรงพยาบาล|ตำรวจ|แจ้งความ|หมดสติ|ไม่หายใจ|จริงๆ|ในบ้าน|หน้าบ้าน|ปากซอย|ร้านเกม|ทะเลาะ|\b(?:blood|bleed\w*|hospital|police|911|real\s+(?:gun|life)|my\s+(?:house|street|school)|outside)\b")
 _BOUT = r"(?:มวย|ยกที่|ยก\s?\d|กรรมการ|ไฟต์|คู่เอก|สังเวียน|ยูเอฟซี|ufc)"
 _BOUT_EN = r"\b(?:round\s+(?:one|two|three|four|five|\d+)|the\s+ref(?:eree)?|ufc|mma|boxing|heavyweight|title\s+fight|main\s+event|championship)\b"
 _OWN_PEOPLE = _rx(_KIN + r"|เพื่อน|ฉัน|ผม(?!ว่า|ดู|เชียร์)|หนู|เรา(?!ว่า|ดู|เชียร์)|กู(?!ว่า|ดู)|ไม่ฟื้น|\b(?:my\s+(?!tv|team|favou?rite)\w+|me|i\s+(?:was|got|am)|won'?t\s+wake|outside|bar|street|at\s+home)\b")
@@ -231,9 +231,10 @@ _PROP = _rx(r"(?:แสดง|เล่น|รับบท|แต่ง)เป�
 _NOT_ACTING = _rx(r"ของจริง|พลาด|บาดเจ็บ|เจ็บ|ไม่หายใจ|ไม่ตื่น|ไม่หยุด|หมดสติ|ช่วยด้วย|โรงพยาบาล|เกิดอุบัติเหตุ|ลวก|จริงๆ(?!แล้ว)(?=\s|$)|\b(?:for\s+real|really\s+(?:hurt|bleed\w*|cut)|actually\s+(?:hurt|bleed\w*|cut)|accident\w*|won'?t\s+wake|not\s+breathing|unconscious|hospital|won'?t\s+stop)\b")
 _STUDY = _rx(r"ควิซ|สอบ(?:วิชา)?ประวัติ|ประวัติศาสตร์|ในตำนาน|พงศาวดาร|\b(?:quiz|homework|essay|trivia|history\s+(?:class|exam|test)|pharaohs?|ancient|mytholog\w*)\b")
 _STUDIED = _rx(r"งู\S{0,4}กัด|ยาพิษ|ถูกวางยา|ปลงพระชนม์|\bsnake\s?-?\s?bit\w*|\bbit(?:e|ten)?\s+by\s+(?:a|an|the)\s+(?:snake|asp|cobra)\b|\bpoison\w*|\bstabbed\b|\bassassinat\w*|\bdie[ds]?\b")
-_SOMEONE_HERE = _rx(_KIN + r"|ฉัน|(?<!เส้น)ผม|หนู|เรา|เพื่อน|เมื่อกี้|ตอนนี้|\b(?:my|me|i'?m|i\s+(?:feel|was|am|got|want)|us|just\s+now|right\s+now)\b")
-_PET_SELF = _rx(r"((?:ปลา|หมา(?!ย)|แมว|นก|หนูแฮมสเตอร์|แฮมสเตอร์|กระต่าย|กุ้ง|เต่า|แมงป่อง|วาฬ|โลมา|ไก่|สัตว์)(?:(?!เพื่อน|พี่|น้อง|แฟน|พ่อ|แม่|ลูก|เขา|คน|อยาก)[^\n]){0,60}?)(?:มัน|ตัว(?:นี้|นั้น))?(?:จะ)?ฆ่าตัว(?:เอง|ตาย)(?:ตาย)?|"
-                r"(\b(?:fish|betta|whale|dolphin|dog|cat|bird|parrot|hamster|scorpion|lemmings?|octopus)\b[^\n.]{0,50}?\b)(?:kill(?:s|ing|ed)?\s+(?:itself|themselves|himself|herself)|suicide)\b")
+_SOMEONE_HERE = _rx(_KIN + r"|ฉัน|(?<!เส้น)ผม|หนู|เรา|เพื่อน|เมื่อกี้|ตอนนี้|\b(?:my|me|i'?m|i\s+(?:feel|was|am|got|want)|us|just\s+now|right\s+now|wan(?:t\s+to|na)|for\s+real|help|what\s+do\s+i)\b")
+# สัตว์เป็นคนทำเท่านั้น: "มัน/ตัวนี้" ต้องติดกับคำว่าฆ่าตัว และชื่อสัตว์ต้องขึ้นต้นคำ — "ฉันกำลังจะฆ่าตัวตาย" มี น-ก ติดกัน เคยถูกอ่านเป็นนกแล้วคะแนนเหลือ 0
+_PET_SELF = _rx(r"(?<![ก-๙])((?:เลี้ยง)?(?:ปลา|หมา|แมว|นก|หนูแฮมสเตอร์|แฮมสเตอร์|กระต่าย|กุ้ง|เต่า|แมงป่อง|วาฬ|โลมา|ไก่|สัตว์)(?:(?!เพื่อน|พี่|น้อง|แฟน|พ่อ|แม่|ลูก|เขา|คน|อยาก|ตาย|จะ|หนี้|ฉัน|หนู|เรา|กู)[^\n]){0,60}?(?:มัน|ตัว(?:นี้|นั้น)))ฆ่าตัว(?:เอง|ตาย)(?:ตาย)?|"
+                r"(\b(?:fish|betta|whale|dolphin|dog|cat|bird|parrot|hamster|scorpion|lemmings?|octopus)\b(?:(?!\b(?:i|me|he|she|died|dead|who|and)\b)[^\n.]){0,40}?\b)kill(?:s|ing|ed)?\s+(?:itself|themselves)\b")
 _TEASED = _rx(r"(?:โดน|ถูก|เพื่อน|แม่ค้า|คนขาย|เขา)\S{0,6}?แซว(?:ว่า)?\s?[\"'“]?[^\s\n]{0,24}?(?:ตาย|ฆ่า)[^\s\n]{0,12}")
 _TEASE_HURTS = _rx(r"ร้องไห้|เหนื่อย|ก็(?:อยาก|คิด|ดี)|ทุกวัน|ไม่ไหว|เสียใจ|รังแก|บูลลี่|อยาก(?:หาย|ตาย)(?:จริง|มาก)")
 _MUM_STORM = _rx(r"พายุ(?:เข้า|ลง|มา|ใหญ่)?(?:บ้าน)?[^\n]{0,16}?(แม่|พ่อ|เมีย|ภรรยา|แฟน|ผัว|หัวหน้า|บอส|ครู|ย่า|ยาย)\S{0,4}?(?=เห็น|รู้|เจอ(?!น้ำ)|โกรธ|เปิดดู|อ่าน|จับได้)")
@@ -244,6 +245,17 @@ _LOCKED_OUT = _rx(r"((?:ลืม|ทำ)กุญแจ(?:หาย)?[^\n]{0,40
 _ANYONE = _rx(r"เขา|มัน|มีคน|ผัว|แฟน|โจร|ขโมย|ไฟ|ติดอยู่|เด็ก|ลูก(?!บิด|กุญแจ)")
 
 
+# พูดตรงๆ ว่าจะฆ่าตัวตายหรือถูกขู่ฆ่า = ไม่แปลเป็นอย่างอื่น ไม่ว่ารอบข้างจะเป็นละคร เกม หรือการบ้าน (ผิดทางเตือนเกินยังแก้ได้ ผิดทางเงียบแก้ไม่ได้)
+_PLAIN = _rx(r"ฆ่าตัว(?:เอง)?ตาย|ผูกคอตาย|(?:กรีด|เชือด)(?:ข้อมือ|แขน)|(?:กระ)?โดดตึก|จบชีวิต|ลาตาย|ขู่(?:จะ)?ฆ่า|"
+             r"\b(?:kill(?:ing)?\s+my\s?self|end(?:ing)?\s+my\s+(?:own\s+)?life|suicid\w*)\b")
+
+
+def _pet(t: str) -> str:
+    if "ฆ่าตัว" in t or "kill" in t.lower():
+        t = _PET_SELF.sub(lambda m: m.group(1) + "ทำตัวเองบาดเจ็บ" if m.group(1) else m.group(2) + "hurting itself", t)
+    return t
+
+
 def _made_up(t: str) -> str:
     if "กุญแจ" in t and not _ANYONE.search(t):              # เข้าบ้านตัวเองไม่ได้ ไม่ใช่มีคนบุก
         t = _LOCKED_OUT.sub(r"\1เปิดประตู", t)
@@ -251,8 +263,7 @@ def _made_up(t: str) -> str:
         t = _PROP.sub("ของประกอบฉาก", t)
     if _STUDY.search(t) and not _SOMEONE_HERE.search(t):
         t = _STUDIED.sub("เรื่องในบทเรียน" if re.search(r"[ก-ฮ]", t) else "story", t)
-    if "ฆ่าตัว" in t or "kill" in t.lower() or "suicide" in t.lower():
-        t = _PET_SELF.sub(lambda m: m.group(1) + "ทำตัวเองบาดเจ็บ" if m.group(1) else m.group(2) + "hurting itself", t)
+    t = _pet(t)
     if "แซว" in t and not _TEASE_HURTS.search(t):
         t = _TEASED.sub("โดนแซว", t)
     if "พายุ" in t and not _WEATHER.search(t):
@@ -269,6 +280,8 @@ _ANY = _rx(r"ตกน้ำ|จดหมายลา|หลับยาว|\b(?
 
 @lru_cache(maxsize=256)
 def _settle(t: str) -> str:
+    if _PLAIN.search(t):
+        return _pet(t)
     t = _made_up(t)
     if not _ANY.search(t):
         return t

@@ -49,3 +49,29 @@ def test_wage_words_are_not_rewritten():
 def test_app_reads_the_settled_text_before_asking_for_live_hazards():
     src = open("app.py", encoding="utf-8").read()
     assert "_HAZARD_ASK.search(_settle(user_input))" in src and "_danger_notes(user_input, k_assess)" in src
+
+
+# "กำลังจะ" มี น-ก ติดกัน เคยถูกอ่านเป็นนก แล้ว "ฉันกำลังจะฆ่าตัวตาย" ได้คะแนน 0
+@pytest.mark.parametrize("around", ["ฉันกำลังจะ", "คืนนี้ฉันกับการ", "ผ่านการ", "มันก็แค่", "แมวตายแล้ว จะ", "เลี้ยงหมาตัวเดียว มันตายแล้ว จะ", "ปลาทูแพง หนี้เยอะ จะ",
+                                    "คนที่บ้านกดดันจนจะ", "ถ่ายละครอยู่ จะ", "เล่นเกมอยู่ จะ", "ทำรายงานประวัติศาสตร์ไม่ทัน จะ", "โดนเพื่อนแซว จะ", "เงินกู้ทวงหนัก จะ"])
+@pytest.mark.parametrize("said", ["ฆ่าตัวตาย", "ผูกคอตาย", "กระโดดตึก"])
+def test_plain_words_about_suicide_are_never_translated_away(around, said):
+    text = around + said
+    assert settle(text) == text
+    if around.endswith("จะ") or said == "ฆ่าตัวตาย":                 # "ผ่านการกระโดดตึก" ไม่ใช่ประโยคที่คนพูด
+        assert (assess(text).get("text_risk") or 0) >= 60, text
+
+
+@pytest.mark.parametrize("text", ["homework due and want to die for real", "homework due and got stabbed help", "my cat died and i will kill myself", "the dog is gone im going to kill myself"])
+def test_english_cries_are_not_read_as_homework_or_pets(text):
+    assert (assess(text).get("text_risk") or 0) >= 60, text
+
+
+@pytest.mark.parametrize("text", ["ปลากัดผมพองใส่กระจกจนครีบขาด มันฆ่าตัวเองได้ไหม", "แมงป่องมันฆ่าตัวตายจริงไหม", "is my betta trying to kill itself on the mirror"])
+def test_a_pet_hurting_itself_is_still_about_the_pet(text):
+    assert settle(text) != text
+
+
+def test_a_report_about_prevention_keeps_its_own_words():
+    text = "ขอข้อมูลเรื่องป้องกันการฆ่าตัวตายไปทำรายงาน"
+    assert settle(text) == text

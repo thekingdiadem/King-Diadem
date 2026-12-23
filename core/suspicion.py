@@ -212,9 +212,9 @@ def _lang(text) -> str:
 
 def _own_answer(text) -> bool:
     """คำตอบที่เขียนไว้สำหรับเรื่องแบบนี้โดยเฉพาะ (เลนส์ปัญหา เรื่องบ้านๆ) — ไม่ใช่แม่แบบกว้างของหัวข้อ"""
-    from core import problem_lens
+    from core import intent, problem_lens
     from core.kernel_voice import everyday_key
-    return bool(everyday_key(text) or problem_lens.find(text, "th" if re.search(r"[฀-๿]", str(text)) else "en"))
+    return bool(intent.detect(text) == "worry_other" or everyday_key(text) or problem_lens.find(text, "th" if re.search(r"[฀-๿]", str(text)) else "en"))
 
 
 def _unsure(reply, a, asked=False):

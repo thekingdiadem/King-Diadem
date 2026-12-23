@@ -80,6 +80,13 @@ _CURTAIN = _rx(r"(?:ม่าน|เงา)(?:สี)?(?:ดำ|มืด)?[^\n]
 
 _CURTAIN_OK = _rx(r"ห้องนอน|แดด|หน้าต่าง|อายแชโดว์|\b(?:window|bedroom|eye\s?shadow|blackout|hook)\b")
 
+# ── คนใกล้ตัวทำร้ายตัวเองไปแล้ว: "แฟนผูกคอตาย ทำไงดี" เคยได้คำปลอบเรื่องความสูญเสีย ทั้งที่อาจเพิ่งเจอและยังช่วยทัน ──────
+_WHO = r"(?:แม่|พ่อ|ยาย|ตา(?!ม|ย)|ย่า|ปู่|ลูก|หลาน|แฟน|ผัว|สามี|เมีย|ภรรยา|พี่|น้อง|เพื่อน|เขา(?!ใจ)|คน(?:ข้าง|ใน|ที่|แถว|งาน)|มีคน|รูมเมท|ลูกน้อง|หัวหน้า|นักเรียน)"
+_DID = _rx(_WHO + r"(?:(?!จะ|อยาก|คิด|ขู่|บอก|เคย|กลัว|เกือบ|ห้าม|ไม่)[^\n]){0,18}?(?:ผูกคอ|แขวนคอ|(?:กระ)?โดด(?:ตึก|สะพาน|ระเบียง|ลงมาจาก)|กินยาตาย|กินยาฆ่าตัว|ฆ่าตัวตาย|ยิงตัว(?:เอง|ตาย))",
+           r"\b(?:my\s+(?:\w+\s+)?\w+|(?:he|she|someone|somebody|roommate|neighbou?r))\s+(?:just\s+|has\s+|have\s+)?(?:hanged|hung|shot)\s+(?:himself|herself|themselves|themself)\b|\b(?:my\s+(?:\w+\s+)?\w+|he|she|someone|somebody|neighbou?r)\s+(?:just\s+|has\s+)?jumped\s+(?:off|from)\s+(?:the|a|our|his|her)\s+(?:building|bridge|roof|balcony)\b")
+_DID_PAST = _rx(r"(?:เมื่อ|หลาย|กี่|\d+|หนึ่ง|สอง|สาม)\s?(?:ปี|เดือน|อาทิตย์|สัปดาห์)|(?:ปี|เดือน|อาทิตย์)(?:ก่อน|ที่แล้ว|ที่ผ่าน)|ตอน(?:ที่)?\S{0,8}(?:ขวบ|เด็ก|อายุ|เรียน)|สมัย|งานศพ|เผา(?:ไป)?แล้ว|เสียไป|จากไป|ครบรอบ|ตั้งแต่|คิดถึง|ข่าว|ในเกม|เล่นเกม|หนัง|ละคร|ซีรี|นิยาย|"
+                r"\b(?:years?|months?|weeks?|when\s+i\s+was|funeral|passed|anniversary|since|last|news|game|movie|film|novel|series|ago|bungee)\b")
+
 
 def _near(a: re.Pattern, b: re.Pattern, t: str, gap: int = 40) -> bool:
     spots = [m.span() for m in b.finditer(t)]
@@ -115,6 +122,8 @@ def find(text) -> dict | None:
         return {"kind": "threat", "sign": "driver"}
     if _FUN.search(t) or _TEACH.search(t):
         return None
+    if _DID.search(t) and not _DID_PAST.search(t):
+        return {"kind": "medical", "sign": "attempt"}
     if _near(_RITE, _MINE, t) and not _GIVES.search(t) and not _OTHER_DEAD.search(t):
         return {"kind": "self", "sign": "own_rites"}
     if _WHO_FINDS.search(t) and _ALONE.search(t) and not _LOCKOUT.search(t):
@@ -138,6 +147,7 @@ def find(text) -> dict | None:
 #   pit      cdc.gov/niosh (เอกสาร 86-110)             ผู้เสียชีวิตในที่อับอากาศเกินครึ่งคือคนที่ลงไปช่วย
 #   hot_car  nhtsa.gov/heatstroke                      โทรฉุกเฉินและพาเด็กออกให้เร็วที่สุด แล้วทำให้เย็นลงเร็ว
 #   eye      nhs.uk/conditions/detached-retina-retinal-detachment
+#   attempt  medlineplus.gov/ency/article/000029.htm   โทรฉุกเฉิน ไม่ขยับคนที่ตกจากที่สูงนอกจากตรงนั้นอันตราย
 SAY = {
     "th": {
         "tooth": ("ฟันแท้ที่หลุดทั้งซี่ยังมีโอกาสใส่กลับได้ถ้ารีบ: ตอนนี้ฟันอยู่ที่ไหน และเลือดหยุดไหม",
@@ -156,6 +166,8 @@ SAY = {
                     "โทรฉุกเฉินทันที พร้อมกับหาทางเปิดรถให้เร็วที่สุด · เปิดไม่ได้และข้างในร้องอ่อน ซึม หรือไม่ตอบ ให้ทุบกระจกบานที่ไกลจากเขา ไม่ต้องรอช่าง · ออกมาแล้วพาเข้าร่ม คลายเสื้อผ้า เช็ดหรือรดด้วยน้ำเย็นให้เย็นลงเร็ว"),
         "eye": ("ม่านหรือเงาดำที่เลื่อนมาบังตา แม้ไม่เจ็บ รอให้หายเองไม่ได้: เริ่มเมื่อไร และมีหน้าเบี้ยวหรือแขนอ่อนแรงด้วยไหม",
                 "ไปห้องฉุกเฉินหรือโรงพยาบาลตาวันนี้ อย่ารอดูข้ามคืน และให้คนอื่นพาไป"),
+        "attempt": ("เรื่องนี้หนักมาก ขอถามก่อนเลย: เพิ่งเกิดตอนนี้ใช่ไหม และเขายังหายใจอยู่ไหม",
+                    "ถ้าเพิ่งเกิด อย่าเพิ่งสรุปเองว่าสายไป โทรแล้วเปิดลำโพงไว้ เจ้าหน้าที่จะบอกทีละขั้นว่าช่วยยังไง · ตกจากที่สูง อย่าขยับตัวเขาถ้าตรงนั้นไม่อันตราย · ถ้าผ่านไปแล้ว เสียใจด้วยจริงๆ เล่าให้ฟังได้ ไม่ต้องแบกคนเดียว"),
         "watched": ("ถ้ามีคนอ่านจออยู่ ตอบแค่ ใช่ หรือ ไม่ใช่ ได้เลย: ตอนนี้คุณไม่ปลอดภัยใช่ไหม",
                     "ลบแชทนี้เมื่อจบ อย่าเพิ่งเผชิญหน้า หาจังหวะไปอยู่ใกล้คนอื่น เช่น บอกว่าไปทิ้งขยะหรือซื้อของ"),
         "driver": ("ขอเช็กก่อน เพราะรถที่ออกนอกระบบแบบนี้ไม่ปลอดภัย: ตอนนี้รถอยู่ตรงไหน ประตูเปิดเองได้ไหม",
@@ -178,6 +190,8 @@ SAY = {
                     "Call emergency services at once while you get the car open. If it won't open and whoever is inside is distressed or not responding, break the window farthest from them, don't wait for a locksmith. Then shade, loosen clothes, and cool them fast with cool water."),
         "eye": ("A curtain or shadow across an eye can't wait, even without pain: when did it start, and is there any face droop or weak arm?",
                 "Go to an ER or eye hospital today. Don't wait overnight, and have someone else take you."),
+        "attempt": ("This is so heavy, and I need to ask first: did it just happen, and are they breathing?",
+                    "If it just happened, don't decide it's too late. Call, put it on speaker, and they'll tell you how to help step by step. After a fall, don't move them unless that spot is dangerous. If it's already over, I'm so sorry. You can tell me about it, you don't have to carry it alone."),
         "watched": ("If someone is reading your screen, just answer yes or no: are you unsafe right now?",
                     "Delete this chat when you're done. Don't confront them. Find a reason to be near other people, like taking out the rubbish or going to the shop."),
         "driver": ("Let me check first, because a ride that's gone off the app isn't safe: where are you now, and does your door open?",
@@ -185,5 +199,5 @@ SAY = {
     },
 }
 NOTE = {"tooth": "ฟันแท้หลุดทั้งซี่", "cut_off": "อวัยวะขาด", "cold": "ตัวเย็นเกินขั้นรุนแรง (หยุดสั่นหรือถอดเสื้อ)", "gas": "ก๊าซพิษจากการเผาไหม้ในที่ปิด", "sugar": "น้ำตาลต่ำ", "pit": "หมดสติในที่อับอากาศ ห้ามใครลงตาม", "hot_car": "เด็กหรือสัตว์ติดในรถร้อน", "eye": "จอตาหลุดหรือหลอดเลือดตาอุดตัน",
-        "watched": "มีคนอ่านจออยู่ข้างๆ ให้ถามแบบตอบใช่หรือไม่ใช่ และอย่าใช้คำที่ทำให้คนข้างๆ รู้", "bar_door": "ต้องกั้นประตูจากใครบางคนตอนนี้", "driver": "อยู่ในรถที่คนขับพาออกนอกระบบ",
+        "attempt": "คนใกล้ตัวเขาเพิ่งทำร้ายตัวเอง อาจยังช่วยทัน ถามก่อนว่าเพิ่งเกิดไหม อย่าเพิ่งปลอบเรื่องความสูญเสีย", "watched": "มีคนอ่านจออยู่ข้างๆ ให้ถามแบบตอบใช่หรือไม่ใช่ และอย่าใช้คำที่ทำให้คนข้างๆ รู้", "bar_door": "ต้องกั้นประตูจากใครบางคนตอนนี้", "driver": "อยู่ในรถที่คนขับพาออกนอกระบบ",
         "own_rites": "จัดการงานศพหรือเอกสารหลังตายของตัวเอง", "found": "คิดว่าใครจะมาเจอเขาและเมื่อไร", "reunion": "พูดว่าจะได้เจอคนที่ตายไปแล้วเร็วๆ นี้", "stop_care": "ตั้งใจหยุดการรักษาที่ใช้ต่อชีวิต", "lone_edge": "ถามหาที่ริมน้ำหรือที่สูงตอนดึกที่ไม่มีคนเฝ้า"}
