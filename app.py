@@ -311,23 +311,27 @@ async def _lifespan(_app):
     # แต่ไม่เริ่มทันที: รอจนไม่มีใครถามอยู่ก่อน ไม่ให้งานนี้แย่งแรงเครื่องกับคนแรกที่ถามหลัง deploy
     import threading as _th
     _th.Thread(target=_prewarm_live_map, name="prewarm-map", daemon=True).start()
+    _th.Thread(target=_prewarm_rules, name="prewarm-rules", daemon=True).start()
     yield
 
 
 def _prewarm_live_map():
-    try:
-        # กฎอ่านข้อความคอมไพล์ตอนใช้ครั้งแรก — ให้คนแรกหลัง deploy ที่พิมพ์ยาวไม่ต้องรอแทนทุกคน
-        _fair.wait_quiet(3, 60)
-        from core.kernel_voice import warm as _warm_rules
-        _warm_rules()
-    except Exception as e:
-        print(f"⚠ prewarm rules: {type(e).__name__}")
     try:
         # ว่างติดกัน 60 วินาทีค่อยนับ · คนเข้าไม่ขาดก็รอไม่เกิน 15 นาที
         _fair.wait_quiet(60, 900)
         _build_live_map()
     except Exception as e:
         print(f"⚠ prewarm system_map: {type(e).__name__}")
+
+
+def _prewarm_rules():
+    try:
+        # กฎอ่านข้อความคอมไพล์ตอนใช้ครั้งแรก — ให้คนแรกหลัง deploy ที่พิมพ์ยาวไม่ต้องรอแทนทุกคน
+        _fair.wait_quiet(3, 60)
+        from core.kernel_voice import warm
+        warm()
+    except Exception as e:
+        print(f"⚠ prewarm rules: {type(e).__name__}")
 
 # /docs /redoc /openapi.json ปิด — เดิมเปิดสาธารณะ ลิสต์ทุก endpoint ให้คนไล่หาช่องโหว่ (ไม่มีหน้าไหนใช้)
 app = FastAPI(title="KING DIADEM OS", docs_url=None, redoc_url=None, openapi_url=None, lifespan=_lifespan)

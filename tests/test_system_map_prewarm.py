@@ -66,3 +66,13 @@ function fetch(u){ asked.push(u); return Promise.resolve({ok: true, json: functi
     first, then = out.stdout.strip().splitlines()
     assert first == "/static/system_map.json false /static/system_map.json"
     assert then == "/static/system_map.json /api/system_map true false /api/system_map"       # ขอครั้งเดียวแม้กดซ้ำ
+
+
+def test_rules_are_warmed_when_nobody_is_asking():
+    """regex ของกฎคอมไพล์ตอนใช้ครั้งแรก ข้อความยาวแรกหลัง deploy จึงเคยช้ากว่าปกติ — อุ่นไว้ในเธรดแยก หลังว่างแล้ว"""
+    life = SRC[SRC.index("async def _lifespan("):SRC.index("def _prewarm_live_map(")]
+    assert "_prewarm_rules" in life and life.index("_prewarm_rules") < life.index("yield")
+    pw = SRC[SRC.index("def _prewarm_rules("):][:500]
+    assert pw.index("wait_quiet(") < pw.index("warm()") and "except Exception" in pw
+    from core.kernel_voice import warm
+    assert warm() is None
