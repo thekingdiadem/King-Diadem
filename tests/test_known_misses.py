@@ -14,7 +14,8 @@ from core.progress import risk_note
     ("ให้ช่างแอร์ที่เรียกมาเองเข้าบ้านตอนเราไม่อยู่ดีไหม", "let_in_worker"), ("should i log in to facebook less often", "less_of"),
     ("ปล่อยให้ลูกเดินไปโรงเรียนเองดีไหม", "kid_alone"), ("เก็บเงินสดไว้ในบ้านดีไหม", "cash_home"), ("จ้างคนเขียนแผนธุรกิจดีไหม", "hire"),
     ("แจ้งเจ้าของบ้านเรื่องท่อรั่วเลยดีไหม", "notify"), ("should i text the recruiter again", "nudge"), ("should i take the bus instead of driving", "try_week"),
-    ("แบ่งมรดกให้ลูกตอนยังมีชีวิตอยู่ดีไหม", "early_estate"), ("ให้แม่ยืมรถไปหาหมอดีไหม", "lend_thing")])
+    ("แบ่งมรดกให้ลูกตอนยังมีชีวิตอยู่ดีไหม", "early_estate"), ("ให้แม่ยืมรถไปหาหมอดีไหม", "lend_thing"),
+    ("ถอนเงินกองทุนมาโปะบ้านดีไหม", "move_money"), ("should i use my savings to pay off my car", "move_money")])
 def test_the_answer_is_about_what_was_asked(text, key):
     assert ds.kind(text) == key
     out = compose(text)

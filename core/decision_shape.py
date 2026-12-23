@@ -254,7 +254,7 @@ SURE = frozenset({"handover", "check_first", "check_family", "online_money", "il
                   "counter_offer", "entrust", "payoff", "rent_out", "job_offer", "ab_time",
                   "fx", "job_lure", "used_safety", "quit_for_family", "call_off", "bail_out", "lend_thing", "id_lend", "elder_join", "hobby", "return_item", "physical", "change_major", "payback", "gig", "privacy", "use_reserve", "favor", "subscribe", "credit_card", "take_along"})
 # เจาะจงกว่ารูปแบบกลางของ two_sides_cards.SHAPES แต่ยังต้องบอกว่าไม่มีข้อมูลเฉพาะเรื่อง
-SPECIFIC = frozenset({"kid_device", "kid_quits", "friends", "intervene", "let_in_worker", "cheap_trip", "prepay", "own_app", "less_of", "leave_key", "kid_alone", "notify", "nudge", "try_week", "hire", "cash_home"})
+SPECIFIC = frozenset({"kid_device", "kid_quits", "friends", "intervene", "let_in_worker", "cheap_trip", "prepay", "own_app", "less_of", "move_money", "leave_key", "kid_alone", "notify", "nudge", "try_week", "hire", "cash_home"})
 # รูปแบบที่กว้าง: จุดที่มองข้ามกับก้าวแรกใช้ของ "เรื่อง" นั้น (decision_facts.AREAS) คำถามคนละเรื่องจะได้ไม่ได้ข้อความเดียวกัน
 BROAD = frozenset({"other", "worth_it", "with_person", "begin", "accept", "own", "let", "switch", "stop_doing", "continue", "go_do", "habit", "ab_other", "ab_now_wait", "ab_work_change", "move", "ask_for"})
 # ข้อเท็จจริงที่ชนะการ์ดรายเรื่อง: ผิดกฎหมาย ใช้เงินคนอื่น แอบทำ ทุ่มหมดตัว
