@@ -782,5 +782,19 @@ window.KD_I18N_BASE = {
     'บอกโค้ดที่อยากได้ เช่น สคริปต์ Python รวมไฟล์ Excel หลายไฟล์เป็นไฟล์เดียว': ['Describe the code you want, e.g. a Python script that merges several Excel files into one', '欲しいコードを書いてください 例：複数のExcelファイルを1つにまとめるPythonスクリプト'],
     'เขียนโค้ดต้องเข้าสู่ระบบก่อนนะคะ': ['Please sign in to write code', 'コードを書くにはログインしてください'],
     'กำลังเขียนโค้ด…': ['Writing code…', 'コードを作成中…'],
-    'คัดลอกโค้ด': ['Copy code', 'コードをコピー']
+    'คัดลอกโค้ด': ['Copy code', 'コードをコピー'],
+    /* มีคนรับไหม (static/pickup.js) */
+    'มีคนรับไหม': ['Did someone answer?', '電話はつながりましたか？'],
+    'มีคนรับ': ['Yes', 'つながった'],
+    'ไม่มีคนรับ': ['No answer', '出なかった'],
+    'ดีแล้ว ถ้าอยากคุยอีก เราอยู่ตรงนี้': ['Good. If you want to talk again, we are here.', 'よかったです。また話したくなったら、ここにいます。'],
+    'สายอาจไม่ว่าง ลองสายนี้ต่อได้เลย': ['The line may be busy. Try this one next.', '混み合っているのかもしれません。次はこちらへどうぞ。'],
+    'สายอาจไม่ว่าง โทรซ้ำได้เลย ระหว่างนี้ไปอยู่ใกล้คนที่ไว้ใจได้': ['The line may be busy. You can call again, and stay near someone you trust.', '混み合っているのかもしれません。もう一度かけて大丈夫です。その間、信頼できる人のそばにいてください。'],
+    'ถ้ารอไม่ได้ ให้คนอื่นขับพาไปห้องฉุกเฉินที่ใกล้ที่สุด': ['If you cannot wait, have someone else drive to the nearest emergency room.', '待てないときは、ほかの人の運転で最寄りの救急外来へ向かってください。'],
+    'โทร {n} ซ้ำ': ['Call {n} again', '{n} にもう一度かける'],
+    'ส่งข้อความหา {n}': ['Text {n}', '{n} にSMSを送る'],
+    'อันตรายตอนนี้ โทร {n}': ['In danger now? Call {n}', '今すぐ危険なら {n} へ'],
+    'ตำรวจ ช่วยประสานรถพยาบาล': ['Police, can help get an ambulance', '警察（救急車の手配を手伝えます）'],
+    'ศูนย์ช่วยเหลือสังคม 24 ชม.': ['Social help, 24 hours (Thailand)', '社会支援センター 24時間（タイ）'],
+    'สะมาริตันส์ รับฟังใจ 12:00–22:00 น.': ['Samaritans of Thailand, 12:00–22:00', 'タイ・サマリタンズ 12:00〜22:00（タイ時間）']
 };

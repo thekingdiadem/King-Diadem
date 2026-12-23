@@ -938,5 +938,18 @@
 "บอกโค้ดที่อยากได้ เช่น สคริปต์ Python รวมไฟล์ Excel หลายไฟล์เป็นไฟล์เดียว":"Mô tả đoạn code bạn muốn, ví dụ: script Python gộp nhiều file Excel thành một file",
 "เขียนโค้ดต้องเข้าสู่ระบบก่อนนะคะ":"Vui lòng đăng nhập để viết code",
 "กำลังเขียนโค้ด…":"Đang viết code…",
-"คัดลอกโค้ด":"Sao chép code"
+"คัดลอกโค้ด":"Sao chép code",
+"มีคนรับไหม": "Có ai nghe máy không?",
+"มีคนรับ": "Có",
+"ไม่มีคนรับ": "Không ai nghe",
+"ดีแล้ว ถ้าอยากคุยอีก เราอยู่ตรงนี้": "Tốt rồi. Nếu muốn nói chuyện tiếp, chúng tôi vẫn ở đây.",
+"สายอาจไม่ว่าง ลองสายนี้ต่อได้เลย": "Có thể đường dây đang bận. Hãy gọi tiếp số này.",
+"สายอาจไม่ว่าง โทรซ้ำได้เลย ระหว่างนี้ไปอยู่ใกล้คนที่ไว้ใจได้": "Có thể đường dây đang bận. Bạn cứ gọi lại, và trong lúc đó hãy ở gần người bạn tin tưởng.",
+"ถ้ารอไม่ได้ ให้คนอื่นขับพาไปห้องฉุกเฉินที่ใกล้ที่สุด": "Nếu không thể chờ, hãy nhờ người khác lái xe đến phòng cấp cứu gần nhất.",
+"โทร {n} ซ้ำ": "Gọi lại {n}",
+"ส่งข้อความหา {n}": "Nhắn tin cho {n}",
+"อันตรายตอนนี้ โทร {n}": "Đang nguy hiểm? Gọi {n}",
+"ตำรวจ ช่วยประสานรถพยาบาล": "Cảnh sát, có thể giúp gọi xe cấp cứu",
+"ศูนย์ช่วยเหลือสังคม 24 ชม.": "Trung tâm hỗ trợ xã hội, 24 giờ (Thái Lan)",
+"สะมาริตันส์ รับฟังใจ 12:00–22:00 น.": "Samaritans Thái Lan, 12:00–22:00 (giờ Thái Lan)"
 };

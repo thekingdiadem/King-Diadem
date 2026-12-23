@@ -40,6 +40,8 @@ REGISTRY: dict[str, list[Line]] = {
         Line("1784", "ปภ. สายด่วนนิรภัย", "Disaster prevention & mitigation", "emergency", "disaster.go.th"),
         Line("1155", "ตำรวจท่องเที่ยว (พูดอังกฤษได้)", "Tourist police (English)", "emergency", "tourist.police.go.th"),
         Line(MENTAL_TH, "สุขภาพจิต 24 ชม. (กรมสุขภาพจิต)", "Mental health, 24h", "mental", "dmh.go.th"),
+        # สายสำรองเมื่อ 1323 ไม่มีคนรับ (static/pickup.js) · เบอร์และเวลาอ่านจากหน้าติดต่อของสะมาริตันส์เอง 23 ธ.ค. 2569 · ภาษาอังกฤษกด 2
+        Line("02-113-6789", "สะมาริตันส์แห่งประเทศไทย ทุกวัน 12:00–22:00 น.", "Samaritans of Thailand, daily 12:00–22:00", "mental", "https://www.samaritansthai.com/contactus/"),
         Line("1300", "ศูนย์ช่วยเหลือสังคม พม. 24 ชม.", "Social assistance, 24h", "social", "m-society.go.th"),
         Line("1479", "สายด่วนคนพิการ", "Disability helpline", "social", "dep.go.th"),
         Line("1387", "สายด่วนเด็ก (Childline)", "Childline", "child", "childlinethailand.org"),

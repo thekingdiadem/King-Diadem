@@ -13,7 +13,7 @@
 var CACHE = 'kd-v21';   // v21: ไอคอนวงกลม K บนฟ้าจริงโอไรออน (Hipparcos + Tycho-2) — ล้างไอคอนเก่าที่เครื่องจำไว้ ·   // v20: ไอคอน K ไร้กรอบ (เสี้ยววงโคจร) — ล้างไอคอนเก่าที่เครื่องจำไว้ ·   // v19: app.js/app.css มี ?v= ตามเนื้อไฟล์ — แคชออฟไลน์ต้องรับลิงก์แบบนี้ด้วย ·   // v18: ไอคอนคอนทราสต์สูงขึ้น ·   // v17: ไอคอนชุดเนบิวลา ·   // v16: ไอคอน K ทองแสงสองดวง — ล้างไอคอนเก่าที่เครื่องจำไว้ ·   // v15: ไอคอนแอปเป็นตรามินิมอล ·   // v9: ล้างแคชทั้งหมดหลังอัปเดตใหญ่ (ฟ้าจริง Gaia · ระบบสุริยะ · ระบบดูแลตัวเอง) — เครื่องที่ติดตั้งแอปไว้ได้ไฟล์ใหม่ทันที (v8: ตรามงกุฎรุ่นเวกเตอร์)
 //   // v6: หน้าแรกแยกเป็น index.html + app.css + app.js   // v5: โลโก้มงกุฎใหม่ — เครื่องที่ติดตั้งแอปไว้จะได้ไอคอนใหม่
 var OFFLINE = '/static/offline.html';
-var PRECACHE = ['/', OFFLINE, '/static/manifest.json', '/static/icons/icon-192.png', '/static/icons/favicon-48.png', '/static/i18n.js', '/static/app.css', '/static/app.js'];
+var PRECACHE = ['/', OFFLINE, '/static/manifest.json', '/static/icons/icon-192.png', '/static/icons/favicon-48.png', '/static/i18n.js', '/static/app.css', '/static/app.js', '/static/pickup.js'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(
