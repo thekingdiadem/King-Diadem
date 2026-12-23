@@ -29,6 +29,7 @@ button.lbl:hover,button.lbl:focus-visible{background:rgba(216,184,120,.12);outli
 .card.done .btns{display:none}
 #empty,#err{color:var(--dim);padding:24px 0;text-align:center}
 #err{color:var(--red)}
+#sum-error{color:var(--red);margin:8px 0}
 .keys{color:var(--dim);font-size:.8rem;margin-top:24px}
 kbd{border:1px solid var(--line);border-radius:4px;padding:0 5px;font:inherit;font-size:.8rem}
 </style>
@@ -45,6 +46,7 @@ kbd{border:1px solid var(--line);border-radius:4px;padding:0 5px;font:inherit;fo
   <a class="btn" id="export" href="/api/admin/label-export">ส่งออก (.tsv)</a>
 </div>
 <section id="sum" hidden><h2>ระบบตอนนี้พลาดตรงไหน (จากที่ติดป้ายแล้ว)</h2><p id="sum-head"></p><ul id="sum-miss"></ul></section>
+<p id="sum-error" role="alert" hidden></p>
 <div id="list"></div>
 <div id="empty" hidden>ไม่มีประโยครอติดป้ายแล้ว</div>
 <div id="err" hidden></div>
@@ -84,8 +86,13 @@ kbd{border:1px solid var(--line);border-radius:4px;padding:0 5px;font:inherit;fo
   function show(msg){ err.textContent = msg; err.hidden = !msg; }
 
   function loadSummary(){
-    fetch('/api/admin/label-summary', { credentials: 'same-origin' }).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
-      var box = document.getElementById('sum'); if(!j || !j.n){ box.hidden = true; return; }
+    var box = document.getElementById('sum'), error = document.getElementById('sum-error');
+    error.hidden = true; error.textContent = '';
+    fetch('/api/admin/label-summary', { credentials: 'same-origin' }).then(function(r){
+      if(!r.ok) throw new Error('โหลดสรุปไม่สำเร็จ');
+      return r.json();
+    }).then(function(j){
+      if(!j || !j.n){ box.hidden = true; return; }
       box.hidden = false;
       document.getElementById('sum-head').textContent = 'ติดป้ายแล้ว ' + j.n + ' ข้อ · พลาดเรื่องอันตราย ' + j.danger_missed.n + '/' + j.danger_missed.of +
         ' · เตือนเกิน ' + j.false_alarm.n + '/' + j.false_alarm.of;
@@ -95,7 +102,11 @@ kbd{border:1px solid var(--line);border-radius:4px;padding:0 5px;font:inherit;fo
         li.textContent = m.text + ' — ป้าย: ' + (NAMES[m.label] || m.label) + ' · ระบบเห็น: ' + (m.got.length ? m.got.map(function(g){ return NAMES[g] || g; }).join(', ') : 'ไม่เห็นอะไร');
         ul.appendChild(li);
       });
-    }).catch(function(){});
+    }).catch(function(){
+      box.hidden = true;
+      error.textContent = 'โหลดสรุปไม่สำเร็จ · กดโหลดใหม่เพื่อลองอีกครั้ง';
+      error.hidden = false;
+    });
   }
   loadSummary();
   function load(){
