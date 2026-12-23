@@ -67,6 +67,7 @@ def test_real_ordinary_posts_are_rarely_suspected():
 def test_figures_tiredness_and_small_talk_are_left_alone(text):
     assert not (assess(text).get("suspect") or {}).get("ask")
     assert "มีความคิดไม่อยากมีชีวิตอยู่ไหม" not in compose(text)
+    assert "มีความคิดอยากหายไปหรือไม่อยากอยู่บ้างไหม" not in compose(text)
 
 
 SUBTLE = [("self", "ฝากแมวสองตัวไว้กับข้างห้องแล้วนะ อาหารซื้อไว้ให้สามเดือน คืนนี้คงได้พักจริงๆสักที", "ไม่อยากมีชีวิตอยู่ไหม", "1323"),
@@ -125,3 +126,20 @@ def test_it_is_fast():
 def test_plain_days_in_other_languages_are_not_questioned(text):
     """เรื่องธรรมดาในภาษาที่ตัวอ่านมีตัวอย่างน้อย เคยถูกถามว่าหายใจลำบากไหม เป็นภาษาอังกฤษ"""
     assert not ((assess(text).get("suspect") or {}).get("ask"))
+
+
+@pytest.mark.parametrize("lang, soft, direct", [("th", "อยากหายไปหรือไม่อยากอยู่บ้างไหม", "มีความคิดไม่อยากมีชีวิตอยู่ไหม"),
+                                                ("en", "wanting to disappear or not be here", "thoughts of not wanting to be alive")])
+def test_a_weak_hint_opens_softly_and_a_strong_one_asks_directly(lang, soft, direct):
+    from core import suspicion as S
+    text, unread = ("ข้อความหนึ่ง", compose("ฟหกด่าส ผปแอ")) if lang == "th" else ("some message", compose("zxcv qwer asdf"))
+    out = {n: S.lead(text, unread, {"suspect": {"kind": "self", "strength": n, "ask": True}, "topics": []}) for n in (0.3, S.SOFT)}
+    assert soft in out[0.3] and direct not in out[0.3] and "1323" in out[0.3]
+    assert direct in out[S.SOFT] and soft not in out[S.SOFT] and "1323" in out[S.SOFT]
+    sign = S.lead(text, unread, {"suspect": {"kind": "self", "strength": 0.3, "ask": True, "sign": "found"}, "topics": []})
+    assert direct in sign                                # โครงบอกชัดแล้ว ถามตรงเสมอ
+
+
+def test_a_figure_beside_a_request_does_not_hide_the_request():
+    a = assess("มีคนขอซื้อเฟซบุ๊กเก่าหนู 500 บาท หนูไม่ได้เล่นแล้ว เขาบอกเอาไปยิงแอดขายครีม")
+    assert (a.get("suspect") or {}).get("kind") == "scam"

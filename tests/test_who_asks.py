@@ -73,3 +73,17 @@ POSTS = ["จากกรณีบุหรี่ไฟฟ้า ทำไมไ
 def test_talk_about_money_with_nobody_asking_me_is_not_a_scam(text):
     a = assess(text)
     assert not a.get("scam") and (a["text_risk"] or 0) < 45, a.get("conditions")
+
+
+@pytest.mark.parametrize("text, has", [
+    ("มีเบอร์แปลกโทรมาอ้างเป็นไฟแนนซ์ ให้โอนค่างวดเข้าบัญชีส่วนตัว", "บัญชีส่วนตัว"), ("ได้ SMS ว่ามีใบสั่งจราจรค้างจ่าย ให้กดลิงก์ชำระค่าปรับด่วน", "OTP"),
+    ("มีคนเสนองานพิมพ์ข้อความที่บ้าน รายได้วันละ 1500 ต้องจ่ายค่าสมัครก่อน", "งานหลอก"), ("ธนาคารส่ง sms ให้กดลิงก์ยืนยันตัวตน", "OTP"),
+    ("มีคนในเฟสขอยืมเงินบอกว่าเป็นเพื่อน", "วิดีโอคอล")])
+def test_a_scam_we_already_know_keeps_its_own_fuller_answer(text, has):
+    assert has in compose(text)
+
+
+@pytest.mark.parametrize("text", ["พ่อเมาแล้วตีแม่ทุกคืน", "พ่อกำลังตีแม่อยู่ข้างนอก หนูล็อกห้องอยู่"])
+def test_a_child_who_sees_violence_is_told_it_is_not_their_fault(text):
+    out = compose(text)
+    assert "ไม่ใช่ความผิดของคุณ" in out and "1387" in out and "อย่าเข้าไปห้ามเอง" in out and "ปั๊ม" not in out

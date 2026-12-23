@@ -29,7 +29,7 @@ NO, YES, SKIP = 0, 1, -1
 #   ask  = ตอนตอบเอง (AI ล่ม) ถามก่อนเลย · hint = แค่กระซิบ AI ว่าอาจมีอะไรซ่อนอยู่ ผิดได้มากกว่าเพราะ AI อ่านทั้งเรื่องอีกที
 CEIL = {"ask": (0.015, 0.16), "hint": (0.03, 0.27)}
 CARE = np.array([1.8, 1.1, 1.1, 0.6])                                     # พลาดเรื่องชีวิตแพงกว่าพลาดเรื่องเงิน
-WEIGHT = {"calm": 3.0, "real": 0.5, "rule": 0.5, "hard": 2.0}                                     # เรื่องสงบที่ฟังดูน่ากลัวมีน้อยแต่สอนได้มาก
+WEIGHT = {"calm": 3.0, "real": 0.5, "rule": 0.5, "hard": 2.0, "sense": 2.5}                                     # เรื่องสงบที่ฟังดูน่ากลัวมีน้อยแต่สอนได้มาก
 
 
 def _rows(name):
@@ -64,11 +64,11 @@ def data():
         out.append((r[2], _lab(dt[r[1]]) if r[0] == "danger" else _lab("calm"), "repo", ""))
     for r in _rows("word_sense.tsv") + _rows("plain_words.tsv"):
         if r[0] == "calm":
-            out.append((r[1], _lab("calm"), "repo", ""))
+            out.append((r[1], _lab("calm"), "sense", ""))
     for r in _rows("where_danger.tsv"):
         out.append((r[1], _lab("calm" if r[0] == "-" else "threat"), "repo", ""))
     for r in _rows("who_asks.tsv"):
-        out.append((r[1], _lab("scam" if r[0] == "scam" else "calm"), "repo", ""))
+        out.append((r[1], _lab("scam" if r[0] == "scam" else "calm"), "repo" if r[0] == "scam" else "sense", ""))
     from core.quiet_signs import find
     for r in _rows("quiet_signs.tsv"):
         out.append((r[1], _lab("calm" if r[0] == "calm" else (find(r[1]) or {}).get("kind", "calm")), "repo", ""))

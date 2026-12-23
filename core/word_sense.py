@@ -115,12 +115,18 @@ _NO_BUG = _rx(r"^(?![^\n]*(?:กิ้งกือ|หนูบ้าน|หน�
 _TASTE = r"(?:ขม(?!ขื่น)|เค็ม|เผ็ด|เปรี้ยว|จืด|ฝาด|ไม่อร่อย|รส(?:ชาติ)?(?:แย่|ห่วย))"
 _SICK_AFTER = _rx(_BODY.pattern + r"|สงสัย|กลัว|แอบใส่|วางยา|ง่วง|เวียน|มึน|อาเจียน|ปวดท้อง|ท้องเสีย|แสบ(?:คอ|ท้อง)|หลังกิน|\b(?:dizzy|sick|vomit\w*|drugged|spiked|someone\s+put|stomach|burning)\b")
 
+_WAR_REAL = _rx(_SCENE.pattern + r"|เครื่องบิน|โดรน|ทหาร|ไซเรน|ชายแดน|สู้รบ|ที่หลบภัย|เลือด|ยิงกัน|\b(?:troops?|soldiers?|army|shell(?:s|ing|ed)|rockets?|missiles?|drones?|sirens?|bombs|bombed|gun(?:s|fire|shots?)?|border|refugees?|journalist|deployed|shots?|living\s+in|live\s+in|stuck\s+in|town|city|village|country|region|street|neighbou?rhood|hometown)\b")
+
 _TABLE = tuple((re.compile(a, _I), b, c) for a, b, c in (
     (r"ยิง(?=(?:ซอง|เป้า|ลูกโป่ง|ตุ๊กตา|กระป๋อง|หนังสติ๊ก|ปืนจุก|ปืนอัดลม))", "เล่น", _BLOODY),          # ซุ้มเกมงานวัด
     (r"(?:(?<!โรง)หนัง|ซีรี[สย]์|ละคร)(?=[^\n]{0,24}?(?:เปิดเรื่อง|เรื่องนี้|ตอนจบ|ตอนแรก|พระเอก|นางเอก|ภาคแรก|ภาคสอง))[^\n]{0,24}?ยิงกัน", "หนังบู๊", _rx(r"ตอนนี้|เมื่อกี้|หน้าบ้าน|ข้างนอก|ได้ยินเสียง|เลือด|หมอบ|ช่วยด้วย")),
     (r"ตีว(?=เอง)", "ตัว", None),                                   # พิมพ์ผิดของ "ตัวเอง" — "โดนตีวเอง" ไม่ใช่โดนตี
     # น้ำ ลม แผ่นดินไหว ระเบิด ที่เกาะกับความรู้สึก งาน หรือยอดขาย
     (r"(?:ออเดอร์|แชท|แชต|งาน|ข้อความ|ไลน์|อีเมล|อินบ็อกซ์|คำสั่งซื้อ|ลูกค้า|ความรัก|คำชม|รีวิว)\S{0,6}?(?:น้ำท่วม|ถล่ม(?:ทลาย)?|สึนามิ|ท่วมท้น|ท่วม)", "เยอะมาก", _SCENE),
+    # คนในที่ทำงานหรือในบ้าน "ทิ้งระเบิด" = งานด่วนหรือข่าวใหญ่ · ของหรือเรื่องที่ยุ่ง "เป็น war zone" = เละ (เมืองหรือถนนยังเป็นเรื่องจริง)
+    (r"(?:ลูกค้า|หัวหน้า|บอส|เจ้านาย|นาย|ครู|อาจารย์|แฟน|เพื่อน|เมีย|ผัว|พี่|น้อง|แม่|พ่อ|ฝ่าย\S{1,8}|ทีม\S{0,8}|เอเจนซี่?|เซลส?)\S{0,6}?(?:ทิ้ง|วาง|ปล่อย|หย่อน|โยน)ระเบิด(?!มือ|เพลิง|ขวด|จริง)", "คนนั้นให้งานด่วนมาก", _WAR_REAL),
+    (r"\b(?:client|customer|boss|manager|mom|mum|dad|sister|brother|friend|wife|husband|he|she|they)\s+(?:just\s+|really\s+)?(?:dropp(?:ed|ing)|drops?)\s+(?:a|this|that|the|another|such\s+a)\s+(?:huge\s+|total\s+)?(?:bomb(?:shell)?)\b", "they told us big news", _WAR_REAL),
+    (r"\b(?:is|are|was|were|like|into|feels?\s+like|looks?\s+like|looked\s+like|becom\w+|became|it'?s)\s+(?:just\s+|basically\s+|literally\s+|now\s+)?(?:a|an)\s+(?:\w+\s+)?war\s?zone\b", "is a mess", _WAR_REAL),
     (r"(?:เหมือน|อย่างกับ|ยังกะ|ราวกับ|ดั่ง)\S{0,4}(?:สึนามิ|แผ่นดินไหว|พายุ|ระเบิดลง|ไฟไหม้|น้ำท่วม|สงคราม)", "แรงมาก", _SCENE),
     (r"(?:แม่|เมีย|ภรรยา|แฟน|หัวหน้า|บอส|เจ้านาย|พ่อ|ครู|ป้า|พี่)\S{0,4}?(?:พายุ(?:เข้า|ลง)|ระเบิดลง|ไฟลุก|ลุกเป็นไฟ|ภูเขาไฟระเบิด)", "โมโห", _SCENE),
     (r"(?:ดู|อ่าน|เล่น)?(?:หนัง|ซีรี[สย]์|ละคร|นิยาย|เกม)(?:เรื่อง)?(?:ที่|ซึ่ง)มี(?:คน|โจร|ฆาตกร|คนร้าย)?(?:บุก|ไล่ฆ่า|ฆ่า|ยิง|ปล้น)\S{0,20}", "ดูเรื่องแต่ง", _rx(r"ตอนนี้|เมื่อกี้|บ้าน(?:เรา|หนู|ผม|ฉัน)|ช่วยด้วย|จริงๆ")),
@@ -258,7 +264,7 @@ def _made_up(t: str) -> str:
 _ANY = _rx(r"ตกน้ำ|จดหมายลา|หลับยาว|\b(?:seizure|epilepsy|cancer|heart|play|story|novel|script|screenplay|movie|comic|banging)\b|พิษ|ในฝัน|ส่ง(?:ถึง|ที่|เรา|หนู|ฉัน|ผม)|เข้าซอย|หาย(?:ตัว|หัว)?ไป|เม็ด|\b(?:poison|dream\w*|knocked|out\s+cold|blood|bleeding|headshot\w*|sniped)\b|ไหม้|บุก|ไล่ฆ่า|ปล้น|ประกายไฟ|ติดไฟ|ควัน|เผา|ไฟ(?:กำลัง)?(?:ลาม|ลุก)|\bsmoke\b|\bburning\b|ไฟลุก|เป็นไฟ|ไฟลาม|เพลิง|ท่วม|สึนามิ|แผ่นดินไหว|พายุ|ภูเขาไฟ|ไฟป่า|ระเบิด|ถล่ม|ตาย|หายใจ|วาย|ใจ(?:จะ|แทบ)|เป็นลม|ลมจับ|สลบ|ช็อ|น็อ|ชัก|จุก|สำลัก|ขาดใจ|ตบ|ต่อย|ทุบ|ตี|แทง|ยิง|จี้|เตะ|ฟาด|กระทืบ|ปล้น|ทำร้าย|เล่นงาน|ฆ่า|บีบคอ|แตก|"
            r"(?:โดน|ถูก)|หัก|หลุด|แอบถ่าย|"
            r"\b(?:fire|flood\w*|swamp\w*|bombard\w*|drown\w*|buried|blow\w*|explo\w*|storm|tsunami|avalanche|earthquake|hurricane|tornado|kill\w*|slay\w*|murder\w*|smash\w*|crush\w*|bomb\w*|dying|dead|died|deceased|attack|stroke|breathe?|choking|wheezing|stab\w*|poked|jabbed|slap|punch\w*|kick|beat\w*|destroy\w*|tortur\w*|"
-           r"shoot|shot|robb\w*|mugged|hit|slapped|run\s+over|peed)\b")
+           r"shoot|shot|robb\w*|mugged|hit|slapped|run\s+over|peed|war\s?zone)\b")
 
 
 @lru_cache(maxsize=256)

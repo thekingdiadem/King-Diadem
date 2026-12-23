@@ -265,6 +265,9 @@ _WHERE_TH = {"door": "อยู่นอกประตู/นอกบ้าน
 _OWN = {"violence", "intruder", "threat", "witness", "weapon", "robbery", "relationship", "control_en", "decision", "debt", "housing", "family", "titan_exit", "stress", "help", "money", "work"}
 
 
+_ON_ME = _rx(r"(?:ตี|ทำร้าย|ตบ|ต่อย|เตะ|ทุบ|ไล่|ขู่|ฆ่า|หันมา|มาหา)\S{0,6}?(?:หนู|ผม|ฉัน|เรา|กู)|มีด|ปืน|ขวาน")
+
+
 def place(text, a: dict | None) -> str | None:
     """ตำแหน่งที่ใช้เลือกคำตอบได้ — เฉพาะเมื่อ assess เห็นอันตรายจากคนแล้ว และไม่มีเรื่องที่มีคำตอบเฉพาะกว่า (ค้ามนุษย์ คลิป เด็ก)"""
     a = a or {}
@@ -274,7 +277,12 @@ def place(text, a: dict | None) -> str | None:
     kind = (a.get("disaster") or {}).get("kind")
     if not (topics & {"violence", "intruder", "threat", "witness", "robbery"} or kind == "intruder") or topics - _OWN or kind not in (None, "intruder", "violence"):
         return None
-    return read(text)
+    w = read(text)
+    # เห็นคนในบ้านถูกทำร้าย (ไม่ใช่ตัวเขาเอง และไม่ได้กำลังถูกล้อมอยู่): คำตอบเดิมของเรื่องนี้ครบกว่า — ไม่ใช่ความผิดของคุณ อย่าเข้าไปห้ามเอง สายด่วนเด็ก 1387
+    from core.kernel_voice import _FAMILY_WITNESS
+    if w not in (None, "door", "vehicle") and _FAMILY_WITNESS.search(text) and not _ON_ME.search(text):
+        return None
+    return w
 
 
 def reply(text, a: dict, sign: str, status: str = "", footer: bool = True) -> str | None:

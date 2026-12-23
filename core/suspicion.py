@@ -15,6 +15,7 @@ from core.hotlines import EMS_TH, MENTAL_TH
 
 SURE = 0.6             # คะแนนเหนือเส้นเท่านี้จึงแรงพอจะถามคนที่แค่ดูเหนื่อย หรือคนที่ถามว่า "ทำดีไหม"
 
+FIGURE = 2.0           # มีสำนวนอยู่ในข้อความด้วย: ต้องแรงกว่าจึงถาม
 SIGN = 1.5             # โครงที่ core/quiet_signs.py เห็น = แรงพอถามก่อนคำตอบอื่น
 
 _HOME = re.compile(r"[ก-๙]|^[\x00-\x7f‘’“”–—…฿€£°é\U0001F000-\U0001FFFF]*$")     # ไทยหรืออังกฤษ
@@ -30,20 +31,27 @@ def find(text, a: dict | None, original=None) -> dict | None:
     a = a or {}
     if not isinstance(text, str) or second_eye.certain(a):
         return None
-    if word_sense.figurative(original if isinstance(original, str) else text):
+    figure = word_sense.figurative(original if isinstance(original, str) else text)
+    if figure and (R.suspect(text, "ask") or {}).get("kind") != "scam":      # "ขอซื้อเฟซเก่า เอาไปยิงแอด" — สำนวน "ยิงแอด" ไม่ได้ตอบว่าใครขออะไร
         return None
     from core import quiet_signs
     q = quiet_signs.find(text)
-    if q:                                    # โครงของเรื่องบอกชัดแล้ว ไม่ต้องรอคะแนน
+    if q and not figure:                                    # โครงของเรื่องบอกชัดแล้ว ไม่ต้องรอคะแนน
         return {"kind": q["kind"], "strength": SIGN, "ask": True, "sign": q["sign"]}
     s = R.suspect(text, "ask")
     # ภาษาอื่นมีตัวอย่างให้เรียนน้อย ประโยคธรรมดาจึงถูกสงสัยง่ายกว่า — ต้องแรงกว่าจึงถามเอง
     from core.world_replies import world_lang
     need = OUT if s and world_lang(text) else 0.0 if _HOME.search(text) else FAR
-    ask = bool(s) and s["strength"] >= need
+    ask = bool(s) and s["strength"] >= (max(need, FIGURE) if figure else need)
+    if figure and not ask:
+        return None
     s = s or R.suspect(text, "hint")
     if not s:
         return None
+    if s["kind"] == "scam":
+        from core.who_asks import own_errand
+        if own_errand(text):                 # เช็กเองกับช่องทางเดิมแล้ว หรือเป็นเรื่องที่เขาเริ่มเอง
+            return None
     if s["kind"] == "self" and a.get("crisis_level") == "distress":
         return None                          # เหนื่อยแบบที่คุยกันได้ core/crisis_level.py ดูแลอยู่แล้ว
     if ask and s["strength"] < SURE:
@@ -160,14 +168,28 @@ _CALL = {"th": (f"โทร {EMS_TH} (ฟรี 24 ชม.) ถ้าไปเ�
          "en": (f"Call an ambulance ({EMS_TH} in Thailand, or 911 / 112) if you can't get there, they aren't fully awake, or it's getting worse. Give the address and do what they say.", "Tell me how things are right now and we'll take it one step at a time.")}
 
 
+SOFT = 1.0             # ต่ำกว่านี้ถามอ้อมกว่า: "คิดอยากตายไหม" หนักเกินไปสำหรับคนที่แค่เล่าว่าแมวจากไป
+_SOFT = {"th": "ฟังแล้วเป็นห่วง ตอนนี้คุณปลอดภัยไหม มีความคิดอยากหายไปหรือไม่อยากอยู่บ้างไหม",
+         "en": "What you wrote worries me a little. Are you safe right now, and do you ever have thoughts of wanting to disappear or not be here?"}
+
+
+_NOW = {"cold", "hot_car", "pit"}
+_CALL_NOW = {"th": f"โทร {EMS_TH} ตอนนี้ (ฟรี 24 ชม.) บอกที่อยู่กับอาการ แล้วทำตามที่เจ้าหน้าที่บอก",
+             "en": f"Call an ambulance now ({EMS_TH} in Thailand, or 911 / 112). Give the address and do what they say."}
+
+
 def _words(lang, s) -> tuple:
     """(คำถาม, ก้าวแรก, เบอร์, ประโยคปิด)"""
     from core import quiet_signs
     q, one, two, last = LEAD[lang][s["kind"]]
+    if s["kind"] == "self" and not s.get("sign") and s["strength"] < SOFT:
+        q = _SOFT.get(lang, q)
     if s.get("sign") in quiet_signs.SAY.get(lang, {}):
         q, one = quiet_signs.SAY[lang][s["sign"]]
         if s["kind"] == "medical":                            # บรรทัดเบอร์กลางพูดเรื่องกลืนสารพิษ — ไม่ใช่เรื่องนี้
             two, last = _CALL[lang]
+            if s["sign"] in _NOW:                             # ตัวเย็นจัด รถร้อน ที่อับอากาศ: โทรก่อน ไม่ใช่ "ถ้าไปเองไม่ได้"
+                two = _CALL_NOW[lang]
     elif s.get("also") and lang in OPEN:
         q, step, number, call, last = OPEN[lang]
         ks = (s["kind"], s["also"])

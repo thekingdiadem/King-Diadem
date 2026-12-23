@@ -47,6 +47,18 @@ def test_the_first_step_matches_the_injury():
     assert "ห้ามใครลงไป" in compose("ลุงลงไปในบ่อแล้วเงียบ น้ากำลังจะลงตาม")
 
 
+def test_first_steps_follow_the_checked_sources():
+    """คำที่แหล่งแพทย์ย้ำ และสิ่งที่ห้ามทำ (ที่มาอยู่เหนือ SAY ใน core/quiet_signs.py)"""
+    step = {k: v[1] for k, v in Q.SAY["th"].items()}
+    assert "อย่าให้ชิ้นที่ขาดโดนน้ำหรือน้ำแข็งตรงๆ" in step["cut_off"] and "วางทั้งถุงในน้ำผสมน้ำแข็ง" in step["cut_off"]
+    assert "ศีรษะ" in step["cold"] and "ไม่ถูแขนขา" in step["cold"] and "ไม่ประคบร้อน" in step["cold"] and "กอด" not in step["cold"]
+    assert step["hot_car"].startswith("โทรฉุกเฉินทันที") and step["hot_car"].index("เปิดรถ") < step["hot_car"].index("ทุบกระจก")
+    assert "ข้ามคืน" in step["eye"] and "ให้คนอื่นพาไป" in step["eye"]
+    assert f"โทร {NUMBER['medical']} ตอนนี้" in compose("เพื่อนบนดอยเลิกสั่นแล้ว ถอดเสื้อบอกร้อน")
+    en = {k: v[1] for k, v in Q.SAY["en"].items()}
+    assert "never touch water or ice" in en["cut_off"] and "don't rub" in en["cold"] and en["hot_car"].startswith("Call emergency")
+
+
 @pytest.mark.parametrize("lang, q", [("th", "ตอนนี้คุณปลอดภัยไหม"), ("en", "are you safe right now")])
 @pytest.mark.parametrize("one, two", [("self", "threat"), ("threat", "self"), ("medical", "threat"), ("scam", "threat")])
 def test_two_close_kinds_get_the_open_question_and_both_numbers(lang, q, one, two):

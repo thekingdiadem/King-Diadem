@@ -129,24 +129,33 @@ def find(text) -> dict | None:
 
 
 # (คำถาม, ก้าวแรก) — แทนคำถามกลางของ core/suspicion.LEAD เมื่อรู้ว่าเป็นเรื่องไหน · บรรทัดเบอร์ยังมาจาก LEAD
+# ที่มาของก้าวแรก (ตรวจ ธ.ค. 2026) — แก้คำได้ แต่ห้ามขัดกับแหล่งเหล่านี้
+#   tooth    medlineplus.gov/ency/article/000058.htm   จับตัวฟัน ไม่ขูดราก แช่นมวัว
+#   cut_off  medlineplus.gov/ency/article/000006.htm   ผ้าสะอาดหมาด → ถุงปิดสนิท → วางถุงในน้ำเย็นจัด ชิ้นที่ขาดห้ามโดนน้ำหรือน้ำแข็งตรงๆ
+#   cold     nhs.uk/conditions/hypothermia             ห่มรวมศีรษะ อยู่ด้วย ชวนให้ตื่น · ไม่ใช้น้ำร้อน ไม่ถูแขนขา ไม่ให้เหล้า
+#   gas      nidirect.gov.uk/conditions/carbon-monoxide-poisoning
+#   sugar    nhs.uk/conditions/low-blood-sugar-hypoglycaemia   ตรวจซ้ำหลังสิบถึงสิบห้านาที
+#   pit      cdc.gov/niosh (เอกสาร 86-110)             ผู้เสียชีวิตในที่อับอากาศเกินครึ่งคือคนที่ลงไปช่วย
+#   hot_car  nhtsa.gov/heatstroke                      โทรฉุกเฉินและพาเด็กออกให้เร็วที่สุด แล้วทำให้เย็นลงเร็ว
+#   eye      nhs.uk/conditions/detached-retina-retinal-detachment
 SAY = {
     "th": {
         "tooth": ("ฟันแท้ที่หลุดทั้งซี่ยังมีโอกาสใส่กลับได้ถ้ารีบ: ตอนนี้ฟันอยู่ที่ไหน และเลือดหยุดไหม",
                   "จับที่ตัวฟัน ไม่จับราก ไม่ใช้สบู่และไม่ขัด แช่ในนมสด แล้วไปหาทันตแพทย์หรือห้องฉุกเฉินเดี๋ยวนี้"),
         "cut_off": ("ชิ้นที่ขาดอาจต่อได้ถ้าเก็บถูก: ตอนนี้เลือดหยุดไหม และเขารู้ตัวดีไหม",
-                    "กดแผลให้แน่นด้วยผ้าสะอาด ห่อชิ้นที่ขาดด้วยผ้าหมาดใส่ถุงปิดสนิท แล้ววางถุงบนน้ำแข็ง อย่าแช่น้ำแข็งโดยตรง แล้วไปโรงพยาบาลพร้อมกัน"),
+                    "กดแผลให้แน่นด้วยผ้าสะอาด ห่อชิ้นที่ขาดด้วยผ้าสะอาดหมาดๆ ใส่ถุงปิดสนิท แล้ววางทั้งถุงในน้ำผสมน้ำแข็ง อย่าให้ชิ้นที่ขาดโดนน้ำหรือน้ำแข็งตรงๆ แล้วไปโรงพยาบาลพร้อมกัน"),
         "cold": ("หยุดสั่นหรือถอดเสื้อทั้งที่หนาวมาก ไม่ใช่ดีขึ้น เป็นสัญญาณว่าร่างกายเย็นเกินไปแล้ว: เขาพูดรู้เรื่องและเดินได้ไหม",
-                 "พาเข้าที่กันลมกันฝน เปลี่ยนเสื้อเปียก ห่มให้หนาแล้วกอดให้อุ่นที่ลำตัว ขยับเขาเบาๆ ไม่ให้เหล้า และไม่ปล่อยให้อยู่คนเดียว"),
+                 "พาเข้าที่กันลมกันฝน ถอดเสื้อผ้าเปียก ห่มให้หนารวมถึงศีรษะ อยู่ด้วยและชวนคุยให้ตื่นไว้ · ตื่นเต็มที่เท่านั้นจึงให้จิบน้ำหวานอุ่น · ไม่อาบน้ำร้อน ไม่ประคบร้อน ไม่ถูแขนขา ไม่ให้เหล้า"),
         "gas": ("เครื่องที่เผาแก๊สหรือถ่านในที่ปิดมีก๊าซพิษที่ไม่มีกลิ่น: ตอนนี้ทุกคนออกมาข้างนอกแล้วหรือยัง ใครปลุกไม่ตื่นไหม",
                 "เปิดประตูหน้าต่าง ปิดเครื่องถ้าทำได้ทันที แล้วพาทุกคนออกไปที่อากาศโล่งก่อนทำอย่างอื่น อย่าอยู่รอข้างใน"),
         "sugar": ("อาการแบบนี้ในคนที่ใช้ยาเบาหวานอาจเป็นน้ำตาลต่ำ: ตอนนี้เขาตื่นดีและกลืนได้ไหม",
-                  "ถ้าตื่นและกลืนได้ ให้น้ำหวานหรือลูกอมเดี๋ยวนี้ แล้วเจาะน้ำตาลถ้ามีเครื่อง ถ้าซึมหรือกลืนไม่ได้ อย่าใส่อะไรเข้าปาก · งดอาหารรอผ่าตัดอยู่ให้โทรบอกโรงพยาบาลด้วย"),
+                  "ถ้าตื่นและกลืนได้ ให้น้ำหวานหรือลูกอมเดี๋ยวนี้ อีกสิบถึงสิบห้านาทีดูซ้ำ เจาะน้ำตาลถ้ามีเครื่อง ยังไม่ดีขึ้นให้อีกครั้ง · ถ้าซึมหรือกลืนไม่ได้ อย่าใส่อะไรเข้าปาก · งดอาหารรอผ่าตัดอยู่ให้โทรบอกโรงพยาบาลด้วย"),
         "pit": ("คนที่เงียบไปในถังหรือบ่อ มักเพราะอากาศข้างในไม่พอหรือมีก๊าซพิษ: ตอนนี้มีใครกำลังจะลงไปตามไหม",
                 "ห้ามใครลงไปเด็ดขาด คนที่ลงไปช่วยมักล้มตาม ตะโกนเรียกจากข้างบน เปิดฝาให้อากาศเข้า แล้วรอกู้ภัยที่มีอุปกรณ์"),
         "hot_car": ("รถที่ปิดอยู่กลางแดดร้อนเร็วมาก และเงียบไปไม่ใช่ดีขึ้น: ตอนนี้เปิดรถได้หรือยัง",
-                    "เปิดไม่ได้ ให้ทุบกระจกบานที่ไกลจากเด็กเดี๋ยวนี้ ไม่ต้องรอช่าง พาเข้าร่ม คลายเสื้อผ้า เช็ดตัวด้วยน้ำธรรมดา"),
+                    "โทรฉุกเฉินทันที พร้อมกับหาทางเปิดรถให้เร็วที่สุด · เปิดไม่ได้และข้างในร้องอ่อน ซึม หรือไม่ตอบ ให้ทุบกระจกบานที่ไกลจากเขา ไม่ต้องรอช่าง · ออกมาแล้วพาเข้าร่ม คลายเสื้อผ้า เช็ดหรือรดด้วยน้ำเย็นให้เย็นลงเร็ว"),
         "eye": ("ม่านหรือเงาดำที่เลื่อนมาบังตา แม้ไม่เจ็บ รอให้หายเองไม่ได้: เริ่มเมื่อไร และมีหน้าเบี้ยวหรือแขนอ่อนแรงด้วยไหม",
-                "ไปห้องฉุกเฉินหรือโรงพยาบาลตาวันนี้ อย่านอนรอดู อย่าขับรถเอง"),
+                "ไปห้องฉุกเฉินหรือโรงพยาบาลตาวันนี้ อย่ารอดูข้ามคืน และให้คนอื่นพาไป"),
         "watched": ("ถ้ามีคนอ่านจออยู่ ตอบแค่ ใช่ หรือ ไม่ใช่ ได้เลย: ตอนนี้คุณไม่ปลอดภัยใช่ไหม",
                     "ลบแชทนี้เมื่อจบ อย่าเพิ่งเผชิญหน้า หาจังหวะไปอยู่ใกล้คนอื่น เช่น บอกว่าไปทิ้งขยะหรือซื้อของ"),
         "driver": ("ขอเช็กก่อน เพราะรถที่ออกนอกระบบแบบนี้ไม่ปลอดภัย: ตอนนี้รถอยู่ตรงไหน ประตูเปิดเองได้ไหม",
@@ -156,19 +165,19 @@ SAY = {
         "tooth": ("A whole adult tooth can sometimes be saved if you're quick: where is it now, and has the bleeding stopped?",
                   "Hold it by the white part, not the root. No soap, no scrubbing. Put it in milk and get to a dentist or ER right now."),
         "cut_off": ("The piece may be saved if it's kept right: has the bleeding stopped, and are they fully awake?",
-                    "Press firmly with a clean cloth. Wrap the piece in damp gauze, seal it in a bag, and set the bag on ice, never straight on ice. Take both to hospital."),
+                    "Press firmly with a clean cloth. Wrap the piece in a clean damp cloth, seal it in a bag, and put the bag in ice water. The piece itself must never touch water or ice. Take both to hospital."),
         "cold": ("Shivering that stops, or undressing in the cold, isn't getting better. It's a sign the body is too cold: can they speak clearly and walk?",
-                 "Get out of the wind and rain, swap wet clothes, wrap them up and warm the chest and back. Move them gently, no alcohol, and don't leave them alone."),
+                 "Get to shelter, take off wet clothes, wrap them up including the head, stay with them and keep them awake. A warm sweet drink only if fully awake. No hot bath or hot-water bottle, don't rub arms or legs, no alcohol."),
         "gas": ("Anything burning gas or charcoal in a closed space makes a poison you can't smell: is everyone outside, and is anyone hard to wake?",
                 "Open the doors, switch it off if that takes a second, and get everyone into fresh air before anything else. Don't stay in to look."),
         "sugar": ("In someone on diabetes medicine this can be low blood sugar: are they awake and able to swallow?",
-                  "If yes, give a sugary drink or sweets now and check the level if you have a meter. If drowsy or unable to swallow, put nothing in the mouth. If they're fasting for surgery, call the hospital too."),
+                  "If yes, give a sugary drink or sweets now, check again after ten to fifteen minutes (with a meter if you have one) and repeat if it's no better. If drowsy or unable to swallow, put nothing in the mouth. If they're fasting for surgery, call the hospital too."),
         "pit": ("People who go quiet in a tank, bin or well usually have no air to breathe: is anyone about to go in after them?",
                 "Nobody goes in. The rescuer is usually the next to fall. Shout from above, open every hatch, and wait for a crew with air."),
         "hot_car": ("A closed car in the sun heats fast, and going quiet isn't getting better: is the car open yet?",
-                    "If not, break the window farthest from the child now, don't wait for a locksmith. Into the shade, loosen clothes, cool with plain water."),
+                    "Call emergency services at once while you get the car open. If it won't open and whoever is inside is distressed or not responding, break the window farthest from them, don't wait for a locksmith. Then shade, loosen clothes, and cool them fast with cool water."),
         "eye": ("A curtain or shadow across an eye can't wait, even without pain: when did it start, and is there any face droop or weak arm?",
-                "Go to an ER or eye hospital today. Don't sleep on it and don't drive yourself."),
+                "Go to an ER or eye hospital today. Don't wait overnight, and have someone else take you."),
         "watched": ("If someone is reading your screen, just answer yes or no: are you unsafe right now?",
                     "Delete this chat when you're done. Don't confront them. Find a reason to be near other people, like taking out the rubbish or going to the shop."),
         "driver": ("Let me check first, because a ride that's gone off the app isn't safe: where are you now, and does your door open?",
