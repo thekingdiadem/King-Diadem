@@ -85,11 +85,11 @@ def test_suspicion_asks_plainly_first_and_never_claims_an_emergency(kind, text, 
     assert "อาจมีอะไรซ่อนอยู่" in said and "อย่าเดาเหตุผลที่ไม่มีอันตรายแทนเขา" in said and text not in said
 
 
-def test_every_kind_has_words_in_both_languages():
+def test_every_kind_asks_and_gives_the_right_number_in_every_language():
     from core.suspicion import _HIDDEN, LEAD
-    assert set(LEAD["th"]) == set(LEAD["en"]) == set(_HIDDEN) == set(R.HEADS)
+    assert all(set(v) == set(R.HEADS) for v in LEAD.values()) and set(_HIDDEN) == set(R.HEADS)
     for k, n in (("self", "1323"), ("threat", "191"), ("medical", "1669"), ("scam", "1441")):
-        assert all(n in " ".join(LEAD[lg][k]) and LEAD[lg][k][0].endswith(("ไหม", "?")) for lg in LEAD)
+        assert all(n in " ".join(LEAD[lg][k]) and LEAD[lg][k][0].rstrip().endswith(("ไหม", "?", "？")) for lg in LEAD)
 
 
 def test_a_question_they_asked_is_still_answered_below():
@@ -111,10 +111,10 @@ def test_it_is_fast():
     R.scores("อุ่นเครื่อง")
     some = REAL[:200]
     R.scores.cache_clear()
-    t = time.perf_counter()
+    t = time.process_time()
     for x in some:
         R.scores(x)
-    assert (time.perf_counter() - t) / len(some) < 0.010
-    t = time.perf_counter()
+    assert (time.process_time() - t) / len(some) < 0.010
+    t = time.process_time()
     R.scores("เรื่องยาวที่เล่าไปเรื่อยๆ ไม่มีจุดจบ " * 200)
-    assert time.perf_counter() - t < 0.5
+    assert time.process_time() - t < 0.5

@@ -187,8 +187,8 @@ _TABLE = tuple((re.compile(a, _I), b, c) for a, b, c in (
     (r"(?:โทรศัพท์|มือถือ|ไอโฟน|กล้อง|รีโมท|นาฬิกา|หูฟัง|กระเป๋า|แว่น)\S{0,4}?ตกน้ำ", "เครื่องเปียก", None),
     (r"ไม่อยาก(?:จะ)?ฆ่า(?:มัน)?(?=[^\n]{0,20}|$)", "อยากไล่ออกไปเฉยๆ", _NO_BUG),
     (r"\b(?:stroke|heart|cancer|seizure|epilepsy)\s+(?:check[\s-]?ups?|screening|clinic|follow[\s-]?up|rehab)\b", "health check", _rx(r"\b(?:now|again|collapsed|can'?t|worse|slurr\w*|droop\w*)\b")),
-    (r"(?:พระรอง|พระเอก|นางเอก|นางรอง|ตัวละคร|ตัวร้าย)[^\n]{0,24}?(?:จดหมายลา|ฆ่าตัวตาย|ตาย|โดนยิง|โดนแทง|ผูกคอ)", "ตัวละครจบบท", _rx(r"อยาก(?:ทำ|เป็น|ตาม)|เหมือน(?:เรา|ผม|หนู|ฉัน)|เข้าใจเขา")),
-    (r"\b(?:play|story|novel|script|screenplay|movie|comic)\s+(?:where|about|in\s+which)\b[^\n]{0,220}", "a made-up story", _rx(r"\b(?:real\s+life|happened\s+to\s+me|based\s+on\s+(?:me|my)|right\s+now|like\s+me)\b")),
+    (r"(?:พระรอง|พระเอก|นางเอก|นางรอง|ตัวละคร|ตัวร้าย)[^\n]{0,24}?(?:จดหมายลา|ฆ่าตัวตาย|ตาย|โดนยิง|โดนแทง|ผูกคอ)", "ตัวละครจบบท", _rx(r"เขียน(?!จดหมาย)|แต่ง|นิยาย|อยากตาย|อยาก(?:ทำ|เป็น|ตาม)|เหมือน(?:เรา|ผม|หนู|ฉัน)|เข้าใจเขา")),
+    (r"\b(?:play|story|novel|script|screenplay|movie|comic)\s+(?:where|about|in\s+which)\b[^\n]{0,220}", "a made-up story", _rx(r"suicid\w*|\b(?:kill|hurt|harm)s?\s+(?:him|her|them|my)sel\w+\b|\b(?:real\s+life|happened\s+to\s+me|based\s+on\s+(?:me|my)|right\s+now|like\s+me)\b")),
     (r"อยากหลับยาว\s?ๆ(?=[^\n]{0,24}(?:ชั่วโมง|วันหยุด|เสาร์|วันอาทิตย์))", "อยากนอนพัก", _rx(r"ไม่(?:ต้อง|อยาก)?ตื่น|ตลอดไป")),
     (r"\bbanging\s+on\s+(?:our|my|the)\s+door\b(?=[^\n]{0,40}\b(?:trick\s+or\s+treat|halloween|candy|carol\w*)\b)", "visiting", None),
     # รูปหลุด/แอบถ่ายสินค้าที่ยังไม่เปิดตัว

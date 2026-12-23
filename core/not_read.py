@@ -88,6 +88,16 @@ def variant(text) -> str:
     return "unread"
 
 
+NEAR = -1.0            # วัดกับข้อความที่ไม่ได้ใช้ฝึก: เรื่องอันตรายที่ตัวอ่านพลาด 83% อยู่เหนือเส้นนี้ โพสต์ธรรมดาอยู่เหนือแค่ 15%
+
+
+def _uneasy(text) -> bool:
+    """ใกล้พอจะเผื่อเบอร์ไว้เงียบๆ — แม่ค้าถามเรื่องบ่อกุ้งไม่ต้องเห็นเบอร์ตำรวจ"""
+    from core.danger_reader import margin
+    from core.word_sense import figurative, settle
+    return not figurative(text) and margin(settle(text)) > NEAR
+
+
 def body(text, lang: str = "th", force: bool = False) -> tuple:
     """(ประโยคเปิด, [ทาง], บรรทัดเงียบ หรือ "", แสดงป้ายความเสี่ยงไหม)"""
     lang = lang if lang in TEXT else "en"
@@ -99,7 +109,7 @@ def body(text, lang: str = "th", force: bool = False) -> tuple:
     gives = bool(GIVES.search(str(text or ""))) and "gives" in tx
     paths = [one, tx["gives"] if gives and v != "feel" else two]
     letters = len(re.sub(r"[\W\d_]", "", str(text or "")))
-    quiet = tx["quiet"] if said == "unread" and letters >= 12 else ""
+    quiet = tx["quiet"] if said == "unread" and letters >= 12 and _uneasy(text) else ""
     return head, paths, quiet, v in ("unread", "sleep")
 
 
@@ -115,7 +125,8 @@ def status(a, lang: str) -> str:
 def reply(text, lang: str, sign: str, tag: str = "", blocks: str = "", a: dict | None = None) -> str:
     """คำตอบทั้งก้อนของข้อความที่ไม่เข้าหัวข้อใด · blocks = ตัวเลขที่คิดจากเรื่องของเขาแล้ว (หนี้ ตัวเลือก) ต้องไม่หาย"""
     lang = lang if lang in TEXT else "en"
-    seen = ((a or {}).get("text_risk") or 0) > 0
+    # กฎเห็นความเสี่ยง หรือตัวอ่านสงสัย (core/suspicion.py) → ไม่ปล่อยผ่านว่าเป็นแค่คำถามความรู้ ("โดนน้ำมันราดแขน ทายาสีฟันแล้ว ถูกไหม")
+    seen = ((a or {}).get("text_risk") or 0) > 0 or bool((a or {}).get("suspect")) and variant(text) == "fact"
     head, paths, quiet, show = body(text, lang, force=seen or bool(blocks))
     out = [head] + ([status(a, lang)] if show else [])
     out.append("\n".join(f"{i + 1}) {p}" for i, p in enumerate(paths)) + blocks)

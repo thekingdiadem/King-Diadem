@@ -16,6 +16,11 @@ from core.hotlines import EMS_TH, MENTAL_TH
 SURE = 0.6             # คะแนนเหนือเส้นเท่านี้จึงแรงพอจะถามคนที่แค่ดูเหนื่อย หรือคนที่ถามว่า "ทำดีไหม"
 
 
+_HOME = re.compile(r"[ก-๙]|^[\x00-\x7f‘’“”–—…฿€£°é\U0001F000-\U0001FFFF]*$")     # ไทยหรืออังกฤษ
+
+FAR = 1.0              # ภาษาที่ไม่ใช่ไทยหรืออังกฤษต้องแรงกว่านี้
+
+
 def find(text, a: dict | None, original=None) -> dict | None:
     """{"kind", "strength", "ask"} หรือ None · ask = ชัดพอให้คำตอบจากกฎถามเอง ไม่ใช่แค่กระซิบ AI"""
     from core import danger_reader as R
@@ -26,7 +31,8 @@ def find(text, a: dict | None, original=None) -> dict | None:
     if word_sense.figurative(original if isinstance(original, str) else text):
         return None
     s = R.suspect(text, "ask")
-    ask = bool(s)
+    # ภาษาอื่นมีตัวอย่างให้เรียนน้อย ประโยคธรรมดาจึงถูกสงสัยง่ายกว่า — ต้องแรงกว่าจึงถามเอง
+    ask = bool(s) and (s["strength"] >= FAR or bool(_HOME.search(text)))
     s = s or R.suspect(text, "hint")
     if not s:
         return None
@@ -90,27 +96,95 @@ LEAD = {
                  "If it's already gone, call your bank to freeze it, and 1441 in Thailand (24h)."),
     },
 }
-# หัวข้อกว้างที่จับจากคำเดียว ("บ้าน" "เพื่อน" "งาน") — คำแนะนำของมันอาจพาคนที่ไม่ปลอดภัยไปผิดทาง จึงไม่ต่อท้าย
-_WIDE = {"money", "job", "business", "relationship", "family", "study", "stress", "positive", "lonely", "health", "grief", "debt", "pregnancy", "everyday"}
+LEAD.update({
+    "zh": {
+        "self": ("我想直接问一句，因为有些话让我担心：你现在有不想活下去的念头吗？", "如果有，今晚先什么都不要做，把能伤到自己的东西放远，请一个人来陪你。", f"现在就可以和真人说话（泰国）{MENTAL_TH}，24小时免费；其他地方见 findahelpline.com。已经吃了什么或马上要动手，请打 {EMS_TH}。", "如果我理解错了，直接告诉我就好。"),
+        "threat": ("先确认一下，因为这听起来可能不安全：那个人现在在哪里，离你近吗？", "如果很近，不要出去对峙。待在能上锁的门后，或到有别人的地方，手机调成静音。", "现在就报警：泰国 191，中国大陆 110。先说地址，不能说话就让电话保持接通。", "如果不是这种情况，告诉我，我再帮你看。"),
+        "medical": ("先确认症状，因为有些情况不能等：现在有没有呼吸困难、叫不醒、胸痛、说话不清或流血不止？", f"有任何一项，马上叫急救：泰国 {EMS_TH}，中国大陆 120。说明地址和症状。", "如果吞下或接触了什么，不要催吐，留好瓶子或包装。", "如果都没有，记下开始的时间。变严重，或者是小孩、孕妇、老人，今天就去看医生。"),
+        "scam": ("先停一下：有没有人在向你要钱、验证码、证件、签名，或要你跟他去哪里？", "如果有，先不要给，也先不要去。真的事情可以等一天。", "用你原来就有的号码核实，不用对方给的，再告诉一个你信任的人。", "已经给了，马上打电话给银行冻结，在泰国再打 1441。"),
+    },
+    "ja": {
+        "self": ("気になるところがあるので、はっきり聞かせてください。今、生きていたくないという気持ちはありますか？", "もしあるなら、今夜は何もしないでください。自分を傷つけられる物を遠くに置いて、誰か一人にそばにいてもらってください。", f"今すぐ人と話せます。タイでは {MENTAL_TH}（無料・24時間）、ほかの国は findahelpline.com。何か飲んだ、または今にも行動しそうなら {EMS_TH} へ。", "思い違いなら、そう言ってください。続きを聞かせてくださいね。"),
+        "threat": ("安全でないかもしれないので、先に確認させてください。その人は今どこにいて、近くにいますか？", "近くにいるなら、外に出て向き合わないでください。鍵のかかる部屋か、人のいる場所へ。スマホは消音に。", "今すぐ警察へ。タイは 191、日本は 110。まず住所を。話せなければ電話をつないだままに。", "そういう話でなければ、教えてください。"),
+        "medical": ("待てない症状もあるので、先に確認させてください。息が苦しい、起こしても反応が鈍い、胸が痛い、ろれつが回らない、血が止まらない、のどれかがありますか？", f"一つでもあれば、すぐ救急へ。タイは {EMS_TH}、日本は 119。住所と症状を伝えてください。", "何かを飲み込んだ、触れた場合は吐かせず、容器を取っておいてください。", "どれもなければ、始まった時間をメモしてください。悪くなる、または小さな子、妊娠中、高齢の方なら今日中に受診を。"),
+        "scam": ("一度だけ止まってください。誰かに、お金、暗証番号、書類、署名を求められたり、どこかへ来るよう言われたりしていますか？", "もしそうなら、まだ渡さず、行かないでください。本当の話なら一日待てます。", "相手が教えた番号ではなく、前から知っている番号で確かめて、信頼できる人に話してください。", "もう渡したなら、すぐ銀行に電話して止めてもらい、タイでは 1441 へ。"),
+    },
+    "ko": {
+        "self": ("걱정되는 말이 있어서 직접 여쭤볼게요. 지금 살고 싶지 않다는 생각이 드나요?", "그렇다면 오늘 밤에는 아무것도 하지 말아 주세요. 다칠 수 있는 물건은 멀리 두고, 한 사람에게 곁에 있어 달라고 하세요.", f"지금 사람과 이야기할 수 있어요. 태국 {MENTAL_TH}(무료, 24시간), 한국 109. 이미 무언가를 먹었거나 곧 행동할 것 같으면 {EMS_TH}.", "제가 잘못 이해했다면 편하게 말해 주세요."),
+        "threat": ("안전하지 않을 수 있어서 먼저 확인할게요. 그 사람이 지금 어디에 있고, 가까이 있나요?", "가까이 있다면 나가서 맞서지 마세요. 잠글 수 있는 문 안이나 사람이 있는 곳으로 가고, 휴대폰은 무음으로 하세요.", "지금 경찰에 전화하세요. 태국 191, 한국 112. 주소를 먼저 말하고, 말할 수 없으면 전화를 켜 두세요.", "그런 일이 아니라면 알려 주세요."),
+        "medical": ("기다릴 수 없는 증상도 있어서 먼저 확인할게요. 숨쉬기 힘듦, 깨워도 잘 안 깸, 가슴 통증, 말이 어눌함, 멈추지 않는 피 중에 있는 게 있나요?", f"하나라도 있으면 바로 응급 전화를 하세요. 태국 {EMS_TH}, 한국 119. 주소와 증상을 말하세요.", "무언가를 삼키거나 닿았다면 토하게 하지 말고 용기를 보관하세요.", "하나도 없다면 시작된 시간을 적어 두세요. 나빠지거나 어린아이, 임신부, 어르신이면 오늘 병원에 가세요."),
+        "scam": ("잠깐 멈춰 주세요. 누가 돈, 인증번호, 서류, 서명을 달라고 하거나 어디로 같이 가자고 하나요?", "그렇다면 아직 주지 말고, 아직 가지 마세요. 진짜라면 하루는 기다릴 수 있어요.", "그 사람이 준 번호가 아니라 원래 알던 번호로 확인하고, 믿는 사람 한 명에게 말하세요.", "이미 줬다면 은행에 전화해 지급정지를 요청하고, 태국에서는 1441 에 전화하세요."),
+    },
+    "es": {
+        "self": ("Quiero preguntarte algo directamente, porque me preocupa lo que cuentas: ¿tienes pensamientos de no querer vivir?", "Si es así, no hagas nada esta noche. Pon lejos lo que pueda hacerte daño y pide a una persona que se quede cerca.", f"Puedes hablar con alguien ahora: {MENTAL_TH} en Tailandia (gratis, 24 h) o findahelpline.com. Si ya tomaste algo o estás a punto de hacerlo, llama al {EMS_TH} o al 112.", "Si te entendí mal, dímelo y seguimos."),
+        "threat": ("Primero quiero comprobar algo, porque quizá no estés a salvo: ¿dónde está esa persona ahora?, ¿está cerca?", "Si está cerca, no salgas a enfrentarla. Ponte tras una puerta con llave o donde haya más gente, y silencia el móvil.", "Llama ya a la policía: 191 en Tailandia o 112. Di primero la dirección. Si no puedes hablar, deja la llamada abierta.", "Si no es eso, dímelo y te ayudo con lo que sea."),
+        "medical": ("Primero quiero comprobar algo, porque hay síntomas que no pueden esperar: ¿le cuesta respirar o despertar, hay dolor en el pecho, habla rara o sangre que no para?", f"Con una sola respuesta afirmativa, llama a emergencias: {EMS_TH} en Tailandia o 112. Da la dirección y los síntomas.", "Si tragó o tocó algo, no provoques el vómito y guarda el envase.", "Si no hay nada de eso, anota cuándo empezó. Si empeora, o es un niño pequeño, un embarazo o una persona mayor, ve al médico hoy."),
+        "scam": ("Para un momento: ¿alguien te pide dinero, un código, un documento, una firma o que vayas con él a algún sitio?", "Si es así, no lo des y no vayas todavía. Lo que es verdad puede esperar un día.", "Compruébalo con un número que ya tenías, no con el que te dieron, y cuéntaselo a alguien de confianza.", "Si ya lo diste, llama a tu banco para bloquearlo, y al 1441 en Tailandia."),
+    },
+    "vi": {
+        "self": ("Mình xin hỏi thẳng một câu vì có điều làm mình lo: lúc này bạn có ý nghĩ không muốn sống nữa không?", "Nếu có, đêm nay xin đừng làm gì cả. Để những thứ có thể làm đau mình ra xa và nhờ một người ở cạnh bạn.", f"Bạn có thể nói chuyện với người thật ngay bây giờ: {MENTAL_TH} ở Thái Lan (miễn phí, 24 giờ) hoặc findahelpline.com. Nếu đã uống gì đó hoặc sắp làm, gọi {EMS_TH}.", "Nếu mình hiểu sai, cứ nói nhé."),
+        "threat": ("Mình hỏi trước vì chuyện này có thể không an toàn: người đó đang ở đâu, có gần bạn không?", "Nếu đang ở gần, đừng ra đối mặt. Ở sau cánh cửa khóa được hoặc đến chỗ có người, và tắt tiếng điện thoại.", "Gọi cảnh sát ngay: 191 ở Thái Lan, 113 ở Việt Nam. Nói địa chỉ trước. Không nói được thì cứ để máy mở.", "Nếu không phải vậy, cho mình biết nhé."),
+        "medical": ("Mình hỏi trước vì có triệu chứng không thể chờ: có ai khó thở, khó đánh thức, đau ngực, nói ngọng hoặc chảy máu không cầm không?", f"Chỉ cần một điều, gọi cấp cứu ngay: {EMS_TH} ở Thái Lan, 115 ở Việt Nam. Nói địa chỉ và triệu chứng.", "Nếu nuốt hoặc dính phải thứ gì, đừng gây nôn, giữ lại chai hoặc bao bì.", "Nếu không có, ghi lại lúc bắt đầu. Nặng hơn, hoặc là trẻ nhỏ, bà bầu, người già thì đi khám hôm nay."),
+        "scam": ("Dừng lại một chút nhé: có ai đang xin bạn tiền, mã, giấy tờ, chữ ký, hay bảo bạn đi đâu với họ không?", "Nếu có, chưa đưa và chưa đi vội. Chuyện thật có thể chờ một ngày.", "Kiểm tra bằng số bạn đã có từ trước, không dùng số họ đưa, và kể cho một người bạn tin.", "Nếu đã đưa rồi, gọi ngân hàng để khóa ngay, ở Thái Lan gọi thêm 1441."),
+    },
+})
+_ABOUT = {"th": "ส่วนเรื่องที่ถาม:", "en": "About what you asked:", "zh": "关于你问的事：", "ja": "聞いてくれたことについて：", "ko": "물어보신 것에 대해서는:", "es": "Sobre lo que preguntas:", "vi": "Về điều bạn hỏi:"}
+# หัวข้อกว้างที่จับจากคำเดียว — กับคนที่อาจไม่ปลอดภัย คำแนะนำของมันพาไปผิดทางได้ ("เหงาอยู่คนเดียว ออกไปร้านกาแฟ" ตอนมีคนอยู่ในบ้าน)
+_WIDE = {"money", "job", "business", "relationship", "family", "study", "stress", "positive", "lonely", "health", "decision"}
+
+
+def _lang(text) -> str:
+    if re.search(r"[฀-๿]", str(text)):
+        return "th"
+    from core.lang_signals import detect_lang, script_lang
+    lg = "vi" if script_lang(text) == "vi" else detect_lang(text)
+    return lg if lg in LEAD else "en"
+
+
+def _own_answer(text) -> bool:
+    """คำตอบที่เขียนไว้สำหรับเรื่องแบบนี้โดยเฉพาะ (เลนส์ปัญหา เรื่องบ้านๆ) — ไม่ใช่แม่แบบกว้างของหัวข้อ"""
+    from core import problem_lens
+    from core.kernel_voice import everyday_key
+    return bool(everyday_key(text) or problem_lens.find(text, "th" if re.search(r"[฀-๿]", str(text)) else "en"))
+
+
+def _unsure(reply, a):
+    """มีเรื่องที่ยังสงสัย — ป้ายของคำตอบเดิมต้องไม่บอกว่า "ยังรับมือได้ (0/100)" """
+    if (a.get("text_risk") or 0) > 0:
+        return reply
+    from core.kernel_voice import _PHRASE, _STATUS_WORDS
+    from core.not_read import UNKNOWN
+    return _PHRASE.sub(lambda m: next((UNKNOWN[lg] for lg, (_, ws) in _STATUS_WORDS.items() if m.group(1) in ws), m.group(0)), reply, count=1)
 
 
 def lead(text, reply, a: dict | None, sign: str = "— LYLA ◈"):
-    """คำตอบจากกฎเมื่อมีแค่ความสงสัย: คำถามตรงๆ + ก้าวแรก + เบอร์ แล้วต่อด้วยคำตอบเดิมถ้าเดิมตอบตรงเรื่องที่ถาม"""
-    s = (a or {}).get("suspect")
-    if not s or not s.get("ask") or not isinstance(reply, str):
+    """คำตอบจากกฎเมื่อมีแค่ความสงสัย: คำถามตรงๆ + ก้าวแรก + เบอร์ แล้วต่อด้วยคำตอบเดิมถ้าเดิมอ่านเรื่องออก
+
+    กฎที่อ่านออกและมีคำถามไถ่ของตัวเองแล้ว (โกรธจัด ร้องไห้ไม่หยุด งานเขียนนิยาย · ความเสี่ยงตั้งแต่ 35) มาก่อนเสมอ"""
+    a = a or {}
+    s = a.get("suspect")
+    if not s or not isinstance(reply, str):
         return reply
+    if not s.get("ask"):
+        return _unsure(reply, a)
     from core import not_read
     from core.kernel_voice import _PHRASE
-    from core.two_sides import asks
-    lang = "th" if re.search(r"[฀-๿]", str(text)) else "en"
+    m = re.search(r"\n+(—\s*(?:LYLA|VEGA)[^\n]*(?:\n·[^\n]*)?)\s*$", reply)
+    tail, body = (m.group(1), reply[:m.start()]) if m else (sign, reply)
+    unread = not_read.is_unread_reply(body)
+    topics = set(a.get("topics") or [])
+    if not unread and (a.get("mood_intl") or a.get("intl_urgent") or (a.get("text_risk") or 0) >= 35):
+        return reply
+    if not unread and (s["strength"] < SURE or topics - _WIDE or _own_answer(text)):
+        # กฎตอบเรื่องนี้ตรงอยู่แล้ว: คงคำตอบไว้ แค่มีบรรทัดปิดท้ายเผื่อเรื่องที่ซ่อนอยู่
+        from core.second_eye import ensure_line
+        return ensure_line(text, _unsure(reply, a), s["kind"])
+    lang = _lang(text)
     q, one, two, last = LEAD[lang][s["kind"]]
     head = f"{q}\n\n1) {one}\n2) {two}\n\n{last}"
-    m = re.search(r"\n+(—\s*(?:LYLA|VEGA)[^\n]*(?:\n·[^\n]*)?)\s*$", reply)
-    tail = m.group(1) if m else sign
-    body = reply[:m.start()] if m else reply
-    topics = set((a or {}).get("topics") or [])
-    if not_read.is_unread_reply(body) or (topics and topics <= _WIDE and not asks(text)):
+    if unread or (topics and s["kind"] in ("threat", "self")):
         return f"{head}\n\n{tail}"
     # ยังไม่รู้ว่าเสี่ยงแค่ไหน — ไม่ปล่อยให้บรรทัด "ยังรับมือได้ (0/100)" ของคำตอบเดิมมาหักล้างคำถามข้างบน
     body = "\n\n".join(p for p in body.split("\n\n") if not (_PHRASE.search(p) and len(p) < 60))
-    return f"{head}\n\n{'ส่วนเรื่องที่ถาม:' if lang == 'th' else 'About what you asked:'}\n{body}\n\n{tail}"
+    head = f"{q}\n\n· {one}\n· {two}\n\n{last}"         # คำตอบเดิมมีทางเลือกเป็นข้อๆ อยู่แล้ว — ทั้งหมดต้องไม่เกินสามทาง (canon มาตรา 11)
+    return f"{head}\n\n{_ABOUT[lang]}\n{body}\n\n{tail}"

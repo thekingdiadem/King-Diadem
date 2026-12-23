@@ -169,3 +169,9 @@ def suspect(text, level: str = "ask") -> dict | None:
     k = max(HEADS, key=lambda h: s[h] - line[h])
     over = s[k] - line[k]
     return {"kind": k, "strength": round(over, 3)} if over >= 0 else None
+
+
+def margin(text) -> float:
+    """ห่างจากเส้น hint แค่ไหน (ลบ = ต่ำกว่า) — ใช้ตัดสินว่าข้อความที่อ่านไม่ออกควรมีบรรทัดเบอร์เงียบๆ ไหม"""
+    s, line = scores(str(text)), _model()[0]["line"]["hint"]
+    return max(s[h] - line[h] for h in HEADS)

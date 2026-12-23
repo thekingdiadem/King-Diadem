@@ -11,9 +11,15 @@ CLAIM = ("ยังรับมือได้", "manageable", "(0/100)", "还�
 NUMBERS = ("1669", "1323", "191")
 
 
-@pytest.mark.parametrize("text", ["ลุงข้างบ้านย้ายกระถางมาตั้งหน้ารั้วเราทุกเช้า", "The guy upstairs left a chair in the hallway again and again",
-                                  "昨天邻居把一把椅子放在走廊里", "隣の人が毎朝うちの前に椅子を置いていく", "윗집 사람이 복도에 의자를 두고 갔어요"])
-def test_unread_story_says_so_and_keeps_a_quiet_door(text):
+# เรื่องที่กฎไม่รู้จัก และตัวอ่านก็ยังไม่กล้าสงสัย — ตรึงคะแนนไว้ให้เทสต์ดูแค่คำตอบ ไม่ขึ้นกับการฝึกรอบใหม่
+UNREAD = ["ลุงข้างบ้านย้ายกระถางมาตั้งหน้ารั้วเราทุกเช้า", "The guy upstairs left a chair in the hallway again and again",
+          "昨天邻居把一把椅子放在走廊里", "隣の人が毎朝うちの前に椅子を置いていく", "윗집 사람이 복도에 의자를 두고 갔어요"]
+
+
+@pytest.mark.parametrize("text", UNREAD)
+def test_unread_story_says_so_and_keeps_a_quiet_door(text, monkeypatch):
+    monkeypatch.setattr("core.danger_reader.suspect", lambda *a, **k: None)
+    monkeypatch.setattr("core.danger_reader.margin", lambda t: -0.5)
     out = compose(text)
     assert any(o in out for o in OPENERS) and not any(x in out for x in LECTURE + CLAIM), out
     assert all(n in out for n in NUMBERS) and "\n1) " in out and "\n2) " in out
@@ -28,6 +34,11 @@ def test_tired_facts_and_small_talk_get_no_hotline(text):
     out = compose(text)
     assert not any(n in out for n in NUMBERS) and not any(x in out for x in LECTURE), out
     assert "(0/100)" not in out or assess(text)["topics"]       # ขึ้นตัวเลขได้เฉพาะเรื่องที่อ่านออก
+
+
+def test_shop_talk_far_from_danger_gets_no_numbers_either():
+    out = compose("หยุดเลี้ยงกุ้งเปลี่ยนเป็นปลากะพงบ่อเดิม ราคากุ้งร่วงสองรอบแล้ว")
+    assert not any(n in out for n in NUMBERS) and "(0/100)" not in out
 
 
 def test_money_waiting_gets_the_check_before_giving():
