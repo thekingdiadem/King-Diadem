@@ -160,7 +160,9 @@ def test_made_up_numbers_are_removed(made_up):
     history = [{"role": "user", "content": ASKED}, {"role": "assistant", "content": "อยู่แถวไหนคะ"}]
     for text, hist in ((ASKED, None), ("อยู่แถวบางนา", history)):      # ข้อความที่ตอบต่อคือจุดที่ AI มักแต่งเบอร์
         out = guard(text, f"รถยกแถวนั้น โทร {made_up} ได้เลยค่ะ\n— LYLA ◈", hist)
-        assert made_up not in out and "ตัดเบอร์ที่ยืนยันไม่ได้ออก" in out
+        assert made_up not in out and "กดปุ่มอู่ซ่อมรถ" in out and "1193" in out
+        # ข้อความแรกยังเก็บขั้นความปลอดภัยของ AI ไว้ จึงบอกว่าตัดเบอร์ · ข้อความที่ตอบต่อแทนทั้งก้อน ไม่ทิ้งประโยคที่โทรไม่ได้
+        assert ("ตัดเบอร์ที่ยืนยันไม่ได้ออก" in out) == (hist is None)
 
 
 def test_registered_and_user_given_numbers_stay():

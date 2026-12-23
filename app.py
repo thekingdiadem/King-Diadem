@@ -3866,7 +3866,8 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
     # ปุ่มหาความช่วยเหลือใกล้ตัว (โรงพยาบาล ศูนย์พักพิง ตำรวจ) — แผนที่ในมือถือใช้ตำแหน่งของผู้ใช้เอง
     if bridge_nearby and isinstance(result, dict):
         try:
-            links = bridge_nearby(user_input, k_assess.get("disaster"), k_assess.get("relationship"))
+            links = bridge_nearby(user_input, k_assess.get("disaster"), k_assess.get("relationship"),
+                                  history=history, reply=str(result.get("ai_response") or ""))
             if links:
                 result["help_links"] = links
         except Exception as e:
