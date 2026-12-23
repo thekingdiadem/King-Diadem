@@ -19,6 +19,7 @@ SURE = 0.6             # คะแนนเหนือเส้นเท่า�
 _HOME = re.compile(r"[ก-๙]|^[\x00-\x7f‘’“”–—…฿€£°é\U0001F000-\U0001FFFF]*$")     # ไทยหรืออังกฤษ
 
 FAR = 1.0              # ภาษาที่ไม่ใช่ไทยหรืออังกฤษต้องแรงกว่านี้
+OUT = 2.0              # ภาษาที่ยังไม่มีคำถามแปลไว้ (LEAD) ถามได้แค่ภาษาอังกฤษ — ต้องแรงมากจึงยอมสลับภาษา ("เหนื่อยงานวันนี้" ภาษาอาหรับไม่ควรถูกถามเรื่องหายใจ)
 
 
 def find(text, a: dict | None, original=None) -> dict | None:
@@ -32,7 +33,9 @@ def find(text, a: dict | None, original=None) -> dict | None:
         return None
     s = R.suspect(text, "ask")
     # ภาษาอื่นมีตัวอย่างให้เรียนน้อย ประโยคธรรมดาจึงถูกสงสัยง่ายกว่า — ต้องแรงกว่าจึงถามเอง
-    ask = bool(s) and (s["strength"] >= FAR or bool(_HOME.search(text)))
+    from core.world_replies import world_lang
+    need = OUT if s and world_lang(text) else 0.0 if _HOME.search(text) else FAR
+    ask = bool(s) and s["strength"] >= need
     s = s or R.suspect(text, "hint")
     if not s:
         return None
@@ -148,9 +151,9 @@ def _own_answer(text) -> bool:
     return bool(everyday_key(text) or problem_lens.find(text, "th" if re.search(r"[฀-๿]", str(text)) else "en"))
 
 
-def _unsure(reply, a):
+def _unsure(reply, a, asked=False):
     """มีเรื่องที่ยังสงสัย — ป้ายของคำตอบเดิมต้องไม่บอกว่า "ยังรับมือได้ (0/100)" """
-    if (a.get("text_risk") or 0) > 0:
+    if (a.get("text_risk") or 0) > 0 or not asked and set(a.get("topics") or []) - _WIDE:      # หัวข้อเฉพาะที่อ่านออกแล้ว (ของหาย รถเสีย) ป้ายเดิมยังถูก
         return reply
     from core.kernel_voice import _PHRASE, _STATUS_WORDS
     from core.not_read import UNKNOWN
@@ -175,10 +178,13 @@ def lead(text, reply, a: dict | None, sign: str = "— LYLA ◈"):
     topics = set(a.get("topics") or [])
     if not unread and (a.get("mood_intl") or a.get("intl_urgent") or (a.get("text_risk") or 0) >= 35):
         return reply
+    from core.second_eye import _NEED
+    if not unread and _NEED[s["kind"]].search(body):          # คำตอบเดิมพูดเรื่องนี้และมีเบอร์ที่ถูกแล้ว
+        return reply
     if not unread and (s["strength"] < SURE or topics - _WIDE or _own_answer(text)):
         # กฎตอบเรื่องนี้ตรงอยู่แล้ว: คงคำตอบไว้ แค่มีบรรทัดปิดท้ายเผื่อเรื่องที่ซ่อนอยู่
         from core.second_eye import ensure_line
-        return ensure_line(text, _unsure(reply, a), s["kind"])
+        return ensure_line(text, _unsure(reply, a, asked=s["strength"] >= SURE), s["kind"])
     lang = _lang(text)
     q, one, two, last = LEAD[lang][s["kind"]]
     head = f"{q}\n\n1) {one}\n2) {two}\n\n{last}"

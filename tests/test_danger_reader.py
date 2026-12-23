@@ -118,3 +118,10 @@ def test_it_is_fast():
     t = time.process_time()
     R.scores("เรื่องยาวที่เล่าไปเรื่อยๆ ไม่มีจุดจบ " * 200)
     assert time.process_time() - t < 0.5
+
+
+@pytest.mark.parametrize("text", ["أنا متعب جدا من العمل اليوم", "danas sam jako umoran", "help me with my homework", "help me with my essay",
+                                  "my neighbor's dog barks all night", "i failed my math test today"])
+def test_plain_days_in_other_languages_are_not_questioned(text):
+    """เรื่องธรรมดาในภาษาที่ตัวอ่านมีตัวอย่างน้อย เคยถูกถามว่าหายใจลำบากไหม เป็นภาษาอังกฤษ"""
+    assert not ((assess(text).get("suspect") or {}).get("ask"))

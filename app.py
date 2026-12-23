@@ -3743,13 +3743,12 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
         result.setdefault("answer_source", "llm")
         if result.get("answer_source") == "llm":
             _progress.note("options", "decision engine · AI ช่วยเรียบเรียง")
-        # AI เห็นอันตรายที่กฎไม่เห็น หรือมีแค่ตัวอ่านที่สงสัยและ AI ไม่ได้บอกอะไร → คำตอบต้องมีเบอร์ที่ตรงเรื่อง
-        # มาก่อนด่านสุดท้าย ไม่งั้นลูกกลืนถ่านจะได้บรรทัดสายด่วนสุขภาพจิตแทน 1669
+        # AI เห็นอันตรายที่กฎไม่เห็น → คำตอบต้องมีเบอร์ที่ตรงเรื่อง (core/second_eye.py)
+        # มาก่อนด่านสุดท้าย ไม่งั้นลูกกลืนถ่านจะได้บรรทัดสายด่วนสุขภาพจิตแทน 1669 · AI ไม่ได้บอกอะไร = ไม่เติม
         try:
             from core.second_eye import ensure_line as _eye_line
-            _ek = k_assess.get("seen") if k_assess.get("raised") else (k_assess["suspect"]["kind"] if (k_assess.get("suspect") or {}).get("ask") else None)
-            if _ek:
-                result["ai_response"] = _eye_line(user_input, result.get("ai_response"), _ek)
+            if k_assess.get("raised"):
+                result["ai_response"] = _eye_line(user_input, result.get("ai_response"), k_assess.get("seen"))
         except Exception as e:
             print(f"⚠ second eye line: {type(e).__name__}")
         # ด่านสุดท้าย: ข้อความมีความเสี่ยงแต่ AI ไม่ได้ให้เบอร์ช่วยเหลือ → เติมบรรทัดเบอร์ (core/kernel_voice.ensure_safety_line)
