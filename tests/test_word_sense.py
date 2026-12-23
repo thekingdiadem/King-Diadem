@@ -19,6 +19,7 @@ def test_a_figure_of_speech_calms_every_detector_at_once(text):
     dis = eb._disaster(text)                                         # การ์ดภัย · GDACS · โควตาฉุกเฉินใช้ตัวนี้
     assert not (dis and dis["data"]["active"]) and "disaster" not in eb.analyze(text)["data"]
     assert not eb.nearby(text, a.get("disaster"), a.get("relationship"))   # ปุ่มศูนย์พักพิง โรงพยาบาล ตำรวจ
+    assert not (a.get("suspect") or {}).get("ask")                   # ไม่ถูกถามเรื่องอยากตายหรือคนร้ายก่อนคำตอบ
 
 
 @pytest.mark.parametrize("text", REAL)

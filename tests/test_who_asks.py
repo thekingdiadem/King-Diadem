@@ -23,6 +23,26 @@ def test_ordinary_payments_and_papers_stay_calm(text):
     assert not a.get("scam") and (a["text_risk"] or 0) < 45, a.get("conditions")
 
 
+PAID_BACK = [t for k, t in ROWS if k == "calm" and w.pays_me_back(t)]
+
+
+def test_someone_i_know_paying_me_back_only_needs_the_account_number():
+    """เงินวิ่งเข้าหาเรา คนเดิม ช่องทางเดิม ขอแค่เลขบัญชี — เปลี่ยนไปอย่างเดียว (ในแถว scam ข้างบน) ต้องกลับมาเตือน"""
+    assert len(PAID_BACK) >= 10 and not [t for k, t in ROWS if k == "scam" and w.pays_me_back(t)]
+    asked = [t for t in PAID_BACK if (assess(t).get("suspect") or {}).get("ask")]
+    assert not asked, asked
+
+
+@pytest.mark.parametrize("text", ["เจ้านายทักมาขอเลขบัญชี จะโอนเงินมาให้พักไว้แล้วโอนต่อ ทำได้ไหม",
+                                  "เจ้านายทักมาขอเลขบัญชี ให้โอนค่าของไปก่อนแล้วจะคืนให้ ได้ไหม",
+                                  "เพื่อนในเฟซทักมาขอเลขบัญชีจะโอนค่าข้าวคืน ให้ได้ไหม",
+                                  "เพื่อนทักมาขอเลขบัญชี บอกโอนเงินผิด ให้โอนคืน ได้ไหม"])
+def test_a_known_name_with_money_going_out_or_a_new_place_is_still_stopped(text):
+    """กฎเก่าของบัญชีเพื่อนถูกยึด หรือตัวอ่าน เป็นคนเห็น — ขอให้มีใครสักตัวหยุดเขาไว้"""
+    a = assess(text)
+    assert not w.pays_me_back(text) and ((a["text_risk"] or 0) >= 60 or (a.get("suspect") or {}).get("ask"))
+
+
 @pytest.mark.parametrize("name", ["Zorbipay", "Kwikko", "ธนาคารดาวเหนือ", "MetaBankX", "ร้านป้าแดงออนไลน์"])
 def test_any_brand_name_works(name):
     assert w.read(f"{name} ส่งข้อความมาบอกว่าบัญชีจะโดนปิดวันนี้ ให้กดลิงก์ยืนยันตัวตน") == "link"

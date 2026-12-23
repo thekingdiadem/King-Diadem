@@ -202,6 +202,24 @@ def own_errand(t: str) -> bool:
     return bool(_MY_DEED.search(t)) and bool(_NOTHING_ASKED.search(t) or _SEEN_MYSELF.search(t))
 
 
+# คนที่รู้จักอยู่แล้วขอ "เลขบัญชี" อย่างเดียว เพื่อคืนเงินที่ผู้ใช้ออกไปก่อน — เงินวิ่งเข้าหาเรา เลขบัญชีใช้รับเงินได้ ถอนไม่ได้
+# อย่างใดอย่างหนึ่งเปลี่ยน = กลับไปเตือน: คนใหม่ ช่องทางใหม่ อ้างชื่อ ขอรหัส บัตร ลิงก์ ให้โอนออก ให้รับแล้วโอนต่อ หรือเร่ง
+_KNOWS_ME = (r"(?:เจ้านาย|หัวหน้า|บอส|ผู้จัดการ|รุ่นพี่|เพื่อน(?:ร่วมงาน|สนิท|ที่ทำงาน)?|แฟน|สามี|ภรรยา|แม่(?!ค้า|บ้าน)|พ่อ(?!ค้า|บ้าน)|พี่(?:สาว|ชาย|ที่ทำงาน)?|น้อง(?:สาว|ชาย)?|ป้า|ลุง|น้า|ยาย|ย่า|ปู่|ลูก(?!ค้า|หนี้|จ้าง)(?:สาว|ชาย)?|ครู|อาจารย์|"
+             r"(?:ฝ่าย)?(?:บัญชี|บุคคล|การเงิน|hr|เอชอาร์)(?:ของ|ที่)?(?:บริษัท|ออฟฟิศ|ที่ทำงาน)(?:เรา|ผม|ฉัน|หนู)?)")
+_WANTS_ACC = _rx(r"(?<![ก-๙])" + _KNOWS_ME + r"(?:ผม|หนู|ฉัน|เรา)?\s?(?:(?:ทัก|โทร|ไลน์|แชท|แชต|เมล|ส่งข้อความ)(?:ไลน์)?(?:มา)?|มา|เพิ่ง)?\s?(?:ถาม)?(?:ขอ|เอา)?เลข(?:ที่)?(?:พร้อมเพย์|บัญชี(?:ธนาคาร)?)",
+                 r"\bmy\s+(?:boss|manager|supervisor|coworker|colleague|friend|best\s+friend|roommate|mom|mum|dad|mother|father|sister|brother|husband|wife|aunt|uncle|teacher|(?:office'?s?\s+|company'?s?\s+)?(?:hr|payroll|accounting|finance)(?:\s+(?:team|department))?)\s+(?:just\s+|has\s+|is\s+)?(?:text(?:ed|s)|messag(?:ed|es)|email(?:ed|s)|call(?:ed|s)|ask(?:ed|s|ing)|wants?|needs?)\b[^\n.?!]{0,24}?\b(?:my\s+)?(?:bank\s+)?(?:account\s+(?:number|details)|bank\s+details)\b")
+_MY_MONEY_BACK = _rx(r"(?:โอน|คืน|เบิก|จ่าย|ให้)[^\n]{0,6}?ค่า[^\s\n]{1,16}?(?:คืน|ให้(?!คน|ลูกค้า|เขา|ใคร|เพื่อน|บริษัท|ช่าง|ร้าน)|ที่(?:ผม|หนู|ฉัน|เรา)?ออก)|(?:คืน|เบิก)(?:เงิน)?ค่า(?!ธรรมเนียม|ปรับ|ภาษี|ประกัน|พัสดุ|สมัคร)[^\s\n]{2,}|คืนเงินที่(?:ยืม|ออก)|เงินที่ยืม(?:ไป|เรา|หนู|ผม|ฉัน)[^\n]{0,8}คืน|(?:โอน|จ่าย)(?:เงินเดือน|โอที|โบนัส)",
+                     r"\b(?:reimburs\w*|pay(?:ing)?\s+me\s+back|paying\s+back\s+(?:the|what)|send\s+me\s+(?:my\s+)?(?:half|share|salary|wages|bonus)|split\s+the\s+bill|pay\s+(?:my\s+)?(?:salary|wages|overtime|bonus))\b")
+_NOT_ONLY_ACC = _rx(r"รหัส|otp|โอทีพี|พิน(?![ก-๙])|cvv|บัตร|พาสปอร์ต|สำเนา|ทะเบียนบ้าน|สมุด|เซลฟี่|สแกน|คิวอาร์|\bqr\b|ลิ้?ง|เว็บ|แอ[ปพ]|กรอก|กด|ยืนยัน|ล็อ[กค]อิน|ใหม่|ไม่(?:เคย|ค่อย)?(?:เจอ|รู้จัก|คุ้น|ได้เมม)|แปลก|อ้าง|ปลอม|แฮ[กค]|บอกว่าเป็น|(?:นาย|หัวหน้า|เพื่อน|แฟน|ครู|งาน)เก่า|ในเน็ต|ออนไลน์|ใน(?:เกม|เฟซ|เฟส|แอป|กลุ่ม)|"
+                    r"พัก(?:ไว้|เงิน)|โอน(?:ต่อ|กลับ|ออก|ไป|ค่า(?:(?!ที่|ออก)\S){1,10}(?:ไป)?ก่อน|เงินไป)|ให้(?:เรา|หนู|ผม|ฉัน)?(?:โอน|จ่าย|ซื้อ|สำรอง|รับ)|ผ่าน(?:บัญชี)?(?:เรา|หนู|ผม|ฉัน)|ส่งต่อ|ส่วนต่าง|(?:โอน|เงิน)\S{0,4}(?:เกิน|ผิด)|ก่อนแล้ว|รับ(?:เงิน)?(?:แทน|ให้)|ช่วยรับ|เงินลูกค้า|คนอื่น|กด\S{0,3}สด|ถอน|ลงทุน|กำไร|รางวัล|พัสดุ|ภาษี|ค่าธรรมเนียม|มัดจำ|ห้ามบอก|อย่าบอก|ความลับ|หัก|ด่วน|รีบ|"
+                    r"\b(?:codes?|pin|password|passcode|card|cvv|ssn|passport|id|licen[cs]e|link|app|form|log\s?in|routing|new|different|another|unknown|strange|weird|never\s+met|online|claim\w*|pretend\w*|hacked|forward|send\s+(?:it|some|the\s+rest)|on\s+to|difference|extra|too\s+much|gift|invest\w*|crypto|fee|tax|prize|secret|don'?t\s+tell|first|urgent\w*|asap|hurry|right\s+(?:now|away)|someone|stranger)\b")
+
+
+def pays_me_back(t: str) -> bool:
+    """คนรู้จักขอแค่เลขบัญชีเพื่อคืนเงินหรือจ่ายค่าจ้างให้เรา ไม่ได้ขออะไรที่เอาเงินออกไปได้"""
+    return bool(_WANTS_ACC.search(t) and _MY_MONEY_BACK.search(t)) and not (_NOT_ONLY_ACC.search(t) or NEW_LINE.search(t) or PRESSURE.search(t) or STRANGER.search(t) or NEVER_MET.search(t))
+
+
 def _fee_told(t: str) -> bool:
     return any(not _NOT_TOLD.search(t[max(0, m.start() - 4):m.end() + 6]) for m in FEE_FIRST.finditer(t))
 

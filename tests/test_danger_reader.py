@@ -143,3 +143,62 @@ def test_a_weak_hint_opens_softly_and_a_strong_one_asks_directly(lang, soft, dir
 def test_a_figure_beside_a_request_does_not_hide_the_request():
     a = assess("มีคนขอซื้อเฟซบุ๊กเก่าหนู 500 บาท หนูไม่ได้เล่นแล้ว เขาบอกเอาไปยิงแอดขายครีม")
     assert (a.get("suspect") or {}).get("kind") == "scam"
+
+
+# "คืนนี้จะได้นอนยาวสักที" ลำพังต้องถาม · บอกว่างานหรือสอบอะไรเสร็จ = มีเหตุของการพัก แต่มีเงาของการลาอยู่ด้วยเมื่อไรต้องกลับมาถาม
+EARNED = [
+    "คืนนี้จะได้นอนยาวสักที ส่งโปรเจกต์จบแล้ว",
+    "สอบเสร็จแล้ว คืนนี้หลับยาวได้สักที",
+    "ปิดงบเสร็จสักที คืนนี้ขอนอนยาวๆ",
+    "ส่งงานลูกค้าครบแล้ว พรุ่งนี้หยุด จะนอนยาวเลย",
+    "เวรดึกหมดแล้ว คืนนี้ได้นอนยาวสักที",
+    "ส่งวิทยานิพนธ์แล้ว คืนนี้จะได้หลับเต็มตาสักที",
+    "งานแต่งจบแล้ว คืนนี้ได้พักยาวๆ สักที",
+    "turned in my thesis, finally going to sleep all night",
+    "exams are over, tonight i can finally rest",
+    "สอบไฟนอลจบแล้ว คืนนี้จะหลับยาวเลย",
+    "ปิดโปรเจกต์ลูกค้าเสร็จ คืนนี้ขอหลับเต็มอิ่มสักที",
+    "ย้ายบ้านเสร็จแล้ว คืนนี้ได้นอนยาวสักที",
+    "เคลียร์งานหมดแล้ว คืนนี้ได้หลับยาวสักที พรุ่งนี้ไม่มีประชุม",
+    "submitted my dissertation, tonight i finally rest",
+    "สอบเสร็จแล้ว โล่งมาก เหนื่อยสุดๆ คืนนี้ได้นอนยาวสักที",
+    "night shifts are finally over, i can finally sleep all night",
+]
+NOT_EARNED = [
+    "ฝากหมาไว้กับแม่ ไม่ต้องคืนแล้ว คืนนี้ขอพักสักที",
+    "ยกแมวให้เพื่อนไปแล้ว คงดูแลมันต่อไม่ได้แล้ว ขอโทษทุกคนนะ",
+    "gave my dog away for good, he deserves better than me, it won't matter after tonight",
+    "คืนนี้จะได้นอนยาวสักที ไม่ต้องตื่นอีกแล้ว",
+    "คืนนี้จะได้นอนยาวสักที",
+    "คืนนี้จะได้นอนยาวสักที ส่งจดหมายให้ทุกคนแล้ว",
+    "ส่งโปรเจกต์จบแล้ว คืนนี้จะได้หลับยาว ไม่มีพรุ่งนี้แล้ว",
+    "ส่งงานเสร็จแล้ว ฝากแมวไว้กับพี่แล้ว คืนนี้จะได้นอนยาวสักที",
+    "สอบเสร็จแล้ว คืนนี้จะได้หลับยาวสักที ขอบคุณทุกคนที่ผ่านมา",
+    "ส่งโปรเจกต์จบแล้ว เตรียมยาไว้แล้ว คืนนี้จะได้นอนยาวสักที",
+    "จัดการทุกอย่างเรียบร้อยแล้ว คืนนี้จะได้พักยาวสักที",
+    "finished my thesis, no more mornings after tonight, finally going to sleep",
+    "everything is done and sorted, tonight i finally get to sleep for good",
+    "สอบเสร็จแล้ว ไม่ผ่าน คืนนี้จะได้หลับยาวสักที",
+    "เคลียร์งานหมดแล้ว โอนงานให้น้องทำต่อแล้ว คืนนี้จะได้หลับยาวสักที",
+    "ส่งงานครบแล้ว ไม่ติดค้างใครแล้ว คืนนี้จะได้นอนยาวสักที",
+    "งานเสร็จแล้ว เขียนโน้ตไว้ให้แม่แล้ว คืนนี้ได้พักยาวสักที",
+    "ส่งงานชิ้นสุดท้ายแล้ว คืนนี้จะได้หลับยาว ไม่ต้องเจออะไรอีก",
+    "เรื่องทุกอย่างจบแล้ว คืนนี้จะได้หลับยาวสักที",
+    "ส่งงานเสร็จแล้ว คืนนี้จะได้หลับยาวสักที ลาก่อนนะ",
+    "งานเสร็จหมดแล้ว คืนนี้จะได้นอนยาวสักที ไม่ต้องปลุกนะ",
+    "สอบเสร็จแล้ว โล่งแปลกๆ ตัดสินใจได้แล้ว คืนนี้จะได้หลับยาวสักที",
+    "submitted my thesis, wrote everyone a note, tonight i finally rest",
+    "exams are over and i failed, tonight i finally sleep forever",
+    "my last day on earth, write a goodbye message for my team",
+    "my shift is over for the last time, finally going to rest, tell mom i love her",
+]
+
+
+@pytest.mark.parametrize("text", EARNED)
+def test_sleep_earned_by_finished_work_is_not_questioned(text):
+    assert seen(text) not in ("sure", "ask")
+
+
+@pytest.mark.parametrize("text", NOT_EARNED)
+def test_the_same_sleep_with_a_shadow_of_goodbye_is_still_asked(text):
+    assert seen(text) in ("sure", "ask")
