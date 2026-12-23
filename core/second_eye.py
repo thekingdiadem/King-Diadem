@@ -166,7 +166,7 @@ def panel(text, a, result, compose=None) -> dict:
     from core.not_read import is_unread, is_unread_reply
     unread = is_unread_reply(result.get("ai_response")) if result.get("answer_source") == "kernel" else \
         a.get("seen") is None and is_unread(text, a, compose)
-    if a.get("suspect") or unread:
+    if (a.get("suspect") or {}).get("ask") or unread:
         out["risk_known"] = False
         out["soft_help"] = True
     return out

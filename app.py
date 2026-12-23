@@ -3754,7 +3754,7 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
         # AI เห็นอันตรายที่กฎไม่เห็น หรือมีแค่ตัวอ่านที่สงสัยและ AI ไม่ได้บอกอะไร → คำตอบต้องมีเบอร์ที่ตรงเรื่อง
         try:
             from core.second_eye import ensure_line as _eye_line
-            _ek = k_assess.get("seen") if k_assess.get("raised") else (k_assess.get("suspect") or {}).get("kind")
+            _ek = k_assess.get("seen") if k_assess.get("raised") else (k_assess["suspect"]["kind"] if (k_assess.get("suspect") or {}).get("ask") else None)
             if _ek:
                 result["ai_response"] = _eye_line(user_input, result.get("ai_response"), _ek)
         except Exception as e:

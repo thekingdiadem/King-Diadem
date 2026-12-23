@@ -175,5 +175,7 @@ def risk_note(a: dict | None) -> str:
         return "เรื่องนี้ควรระวัง · เรียงขั้นที่ต้องทำก่อน"
     if risk >= 35:
         return "มีเรื่องที่น่าเป็นห่วง · อ่านให้ละเอียด"
+    if (a.get("suspect") or {}).get("ask"):
+        return "ยังไม่แน่ใจ · ขอถามให้ชัดก่อน"
     words = [_TOPIC_WORD[t] for t in (a.get("topics") or []) if t in _TOPIC_WORD]
     return "ไม่พบเรื่องด่วน" + (" · เรื่อง" + "/".join(words[:2]) if words else "")

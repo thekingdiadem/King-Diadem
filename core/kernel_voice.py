@@ -2913,13 +2913,24 @@ def one_request():
 def assess(text: str, pattern: dict | None = None) -> dict:
     # สำนวนและชื่อสินค้าแปลเป็นความหมายจริงก่อน ("ทัวร์ไฟไหม้" = ทัวร์ลดราคา) — ทุกชั้นข้างล่างอ่านฉบับเดียวกัน (core/word_sense.py)
     from core.word_sense import settle as _settle
+    said = text
     text = _settle(text)
     d = getattr(_MEMO, "d", None)
     if d is None or pattern is not None or not isinstance(text, str):
-        return _with_crisis_level(text, _assess_uncached(text, pattern))
+        return _with_suspicion(said, text, _with_crisis_level(text, _assess_uncached(text, pattern)))
     if text not in d:
-        d[text] = _with_crisis_level(text, _assess_uncached(text, pattern))
+        d[text] = _with_suspicion(said, text, _with_crisis_level(text, _assess_uncached(text, pattern)))
     return _copy.deepcopy(d[text])
+
+
+def _with_suspicion(said, text, a):
+    """กฎไม่เห็นอะไร แต่ตัวอ่านที่เรียนจากตัวอย่างสงสัย (core/suspicion.py) — แค่จดไว้ ไม่แตะความเสี่ยงหรือหัวข้อ"""
+    if isinstance(a, dict):
+        from core import suspicion as _sus
+        s = _heal.guard("suspicion", _sus.find, text, a, said)
+        if s:
+            a["suspect"] = s
+    return a
 
 
 def _with_crisis_level(text, a):
@@ -5098,7 +5109,11 @@ _compose_before_story = compose
 def compose(text: str, *args, **kw) -> str:  # noqa: F811
     owner = _memo_start()
     try:
-        return _compose_reflect(text, _compose_story(text, *args, **kw))
+        reply = _compose_reflect(text, _compose_story(text, *args, **kw))
+        if isinstance(text, str) and text and (kw.get("voice_mode") or (args[1] if len(args) > 1 else "")) != "council":
+            from core import suspicion as _sus
+            reply = _heal.guard("suspicion_lead", _sus.lead, text, reply, assess(text)) or reply
+        return reply
     finally:
         _memo_stop(owner)
 
