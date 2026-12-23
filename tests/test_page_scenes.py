@@ -97,7 +97,7 @@ def test_system_page_shows_the_poster_as_a_picture_card_on_top():
     for need in ('width="1080" height="1080"', 'loading="lazy"', 'decoding="async"', 'alt="โปสเตอร์ KING DIADEM'):
         assert need in tag, need                                       # ไม่กระตุกตอนโหลด ไม่โหลดก่อนเปิดหน้า มีคำอธิบายให้โปรแกรมอ่านจอ
     total = 0
-    for f in ("poster.webp", "poster-640.webp", "poster-1600.webp"):
+    for f in ("poster.webp", "poster-640.webp", "poster-1600.webp", "poster-2400.webp", "poster-3840.webp"):
         raw = (ROOT / "static/scenes" / f).read_bytes()
         assert raw[:4] == b"RIFF" and raw[8:12] == b"WEBP", f
         total += len(raw)
@@ -120,3 +120,21 @@ def test_sharp_poster_has_a_large_file_for_wide_screens_only():
     with Image.open(ROOT / "static/scenes/poster-1600.webp") as im:
         assert im.size == (1600, 1600)
     assert (ROOT / "static/scenes/poster-1600.webp").stat().st_size < 450_000
+
+
+def test_poster_has_4k_levels_that_phones_never_pick():
+    """ระดับ 2400 และ 3840 (เต็มความกว้างจอ 4K) โหลดเฉพาะจอที่คมมาก มือถือยังได้ไฟล์เล็ก"""
+    from PIL import Image
+    html = (ROOT / "static/index.html").read_text(encoding="utf-8")
+    tag = html[html.index('<figure class="sys-poster">'):]
+    tag = tag[:tag.index("</figure>")]
+    widths = [int(w) for w in re.findall(r"poster[-\w]*\.webp (\d+)w", tag)]
+    assert widths == sorted(widths) == [640, 1080, 1600, 2400, 3840]
+    assert 'sizes="(min-width:700px) 640px, 100vw"' in tag and 'loading="lazy"' in tag and 'decoding="async"' in tag
+    for w, limit in ((2400, 400_000), (3840, 650_000)):
+        f = ROOT / f"static/scenes/poster-{w}.webp"
+        with Image.open(f) as im:
+            assert im.size == (w, w)
+        assert f.stat().st_size < limit
+    # มือถือกว้างไม่เกิน 430 จุด ความหนาแน่นจอไม่เกิน 3.5 เท่า ใช้ไม่เกิน 1600 จุด จึงไม่โหลดไฟล์ 4K
+    assert 430 * 3.5 <= 1600
