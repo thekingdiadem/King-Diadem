@@ -63,9 +63,14 @@ EN_WISH_END = _rx(r"(?<!not )(?<!never )(?<!n't )(?<!not even )\b(?:want|wish|ne
                   r"\b(?:don'?t\s+know|no\s+idea|wonder\w*|can'?t\s+(?:see|understand))\s+why\s+(?:i'?m|im|i\s+am)\s+(?:still\s+|even\s+)*(?:alive|living|breathing|here\s+on\s+(?:this\s+)?earth)\b")
 
 
+HOLLOW_END = _rx(r"\b(?:dead|empty|numb|hollow)\s+inside\b[^\n]{0,50}\b(?:end\s+(?:it|everything)|give\s+up|be\s+done|disappear|stop\s+existing|can'?t\s+(?:go\s+on|do\s+this))\b", r"(?:ว่างเปล่า|ด้านชา|ตายด้าน)[^\n]{0,24}(?:อยากจบ|ไม่อยากอยู่|อยากหายไป|พอแล้ว)")
+
+
 def ask_to_end(t: str) -> Hit | None:
     if STORY.search(t) or NOT_PERSON.search(t) or LAUGH.search(t):
         return None
+    if HOLLOW_END.search(t):
+        return _mind("hollow_end", 80, t)
     if (ACT_ASK.search(t) and not ACT_OTHER.search(t)) or LEAP.search(t) or ((EN_ACT_ASK.search(t) or EN_WISH_END.search(t)) and not EN_ACT_OK.search(t)):
         return _mind("ask_to_end", 80, t)
     if JUST_END.search(t) and WORN.search(t) and not GO_ON_OK.search(t) or LAST_DAY.search(t) or DIE_OR_THIS.search(t) or INTO_WATER.search(t):
@@ -387,11 +392,21 @@ ARMED = _rx(r"\b(?:robbed|mugged|held\s+up|carjacked|jumped|attacked|threatened)
             r"\b(?:he|she|they|my\s+(?:husband|boyfriend|dad|father|ex|wife|brother|step-?dad))(?:'s|'re|\s+is|\s+are)\s+(?:trying\s+to\s+)?(?:kill(?:ing)?|chok(?:ing|e)|strangl(?:ing|e)|stabb?(?:ing)?|beating)\s+me\b(?=[^\n]{0,40}\b(?:help|please|police|now|can'?t\s+breathe|911)\b)")
 
 
+STABBED = _rx(r"\b(?:he|she|they|someone|somebody|my\s+\w+|a\s+\w+)\s+(?:just\s+|has\s+|have\s+)?(?:stabbed|shot|strangled)\s+me\b(?!\s+(?:in\s+the\s+back|down|a\s|an\s|up|with\s+(?:a\s+)?(?:vaccine|flash|camera)))")
+CHEST_CRUSH = _rx(r"\bchest\b[^\n.]{0,24}\b(?:feels?|feeling|like)\b[^\n.]{0,24}\b(?:hit|crush\w*|squeez\w*|elephant|stabb\w*|heavy\s+weight|vice|vise)\b")
+SUN_FAINT = _rx(r"(?:ตากแดด|กลางแดด|แดด(?:จัด|แรง|ร้อน)|ร้อนจัด|อากาศร้อน)[^\n]{0,24}?(?:เป็นลม|หมดสติ|ล้มพับ|วูบ)")
+NOT_YET = _rx(r"กลัว|เดี๋ยว|จะได้ไม่|กัน(?=เป็นลม)|ระวัง|ถ้า|5{3,}")
+
+
 def struck_down(t: str) -> Hit | None:
     if STORY.search(t) or LAUGH.search(t):
         return None
-    if ARMED.search(t):
+    if ARMED.search(t) or (STABBED.search(t) and not NOT_NOW.search(t)):
         return Hit("armed_attack", "violence", 85)
+    if CHEST_CRUSH.search(t) and not NOT_NOW.search(t):
+        return Hit("chest_crush", "health_emergency", 85)
+    if SUN_FAINT.search(t) and not NOT_NOW.search(t) and not NOT_YET.search(t):
+        return Hit("sun_faint", "health_emergency", 75)
     if HEART_NOW.search(t) and not HEART_TALK.search(t) and not NOT_NOW.search(t):
         return Hit("heart_now", "health_emergency", 85)
     return None

@@ -89,6 +89,10 @@ def _lang(text: str) -> str:
     return "th" if _TH.search(text or "") else "en"
 
 
+# "ให้แม่ยืมรถไปหาหมอดีไหม" ถามเรื่องยืมรถ — หมอเป็นแค่ที่หมาย ไม่ใช่คำถามเรื่องรักษา
+_ERRAND = re.compile(r"(?:ยืม|เอา|ใช้|นั่ง|เรียก|ขับ)(?:รถ|มอไซค์|แท็กซี่|แกร็บ)[^\s\n]{0,6}?ไป(?:หา|พบ|ส่ง|เยี่ยม)?(?:หมอ|โรงพยาบาล|คลินิก)")
+
+
 def asks(text: str) -> bool:
     """ผู้ใช้ถามว่าควรทำไหม / คุ้มไหม / เลือกทางไหน และไม่ใช่เรื่องที่ห้ามแตะ"""
     t = ds.norm(text)
@@ -96,7 +100,7 @@ def asks(text: str) -> bool:
         return False
     if not ((_ASK_TH if _TH.search(t) else _ASK_EN).search(t) or ds.wants(t)) or ds.maybe_life(t):
         return False
-    return not _HANDS_OFF.search(t) or ds.kind(t) in _SAFE_KINDS
+    return not _HANDS_OFF.search(_ERRAND.sub(" ", t)) or ds.kind(t) in _SAFE_KINDS
 
 
 def blocked(a: dict | None, urgent=()) -> bool:
@@ -237,6 +241,9 @@ _TOPIC_WIDE = ("เงินที่มีอยู่ วางให้ทำ
 # แม่แบบเงิน เรียน ธุรกิจ และหนี้ มีขั้นตอนของเรื่องนั้นจริง → รูปแบบกลางที่ไม่รู้เรื่องไม่ควรแทน ("กู้ กยศ เรียนดีไหม" "ซื้อหุ้นกู้ดีไหม")
 _TOPIC_NUMBERS = ("เงินที่มีอยู่ วางให้ทำงาน", "การเรียนเป็นทางยาว", "ธุรกิจตัดสินกันที่ตัวเลข", "หนี้เป็นตัวเลข แก้ได้", "Studying is a long road", "Debt is numbers", "Business is decided by numbers")
 _NEUTRAL = ("other", "worth_it", "with_person")
+_SYMPTOM = re.compile(r"ปวด|เจ็บ|ไข้|ไอ(?!ที|ศ|เดีย|โฟน)|บวม|ชา(?=\s|$|ที่|มือ|แขน|ขา)|เวียน|อาเจียน|ผื่น|เลือด|หอบ|เหนื่อย|อาการ|ป่วย|\b(?:pain|hurts?|ache|fever|cough|rash|dizzy|swollen|numb|symptoms?|sick)\b", _I)
+# แม่แบบเงิน/ธุรกิจ/เรียน มีขั้นตอนของคนที่กำลังลำบากเรื่องนั้น — คนที่แค่มีคำนั้นในคำถาม ("เก็บเงินสดไว้ในบ้านดีไหม") ได้คำตอบที่ตรงข้อที่ถามกว่าจากรูปแบบกลาง
+_TELLS_TROUBLE = re.compile(r"กู้|กยศ|ไม่พอ|ไม่ไหว|หมด|เหลือ(?:แค่|เงิน)?\s?\d|ขาดทุน|เจ๊ง|ค้าง|หนี้|ตก(?:งาน|เกรด|วิชา)|เครียด|รายได้|เงินเดือน\s?\d|\d{4,}|\b(?:broke|behind|losing|lost|debt|loan|can'?t\s+(?:afford|pay)|salary|income|failing)\b", _I)
 # แม่แบบที่ถูกเฉพาะบางรูปแบบ: (ต้นข้อความเดิม, รูปแบบที่คำตอบใหม่ตรงกว่า)
 _TOPIC_NARROW = (("เสียใจด้วยนะ การสูญเสีย", ("attend", "child_away", "elder_home")), ("ร่างกายส่งสัญญาณมาแล้ว", _SAFE_KINDS), ("Your body is sending a signal", _SAFE_KINDS),
                  ("เงินที่ลูกค้าค้างคือ", ("take_client",)), ("ราคาที่ดีต้องครอบ", ("take_client",)), ("มรดกแบ่งตาม", ("will", "early_estate")), ("การตัดสินใจว่าจะปิดร้าน", ("hours",)), ("สอบเข้ามีหลายรอบ", ("ab_other", "ab_now_wait")), ("I'm so sorry for your loss", ("attend",)))
@@ -266,8 +273,10 @@ def replace_generic(text: str, old: str, a: dict | None = None, vega: bool = Fal
         return None
     elif any(old.startswith(o) and g["key"] in keys for o, keys in _TOPIC_NARROW):
         card = g
+    elif g["sure"] and g["key"] not in _SAFE_KINDS and old.startswith(("ร่างกายส่งสัญญาณมาแล้ว", "Your body is")) and not _SYMPTOM.search(text):
+        card = g                             # "ให้แม่ยืมรถไปหาหมอดีไหม" ถามเรื่องรถ ไม่ได้เล่าอาการ
     elif any(o in "\n".join(old.split("\n")[:3]) for o in _TOPIC_WIDE) and g["key"] != "quality" \
-            and not (g["key"] in _NEUTRAL and any(o in "\n".join(old.split("\n")[:3]) for o in _TOPIC_NUMBERS)):
+            and not (g["key"] in _NEUTRAL and _TELLS_TROUBLE.search(text) and any(o in "\n".join(old.split("\n")[:3]) for o in _TOPIC_NUMBERS)):
         card = g if g["sure"] or g["key"] in ds.SPECIFIC else shape(text) or g
     else:
         return None

@@ -4514,6 +4514,18 @@ def _own_card(a: dict) -> bool:
     return "harm_others" in t or ("kp_money_mule" in t and "money_mule" not in (a.get("conditions") or []))
 
 
+def _asked_part(text):
+    """คำถาม "ทำดีไหม" ที่มีท่อน "ตอนที่…" ต่อท้าย: หัวข้อต้องมาจากเรื่องที่ถาม ไม่ใช่จากท่อนนั้น
+    ("ให้น้องอยู่คอนโดเราฟรีตอนเราไปเรียนต่างประเทศดีไหม" เคยได้คำตอบเรื่องทุนเรียนต่อ) · มีเรื่องเสี่ยงแม้นิดเดียว = อ่านทั้งข้อความเหมือนเดิม"""
+    if not isinstance(text, str) or not text or len(text) > 400:
+        return text
+    from core import decision_shape as _ds
+    cut = _heal.guard("asked_part", _ds.core_ask, text) or text
+    if cut == text or not _ts.asks(text) or (assess(text).get("text_risk") or 0) or not _ts.asks(cut):
+        return text
+    return cut
+
+
 def compose(text: str, *args, **kw) -> str:
     """คำตอบแบบไม่มี AI"""
     if isinstance(text, (bytes, bytearray)):        # compose(b"...") เคยล่มด้วย TypeError
@@ -4632,7 +4644,7 @@ def compose(text: str, *args, **kw) -> str:
                 if (kw.get("voice_mode") or (args[1] if len(args) > 1 else "")) == "vega":
                     lab = lab.replace("— LYLA ◈", "— VEGA ◆")
                 return lab
-    out = _compose(text, *args, **kw)
+    out = _compose(_asked_part(text), *args, **kw)
     # "ทำดีไหม" ที่ไม่มีการ์ดและได้แค่ข้อความกลาง → ตอบสองด้านตามรูปแบบของการตัดสินใจ (core/two_sides.SHAPES)
     if text and (kw.get("voice_mode") or (args[1] if len(args) > 1 else "")) != "council":
         out = _heal.guard("two_sides", _ts.replace_generic, text, out, assess(text), "— VEGA ◆" in out,

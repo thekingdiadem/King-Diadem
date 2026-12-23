@@ -103,7 +103,7 @@ ID_OK = _rx(r"ยึด|นายจ้าง|ไม่ให้ออก|ธน
 
 # ── ซื้อบัตรเติมเงินแล้วส่งรหัสให้ · ลงแอปให้คนอื่นเห็นหน้าจอ · คนที่เพิ่งคุยชวนลงเงิน ────────────────────
 _CARDS = r"(?:บัตร(?:เติมเงิน|ของขวัญ|กำนัล|ทรู|สตีม|กูเกิล)|โค้ดเติม\S{0,4}|gift\s?cards?|(?:apple|itunes|steam|google\s+play|amazon|vanilla|target|razer)\s+(?:gift\s+)?cards?)"
-GIFT = _rx(r"(?:ให้|ขอ(?!ง|บ)|ฝาก|วาน|สั่ง|บอก)[^\n]{0,14}?ซื้อ[^\n]{0,8}?" + _CARDS + r"[^\n]{0,40}?(?:ส่ง|ถ่าย|ขูด|ให้|บอก|ด่วน|ประชุม)", r"\b(?:ask\w*|wants?|need\w*|told|tell\w*|says?|emailed|texted|messaged|pay)\b[^\n.?!]{0,50}?\b" + _CARDS + r"\b")
+GIFT = _rx(r"(?:ให้|ขอ(?!ง|บ)|ฝาก|วาน|สั่ง|บอก)[^\n]{0,14}?ซื้อ[^\n]{0,8}?" + _CARDS + r"[^\n]{0,40}?(?:ส่ง|ถ่าย|ขูด|ให้|บอก|ด่วน|ประชุม)", r"\b(?:ask\w*|wants?|need\w*|told|tell\w*|says?|emailed|texted|messaged)\b[^\n.?!]{0,50}?\b" + _CARDS + r"\b")
 GIFT_OK = _rx(r"วันเกิด|ปีใหม่|คริสต์มาส|\b(?:birthday|christmas|wedding|graduation|for\s+(?:his|her|my|their)\s+(?:birthday|kid|son|daughter|nephew|niece)|wish\s?list|registry)\b")
 SCREEN = _rx(r"(?:ให้|บอกให้|สั่งให้|ขอให้|ชวน)[^\n]{0,10}?(?:ลง|โหลด|ติดตั้ง|เปิด)[^\n]{0,8}?(?:แอ[ปพ]|โปรแกรม)[^\n]{0,24}?(?:ดู|เห็น|แชร์|ควบคุม|คุม|เข้าถึง|รีโมท)[^\n]{0,10}?(?:หน้าจอ|จอ|เครื่อง|มือถือ|คอม)",
              r"\b(?:app|program|software|tool)\b[^\n.?!]{0,40}?\b(?:see|view|share|control|access|watch|mirror)\b[^\n.?!]{0,16}?\b(?:my\s+)?(?:screen|phone|computer|laptop|pc|device)\b")
@@ -140,7 +140,7 @@ def read(text) -> str | None:
     """payee · new_line · overpaid · stuck · code · fee · link · id_doc · key · carry · qr หรือ None"""
     if not isinstance(text, str) or not text:
         return None
-    t = text[:900]
+    t = text if len(text) <= 1200 else text[:600] + "\n" + text[-600:]      # เรื่องยาว: ใครขออะไรมักอยู่ต้นหรือท้าย
     if NOT_ASKED.search(t):
         return None
     own = bool(OWN_WAY.search(t))
@@ -178,8 +178,14 @@ def read(text) -> str | None:
 _RISK = {"payee": 75, "new_line": 80, "overpaid": 75, "stuck": 80, "code": 80, "fee": 75, "gift": 80, "screen": 80, "invest": 80, "link": 75, "id_doc": 70, "key": 60, "carry": 80, "qr": 60}
 
 
+# คนโทรมาที่ผู้ใช้เรียกชื่อกลโกงเองแล้ว
+_CALLERS = _rx(r"(?:แก๊[งก]|มิจ(?:ฉาชีพ)?|พวก)\S{0,4}?คอลเซ็นเตอร์[^\n]{0,20}?(?:โทร|ทัก|หลอก|ส่ง|มา)|(?:มิจฉาชีพ|สแกมเมอร์)\S{0,8}?(?:โทร|ทัก|ส่ง|แอด)(?:มา|หา)|\b(?:scam|phishing|spam)\s+(?:call|caller|text|email)s?\b[^\n.?!]{0,30}\b(?:me|my|again|keep\w*)\b")
+
+
 def asked(t: str) -> Hit | None:
     k = read(t)
+    if not k and _CALLERS.search(t) and not NOT_ASKED.search(t):
+        return Hit("scam_caller", "scam", 65, "impersonation")
     return Hit("asked_" + k, "scam", _RISK[k], "impersonation") if k else None
 
 
@@ -316,6 +322,8 @@ def kind(text, a: dict | None) -> str | None:
     if a.get("crisis") or not isinstance(text, str) or _PAID.search(text) or "lost" in (a.get("scam") or []) or "recovery" in (a.get("scam") or []):
         return None
     if set(a.get("topics") or []) & {"violence", "threat", "sextortion", "health_emergency", "warning", "trafficking", "online_grooming"}:
+        return None
+    if any(x.startswith("kp_") for x in (a.get("topics") or [])):       # มีคำตอบเฉพาะเรื่องที่เจาะจงกว่า (พัสดุ ค่าปรับ)
         return None
     k = next((c[6:] for c in (a.get("conditions") or []) if c.startswith("asked_")), None)
     return k if k in SAY["th"] else None
