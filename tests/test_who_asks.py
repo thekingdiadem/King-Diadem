@@ -48,3 +48,28 @@ def test_every_kind_has_text_in_both_languages():
 def test_money_already_sent_keeps_the_recovery_answer():
     text = "โดนหลอกโอนค่าภาษีรางวัลไปแล้ว 5000"
     assert w.kind(text, assess(text)) is None and "1441" in compose(text)
+
+
+@pytest.mark.parametrize("text, first", [("เซ็นเอกสารที่อ่านไม่เข้าใจไปก่อนดีไหม", "อย่าเพิ่งเซ็น"), ("สมัครงานที่ให้จ่ายค่ายูนิฟอร์มก่อนดีไหม", "อย่าเพิ่งจ่าย")])
+def test_weighing_it_alone_gets_a_decision_not_an_alarm(text, first):
+    """ถามตัวเองว่าทำดีไหม ยังไม่มีใครเร่ง — ชี้ขาดได้เลย ไม่ต้องขึ้นหัวว่าเป็นมิจฉาชีพหรือระดับอันตราย"""
+    out = compose(text)
+    assert (assess(text)["text_risk"] or 0) < 60 and out.startswith(first)
+    assert "มิจฉาชีพ" not in out and "1441" not in out
+
+
+@pytest.mark.parametrize("text", ["มีคนเอากระดาษเปล่ามาให้เซ็นด่วน เซ็นดีไหม", "เขาบอกให้โอนค่ายูนิฟอร์มก่อนเริ่มงาน โอนดีไหม"])
+def test_someone_pushing_for_it_is_still_a_warning(text):
+    assert (assess(text)["text_risk"] or 0) >= 60
+
+
+POSTS = ["จากกรณีบุหรี่ไฟฟ้า ทำไมไม่จับคนจำหน่าย ไลน์แจกขายกันเยอะแยะ ถ้าในกรณีเสียภาษีก็ไปจัดการผู้นำเข้าสิ",
+         "กติกาจองโต๊ะคอนเสิร์ต 1 คนจองได้ 1 โต๊ะ บัตรซื้อหน้างาน วันจองไม่ต้องจ่ายเงิน ให้มาจ่ายหน้างานก่อนเข้าร้าน",
+         "กระเป๋าตังค์ที่หายไปมีป้าเก็บไว้ให้แล้วส่งไปตามที่อยู่ในบัตรปชช ของอยู่ครบ กราบขอบคุณป้ามาก",
+         "เน็ตห่วยมาก เสียดายตังค์ที่ติดตั้ง ดึกๆ ยิ่งแย่ ค่ายอื่นบอกว่าดีกว่านี้ จ่ายทุกเดือนไม่เคยขาด"]
+
+
+@pytest.mark.parametrize("text", POSTS)
+def test_talk_about_money_with_nobody_asking_me_is_not_a_scam(text):
+    a = assess(text)
+    assert not a.get("scam") and (a["text_risk"] or 0) < 45, a.get("conditions")

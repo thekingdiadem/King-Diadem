@@ -4565,6 +4565,11 @@ def compose(text: str, *args, **kw) -> str:
             return _er
         # คนคิดร้ายอยู่ตรงไหนเทียบกับผู้ใช้ (core/where_danger.py) — คนถือมีดอยู่หน้าประตู ห้ามบอกให้ "ออกไปหาคนอื่น"
         _aw = assess(text)
+        if 0 < (_aw.get("text_risk") or 0) < 60 and any(str(c).startswith("asked_") for c in (_aw.get("conditions") or [])):
+            from core import who_asks as _wa               # "เซ็นทั้งที่อ่านไม่เข้าใจดีไหม" — ชี้ขาดเรื่องที่ถาม ไม่ใช่หัว "มีลักษณะของมิจฉาชีพ"
+            _ar = _heal.guard("who_asks", _wa.reply, text, _aw, _sign, "", kw.get("footer", True))
+            if _ar:
+                return _ar
         if (_aw.get("text_risk") or 0) >= 60 and not _aw.get("crisis"):
             _wr = _heal.guard("where_danger", _wd.reply, text, _aw, _sign, status_line(_aw, "th" if detect_lang(text) == "th" else "en"), kw.get("footer", True))
             if _wr:

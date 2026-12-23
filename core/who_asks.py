@@ -66,7 +66,8 @@ OVERPAID_OK = _rx(r"ยึด|นายจ้าง|ไม่ให้ออก|
 
 # ── 4) จ่ายก่อนถึงจะได้ ─────────────────────────────────────────────────
 _REWARD_TH = r"(?:รางวัล|พัสดุ|ของขวัญ|กล่องของ|มรดก|เงินกู้|กู้เงิน|สินเชื่อ|เงินคืน|คืนภาษี|เงินเยียวยา|วีซ่า|ถอน(?:เงิน|กำไร|ไม่ได้)?|กำไร|ทุนการศึกษา|งาน(?:แพ็ค|พาร์ท|ออนไลน์|ต่างประเทศ|เสริม)?|คอมมิชชั่น|โควตา|ไอโฟน|แจก(?:ฟรี)?|ได้รับเลือก|โชคดี)"
-FEE_FIRST = _rx(_REWARD_TH + r"[^\n]{0,60}?(?:จ่าย|โอน|เสีย(?!ดาย|หาย|เวลา|ใจ)|ชำระ|ส่งเงิน|เติมเงิน|ออกเงิน|วางเงิน)[^\n]{0,16}?(?:ก่อน|ค่า(?:ภาษี|ธรรมเนียม|ดำเนินการ|ประกัน|ปลดล็อก|มัดจำ|ศุลกากร|เปิด|เอกสาร|จัดส่ง|ส่ง|ขนส่ง|สมัคร|อบรม|ชุด|แรกเข้า)|ภาษี|มัดจำ|เงินประกัน)",
+FEE_FIRST = _rx(r"(?:จ่าย|โอน|เสีย|วาง|ชำระ)(?:เงิน)?(?:ค่า)?[^\n]{0,24}?ก่อน(?:ถึง)?(?:จะ)?(?:ได้)?(?:เริ่ม|เข้า)(?:ทำ)?งาน",
+                _REWARD_TH + r"[^\n]{0,60}?(?:จ่าย|โอน|เสีย(?!ดาย|หาย|เวลา|ใจ)|ชำระ|ส่งเงิน|เติมเงิน|ออกเงิน|วางเงิน)[^\n]{0,16}?(?:ก่อน|ค่า(?:ภาษี|ธรรมเนียม|ดำเนินการ|ประกัน|ปลดล็อก|มัดจำ|ศุลกากร|เปิด|เอกสาร|จัดส่ง|ส่ง|ขนส่ง|สมัคร|อบรม|ชุด|แรกเข้า)|ภาษี|มัดจำ|เงินประกัน)",
                 r"(?:จ่าย|โอน|เสีย|ชำระ)(?:ค่า)?[^\n]{0,24}?(?:ก่อน|แล้ว(?:จะ|ถึง|ค่อย))[^\n]{0,24}?(?:ได้(?:รับ)?|ส่ง|ปล่อย|ถอน|อนุมัติ)[^\n]{0,14}?" + _REWARD_TH,
                 r"\b(?:won|win|prize|gift|lottery|sweepstakes|giveaway|inherit\w*|grant|refund|package|parcel|customs|loan|job|visa|withdraw\w*|winnings|puppy|kitten|scholarship|compensation|selected|free\s+\w+|earnings|profits?)\b[^\n]{0,80}?\b(?:pay|send|cover|deposit|fees?|tax(?:es)?|charges?|insurance|shipping)\b[^\n]{0,40}?\b(?:first|before|upfront|up\s+front|in\s+advance|to\s+(?:release|claim|receive|get|unlock|withdraw|collect|process|have))\b",
                 r"(?:ฝ่ายบุคคล|hr|นายจ้าง|บริษัท|งาน(?:ใหม่|พาร์ท|ออนไลน์))[^\n]{0,40}?ให้(?:เรา|หนู|ผม|ฉัน)?ซื้อ[^\n]{0,30}?(?:ร้าน(?:ที่)?เขา|กับเขา|ก่อนเริ่มงาน|แล้วจะคืน)",
@@ -92,7 +93,7 @@ CODE_OK = _rx(r"ไม่ได้ขอ|(?:ใส่|กด|ปลดล็อ�
 # ── 7) ข้อความอ้างชื่อใครก็ได้ + ให้กด/ล็อกอิน/กรอก ────────────────────────────────
 _CLAIM_EN = (r"(?:^|[.!?,;\n]\s*|\b(?:so|and|but|a|an|the|got|from|by|my)\s+)(?!i\b|i'?m\b|we\b|my\s+(?:mom|dad|friend|boss|teacher|doctor|wife|husband|son|daughter)\b)(?:[\w'.&-]+\s+){0,3}?(?:says?|said|saying|claims?|texted|emailed|messaged|wrote|notified|warned|warning|telling|told|alerts?|popped\s+up|sent|asks?|wants)\b")
 CLAIM = _rx(r"(?:ข้อความ|sms|อีเมล|เมล|แจ้งเตือน|ป๊อปอัพ|โฆษณา|ไลน์|แชท|จดหมาย|สายโทร)[^\n]{0,14}?(?:จาก|บอก|แจ้ง|ว่า|เด้ง|เข้ามา)|" + _ORG_TH + r"\S{0,12}?\s?(?:บอก|แจ้ง|ส่ง|โทรมา|ทักมา|ว่า|ขอ(?!ง|บ)|ให้)", _CLAIM_EN, r"\b(?:text|email|message|dm|pop-?up|letter|call|notification|alert)\s+(?:\w+\s+){0,2}?(?:from|saying|says|that\s+says|claiming)\b")
-CLICK = _rx(r"(?:กด|คลิก|เปิด|เข้า|จิ้ม|สแกน|แตะ)[^\n]{0,14}?(?:ลิ[ง้]*[กค]์?|ลิ้ง|qr|คิวอาร์|ไฟล์)|ล็อ[กค]อิน|เข้าสู่ระบบ|(?:กรอก|ใส่|ยืนยัน|อัปเดต|อัพเดท)[^\n]{0,14}?(?:ข้อมูล|บัตร|รหัส|ตัวตน|บัญชี)|โหลดแอ[ปพ][^\n]{0,14}?(?:ลิ|ส่งมา)|ติดตั้ง|โทรกลับ(?:เบอร์)?(?:นี้|ที่เขา)",
+CLICK = _rx(r"(?:กด|คลิก|เปิด|เข้า|จิ้ม|สแกน|แตะ)[^\n]{0,14}?(?:ลิ[ง้]*[กค]์?|ลิ้ง|qr|คิวอาร์|ไฟล์)|ล็อ[กค]อิน|เข้าสู่ระบบ|(?:กรอก|ใส่|ยืนยัน|อัปเดต|อัพเดท)[^\n]{0,14}?(?:ข้อมูล|บัตร|รหัส|ตัวตน|บัญชี)|โหลดแอ[ปพ][^\n]{0,14}?(?:ลิ|ส่งมา)|ติดตั้ง[^\n]{0,12}?(?:แอ[ปพ]|โปรแกรม|ไฟล์|ตัว(?:นี้|ช่วย)|ที่เขา)|(?:ให้|บอกให้|สั่งให้)(?:เรา|หนู|ผม|ฉัน)?ติดตั้ง(?!เน็ต|แอร์)|โทรกลับ(?:เบอร์)?(?:นี้|ที่เขา)",
             r"\b(?:click|tap|open|follow|scan)\b[^\n.?!]{0,24}?\b(?:link|qr|url|attachment|file|button)\b|\b(?:log|sign)\s?-?\s?in\b[^\n.?!]{0,30}?\b(?:link|here|there|page|site|to\s+(?:keep|verify|avoid|confirm|save|stop))\b|\b(?:with|through|via|using|on)\s+(?:this|the|a|their|that)\s+link\b|\b(?:verify|confirm|update|validate|re-?activate)\s+(?:my|your|the)\s+(?:\w+\s+){0,2}?(?:account|identity|details|info\w*|card|payment|billing|password|address)\b|\bcall\s+(?:this|the|that)\s+number\b|\b(?:put|enter|type|give)\s+(?:in\s+)?my\s+(?:card|password|details|bank|ssn)\b|\b(?:download|install)\b[^\n.?!]{0,30}?\b(?:they|he|she|sent|link|this)\b")
 CLICK_OK = _rx(r"ไม่ได้ขอ|ทดสอบเครื่อง|ต่อหน้า|(?:เข้า|ใช้|เปิด)(?:ผ่าน)?แอป(?:ของ)?(?:เอง|ธนาคาร)", r"\b(?:less|more)\s+often\b|\bevery\s+day\b|\btoo\s+much\b|\b(?:wedding|zoom|meeting|class|homework|recipe|google\s+doc|invite\s+from\s+my)\b")
 
@@ -171,13 +172,41 @@ _FOR_PAY = _rx(r"จ้าง|ได้เงิน|ค่าจ้าง|\b(?:p
 _KIN_ASKS = _rx(_KIN_TH + r"(?:ฝาก|ให้)")
 
 
+# ── ใครขอ "จากฉัน" "ตอนนี้" ไหม — คำว่าเงิน ภาษี ค่าส่ง ในความเห็นข่าว กติกาจองโต๊ะ หรือคำถามถึงร้าน ไม่ใช่มีคนมาขอ ──────
+_NOT_TOLD = _rx(r"ไม่(?:ต้อง|มี(?:การ)?)(?:จ่าย|เสีย|โอน|ชำระ|มัดจำ)|(?:มั้ย|ไหม|มะ|เปล่า|ปะ|หรือเปล่า)\s?(?:ต้อง)?เสียค่า(?:ส่ง|จัดส่ง)|(?:กรณี|ถ้า|เรื่อง|ให้คน)\S{0,6}เสียภาษี|(?:หน้า|วัน)งาน")
+_HOME_ADDRESS = _rx(r"(?:ตาม)?ที่อยู่(?:ใน|ตาม|หน้า|บน)\s?(?:บัตร\S{0,8}|ทะเบียนบ้าน)|\baddress\s+on\s+my\s+(?:id|licen[cs]e|passport)\b")
+_MY_DEED = _rx(r"(?:ผม|หนู|ฉัน|เรา)(?:เพิ่ง|เป็นคน)?(?:รูด|ซื้อ|สั่ง|ยกเลิก|จอง|กดขอ|คืนของ|เอา\S{0,8}ไป(?:ขาย|จำนำ))|(?:ซื้อ|สั่ง|ยกเลิก|จอง)\S{0,8}เอง|\bi\s+(?:just\s+|really\s+|had\s+)?(?:cancell?ed|ordered|bought|booked|requested|returned|made)\b")
+_NOTHING_ASKED = _rx(r"ไม่(?:ได้|เคย|มี(?:การ)?)?\s?(?:ถาม|ขอ(?!ง|บ)|ให้(?:กด|โอน|บอก|กรอก))[^\n]{0,10}?(?:เลข|รหัส|อะไร|เงิน|ข้อมูล|otp)|\b(?:didn'?t|doesn'?t|did\s+not|never|not)\s+ask(?:ed|ing)?\s+(?:me\s+)?for\s+(?:any\w*|(?:a|my|the)\s+\w+|numbers?|money|details)\b|\basks?\s+(?:me\s+)?for\s+nothing\b")
+_SEEN_MYSELF = _rx(r"(?:ใน)?แอป\S{0,8}(?:ก็)?(?:ขึ้น|โชว์|ตรง|แสดง|มี)|ยอด(?:ก็)?ตรง|\b(?:the\s+)?app\s+(?:also\s+)?(?:shows?|says)\b|\bamount\s+is\s+(?:right|correct)\b")
+_BUYS_FROM_ME = _rx(r"(?:ร้านทอง|โรงรับจำนำ|โรงจำนำ|ร้านรับซื้อ(?:ทอง|ของเก่า|มือถือ))[^\n]{0,30}?(?:ขอ(?!ง|บ)|ดู|จด|ถ่าย)[^\n]{0,8}?บัตร|\b(?:gold|pawn)\s?shop\b[^\n.?!]{0,40}?\b(?:id|passport)\b")
+_SELLING = _rx(r"ขาย|จำนำ|\b(?:sell\w*|sold|pawn\w*)\b")
+
+
+_STILL_ASKS = _rx(r"(?:ให้|ต้อง)(?:ผม|หนู|ฉัน|เรา)?(?:กด|โอน|บอก|กรอก|ส่ง|แอด|โหลด|อ่าน|จ่าย|ติดตั้ง)|ลิ[้]?งก์|ลิ้ง|ขอ(?:รหัส|เลข|otp|โอที)|\b(?:link|code|otp|gift\s+cards?)\b|\bask(?:s|ed|ing)?\s+(?:me\s+)?(?:to|for)\b|\bwants?\s+me\s+to\b")
+
+
+def own_errand(t: str) -> bool:
+    """เรื่องที่ผู้ใช้เริ่มเองและไม่มีใครขออะไรเพิ่ม — ธนาคารโทรถามว่ารูดเองใช่ไหม · เมลคืนเงินของตั๋วที่ยกเลิกเอง · ร้านทองจดบัตรตอนเอาทองไปขาย"""
+    rest = _NOTHING_ASKED.sub(" ", t)
+    if _STILL_ASKS.search(rest) or (rest == t and PRESSURE.search(t)):
+        return False
+    if _BUYS_FROM_ME.search(t) and _SELLING.search(t) and not ONLINE.search(t):
+        return True
+    return bool(_MY_DEED.search(t)) and bool(_NOTHING_ASKED.search(t) or _SEEN_MYSELF.search(t))
+
+
+def _fee_told(t: str) -> bool:
+    return any(not _NOT_TOLD.search(t[max(0, m.start() - 4):m.end() + 6]) for m in FEE_FIRST.finditer(t))
+
+
 def read(text) -> str | None:
     """payee · new_line · overpaid · stuck · code · fee · link · id_doc · key · carry · qr หรือ None"""
     if not isinstance(text, str) or not text:
         return None
     t = text if len(text) <= 1200 else text[:600] + "\n" + text[-600:]      # เรื่องยาว: ใครขออะไรมักอยู่ต้นหรือท้าย
-    if NOT_ASKED.search(t):
+    if NOT_ASKED.search(t) or own_errand(t):
         return None
+    t = _HOME_ADDRESS.sub("ที่อยู่บ้าน" if "ท" in t else "my address", t)
     own = bool(OWN_WAY.search(t))
     if PAYEE.search(t) and _PAYS.search(t) and not PAYEE_OK.search(t):
         return "payee"
@@ -197,7 +226,7 @@ def read(text) -> str | None:
         return "screen"
     if (NEVER_MET.search(t) or WRONG_NUMBER.search(t)) and _INVEST.search(t) and _LURE.search(t):
         return "invest"
-    if FEE_FIRST.search(t) and _FORCED.search(t) and not FEE_OK.search(t) and not own:
+    if _fee_told(t) and _FORCED.search(t) and not FEE_OK.search(t) and not own:
         return "fee"
     if HAND_KEY.search(t):
         return "key"
@@ -234,8 +263,15 @@ _OFFLINE = {"sign", "sealed", "doc", "front", "rite", "toll", "nocheck"}
 _CALLERS = _rx(r"(?:แก๊[งก]|มิจ(?:ฉาชีพ)?|พวก)\S{0,4}?คอลเซ็นเตอร์[^\n]{0,20}?(?:โทร|ทัก|หลอก|ส่ง|มา)|(?:มิจฉาชีพ|สแกมเมอร์)\S{0,8}?(?:โทร|ทัก|ส่ง|แอด)(?:มา|หา)|\b(?:scam|phishing|spam)\s+(?:call|caller|text|email)(?:s|er|ers)?\b[^\n.?!]{0,30}\b(?:me|again|keep\w*)\b")
 
 
+# ถามตัวเองว่าทำดีไหม ยังไม่มีใครเร่งหรือบังคับ — ได้คำตอบชี้ขาดเรื่องเดียวกัน แต่ไม่ต้องขึ้นระดับอันตราย
+_WEIGHING = _rx(r"ดีไหม|ดีมั้ย|ดีรึเปล่า|ควร\S{0,24}ไหม|ได้ไหม|\bshould\s+i\b|\bis\s+it\s+ok(?:ay)?\b")
+_PUSHED = _rx(r"เขา|มัน(?!จำ)|บังคับ|เร่ง|ด่วน|รีบ|ห้าม|ขู่|เปล่า|โอน|มีคน|\b(?:he|she|they|someone|now|urgent|blank)\b")
+
+
 def asked(t: str) -> Hit | None:
     k = read(t)
+    if k in ("sign", "fee") and len(t) < 90 and _WEIGHING.search(t) and not _PUSHED.search(t):
+        return Hit("asked_" + k, "scam", 45, "impersonation")
     if not k and _CALLERS.search(t) and not NOT_ASKED.search(t):
         return Hit("scam_caller", "scam", 65, "impersonation")
     return Hit("asked_" + k, "scam", _RISK[k], "impersonation") if k else None
@@ -445,7 +481,7 @@ def reply(text, a: dict, sign: str, status: str = "", footer: bool = True) -> st
         return None
     head, steps, ask = SAY[lang][k]
     tag = ("\n· ตอบจากสมการของระบบ — ไม่ได้ใช้ AI" if lang == "th" else "\n· Answered from the system's equations — no AI used") if footer else ""
-    done = "โอนหรือให้ข้อมูลไปแล้ว: โทรธนาคารให้ระงับทันที แล้วโทร 1441 (24 ชม.) · thaipoliceonline.go.th\n\n" if lang == "th" else ""
+    done = "โอนหรือให้ข้อมูลไปแล้ว: โทรธนาคารให้ระงับทันที แล้วโทร 1441 (24 ชม.) · thaipoliceonline.go.th\n\n" if lang == "th" and status else ""      # ไม่มีป้ายความเสี่ยง = แค่ถามว่าดีไหม ยังไม่มีใครเอาอะไรไป
     return f"{head}\n\n" + (f"{status}\n\n" if status else "") + "\n".join(f"{i + 1}) {s}" for i, s in enumerate(steps)) + f"\n\n{done}{ask}\n\n{sign}{tag}"
 
 

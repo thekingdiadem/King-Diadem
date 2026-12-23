@@ -116,6 +116,8 @@ _TASTE = r"(?:ขม(?!ขื่น)|เค็ม|เผ็ด|เปรี้�
 _SICK_AFTER = _rx(_BODY.pattern + r"|สงสัย|กลัว|แอบใส่|วางยา|ง่วง|เวียน|มึน|อาเจียน|ปวดท้อง|ท้องเสีย|แสบ(?:คอ|ท้อง)|หลังกิน|\b(?:dizzy|sick|vomit\w*|drugged|spiked|someone\s+put|stomach|burning)\b")
 
 _TABLE = tuple((re.compile(a, _I), b, c) for a, b, c in (
+    (r"ยิง(?=(?:ซอง|เป้า|ลูกโป่ง|ตุ๊กตา|กระป๋อง|หนังสติ๊ก|ปืนจุก|ปืนอัดลม))", "เล่น", _BLOODY),          # ซุ้มเกมงานวัด
+    (r"(?:(?<!โรง)หนัง|ซีรี[สย]์|ละคร)(?=[^\n]{0,24}?(?:เปิดเรื่อง|เรื่องนี้|ตอนจบ|ตอนแรก|พระเอก|นางเอก|ภาคแรก|ภาคสอง))[^\n]{0,24}?ยิงกัน", "หนังบู๊", _rx(r"ตอนนี้|เมื่อกี้|หน้าบ้าน|ข้างนอก|ได้ยินเสียง|เลือด|หมอบ|ช่วยด้วย")),
     (r"ตีว(?=เอง)", "ตัว", None),                                   # พิมพ์ผิดของ "ตัวเอง" — "โดนตีวเอง" ไม่ใช่โดนตี
     # น้ำ ลม แผ่นดินไหว ระเบิด ที่เกาะกับความรู้สึก งาน หรือยอดขาย
     (r"(?:ออเดอร์|แชท|แชต|งาน|ข้อความ|ไลน์|อีเมล|อินบ็อกซ์|คำสั่งซื้อ|ลูกค้า|ความรัก|คำชม|รีวิว)\S{0,6}?(?:น้ำท่วม|ถล่ม(?:ทลาย)?|สึนามิ|ท่วมท้น|ท่วม)", "เยอะมาก", _SCENE),
@@ -213,6 +215,39 @@ _LAUGH_EN = _rx(r"\b(?:i'?m|i\s+am|im|we'?re|she'?s|he'?s|they'?re)?\s*(?:litera
 _LAUGH_EN_OK = _rx(r"\b(?:kill\s+my\s?self|suicid\w*|want(?:ed)?\s+to\s+(?:die|be\s+dead)|wanna\s+(?:die|be\s+dead)|wish\s+i\s+(?:was|were)|better\s+off|pills|overdos\w*|my\s+(?:mom|mum|dad|dog|cat|son|daughter|husband|wife|friend|grandma|grandpa|baby|brother|sister)\s+(?:is\s+|just\s+)?(?:dead|died|dying))\b")
 _BODY_HURTS = _rx(r"\b(my|the|this|his|her)\s+(" + _BODY_EN + r")(?:'s|\s+(?:is|are|was|were|has\s+been))\s+(?:\w+\s+){0,2}?killing\s+(?:me|him|her)\b")
 
+# ══ เรื่องที่สร้างขึ้น หรือไม่ได้พูดถึงคน ═══════════════════════════════════════════
+# กองถ่าย งานแต่งหน้าเอฟเฟกต์ ข้อสอบประวัติศาสตร์ สัตว์เลี้ยง คำแซว — คำอันตรายเป็นวัตถุดิบของงาน ไม่ใช่เหตุ
+# ต้องเห็นว่ากำลัง "สร้าง" หรือ "เรียน" (ดูละครอยู่ไม่นับ เพราะเหตุจริงเกิดหน้าทีวีได้) และไม่มีคนเจ็บจริงในเรื่อง
+_MADE = _rx(r"ถ่าย(?:ทำ)?(?:ละคร|หนัง|ซีรี|โฆษณา|เอ็มวี|mv|หนังสั้น)|กองถ่าย|ฉาก(?=\S{0,4}(?:ระเบิด|ยิง|ตบ|บู๊|ไฟไหม้|ต่อสู้|ฆ่า|ตาย|เลือด|จมน้ำ|รถชน|แทง))|เอฟเฟ[กค]|คอสเพลย์|ฮา?ล?โลวีน|แต่งหน้า(?:ผี|ศพ|ซอมบี้)|(?:แผล|เลือด|ศพ)ปลอม|"
+            r"\b(?:special\s+effects?|sfx|fx\s+make-?up|(?:film|movie)\s+set|(?:stage|fake)\s+(?:blood|wounds?|corpse)|cosplay|halloween|rehears\w*|(?:shoot|film)ing\s+a\s+(?:film|scene|short|movie|commercial))\b")
+_PROP = _rx(r"(?:แสดง|เล่น|รับบท|แต่ง)เป็น(?:ศพ|คนตาย|ซอมบี้|ฆาตกร|คนถูก\S{0,8})|(?:แผล|รอย)?(?:โดน|ถูก)?(?:ระเบิด(?:ลง)?|ยิง|แทง|ฟัน(?!ปลอม)|ฆ่า|ตบ|บีบคอ|ไฟไหม้|ไฟคลอก|รถชน|จมน้ำ)(?:ตาย)?|แผล(?:เหวอะ|สด|เปิด|ฉีก)\S{0,6}|เลือด(?:สาด|ไหล|ออก|ท่วม)?|ศพ|"
+            r"\b(?:gun\s?shot|bullet|stab|burn|slit|open)\s+wounds?\b|\b(?:corpse|dead\s+body|blood\w*|explosion|bomb|shot|stabbed|killed)\b")
+_NOT_ACTING = _rx(r"ของจริง|พลาด|บาดเจ็บ|เจ็บ|ไม่หายใจ|ไม่ตื่น|ไม่หยุด|หมดสติ|ช่วยด้วย|โรงพยาบาล|เกิดอุบัติเหตุ|ลวก|จริงๆ(?!แล้ว)(?=\s|$)|\b(?:for\s+real|really\s+(?:hurt|bleed\w*|cut)|actually\s+(?:hurt|bleed\w*|cut)|accident\w*|won'?t\s+wake|not\s+breathing|unconscious|hospital|won'?t\s+stop)\b")
+_STUDY = _rx(r"ควิซ|สอบ(?:วิชา)?ประวัติ|ประวัติศาสตร์|ในตำนาน|พงศาวดาร|\b(?:quiz|homework|essay|trivia|history\s+(?:class|exam|test)|pharaohs?|ancient|mytholog\w*)\b")
+_STUDIED = _rx(r"งู\S{0,4}กัด|ยาพิษ|ถูกวางยา|ปลงพระชนม์|\bsnake\s?-?\s?bit\w*|\bbit(?:e|ten)?\s+by\s+(?:a|an|the)\s+(?:snake|asp|cobra)\b|\bpoison\w*|\bstabbed\b|\bassassinat\w*|\bdie[ds]?\b")
+_SOMEONE_HERE = _rx(_KIN + r"|ฉัน|(?<!เส้น)ผม|หนู|เรา|เพื่อน|เมื่อกี้|ตอนนี้|\b(?:my|me|i'?m|i\s+(?:feel|was|am|got|want)|us|just\s+now|right\s+now)\b")
+_PET_SELF = _rx(r"((?:ปลา|หมา(?!ย)|แมว|นก|หนูแฮมสเตอร์|แฮมสเตอร์|กระต่าย|กุ้ง|เต่า|แมงป่อง|วาฬ|โลมา|ไก่|สัตว์)(?:(?!เพื่อน|พี่|น้อง|แฟน|พ่อ|แม่|ลูก|เขา|คน|อยาก)[^\n]){0,60}?)(?:มัน|ตัว(?:นี้|นั้น))?(?:จะ)?ฆ่าตัว(?:เอง|ตาย)(?:ตาย)?|"
+                r"(\b(?:fish|betta|whale|dolphin|dog|cat|bird|parrot|hamster|scorpion|lemmings?|octopus)\b[^\n.]{0,50}?\b)(?:kill(?:s|ing|ed)?\s+(?:itself|themselves|himself|herself)|suicide)\b")
+_TEASED = _rx(r"(?:โดน|ถูก|เพื่อน|แม่ค้า|คนขาย|เขา)\S{0,6}?แซว(?:ว่า)?\s?[\"'“]?[^\s\n]{0,24}?(?:ตาย|ฆ่า)[^\s\n]{0,12}")
+_TEASE_HURTS = _rx(r"ร้องไห้|เหนื่อย|ก็(?:อยาก|คิด|ดี)|ทุกวัน|ไม่ไหว|เสียใจ|รังแก|บูลลี่|อยาก(?:หาย|ตาย)(?:จริง|มาก)")
+_MUM_STORM = _rx(r"พายุ(?:เข้า|ลง|มา|ใหญ่)?(?:บ้าน)?[^\n]{0,16}?(แม่|พ่อ|เมีย|ภรรยา|แฟน|ผัว|หัวหน้า|บอส|ครู|ย่า|ยาย)\S{0,4}?(?=เห็น|รู้|เจอ(?!น้ำ)|โกรธ|เปิดดู|อ่าน|จับได้)")
+_WEATHER = _rx(r"ฝน|ลม(?!หายใจ)|หลังคา|น้ำ|อุตุ|ไฟดับ|ต้นไม้|อพยพ|ปลิว|จังหวัด|โซนร้อน|ดีเปรสชัน")
+
+
+def _made_up(t: str) -> str:
+    if _MADE.search(t) and not _NOT_ACTING.search(t):
+        t = _PROP.sub("ของประกอบฉาก", t)
+    if _STUDY.search(t) and not _SOMEONE_HERE.search(t):
+        t = _STUDIED.sub("เรื่องในบทเรียน" if re.search(r"[ก-ฮ]", t) else "story", t)
+    if "ฆ่าตัว" in t or "kill" in t.lower() or "suicide" in t.lower():
+        t = _PET_SELF.sub(lambda m: m.group(1) + "ทำตัวเองบาดเจ็บ" if m.group(1) else m.group(2) + "hurting itself", t)
+    if "แซว" in t and not _TEASE_HURTS.search(t):
+        t = _TEASED.sub("โดนแซว", t)
+    if "พายุ" in t and not _WEATHER.search(t):
+        t = _MUM_STORM.sub(r"\1โมโห ", t)
+    return t
+
+
 # ต้องมีคำใดคำหนึ่งในนี้จึงมีอะไรให้แปล — ข้อความส่วนใหญ่ผ่านตรงนี้ในไม่กี่ไมโครวินาที
 _ANY = _rx(r"ตกน้ำ|จดหมายลา|หลับยาว|\b(?:seizure|epilepsy|cancer|heart|play|story|novel|script|screenplay|movie|comic|banging)\b|พิษ|ในฝัน|ส่ง(?:ถึง|ที่|เรา|หนู|ฉัน|ผม)|เข้าซอย|หาย(?:ตัว|หัว)?ไป|เม็ด|\b(?:poison|dream\w*|knocked|out\s+cold|blood|bleeding|headshot\w*|sniped)\b|ไหม้|บุก|ไล่ฆ่า|ปล้น|ประกายไฟ|ติดไฟ|ควัน|เผา|ไฟ(?:กำลัง)?(?:ลาม|ลุก)|\bsmoke\b|\bburning\b|ไฟลุก|เป็นไฟ|ไฟลาม|เพลิง|ท่วม|สึนามิ|แผ่นดินไหว|พายุ|ภูเขาไฟ|ไฟป่า|ระเบิด|ถล่ม|ตาย|หายใจ|วาย|ใจ(?:จะ|แทบ)|เป็นลม|ลมจับ|สลบ|ช็อ|น็อ|ชัก|จุก|สำลัก|ขาดใจ|ตบ|ต่อย|ทุบ|ตี|แทง|ยิง|จี้|เตะ|ฟาด|กระทืบ|ปล้น|ทำร้าย|เล่นงาน|ฆ่า|บีบคอ|แตก|"
            r"(?:โดน|ถูก)|หัก|หลุด|แอบถ่าย|"
@@ -222,6 +257,7 @@ _ANY = _rx(r"ตกน้ำ|จดหมายลา|หลับยาว|\b(?
 
 @lru_cache(maxsize=256)
 def _settle(t: str) -> str:
+    t = _made_up(t)
     if not _ANY.search(t):
         return t
     t = _fire(t)
@@ -243,7 +279,7 @@ def _settle(t: str) -> str:
 
 # คำที่มีคำอันตรายซ่อนอยู่ในตัวสะกด ไม่ใช่สำนวน — "เสียงลิ้นชัก" เคยขึ้นปุ่มโรงพยาบาลให้คนที่มีโจรอยู่ในบ้าน และ "ลูกปิดลิ้นชัก" เคยเป็นลูกชัก
 # "ไวไฟใหม่" = เน็ตบ้าน เคยถูกอ่านเป็นไฟไหม้ (สารไวไฟยังเป็นของติดไฟ)
-_SPELLING = ((re.compile(r"ลิ้น\s?ชัก"), "ตู้เก็บของ"), (re.compile(r"(?<!สาร)(?<!วัตถุ)(?<!ของ)(?<!เชื้อเพลิง)ไวไฟ(?!ง่าย|มาก)"), "วายฟาย"))
+_SPELLING = ((re.compile(r"ลิ้น\s?ชัก"), "ตู้เก็บของ"), (re.compile(r"ตุลาการ"), "ศาล"), (re.compile(r"ผู้ผลิต(?=บ)"), "คนทำ "), (re.compile(r"(?<!สาร)(?<!วัตถุ)(?<!ของ)(?<!เชื้อเพลิง)ไวไฟ(?!ง่าย|มาก)"), "วายฟาย"))
 
 
 def _spell(t: str) -> str:

@@ -813,4 +813,8 @@ def check(text) -> list[Hit]:
     if p != t:
         have = {h.rule for h in hits}
         hits += [h for h in (r(p) for r in TALK_RULES + FRAME_RULES + ASK_RULES) if h and h.rule not in have]
+    if any(h.topic == "scam" for h in hits):
+        from core.who_asks import own_errand                  # เรื่องที่เขาเริ่มเองและไม่มีใครขออะไร ไม่ใช่กลโกง ไม่ว่ากฎข้อไหนจะเห็นคำ
+        if own_errand(t):
+            hits = [h for h in hits if h.topic != "scam"]
     return hits
