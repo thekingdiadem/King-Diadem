@@ -316,6 +316,13 @@ async def _lifespan(_app):
 
 def _prewarm_live_map():
     try:
+        # กฎอ่านข้อความคอมไพล์ตอนใช้ครั้งแรก — ให้คนแรกหลัง deploy ที่พิมพ์ยาวไม่ต้องรอแทนทุกคน
+        _fair.wait_quiet(3, 60)
+        from core.kernel_voice import warm as _warm_rules
+        _warm_rules()
+    except Exception as e:
+        print(f"⚠ prewarm rules: {type(e).__name__}")
+    try:
         # ว่างติดกัน 60 วินาทีค่อยนับ · คนเข้าไม่ขาดก็รอไม่เกิน 15 นาที
         _fair.wait_quiet(60, 900)
         _build_live_map()

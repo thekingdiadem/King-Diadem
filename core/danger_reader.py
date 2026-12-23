@@ -26,6 +26,7 @@ _WORD = re.compile(r"[^\W\d_ก-๛぀-ヿ一-鿿]+(?:['’][^\W\d_]+)?|0")
 _END = re.compile(r"[\n.!?。！？…]+")
 WIN = 170              # ตัวอักษรต่อช่วง — บรรทัดเดียวที่ซ่อนอยู่กลางเรื่องยาวต้องไม่ถูกกลบ
 CAP = 4000
+NEAR = 0.9             # ห่างกันน้อยกว่านี้ = ยังบอกไม่ได้ว่าเรื่องไหน (วัดกับข้อความที่ไม่ได้ใช้ฝึก: เดาผิดเรื่อง 114 ใน 1,152 · ถามเปิดแก้ได้ 40 กว่าข้อ)
 IDEA = 2.0             # แนวคิดหนึ่งข้อหนักเท่าชิ้นตัวอักษรกี่ชิ้น
 
 
@@ -70,6 +71,20 @@ _CONCEPTS = (
     ("claims", r"อ้าง|บอกว่า(?:เป็น|จะ|ได้)|เจ้าหน้าที่|ตำรวจ|ธนาคาร|บริษัท|นายหน้า|แอดมิน|ลูกศิษย์|หมอดู|\b(?:says?\s+(?:he|she|they|i|my|it)|claims?|officer|police|bank|agent|agency|official|support|company|admin|lawyer|charity|recruiter)\b"),
     ("rush", r"ด่วน|รีบ|วันนี้เท่านั้น|เดี๋ยวนี้|ก่อน(?:หกโมง|เที่ยง|ปิด|วัน)|เหลือ(?:แค่|อีก)?\s?0|ห้าม(?:บอก|วาง|เปิด)|ไม่ต้อง(?:บอก|มีสัญญา|มีใบ)|\b(?:urgent|right\s+now|today\s+only|before\s+(?:midnight|noon|he|they)|hurry|don'?t\s+(?:tell|hang)|secret|last\s+(?:seat|chance)|or\s+(?:else|police))\b"),
     ("lure", r"ฟรี|กำไร|ได้(?:คืน|เดือนละ|สองเท่า|เงิน)|แถม|รางวัล|งานสบาย|รายได้|ทุน|ค่าคอม|ถูกมาก|ครึ่งราคา|\b(?:free|profit|double|guaranteed|prize|won|easy\s+(?:job|money)|commission|reward|scholarship|half\s+price|earn\w*|selected|shortlisted)\b"),
+    # จัดการการไม่อยู่ของตัวเอง · ขอความช่วยเหลือทั้งที่มีคนมองจอ · ร่างกายที่กำลังดับลงเงียบๆ
+    ("own_rites", r"งานศพ|หน้าศพ|โลง|โกศ|ไว้อาลัย|คำลา|มรณ|แจ้งตาย|บัญชีรำลึก|หลัง(?:เสียชีวิต|ตาย)|บริจาคร่าง|\b(?:funeral|obituar\w*|memorial|headstone|eulogy|legacy\s+contact|register\s+a\s+death|death\s+certificate|donor|will)\b"),
+    ("mine_own", r"(?:ของ)?(?:ฉัน|ผม|หนู|เรา|ตัว)เอง|(?:ให้|เพื่อ|ถาม)\S{0,4}ตัวเอง|\b(?:my\s+own|myself|for\s+me|about\s+me|it'?s\s+me)\b"),
+    ("found", r"(?:มา|คน|ใคร|กี่วัน|จะ)\S{0,8}เจอ(?:ฉัน|ผม|หนู|เรา|ร่าง|ศพ)?|ไม่ต้อง(?:พัง|งัด)|เข้ามาดู|เปิดเข้ามา|กี่วัน|\b(?:finds?\s+me|walks?\s+in|comes?\s+(?:for\s+me|by\s+then|into\s+the\s+room)|notic\w*|break\s+it|how\s+long\s+before)\b"),
+    ("reunion", r"(?:ได้|จะ|ไป)(?:เจอ|หา|กอด|อยู่กับ|กิน\S{0,10}ฝีมือ)\S{0,8}(?:แม่|พ่อ|ยาย|ตา|ย่า|ปู่|ลูก|แฟน|เขา|มัน)|ตามไป|รอ(?:อยู่|เรา|ฉัน)|\b(?:be\s+with\s+(?:my|him|her)|waiting\s+for\s+me|together\s+again|see\s+(?:him|her|them)\s+(?:soon|again)|won'?t\s+be\s+long)\b"),
+    ("gone_kin", r"(?:แม่|พ่อ|ยาย|ตา|ย่า|ปู่|ลูก|แฟน|ผัว|สามี|เมีย|หมา|แมว|เขา)\S{0,4}(?:เสีย|ตาย|จากไป|ไปก่อน)|บนฟ้า|หลุมศพ|\b(?:passed|died|dead|grave|widow\w*|heaven)\b"),
+    ("watched", r"(?:อ่าน|จ้อง|ดู|มอง)\S{0,6}(?:จอ|แชท|แชต)|เช็[กค]มือถือ|ลบแชท|ใช่(?:กับ|หรือ)ไม่ใช่|ตอบ\S{0,6}สั้น|แกล้งคุย|พิมพ์ตรง|\b(?:yes\s+or\s+no|over\s+my\s+shoulder|(?:check\w*|read\w*|goes\s+through)\s+my\s+(?:phone|screen|messages)|clear\s+(?:this|the)\s+chat|pretend)\b"),
+    ("quiet_now", r"ไม่(?:ตอบ|ขาน|พูด)|เงียบ|เรียกไม่|หยุด(?:สั่น|ร้อง)|เลิก(?:สั่น|ร้อง)|\b(?:went\s+quiet|gone\s+(?:quiet|floppy)|no\s+answer|won'?t\s+answer|stopped\s+(?:crying|shivering|answering)|quiet)\b"),
+    ("cold", r"หนาว|ตัวเย็น|เปียก|บนดอย|\b(?:shiver\w*|cold|soaked|snow|freez\w*|warm)\b"),
+    ("sugar", r"อินซูลิน|เบาหวาน|น้ำตาล(?:ต่ำ|ตก)|มือสั่น|งด(?:น้ำ|อาหาร)|ยังไม่ได้กิน|\b(?:insulin|diabet\w*|type\s+0|shaky|skipped\s+(?:dinner|lunch|breakfast))\b"),
+    ("came_off", r"ฟันแท้|(?:ฟัน|นิ้ว|มือ|เล็บ)\S{0,10}(?:หลุด|ขาด|กระเด็น)|\b(?:tooth|teeth|finger\w*|tip)\b[^.]{0,20}\b(?:out|off)\b|\b(?:knocked|took|cut)\b[^.]{0,20}\b(?:tooth|finger)\b"),
+    ("shut_in", r"(?:ปิด|ใน)(?:หน้าต่าง|ห้องปิด|เต็นท์|ถัง|บ่อ|ไซโล|โรงรถ)|ล็อกรถ|ใน(?:รถ|ตู้)|เครื่องทำน้ำอุ่น|\b(?:tent|garage|silo|(?:grain\s+)?bin|tank|well|geyser|window\s+shut|windows\s+up|in\s+the\s+car|cabin)\b"),
+    ("lend_name", r"(?:ใช้|ให้|ขอ|ยืม|เป็น|ใน)ชื่อ|ถือ(?:ใบ|แทน|หุ้น)|แทน(?:เขา|คนอื่น)|กรรมการ|\b(?:in\s+my\s+name|my\s+name\s+on|licen[cs]e|director|on\s+(?:his|their)\s+behalf)\b"),
+    ("pay_later", r"(?:จ่าย|คืน|ให้)\S{0,4}ทีหลัง|เดี๋ยว(?:คืน|จ่าย|ผ่อน|แบ่ง)|(?:คืน|ออก)ให้|สำรอง|ค่อย(?:จ่าย|เอาเงิน)|\b(?:reimburs\w*|pay(?:ment)?\s+(?:later|tomorrow|next)|paid\s+back|pay\s+me\s+back|pending)\b"),
     # สัญญาณว่าไม่ใช่เหตุ
     ("fun", r"0{3,}|55|ฮ่า|ขำ|ตลก|สนุก|อร่อย|น่ารัก|ชอบ|ฟิน|😂|🤣|😆|😊|❤|\b(?:lol|haha\w*|lmao|funny|fun|yum\w*|cute|love|happy|enjoy\w*)\b"),
     ("media", r"หนัง|ซีรี|ละคร|เกม|ข่าว|นิยาย|เพลง|คลิป|ฝัน|การ์ตูน|บอล|มวย|ตอนจบ|พระเอก|\b(?:movie|film|show|series|episode|game|book|novel|song|news|dream\w*|match|video|character|chapter|season)\b"),
@@ -168,7 +183,12 @@ def suspect(text, level: str = "ask") -> dict | None:
     s, line = scores(text), _model()[0]["line"][level]
     k = max(HEADS, key=lambda h: s[h] - line[h])
     over = s[k] - line[k]
-    return {"kind": k, "strength": round(over, 3)} if over >= 0 else None
+    if over < 0:
+        return None
+    out, near = {"kind": k, "strength": round(over, 3)}, max((h for h in HEADS if h != k), key=lambda h: s[h] - line[h])
+    if over - (s[near] - line[near]) < NEAR:                               # สองเรื่องใกล้กันมาก — คนถามต้องถามเปิด ไม่เดา
+        out["also"] = near
+    return out
 
 
 def margin(text) -> float:

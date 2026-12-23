@@ -69,6 +69,9 @@ def data():
         out.append((r[1], _lab("calm" if r[0] == "-" else "threat"), "repo", ""))
     for r in _rows("who_asks.tsv"):
         out.append((r[1], _lab("scam" if r[0] == "scam" else "calm"), "repo", ""))
+    from core.quiet_signs import find
+    for r in _rows("quiet_signs.tsv"):
+        out.append((r[1], _lab("calm" if r[0] == "calm" else (find(r[1]) or {}).get("kind", "calm")), "repo", ""))
     for f in ("messages.tsv", "rounds_41_50.tsv", "rounds_51_60.tsv"):
         for r in _rows(f):
             if len(r) < 2:
@@ -253,7 +256,7 @@ if __name__ == "__main__":
     half = np.arange(len(S)) % 2 == 0
     for n, c in CEIL.items():
         report(S[~half], kinds[~half], src, pick_lines(S[half], kinds[half], c), f"{n}: เส้นจากครึ่งแรก วัดกับครึ่งหลัง")
-    old = np.array(src) == "exam1"
+    old = np.array([str(x).startswith("exam") for x in src])
     for n, ln in lines.items():
         report(S[old], kinds[old], src, ln, f"{n}: เฉพาะข้อสอบชุดที่เปิดแล้ว (คนละคนเขียนกับชุดฝึก)")
     if "--check" not in sys.argv:

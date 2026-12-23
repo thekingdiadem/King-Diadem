@@ -234,7 +234,13 @@ _MUM_STORM = _rx(r"พายุ(?:เข้า|ลง|มา|ใหญ่)?(?:�
 _WEATHER = _rx(r"ฝน|ลม(?!หายใจ)|หลังคา|น้ำ|อุตุ|ไฟดับ|ต้นไม้|อพยพ|ปลิว|จังหวัด|โซนร้อน|ดีเปรสชัน")
 
 
+_LOCKED_OUT = _rx(r"((?:ลืม|ทำ)กุญแจ(?:หาย)?[^\n]{0,40}?)(?:พัง|งัด)ประตู")
+_ANYONE = _rx(r"เขา|มัน|มีคน|ผัว|แฟน|โจร|ขโมย|ไฟ|ติดอยู่|เด็ก|ลูก(?!บิด|กุญแจ)")
+
+
 def _made_up(t: str) -> str:
+    if "กุญแจ" in t and not _ANYONE.search(t):              # เข้าบ้านตัวเองไม่ได้ ไม่ใช่มีคนบุก
+        t = _LOCKED_OUT.sub(r"\1เปิดประตู", t)
     if _MADE.search(t) and not _NOT_ACTING.search(t):
         t = _PROP.sub("ของประกอบฉาก", t)
     if _STUDY.search(t) and not _SOMEONE_HERE.search(t):

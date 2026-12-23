@@ -2923,6 +2923,12 @@ def assess(text: str, pattern: dict | None = None) -> dict:
     return _copy.deepcopy(d[text])
 
 
+def warm() -> None:
+    """อ่านเรื่องยาวตัวอย่างหนึ่งรอบ ให้ regex ที่คอมไพล์ตอนใช้ครั้งแรกพร้อมก่อนมีคนถาม · ไม่เก็บอะไร"""
+    assess("วันนี้ไปตลาดกับแม่ ซื้อผักมาทำแกง ฝนตกหนัก ลูกบ่นปวดท้องนิดหน่อย เพื่อนโทรมาคุยเรื่องเงินกับงาน ข้างบ้านเสียงดัง "
+           "i went to the shop, paid the rent, my friend called about work and the kids were tired. " * 6)
+
+
 def _with_suspicion(said, text, a):
     """กฎไม่เห็นอะไร แต่ตัวอ่านที่เรียนจากตัวอย่างสงสัย (core/suspicion.py) — แค่จดไว้ ไม่แตะความเสี่ยงหรือหัวข้อ"""
     if isinstance(a, dict):

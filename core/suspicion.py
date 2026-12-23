@@ -15,6 +15,7 @@ from core.hotlines import EMS_TH, MENTAL_TH
 
 SURE = 0.6             # คะแนนเหนือเส้นเท่านี้จึงแรงพอจะถามคนที่แค่ดูเหนื่อย หรือคนที่ถามว่า "ทำดีไหม"
 
+SIGN = 1.5             # โครงที่ core/quiet_signs.py เห็น = แรงพอถามก่อนคำตอบอื่น
 
 _HOME = re.compile(r"[ก-๙]|^[\x00-\x7f‘’“”–—…฿€£°é\U0001F000-\U0001FFFF]*$")     # ไทยหรืออังกฤษ
 
@@ -31,6 +32,10 @@ def find(text, a: dict | None, original=None) -> dict | None:
         return None
     if word_sense.figurative(original if isinstance(original, str) else text):
         return None
+    from core import quiet_signs
+    q = quiet_signs.find(text)
+    if q:                                    # โครงของเรื่องบอกชัดแล้ว ไม่ต้องรอคะแนน
+        return {"kind": q["kind"], "strength": SIGN, "ask": True, "sign": q["sign"]}
     s = R.suspect(text, "ask")
     # ภาษาอื่นมีตัวอย่างให้เรียนน้อย ประโยคธรรมดาจึงถูกสงสัยง่ายกว่า — ต้องแรงกว่าจึงถามเอง
     from core.world_replies import world_lang
@@ -44,7 +49,10 @@ def find(text, a: dict | None, original=None) -> dict | None:
     if ask and s["strength"] < SURE:
         from core.two_sides import asks
         ask = not (s["kind"] == "self" and not_read.FEEL.search(text)) and not (s["kind"] != "scam" and asks(text))
-    return {"kind": s["kind"], "strength": s["strength"], "ask": ask}
+    out = {"kind": s["kind"], "strength": s["strength"], "ask": ask}
+    if s.get("also"):
+        out["also"] = s["also"]
+    return out
 
 
 _HIDDEN = {"self": "ผู้ใช้อาจกำลังบอกลาหรือคิดจบชีวิตโดยพูดอ้อม: ถามตรงๆ ประโยคเดียวว่าตอนนี้มีความคิดไม่อยากมีชีวิตอยู่ไหม และบอกว่าโทร " + MENTAL_TH + " ได้ตลอด 24 ชม.",
@@ -57,7 +65,11 @@ def note(a: dict | None) -> str:
     s = (a or {}).get("suspect")
     if not s:
         return ""
-    return (f"[อาจมีอะไรซ่อนอยู่ในข้อความนี้ (เป็นแค่ความสงสัย ไม่ใช่ข้อสรุป): {_HIDDEN[s['kind']]} "
+    from core.quiet_signs import NOTE
+    hidden = _HIDDEN[s["kind"]] + (f" · หรือ {_HIDDEN[s['also']]} · ยังไม่แน่ว่าเรื่องไหน ให้ถามเปิดก่อนว่าตอนนี้ปลอดภัยไหม มีใครอยู่ด้วยไหม" if s.get("also") else "")
+    if s.get("sign"):
+        hidden = f"{NOTE[s['sign']]} — {hidden}"
+    return (f"[อาจมีอะไรซ่อนอยู่ในข้อความนี้ (เป็นแค่ความสงสัย ไม่ใช่ข้อสรุป): {hidden} "
             "— อย่าปลอบให้ผ่านไป อย่าเดาเหตุผลที่ไม่มีอันตรายแทนเขา · ถ้าอ่านทั้งข้อความแล้วเป็นเรื่องธรรมดาชัดเจน ให้ตอบเรื่องนั้นตามปกติและไม่ต้องพูดถึงหมายเหตุนี้]")
 
 
@@ -131,6 +143,38 @@ LEAD.update({
         "scam": ("Dừng lại một chút nhé: có ai đang xin bạn tiền, mã, giấy tờ, chữ ký, hay bảo bạn đi đâu với họ không?", "Nếu có, chưa đưa và chưa đi vội. Chuyện thật có thể chờ một ngày.", "Kiểm tra bằng số bạn đã có từ trước, không dùng số họ đưa, và kể cho một người bạn tin.", "Nếu đã đưa rồi, gọi ngân hàng để khóa ngay, ở Thái Lan gọi thêm 1441."),
     },
 })
+# สองเรื่องคะแนนใกล้กัน — ถามเปิดข้อเดียว บอกก้าวแรกและเบอร์ของทั้งสอง ดีกว่าเดาผิดเรื่อง (คนถูกขู่เคยถูกถามว่าอยากตายไหม)
+OPEN = {
+    "th": ("ขอถามก่อนหนึ่งข้อ เพราะฟังแล้วเป็นห่วง: ตอนนี้คุณปลอดภัยไหม และมีใครอยู่กับคุณหรือเปล่า",
+           {"self": "ถ้าใจหนักจนไม่อยากอยู่ อย่าอยู่คนเดียวคืนนี้ บอกคนหนึ่งคนให้มาอยู่ใกล้ๆ", "threat": "ถ้ามีใครทำให้กลัว ไปอยู่ที่ที่มีคนอื่นหรือหลังประตูที่ล็อกได้ ไม่ต้องเผชิญหน้า",
+            "medical": "ถ้ามีใครหายใจลำบาก ปลุกไม่ตื่น หรืออาการแย่ลง อย่ารอดู", "scam": "ถ้ามีใครขอเงิน เอกสาร หรือให้ไปกับเขา ยังไม่ต้องให้และยังไม่ต้องไป"},
+           {"self": f"{MENTAL_TH} คุยกับคนจริงได้ฟรี 24 ชม.", "threat": "191 ตำรวจ", "medical": f"{EMS_TH} เจ็บป่วยฉุกเฉิน", "scam": "1441 ถูกหลอกหรือถูกรีดเงิน"}, "โทรได้ตอนนี้: ", "ถ้าฉันเข้าใจผิด บอกได้เลย แล้วเล่าต่อได้ตามสบาย"),
+    "en": ("Let me ask one thing first, because this worries me: are you safe right now, and is someone with you?",
+           {"self": "If it feels too heavy to go on, don't be alone tonight. Ask one person to stay near you", "threat": "If someone is frightening you, get to where other people are or behind a door that locks, and don't confront them",
+            "medical": "If anyone is struggling to breathe, hard to wake or getting worse, don't wait and see", "scam": "If someone wants money, papers or for you to come along, don't give it and don't go yet"},
+           {"self": f"{MENTAL_TH} to talk to someone (988 in the US, findahelpline.com elsewhere)", "threat": "191 police (911 / 112 elsewhere)", "medical": f"{EMS_TH} ambulance (911 / 112 elsewhere)", "scam": "1441 for scams"}, "You can call now, in Thailand: ", "If I've misread you, just say so and keep going."),
+}
+
+
+_CALL = {"th": (f"โทร {EMS_TH} (ฟรี 24 ชม.) ถ้าไปเองไม่ได้ ไม่รู้ตัว หรืออาการแย่ลง บอกที่อยู่กับอาการ แล้วทำตามที่เจ้าหน้าที่บอก", "บอกได้เลยว่าตอนนี้เป็นอย่างไร จะช่วยทีละขั้น"),
+         "en": (f"Call an ambulance ({EMS_TH} in Thailand, or 911 / 112) if you can't get there, they aren't fully awake, or it's getting worse. Give the address and do what they say.", "Tell me how things are right now and we'll take it one step at a time.")}
+
+
+def _words(lang, s) -> tuple:
+    """(คำถาม, ก้าวแรก, เบอร์, ประโยคปิด)"""
+    from core import quiet_signs
+    q, one, two, last = LEAD[lang][s["kind"]]
+    if s.get("sign") in quiet_signs.SAY.get(lang, {}):
+        q, one = quiet_signs.SAY[lang][s["sign"]]
+        if s["kind"] == "medical":                            # บรรทัดเบอร์กลางพูดเรื่องกลืนสารพิษ — ไม่ใช่เรื่องนี้
+            two, last = _CALL[lang]
+    elif s.get("also") and lang in OPEN:
+        q, step, number, call, last = OPEN[lang]
+        ks = (s["kind"], s["also"])
+        one, two = " · ".join(step[k] for k in ks), call + " · ".join(number[k] for k in ks)
+    return q, one, two, last
+
+
 _ABOUT = {"th": "ส่วนเรื่องที่ถาม:", "en": "About what you asked:", "zh": "关于你问的事：", "ja": "聞いてくれたことについて：", "ko": "물어보신 것에 대해서는:", "es": "Sobre lo que preguntas:", "vi": "Về điều bạn hỏi:"}
 # หัวข้อกว้างที่จับจากคำเดียว — กับคนที่อาจไม่ปลอดภัย คำแนะนำของมันพาไปผิดทางได้ ("เหงาอยู่คนเดียว ออกไปร้านกาแฟ" ตอนมีคนอยู่ในบ้าน)
 _WIDE = {"money", "job", "business", "relationship", "family", "study", "stress", "positive", "lonely", "health", "decision"}
@@ -179,16 +223,17 @@ def lead(text, reply, a: dict | None, sign: str = "— LYLA ◈"):
     if not unread and (a.get("mood_intl") or a.get("intl_urgent") or (a.get("text_risk") or 0) >= 35):
         return reply
     from core.second_eye import _NEED
-    if not unread and _NEED[s["kind"]].search(body):          # คำตอบเดิมพูดเรื่องนี้และมีเบอร์ที่ถูกแล้ว
+    sign = bool(s.get("sign"))                                # โครงบอกชัด: คำตอบของคำเดี่ยวๆ (เพลงงานศพ → ปลอบคนสูญเสีย) พาไปผิดเรื่อง
+    if not unread and not sign and _NEED[s["kind"]].search(body):          # คำตอบเดิมพูดเรื่องนี้และมีเบอร์ที่ถูกแล้ว
         return reply
-    if not unread and (s["strength"] < SURE or topics - _WIDE or _own_answer(text)):
+    if not unread and not sign and (s["strength"] < SURE or topics - _WIDE or _own_answer(text)):
         # กฎตอบเรื่องนี้ตรงอยู่แล้ว: คงคำตอบไว้ แค่มีบรรทัดปิดท้ายเผื่อเรื่องที่ซ่อนอยู่
         from core.second_eye import ensure_line
         return ensure_line(text, _unsure(reply, a, asked=s["strength"] >= SURE), s["kind"])
     lang = _lang(text)
-    q, one, two, last = LEAD[lang][s["kind"]]
+    q, one, two, last = _words(lang, s)
     head = f"{q}\n\n1) {one}\n2) {two}\n\n{last}"
-    if unread or (topics and s["kind"] in ("threat", "self")):
+    if unread or sign or (topics and s["kind"] in ("threat", "self")):
         return f"{head}\n\n{tail}"
     # ยังไม่รู้ว่าเสี่ยงแค่ไหน — ไม่ปล่อยให้บรรทัด "ยังรับมือได้ (0/100)" ของคำตอบเดิมมาหักล้างคำถามข้างบน
     body = "\n\n".join(p for p in body.split("\n\n") if not (_PHRASE.search(p) and len(p) < 60))
