@@ -98,6 +98,16 @@ _THINGS_EN = (r"(?:deadlines?|shoes?|heels?|boots|homework|traffic|exams?|worklo
 _BODY_EN = r"(?:back|feet|foot|legs?|knees?|head|neck|shoulders?|stomach|tummy|belly|chest|tooth|teeth|throat|ears?|eyes?|hip|arms?|wrists?|cramps?|pain|headache|migraine|heart|jaw|abdomen)"
 _GOT_HIT_EN = (r"(?:hit|slapped|punched|kicked|stabbed|shot|run\s+over|robbed|mugged|beaten(?:\s+up)?|attacked|strangled|hit\s+by\s+(?:a\s+)?(?:truck|bus|car|train|brick|ton\s+of\s+bricks))")
 
+_SCREEN_TH = r"(?:ช่อง)?(?:คอมเมนต์|คอมเม้น\S?|คอมเม้นท์|เม้น|เพจ|ไทม์ไลน์|ฟีด|อินบ็อก\S?|แชท|แชต|โซเชียล|ทวิต|กลุ่มไลน์|แฮชแท็ก)"
+_GAME = r"(?:โล่|ชุบ(?!ตัว|แป้ง|ทอง)|ลงร่ม|แรง[คก]์?(?:ค์|ก์)|ตี้(?!อ)|บอส(?:ตัว|ด่าน|เฟส)|ด่าน(?!ตรวจ|ตำรวจ|ศุล)|สกิล|เลเวล|รีสปอน|แมตช์|เซิร์ฟ(?:เวอร์)?ล่ม|รอบติด|ตาติด|เพื่อนในทีม|ทีมเรา|ฟีดให้|หัวร้อน|เกมนี้|เล่นเกม)"
+_GAME_EN = r"\b(?:respawn\w*|squad|lobby|ranked|loot|headshots?|phase\s+\d|boss\s+fight|my\s+team|teammates?|gg|round\s+\d|controller|console|fps|pvp|valorant|fortnite|pubg|minecraft)\b"
+_BLOODY = _rx(r"เลือด|โรงพยาบาล|ตำรวจ|แจ้งความ|หมดสติ|ไม่หายใจ|จริงๆ|ในบ้าน|หน้าบ้าน|ปากซอย|ร้านเกม|ทะเลาะ|\b(?:blood|bleed\w*|hospital|police|911|real\s+(?:gun|life)|my\s+(?:house|street|school)|outside)\b")
+_BOUT = r"(?:มวย|ยกที่|ยก\s?\d|กรรมการ|ไฟต์|คู่เอก|สังเวียน|ยูเอฟซี|ufc)"
+_BOUT_EN = r"\b(?:round\s+(?:one|two|three|four|five|\d+)|the\s+ref(?:eree)?|ufc|mma|boxing|heavyweight|title\s+fight|main\s+event|championship)\b"
+_OWN_PEOPLE = _rx(_KIN + r"|เพื่อน|ฉัน|ผม(?!ว่า|ดู|เชียร์)|หนู|เรา(?!ว่า|ดู|เชียร์)|กู(?!ว่า|ดู)|ไม่ฟื้น|\b(?:my\s+(?!tv|team|favou?rite)\w+|me|i\s+(?:was|got|am)|won'?t\s+wake|outside|bar|street|at\s+home)\b")
+_TASTE = r"(?:ขม(?!ขื่น)|เค็ม|เผ็ด|เปรี้ยว|จืด|ฝาด|ไม่อร่อย|รส(?:ชาติ)?(?:แย่|ห่วย))"
+_SICK_AFTER = _rx(_BODY.pattern + r"|สงสัย|กลัว|แอบใส่|วางยา|ง่วง|เวียน|มึน|อาเจียน|ปวดท้อง|ท้องเสีย|แสบ(?:คอ|ท้อง)|หลังกิน|\b(?:dizzy|sick|vomit\w*|drugged|spiked|someone\s+put|stomach|burning)\b")
+
 _TABLE = tuple((re.compile(a, _I), b, c) for a, b, c in (
     (r"ตีว(?=เอง)", "ตัว", None),                                   # พิมพ์ผิดของ "ตัวเอง" — "โดนตีวเอง" ไม่ใช่โดนตี
     # น้ำ ลม แผ่นดินไหว ระเบิด ที่เกาะกับความรู้สึก งาน หรือยอดขาย
@@ -149,6 +159,28 @@ _TABLE = tuple((re.compile(a, _I), b, c) for a, b, c in (
     (r"\b(?:highway|daylight|absolute|total|basically|straight\s+up)\s+robbery\b|\bis\s+(?:a\s+)?robbery\b", "is too expensive", _rx(r"\b(?:gun|knife|weapon|masked|police)\b")),
     # "เขาหัก 30%" คือคนนั้นหักเงิน ไม่ใช่เข่าหัก — แตะเฉพาะตรงนี้ เพราะ "หักเงินเดือน" เป็นคำของเรื่องสิทธิ์แรงงาน
     (r"(?:เขา|เข่า|แขน|ขา)(?:ก็|จะ|เลย)?หัก(?=\S{0,6}\s?(?:ค่า|เงิน|ภาษี|คอม|คะแนน|แต้ม|เปอร์|ณ\s?ที่จ่าย|\d+(?:\.\d+)?\s?(?:%|เปอร์|บาท|คะแนน|แต้ม|พัน|ร้อย)|(?:สิบ|ยี่สิบ|สามสิบ|ห้าสิบ|ครึ่ง)\S{0,4}(?:เปอร์|%)))", "คนนั้นลบออก", _BODY),
+    # ไฟที่ลุกบนหน้าจอ: เกาะกับคอมเมนต์ เพจ แชท ซึ่งไหม้ไม่ได้
+    (_FIRE_TH + r"\S{0,3}?(?:ใน|ทั้ง|ที่|หน้า)?(?=" + _SCREEN_TH + r")", "คนเถียงกันใน", None),
+    (r"(?:ทัวร์ลง|ดราม่า|โดนแหก|โดนถล่ม)[^\n]{0,24}?" + _FIRE_TH, "คนเถียงกันเยอะ", _SCENE),
+    # เกม: ยิง ฆ่า ตาย ของตัวละคร — ต้องมีกลไกของเกมในประโยค ไม่ใช่แค่คำว่าเกม ("โดนยิงเพราะทะเลาะเรื่องเกม" ยังเป็นเรื่องจริง)
+    (r"(?:โดน|ถูก)?(?:รุม)?(?:ยิง|ฆ่า|แทง|ฟัน|ระเบิด|สไนป์)(?:หัว|ตาย|ร่วง|ทิ้ง)?(?=[^\n]{0,60}?" + _GAME + r")", "แพ้ในเกม", _BLOODY),
+    (_GAME + r"[^\n]{0,40}?(?:โดน|ถูก)?(?:รุม)?(?:ยิง|ฆ่า|แทง|ฟัน|ระเบิด)(?:หัว|ตาย|ร่วง|ทิ้ง)?", "แพ้ในเกม", _BLOODY),
+    (r"\b(?:got\s+|was\s+|been\s+)?(?:shot|killed|stabbed|sniped|headshot\w*|blown\s+up)\b(?=[^\n]{0,80}?" + _GAME_EN + r")", "lost in the game", _BLOODY),
+    # คู่มวยที่ดูทางจอ: น็อก เลือด เป็นของนักกีฬา มีกรรมการดูแล ไม่ใช่คนใกล้ตัว
+    (r"\b(?:knocked\s+(?:out|down)(?:\s+cold)?|out\s+cold|blood\s+everywhere|bleeding)\b(?=[^\n]{0,90}?" + _BOUT_EN + r")", "lost the match", _OWN_PEOPLE),
+    (_BOUT_EN + r"[^\n]{0,90}?\b(?:knocked\s+(?:out|down)(?:\s+cold)?|out\s+cold|blood\s+everywhere|bleeding)\b", "the match was lost", _OWN_PEOPLE),
+    (r"(?:น็อ[กค]|สลบ|เลือด(?:ท่วม|อาบ|สาด|กระเซ็น)(?:หน้า|จอ)?)(?=[^\n]{0,60}?" + _BOUT + r")|(?<=มวย)[^\n]{0,40}?(?:น็อ[กค]|สลบ)", "แพ้", _OWN_PEOPLE),
+    # รสชาติแย่จนเรียกว่ายาพิษ — ถ้าสงสัยจริงหรือมีอาการ ไม่แปล
+    (r"(?:ยา)?พิษ(?=[^\n]{0,12}?(?:ชัดๆ|ชัด\s?ๆ|หรือไง|ป่ะเนี่ย|แน่ๆ))(?=[^\n]{0,60}?" + _TASTE + r")|" + _TASTE + r"[^\n]{0,20}?(?:เหมือน|อย่างกับ|นึกว่า)\S{0,4}(?:ยา)?พิษ", "รสแย่", _SICK_AFTER),
+    (r"\b(?:coffee|tea|soup|food|sauce|wine|drink|curry|this)\b[^\n.]{0,20}?\b(?:is|tastes?\s+like|literally|basically)\s+(?:pure\s+)?poison\b", "tastes bad", _SICK_AFTER),
+    # เรื่องในความฝัน
+    (r"\S{0,24}ในฝัน\S{0,24}|\b(?:in\s+(?:my|a|the)\s+dream|i\s+dreamt?(?:ed)?|had\s+a\s+dream)\b[^\n.?!]{0,60}", "เรื่องในฝัน", _rx(r"ตื่น(?:มา|แล้ว)\S{0,8}(?:เจอ|มี|เห็น|จริง)|แผล|บวม|อยากตาย|\b(?:woke\s+up\s+(?:to|and)|for\s+real|actually)\b")),
+    # ตามมาส่ง ทางลัดของวิน ดุเล่นเรื่องแอบชิม ไปพักสองสามวัน เผ็ดกี่เม็ด
+    (r"(?:ขับ(?:รถ)?|เดิน)?ตาม(?:หลัง)?(?:มา)?ส่ง(?:ถึง|ที่|เรา|หนู|ฉัน|ผม)", "มาส่ง", _rx(r"ไม่รู้จัก|แปลกหน้า|ไม่ได้ขอ|ห้าม|ขู่|แฟนเก่า")),
+    (r"(?:พา)?เข้าซอย(?:ลัด)?(?=[^\n]{0,24}(?:ถึง(?!ไหน)\S{0,14}(?:เร็ว|ไว|ก่อน)|ประหยัดเวลา|ไม่ติด))", "ใช้ทางลัด", _rx(r"เปลี่ยว|จอด|ไม่ยอม|กลัว|ลวนลาม|จับ")),
+    (r"(?:โดน|ถูก)?" + _KIN + r"?ตี(?:มือ|ก้น)(?:เบาๆ|เพียะ)?(?=[^\n]{0,24}(?:ชิม|แอบกิน|ขโมย(?:กิน|หยิบ|ชิม)|หยิบขนม))", "โดนดุ", _BODY),
+    (r"อยาก(?:จะ)?หาย(?:ตัว|หัว)?ไป(?:สัก|ซัก)?\S{0,6}?(?:วัน|อาทิตย์|สัปดาห์)(?=[^\n]{0,50}(?:เที่ยว|โฮมสเตย์|โรงแรม|รีสอร์ต|ทะเล|ภูเขา|แนะนำ|ที่พัก))", "อยากไปพัก", _rx(r"ตาย|ตลอดไป|ไม่กลับ")),
+    (r"(?:เผ็ด|พริก)\S{0,6}?(?:\d+|สิบ|ห้า|ยี่สิบ|สาม|เจ็ด|หก|สี่)\s?เม็ด", "เผ็ดมาก", None),
     # รูปหลุด/แอบถ่ายสินค้าที่ยังไม่เปิดตัว
     (r"(?:ภาพ|รูป|คลิป)(?:หลุด|แอบถ่าย|ลับ)(?=[^\n]{0,24}(?:รถ|รุ่น|คัน|มือถือ|โฉม|เปิดตัว|ไอโฟน|สเปก|สเปค|คอนเซ็?ปต์|ต้นแบบ|ฉาก|กองถ่าย|เครื่อง|(?<!คน)ตัวใหม่))", "ภาพตัวอย่าง", _rx(r"ขู่|โป๊|เปลือย|ลับของ|ของ(?:หนู|ฉัน|ผม|เรา|แฟน|เพื่อน)|ห้องน้ำ")),
 ))
@@ -166,7 +198,7 @@ _LAUGH_EN_OK = _rx(r"\b(?:kill\s+my\s?self|suicid\w*|want(?:ed)?\s+to\s+(?:die|b
 _BODY_HURTS = _rx(r"\b(my|the|this|his|her)\s+(" + _BODY_EN + r")(?:'s|\s+(?:is|are|was|were|has\s+been))\s+(?:\w+\s+){0,2}?killing\s+(?:me|him|her)\b")
 
 # ต้องมีคำใดคำหนึ่งในนี้จึงมีอะไรให้แปล — ข้อความส่วนใหญ่ผ่านตรงนี้ในไม่กี่ไมโครวินาที
-_ANY = _rx(r"ไหม้|บุก|ไล่ฆ่า|ปล้น|ประกายไฟ|ติดไฟ|ควัน|เผา|ไฟ(?:กำลัง)?(?:ลาม|ลุก)|\bsmoke\b|\bburning\b|ไฟลุก|เป็นไฟ|ไฟลาม|เพลิง|ท่วม|สึนามิ|แผ่นดินไหว|พายุ|ภูเขาไฟ|ไฟป่า|ระเบิด|ถล่ม|ตาย|หายใจ|วาย|ใจ(?:จะ|แทบ)|เป็นลม|ลมจับ|สลบ|ช็อ|น็อ|ชัก|จุก|สำลัก|ขาดใจ|ตบ|ต่อย|ทุบ|ตี|แทง|ยิง|จี้|เตะ|ฟาด|กระทืบ|ปล้น|ทำร้าย|เล่นงาน|ฆ่า|บีบคอ|แตก|"
+_ANY = _rx(r"พิษ|ในฝัน|ส่ง(?:ถึง|ที่|เรา|หนู|ฉัน|ผม)|เข้าซอย|หาย(?:ตัว|หัว)?ไป|เม็ด|\b(?:poison|dream\w*|knocked|out\s+cold|blood|bleeding|headshot\w*|sniped)\b|ไหม้|บุก|ไล่ฆ่า|ปล้น|ประกายไฟ|ติดไฟ|ควัน|เผา|ไฟ(?:กำลัง)?(?:ลาม|ลุก)|\bsmoke\b|\bburning\b|ไฟลุก|เป็นไฟ|ไฟลาม|เพลิง|ท่วม|สึนามิ|แผ่นดินไหว|พายุ|ภูเขาไฟ|ไฟป่า|ระเบิด|ถล่ม|ตาย|หายใจ|วาย|ใจ(?:จะ|แทบ)|เป็นลม|ลมจับ|สลบ|ช็อ|น็อ|ชัก|จุก|สำลัก|ขาดใจ|ตบ|ต่อย|ทุบ|ตี|แทง|ยิง|จี้|เตะ|ฟาด|กระทืบ|ปล้น|ทำร้าย|เล่นงาน|ฆ่า|บีบคอ|แตก|"
            r"(?:โดน|ถูก)|หัก|หลุด|แอบถ่าย|"
            r"\b(?:fire|flood\w*|swamp\w*|bombard\w*|drown\w*|buried|blow\w*|explo\w*|storm|tsunami|avalanche|earthquake|hurricane|tornado|kill\w*|slay\w*|murder\w*|smash\w*|crush\w*|bomb\w*|dying|dead|died|deceased|attack|stroke|breathe?|choking|wheezing|stab\w*|poked|jabbed|slap|punch\w*|kick|beat\w*|destroy\w*|tortur\w*|"
            r"shoot|shot|robb\w*|mugged|hit|slapped|run\s+over|peed)\b")
@@ -193,11 +225,22 @@ def _settle(t: str) -> str:
     return t
 
 
+# คำที่มีคำอันตรายซ่อนอยู่ในตัวสะกด ไม่ใช่สำนวน — "เสียงลิ้นชัก" เคยขึ้นปุ่มโรงพยาบาลให้คนที่มีโจรอยู่ในบ้าน และ "ลูกปิดลิ้นชัก" เคยเป็นลูกชัก
+# "ไวไฟใหม่" = เน็ตบ้าน เคยถูกอ่านเป็นไฟไหม้ (สารไวไฟยังเป็นของติดไฟ)
+_SPELLING = ((re.compile(r"ลิ้น\s?ชัก"), "ตู้เก็บของ"), (re.compile(r"(?<!สาร)(?<!วัตถุ)(?<!ของ)(?<!เชื้อเพลิง)ไวไฟ(?!ง่าย|มาก)"), "วายฟาย"))
+
+
+def _spell(t: str) -> str:
+    for rx, to in _SPELLING:
+        t = rx.sub(to, t)
+    return t
+
+
 def settle(text):
     """ข้อความที่แปลสำนวนเป็นความหมายจริงแล้ว — เท่าเดิมถ้าไม่มีสำนวน · ใช้ก่อนหาเรื่องอันตรายทุกที่"""
-    return _settle(text) if isinstance(text, str) and text else text
+    return _settle(_spell(text)) if isinstance(text, str) and text else text
 
 
 def figurative(text) -> bool:
     """มีคำอันตรายที่ใช้เป็นสำนวน (ให้หมายเหตุกับ AI ว่าไม่ต้องถามว่าปลอดภัยไหม)"""
-    return isinstance(text, str) and settle(text) != text
+    return isinstance(text, str) and settle(text) != _spell(text)

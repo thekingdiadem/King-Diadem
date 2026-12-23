@@ -74,7 +74,7 @@ FEE_FIRST = _rx(_REWARD_TH + r"[^\n]{0,60}?(?:จ่าย|โอน|เสี�
                 r"\b(?:insurance|shipping|fees?|tax(?:es)?|deposit|charges?|crate|vaccine\w*)\b[^\n.?!]{0,30}?\b(?:paid|payment|upfront|by\s+(?:zelle|venmo|wire|gift\s+cards?|crypto|cash\s?app))\b[^\n.?!]{0,30}?\bbefore\s+(?:sending|shipping|delivery|deliver\w*|releas\w*|i\s+(?:can|get|see))\b",
                 r"\b(?:deposit|rent|money|payment|fee|holding\s+fee)\b[^\n.?!]{0,40}?\bbefore\s+(?:i|we)\s+(?:can\s+|even\s+|get\s+to\s+|have\s+)?(?:see|view|visit|saw|seen|tour|meet|look)\b", r"(?:มัดจำ|จอง|โอน|ค่าเช่า)[^\n]{0,20}?ก่อน(?:ถึง(?:จะ)?|จะ)?(?:ได้)?(?:ไป)?(?:ดู|เห็น|เจอ|เข้าชม)(?:ห้อง|ของ|บ้าน|รถ|ตัว|สถานที่|จริง)|(?:เจ้าของ|ผู้ให้เช่า|คนขาย)[^\n]{0,10}อยู่ต่างประเทศ[^\n]{0,30}(?:โอน|มัดจำ|จ่าย)",
                 r"\b(?:pay|send|cover|deposit)\b[^\n.?!]{0,40}?\b(?:fees?|tax(?:es)?|deposit|charges?|shipping|insurance|customs|training|kit|\d+)\b[^\n.?!]{0,40}?\b(?:to\s+(?:release|claim|receive|unlock|withdraw|collect|get)|before\s+(?:i|they|the)\b[^\n.?!]{0,20}\b(?:get|release|send|receive|start|withdraw))[^\n]{0,30}?(?:prize|winnings|gift|package|parcel|money|loan|funds|refund|inheritance|job|account|grant)")
-FEE_OK = _rx(r"กองสลาก|สลาก(?![^\n]*โอน)|หวย(?![^\n]*โอน)|กรมการจัดหางาน|(?:บริษัท|เขา)คืนให้(?:ทีหลัง|ภายหลัง)|เบิกคืน|ร้านประจำ|เก็บเงินปลายทางแล้ว|สถานทูต|กรมการกงสุล|ค่าไฟ|ค่าน้ำ", r"\b(?:embassy|consulate|reimburs\w*|mortgage|my\s+(?:tax\s+return|accountant)|down\s+payment)\b")
+FEE_OK = _rx(r"\b(?:client|customer|buyer|they|he|she)\s+(?:already\s+|just\s+|has\s+)?(?:paid|sent)\s+(?:me\s+)?(?:a\s+|the\s+)?(?:deposit|upfront|advance|half|\d+%)|(?:ลูกค้า|เขา)(?:โอน|จ่าย|วาง)(?:ค่า)?มัดจำ(?:มา|ให้)?แล้ว", r"กองสลาก|สลาก(?![^\n]*โอน)|หวย(?![^\n]*โอน)|กรมการจัดหางาน|(?:บริษัท|เขา)คืนให้(?:ทีหลัง|ภายหลัง)|เบิกคืน|ร้านประจำ|เก็บเงินปลายทางแล้ว|สถานทูต|กรมการกงสุล|ค่าไฟ|ค่าน้ำ", r"\b(?:embassy|consulate|reimburs\w*|mortgage|my\s+(?:tax\s+return|accountant)|down\s+payment)\b")
 
 # ── 5) คนที่ไม่เคยเจอ มีเรื่องเดือดร้อนที่ต้องใช้เงิน ──────────────────────────────
 TROUBLE = _rx(r"ติด(?:อยู่)?(?:ที่)?(?:ด่าน|ศุลกากร|สนามบิน|ต่างประเทศ|ตม)|โรงพยาบาล|ผ่าตัด|อุบัติเหตุ|ค่าตั๋ว|วีซ่า|กระเป๋า(?:เงิน)?หาย|ถูกจับ|ประกันตัว|ตกทุกข์|เดือดร้อน|บัญชีโดนอายัด|ไม่มีเงินกลับ|ป่วย|พัสดุ",
@@ -128,6 +128,39 @@ CARRY = _rx(r"(?:ฝาก|จ้าง|ให้|ขอให้|รับ)[^\n
 QR = _rx(r"(?:สติ[๊ก]*เกอร์|แปะ|ติดอยู่|ติดไว้|ใบปลิว|ใบสั่ง|หน้ารถ|กระจกรถ|ที่จอดรถ|ตู้(?:จอด|จ่าย|บริจาค)|มิเตอร์|เสา|กล่องบริจาค|พัสดุ(?:ปริศนา|ที่ไม่ได้สั่ง))[^\n]{0,34}?(?:qr|คิวอาร์|สแกน)|(?:qr|คิวอาร์)[^\n]{0,24}?(?:แปะ|สติ[๊ก]*เกอร์|ติดอยู่|ทับ|ใบปลิว|ใบสั่ง|ที่จอดรถ|มิเตอร์|เสา|หน้ารถ)",
          r"\b(?:sticker|parking\s+(?:meter|ticket|lot|sign|machine)|meter|flyer|poster|windshield|lamp\s?post|pole|ev\s+charger|donation\s+box|package\s+i\s+didn'?t\s+order|mystery\s+package)\b[^\n.?!]{0,50}?\bqr\b|\bqr\b[^\n.?!]{0,50}?\b(?:sticker|stuck\s+(?:on|over)|parking|meter|flyer|poster|windshield|taped|ev\s+charger|donation\s+box)\b")
 
+# ── 11) เจอกันตัวต่อตัวก็เป็นกลโกงได้: กระดาษ เอกสารตัวจริง กล่องปิดผนึก ชื่อของเรา ────────────────────
+# สิ่งที่เหมือนกันทุกแบบ: ขอของที่ให้ไปแล้วเอาคืนไม่ได้ + ปิดทางไม่ให้อ่าน เปิด เช็ก หรือถามใคร
+_SIGN_TH = r"(?:เซ็น(?!เซอร์|ทรัล|ติ)|ลงชื่อ|ลงนาม|ลายเซ็น|(?:ปั๊ม|พิมพ์)(?:ลาย)?นิ้ว\S{0,3}|มอบอำนาจ)"
+_UNREAD_TH = (r"(?:(?:ใบ|กระดาษ|เอกสาร|แบบฟอร์ม|สัญญา)เปล่า|เว้น(?:ว่าง|ไว้)|ช่อง(?:อื่น|ที่เหลือ)\S{0,4}ว่าง|ไม่มีตัวหนังสือ|(?:กรอก|เติม|พิมพ์)[^\n]{0,24}?(?:ทีหลัง|เอง|ให้)|อ่านไม่(?:ออก|ทัน|เข้าใจ)|ไม่(?:ให้|ได้)(?:อ่าน|ดู|อธิบาย)|"
+              r"เซ็น\s?ๆ|แค่(?:เซ็น|เป็นพยาน|พิธี)|เซ็นไปก่อน|ไม่ต้องอ่าน|โอนลอย|ไว้ก่อน|สละสิทธิ์)")
+SIGN = _rx(_SIGN_TH + r"[^\n]{0,60}?" + _UNREAD_TH, _UNREAD_TH + r"[^\n]{0,60}?" + _SIGN_TH,
+           r"\bsign\w*\b[^\n.?!]{0,50}?\b(?:blank|empty|fill\s+(?:it\s+|them\s+)?in\s+later|only\s+on\s+paper|just\s+a\s+formality|without\s+reading|power\s+of\s+attorney|can'?t\s+read|over\s+(?:the|her|his|my|our)\s+(?:house|land|deed|title))\b|\b(?:blank|empty)\s+(?:lease|form|paper|contract|document|page)s?\b[^\n]{0,40}?\bsign\b|\bfill\s+(?:it\s+)?(?:in\s+)?later\b[^\n]{0,40}?\bsign\b|\bsign\b[^\n]{0,60}?\bfill\s+(?:it\s+)?(?:in\s+)?later\b")
+SIGN_OK = _rx(r"(?:ที่|กับ)(?:ธนาคาร|สำนักงานที่ดิน|ศาล|โรงพยาบาล|อำเภอ)(?!\S{0,6}(?:บอก|โทร))|ทนายของ(?:ผม|เรา|หนู|ฉัน)|รับพัสดุ|เซ็นรับของ|ใบลา|ใบอนุญาตทัศนศึกษา|เซ็นชื่อเข้า(?:เรียน|งาน)|\b(?:our|my)\s+(?:own\s+)?lawyer\b|\b(?:sign\s+(?:in|up|out)|sign\s+language|field\s+trip)\b")
+_PAPER_TH = r"(?:บัตร(?:ประชาชน|ปชช|นักเรียน)?(?:ตัวจริง)?|(?:สำเนา)?ทะเบียนบ้าน|โฉนด|เล่ม(?:ทะเบียน|รถ|เขียว)|สมุดบัญชี|พาสปอร์ต|หนังสือเดินทาง|ใบขับขี่|คีย์การ์ด)"
+DOC_KEPT = _rx(r"(?:เก็บ|เอา|ยึด|ถือ|รวบรวม|ขอยืม|ยืม|ขอ(?!ง|บ))[^\n]{0,12}?" + _PAPER_TH + r"[^\n]{0,60}?(?:ยังไม่คืน|ไม่คืน|เดี๋ยวคืน|ทั้ง(?:ซอย|หมู่บ้าน|หอ)|ไปลงชื่อ|ไปเปิด|ไว้(?:กับเขา|ก่อน)|ถือไว้|ถุงยังชีพ|เงินช่วยเหลือ|ให้ห้าสิบ|ให้\S{0,6}(?:ร้อย|พัน))",
+               _PAPER_TH + r"[^\n]{0,30}?(?:ให้|กับ|ไว้กับ)(?:คนรู้จัก|เขา|นายหน้า|เฮีย|แก)\S{0,4}(?:ถือ|เก็บ|ยึด)", r"(?:ขอ|จะ|อยาก)?ซื้อ(?:แต่|เฉพาะ)?\s?(?:เล่ม|ทะเบียน)[^\n]{0,20}?(?:ไม่เอารถ|อย่างเดียว|ไม่ต้องมีรถ)|(?:ซิม|บัตร)[^\n]{0,20}?ใส่(?:ถุง|ซอง)[^\n]{0,16}?(?:แขวน|วาง|ฝาก)",
+               r"\b(?:buy|wants?)\b[^\n]{0,60}?\b(?:registration|green\s+book|title|logbook)\b[^\n]{0,40}?\b(?:only|not\s+the\s+(?:car|bike|motorbike|vehicle))\b|\b(?:hand|give|leave|send|keep\w*|hold\w*)\b[^\n.?!]{0,40}?\b(?:passport|original\s+(?:diploma|documents?|id)|id\s+card|(?:key|debit|bank)\s?card)\b[^\n.?!]{0,50}?\b(?:safe\s?keeping|at\s+the\s+(?:pier|airport|border)|with\s+(?:them|him|her)|courier|for\s+(?:me|us)\s+until)\b|\b(?:courier|driver|someone)\b[^\n.?!]{0,30}?\b(?:pick\s+up|collect)\b[^\n.?!]{0,16}?\b(?:card|passport|id)\b|\b(?:tap|touch|scan|clone|copy)\b[^\n.?!]{0,20}?\bkey\s?card\b[^\n.?!]{0,30}?\b(?:his|her|their)\s+phone\b")
+DOC_OK = _rx(r"โรงแรม|เช็คอิน|ที่(?:ธนาคาร|อำเภอ|สถานทูต|เคาน์เตอร์)|(?<!สาธารณ)โรงพยาบาล|ต่อภาษี|สถานทูต|\b(?:embassy|hotel|check[\s-]?in|consulate)\b")
+_SHUT_TH = r"(?:ห้าม(?:เปิด|แกะ|ถาม|ดู)|ไม่ให้(?:เปิด|แกะ|ดู|ถาม)|อย่า(?:เปิด|แกะ|ถาม)|ไม่ต้อง(?:เปิด|แกะ|ถาม|รู้)|ไม่บอกว่า(?:ข้างใน|เป็น)\S{0,6}อะไร|ปิดผนึก|ห้ามผ่าน(?:แอป|ระบบ)|ไม่ค้น)"
+SEALED = _rx(r"(?:กล่อง|พัสดุ|ซอง|ถุง|กระเป๋า|หีบ|ของ|ห่อ)[^\n]{0,70}?" + _SHUT_TH, _SHUT_TH + r"[^\n]{0,50}?(?:กล่อง|พัสดุ|ซอง|ถุง|กระเป๋า|ห่อ)",
+             r"\b(?:box|parcel|package|bag|envelope|suitcase|medicine)\b[^\n]{0,70}?\b(?:don'?t|do\s+not|not\s+to|never|can'?t|told\s+not\s+to|no\s+need\s+to)\s+(?:open|look|ask|tell|touch|peek)\b|\b(?:don'?t|not\s+to|never)\s+(?:open|look|ask)\b[^\n]{0,40}?\b(?:box|parcel|package|bag|envelope|suitcase)\b")
+SEALED_MOVE = _rx(r"จ้าง|ส่ง|รับ|ถือ|หิ้ว|ขน|ฝาก|เอาไป|\d{3,}|พัน|ร้อย|\b(?:deliver|carry|bring|take|hold|keep|pay|paid|send|store)\b")
+SEALED_OK = _rx(r"วันเกิด|ของขวัญ|เซอร์ไพรส์|ปีใหม่|คริสต์มาส|จับฉลาก|ของแตกง่าย|แช่เย็น|\b(?:birthday|christmas|surprise|gift\s+(?:from|for)\s+my|present)\b")
+FRONT = _rx(r"(?:ยืม|ใช้|ใส่|ใน|เป็น)ชื่อ(?:ผม|หนู|ฉัน|เรา|แม่|พ่อ|ป้า|ลุง|ตัวเอง|น้อง|เจ้าของ)[^\n]{0,50}?(?:เทรด|เปิด|กู้|ผ่อน|จด|ซื้อ|เดือนละ|แบ่ง|รถ|บริษัท|เดี๋ยว)|(?:เปิด|จด|กู้|ผ่อน|ค้ำ)[^\n]{0,24}?(?:ใน|เป็น)ชื่อ(?:ผม|หนู|ฉัน|เรา|แม่|พ่อ|ป้า|ลุง|ตัวเอง|น้อง)|(?:เซ็น|ค้ำประกัน)แทน|(?:จ้าง|ให้)(?:เซ็น(?:ชื่อ)?)?เป็น(?:เจ้าของ|กรรมการ)[^\n]{0,30}?(?:เดือนละ|ให้\d|พัน)",
+            r"\b(?:in|under)\s+my\s+name\b[^\n]{0,60}?\b(?:he|she|they|sign|runs?|pays?|loan|account|company|phone|sim)\b|\b(?:register|open|take\s+out|rent|buy)\b[^\n.?!]{0,40}?\bin\s+my\s+name\b|\bbe\s+(?:the\s+)?[\"']?director[\"']?\b[^\n]{0,60}?\b(?:accounts?|never\s+saw|sign)\b|\bon\s+(?:the\s+)?phone\b[^\n.?!]{0,20}?\bi\s+am\s+(?:him|her)\b")
+FRONT_OK = _rx(r"(?:เขียน|จด|สลัก|ปัก|ติด|จอง(?:โต๊ะ|ห้อง|คิว)?)\S{0,6}ชื่อ|ตั้งชื่อ|\b(?:reservation|booking|table|ticket)\b")
+_GIVE = _rx(r"จ่าย|โอน|มัดจำ|วางเงิน|ลงเงิน|สำรอง(?:เงิน|ซื้อ|จ่าย)|ขอเงิน|เบิก|รูดบัตร|เก็บเงิน|เรียกเงิน|ให้เงิน|ค่า(?!ะ)\S{2,20}?\s?(?:\d|หมื่น|พัน|แสน|หก|ห้า)|ขอ(?:เอา|ยก|ขน)|เอา(?:ทอง|รถ|เครื่อง|ปั๊ม|คอม)\S{0,16}ไป|มาเหมา",
+            r"\b(?:pay\w*|paid|deposit|transfer|wire|cash|swipe|send\s+money|upfront|buy\s+(?:the|a|our|my)|invest\w*|savings|tickets?)\b")
+_NO_WAY_TO_CHECK = _rx(r"ไม่มี(?:ใบเสร็จ|ใบรับ|สัญญา|ใบเสนอราคา|เอกสาร|บัตรพนักงาน|บิล|ที่ตั้ง|นามบัตร|ทะเบียน)|(?:ใบเสร็จ|ใบรับ|สัญญา|นามบัตร|บัตรพนักงาน|เล่มทะเบียน|สำนักงาน)\S{0,4}(?:ก็)?ไม่(?:มี|ให้|ออก)|ไม่(?:ให้|ออก|ยอมให้|ได้)(?:ใบเสร็จ|ใบรับ|สัญญา|บิล)|ไม่ต้องมี(?:ใบเสร็จ|สัญญา)|ห้ามบอก(?:ใคร|ลูก|แฟน|พ่อ|แม่|ครู|ที่บ้าน)|อย่า(?:เพิ่ง)?บอก(?:ใคร|ลูก|แฟน|พ่อ|แม่|ครู)|ไม่ต้อง(?:บอก|คุยกับ)(?:ใคร|นิติ|ไฟแนนซ์|ครู|พ่อ|แม่)|ชื่อ\S{0,6}ไม่มีใน(?:เน็ต|ระบบ)|ไม่ให้(?:เข้า)?(?:ไป)?(?:ดู|เยี่ยม)(?:ของ|ที่|วัว|ห้อง|โรงงาน)|บัญชี(?:เป็น)?ชื่อ\S{0,8}(?:ไม่ใช่|คนอื่น|ผู้ชาย|ใครไม่รู้)|ถ้าขอ(?:สัญญา|ใบเสร็จ)\S{0,6}แปลว่า",
+                       r"\b(?:no|without\s+(?:a|any)|never\s+(?:got|gave)\s+(?:me\s+)?(?:a|any))\s+(?:receipts?|contract|paper(?:work)?|invoice|address|office|licen[cs]e)\b|\b(?:won'?t|doesn'?t|refuses?\s+to|not)\s+let\s+(?:us|me|anyone)\s+(?:visit|see|check|look|call)\b|\bnever\s+(?:seen|saw|visited)\s+(?:their|the|his|her)\s+(?:office|shop|company|place)\b|\bcan'?t\s+find\s+(?:it|them|him|her|any\s+\w+)\s+(?:anywhere|online)\b|\bdon'?t\s+tell\b|\bnot\s+(?:to\s+)?tell\b|\bkeep\s+(?:it|this)\s+(?:quiet|between\s+us|secret)\b|\bconfidential\b|\bbefore\s+we\s+(?:may|can)\s+(?:go|leave)\b|\baccount\s+is\s+in\s+(?:some|another|a\s+different|someone)\b[^\n]{0,24}?\bname\b|\bbefore\s+viewing\b")
+NOCHECK_OK = _rx(r"ร้านประจำ|วันเกิด|เซอร์ไพรส์|เจ้าของหอที่อยู่มา|ไม่มีใบเสร็จ\S{0,8}(?:เบิก|คืนสินค้า|เคลม)|ทำใบเสร็จหาย|\b(?:birthday|surprise|lost\s+(?:the|my)\s+receipt|tip|street\s+food)\b")
+# กลัวแล้วจ่าย: ถ้าไม่ทำพิธีจะ… · ค่าปล่อยของที่งอกทุกวัน
+RITE = _rx(r"(?:ทำพิธี|สะเดาะ(?:เคราะห์)?|แก้กรรม|ถอนของ|ปล่อยวิญญาณ|ปลุกเสก|ต่อชะตา|ของต่ำ|ค่าครู|บุญรั่ว)[^\n]{0,80}?(?:\d{3,}|พัน|หมื่น|ร้อย|โอน|ถ้าไม่ทำ|ไม่งั้น|ส่ง(?:โลเคชั่น|รูป|ลูกศิษย์)|เอาทอง|อีกรอบ|ก่อนเที่ยงคืน)|(?:หมอดู|หมอผี|ร่างทรง|หลวงปู่|ลูกศิษย์)[^\n]{0,80}?(?:โอน|หมื่น|พัน|ขอเอาทอง|ส่ง(?:โลเคชั่น|รูป))",
+           r"\b(?:curse|black\s+(?:shadow|magic)|evil\s+spirit|bad\s+luck|ritual|psychic|fortune\s+teller)\b[^\n]{0,80}?\b(?:pay|baht|\d{3,}|candles?|cleanse|remove)\b")
+RITE_OK = _rx(r"ใส่ซอง|งานบุญ|ทำบุญ(?:ที่|วัน)|งานศพ|งานบวช|ขึ้นบ้านใหม่|\b(?:movie|novel|game)\b")
+TOLL = _rx(r"(?:ด่าน|กักโรค|กักกัน|ศุลกากร|คลัง(?:สินค้า)?|ขนส่ง|โกดัง|ตม\.?)[^\n]{0,40}?(?:ค่า\S{2,20}|เก็บ|เรียก|ขอ)[^\n]{0,20}?(?:วันละ|เพิ่มอีก|อีกรอบ|ทุกวัน)|(?:โอน|จ่าย)(?:ไป)?(?:สอง|สาม|สี่|หลาย|\d+)\s?(?:รอบ|ครั้ง)(?:แล้ว)?[^\n]{0,30}?(?:ยังไม่(?:มา|ได้|ถึง|ปล่อย))",
+           r"\b(?:now|then|first)\s+(?:they\s+(?:need|want|ask\s+for)\s+)?[^\n.?!]{0,30}?\b(?:insurance|vaccin\w*|customs|fee|hold|storage)\b[^\n.?!]{0,30}?\b(?:now|then|again|another)\b|\b(?:storage|quarantine|holding|customs)\s+fee\b[^\n.?!]{0,30}?\b(?:per\s+day|a\s+day|daily|every\s+day|again)\b")
+
 _PAID = _rx(r"(?:โอน|จ่าย|ส่ง|ให้|บอก|กด|กรอก)(?:เงิน|รหัส|ไป|เขา)*(?:ไป)?แล้ว(?!จะ|ถึง|ค่อย|ได้)", r"\b(?:i|we|she|he|mom|dad)\s+(?:already\s+|just\s+)?(?:sent|paid|gave|clicked|transferred|wired|entered|told\s+(?:him|her|them)|lost)\b(?!\s+(?:me|too|by))|\balready\s+(?:sent|paid|gave|did|clicked)\b")
 
 
@@ -174,10 +207,27 @@ def read(text) -> str | None:
         return "link"
     if ID_DOC.search(t) and ID_WHO.search(t) and not ID_OK.search(t) and not own:
         return "id_doc"
+    if SIGN.search(t) and not SIGN_OK.search(t):
+        return "sign"
+    if SEALED.search(t) and SEALED_MOVE.search(t) and not SEALED_OK.search(t):
+        return "sealed"
+    if DOC_KEPT.search(t) and not DOC_OK.search(t):
+        return "doc"
+    if FRONT.search(t) and not FRONT_OK.search(t):
+        return "front"
+    if RITE.search(t) and not RITE_OK.search(t):
+        return "rite"
+    if TOLL.search(t):
+        return "toll"
+    if _GIVE.search(t) and _NO_WAY_TO_CHECK.search(t) and not NOCHECK_OK.search(t):
+        return "nocheck"
     return None
 
 
-_RISK = {"payee": 75, "new_line": 80, "overpaid": 75, "stuck": 80, "code": 80, "fee": 75, "gift": 80, "screen": 80, "invest": 80, "link": 75, "id_doc": 70, "key": 60, "carry": 80, "qr": 60}
+_RISK = {"payee": 75, "new_line": 80, "overpaid": 75, "stuck": 80, "code": 80, "fee": 75, "gift": 80, "screen": 80, "invest": 80, "link": 75, "id_doc": 70, "key": 60, "carry": 80, "qr": 60,
+         "sign": 70, "sealed": 80, "doc": 65, "front": 75, "rite": 65, "toll": 75, "nocheck": 65}
+# เรื่องที่เกิดต่อหน้า: เล่าว่าเซ็นหรือให้ไปแล้วก็ยังต้องได้คำตอบของเรื่องนั้น ไม่ใช่ขั้นตอนโอนเงินผิดบัญชี
+_OFFLINE = {"sign", "sealed", "doc", "front", "rite", "toll", "nocheck"}
 
 
 # คนโทรมาที่ผู้ใช้เรียกชื่อกลโกงเองแล้ว
@@ -197,6 +247,34 @@ _OLD_TH = "ใช้เบอร์ที่คุณมีอยู่ก่อ
 _OLD_EN = "use a number you already had, not one from this message"
 SAY = {
     "th": {
+        "sign": ("อย่าเพิ่งเซ็น กระดาษเปล่าหรือที่ยังไม่ได้อ่าน เขาเขียนอะไรเหนือชื่อคุณทีหลังก็ได้", (
+            "ขอเอากลับบ้าน หรือถ่ายรูปทุกหน้า แล้วอ่านกับคนที่ไว้ใจก่อน",
+            "ขีดฆ่าช่องว่างทุกช่องก่อนเซ็น และเก็บสำเนาไว้เองหนึ่งชุด",
+            "มอบอำนาจต้องระบุเรื่องเดียว ทรัพย์ชิ้นเดียว และวันหมดอายุ ถ้าเขาไม่ยอมให้เขียนแบบนั้น คือไม่เซ็น"), "เซ็นไปแล้วหรือยัง? ถ้าเซ็นแล้ว แจ้งยกเลิกเป็นหนังสือวันนี้ และถามสำนักงานที่ดินหรือสภาทนายความ"),
+        "sealed": ("อย่ารับ ถ้าเขาไม่ให้รู้ว่าข้างในคืออะไร คนที่ต้องรับผิดคือคนที่ถืออยู่", (
+            "ปฏิเสธไปตรงๆ ไม่ว่าค่าจ้างเท่าไร และไม่รับฝากไว้ที่ห้องด้วย",
+            "ถ้ารับมาแล้ว อย่าแกะ อย่าขนต่อ โทร 191 เล่าว่าได้มาอย่างไร",
+            "เก็บแชท ชื่อ และเบอร์ของคนที่จ้างไว้"), "ตอนนี้ของอยู่กับคุณแล้วหรือยัง?"),
+        "doc": ("อย่าให้ตัวจริงไป เอกสารและบัตรที่เป็นชื่อคุณ เอาไปกู้ เปิดบัญชี หรือขายของของคุณได้", (
+            "ขอไปทำด้วยตัวเอง หรือให้แค่สำเนาที่เขียนทับว่าใช้เรื่องอะไร วันที่เท่าไร",
+            "ถ้าอยู่กับเขาแล้ว ขอคืนวันนี้ ไม่คืนให้แจ้งหายหรือแจ้งความ จะได้เอาไปใช้ต่อไม่ได้",
+            "มีข้อความเรื่องเงินกู้หรือเปิดบัญชีเข้ามา โทรธนาคารและเช็กเครดิตบูโรทันที"), "ตอนนี้เอกสารอยู่ที่ใคร และตั้งแต่เมื่อไร?"),
+        "front": ("อย่าให้ยืมชื่อ ชื่อใครอยู่ในเอกสาร คนนั้นเป็นหนี้และเป็นคนที่ตำรวจเรียก ไม่ใช่คนที่มาขอ", (
+            "ถามว่าทำไมใช้ชื่อตัวเองไม่ได้ ถ้าคำตอบคือติดบูโรหรือกฎไม่ให้ นั่นคือเหตุผลที่ไม่ควรให้",
+            "คำว่าเดี๋ยวผ่อนเองเป็นแค่คำพูด ถึงเวลาธนาคารตามที่คุณ",
+            "ถ้าเปิดไปแล้ว ติดต่อธนาคารหรือหน่วยงานนั้นวันนี้เพื่อปิด และเก็บแชทไว้ทั้งหมด"), "มีอะไรเป็นชื่อคุณไปแล้วบ้าง?"),
+        "rite": ("ไม่ต้องจ่าย ทำให้กลัวก่อนแล้วค่อยบอกราคา เป็นวิธีเรียกเงินที่ใช้กันบ่อย", (
+            "หยุดตอบเขาหนึ่งวัน ไม่มีอะไรร้ายเกิดขึ้นเพราะคุณรอ",
+            "อย่าส่งที่อยู่ รูปในบ้าน หรือของมีค่าไปให้",
+            "ถ้าอยากทำบุญให้สบายใจ ทำที่วัดที่คุณเลือกเอง ตามกำลังที่คุณเลือกเอง"), "ส่งเงินหรือที่อยู่ไปแล้วหรือยัง?"),
+        "toll": ("หยุดจ่าย ถ้าจ่ายแล้วมีค่าใหม่งอกมาอีก แปลว่าของไม่ได้กำลังจะมา", (
+            f"หาเบอร์หน่วยงานนั้นเอง แล้วถามว่ามีเรื่องนี้จริงไหม — {_OLD_TH}",
+            "ค่าธรรมเนียมจริงเก็บครั้งเดียว มีใบเสร็จ และเข้าบัญชีหน่วยงาน ไม่ใช่ชื่อคน",
+            "รวมยอดที่จ่ายไป เก็บสลิป โทรธนาคารให้ระงับ แล้วโทร 1441"), "จ่ายไปแล้วเท่าไร เข้าบัญชีชื่อใคร?"),
+        "nocheck": ("ยังไม่ควรให้ เขาขอของจากคุณ แต่ปิดทุกทางที่คุณจะเช็กได้", (
+            "ขออย่างเดียวก่อน: ใบเสร็จ สัญญาเป็นตัวหนังสือ ไปดูของจริง หรือเบอร์สำนักงานที่คุณหาเอง",
+            "ถ้าแค่ขอแล้วเขาโกรธหรือเร่ง นั่นคือคำตอบ",
+            "เล่าให้คนที่ไว้ใจฟังหนึ่งคนก่อนของจะออกจากมือ"), "ให้อะไรเขาไปแล้วหรือยัง?"),
         "payee": ("อย่าเพิ่งโอนเข้าบัญชีใหม่ จนกว่าจะได้ยินจากปากเจ้าตัวว่าเปลี่ยนจริง", (
             f"โทรหาเขาที่เบอร์เดิม ถามว่าเปลี่ยนบัญชีจริงไหม แล้วให้อ่านเลขบัญชีทวนให้ฟัง — {_OLD_TH}",
             "ดูชื่อผู้รับก่อนกดยืนยัน ถ้าไม่ใช่ชื่อเดิม หยุดก่อน",
@@ -255,6 +333,34 @@ SAY = {
             "จ่ายไปแล้ว โทรธนาคารให้ระงับ แล้วโทร 1441"), "สแกนหรือจ่ายไปแล้วหรือยัง?"),
     },
     "en": {
+        "sign": ("Don't sign it yet. A signature on something blank or unread lets them write anything above your name.", (
+            "Ask to take the paper home or photograph every page, and read it with someone you trust.",
+            "Cross out every empty space before you ever sign, and keep a copy of what you signed.",
+            "A power of attorney should name one task, one property and an end date. If they won't allow that, the answer is no."), "Have you signed anything already? If so, write to them today that you withdraw it, and ask a lawyer or the land office."),
+        "sealed": ("Don't take it. If you aren't allowed to know what's inside, you're the one who answers for it.", (
+            "Say no, whatever they pay, and don't keep it at your place either.",
+            "If you already have it, don't open or move it. Call the police (191 in Thailand) and say how you got it.",
+            "Keep the chat, the name and the number of whoever asked."), "Is it with you now?"),
+        "doc": ("Don't let the original go. Papers and cards in your name can be used to borrow, open accounts or sell what's yours.", (
+            "Offer to go with them, or give a copy with 'only for ...' and the date written across it.",
+            "If they already have it, ask for it back today, in writing. If they won't, report it lost so it can't be used.",
+            "Watch for loan or account messages, and call your bank and the credit bureau if one comes."), "Who has it right now, and since when?"),
+        "front": ("Don't lend your name. Whoever's name is on it owes the debt and answers to the police, not the person who asked.", (
+            "Ask why they can't use their own name. A bad credit record or a rule against it is the reason to say no.",
+            "'I'll pay every month' is only a promise. The bank will come to you.",
+            "If it's already open, contact the bank or office today to close it and keep every message."), "Is anything already in your name?"),
+        "rite": ("You don't have to pay. Frightening someone first and naming a price after is how this trick works.", (
+            "Stop replying for one day. Nothing bad happens because you waited.",
+            "Don't send your address, photos of your rooms or your valuables.",
+            "If you want to make merit, do it somewhere you choose, for an amount you choose."), "Have you sent any money or your address yet?"),
+        "toll": ("Don't pay again. When each payment brings another fee, the thing is not on its way.", (
+            f"Find the office's number yourself and ask if this case exists — {_OLD_EN}.",
+            "Real fees come once, with a receipt, to an organisation's account.",
+            "Add up what you've paid, keep the slips, call your bank now and report it (1441 in Thailand)."), "How much has gone so far, and to whose name?"),
+        "nocheck": ("Not yet. They want something from you and have closed every way to check.", (
+            "Ask for one thing: a receipt, a written contract, a visit, or a call to the office number you look up yourself.",
+            "If asking makes them angry or in a hurry, that's your answer.",
+            "Tell one person you trust before anything leaves your hands."), "Have you given them anything yet?"),
         "payee": ("Don't pay into the new account until you hear from the person themselves that it changed.", (
             f"Call them on the old number and have them read the account number back to you — {_OLD_EN}.",
             "Check the payee name before you confirm. If it isn't the name you've always paid, stop.",
@@ -313,7 +419,8 @@ SAY = {
             "If you already paid, call your bank and ask them to stop it."), "Have you scanned or paid yet?"),
     },
 }
-_KIND_TH = {"payee": "ผู้รับเงินเดิมแจ้งบัญชีใหม่", "new_line": "คนอ้างเป็นคนรู้จักติดต่อจากเบอร์/บัญชีใหม่แล้วขอเงิน", "overpaid": "อ้างว่าโอนเกินแล้วขอส่วนต่างคืน", "stuck": "คนที่รู้จักออนไลน์ยังไม่เคยเจอตัว เดือดร้อนขอเงิน",
+_KIND_TH = {"sign": "ให้เซ็นกระดาษเปล่า เอกสารที่ยังไม่ได้อ่าน หรือใบมอบอำนาจ", "sealed": "จ้างรับ ส่ง หรือเก็บของที่ห้ามเปิดดู", "doc": "เอาบัตรหรือเอกสารตัวจริงไปถือไว้", "front": "ขอใช้ชื่อผู้ใช้เปิดบัญชี กู้ หรือจดทะเบียน",
+            "rite": "ทำให้กลัวแล้วเรียกเงินทำพิธี", "toll": "จ่ายแล้วมีค่าใหม่งอกมาเรื่อยๆ", "nocheck": "ขอเงินหรือของ แต่ปิดทุกทางที่จะเช็ก", "payee": "ผู้รับเงินเดิมแจ้งบัญชีใหม่", "new_line": "คนอ้างเป็นคนรู้จักติดต่อจากเบอร์/บัญชีใหม่แล้วขอเงิน", "overpaid": "อ้างว่าโอนเกินแล้วขอส่วนต่างคืน", "stuck": "คนที่รู้จักออนไลน์ยังไม่เคยเจอตัว เดือดร้อนขอเงิน",
             "code": "มีคนขอรหัสยืนยัน", "fee": "ให้จ่ายก่อนถึงจะได้ของหรือเงิน", "gift": "ให้ซื้อบัตรเติมเงินแล้วส่งรหัส", "screen": "ให้ลงแอปที่คนอื่นเห็นหรือคุมหน้าจอได้", "invest": "คนที่รู้จักออนไลน์ชวนลงทุน", "link": "ข้อความอ้างชื่อบริษัท ให้กดลิงก์หรือล็อกอิน", "id_doc": "ขอรูปบัตรหรือเอกสารตัวตน ทั้งที่ยังไม่รู้ว่าเป็นใคร", "key": "คนไม่รู้จักขอกุญแจ ซิม เครื่อง หรือบัตร",
             "carry": "คนไม่รู้จักฝากของข้ามแดนหรือขึ้นเครื่อง", "qr": "QR ที่แปะไว้ในที่สาธารณะ"}
 
@@ -321,13 +428,13 @@ _KIND_TH = {"payee": "ผู้รับเงินเดิมแจ้งบ�
 def kind(text, a: dict | None) -> str | None:
     """ชนิดที่ใช้เลือกคำตอบ — เฉพาะเมื่อ assess เห็นเป็นเรื่องนี้ ยังไม่ได้ให้ไป และไม่ใช่วิกฤต"""
     a = a or {}
-    if a.get("crisis") or not isinstance(text, str) or _PAID.search(text) or "lost" in (a.get("scam") or []) or "recovery" in (a.get("scam") or []):
+    k = next((c[6:] for c in (a.get("conditions") or []) if c.startswith("asked_")), None)
+    if a.get("crisis") or not isinstance(text, str) or (_PAID.search(text) and k not in _OFFLINE) or "lost" in (a.get("scam") or []) or "recovery" in (a.get("scam") or []):
         return None
     if set(a.get("topics") or []) & {"violence", "threat", "sextortion", "health_emergency", "warning", "trafficking", "online_grooming"}:
         return None
     if any(x.startswith("kp_") for x in (a.get("topics") or [])):       # มีคำตอบเฉพาะเรื่องที่เจาะจงกว่า (พัสดุ ค่าปรับ)
         return None
-    k = next((c[6:] for c in (a.get("conditions") or []) if c.startswith("asked_")), None)
     return k if k in SAY["th"] else None
 
 
