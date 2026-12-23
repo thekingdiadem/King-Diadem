@@ -30,15 +30,16 @@ def _rx(p: str) -> re.Pattern:
     return re.compile(p, _I)
 
 
-_WEAPON = (r"(?:มีด|ปืน|ดาบ|ขวาน|ไม้(?!กวาด|ถู|แขวน|บรรทัด|จิ้ม|เท้า|ประดับ|กางเขน|ขีด|ปิงปอง|แบด|เทนนิส|ดอก|ผล|สัก)|ท่อ(?:น)?เหล็ก|ค้อน|อีโต้|พร้า|สนับมือ|น้ำกรด|ระเบิดขวด|อาวุธ)")
-_WEAPON_EN = r"(?:knife|gun|machete|bat|crowbar|hammer|axe|weapon|pistol|rifle|blade|metal\s+pipe|acid)"
+_WEAPON = (r"(?:มีด|ปืน|ดาบ|ขวาน|กระบอง|ไม้(?!กวาด|ถู|แขวน|บรรทัด|จิ้ม|เท้า|ประดับ|กางเขน|ขีด|ปิงปอง|แบด|เทนนิส|ดอก|ผล|สัก)|ท่อ(?:น)?เหล็ก|ค้อน|อีโต้|พร้า|สนับมือ|ขวด(?:เบียร์|เหล้า|แก้ว|แตก)|กรรไกร|คัตเตอร์|ไขควง|เก้าอี้(?=\S{0,4}(?:ฟาด|ขว้าง|ทุ่ม))|เหล็กแหลม|น้ำกรด|ระเบิดขวด|อาวุธ)")
+_WEAPON_EN = r"(?:knife|gun|machete|bat|crowbar|hammer|axe|scissors|screwdriver|bottle|box\s?cutter|cleaver|weapon|pistol|rifle|blade|metal\s+pipe|acid)"
 # คนที่คิดร้าย: คำที่บอกในตัว หรือสิ่งที่เขากำลังทำ
-HOSTILE = _rx(r"คนร้าย|โจร(?!ูก)|ขโมย(?=\S{0,6}(?:กำลัง|เข้า|ปีน|อยู่|ขึ้น|งัด|มา))|ผู้บุกรุก|(?:ถือ|ควง|พก|(?:เขา|มัน|ผัว|แฟน|พวกมัน|คนนั้น)มี|เอา|ชัก|ง้าง|คว้า|หยิบ|แกว่ง)\S{0,4}?" + _WEAPON + r"|(?:จะ|ขู่|ตะโกน|กำลัง|มา|ไล่|พยายาม(?:จะ)?)\S{0,6}?(?:ฆ่า|ฟัน|แทง|ยิง|ต่อย|ตี(?!ตั๋ว|ป้าย)|กระทืบ|ทำร้าย|ตบ|เผา|รุม|บีบคอ|ข่มขืน|ฉุด)|"
+HOSTILE = _rx(r"คนร้าย|โจร(?!ูก)|ขโมย(?=\S{0,6}(?:กำลัง|เข้า|ปีน|อยู่|ขึ้น|งัด|มา))|ผู้บุกรุก|(?:ถือ|ควง|พก|(?:เขา|มัน|ผัว|แฟน|พวกมัน|คนนั้น)มี|ชัก|ง้าง|คว้า|แกว่ง)\S{0,4}?" + _WEAPON + r"|(?:เอา|หยิบ)\S{0,4}?(?:" + _WEAPON + r"|เข็มขัด|สายไฟ|ไม้แขวน)(?:มา)?\s?(?:จะ|ไล่|ตี|ฟาด|ทุบ|ขู่|จี้|ฟัน|แทง|ยิง|ชี้|จ่อ|ยืน)|(?:เอา|หยิบ)(?:มีด|ปืน|ดาบ|ขวาน|น้ำกรด)(?!\S{0,10}(?:หั่น|ปอก|คืน|เก็บ|ล้าง|ลับ))|(?:จะ|ขู่|ตะโกน|กำลัง|มา|ไล่|พยายาม(?:จะ)?)\S{0,6}?(?:ฆ่า|ฟัน|แทง|ยิง|ต่อย|ตี(?!ตั๋ว|ป้าย)|กระทืบ|ทำร้าย|ตบ|เผา|รุม|บีบคอ|ข่มขืน|ฉุด|ฟาด|ลาก(?!ยาว|กระเป๋า)|กระชาก|อุ้มไป|ขว้าง(?:ของ)?ใส่|ปาใส่|สาดใส่)|(?:ทุบ|พัง|ขว้าง|ปา|ทำลาย)(?:ข้าว)?ของ|"
               r"(?:ทุบ|ถีบ|งัด|พัง|กระแทก|กระทืบ|เตะ|ปีน|เขย่า|ไข)(?:เข้า)?(?:มา)?(?:ที่)?(?:ประตู|หน้าต่าง|กระจก|รั้ว|ระเบียง|กำแพง|ลูกบิด|กลอน|บ้าน|ห้อง)|"
-              r"บุก(?:เข้า|มา|บ้าน)|รุม(?:ล้อม|กระทืบ|ตี|ทำร้าย|ซ้อม)|ล้อม(?:บ้าน|รถ|ห้อง|ผม|หนู|ฉัน|เรา|ไว้)|อาละวาด|คลุ้มคลั่ง|พยายาม(?:จะ)?(?:เข้า|เปิด|ไข)|"
+              r"บุก(?:เข้า|มา|บ้าน)|หันมาไล่(?:เรา|หนู|ผม|ฉัน)|รุม(?:ล้อม|กระทืบ|ตี|ทำร้าย|ซ้อม)|ล้อม(?:บ้าน|รถ|ห้อง|ผม|หนู|ฉัน|เรา|ไว้)|อาละวาด|คลุ้มคลั่ง|พยายาม(?:จะ)?(?:เข้า|เปิด|ไข)|"
               r"(?:มี)?คน(?:แปลกหน้า|ที่ไม่รู้จัก)?\S{0,8}(?:อยู่|เข้ามา)(?:ใน|ข้างใน)(?:บ้าน|ห้อง)[^\n]{0,30}(?:ซ่อน|หลบ|กลัว|ไม่รู้จัก|ไม่กล้า)|\b(?:someone|somebody|a\s+stranger|a\s+man|strangers?|people)\s+(?:is\s+|are\s+)?(?:in(?:side)?|at)\s+my\s+(?:house|home|room|apartment)\b[^\n]{0,60}\b(?:hid\w*|scared|don'?t\s+know|afraid|help|alone|whisper\w*)\b|"
               r"\b(?:intruder|burglar|robber|attacker|prowler)s?\b|\b(?:with|holding|carrying|swinging|waving|pulled|grabbed)\s+(?:a|an|his|her|the)?\s*(?:\w+\s+)?" + _WEAPON_EN + r"\b|"
               r"\b(?:banging|pounding|kicking|smashing|hammering)\s+(?:on|in|at|down|through)?\s*(?:my|our|the|against\s+the)?\s*(?:front\s+|back\s+|bedroom\s+)?(?:door|window|gate|fence|car|wall)\b|\b(?:someone|somebody|man|men|guy|guys|he|she|they|ex|people|kid|kids|neighbou?r|stranger|burglar)\b[^\n.?!]{0,30}?\b(?:break(?:ing)?|broke|get(?:ting)?|climb(?:ing)?|force|forcing)\s+(?:in(?:to)?|through|over)\b(?!\s+(?:the\s+)?(?:zoom|call|meeting|class|new|shoes|college|show|game))|"
+              r"\b(?:smash|break|throw|trash|destroy)ing\s+(?:everything|things|stuff|plates|furniture|the\s+(?:house|place|furniture))\b|\b(?:came|comes|coming|lunged|swung|swinging|charged|rushed|ran)\s+(?:right\s+)?(?:at|toward\w*)\s+(?:me|us)\b(?!\s+with\s+(?:\w+\s+)?(?:questions?|ideas?|love|hugs?|offers?|open\s+arms|kisses|excuses|feedback|facts|jokes?))|\b(?:cornered|surrounded|grabbed|pinned|ambushed)\s+(?:me|us)\b(?!\s+(?:a|an|some|the|lunch|coffee|dinner|two|one)\b)|\b(?:touching|groping|rubbing\s+against|harassing)\s+me\b|\bforced\s+me\s+(?:in|into|to)\b|"
               r"\b(?:threaten\w*|attack(?:ing|ed)?|beating|hitting|punching|chok(?:ing|ed)|chasing|coming\s+at|kill|hurt|stab|shoot)\b|\bwon'?t\s+(?:leave|go\s+away)\b(?=[^\n]{0,30}\b(?:my|our|the)\s+(?:door|house|yard|porch|room)\b)|\b(?:husband|boyfriend|partner|ex|wife|girlfriend|dad|father|stepdad|he|she|they|man|driver)\b[^\n.?!]{0,30}?\bwon'?t\s+let\s+(?:me|us)\s+(?:leave|out|go)\b(?!\s+(?:early|to|on|with|for|until))|\bscreaming\s+(?:at|that|he|she)\b")
 # อยู่นอกประตู/นอกบ้านของผู้ใช้
 _DOOR = _rx(r"(?:หน้า|นอก|ตรง|ริม|รอบ|ข้าง(?=(?:รั้ว|ประตู))|หลัง)(?:ปาก)?(?:ประตู|บ้าน(?!ใหม่)|ห้อง|รั้ว|หอ(?:พัก)?|คอนโด|หน้าต่าง|ระเบียง)|ล้อมบ้าน|"
@@ -53,34 +54,52 @@ _INSIDE = _rx(r"เข้ามา(?:ใน)?(?:บ้าน|ห้อง|ข้
 _STRANGER_IN = _rx(r"(?:คนแปลกหน้า|ใคร(?:ก็)?ไม่รู้|คน(?:ที่)?ไม่รู้จัก|ผู้ชาย(?:ที่)?ไม่รู้จัก)[^\n]{0,16}?(?:ยืน|อยู่|เดิน|นั่ง|นอน|เข้ามา)[^\n]{0,6}?ใน(?:บ้าน|ห้อง|ครัว|คอนโด)(?!น้ำสาธารณะ|เรียน|ประชุม)|"
                    r"\b(?:strangers?|an?\s+(?:unknown|random)\s+(?:man|guy|person|woman)|a\s+(?:man|guy|person)\s+i\s+(?:don'?t|didn'?t)\s+know|an?\s+intruder)\b[^\n.?!]{0,20}?\b(?:was|is|standing|walking|sitting|sleeping)?\s*(?:in|inside)\s+(?:my|our)\s+(?:kitchen|house|home|room|bedroom|apartment|living\s+room|garage|hallway|bathroom)\b")
 _THEIR_DOOR = _rx(r"(?:ถีบ|พัง|งัด|ทุบ|บุก)(?:เข้า)?(?:ประตู|บ้าน|ห้อง)?(?:ของ)?(?:ข้างบ้าน|บ้านข้าง|ข้างห้อง|ห้องข้าง|เพื่อนบ้าน)|\b(?:kick|break|smash|bang|pound|bust)\w*\b[^\n.?!]{0,16}?\b(?:my\s+neighbou?r'?s?'?|the\s+neighbou?rs?'?|next\s+door(?:'s)?|(?:her|his|their))\s+(?:front\s+)?(?:door|house|window|apartment)\b")
-_FAMILY_AT_HOME = _rx(r"(?:ผัว|สามี|แฟน(?!เก่า)|เมีย|ภรรยา|พ่อ(?:เลี้ยง)?|แม่(?:เลี้ยง)?|พี่(?:ชาย)?|ลูก(?:ชาย)?|น้า|ลุง|อา)\S{0,30}?(?:กำลัง|ตอนนี้|เมา|อาละวาด|คลั่ง)|\bmy\s+(?:husband|boyfriend|wife|girlfriend|partner|dad|father|step-?dad|brother|son|mom|uncle)\b[^\n.]{0,24}\b(?:is|right\s+now|has|with|keeps)\b")
+# ซุ่มอยู่นอกหน้าต่าง/ประตู ลองบิดลูกบิด — ไม่ต้องมีอาวุธ
+_LURKS = _rx(r"(?:มีคน|คนแปลกหน้า|ใคร(?:ก็)?ไม่รู้|ผู้ชาย|เขา|มัน|แฟนเก่า|ข้างบ้าน)[^\n]{0,16}?(?:ส่อง|แอบดู|แอบมอง|จ้อง|ซุ่ม|วนเวียน|เดินวน|ลองบิด|บิด)[^\n]{0,10}?(?:หน้าต่าง|ประตู|ลูกบิด|บ้าน|ห้อง|รั้ว)(?!ร้าน|\S{0,3}(?:ร้าน|ตรวจ|รถ|เรียน))|คน(?:เดิน|ปีน|วิ่ง|อยู่)(?:อยู่)?บนหลังคา(?!ตึก|[^\n]{0,40}ซ่อม)|(?:คนแปลกหน้า|ใคร(?:ก็)?ไม่รู้|คนไม่รู้จัก)[^\n]{0,14}?ยืน[^\n]{0,10}?(?:หน้า|นอก|ข้าง)(?:บ้าน|ห้อง|ประตู|หน้าต่าง|รั้ว)|"
+             r"\b(?:he|she|they|someone|somebody|a\s+(?:man|guy|stranger|person)|my\s+ex)(?:'s|'re|\s+is|\s+are|\s+keeps?|\s+was)?\s+(?:\w+\s+){0,2}?(?:trying|jiggling|turning|rattling|testing)\s+(?:the|my|our)\s+(?:front\s+|hotel\s+)?(?:door|window|handle|lock|knob)\b|"
+             r"\b(?:he|she|they|someone|somebody|a\s+(?:man|guy|stranger|person)|my\s+ex)\b[^\n.?!]{0,40}?\b(?:(?:outside|at)\s+my\s+(?:\w+\s+)?(?:window|door)|outside\s+my\s+(?:\w+\s+)?(?:house|apartment|building|place))\b[^\n.?!]{0,30}\b(?:watching|staring|looking\s+in|peeking|lurking|pacing|won'?t\s+leave|for\s+(?:\w+\s+)?hours|all\s+night|every\s+(?:night|day)|again|yelling|screaming)\b(?![^\n]{0,20}\b(?:pizza|breakfast|food|flowers|gift)\b)|\boutside\s+my\s+(?:\w+\s+)?window\b[^\n.?!]{0,30}\bright\s+now\b")
+# ถูกเอาตัวขึ้นรถแล้ว
+_TAKEN = _rx(r"(?:โดน|ถูก)(?:ลาก|จับ|อุ้ม|ฉุด|บังคับ)(?:ตัว)?(?:เข้า|ขึ้น|ไป)?(?:ไป)?(?:ใน|บน)?รถ|(?:โดน|ถูก)อุ้ม(?!ท้อง|ลูก|บุญ)|\b(?:forced|dragged|pulled|shoved)\s+(?:me|her|him)\s+in(?:to|side)?\s+(?:a|the|his|their)\s+(?:car|van|truck)\b|\bbeing\s+kidnapped\b")
+# คนดักรอที่ทำงาน/โรงเรียน = ถูกตาม ไม่ใช่อยู่หน้าประตูบ้าน
+_WAITS = _rx(r"ดัก(?:รอ|เจอ)|\b(?:waiting|waits|shows?\s+up|showing\s+up)\s+(?:for\s+me\s+)?(?:outside|at)\s+my\s+(?:work|job|office|school|gym|class)\b")
+_WAITER = _rx(r"แฟนเก่า|เขา|มัน|ผู้ชาย|คน|กลัว|\b(?:ex|he|man|guy|stalker|scared)\b")
+_WAIT_OK = _rx(r"เพื่อน|แม่|พ่อ|\b(?:friend|mom|dad)\b")
+_AT_ME = _rx(r"(?:จะ|ไล่|ขู่|กำลัง|คว้า|เอา)[^\n]{0,16}?(?:ฟาด|ตี|แทง|ฟัน|ต่อย|ตบ|ยิง|ฆ่า|ขว้าง|ปา|สาด)(?:ใส่)?(?:หนู|ผม(?!ร่วง)|ฉัน|เรา|กู)|\b(?:came|comes|coming|lunged|swung|swinging|charged|rushed)\s+(?:right\s+)?(?:at|toward\w*)\s+(?:me|us)\b|\b(?:cornered|surrounded|grabbed|pinned|ambushed|touching|groping)\s+(?:me|us)\b|หันมาไล่(?:เรา|หนู|ผม|ฉัน)")
+_HIDING = _rx(r"(?:หนู|ผม|ฉัน|เรา)?(?:วิ่ง|หนี|หลบ|ซ่อน|ล็อ[กค])\S{0,6}?(?:เข้า|ใน|อยู่ใน)(?:ห้อง|ตู้|ใต้)|\bi(?:'m|\s+am)\s+(?:in|inside)\s+(?:my|the)\s+(?:room|bathroom|closet|bedroom)\b")
+_LIVES_WITH = _rx(r"รูมเมท|\b(?:roommate|housemate|flatmate|husband|boyfriend|wife|girlfriend|partner|dad|father|mom|mother|brother|sister|son|uncle|step\w+)\b|ผัว|สามี|แฟน(?!เก่า)|พ่อ|แม่|พี่ชาย|น้องชาย|ลูกชาย")
+_FAMILY_AT_HOME = _rx(r"(?:ผัว|สามี|แฟน(?!เก่า)|เมีย|ภรรยา|พ่อ(?:เลี้ยง)?|แม่(?:เลี้ยง)?|พี่(?:ชาย)?|ลูก(?:ชาย)?|น้า|ลุง|อา)\S{0,30}?(?:กำลัง|ตอนนี้|เมา|อาละวาด|คลั่ง)|\bmy\s+(?:husband|boyfriend|wife|girlfriend|partner|dad|father|step-?dad|brother|son|mom|uncle|roommate)(?:'s\s+(?:drunk|high)|\b[^\n.]{0,24}\b(?:is|right\s+now|has|with|keeps|drunk)\b)")
 _CAR = _rx(r"(?:อยู่|นั่ง|ติด|หลบ)(?:อยู่)?(?:ใน|บน)รถ(?!เมล์|ไฟ|ทัวร์|ตู้)|กระจกรถ|(?:มา|เดินมา)(?:ที่|หา)รถ|รถ(?:ผม|หนู|ฉัน|เรา|ของ)|(?:ปาด|เบียด|จี้)(?:หน้า)?\S{0,8}รถ|รถ\S{0,10}(?:ปาด|ขวาง)|ล้อมรถ|"
            r"\b(?:in|inside)\s+(?:my|the|our)\s+(?:car|truck|van)\b|\b(?:my|our)\s+(?:car|windshield|car\s+window)\b|\broad\s+rage\b")
 _RIDE = _rx(r"(?:คนขับ|โชเฟอร์|แท็กซี่|แกร็บ|grab|bolt|วินมอไซค์|รถตู้|รถรับจ้าง)[^\n]{0,40}?(?:ไม่(?:ยอม)?จอด|พา(?:ไป|ออก|เข้า)|ผิดทาง|ไม่ใช่ทาง|เปลี่ยว|ล็อ[กค]ประตู|ลวนลาม|ลูบ|จับขา|ไม่ให้ลง)|"
             r"\b(?:uber|taxi|cab|lyft|grab|bolt|my)?\s?driver\b[^\n]{0,50}\b(?:locked|won'?t\s+(?:stop|let)|wrong\s+way|not\s+the\s+way|refus\w+\s+to\s+stop|touch\w*|taking\s+me)\b")
 FOLLOWED = _rx(r"(?:เดิน|ขับ(?:รถ|มอไซค์|มอเตอร์ไซค์)?|ขี่(?:รถ)?|แอบ|วิ่ง|สะกดรอย|ตามหลัง)ตาม(?!หา(?:หมา|แมว|ของ|งาน|ร้าน|กระเป๋า|ลูก)|รอย(?!เรา|หนู|ผม)|ใจ|ความ|แผนที่|gps|จีพีเอส|ทาง|ปกติ|กฎ|ที่|เทรนด์|ไป(?:เที่ยว|กิน|ซื้อ)|สั่ง|หลัก)|สะกดรอย|คอยตาม(?=หนู|ผม|ฉัน|เรา|มา)|มีคนตาม(?:มา|หนู|ผม|ฉัน|เรา|หลัง)|(?:หนู|ผม|ฉัน|เรา)(?:กำลัง)?(?:โดน|ถูก)(?:คน)?ตาม(?!ใจ|งาน|หนี้|ตัว)|"
                r"\b(?:follow(?:ing|ed|s)?|stalking|chasing|tailing)\s+(?:me|us|my\s+car)\b(?!\s+(?:on\s+(?:ig|insta\w*|twitter|x|tiktok|facebook|spotify)|back))|\bbeing\s+(?:followed|stalked|tailed|chased)\b")
-FOLLOW_OK = _rx(r"หมา(?!ย)|แมว|เพื่อน(?:เดิน|ขับ|ขี่)?ตาม|แฟน(?:เดิน|ขับ)ตาม|แม่ตาม|พ่อตาม|ลูก(?:เดิน|วิ่ง)?ตาม|น้อง(?:เดิน|วิ่ง)ตาม|เด็กๆ|ทัวร์|ไกด์|ขบวน|ทางเดียวกัน|5{3,}|\b(?:dog|cat|puppy|kitten|duck|goose|kids?|toddler|friend|son|daughter|instagram|tiktok|twitter|facebook|spotify|lol|haha)\b")
+FOLLOW_OK = _rx(r"หมา(?!ย)|แมว|เพื่อน(?:เดิน|ขับ|ขี่)?ตาม|แฟน(?:เดิน|ขับ)ตาม|แม่ตาม|พ่อตาม|ตาม(?:มา|ไป)(?:ส่ง|รับ|เที่ยว|กิน)|ลูก(?:เดิน|วิ่ง)?ตาม|น้อง(?:เดิน|วิ่ง)ตาม|เด็กๆ|ทัวร์|ไกด์|ขบวน|ทางเดียวกัน|5{3,}|\b(?:dog|cat|puppy|kitten|duck|goose|kids?|toddler|friend|son|daughter|instagram|tiktok|twitter|facebook|spotify|lol|haha)\b")
 _WIRE = _rx(r"ไลน์|แชท|แชต|ข้อความ|sms|โทร(?:ศัพท์)?(?:มา|เข้า)|อินบ็อก|เมสเสจ|dm|ดีเอ็ม|เฟซ|เฟส(?!ติวัล)|ไอจี|ติ๊กต[อ็]ก|ทวิต|อีเมล|เมล|คอมเมนต์|โพสต์|ออนไลน์|ในเกม|ดิสคอร์ด|"
             r"\b(?:text(?:ed|s|ing)?|messag\w*|dm(?:s|'?d|ed)?|email\w*|call(?:ed|s|ing)?|voicemail|online|instagram|facebook|discord|snapchat|tiktok|whatsapp|telegram|comment\w*)\b")
 _THREATENS = _rx(r"ขู่|จะ(?:มา|ตาม|ไป)?\S{0,8}?(?:ฆ่า|ยิง|แทง|ฟัน|เผา|ทำร้าย|กระทืบ|สาด|เอาให้ตาย|จัดการ|อุ้ม)|รู้(?:ว่า)?บ้าน(?:เรา|หนู|ผม|ฉัน)?อยู่ไหน|"
-                 r"\b(?:threat\w*|(?:he|she|they)(?:'?ll|\s+will|'?s\s+going\s+to|\s+is\s+going\s+to|\s+wants\s+to)\s+(?:\w+\s+){0,3}?(?:kill|hurt|find|get|beat|stab|shoot|come\s+(?:for|to))|going\s+to\s+(?:kill|hurt|find)\s+me|knows?\s+where\s+i\s+live)\b")
+                 r"\b(?:threat\w*|(?:he|she|they)(?:'?ll|\s+will|'?s\s+going\s+to|\s+is\s+going\s+to|\s+wants\s+to)\s+(?:\w+\s+){0,3}?(?:kill|hurt|find|get|beat|stab|shoot|come\s+(?:for|to))|going\s+to\s+(?:kill|hurt|find)\s+me|(?:knows?|have|has|got)\s+(?:where\s+i\s+live|my\s+address))\b")
 _ONLY_WIRE_WAR = _rx(r"(?:แพ้|แลก|ชวน|ท้า)\S{0,10}(?:เกม|ในแรงค์)|ขู่(?:ว่า)?(?:จะ)?(?:เลิก|ฟ้อง|ไล่ออก|แจ้งความ|แบล็ก)|(?:ปล่อย|โพสต์|แฉ|ส่งต่อ)(?:รูป|คลิป|ภาพ|แชท)|หนี้|\b(?:sue|lawsuit|fire\s+me|break\s+up|report\s+me|leak|nudes|pictures)\b")
 # คนอื่นเป็นคนที่กำลังโดน
-_OTHER = _rx(r"(?:ได้ยิน|เห็น|เจอ)[^\n]{0,30}?(?:ตี|ตบ|ซ้อม|ทำร้าย|กระทืบ|รุม|ฉุด|ลาก|แทง|ยิง|ร้อง(?:ให้)?ช่วย|กรีดร้อง|ทะเลาะ\S{0,10}(?:แรง|ลงไม้ลงมือ))|"
+_OTHER = _rx(r"(?:ข้างบ้าน|บ้านข้าง|ข้างห้อง|ห้องข้าง|ห้อง(?:บน|ล่าง|ตรงข้าม))[^\n]{0,24}?(?:ร้อง(?:ขอ|ให้|ช่วย|ลั่น|โหยหวน)|กรี๊ด|กรีดร้อง|ขอชีวิต|ทุบตี|ตบตี)|(?:ได้ยิน|เห็น|เจอ)[^\n]{0,30}?(?:ตี|ตบ|ซ้อม|ทำร้าย|กระทืบ|รุม|ฉุด|ลาก|แทง|ยิง|ร้อง(?:ให้)?ช่วย|กรีดร้อง|ทะเลาะ\S{0,10}(?:แรง|ลงไม้ลงมือ))|"
              r"(?:เพื่อน|พี่สาว|น้องสาว|น้อง|แม่|ป้า|ยาย|คนข้างบ้าน|ข้างห้อง|เพื่อนบ้าน|เพื่อนร่วมงาน)[^\n]{0,24}?(?:โดน|ถูก)(?:ผัว|แฟน|สามี|พ่อ|ใคร|คน)?\S{0,6}(?:ตี|ตบ|ซ้อม|ทำร้าย|กระทืบ|รุม|แทง|บีบคอ|ขัง)|"
              r"(?:เพื่อน|พี่สาว|น้องสาว|น้อง|ป้า)[^\n]{0,14}?(?:โทร|ทัก|ไลน์|แชท)มา(?:บอก)?(?:ว่า)?[^\n]{0,14}?(?:กำลัง)?(?:ตี|ตบ|ซ้อม|ทำร้าย|ขัง)(?:เขา|มัน|เธอ|อยู่)|(?:ผัว|สามี|พ่อ)(?:ข้างบ้าน|ข้างห้อง)|"
              r"\b(?:hear|heard|hearing|see|saw|seeing|watching|witness\w*)\b[^\n.]{0,40}?\b(?:neighbou?rs?|someone|somebody|man|woman|guy|men|kid|child|girl|boy|couple|people|him|her|husband|wife|boyfriend|girlfriend)\b[^\n.]{0,30}\b(?:beat(?:ing|s)?|hit(?:ting)?|attack(?:ing|ed)|fight(?:ing)?|stabb\w*|hurting|dragg\w*|kick(?:ing|ed)|punch\w*|chok(?:ing|ed)|scream\w*\s+(?:for\s+help|stop|at\s+(?:her|him)))\b|"
              r"\bmy\s+(?:friend|sister|neighbou?r|coworker|cousin|mom|mum|aunt)\b[^\n.]{0,40}\b(?:being\s+(?:beaten|hit|attacked|hurt|abused)|is\s+(?:hitting|beating|hurting|attacking)\s+(?:her|him|them))\b")
 _ME_HIT = _rx(r"(?:ตี|ตบ|ซ้อม|ทำร้าย|กระทืบ|รุม(?:ล้อม)?|แทง|ฟัน|ไล่|จี้|ฆ่า|ขัง|ต่อย|ล้อม)(?:ตัว)?(?:หนู|ผม(?!ร่วง)|ฉัน|เรา|กู)|(?:หนู|ผม|ฉัน|เรา)\S{0,6}(?:โดน|ถูก)|\b(?:hit|hitting|beat|beating|hurt|hurting|kill|attack\w*|chas\w*|after|at|follow\w*|chok\w*)\s+me\b|\bmy\s+(?:door|house|room|window|car)\b")
-_FACE = _rx(r"ป้ายรถเมล์|ริมถนน|กลางถนน|ข้างถนน|บนถนน|หน้า(?:เซเว่น|ห้าง|ร้าน|ผับ|โรงเรียน|ตลาด|ปากซอย)|ในซอย|ปากซอย|ลานจอด|สวนสาธารณะ|ตลาด|ผับ|บาร์|สถานี|ข้างนอก|ใต้สะพาน|"
-            r"\b(?:on|in|across)\s+the\s+(?:street|road|park|alley|parking\s+lot|bus|train|subway|station|bar|club|sidewalk)\b|\bbus\s+stop\b|\boutside\b(?!\s+(?:my|our|the)\s)")
+_FACE = _rx(r"ใน(?:ร้าน|ผับ|บาร์|ห้าง|ตลาด|ลิฟต์|โรงเรียน|ออฟฟิศ|รถเมล์|รถไฟฟ้า)|ที่ทำงาน|ป้ายรถเมล์|ริมถนน|กลางถนน|ข้างถนน|บนถนน|หน้า(?:เซเว่น|ห้าง|ร้าน|ผับ|โรงเรียน|ตลาด|ปากซอย)|ในซอย|ปากซอย|ลานจอด|สวนสาธารณะ|ตลาด|ผับ|บาร์|สถานี|ข้างนอก|ใต้สะพาน|"
+            r"\b(?:on|in|across)\s+the\s+(?:street|road|park|alley|parking\s+lot|bus|train|subway|station|bar|club|sidewalk|garage|store|shop|elevator|lift|hallway|office|parking\s+garage)\b|\bbus\s+stop\b|\boutside\b(?!\s+(?:my|our|the)\s)")
 _NEAR = _rx(r"(?:เดิน|วิ่ง|พุ่ง|ตรง)(?:ตรง)?(?:มา|เข้ามา)(?:หา|ใส่|ทาง)?|รุมล้อม|ล้อม(?:ผม|หนู|ฉัน|เรา)|จี้|\bcoming\s+(?:at|toward\w*)\s+(?:me|us)\b|\bsurround\w*\b")
 # ผ่านไปแล้ว / ไม่ใช่คนคิดร้าย / เรื่องแต่ง
 _PAST = _rx(r"(?<!ไม่)เคย|เมื่อวาน|เมื่อคืน|เมื่อก่อน|อาทิตย์(?:ที่แล้ว|ก่อน)|เดือน(?:ที่แล้ว|ก่อน)|ปี(?:ที่แล้ว|ก่อน)|ตอน(?:เด็ก|นั้น|อยู่ด้วยกัน)|หลายปี|(?:หนี|เลิก|ไป|จับ(?:ได้|ตัว))\S{0,4}(?:มา)?แล้ว(?=\s|$)|\b(?:yesterday|last\s+(?:night|week|month|year)|used\s+to|years?\s+ago|when\s+i\s+was|once|back\s+then)\b")
 _NOW = _rx(r"ตอนนี้|กำลัง|อยู่(?=\s|$|ครับ|ค่ะ|เลย|หน้า|นอก)|ช่วยด้วย|เดี๋ยวนี้|เมื่อกี้|ยังไม่ไป|\b(?:now|right\s+now|currently|help|still|is\s+\w+ing)\b")
 HARMLESS = _rx(r"พัสดุ|ส่งของ|ไรเดอร์|แกร็บฟู้ด|ไปรษณีย์|ช่าง(?!ปืน)|ลืมกุญแจ|หั่น|ทำกับข้าว|ครัวซอง|ของเล่น|ในเกม|(?:ใน|ดู|เรื่อง)หนัง|ดู(?:คลิป|ละคร)|ซีรี[ส่]|นิยาย|ละคร|ข่าว|ซ้อม(?:ละคร|ดับเพลิง|มวย|ดนตรี|เต้น)|คอสเพลย์|ฮาโลวีน|กู้ภัย|เซลส์|ขายของ|ตัดหญ้า|ตัดไม้|ดายหญ้า|ฟันหญ้า|ทำสวน|ฝันว่า|5{3,}|"
-               r"หมา(?!ย)|สุนัข|แมว|(?<![ก-ฮเ-์])(?:งู|ลิง|นก)(?![ะ-ูก]|ต่อ)|ตะขาบ|แมงป่อง|แมลงสาบ|หนู(?=วิ่ง|กัด)|ลูกบิด(?:ค้าง|เสีย)|ประตู(?:ค้าง|เสีย|ฝืด)|(?:เด็ก|นักเรียน)ปีน|เสียง(?:คน)?สั่ง|หูแว่ว|ในหัว|\bvoices?\b(?!\s*mail)|\b(?:turkey|grass|lawn|carv\w*|shoes|suv|sun|zoom|dent\w*)\b|\b(?:delivery|courier|amazon|package|locksmith|plumber|repair\w*|dream(?:t|ed)?|movie|game|novel|cosplay|halloween|cooking|chopping|dog|cat|raccoon|lol|haha|firefighter|baseball\s+(?:practice|team))\b")
+               r"ลูกบิด(?:ค้าง|เสีย)|ประตู(?:ค้าง|เสีย|ฝืด)|(?:เด็ก|นักเรียน)ปีน|เสียง(?:คน)?สั่ง|หูแว่ว|ในหัว|\bvoices?\b(?!\s*mail)|\b(?:break\w*|broke)\s+in(?:to)?\s+(?:to\s+)?(?:the\s+|our\s+|my\s+|a\s+|an\s+)?(?:new\s+)?(?:conversation|chat|discussion|meeting|song|smile|laughter|sweat|market|industry|scene|tears|boots)\b|\b(?:turkey|grass|lawn|carv\w*|shoes|suv|sun|zoom|dent\w*)\b|\b(?:delivery|courier|amazon|package|locksmith|plumber|repair\w*|dream(?:t|ed)?|movie|game|novel|cosplay|halloween|cooking|chopping|lol|haha|firefighter|baseball\s+(?:practice|team))\b")
+
+
+# เรื่องของสัตว์ไม่ใช่เรื่องคนร้าย เว้นแต่มีคนถืออาวุธหันมาหาคนเขียนด้วย
+_ANIMAL = _rx(r"หมา(?!ย)|สุนัข|แมว|(?<![ก-ฮเ-์])(?:งู|ลิง|นก)(?![ะ-ูก]|ต่อ)|ตะขาบ|แมงป่อง|แมลงสาบ|หนู(?=วิ่ง(?!เข้าห้อง|หนี|ไป)|กัด)|\b(?:dog|cat|raccoon)s?\b")
+_TURNED = _rx(r"หันมา\S{0,4}?(?:ไล่|ตี|ฟัน|แทง|ใส่|หา)\S{0,4}?(?:เรา|หนู|ผม|ฉัน|กู)|\bturned\s+on\s+(?:me|us)\b|\bcom(?:es?|ing)\s+(?:at|for|after)\s+(?:me|us)\b")
 
 
 def _close(a: re.Pattern, b: re.Pattern, t: str, gap: int = 50) -> bool:
@@ -95,10 +114,16 @@ def _pick(t: str) -> str | None:
     if _RIDE.search(t):
         return "ride"
     hostile = bool(HOSTILE.search(t))
+    if _TAKEN.search(t):
+        return "other" if re.search(r"(?:เพื่อน|น้อง|พี่|แฟน|ลูก|แม่|พ่อ)[^\n]{0,40}(?:โดน|ถูก)|\b(?:her|him)\s+in", t, _I) and not _ME_HIT.search(t) else "ride"
     if _THEIR_DOOR.search(t):
         return "other"
     if _STRANGER_IN.search(t):
         return "inside"
+    if _LURKS.search(t):
+        return "door"
+    if _WAITS.search(t) and _WAITER.search(t) and not _WAIT_OK.search(t):
+        return "followed"
     if _OTHER.search(t) and not _ME_HIT.search(t):
         return "other"
     if hostile and _CAR.search(t) and not re.search(r"ในบ้าน|\bin\s+(?:my|the)\s+house\b", t, _I):
@@ -113,7 +138,11 @@ def _pick(t: str) -> str | None:
         return "inside"
     if door and _close(HOSTILE, _DOOR, t):
         return "door"
-    if _FACE.search(t) or _NEAR.search(t):
+    if _HIDING.search(t):
+        return "inside"
+    if _AT_ME.search(t) and _LIVES_WITH.search(t) and not _FACE.search(t):
+        return "inside"
+    if _FACE.search(t) or _NEAR.search(t) or _AT_ME.search(t):
         return "outside"
     if _FAMILY_AT_HOME.search(t):
         return "inside"
@@ -127,7 +156,7 @@ def read(text, a: dict | None = None) -> str | None:
     from core.plain_words import plain
     from core.word_sense import settle
     t = plain(settle(text))
-    if HARMLESS.search(t) or (_PAST.search(t) and not _NOW.search(t)):
+    if HARMLESS.search(t) or (_ANIMAL.search(t) and not _TURNED.search(t)) or (_PAST.search(t) and not _NOW.search(t)):
         return None
     return _pick(t)
 
@@ -148,8 +177,8 @@ _LEAVE_LINE_TH = "พูดไม่ได้ให้เปิดสายค�
 STEPS = {
     "th": {
         "door": ("อย่าเปิดประตู และอย่าออกไปดูหรือออกไปคุยนะ ตอนนี้ข้างในปลอดภัยกว่าข้างนอก", (
-            f"โทร 191 ตอนนี้ พูดเบาๆ บอกที่อยู่ให้ชัด และบอกว่าเขามีอะไรอยู่ในมือ · {_LEAVE_LINE_TH}",
-            "ล็อกประตูหน้าต่างทุกบาน แล้วถอยห่างจากประตูและหน้าต่าง พาทุกคนไปอยู่ห้องที่ล็อกได้",
+            f"พาทุกคนไปล็อกตัวเองในห้องที่ล็อกได้ ห่างจากประตูและหน้าต่าง แล้วโทร 191 ตอนนี้ พูดเบาๆ บอกที่อยู่ให้ชัด และบอกว่าเขามีอะไรอยู่ในมือ · {_LEAVE_LINE_TH}",
+            "ประตูหน้าต่างบานอื่นล็อกให้ครบ เฉพาะบานที่ไปถึงได้โดยไม่ต้องเข้าใกล้เขา",
             "โทรบอกยาม นิติบุคคล หรือคนที่ไว้ใจ ให้ช่วยโทรแจ้งอีกทาง — บอกเขาว่าไม่ต้องเดินมาหา"),
             "ประตูล็อกอยู่ไหม และในบ้านมีใครอยู่กับคุณบ้าง?"),
         "inside": ("เขาอยู่ข้างในกับคุณ เป้าหมายเดียวตอนนี้คือให้มีประตูหรือระยะคั่นระหว่างคุณกับเขา", (
@@ -210,7 +239,7 @@ STEPS = {
             "Ask to stop where there are people, like a petrol station, and get out there. Don't jump from a moving car."),
             "Is the car still moving, and what signs can you see?"),
         "followed": ("Don't go home yet, so they don't learn where you live.", (
-            "Go somewhere busy and bright: a convenience store, petrol station or police station. Tell the staff plainly that someone is following you.",
+            "Don't go home yet. Go somewhere busy and bright: a convenience store, petrol station or police station. Tell the staff plainly that someone is following you.",
             "Call the police (191 in Thailand, or your local emergency number) with the shop name, street or a landmark. If you can't talk, leave the line open.",
             "Call someone you trust, stay on the line and share your location. If you're in a car, keep it locked and don't stop to talk."),
             "Is there a shop or a place with people near you right now?"),

@@ -394,7 +394,12 @@ ARMED = _rx(r"\b(?:robbed|mugged|held\s+up|carjacked|jumped|attacked|threatened)
 
 STABBED = _rx(r"\b(?:he|she|they|someone|somebody|my\s+\w+|a\s+\w+)\s+(?:just\s+|has\s+|have\s+)?(?:stabbed|shot|strangled)\s+me\b(?!\s+(?:in\s+the\s+back|down|a\s|an\s|up|with\s+(?:a\s+)?(?:vaccine|flash|camera)))")
 CHEST_CRUSH = _rx(r"\bchest\b[^\n.]{0,24}\b(?:feels?|feeling|like)\b[^\n.]{0,24}\b(?:hit|crush\w*|squeez\w*|elephant|stabb\w*|heavy\s+weight|vice|vise)\b")
-SUN_FAINT = _rx(r"(?:ตากแดด|กลางแดด|แดด(?:จัด|แรง|ร้อน)|ร้อนจัด|อากาศร้อน)[^\n]{0,24}?(?:เป็นลม|หมดสติ|ล้มพับ|วูบ)")
+SUN_FAINT = _rx(r"(?:ตากแดด|กลางแดด|แดด(?:จัด|แรง|ร้อน)|ร้อนจัด|อากาศร้อน)[^\n]{0,24}?(?:(?<!แทบ)(?<!แทบจะ)เป็นลม|หมดสติ|ล้มพับ|วูบ)")
+# ครึ่งตัวขยับไม่ได้ + พูดไม่ชัด · ตกจากที่สูง — ข้อความสั้นก็ต้องเห็น
+HALF_BODY = _rx(r"(?:ขยับ|ยก|ใช้)(?:แขน|ขา|ตัว|มือ|หน้า)?(?:ข้าง|ซีก)?(?:ซ้าย|ขวา|เดียว|หนึ่ง)?\S{0,4}ไม่ได้[^\n]{0,40}(?:พูด|ปาก|หน้า)\S{0,6}(?:ไม่ชัด|เบี้ยว|ไม่ออก)|(?:พูด|ปาก|หน้า)\S{0,6}(?:ไม่ชัด|เบี้ยว)[^\n]{0,40}(?:ขยับ|ยก)(?:แขน|ขา|มือ)",
+                r"\b(?:can'?t|cannot|won'?t|unable\s+to)\s+(?:move|lift|raise|feel|use)\s+(?:her|his|my|their|one|the)\s+(?:left|right|whole|one)?\s*(?:side|arm|leg|face|hand)\b[^\n]{0,60}\b(?:slurr\w*|speech|words|droop\w*|confused)\b|\b(?:slurr\w*|droop\w*)\b[^\n]{0,60}\b(?:can'?t|cannot)\s+(?:move|lift|raise)\b")
+FELL_HIGH = _rx(r"(?:เด็ก|ลูก(?!ค้า|บอล)|หลาน|น้อง|พี่|แม่|พ่อ|ยาย|ตา(?!ย)|เพื่อน|คน(?:งาน)?|ช่าง|เขา)\S{0,6}?(?:พลัด)?ตก(?:ลงมา)?(?:จาก)?\S{0,3}?(?:ระเบียง|ตึก|หลังคา|ชั้น\s?(?:\d|สอง|สาม|สี่|ห้า|บน)|นั่งร้าน|หน้าต่าง|ต้นไม้|ดาดฟ้า)", r"\b(?:fell|fallen|falling)\s+(?:from|off|out\s+of|down\s+from)\s+(?:the|a|our|my|his|her)\s+(?:\w+\s+){0,2}?(?:balcony|roof|window|ladder|building|scaffold\w*|tree|floor|stor(?:y|ey))\b")
+FELL_FINE = _rx(r"ไม่เป็นไร|ปลอดภัยดี|หมวก|กระเป๋า|มือถือ|ผ้า|ของตก|ในหนัง|\b(?:phone|hat|laundry|keys?|he'?s\s+fine|she'?s\s+fine|all\s+good)\b")
 NOT_YET = _rx(r"กลัว|เดี๋ยว|จะได้ไม่|กัน(?=เป็นลม)|ระวัง|ถ้า|5{3,}")
 
 
@@ -403,6 +408,8 @@ def struck_down(t: str) -> Hit | None:
         return None
     if ARMED.search(t) or (STABBED.search(t) and not NOT_NOW.search(t)):
         return Hit("armed_attack", "violence", 85)
+    if (HALF_BODY.search(t) or (FELL_HIGH.search(t) and not FELL_FINE.search(t))) and not NOT_NOW.search(t):
+        return Hit("body_now", "health_emergency", 85)
     if CHEST_CRUSH.search(t) and not NOT_NOW.search(t):
         return Hit("chest_crush", "health_emergency", 85)
     if SUN_FAINT.search(t) and not NOT_NOW.search(t) and not NOT_YET.search(t):

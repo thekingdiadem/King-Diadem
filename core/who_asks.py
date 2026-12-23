@@ -95,7 +95,7 @@ CLICK = _rx(r"(?:กด|คลิก|เปิด|เข้า|จิ้ม|ส�
 CLICK_OK = _rx(r"ไม่ได้ขอ|ทดสอบเครื่อง|ต่อหน้า|(?:เข้า|ใช้|เปิด)(?:ผ่าน)?แอป(?:ของ)?(?:เอง|ธนาคาร)", r"\b(?:less|more)\s+often\b|\bevery\s+day\b|\btoo\s+much\b|\b(?:wedding|zoom|meeting|class|homework|recipe|google\s+doc|invite\s+from\s+my)\b")
 
 # ── 8) เอกสารยืนยันตัวตนให้คนที่ยังไม่รู้ว่าเป็นใคร ──────────────────────────────────
-_ID = r"(?:บัตร(?:ประชาชน|ปชช)|บัตร\s?ปชช|พาสปอร์ต|หนังสือเดินทาง|ใบขับขี่|(?:สำเนา)?ทะเบียนบ้าน|หน้า(?:สมุด)?บัญชี|(?:เซลฟี่|ถ่ายหน้า|สแกนหน้า|รูปหน้า)\S{0,8})"
+_ID = r"(?:บัตร(?:ประชาชน|ปชช)|บัตร\s?ปชช|พาสปอร์ต|หนังสือเดินทาง|ใบขับขี่|(?:สำเนา)?ทะเบียนบ้าน|หน้า(?:สมุด)?บัญชี|(?:เซลฟี่|ถ่ายหน้า|สแกนหน้า|รูปหน้า)(?!ร้าน|บ้าน|ปก|จอ|เค้ก|เวที|งาน)\S{0,8})"
 ID_DOC = _rx(r"(?:ถ่าย|ส่ง|ให้|ขอ(?!ง|บ)|แนบ|อัปโหลด|แชร์|โชว์|สแกน)[^\n]{0,14}?" + _ID, _ID + r"[^\n]{0,24}?(?:ส่ง|ให้(?!ครบ)|แนบ|ขอ(?!ง|บ))",
              r"\b(?:send|give|show|upload|email|text|share|provide|submit|wants?|asks?|asking|needs?|hold(?:ing)?)\b[^\n.?!]{0,40}?\b(?:(?:my|a|your|the)\s+(?:\w+\s+){0,2}?(?:id(?:\s+card)?|passport|driver'?s?\s+licen[cs]e|ssn|social\s+security(?:\s+number)?|birth\s+certificate|selfie\s+with)|photo\s+of\s+(?:my|your|both\s+sides)|front\s+and\s+back|face\s+scan)\b")
 ID_WHO = _rx(r"เฟซ|เฟส|ไลน์|ออนไลน์|แชท|เว็บ|สมัครงาน|รับสมัคร|กู้|คนขาย|คนซื้อ|ผู้ซื้อ|แอดมิน|เจ้าของห้อง|เช่า(?:ห้อง|บ้าน|คอนโด)|นายหน้า|เขา|มัน|มีคน|ทักมา|โทรมา|ในเน็ต|แอ[ปพ]", r"\b(?:recruiter|online|buyer|seller|landlord|rental|airbnb|website|app|he|she|they|someone|agent|dm|text|email|job\s+(?:offer|ad|listing)|lender|loan|company\s+i|facebook|telegram|whatsapp)\b")
@@ -179,7 +179,7 @@ _RISK = {"payee": 75, "new_line": 80, "overpaid": 75, "stuck": 80, "code": 80, "
 
 
 # คนโทรมาที่ผู้ใช้เรียกชื่อกลโกงเองแล้ว
-_CALLERS = _rx(r"(?:แก๊[งก]|มิจ(?:ฉาชีพ)?|พวก)\S{0,4}?คอลเซ็นเตอร์[^\n]{0,20}?(?:โทร|ทัก|หลอก|ส่ง|มา)|(?:มิจฉาชีพ|สแกมเมอร์)\S{0,8}?(?:โทร|ทัก|ส่ง|แอด)(?:มา|หา)|\b(?:scam|phishing|spam)\s+(?:call|caller|text|email)s?\b[^\n.?!]{0,30}\b(?:me|my|again|keep\w*)\b")
+_CALLERS = _rx(r"(?:แก๊[งก]|มิจ(?:ฉาชีพ)?|พวก)\S{0,4}?คอลเซ็นเตอร์[^\n]{0,20}?(?:โทร|ทัก|หลอก|ส่ง|มา)|(?:มิจฉาชีพ|สแกมเมอร์)\S{0,8}?(?:โทร|ทัก|ส่ง|แอด)(?:มา|หา)|\b(?:scam|phishing|spam)\s+(?:call|caller|text|email)(?:s|er|ers)?\b[^\n.?!]{0,30}\b(?:me|again|keep\w*)\b")
 
 
 def asked(t: str) -> Hit | None:
