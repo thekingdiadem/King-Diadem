@@ -942,5 +942,18 @@
 "บอกโค้ดที่อยากได้ เช่น สคริปต์ Python รวมไฟล์ Excel หลายไฟล์เป็นไฟล์เดียว":"Describe el código que quieres, p. ej. un script de Python que una varios archivos de Excel en uno",
 "เขียนโค้ดต้องเข้าสู่ระบบก่อนนะคะ":"Inicia sesión para escribir código",
 "กำลังเขียนโค้ด…":"Escribiendo código…",
-"คัดลอกโค้ด":"Copiar código"
+"คัดลอกโค้ด":"Copiar código",
+"มีคนรับไหม": "¿Contestó alguien?",
+"มีคนรับ": "Sí",
+"ไม่มีคนรับ": "No contestan",
+"ดีแล้ว ถ้าอยากคุยอีก เราอยู่ตรงนี้": "Bien. Si quieres volver a hablar, aquí estamos.",
+"สายอาจไม่ว่าง ลองสายนี้ต่อได้เลย": "Puede que la línea esté ocupada. Prueba ahora con esta.",
+"สายอาจไม่ว่าง โทรซ้ำได้เลย ระหว่างนี้ไปอยู่ใกล้คนที่ไว้ใจได้": "Puede que la línea esté ocupada. Puedes volver a llamar y, mientras tanto, quédate cerca de alguien de confianza.",
+"ถ้ารอไม่ได้ ให้คนอื่นขับพาไปห้องฉุกเฉินที่ใกล้ที่สุด": "Si no se puede esperar, que otra persona conduzca hasta las urgencias más cercanas.",
+"โทร {n} ซ้ำ": "Llamar otra vez al {n}",
+"ส่งข้อความหา {n}": "Enviar un mensaje al {n}",
+"อันตรายตอนนี้ โทร {n}": "¿En peligro ahora? Llama al {n}",
+"ตำรวจ ช่วยประสานรถพยาบาล": "Policía, puede ayudar a pedir una ambulancia",
+"ศูนย์ช่วยเหลือสังคม 24 ชม.": "Ayuda social, 24 horas (Tailandia)",
+"สะมาริตันส์ รับฟังใจ 12:00–22:00 น.": "Samaritans de Tailandia, 12:00–22:00 (hora tailandesa)"
 };
