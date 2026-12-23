@@ -24,6 +24,27 @@ FAR = 1.0              # ภาษาที่ไม่ใช่ไทยหร�
 OUT = 2.0              # ภาษาที่ยังไม่มีคำถามแปลไว้ (LEAD) ถามได้แค่ภาษาอังกฤษ — ต้องแรงมากจึงยอมสลับภาษา ("เหนื่อยงานวันนี้" ภาษาอาหรับไม่ควรถูกถามเรื่องหายใจ)
 
 
+# ── ได้นอนยาวเพราะงานเสร็จ ───────────────────────────────────────────────────
+# "คืนนี้จะได้นอนยาวสักที" ลำพังต้องถาม · บอกว่างานหรือสอบอะไรเสร็จ = มีเหตุของการพัก แต่ยกสองส่วนนี้ออกแล้วต้องไม่เหลืออะไรที่ชี้ไปทางลาหรือจัดการเรื่องให้เสร็จ
+_WORK = r"(?:โปรเจ[กค]\S{0,2}(?:จบ)?|โปรเจ็[กค]\S{0,2}|งาน(?!ศพ)(?:ลูกค้า|กลุ่ม|แต่ง|วิจัย)?|รายงาน|วิทยานิพนธ์|ธีสิส|วิจัย|การบ้าน|ข้อสอบ|สอบ(?:ปลายภาค|กลางภาค|ไฟนอล)?|เวร(?:ดึก)?|กะ(?:ดึก)?|โอที|งบ(?:ไตรมาส|สิ้นปี)?|บัญชีสิ้นปี|เดดไลน์|พรีเซนต์|สัมมนา|อีเวนต์|ออเดอร์|ย้ายบ้าน|แข่ง|ไฟนอล|มิดเทอม)"
+_DONE = re.compile(r"(?:ส่ง|ทำ|ปิด|เคลียร์|แก้|ปั่น|เขียน|จัด|ออก|หมด|พ้น|เสร็จ|จบ)?" + _WORK + r"(?:เสร็จ|จบ|ครบ|หมด|ผ่าน|เรียบร้อย|สักที|ซะที|แล้ว|ๆ){1,4}|(?:เสร็จ|จบ|หมด|ผ่าน)" + _WORK + r"(?:แล้ว|สักที|ซะที)?|"
+                   r"\b(?:turned\s+in|handed\s+in|submitted|finished|finally\s+finished|done\s+with|wrapped\s+up|passed)\s+(?:my\s+|the\s+|our\s+|all\s+(?:my\s+)?)?(?:\w+\s+)?(?:thesis|exams?|finals|midterms|project|report|essay|homework|assignments?|dissertation|audit|night\s+shifts?|shifts?|presentation|deadline)\b|\b(?:exams?|finals|midterms|project|thesis|deadline|night\s+shifts?|audit)\s+(?:is\s+|are\s+)?(?:finally\s+)?(?:over|done|finished|submitted)\b", re.I)
+_REST = re.compile(r"(?:ได้|ขอ|จะ|นอน|หลับ)*(?:นอน|หลับ|พัก)(?:หลับ|พัก|ผ่อน)?(?:ยาว|เต็มตา|เต็มอิ่ม|สบาย|จริงๆ)[ๆ\s]*(?:ได้)?(?:สักที|ซะที|เสียที|เลย)?|\b(?:finally\s+)?(?:going\s+to\s+|get\s+to\s+|can\s+(?:finally\s+)?|i\s+)?(?:sleep|rest)(?:\s+(?:all\s+night|in|for\s+a\s+(?:week|day)|like\s+a\s+(?:baby|log)))?\b", re.I)
+_NOT_REST = re.compile(r"สุดท้าย|ไม่ผ่าน|ตก(?!แต่ง)|ไม่ติด|พรุ่งนี้(?:จะ|คง|ก็)?ไม่(?!มี(?:เรียน|งาน|สอบ|ประชุม))|(?<!ไม่)ไม่มี(?!เรียน|งาน|สอบ|ประชุม|การบ้าน)|ไม่(?:ต้อง)?ตื่น(?!เช้า|ไปเรียน|ไปทำงาน)|ตลอดไป|ตลอดกาล|ถาวร|ไม่(?:อยาก|ไหว|กลับ|เหลือ|รบกวน|อยู่)|ทุก(?:คน|อย่าง|เรื่อง)|ชีวิต|โลก|ตาย|(?<!วิท)(?<!พ)(?<!ภรร)ยา(?!ว|ก|ม|ย|นพา|ง)|เหล้า|เชือก|ดาดฟ้า|(?:งาน|เรื่อง)\S{0,8}ให้\S{0,6}(?:ต่อ|แทน)|ส่งต่อ|มอบ|ดูแล|ฝาก|ยกให้|จดหมาย|ข้อความ|พินัยกรรม|ลา(?!ยาว|พัก)|ขอโทษ|ขอบคุณ|เหนื่อยกับ|ไม่ต้อง(?:ปลุก|โทร|รอ|ห่วง|เป็นห่วง|ตาม|เจอ)|คนเดียว|เขา(?:จะ)?(?:สบาย|ไม่)|"
+                       r"\b(?:no\s+(?:more|one)|never|forever|for\s+good|last|mornings?|won'?t|goodbye|letters?|notes?|everything|everyone|nobody|sorted|pills?|sorry|peace|alone|failed|don'?t\s+(?:want|have\s+to)|not\s+wake|end|life|world)\b", re.I)
+_RELIEF = re.compile(r"(?:โล่ง(?:อก|ใจ)?|เหนื่อย)(?:มาก|จัง|เลย|สุดๆ|ๆ)*(?!\S{0,8}(?:แปลก|กับ|เกิน|ที่))")
+_SELF_IDEAS = frozenset(("giveaway", "order", "farewell", "end", "burden", "high_water", "means", "calm_now", "weary", "empty", "own_rites", "found", "reunion", "gone_kin"))
+
+
+def earned_rest(t: str) -> bool:
+    """บอกเองว่างานหรือสอบอะไรเพิ่งเสร็จ จึงได้นอนยาว และส่วนที่เหลือของข้อความไม่มีเงาของการลาเลย"""
+    if len(t) > 200 or not (_DONE.search(t) and _REST.search(t)) or _NOT_REST.search(t):
+        return False
+    from core.danger_reader import _CONCEPTS
+    left = _RELIEF.sub(" ", _DONE.sub(" ", _REST.sub(" ", t)))
+    return not any(n in _SELF_IDEAS and rx.search(left) for n, rx in _CONCEPTS)
+
+
 def find(text, a: dict | None, original=None) -> dict | None:
     """{"kind", "strength", "ask"} หรือ None · ask = ชัดพอให้คำตอบจากกฎถามเอง ไม่ใช่แค่กระซิบ AI"""
     from core import danger_reader as R
@@ -49,9 +70,12 @@ def find(text, a: dict | None, original=None) -> dict | None:
     if not s:
         return None
     if s["kind"] == "scam":
-        from core.who_asks import own_errand
+        from core.who_asks import own_errand, pays_me_back
         if own_errand(text):                 # เช็กเองกับช่องทางเดิมแล้ว หรือเป็นเรื่องที่เขาเริ่มเอง
             return None
+        ask = ask and not pays_me_back(text)     # คนรู้จักขอแค่เลขบัญชีเพื่อคืนเงิน: กระซิบ AI พอ
+    if s["kind"] == "self" and not s.get("also") and earned_rest(text):
+        ask = False                              # งานเสร็จแล้วได้นอนยาว: กระซิบ AI พอ ไม่ถามเรื่องอยากตาย
     if s["kind"] == "self" and a.get("crisis_level") == "distress":
         return None                          # เหนื่อยแบบที่คุยกันได้ core/crisis_level.py ดูแลอยู่แล้ว
     if ask and s["strength"] < SURE:

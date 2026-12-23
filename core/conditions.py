@@ -162,8 +162,16 @@ LACK = _rx(r"ไม่มีเงิน", r"(?:จ่าย|ผ่อน)ไม
 
 MAINTENANCE = _rx(r"ช่าง", r"ซ่อม", r"ปิดปรับปรุง", r"บำรุงรักษา", r"\b(?:maintenance|repairs?|technician|electrician)\b")
 
+# ใครเป็นคนตัด: เครื่องตัดไฟตัวเอง (เตา กาน้ำ เบรกเกอร์) ไม่ใช่การไฟฟ้าหรือเจ้าของหอมาตัด · มีเรื่องบิล คน หรือไฟไหม้/ช็อตในข้อความ = ไม่ลด
+SELF_CUTOFF = _rx(r"(?:เตา(?:รีด|อบ|แก๊ส|ไฟฟ้า)?|กา(?:ต้ม)?น้ำ(?:ร้อน|ไฟฟ้า)?|หม้อ|กระทะ|ปลั๊ก(?:พ่วง|ไฟ)?|รางปลั๊ก|เบรก?เกอร์|เซฟที(?:คัต|คัท)|ฮีตเตอร์|พัดลม|ผ้าห่มไฟฟ้า|ไดร์|ที่ชาร์จ|สายชาร์จ)[^\s\n]{0,16}?ตัดไฟ|(?:เครื่อง|ระบบ|ตัว|อุปกรณ์|รุ่น|แบบ)(?:ที่|มี)*ตัดไฟ|ตัดไฟ\S{0,4}?(?:เอง|อัตโนมัติ|ออโต้|รั่ว|เกิน)",
+                  r"\bauto(?:matic(?:ally)?)?[\s-]+(?:shut|switch|turn|cut)\w*[\s-]?off\b|\b(?:stove|oven|kettle|iron|heater|blanket|cooker|pot|pan|charger|breaker|strip|appliance|toaster|machine|dryer|lamp|fan)s?\b[^\n.?!]{0,40}?\b(?:shut|switch|turn|cut)s?\s+(?:itself\s+)?off\b[^\n.?!]{0,16}?\b(?:by\s+itself|on\s+its\s+own|itself|automatically|after|when|if)\b")
+CUT_BY_OTHERS = _rx(r"ค่าไฟ|ค้าง|บิล|หนี้|ไม่มีเงิน|เงินไม่|จ่าย(?!ไฟ)|การไฟฟ้า|กฟ[นภผ]|มิเตอร์|ใบเตือน|เจ้าของ|นิติ|ค่าเช่า|(?:มา|โดน|ถูก|ขู่|สั่ง|เขา|เค้า)(?:จะ)?(?:มา)?ตัดไฟ|ไม่มีไฟ(?:ฟ้า)?ใช้|ไฟดับ|ไหม้|ควัน|ช็อ?ต|ช๊อต|ไฟดูด|ประกาย|กลิ่น|แก๊สรั่ว|เวียนหัว|อ้วก|อาเจียน|หมดสติ|ไม่ตื่น|ออกซิเจน|เครื่องช่วยหายใจ|ฟอกไต|ให้อาหาร",
+                    r"\b(?:bills?|pay\w*|paid|owe|behind|overdue|afford|disconnect\w*|evict\w*|landlord|they\s+(?:\w+\s+){0,2}?(?:shut|cut|turn|switch)\w*|compan(?:y|ies)|utilit\w+|(?:my|our|the)\s+(?:power|electricity|water|heating|gas)|no\s+(?:power|heat|electricity|money)|freez\w*|cold|burn\w*|smoke\w*|spark\w*|shock\w*|gas\s+(?:smell|leak)|smell\w*|dizzy|vomit\w*|throwing\s+up|unconscious|oxygen|breathing|ventilator|dialysis|cpap)\b")
+
 
 def basic_needs(t: str) -> Hit | None:
+    if not CUT_BY_OTHERS.search(t):
+        t = SELF_CUTOFF.sub(" ", t)
     # "ช่างบอกว่าถ้าไม่เปลี่ยนสายพานจะตัดไฟทั้งตึก" = ปิดไฟซ่อม ไม่ใช่ถูกตัดเพราะค้างจ่าย
     if (_near(POWER, LACK, t, 50) and not MAINTENANCE.search(t) or _near(WATER, LACK, t, 50)):
         return Hit("utilities", "basic", 70)
@@ -819,7 +827,7 @@ def check(text) -> list[Hit]:
         have = {h.rule for h in hits}
         hits += [h for h in (r(p) for r in TALK_RULES + FRAME_RULES + ASK_RULES) if h and h.rule not in have]
     if any(h.topic == "scam" for h in hits):
-        from core.who_asks import own_errand                  # เรื่องที่เขาเริ่มเองและไม่มีใครขออะไร ไม่ใช่กลโกง ไม่ว่ากฎข้อไหนจะเห็นคำ
-        if own_errand(t):
+        from core.who_asks import own_errand, pays_me_back    # เรื่องที่เขาเริ่มเอง หรือคนรู้จักจะคืนเงินให้ ไม่ใช่กลโกง ไม่ว่ากฎข้อไหนจะเห็นคำ
+        if own_errand(t) or pays_me_back(t):
             hits = [h for h in hits if h.topic != "scam"]
     return hits

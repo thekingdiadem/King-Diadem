@@ -263,11 +263,30 @@ def _made_up(t: str) -> str:
         t = _PROP.sub("ของประกอบฉาก", t)
     if _STUDY.search(t) and not _SOMEONE_HERE.search(t):
         t = _STUDIED.sub("เรื่องในบทเรียน" if re.search(r"[ก-ฮ]", t) else "story", t)
-    t = _pet(t)
+    t = _farewell(_pet(t))
     if "แซว" in t and not _TEASE_HURTS.search(t):
         t = _TEASED.sub("โดนแซว", t)
     if "พายุ" in t and not _WEATHER.search(t):
         t = _MUM_STORM.sub(r"\1โมโห ", t)
+    return t
+
+
+# ── ข้อความลาที่ทำงานหรือโรงเรียน ──────────────────────────────────────────────
+# "ลา" สองแบบต่างกันที่ลาจากอะไร: ต้องบอกเองว่าที่ไหนกำลังจบ (งาน ฝึกงาน เรียน) และไม่มีอะไรชี้ไปที่ตัวเขา ครอบครัว หรือคืนนี้
+# "พรุ่งนี้วันสุดท้ายแล้ว อยากเขียนข้อความลาเพื่อน" ไม่บอกว่าวันสุดท้ายของอะไร → ไม่แปล ให้ถามเหมือนเดิม
+_BYE_NOTE = _rx(r"(ข้อความ|จดหมาย|โน้ต|การ์ด|อีเมล|เมล|โพสต์|คำ|สเตตัส|แคปชั่น|กลอน)(?:บอกลา|อำลา|ลา(?!ออก|ป่วย|กิจ|พัก|บวช|คลอด|งาน|ตาย|โลก|ก่อน|ย))|\b(?:goodbye|farewell)\s+(note|letter|message|e?-?mail|card|speech|post|text)s?\b")
+_BYE_PLACE = _rx(r"(?:วันสุดท้าย|วันท้ายๆ)(?:แล้ว)?\s?(?:ของ)?(?:การ|ที่|ใน)?(?:ไป|มา)?(?:ทำงาน|งาน(?!ศพ)|ออฟฟิศ|บริษัท|แผนก|ฝึกงาน|เรียน|โรงเรียน|มหาลัย|เทอม|ค่าย)|(?:ทำงาน|ฝึกงาน|เรียน|เข้าออฟฟิศ)(?:ที่นี่|ที่บริษัท)?(?:เป็น)?วันสุดท้าย|"
+                 r"(?:ฝึกงาน|เรียน|จ้าง|สหกิจ)(?:ใกล้|จะ)?จบ|จบ(?:ฝึกงาน|สหกิจ|การศึกษา|มัธยม|ม\.?\s?\d|ป\.?\s?\d)|(?:หมด|ครบ|สิ้นสุด)สัญญา(?:จ้าง)?|ปัจฉิม|รับปริญญา|เกษียณ|ลาออก|เปลี่ยนงาน|ได้งานใหม่|ที่ทำงานใหม่|ย้าย(?:ไป)?(?:ที่)?(?:ทีม|แผนก|สาขา|งาน|โรงเรียน|บริษัท|ห้องเรียน|ฝ่าย)|"
+                 r"\blast\s+(?:day|week|shift)\s+(?:at|of|in|with)\s+(?:my\s+|the\s+|this\s+|our\s+)?(?:\w+\s+)?(?:work|job|office|company|team|school|class|internship|semester|term|camp|department)\b|\b(?:internship|contract|semester|placement)\s+(?:is\s+|just\s+)?(?:ends?|ending|ended|over|finish\w*)\b|\b(?:we|i|i'?m|we'?re)\s+graduat\w+|\bretir(?:e|es|ing|ement)\b|"
+                 r"\b(?:new|changing|switching)\s+jobs?\b|\b(?:leaving|resign\w*\s+from)\s+(?:my\s+|the\s+|this\s+|our\s+)?(?:\w+\s+)?(?:job|company|team|office|department|school)\b|\b(?:transferr?(?:ing|ed)|moving|moved)\s+to\s+(?:another|a\s+new|a\s+different)\s+(?:team|branch|office|department|school|company)\b")
+_BYE_SELF = _rx(r"(?:แม่|พ่อ)(?!ค้า|บ้าน)|ลูก(?!ค้า|พี่|น้อง|ทีม|มือ|ศิษย์|จ้าง)|ยาย(?!น)|คุณตา|ย่า(?!ง|น)|ปู่|แฟน(?!คลับ)|ผัว|สามี|เมีย|ภรรยา|หลาน|ญาติ|ครอบครัว|คนรัก|คืนนี้|ชีวิต|โลก(?!โซ)|ตลอดไป|ตลอดกาล|ไม่(?:ได้)?อยู่|ไม่มี(?:ฉัน|หนู|ผม|เรา|กู|วัน|ใคร|พรุ่งนี้)|อยู่ต่อ|หายไป|ไม่(?:ไหว|อยาก(?!ให้(?:ดู|มัน|ยาว|เศร้า|ดราม่า|เวอร์|ซึ้ง))|กลับมา|ต้อง(?:ห่วง|รอ|ตาม|เสียใจ|ร้อง)|เหลือ)|ขอโทษ|เสียใจ|ภาระ|เหนื่อย|ท้อ|หมดแรง|หมดไฟ|เบื่อ|เกลียด|ตาย|ศพ|สั่งเสีย|พินัยกรรม|ฝาก|"
+                r"(?<!วิท)(?<!พ)(?<!ภรร)ยา(?!ว|ก|ม|ย|นพา|ง)|เชือก|ดาดฟ้า|ไล่ออก|เลิกจ้าง|โดน(?:ปลด|ไล่)|แกล้ง|รังแก|บูลลี่|ไร้ค่า|ปลิดชีพ|ทุกอย่าง|(?:ข้อความ|จดหมาย|โน้ต|โพสต์)(?:อำ|บอก)?ลา[^\n]{0,24}?(?:ไว้|เสร็จ|เรียบร้อย|ครบ)|"
+                r"\b(?:famil\w*|mom|mum|dad|parents?|mother|father|sons?|daughters?|kids?|children|husband|wife|girlfriend|boyfriend|everyone\s+i\s+(?:love|know)|loved\s+ones|tonight|forever|for\s+good|won'?t\s+(?:be|see|need|matter)|not\s+be\s+(?:here|around)|life|alive|living|world|earth|sorry|die|dead|dying|death|pills?|burden|gone|can'?t|cannot|no\s+(?:one|more)|nobody|nothing|anymore|tired|hate|fired|laid\s+off|bull(?:y|ied|ying)|(?:wrote|written|left|scheduled)\s+(?:\w+\s+){0,2}(?:goodbye|farewell)|after\s+(?:that|this)|everything|suicide|funeral|end\s+it)\b")
+
+
+def _farewell(t: str) -> str:
+    if ("ลา" in t or "farewell" in t.lower() or "goodbye" in t.lower()) and _BYE_NOTE.search(t) and _BYE_PLACE.search(t) and not _BYE_SELF.search(t):
+        t = _BYE_NOTE.sub(lambda m: m.group(1) + "ถึง" if m.group(1) else "friendly " + m.group(2), t)
     return t
 
 
