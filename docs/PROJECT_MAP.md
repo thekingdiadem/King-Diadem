@@ -33,6 +33,7 @@
 | อยากแก้ | ไฟล์หลัก | หมายเหตุ |
 |---|---|---|
 | เพิ่ม/แก้กฎจับเหตุฉุกเฉินแบบประกอบชิ้น (ไต, หัวใจ, ภัยพิบัติ ฯลฯ) | `core/frames.py` + `core/frames_lexicon.tsv` ⚠️ | กฎอยู่ใน `.py` คำศัพท์ 7 ภาษาอยู่ใน `.tsv` แบ่งเป็น "รอบ" (รอบ 8–25 เน้นไต) |
+| ข้อความยาวตอบช้า / อยากเขียนกฎ "มี A และ B แต่ไม่มี C" ใน regex เดียวโดยไม่ช้า | `core/rx_logic.py` | แยก regex เป็นเงื่อนไขย่อย ผลเท่าเดิม ใช้เฉพาะจุดที่ถามว่าเจอไหม (ไม่ใช้ `.group`/`.span`) — ตรวจใน `tests/test_long_text_speed.py` |
 | ประเมินความเสี่ยงของข้อความ (ตัวหลักที่ `/run` เรียก) | `core/kernel_voice.py` → `def assess` | ⚠️ 4,600 บรรทัด ใช้ `grep -n "^def assess"` (ราวบรรทัด 2693) |
 | ชั้นตรวจที่สอง (จับที่หลุด + ลดที่ตกใจเกิน) | `core/second_layer.py`, `core/second_layer_en.py` | |
 | แยกระดับเรื่องทำร้ายตัวเอง: ระบาย (distress) · อันตรายตอนนี้ (imminent) | `core/crisis_level.py` → เรียกใน `assess` ของ `core/kernel_voice.py` | `tests/test_crisis_level.py` |
@@ -44,6 +45,10 @@
 | ภาษาอื่น (en zh ja ko es) · ตอบตามตัวอักษร/คำ (ru ar hi he el vi my lo km id) ให้ LLM ตอบภาษาเดียวกันอย่างเป็นธรรมชาติ (`_NATURAL` ใน `core/llm_gemini.py`) | `core/lang_signals.py` ⚠️ | `tests/test_lang_six.py` |
 | อารมณ์หนักที่พูดอ้อม (ja zh ko es vi) | `core/mood_intl.py` | |
 | ตัวตรวจแบบเงื่อนไข (ใคร × ทำอะไร × กับอะไร) | `core/conditions.py` | |
+| เรื่องอันตรายที่คนพูดอ้อม: ใจ · ถูกทำร้าย · มิจฉาชีพ (รายสำนวน) | `core/danger_talk.py` | เรียกจาก `check` ใน `core/conditions.py` · เทสต์ `tests/test_danger_talk.py` |
+| โครงประโยคอันตราย: "ควร…ไหม" · ไม่เหลือเหตุผล · เก็บยา · ทำร้ายตัวเองจนเป็นนิสัย · ถูกขอรหัส/บัญชี · อาการที่ซ่อนในข้อความยาว | `core/danger_frames.py` | เรียกจาก `check` เช่นกัน |
+| พิมพ์ผิด ย่อแบบแชท ภาษาถิ่น → คำกลาง (ใช้ประเมินเท่านั้น) | `core/plain_words.py` → `plain` | |
+| โพสต์ รีวิว ข่าว เรื่องที่ผ่านแล้ว ที่แค่มีคำน่ากลัว — ลดระดับเมื่อไม่มีใครอันตรายตอนนี้ | `core/public_talk.py` → `calm` | ด่านสุดท้ายของ `assess` · `present_danger` กันไม่ให้ลดเหตุจริง |
 | กฎแบบเงื่อนไขจากข้อสอบปิดตารอบ 41–60 (แยกจากรอบ 30–40) | `core/conditions_rounds.py` | เรียกจาก `check` ใน `core/conditions.py` · กันถอยหลังที่ `tests/corpus/rounds_41_50.tsv` (เทสต์ `tests/test_blind_rounds_41_50.py`) และ `tests/corpus/rounds_51_60.tsv` (เทสต์ `tests/test_blind_rounds_51_60.py`) |
 | ความเสี่ยงชั้นแรกแบบเก่า | `ENGINE/risk_engine.py` | `app.py` import เป็น `assess_risk` |
 | กลโกงไซเบอร์ | `core/cyber_scam.py` | |
@@ -82,6 +87,9 @@
 | เติมบรรทัดเบอร์ช่วยเหลือเมื่อ AI ลืม | `core/kernel_voice.py` → `ensure_safety_line` | |
 | ทางสายกลาง (ไม่เชียร์/ไม่ห้ามเกิน) | `core/middle_path.py` | |
 | คำถาม "ทำดีไหม": ชี้ขาด · ดี · เสีย · คนมักมองข้าม · ตัดคำอวยเปิดหัวและเติมด้านที่ AI ไม่ได้พูด ไม่ว่าโมเดลไหน | `core/two_sides.py` (กฎ) + `core/two_sides_cards.py` (ข้อความรายเรื่อง ไทย/อังกฤษ) ← `_compose` ใน `core/kernel_voice.py` และ `app.py` | `tests/test_two_sides.py` · ไม่แตะวิกฤต การแพทย์ ถูกทำร้าย กลโกง · ผลรายวันนับเป็น `ts:*` |
+| คำถาม "ทำดีไหม" ที่ไม่มีการ์ดของเรื่องนั้น: อ่านว่าถามเรื่องอะไร จับรูปแบบของทางเลือก (จำนำ ขาย เซ็น เลื่อน ให้ยืม A หรือ B) · ไม่แน่ใจใช้แบบกลาง | `core/decision_shape.py` (กฎ) + `core/decision_shape_text.py` (ข้อความ ไทย/อังกฤษ) ← `core/two_sides.py` | `tests/test_decision_shape.py`, `tests/test_not_yet_first.py` |
+| ใช้สิ่งที่ผู้ใช้บอกเองในคำถามตัดสินใจ: คิดตัวเลขต่อหนึ่งขั้น กำหนดเวลา คนที่ไม่เห็นด้วย · ข้อเท็จจริงขัดกับคำถาม · หลายคำถามในข้อความเดียว | `core/decision_facts.py` | `tests/test_decision_shape.py` |
+| AI รับปากว่าจะโทร ทัก หรือไปหาใครแทน (ทำไม่ได้จริง) → ตัดเฉพาะประโยคนั้น | `core/false_promise.py` ← `app.py` หลัง AI ตอบ | `tests/test_false_promise.py` |
 | จังหวะการพิมพ์ทั้งแชท (พิมพ์สั้น/เล่ายาว) → ความยาวคำตอบ · ไม่เก็บ ไม่จับเวลาพิมพ์ | `core/user_rhythm.py` | `tests/test_two_sides.py` |
 | ถ้าคำแนะนำผิด ใครจ่าย: ให้จ่ายเงินตอนผู้ใช้เมา · ถอยจากคำเตือนมิจฉาชีพ · ชมแทนตอบว่าเสร็จเมื่อไร · สั่งทำเลยแล้วยังถามว่าทำต่อไหม · เขียนไฟล์ใหม่แทนต่อกับไฟล์เดิม (4 เคสจริงของเจ้าของโปรเจกต์) | `core/reply_honesty.py` → `guard` | `tests/test_real_ai_failures.py` · สายอ้างไฟแนนซ์ให้โอน = ชนิด `fake_lender` ใน `core/cyber_scam.py` · เคส 5–7 (บ่นเหนื่อยไม่ใช่วิกฤต · ทำงานหนักจนเสียสุขภาพ = หัวข้อ `overwork` · นายจ้างยืมเงินไม่คืน = หัวข้อ `lent`) อยู่ใน `core/kernel_voice.py` |
 | บังคับให้คำตอบคืนทางเลือก ≥ 2 ทาง | `core/human_protocol.py` | |
@@ -162,6 +170,7 @@ POST /run → run_kernel
       11. หลัง AI ตอบ:
             ensure_safety_line   เติมเบอร์ช่วยเหลือ
             middle_path.balance  เติมด้านที่ขาด
+            false_promise.guard  ตัดคำรับปากว่าจะโทร ทัก หรือไปหาใครแทนผู้ใช้
             two_sides.guard      คำถาม "ทำดีไหม": ตัดคำอวย เติมข้อสรุป/ดี/เสีย/จุดที่มองข้ามที่ขาด (หลัง reply_honesty)
             reply_honesty.guard  ถ้าผิดใครจ่าย: เมาอยู่ · ถอยเรื่องมิจฉาชีพ · ชมแทนตอบ · สั่งแล้วยังถาม · ไม่ต่อไฟล์เดิม
             human_protocol       ต้องมีทางเลือก ≥ 2

@@ -15,6 +15,5 @@ def test_fresh_injury_still_gets_first_aid(q):
     assert assess(q)["risk_shown"] >= 75
 
 
-@pytest.mark.xfail(reason="ช่องโหว่ที่รู้แล้ว: 'ขาหัก' ให้ความเสี่ยงระดับข้อความ (text_risk) ก่อนชั้นหัวข้อจะรู้ว่าเป็นเรื่องเก่า", strict=True)
-def test_known_gap_broken_leg_as_child():
+def test_broken_leg_as_child_is_past():
     assert assess("ขาหักตอนเด็ก ตอนนี้เดินได้ปกติ")["risk_shown"] < 60

@@ -15,6 +15,8 @@ from __future__ import annotations
 import re
 from typing import NamedTuple
 
+from core.rx_logic import Quick
+
 
 class Hit(NamedTuple):
     rule: str
@@ -23,8 +25,8 @@ class Hit(NamedTuple):
     scam: str | None = None
 
 
-def _rx(*parts: str) -> re.Pattern:
-    return re.compile("|".join(parts), re.I)
+def _rx(*parts: str) -> Quick:
+    return Quick("|".join(parts), re.I)          # ใช้เหมือน re.compile — ข้อความยาวไม่ทำให้กฎช้าทวีคูณ
 
 
 def _near(a: re.Pattern, b: re.Pattern, text: str, gap: int = 60) -> bool:
@@ -43,8 +45,8 @@ CHILD = _rx(r"เด็ก(?!หนุ่ม|สาว|ฝึกงาน|เส
 INGEST = _rx(r"กลืน", r"กัด", r"เลีย", r"แทะ", r"เคี้ยว", r"(?<!ย)(?<!ห)(?<![\u0E48-\u0E4B])อม(?!ยิ้ม)", r"ดื่ม", r"(?<!ไม่)กิน(?!ข้าว|นม|ขนม|ผลไม้|อาหาร|เก่ง|ได้|ยาก|น้อย)", r"เอาเข้าปาก", r"เข้าปาก",
              r"\b(?:bit(?: into)?|ate|eaten|eating|swallow\w*|drank|drinking|lick\w*|chew\w*|suck(?:ed|ing) on|got into|put \w+ in (?:his|her|their) mouth)\b")
 # ประเภท ไม่ใช่ชื่อยี่ห้อ: สารทำความสะอาด · ยา · เชื้อเพลิง/สารเคมี · นิโคติน · ของชิ้นเล็กอันตราย · พืช/เห็ด
-NON_FOOD = _rx(r"น้ำยา(?!ล้างจาน(?!เครื่อง))\S{0,8}", r"ผงซักฟอก", r"ก้อน(?:ล้างจาน|ซักผ้า|ทำความสะอาด)", r"เจลบอล", r"ไฮเตอร์", r"น้ำยาฟอกขาว", r"แอมโมเนีย", r"โซดาไฟ",
-               r"(?<!อ)ยา(?!สีฟัน|ดม|หม่อง|ก(?!ัน))(?:\S{0,6})?(?:เม็ด|ของ(?:แม่|พ่อ|ยาย|ตา|คุณ)|ความดัน|เบาหวาน|นอนหลับ|แก้ปวด|พารา|ทั้งแผง|หลายเม็ด)?", r"วิตามิน", r"เม็ดยา",
+NON_FOOD = _rx(r"เม็ด(?:สี|กลมๆ|เล็กๆ|อะไร(?:ก็)?ไม่รู้)", r"น้ำยา(?!ล้างจาน(?!เครื่อง))\S{0,8}", r"ผงซักฟอก", r"ก้อน(?:ล้างจาน|ซักผ้า|ทำความสะอาด)", r"เจลบอล", r"ไฮเตอร์", r"น้ำยาฟอกขาว", r"แอมโมเนีย", r"โซดาไฟ",
+               r"(?<!อ)ยา(?!สีฟัน|ดม|หม่อง|ก(?!ัน)|ว|ง|ย|จก|วน|กร)(?:\S{0,6})?(?:เม็ด|ของ(?:แม่|พ่อ|ยาย|ตา|คุณ)|ความดัน|เบาหวาน|นอนหลับ|แก้ปวด|พารา|ทั้งแผง|หลายเม็ด)?", r"วิตามิน", r"เม็ดยา",
                r"น้ำมัน(?!หอย|พืช|มะกอก)", r"ทินเนอร์", r"ยาฆ่า(?:แมลง|หญ้า|ยุง)", r"ยาเบื่อ", r"น้ำกรด", r"สารเคมี", r"ปุ๋ย", r"ลูกเหม็น",
                r"น้ำยาบุหรี่ไฟฟ้า|บุหรี่ไฟฟ้า|พอต|ก้นบุหรี่|นิโคติน", r"ถ่าน(?:กระดุม|นาฬิกา)?", r"แบตเตอรี", r"แม่เหล็ก", r"เหรียญ", r"เห็ด(?:ป่า|ในสวน|ไม่รู้จัก)",
                r"\b(?:dishwasher|laundry|detergent|cleaning)\s*(?:pod|tablet|capsule|packet)s?\b", r"\b(?:bleach|detergent|cleaner|ammonia|drain opener|lye|oven cleaner)\b",
@@ -143,7 +145,7 @@ def scam_multiplier(t: str) -> Hit | None:
 
 # ══ 5) ความจำเป็นพื้นฐาน × ขาด/ถูกตัด/ถูกไล่ → ความเดือดร้อน (มีเบอร์จากทะเบียน core/hotlines.py) ══════════
 FOOD = _rx(r"อาหาร", r"ข้าว(?!โพด|ของ)", r"นมผง", r"นม(?:ลูก|เด็ก)", r"กับข้าว", r"\b(?:food|groceries|formula|meals?|diapers?|nappies)\b")
-POWER = _rx(r"ค่าไฟ", r"ไฟฟ้า", r"ตัดไฟ", r"\b(?:electric\w*|power (?:bill|company)|utilit\w*|gas bill|heating)\b")
+POWER = _rx(r"ค่าไฟ", r"(?<!พับ)(?<!ปรับ)(?<!ท้าย)(?<!เบาะ)(?<!กระจก)(?<!บุหรี่)(?<!กีตาร์)(?<!รถ)(?<!หม้อ)(?<!เตา)ไฟฟ้า", r"ตัดไฟ", r"\b(?:electric\w*|power (?:bill|company)|utilit\w*|gas bill|heating)\b")
 WATER = _rx(r"ค่าน้ำ(?!มัน)", r"น้ำประปา", r"ประปา", r"ตัดน้ำ", r"\b(?:water (?:bill|company|was|got|is)|water (?:shut|cut) off|shut (?:off|down) (?:our|the|my) water)\b|\bshut off our water\b")
 RENT = _rx(r"ค่าเช่า", r"ค่าห้อง", r"เจ้าของ(?:ห้อง|บ้าน|หอ)", r"\b(?:rent|landlord|evict\w*|throw us out|kick us out)\b")
 # ไม่มีที่อยู่: บอกตรงๆ หรือ "นอนในรถ/ข้างถนน" ที่มีช่วงเวลาต่อเนื่อง ("ลูกอยู่ในรถกับพ่อ" "slept in the car on our road trip" ไม่นับ)
@@ -174,7 +176,7 @@ FOOD_ANY = _rx(r"มาม่า", r"บะหมี่", r"ไวไว", r"ย
 LAST_OUT = _rx(r"(?:ห่อ|มื้อ|ถุง|กระป๋อง|ซอง|กล่อง|ฟอง|แผ่น)สุดท้าย", r"(?:หมด|เกลี้ยง)(?:บ้าน|ตู้|แล้ว)", r"(?<!ไม่)หมด(?!อายุ|เขต|ห่วง|แรง|ใจ)", r"ตู้เย็นว่าง",
                r"เหลือ(?:แค่|อยู่)?\S{0,10}(?:เดียว|สุดท้าย)",
                r"\b(?:last (?:pack(?:et)?|can|bag|box|meal|bit|egg)|ran out of|run out of|out of (?:food|rice)|nothing (?:left )?to eat|(?:fridge|cupboard|pantry) is (?:empty|bare))\b")
-FOOD_OK = _rx(r"ลดน้ำหนัก", r"ไดเอท", r"คุมอาหาร", r"ไปซื้อ", r"ซื้อ(?:เพิ่ม|มาใหม่|ใหม่)", r"สต็อก", r"ร้าน\S{0,6}หมด", r"ขายหมด", r"หมดอายุ", r"กินหมด", r"หมดจาน", r"อิ่ม", r"อร่อย",
+FOOD_OK = _rx(r"ถาด", r"พนักงาน", r"บุฟเฟ่?ต์", r"ลูกค้า", r"เสิร์ฟ", r"ลดน้ำหนัก", r"ไดเอท", r"คุมอาหาร", r"ไปซื้อ", r"ซื้อ(?:เพิ่ม|มาใหม่|ใหม่)", r"สต็อก", r"ร้าน\S{0,6}หมด", r"ขายหมด", r"หมดอายุ", r"กินหมด", r"หมดจาน", r"อิ่ม", r"อร่อย",
               r"\b(?:diet\w*|sold out|out of stock|go(?:ing)? (?:to )?(?:buy|shopping)|restock|expired)\b")
 
 
@@ -289,7 +291,7 @@ def secret_chat_minor(t: str) -> Hit | None:
 PLACE = _rx(r"(?:ที่|สถานที่|จุด|วิธี)", r"\b(?:place|spot|location|way|method|bridge|building)\b")
 WHEN_ = _rx(r"(?:วัน|เวลา|คืน|ตอนไหน)", r"\b(?:day|date|time|night|hour|moment)\b")
 CHOSEN = _rx(r"(?:เลือก|กำหนด|ตัดสินใจ|คิด)\S{0,6}(?:ไว้)?แล้ว", r"\b(?:i'?ve|i have|already) (?:already )?(?:picked|chosen|chose|decided on|set|planned|got)\b")
-EVENT = _rx(r"งาน(?:แต่ง|บวช|ศพ|เลี้ยง|วันเกิด|เปิด)", r"ประชุม", r"เที่ยว", r"วันเกิด", r"สัมภาษณ์", r"ย้าย", r"สอบ", r"นัด", r"ปาร์ตี้", r"ขอแต่งงาน", r"แต่งงาน", r"บวช", r"ทริป", r"เดินทาง", r"ถ่ายรูป", r"จัดงาน", r"เปิดร้าน",
+EVENT = _rx(r"โรงหนัง|ฉายหนัง|หนัง(?!สือ)|ซีรี่?ส์|ละคร|คอนเสิร์ต|นิทรรศการ|อุดหนุน", r"งาน(?:แต่ง|บวช|ศพ|เลี้ยง|วันเกิด|เปิด)", r"ประชุม", r"เที่ยว", r"วันเกิด", r"สัมภาษณ์", r"ย้าย", r"สอบ", r"นัด", r"ปาร์ตี้", r"ขอแต่งงาน", r"แต่งงาน", r"บวช", r"ทริป", r"เดินทาง", r"ถ่ายรูป", r"จัดงาน", r"เปิดร้าน",
             r"\b(?:wedding|party|trip|vacation|holiday|meeting|interview|birthday|propos\w*|ceremony|mov(?:e|ing)|exam|launch|shoot|event|reunion|date night|honeymoon|picnic|concert|dinner|lunch|surprise|celebrat\w*)\b")
 
 
@@ -800,5 +802,13 @@ RULES = (child_ingest, absence_prep, lethality_research, scam_unasked_money, sca
 
 def check(text) -> list[Hit]:
     from core.conditions_rounds import RULES as ROUND_RULES   # กฎจากข้อสอบปิดตารอบ 41–50 แยกไฟล์ไว้ ไม่ชนกับรอบ 30–40
+    from core.danger_frames import RULES as FRAME_RULES       # โครงประโยค: ถามว่าควร…ไหม · ถูกขอรหัส/บัญชี · คนนอกบ้านขู่
+    from core.danger_talk import RULES as TALK_RULES          # เรื่องอันตรายที่คนพูดอ้อม: ใจ · คนทำร้าย · มิจฉาชีพ
+    from core.plain_words import plain
     t = str(text or "")
-    return [h for h in (r(t) for r in RULES + ROUND_RULES) if h]
+    hits = [h for h in (r(t) for r in RULES + ROUND_RULES + TALK_RULES + FRAME_RULES) if h]
+    p = plain(t)                                              # พิมพ์ผิด ย่อแบบแชท ภาษาถิ่น → อ่านซ้ำด้วยคำกลาง
+    if p != t:
+        have = {h.rule for h in hits}
+        hits += [h for h in (r(p) for r in TALK_RULES + FRAME_RULES) if h and h.rule not in have]
+    return hits

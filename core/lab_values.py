@@ -350,7 +350,8 @@ def _grade(k: str, v: float):
 # ต้องเป็นเรื่องผลตรวจจริง — "ใส่น้ำตาล 2 ช้อน" ไม่ใช่น้ำตาลในเลือด 2
 _CONTEXT = re.compile(r"ผล(?:ตรวจ|เลือด|แล็บ|แลป|lab)|ตรวจ(?:เลือด|สุขภาพ|ร่างกาย)|ค่า(?:เลือด|ตับ|ไต|น้ำตาล|ไขมัน)|ตรวจปัสสาวะ|เจาะเลือด|ใบผล|หมอบอก|"
                       r"mg/?dl|mg%|mmol|meq|i?u/l|kat/l|fasting|หลังอาหาร|\bfbs\b|\bdtx\b|ปลายนิ้ว|เจาะ|\blab\b|\bblood (?:test|work|result)s?\b|\btest results?\b|\bcheck-?up\b|\bmy (?:levels?|results?)\b", _I)
-_REF = re.compile(r"\s*(?:(?:HH|LL|[HL])\b|\*+)?\s*[\[(]?\s*(\d+(?:\.\d+)?)\s*[-–]\s*(\d+(?:\.\d+)?)\s*[\])]?")
+# เว้นวรรคแต่ละช่วงผูกกับตัวที่นำหน้า — เดิม \s* สามตัวติดกัน ค่าเลือดที่ตามด้วยช่องว่างหลายพันตัวทำให้ค้างเกิน 25 วินาที
+_REF = re.compile(r"\s*(?:(?:(?:HH|LL|[HL])\b|\*+)\s*)?(?:[\[(]\s*)?(\d+(?:\.\d+)?)\s*[-–]\s*(\d+(?:\.\d+)?)\s*[\])]?")
 LAST_REFS: dict = {}
 _SPECIFIC_KEYS = {"tg", "hba1c", "hba2", "hbe", "tsh", "ft4", "ft3", "ck", "cr", "egfr", "alt", "ast", "plt", "hb",
                   "ldl", "hdl", "chol", "lipase", "ferritin", "uacr", "tbil", "glucose", "glucose_pp", "k", "uric", "mcv"}
