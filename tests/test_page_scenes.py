@@ -97,7 +97,7 @@ def test_system_page_shows_the_poster_as_a_picture_card_on_top():
     for need in ('width="1080" height="1080"', 'loading="lazy"', 'decoding="async"', 'alt="โปสเตอร์ KING DIADEM'):
         assert need in tag, need                                       # ไม่กระตุกตอนโหลด ไม่โหลดก่อนเปิดหน้า มีคำอธิบายให้โปรแกรมอ่านจอ
     total = 0
-    for f in ("poster.webp", "poster-640.webp"):
+    for f in ("poster.webp", "poster-640.webp", "poster-1600.webp"):
         raw = (ROOT / "static/scenes" / f).read_bytes()
         assert raw[:4] == b"RIFF" and raw[8:12] == b"WEBP", f
         total += len(raw)
@@ -109,3 +109,14 @@ def test_falling_drop_is_smaller_but_still_lands_on_the_same_spot():
     """เจ้าของโปรเจกต์: "หยดน้ำขอเล็กกว่านี้หน่อย" — ย่อเฉพาะรูปหยด จากโคนหยด เส้นทางตกและจังหวะคงเดิม"""
     assert ".sc-fall svg{transform:scale(.68);transform-origin:50% 100%}" in SCENE_CSS
     assert "45.5%{transform:translateY(129px)" in SCENE_CSS
+
+
+def test_sharp_poster_has_a_large_file_for_wide_screens_only():
+    """เจ้าของโปรเจกต์ถามว่าโปสเตอร์คมกว่านี้ได้ไหม: รุ่นใหม่มีไฟล์ 1600 จุดให้จอคอม ส่วนมือถือยังโหลดไฟล์เล็ก"""
+    tag = _view("system")
+    tag = tag[tag.index('<figure class="sys-poster">'):tag.index("</figure>")]
+    assert "/static/scenes/poster-1600.webp 1600w" in tag and 'sizes="(min-width:700px) 640px, 100vw"' in tag
+    from PIL import Image
+    with Image.open(ROOT / "static/scenes/poster-1600.webp") as im:
+        assert im.size == (1600, 1600)
+    assert (ROOT / "static/scenes/poster-1600.webp").stat().st_size < 450_000

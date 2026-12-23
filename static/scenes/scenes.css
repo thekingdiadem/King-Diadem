@@ -100,6 +100,7 @@ html.kd-calm .scene,html.kd-calm .scene *,html.kd-calm .scene *::after,html.kd-l
 html.kd-calm .sc-fall,html.kd-calm .sc-trav,html.kd-lite .sc-fall,html.kd-lite .sc-trav{display:none!important}
 
 /* โปสเตอร์ KING DIADEM (ภาพที่เจ้าของโปรเจกต์ทำด้วย AI เลือกวางเป็นป้ายภาพบนสุดของหน้าระบบ 22 ธ.ค. 2569)
+   รุ่นวาดใหม่: ทั้งภาพวาดด้วยโค้ด ไม่ใช้ภาพ AI แล้ว (ท้องฟ้า ดาวเคราะห์ วงโคจร ทะเลเมฆ หอคอย บันได คนยืน) มงกุฎเป็นตรารุ่นแรก ตัว K จาก Cinzel มีขอบนูน แล้วเรนเดอร์ 2 เท่า
    ตัวหนังสือฝังในภาพ จึงวางเป็นการ์ดภาพเต็มใบ ไม่ใช้เป็นพื้นหลัง · โหลดเมื่อเปิดหน้าระบบเท่านั้น (loading=lazy) */
 .sys-poster{margin:6px auto 18px;max-width:640px;border-radius:22px;overflow:hidden;border:1px solid #ffffff1f;box-shadow:0 18px 44px #05081a80,0 0 0 1px #efba6414 inset;background:#0a0c1a}
 .sys-poster img{display:block;width:100%;height:auto;aspect-ratio:1/1}
