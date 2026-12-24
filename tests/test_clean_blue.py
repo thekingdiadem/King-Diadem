@@ -73,3 +73,13 @@ def test_theme_menu_is_opaque():
 
 def test_scene_pictures_are_toned_down():
     assert re.search(r"\.scene \.sc-img\{filter:saturate\(\.\d+\)", BODY)
+
+
+def test_top_pictures_are_tinted_dark_blue():
+    """พี่คิง 24 ธ.ค.: "ย้อมเป็นน้ำเงินเลย" — ภาพบนสุดหน้าเครื่องมือกับหน้าระบบเป็นขาวดำแล้วย้อมด้วยน้ำเงินเข้มชั้นเดียว"""
+    assert re.search(r"--c-tint:#[0-9a-f]{6}", BODY)
+    assert re.search(r"\.scene :is\(\.sc-img,\.sc-lit\)\{filter:grayscale\(1\)", BODY)
+    assert re.search(r"::after\{[^}]*background:var\(--c-tint\);mix-blend-mode:color", BODY)
+    tint = re.search(r"--c-tint:#([0-9a-f]{6})", BODY).group(1)
+    r, g, b = (int(tint[i:i + 2], 16) for i in (0, 2, 4))
+    assert b > g > r and b - r >= 40          # เฉดน้ำเงินชัด ไม่ใช่เทา
