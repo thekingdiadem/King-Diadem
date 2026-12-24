@@ -14,13 +14,15 @@
   --c-bg:#0f1729; --c-surface:#151e33; --c-surface-2:#1b2641; --c-veil:#0f1729f2;
   --c-ink:#eef2fa; --c-ink-2:#c9d1e1; --c-ink-3:#a9b3c8;
   --c-line:#b4c6eb1c; --c-line-2:#b4c6eb33;
-  --c-accent:#a9c4ff; --c-accent-soft:#a9c4ff1f; --c-on-accent:#0f1729;
-  --c-btn:#e4ebfa; --c-btn-2:#d3def5;
-  --c-gold:#e6cd93; --c-ok:#a3d6b8; --c-bad:#f4aab8;
+  --c-accent:#cdb98f; --c-accent-soft:#cdb98f1f; --c-on-accent:#0f1729;  /* ทองหม่น: ของที่เลือกอยู่และปุ่มหลัก (ชุดหอดูดาว แบบ 1 · 24 ธ.ค.) */
+  --c-data:#a3b8cb;  /* ฟ้าหม่น: ข้อมูล ตัวเลข เกจ และลิงก์ */
+  --c-btn:#d6c49c; --c-btn-2:#c4ae82;
+  --c-gold:#cdb98f; --c-ok:#9bb9a4; --c-bad:#f4aab8;
   --c-shadow:#04081466;
   /* พื้นสว่าง (กลางวัน ลาเต้ สีที่เลือกเอง): การ์ดขาว หมึกน้ำเงินเข้ม */
   --l-surface:#ffffff; --l-surface-2:#f1f4fa; --l-ink:#141c2e; --l-ink-2:#2a3550; --l-ink-3:#3d4966;
   --l-line:#1a2a4a1a; --l-line-2:#1a2a4a2e; --l-accent:#22427a; --l-btn:#1c2c4f; --l-on-btn:#ffffff;
+  --l-data:#2f4a63; --l-gold:#5f4c22; --l-ok:#2b5438;
   --l-shadow:#1a2a4a1f;
 }
 
@@ -32,8 +34,8 @@ html[data-ink="dark"] body[data-view="universe"]{
   --ink:var(--c-ink); --ink-2:var(--c-ink-2); --ink-3:var(--c-ink-3);
   --line:var(--c-line); --line-2:var(--c-line-2);
   --glass:var(--c-veil); --pane:var(--c-surface); --rim:linear-gradient(var(--c-line),var(--c-line));
-  --blue:var(--c-accent); --blue-hi:var(--c-accent); --sky:var(--c-accent); --sky-hi:var(--c-accent); --focus:var(--c-accent);
-  --gold:var(--c-gold); --gold-hi:var(--c-gold); --lyla:var(--c-gold); --vega:var(--c-accent); --info:var(--c-accent);
+  --blue:var(--c-data); --blue-hi:var(--c-data); --sky:var(--c-data); --sky-hi:var(--c-data); --focus:var(--c-accent);
+  --gold:var(--c-gold); --gold-hi:var(--c-gold); --lyla:var(--c-gold); --vega:var(--c-data); --info:var(--c-data);
   --ok:var(--c-ok); --bad:var(--c-bad); --warn:var(--c-gold); --crisis:var(--c-bad);
   --champ:linear-gradient(var(--c-btn),var(--c-btn-2)); --silver:var(--champ);
   --warm:var(--champ); --cool:var(--champ); --dusk:var(--champ); --pastel:var(--champ); --arc:var(--champ);
@@ -58,22 +60,22 @@ html:is(:not([data-theme]),[data-theme="night"]) .inrow{background:var(--c-surfa
 html:is(:not([data-theme]),[data-theme="night"]) :is(.card,.glass,.gauge,.eqd,.u-port,.st-more,.qk,.crisis-card,.help-card,.companion,.dz){
   background:var(--c-surface)!important;box-shadow:inset 0 0 0 1px var(--c-line)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 :is(.card,.glass,.u-link,.u-legend)::before{background:none!important}
-.card-h::before{background:var(--c-accent)!important;box-shadow:none!important}
+.card-h::before{background:var(--c-gold)!important;box-shadow:none!important}
 .card-h::after{background:var(--c-line)!important}
 .card-h h2{background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;color:var(--ink)!important;filter:none!important}
 .eq-deck::before{background:var(--c-line)!important}
-.eqd::before{background:var(--c-accent)!important}
+.eqd::before{background:var(--c-data)!important}
 
 /* ── ปุ่มหลัก: ฟ้าขาวนุ่ม ตัวน้ำเงินเข้ม ไม่มีประกายวิ่ง ── */
 html:is(:not([data-theme]),[data-theme="night"]) :is(.btn.primary,#send){background:var(--champ)!important;color:var(--c-on-accent)!important;box-shadow:none!important}
 .btn.primary::after{display:none!important}
 html:is(:not([data-theme]),[data-theme="night"]) :is(#tabbar button.on .i,.nav button.on i,.seg button.on,#u-mode button.on){color:var(--c-on-accent)!important}
-html:is(:not([data-theme]),[data-theme="night"]) .st-hi span{background:var(--c-accent-soft)!important;color:var(--c-accent)!important}
+html:is(:not([data-theme]),[data-theme="night"]) .st-hi span{background:var(--c-surface-2)!important;color:var(--c-data)!important}
 html:is(:not([data-theme]),[data-theme="night"]) .st-chip,html:is(:not([data-theme]),[data-theme="night"]) .st-chip:nth-child(n){background:var(--c-surface)!important;border-color:var(--c-line-2)!important;color:var(--c-ink)!important;box-shadow:none!important}
-a{color:var(--c-accent)}
+a{color:var(--c-data)}
 
 /* ── ตัวเลขวงแหวนหน้าระบบ: สีเดียว ── */
-html:is(:not([data-theme]),[data-theme="night"]) .gauge .val,html:is(:not([data-theme]),[data-theme="night"]) .gauge.hot .val{stroke:var(--c-accent)!important;filter:none!important}
+html:is(:not([data-theme]),[data-theme="night"]) .gauge .val,html:is(:not([data-theme]),[data-theme="night"]) .gauge.hot .val{stroke:var(--c-data)!important;filter:none!important}
 .gauge.ok .val{filter:none!important}
 html:is(:not([data-theme]),[data-theme="night"]) .gauge b{color:var(--c-ink)!important;background:none!important;-webkit-text-fill-color:currentColor}
 
@@ -99,29 +101,29 @@ html[data-ink="dark"] .theme-menu{background:var(--l-surface)!important;box-shad
 /* ══ พื้นสว่าง: การ์ดขาว หมึกน้ำเงินเข้ม ตัวหนังสือในป้ายอ่านออก ══ */
 html[data-ink="dark"] body:not([data-view="universe"]){
   --ink:var(--l-ink); --ink-2:var(--l-ink-2); --ink-3:var(--l-ink-3); --line:var(--l-line); --line-2:var(--l-line-2);
-  --gold:var(--l-accent); --gold-hi:var(--l-accent); --blue:var(--l-accent); --blue-hi:var(--l-accent); --pane:var(--l-surface);
+  --gold:var(--l-gold); --gold-hi:var(--l-gold); --blue:var(--l-data); --blue-hi:var(--l-data); --pane:var(--l-surface);
   --champ:linear-gradient(var(--l-btn),var(--l-btn)); --silver:var(--champ);
   --rim:linear-gradient(var(--l-line),var(--l-line)); --lift:0 10px 26px -18px var(--l-shadow)}
 html[data-ink="dark"] body:not([data-view="universe"]) :is(.card,.glass,.gauge,.eqd,.st-more,.inrow,.qk,.crisis-card,.help-card,.companion,.dz){
   background:var(--l-surface)!important;box-shadow:inset 0 0 0 1px var(--l-line),0 8px 22px -18px var(--l-shadow)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html[data-ink="dark"] body:not([data-view="universe"]) :is(.btn.primary,#send,#tabbar button.on .i,.nav button.on i,.seg button.on,#u-mode button.on){background:var(--l-btn)!important;color:var(--l-on-btn)!important}
 html[data-ink="dark"] body:not([data-view="universe"]) .st-chip,html[data-ink="dark"] body:not([data-view="universe"]) .st-chip:nth-child(n){background:var(--l-surface)!important;border-color:var(--l-line-2)!important;color:var(--l-ink)!important}
-html[data-ink="dark"] body:not([data-view="universe"]) .gauge .val{stroke:var(--l-accent)!important;filter:none!important}
+html[data-ink="dark"] body:not([data-view="universe"]) .gauge .val{stroke:var(--l-data)!important;filter:none!important}
 html[data-ink="dark"] body:not([data-view="universe"]) .gauge b{color:var(--l-ink)!important}
 html[data-ink="dark"] body:not([data-view="universe"]) a{color:var(--l-accent)}
 html[data-ink="dark"] body:not([data-view="universe"]) #tabbar{background:var(--l-surface)!important;box-shadow:0 0 0 1px var(--l-line),0 10px 26px -16px var(--l-shadow)!important}
-html[data-ink="dark"] body:not([data-view="universe"]) .card-h::before{background:var(--l-accent)!important}
+html[data-ink="dark"] body:not([data-view="universe"]) .card-h::before{background:var(--l-gold)!important}
 html[data-ink="dark"] body:not([data-view="universe"]) .card-h::after{background:var(--l-line)!important}
 
 /* ── ป้ายสัญลักษณ์สมการ แถบหมวดไฟล์ และปุ่มหมวด (หน้าระบบ) ── */
-html:is(:not([data-theme]),[data-theme="night"]) .eqd .sym{color:var(--c-on-accent)}
-html[data-ink="dark"] body:not([data-view="universe"]) .eqd .sym{color:var(--l-on-btn)}
+html:is(:not([data-theme]),[data-theme="night"]) .eqd .sym{background:var(--c-data)!important;color:var(--c-on-accent)}
+html[data-ink="dark"] body:not([data-view="universe"]) .eqd .sym{background:var(--l-data)!important;color:var(--l-on-btn)}
 html:is(:not([data-theme]),[data-theme="night"]) .legend button{background:var(--c-surface-2);border-color:var(--c-line);color:var(--c-ink-2)}
 html[data-ink="dark"] body:not([data-view="universe"]) .legend button{background:var(--l-surface-2);border-color:var(--l-line-2);color:var(--l-ink-2)}
 html:is(:not([data-theme]),[data-theme="night"]) .stack{background:var(--c-surface-2)}
 /* สีหมวดยังแยกหมวดได้ แต่จัดน้อยลง */
 :is(.stack i,.legend .sw){filter:saturate(.7) brightness(.95)}
-html[data-ink="dark"] body:not([data-view="universe"]) .st-hi span{background:var(--l-surface-2)!important;color:var(--l-accent)!important;box-shadow:inset 0 0 0 1px var(--l-line-2)}
+html[data-ink="dark"] body:not([data-view="universe"]) .st-hi span{background:var(--l-surface-2)!important;color:var(--l-data)!important;box-shadow:inset 0 0 0 1px var(--l-line-2)}
 .theme-menu .on{background:var(--c-accent-soft)!important}
 html[data-ink="dark"] .theme-menu .on{background:var(--l-surface-2)!important}
 
