@@ -210,12 +210,12 @@
     '@media print{.kdn,.kdn-sheet,.kdn-scrim{display:none!important}}'
   ].join('');
 
-  var scrim, sheet, opener = null, built = false;
+  var scrim, sheet, opener = null, built = false, styled = false;
 
   function buildSheet() {
     if (built) return;
     built = true;
-    var st = el('style'); st.textContent = CSS; document.head.appendChild(st);
+    if (!styled) { styled = true; var st = el('style'); st.textContent = CSS; document.head.appendChild(st); }
     scrim = el('div', 'kdn-scrim'); scrim.hidden = true;
     sheet = el('div', 'kdn-sheet'); sheet.id = 'kdn-sheet'; sheet.hidden = true;
     sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-modal', 'true');
@@ -361,6 +361,19 @@
       if (b) { e.preventDefault(); open(b); }
     });
   }
+
+  // ภาษาของเมนูตามภาษาของหน้า: i18n.js เลือกภาษาทีหลัง (เช่นเครื่องตั้งเป็นอังกฤษ) แล้วประกาศ kd:lang
+  // เดิมเมนูอ่านภาษาครั้งเดียวตอนโหลด หน้าเป็นอังกฤษแต่ปุ่มยังเป็น "เมนู" (24 ธ.ค.)
+  document.addEventListener('kd:lang', function (e) {
+    var nl = (e && e.detail) === 'th' ? 'th' : 'en';
+    if (nl === L) return;
+    L = nl;
+    var home = document.querySelector('.kdn .kdn-home');
+    if (home) home.setAttribute('aria-label', t('กลับหน้าแรก KING DIADEM', 'Back to KING DIADEM home'));
+    var lab = document.querySelector('.kdn .kdn-menu span:last-child');
+    if (lab) lab.textContent = t('เมนู', 'Menu');
+    if (built && sheet && sheet.hidden) { sheet.remove(); scrim.remove(); built = false; buildSheet(); }
+  });
 
   window.KDNav = { open: open, close: close, groups: GROUPS };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);

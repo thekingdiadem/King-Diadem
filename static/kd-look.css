@@ -10,9 +10,9 @@
    สีดิบมีได้แค่ในบล็อก :root แรกด้านล่าง (tests/test_kd_look.py ตรวจ) · แถบบนและเมนูกลาง (kd_nav.js, .kdn) ไม่ถูกแตะ */
 :root{
   --kd-bg:#0f1729; --kd-ink:#eef2fa; --kd-ink-2:#c9d1e1; --kd-ink-3:#a9b3c8;
-  --kd-gold:#e6cd93; --kd-gold-hi:#e6cd93; --kd-blue:#a9c4ff; --kd-blue-hi:#a9c4ff;
+  --kd-gold:#cdb98f; --kd-gold-hi:#cdb98f; --kd-blue:#a3b8cb; --kd-blue-hi:#a3b8cb;
   --kd-line:rgba(180,198,235,.11); --kd-line-2:rgba(180,198,235,.2);
-  --kd-ok:#a3d6b8; --kd-warn:#e6cd93; --kd-bad:#f4aab8;
+  --kd-ok:#9bb9a4; --kd-warn:#cdb98f; --kd-bad:#f4aab8;
   --kd-pane:linear-gradient(#151e33,#151e33);
   --kd-field:#1b2641;
   --kd-glow:none;

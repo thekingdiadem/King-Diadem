@@ -39,13 +39,13 @@ def test_raw_colours_only_in_the_palette_block():
 
 def test_dark_text_is_aaa_on_page_and_cards():
     for bg in ("c-bg", "c-surface", "c-surface-2"):
-        for ink in ("c-ink", "c-ink-2", "c-ink-3", "c-accent", "c-gold", "c-ok", "c-bad"):
+        for ink in ("c-ink", "c-ink-2", "c-ink-3", "c-accent", "c-data", "c-gold", "c-ok", "c-bad"):
             assert _cr(_tok(ink), _tok(bg)) >= 7, (ink, bg)
 
 
 def test_light_text_is_aaa_on_white_cards():
     for bg in ("l-surface", "l-surface-2"):
-        for ink in ("l-ink", "l-ink-2", "l-ink-3", "l-accent"):
+        for ink in ("l-ink", "l-ink-2", "l-ink-3", "l-accent", "l-data", "l-gold", "l-ok"):
             assert _cr(_tok(ink), _tok(bg)) >= 7, (ink, bg)
 
 
@@ -120,10 +120,23 @@ def test_light_mode_text_uses_only_readable_ink():
             continue
         for val in re.findall(r"(?<![-\w])color:([^;!}]+)", body):
             val = val.strip()
-            assert val in ("currentColor", "inherit") or re.fullmatch(r"var\(--l-(ink(-[23])?|accent|on-btn)\)", val), (sel.strip()[:90], val)
+            assert val in ("currentColor", "inherit") or re.fullmatch(r"var\(--l-(ink(-[23])?|accent|data|gold|ok|on-btn)\)", val), (sel.strip()[:90], val)
 
 
 def test_sidebar_text_has_dark_ink_in_light_mode():
     """ชื่อแบรนด์ ปุ่มแชทใหม่ หน้าที่เลือกอยู่ และแชทที่เปิดอยู่ ต้องมีหมึกโหมดสว่างของตัวเอง ไม่ใช่สีอ่อนจากโหมดมืด"""
     for part in ("#sidebar .brand b", "#new-chat", ".nav button.on", ".sess.on button.t"):
         assert re.search(re.escape(LIGHT) + r" " + re.escape(part) + r"\{[^}]*color:var\(--l-", BODY), part
+
+
+def test_observatory_roles_stay_apart():
+    """ชุดหอดูดาว (พี่คิงเลือก 24 ธ.ค.): ทองหม่น = ของที่เลือก · ฟ้าหม่น = ข้อมูล · เสจ = สถานะดี
+    สามสีต้องต่างกันจนแยกด้วยตาได้ และสีข้อมูลยังอยู่ในตระกูลน้ำเงิน"""
+    import colorsys
+    def hue(h):
+        h = h.lstrip("#")[:6]
+        r, g, b = (int(h[i:i + 2], 16) / 255 for i in (0, 2, 4))
+        return colorsys.rgb_to_hls(r, g, b)[0] * 360
+    assert 30 <= hue(_tok("c-accent")) <= 50
+    assert 195 <= hue(_tok("c-data")) <= 225
+    assert 120 <= hue(_tok("c-ok")) <= 160
