@@ -1,0 +1,75 @@
+"""ชุดสี CLEAN BLUE (static/clean.css) — พี่คิง 23 ธ.ค. 2569:
+"สีแย่ลงมาก ทุกหน้าเลย แสบตามาก ไม่คลีนตาเหมือนคลาวด์ อยากได้ฟ้าน้ำเงินโทนมืดที่คลีนมากราวกับขาว ทุกหน้าจริงๆ ตั้งแต่หน้าแรก"
+เทสต์นี้กันไม่ให้สีจัด แสงส้ม หรือตัวหนังสือจางกลับมา"""
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+CSS = (ROOT / "static/clean.css").read_text(encoding="utf-8")
+BODY = re.sub(r"/\*.*?\*/", "", CSS, flags=re.S)
+
+
+def _tok(name):
+    m = re.search(r"--" + name + r":(#[0-9a-fA-F]{6})", CSS)
+    assert m, name
+    return m.group(1)
+
+
+def _lum(h):
+    c = [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    c = [x / 12.92 if x <= .03928 else ((x + .055) / 1.055) ** 2.4 for x in c]
+    return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]
+
+
+def _cr(a, b):
+    a, b = sorted([_lum(a), _lum(b)], reverse=True)
+    return (a + .05) / (b + .05)
+
+
+def test_loaded_last_on_the_first_page():
+    html = (ROOT / "static/index.html").read_text(encoding="utf-8")
+    assert html.index("/static/clean.css") > html.index("/static/scenes/scenes.css") > html.index("/static/app.css")
+
+
+def test_raw_colours_only_in_the_palette_block():
+    first = re.search(r":root\{.*?\n\}", BODY, re.S)
+    assert first
+    assert not re.search(r"#[0-9a-fA-F]{3,8}\b|rgba?\(", BODY[first.end():]), "สีดิบต้องอยู่ในบล็อก :root เท่านั้น"
+
+
+def test_dark_text_is_aaa_on_page_and_cards():
+    for bg in ("c-bg", "c-surface", "c-surface-2"):
+        for ink in ("c-ink", "c-ink-2", "c-ink-3", "c-accent", "c-gold", "c-ok", "c-bad"):
+            assert _cr(_tok(ink), _tok(bg)) >= 7, (ink, bg)
+
+
+def test_light_text_is_aaa_on_white_cards():
+    for bg in ("l-surface", "l-surface-2"):
+        for ink in ("l-ink", "l-ink-2", "l-ink-3", "l-accent"):
+            assert _cr(_tok(ink), _tok(bg)) >= 7, (ink, bg)
+
+
+def test_buttons_are_readable():
+    assert _cr(_tok("c-on-accent"), _tok("c-btn-2")) >= 7
+    assert _cr(_tok("l-on-btn"), _tok("l-btn")) >= 7
+
+
+def test_background_is_calm_blue_not_black():
+    r, g, b = (int(_tok("c-bg")[i:i + 2], 16) for i in (1, 3, 5))
+    assert b > r and b > g and 0.005 < _lum(_tok("c-bg")) < 0.02      # น้ำเงินมืด ไม่ดำสนิท ไม่สว่างจนแสบ
+
+
+def test_no_warm_haze_and_no_gold_rims():
+    assert "html::before,html.opening::before,html.kd-lite::before{background:none!important}" in BODY
+    assert re.search(r":is\(\.card,\.glass,\.u-link,\.u-legend\)::before\{background:none!important\}", BODY)
+    look = (ROOT / "static/kd-look.css").read_text(encoding="utf-8")
+    assert "--kd-glow:none;" in look and "--kd-bg:#0f1729;" in look           # หน้าอื่นทั้งเว็บใช้พื้นเดียวกัน
+
+
+def test_theme_menu_is_opaque():
+    rule = re.search(r"\.theme-menu\{([^}]*)\}", BODY).group(1)
+    assert "background:var(--c-surface)" in rule and "backdrop-filter:none" in rule
+
+
+def test_scene_pictures_are_toned_down():
+    assert re.search(r"\.scene \.sc-img\{filter:saturate\(\.\d+\)", BODY)
