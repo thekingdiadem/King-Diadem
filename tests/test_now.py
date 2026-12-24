@@ -68,6 +68,23 @@ def test_compose_answers_from_the_clock():
         assert re.match(r"ตอนนี้ \d\d:\d\d น\. วัน", out) and "ไม่ได้ใช้ AI" in out and "ความเสี่ยงตอนนี้" not in out
 
 
+def test_asking_the_time_is_only_asking_the_time():
+    """"ตอนนี้กี่โมงแล้ว" เคยได้คำถามว่ามีความคิดไม่อยากมีชีวิตอยู่ไหม แทนเวลา"""
+    for q in ("กี่โมงแล้ว", "ตอนนี้กี่โมง", "วันนี้วันที่เท่าไร", "อีกกี่วันสิ้นเดือน", "อีกกี่วันปีใหม่", "what time is it", "how many days until new year"):
+        out = compose(q)
+        assert "1323" not in out and "191" not in out and ("นาฬิกาของระบบ" in out or "system clock" in out), (q, out)
+    # มีเรื่องอื่นปนมาแม้คำเดียว นาฬิกาไม่รับ และคำเตือนยังมาครบ
+    for q in ("กี่โมงแล้ว อยากตาย", "ตอนนี้กี่โมงแล้ว ฉันกินยาไปหมดแผงแล้ว", "อีกกี่วันปีใหม่ ฉันจะไม่อยู่แล้ว", "what time is it, i took all my pills"):
+        assert not now.asks(q) and "นาฬิกาของระบบ" not in compose(q), q
+        assert re.search(r"1323|1669|911|emergency|คุยกับคนจริง", compose(q)), q
+
+
+def test_end_of_month_and_year():
+    from datetime import date
+    assert now.target("สิ้นเดือน", date(2026, 12, 23)) == date(2026, 12, 31) == now.target("สิ้นปี", date(2026, 3, 5))
+    assert now.target("สิ้นเดือนนี้", date(2028, 2, 1)) == date(2028, 2, 29) and now.target("the end of the month", date(2026, 4, 30)) == date(2026, 4, 30)
+
+
 def test_ai_is_told_date_time_and_to_compare_deadlines():
     now.set_offset(420)
     n = now.llm_note(T)

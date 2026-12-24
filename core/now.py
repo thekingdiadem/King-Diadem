@@ -84,6 +84,9 @@ def target(what: str, today) -> object | None:
         if rx.search(w):
             t = today.replace(month=m, day=d)
             return t if t >= today else t.replace(year=t.year + 1)
+    if re.search(r"^(?:วัน)?สิ้น(?:เดือน|ปี)(?:นี้)?$|^(?:the )?end of (?:the |this )?(?:month|year)$", w, _I):
+        first = today.replace(day=1) if not re.search(r"ปี|year", w, _I) else today.replace(month=12, day=1)
+        return (first + timedelta(days=32)).replace(day=1) - timedelta(days=1)
     for names in (_DAY_TH, _DAY_EN):
         for i, n in enumerate(names):
             if w.lower() in (n.lower(), "วัน" + n) or (n == "พฤหัสบดี" and w in ("พฤหัส", "วันพฤหัส")):
@@ -107,6 +110,11 @@ def target(what: str, today) -> object | None:
         else:
             y, mo = (y + 1, 1) if mo == 12 else (y, mo + 1)
     return None
+
+
+def asks(text) -> bool:
+    """ถามเวลาหรือวันที่ล้วนๆ ไม่มีเรื่องอื่นปน — นาฬิกาตอบได้ครบ ไม่มีอะไรให้สงสัยต่อ (core/suspicion.py)"""
+    return reply(text, footer=False) is not None
 
 
 def reply(text: str, vega: bool = False, footer: bool = True, utc: datetime | None = None) -> str | None:
