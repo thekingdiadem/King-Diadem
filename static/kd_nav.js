@@ -151,7 +151,7 @@
     '.kdn-sheet p,.kdn-sheet h2{background:none;border:0;padding:0;width:auto}',
     '.kdn-bar{position:sticky;top:0;z-index:900;display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;',
     'align-self:stretch;min-height:52px;margin:0;padding:6px max(12px,env(safe-area-inset-right)) 6px max(12px,env(safe-area-inset-left));',
-    'background:rgba(2,3,12,.92);border-bottom:1px solid var(--kdn-line)}',
+    'background:color-mix(in srgb,var(--kdn-bg) 92%,transparent);border-bottom:1px solid var(--kdn-line)}',
     // หน้าที่ body เป็น flex แนวนอน (เช่น กระเป๋าเครดิต) แถบจะกลายเป็นคอลัมน์ข้างๆ — ตรึงไว้บนสุดแทน แล้วเว้นที่ให้เนื้อหา
     '.kdn-bar.kdn-fixed{position:fixed;left:0;right:0;top:0}',
     '.kdn-float{position:fixed;z-index:50;display:flex;gap:6px;top:calc(10px + env(safe-area-inset-top))}',

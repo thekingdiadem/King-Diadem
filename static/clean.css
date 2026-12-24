@@ -10,7 +10,7 @@
    สีดิบเขียนได้เฉพาะในบล็อก :root ด้านล่างเท่านั้น กฎอื่นใช้ var(--…) */
 :root{
   --c-tint:#384b76;  /* ย้อมภาพฉาก: สีนี้ให้เฉดกับความสด ภาพให้ความสว่าง · พื้นมืดของภาพออกมาเป็นน้ำเงินเข้มใกล้ --c-bg */
-  --c-orb:#4a6296; --c-bg-fade:#0f172966;  /* แกนสว่างของวงหลังตัว K · ขอบที่จางออก */
+  --c-orb:#4a6296; --c-orb-mid:#3a5287; --c-orb-soft:#6a84bb; --c-orb-edge:#a9bbe2;  /* วงหลังตัว K (โหมดสว่าง): แกน → กลาง → ขอบอ่อน → ขอบจางเข้าหาพื้นหน้า */
   --c-bg:#0f1729; --c-surface:#151e33; --c-surface-2:#1b2641; --c-veil:#0f1729f2;
   --c-ink:#eef2fa; --c-ink-2:#c9d1e1; --c-ink-3:#a9b3c8;
   --c-line:#b4c6eb1c; --c-line-2:#b4c6eb33;
@@ -149,7 +149,7 @@ html[data-theme="day"] body[data-view="universe"] :is(.u-link,#u-mode,.u-legend,
 body[data-view="universe"][data-veil="0"] #veil{opacity:1!important;background:var(--c-bg)!important;mix-blend-mode:lighten}
 
 /* ── วงหลังตัว K ในโหมดสว่าง: เดิมเป็นดำทึบขอบเบลอเป็นคราบ (เงาเกาะแสงในภาพ ไม่กลม)
-   ตอนนี้เป็นน้ำเงินมีมิติ สว่างกลางแล้วเข้มออกขอบ และจางกลืนกับหน้าเป็นวงกลมจริง
+   ตอนนี้เป็นน้ำเงินทั้งวง เข้มตรงที่ตัว K กับวงแหวนอยู่ แล้วค่อยสว่างออกจนกลืนกับพื้นฟ้าอ่อนของหน้า ไม่มีดำ
    ปั้นด้วยตา ไม่ได้ล็อกค่าด้วยเทสต์ ปรับต่อได้ */
-html[data-ink="dark"] .crest img{background:radial-gradient(closest-side,var(--c-orb) 0,var(--c-tint) 24%,var(--c-surface-2) 56%,var(--c-bg) 86%,var(--c-bg-fade) 93%,transparent 100%)!important;filter:none!important}
+html[data-ink="dark"] .crest img{background:radial-gradient(closest-side,var(--c-orb) 0,var(--c-tint) 30%,var(--c-orb-mid) 64%,var(--c-orb-soft) 80%,var(--c-orb-edge) 91%,transparent 100%)!important;filter:none!important}
 
