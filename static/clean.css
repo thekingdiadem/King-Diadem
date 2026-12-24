@@ -27,7 +27,7 @@
 /* ── ค่ากลางที่ชิ้นเดิมทั้งแอปอ่านอยู่: ชี้มาที่ชุดสีนี้ (ธีมกลางคืน ซึ่งเป็นค่าเริ่มต้น)
    ธีมอื่นที่เลือกเอง (พาสเทล พิกเซล Y2K) คงสีของตัวเอง แต่ได้พื้นเรียบไม่มีแสงส้มเหมือนกัน ── */
 html:is(:not([data-theme]),[data-theme="night"]),
-html[data-theme="day"] body[data-view="universe"]{
+html[data-ink="dark"] body[data-view="universe"]{
   --bg:var(--c-bg); --paper:var(--c-bg);
   --ink:var(--c-ink); --ink-2:var(--c-ink-2); --ink-3:var(--c-ink-3);
   --line:var(--c-line); --line-2:var(--c-line-2);
@@ -139,10 +139,10 @@ html:is(:not([data-theme]),[data-theme="night"]) #veil{background:var(--c-bg)!im
 
 /* ── กระจกสองด้าน (24 ธ.ค.): หน้าจักรวาลเป็นอวกาศทั้งกลางวันและกลางคืน จึงใช้หน้าเดียวกัน
    เดิมกลางวันได้ปุ่มทองกับการ์ดดำ ส่วนกลางคืนได้ปุ่มฟ้าขาวกับการ์ดน้ำเงิน — ตอนนี้เหมือนกันทั้งสองด้าน */
-html[data-theme="day"] body[data-view="universe"] :is(#topbar){background:var(--c-bg)!important;box-shadow:0 1px 0 var(--c-line)}
-html[data-theme="day"] body[data-view="universe"] #tabbar{background:var(--c-surface)!important;box-shadow:0 0 0 1px var(--c-line),0 12px 30px -16px var(--c-shadow)!important}
-html[data-theme="day"] body[data-view="universe"] :is(#tabbar button.on .i,#u-mode button.on){background:var(--champ)!important;color:var(--c-on-accent)!important}
-html[data-theme="day"] body[data-view="universe"] :is(.u-link,#u-mode,.u-legend,.u-port){background:var(--c-surface)!important;box-shadow:0 0 0 1px var(--c-line)!important}
+html[data-ink="dark"] body[data-view="universe"] :is(#topbar){background:var(--c-bg)!important;box-shadow:0 1px 0 var(--c-line)}
+html[data-ink="dark"] body[data-view="universe"] #tabbar{background:var(--c-surface)!important;box-shadow:0 0 0 1px var(--c-line),0 12px 30px -16px var(--c-shadow)!important}
+html[data-ink="dark"] body[data-view="universe"] :is(#tabbar button.on .i,#u-mode button.on){background:var(--champ)!important;color:var(--c-on-accent)!important}
+html[data-ink="dark"] body[data-view="universe"] :is(.u-link,#u-mode,.u-legend,.u-port){background:var(--c-surface)!important;box-shadow:0 0 0 1px var(--c-line)!important}
 
 /* ── จักรวาล: ส่วนที่ดำสนิทของฟ้ายกขึ้นเป็นน้ำเงินพื้นเว็บ ดาวกับทางช้างเผือกยังสว่างเท่าเดิม (lighten)
    #veil ในหน้าจักรวาลไม่ได้ใช้บังอะไร (data-veil="0") จึงใช้เป็นชั้นยกพื้นได้ */
@@ -152,4 +152,21 @@ body[data-view="universe"][data-veil="0"] #veil{opacity:1!important;background:v
    ตอนนี้เป็นน้ำเงินทั้งวง เข้มตรงที่ตัว K กับวงแหวนอยู่ แล้วค่อยสว่างออกจนกลืนกับพื้นฟ้าอ่อนของหน้า ไม่มีดำ
    ปั้นด้วยตา ไม่ได้ล็อกค่าด้วยเทสต์ ปรับต่อได้ */
 html[data-ink="dark"] .crest img{background:radial-gradient(closest-side,var(--c-orb) 0,var(--c-tint) 30%,var(--c-orb-mid) 64%,var(--c-orb-soft) 80%,var(--c-orb-edge) 91%,transparent 100%)!important;filter:none!important}
+
+/* ── แถบข้างบนคอม โหมดสว่าง (24 ธ.ค.): ชื่อแบรนด์ ปุ่มแชทใหม่ และหน้าที่เลือกอยู่ เคยเป็นสีอ่อนบนพื้นขาว อ่านไม่ออก
+   ตอนนี้เป็นหมึกน้ำเงินเข้ม · แชทที่เปิดอยู่ใช้พื้นฟ้าจางกับขีดน้ำเงิน แทนแสงส้ม
+   หน้าจักรวาล (อวกาศทั้งสองโหมด) แถบข้างเป็นน้ำเงินแบบกลางคืน */
+html[data-ink="dark"] body:not([data-view="universe"]) #sidebar .brand b{background:none!important;-webkit-text-fill-color:currentColor;color:var(--l-ink)!important;animation:none}
+html[data-ink="dark"] body:not([data-view="universe"]) #new-chat{color:var(--l-accent)!important;border-color:var(--l-line-2)!important}
+html[data-ink="dark"] body:not([data-view="universe"]) #new-chat:hover{color:var(--l-ink)!important;border-color:var(--l-accent)!important;background:var(--l-surface-2)!important}
+html[data-ink="dark"] body:not([data-view="universe"]) .nav button{color:var(--l-ink-2)}
+html[data-ink="dark"] body:not([data-view="universe"]) .nav button.on{color:var(--l-ink)!important;background:var(--l-surface-2)!important}
+html[data-ink="dark"] body:not([data-view="universe"]) .nav button:not(.on) i{color:var(--l-accent)}
+html[data-ink="dark"] body:not([data-view="universe"]) .sess.on{background:var(--l-surface-2)!important}
+html[data-ink="dark"] body:not([data-view="universe"]) .sess.on::before{background:var(--l-accent)!important;box-shadow:none!important}
+html[data-ink="dark"] body:not([data-view="universe"]) .sess button.t{color:var(--l-ink-2)} html[data-ink="dark"] body:not([data-view="universe"]) .sess.on button.t{color:var(--l-ink)}
+html[data-ink="dark"] body:not([data-view="universe"]) #sidebar :is(.acc-link,.up-card .uc-t){color:var(--l-accent)}
+html[data-ink="dark"] body[data-view="universe"] #sidebar{background:var(--c-bg)!important;box-shadow:1px 0 0 var(--c-line)!important}
+html[data-ink="dark"] body[data-view="universe"] #sidebar :is(.brand b,.nav button,.sess button.t,.acc-link,#new-chat,.btn){color:var(--c-ink-2)}
+html[data-ink="dark"] body[data-view="universe"] #sidebar .nav button.on{color:var(--c-ink)!important}
 
