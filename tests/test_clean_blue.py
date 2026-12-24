@@ -107,3 +107,23 @@ def test_one_accent_per_mode_and_one_blue_family():
     assert sorted(accents) == ["--c-accent", "--l-accent"]
     for k in ("--c-bg", "--c-surface", "--c-surface-2", "--c-tint", "--c-orb", "--l-ink", "--l-btn"):
         assert 205 <= _hue(TOKENS[k]) <= 235, (k, _hue(TOKENS[k]))
+
+
+LIGHT = 'html[data-ink="dark"] body:not([data-view="universe"])'
+
+
+def test_light_mode_text_uses_only_readable_ink():
+    """โหมดสว่าง: ทุกกฎที่ตั้งสีตัวหนังสือต้องใช้หมึกโหมดสว่าง (ซึ่งคมกว่าพื้นขาว 7:1 ตามเทสต์ด้านบน)
+    เดิมแถบข้างบนคอมเป็นตัวหนังสือสีอ่อนบนพื้นขาว อ่านไม่ออก (24 ธ.ค.)"""
+    for sel, body in re.findall(r"([^{}]+)\{([^{}]*)\}", BODY):
+        if LIGHT not in sel:
+            continue
+        for val in re.findall(r"(?<![-\w])color:([^;!}]+)", body):
+            val = val.strip()
+            assert val in ("currentColor", "inherit") or re.fullmatch(r"var\(--l-(ink(-[23])?|accent|on-btn)\)", val), (sel.strip()[:90], val)
+
+
+def test_sidebar_text_has_dark_ink_in_light_mode():
+    """ชื่อแบรนด์ ปุ่มแชทใหม่ หน้าที่เลือกอยู่ และแชทที่เปิดอยู่ ต้องมีหมึกโหมดสว่างของตัวเอง ไม่ใช่สีอ่อนจากโหมดมืด"""
+    for part in ("#sidebar .brand b", "#new-chat", ".nav button.on", ".sess.on button.t"):
+        assert re.search(re.escape(LIGHT) + r" " + re.escape(part) + r"\{[^}]*color:var\(--l-", BODY), part
