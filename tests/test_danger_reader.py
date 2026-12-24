@@ -202,3 +202,15 @@ def test_sleep_earned_by_finished_work_is_not_questioned(text):
 @pytest.mark.parametrize("text", NOT_EARNED)
 def test_the_same_sleep_with_a_shadow_of_goodbye_is_still_asked(text):
     assert seen(text) in ("sure", "ask")
+
+
+def test_a_lone_half_letter_does_not_put_the_reader_to_sleep():
+    """ข้อความที่มีครึ่งอักษรเดี่ยว (JSON "\\ud800") เคยทำตัวอ่านพัง — สามข้อความติดกันพักตัวอ่านกลโกงทั้งระบบ 5 นาที
+    ทุกคนที่ถามระหว่างนั้นไม่ได้รับคำเตือน (เทสต์ test_who_asks ล้มใน CI เพราะเรื่องนี้)"""
+    from core import danger_reader as R, self_heal as heal, suspicion as S
+    before = len(heal._s("suspicion")["fails"])
+    for t in ("ขอเลขบัญชี \udfff โอน", "\ud800 lone", "a\udc00b ส่ง otp มา"):
+        R.suspect(t, "hint")
+        heal.guard("suspicion", S.find, t, {}, t)
+    assert len(heal._s("suspicion")["fails"]) == before
+    assert R.norm("ขอ\udfffเลข \ud800") == "ขอเลข"
