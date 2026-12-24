@@ -4608,6 +4608,13 @@ def compose(text: str, *args, **kw) -> str:
             if (kw.get("voice_mode") or (args[1] if len(args) > 1 else "")) == "vega":
                 bio = bio.replace("— LYLA ◈", "— VEGA ◆")
             return bio
+    # ถามเวลา วันที่ อีกกี่วัน (core/now.py): ตอบจากนาฬิกาตามเครื่องผู้ใช้
+    if text:
+        from core import now as _now
+        _vg = (kw.get("voice_mode") or (args[1] if len(args) > 1 else "")) == "vega"
+        nr = _heal.guard("now", _now.reply, text, _vg, kw.get("footer", True))
+        if nr:
+            return nr
     # คำนวณจริง (core/calc.py): "12*7+5 เท่าไร" "150 ปอนด์เป็นกี่กิโล" "สูง 170 หนัก 80 BMI" → ตัวเลขพร้อมวิธีคิด
     if text:
         from core import calc as _calc

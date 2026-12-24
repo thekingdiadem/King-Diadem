@@ -52,6 +52,9 @@ def find(text, a: dict | None, original=None) -> dict | None:
     a = a or {}
     if not isinstance(text, str) or second_eye.certain(a):
         return None
+    from core import now
+    if now.asks(text):                       # "ตอนนี้กี่โมงแล้ว" — เคยได้คำถามเรื่องอยากตายแทนเวลา
+        return None
     figure = word_sense.figurative(original if isinstance(original, str) else text)
     if figure and (R.suspect(text, "ask") or {}).get("kind") != "scam":      # "ขอซื้อเฟซเก่า เอาไปยิงแอด" — สำนวน "ยิงแอด" ไม่ได้ตอบว่าใครขออะไร
         return None

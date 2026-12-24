@@ -98,6 +98,8 @@
 | เติมบรรทัดเบอร์ช่วยเหลือเมื่อ AI ลืม | `core/kernel_voice.py` → `ensure_safety_line` | |
 | ทางสายกลาง (ไม่เชียร์/ไม่ห้ามเกิน) | `core/middle_path.py` | |
 | คำถาม "ทำดีไหม": ชี้ขาด · ดี · เสีย · คนมักมองข้าม · ตัดคำอวยเปิดหัวและเติมด้านที่ AI ไม่ได้พูด ไม่ว่าโมเดลไหน | `core/two_sides.py` (กฎ) + `core/two_sides_cards.py` (ข้อความรายเรื่อง ไทย/อังกฤษ) ← `_compose` ใน `core/kernel_voice.py` และ `app.py` | `tests/test_two_sides.py` · ไม่แตะวิกฤต การแพทย์ ถูกทำร้าย กลโกง · ผลรายวันนับเป็น `ts:*` |
+| วันและเวลาจริงของผู้ใช้: ตอบ "กี่โมง" "วันนี้วันอะไร" "อีกกี่วัน" จากนาฬิกา และบอก AI ให้เทียบกำหนดวันกับวันนี้ (หน้าเว็บส่ง `tz` = นาทีจาก UTC ไม่บันทึก) | `core/now.py` ← `app.py`, `compose` ใน `core/kernel_voice.py`, `static/app.js` | `tests/test_now.py` |
+| วิธีมองของเจ้าของโปรเจกต์ (มอง · ตรวจ · ชั่ง · เก็บ) เป็นคำใบ้ให้ AI ไม่ใช้กับเรื่องด่วน | `core/glance.py` ← `app.py` | `tests/test_now.py` |
 | คำถาม "ทำดีไหม" ที่ไม่มีการ์ดของเรื่องนั้น: อ่านว่าถามเรื่องอะไร จับรูปแบบของทางเลือก (จำนำ ขาย เซ็น เลื่อน ให้ยืม A หรือ B) · ไม่แน่ใจใช้แบบกลาง | `core/decision_shape.py` (กฎ) + `core/decision_shape_text.py` (ข้อความ ไทย/อังกฤษ) ← `core/two_sides.py` | `tests/test_decision_shape.py`, `tests/test_not_yet_first.py` |
 | ใช้สิ่งที่ผู้ใช้บอกเองในคำถามตัดสินใจ: คิดตัวเลขต่อหนึ่งขั้น กำหนดเวลา คนที่ไม่เห็นด้วย · ข้อเท็จจริงขัดกับคำถาม · หลายคำถามในข้อความเดียว | `core/decision_facts.py` | `tests/test_decision_shape.py` |
 | AI รับปากว่าจะโทร ทัก หรือไปหาใครแทน (ทำไม่ได้จริง) → ตัดเฉพาะประโยคนั้น | `core/false_promise.py` ← `app.py` หลัง AI ตอบ | `tests/test_false_promise.py` |
