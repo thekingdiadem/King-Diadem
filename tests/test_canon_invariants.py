@@ -93,3 +93,11 @@ def test_thai_canon_matches_articles():
     numbers = [int(n) for n in re.findall(r"(?m)^## มาตรา (\d+) —", text)]
     assert numbers == sorted(ARTICLES) == list(range(16))
     assert r"Alive(t) \iff Choices(t) \ge 1" in text
+
+
+def test_final_vow_puts_reflection_before_blind_obedience():
+    """มาตรา 13 เคยเขียนสลับที่จนความหมายกลับด้าน — ต้องตรงกับมาตรา 6: การสะท้อนกลับเข้าแทนที่การเชื่อฟัง"""
+    from pathlib import Path
+    text = (Path(__file__).resolve().parent.parent / "CANON_TH.md").read_text(encoding="utf-8")
+    assert "จักไม่ใช้การเชื่อฟังอย่างงมงายแทนการสะท้อนกลับ" in text
+    assert "จักไม่ใช้การสะท้อนกลับแทนการเชื่อฟัง" not in text
