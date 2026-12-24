@@ -52,7 +52,10 @@ def test_crest_is_symmetric_jewellery_not_cartoon():
 
 
 def test_wordmark_is_optically_centred():
-    assert PAGE.count('<span class="crest-word" data-i18n-skip>KING DIADEM</span>') == 1
+    # หน้าเครื่องมือหนึ่ง หน้าระบบหนึ่ง (หน้าระบบใช้เฉพาะกลางวัน เพราะกลางคืนฉากเขียนชื่อเอง)
+    assert PAGE.count('<span class="crest-word" data-i18n-skip>KING DIADEM</span>') == 2
+    scenes = (Path(__file__).resolve().parent.parent / "static/scenes/scenes.css").read_text(encoding="utf-8")
+    assert "html:not([data-ink]) .sys-word{display:none}" in scenes
     assert "letter-spacing:.56em;padding-left:.56em" in PAGE    # ชดเชยช่องไฟหลังตัวสุดท้าย คำจึงอยู่กึ่งกลางพอดี
 
 

@@ -69,6 +69,10 @@ html:not([data-ink]) #view-tools .crest img{filter:drop-shadow(0 0 10px #efba648
 /* เว้นที่ใต้ตรามงกุฎให้ชื่อ KING D IADEM แล้วข้อความหน้าระบบลอยอยู่บนผิวน้ำ */
 html:not([data-ink]) #view-system .sys-hero{padding-top:44px}
 html:not([data-ink]) #view-system .crest-186::before,html:not([data-ink]) #view-system .crest-186::after{display:none}
+/* ชื่อใต้ตราหน้าระบบ: กลางคืนฉากเขียนชื่อเอง (.sc-dword) · กลางวันไม่มีฉาก เดิมจึงเหลือช่องว่าง
+   ใช้ชื่อแบบเดียวกับหน้าเครื่องมือ ให้สองโหมดเป็นกระจกกัน (24 ธ.ค.) */
+.sys-word{margin:-8px 0 18px;text-align:center}
+html:not([data-ink]) .sys-word{display:none}
 /* จอกว้าง (คอม) ฉากกว้างกว่ากลางจอ: ให้ขอบซ้ายขวาค่อยๆ จางหายเข้ากับพื้น */
 @media (min-width:600px){
   .scene-k .sc-bg{-webkit-mask-image:radial-gradient(50% 62% at 50% 32%,#000 62%,transparent);mask-image:radial-gradient(50% 62% at 50% 32%,#000 62%,transparent)}
