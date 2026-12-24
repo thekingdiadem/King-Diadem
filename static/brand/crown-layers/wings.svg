@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="KING DIADEM">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff8e2"/><stop offset=".4" stop-color="#ffcf80"/><stop offset="1" stop-color="#d9791f"/>
+    </linearGradient>
+    <linearGradient id="silver" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f6f9ff"/><stop offset=".5" stop-color="#a9c3f2"/><stop offset="1" stop-color="#3f5fb8"/>
+    </linearGradient>
+    <linearGradient id="coreL" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f1f9ff"/><stop offset=".5" stop-color="#7cc4ff"/><stop offset="1" stop-color="#2a63e0"/>
+    </linearGradient>
+    <linearGradient id="coreR" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#b9dcff"/><stop offset=".5" stop-color="#3f8fe8"/><stop offset="1" stop-color="#143a9e"/>
+    </linearGradient>
+    <linearGradient id="halo" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#3f9bff"/><stop offset=".5" stop-color="#dfe9ff"/><stop offset="1" stop-color="#ffb04a"/>
+    </linearGradient>
+    <linearGradient id="orbit" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#58aaff" stop-opacity=".45"/><stop offset=".45" stop-color="#ffe0a0"/>
+      <stop offset="1" stop-color="#ff8a2a" stop-opacity=".55"/>
+    </linearGradient>
+    <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9fd2ff" stop-opacity="0"/><stop offset=".3" stop-color="#cfe9ff" stop-opacity=".9"/>
+      <stop offset=".52" stop-color="#ffffff"/><stop offset=".8" stop-color="#ffe2b0" stop-opacity=".85"/>
+      <stop offset="1" stop-color="#ffb04a" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="flare">
+      <stop offset="0" stop-color="#ffffff"/><stop offset=".25" stop-color="#d7ecff" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#5aa8ff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="drop">
+      <stop offset="0" stop-color="#ffffff"/><stop offset=".3" stop-color="#ffe9c4" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#ff9a3a" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="4" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <!-- รูปทรงครึ่งขวา (ครึ่งซ้ายคือภาพสะท้อน) — ไม่กำหนดสีที่นี่ ให้ชั้นที่เรียกใช้เป็นคนกำหนด -->
+    <path id="wing" d="M262 378 C336 362 414 318 466 196 C468 284 424 344 344 372 C318 382 290 386 266 384 Z"/>
+    <path id="barb" d="M362 334 L418 248 L392 342 Z"/>
+    <path id="arm" d="M258 374 C292 336 300 268 290 214 C286 188 298 164 326 146 C312 176 314 208 320 246 C330 308 302 352 266 380 Z"/>
+    <path id="gem" d="M256 118 L284 252 L256 356 L228 252 Z"/>
+    <g id="half-key"><use href="#wing"/><use href="#barb"/><use href="#arm"/></g>
+    <g id="half">
+      <use href="#wing" fill="url(#silver)" stroke="#f4f8ff" stroke-width="1.6"/>
+      <use href="#barb" fill="url(#silver)" stroke="#f4f8ff" stroke-width="1.4"/>
+      <path d="M286 372 C352 356 420 312 458 226" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" opacity=".7"/>
+      <use href="#arm" fill="url(#gold)" stroke="#fff5d6" stroke-width="1.6"/>
+      <path d="M272 366 C300 330 308 270 300 218 C297 196 304 176 318 160" fill="none" stroke="#fffdf2" stroke-width="1.8" stroke-linecap="round" opacity=".75"/>
+    </g>
+  </defs>
+<g fill="#0a1030" stroke="#0a1030" stroke-width="9" stroke-linejoin="round"><use href="#wing"/><use href="#barb"/><use href="#wing" transform="translate(512 0) scale(-1 1)"/><use href="#barb" transform="translate(512 0) scale(-1 1)"/></g>
+<g id="w1"><use href="#wing" fill="url(#silver)" stroke="#f4f8ff" stroke-width="1.6"/><use href="#barb" fill="url(#silver)" stroke="#f4f8ff" stroke-width="1.4"/><path d="M286 372 C352 356 420 312 458 226" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" opacity=".7"/></g>
+<use href="#w1" transform="translate(512 0) scale(-1 1)"/>
+</svg>

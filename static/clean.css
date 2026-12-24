@@ -184,3 +184,25 @@ html[data-ink="dark"] body:not([data-view="universe"]) :is(#send,.btn.primary){b
 /* แพ็กที่เลือก: ส้มเรืองไม่มีหน้าที่ในชุดสีนี้ ใช้สีเน้นของที่เลือกแทน ไม่มีแสงเรือง */
 .radio-row label:has(input:checked){border-color:var(--c-accent)!important;background:var(--c-accent-soft)!important;box-shadow:none!important}
 html[data-ink="dark"] body:not([data-view="universe"]) .radio-row label:has(input:checked){border-color:var(--l-accent)!important;background:var(--l-surface-2)!important}
+
+/* ── มงกุฎหน้าระบบมีมิติ (พี่คิง 24 ธ.ค.: "เอาแบบเดิมๆ แต่ขยับนิดหน่อยมีมิติ ไม่ต้องมีเอฟเฟคเงาเวาวับ") ──
+   ไม่มีแสงวิ่ง ไม่มีเงาหรือแสงเรืองเพิ่ม · มงกุฎตัดเป็นชั้นจากโค้ดต้นฉบับ (static/brand/crown-layers/)
+   วงแหวนหลัง · ลำแสง · ปีก · แกนกลางกับกลีบทอง · วงโคจรหน้า แต่ละชั้นเลื่อนซ้ายขวาไม่เท่ากัน
+   ชั้นใกล้เลื่อนมาก ชั้นไกลเลื่อนสวนทางเล็กน้อย จึงเห็นลึกเหมือนมองของจริงที่เอียงช้าๆ
+   ตอนลดการเคลื่อนไหวหรือโหมดสงบ ใช้ภาพมงกุฎต้นฉบับชิ้นเดียวเหมือนเดิม */
+#view-system .crest-186 .crown-3d{grid-area:1/1;display:grid;place-items:center;position:relative;z-index:1;animation:crown-float 8s ease-in-out infinite alternate;will-change:transform}
+#view-system .crest-186 .crown-3d img{grid-area:1/1;width:132px;height:132px;animation:crown-sway 11s ease-in-out infinite alternate!important;will-change:transform}
+@media (min-width:380px){ #view-system .crest-186 .crown-3d img{width:168px;height:168px} }
+#view-system .crest-186>img{grid-area:1/1;visibility:hidden}
+#view-system .crest-186 .cl-back{--sx:1.8px;--sy:.3px}
+#view-system .crest-186 .cl-beam{--sx:-2.1px;--sy:0}
+#view-system .crest-186 .cl-wings{--sx:-1.3px;--sy:-.2px}
+#view-system .crest-186 .cl-centre{--sx:-2.7px;--sy:-.4px}
+#view-system .crest-186 .cl-front{--sx:-4.6px;--sy:-.8px}
+#view-system .crest-186 .cl-tip{--sx:-2.7px;--sy:-.4px}
+@keyframes crown-sway{from{transform:translate(var(--sx),var(--sy))}to{transform:translate(calc(var(--sx) * -1),calc(var(--sy) * -1))}}
+@keyframes crown-float{from{transform:translateY(1.5px)}to{transform:translateY(-2px)}}
+html.kd-calm #view-system .crest-186 .crown-3d{display:none}
+html.kd-calm #view-system .crest-186>img{visibility:visible}
+@media (prefers-reduced-motion:reduce){ #view-system .crest-186 .crown-3d{display:none} #view-system .crest-186>img{visibility:visible} }
+#sim-orbit .st.on circle{filter:none!important}                            /* แสงเรืองรอบลูกแก้ว A B C (พี่คิงเลือก 24 ธ.ค.) */

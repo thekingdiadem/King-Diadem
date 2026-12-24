@@ -69,6 +69,10 @@ html:not([data-ink]) #view-tools .crest img{filter:drop-shadow(0 0 10px #efba648
 /* เว้นที่ใต้ตรามงกุฎให้ชื่อ KING D IADEM แล้วข้อความหน้าระบบลอยอยู่บนผิวน้ำ */
 html:not([data-ink]) #view-system .sys-hero{padding-top:44px}
 html:not([data-ink]) #view-system .crest-186::before,html:not([data-ink]) #view-system .crest-186::after{display:none}
+/* ชื่อใต้ตราหน้าระบบ: กลางคืนฉากเขียนชื่อเอง (.sc-dword) · กลางวันไม่มีฉาก เดิมจึงเหลือช่องว่าง
+   ใช้ชื่อแบบเดียวกับหน้าเครื่องมือ ให้สองโหมดเป็นกระจกกัน (24 ธ.ค.) */
+.sys-word{margin:-8px 0 18px;text-align:center}
+html:not([data-ink]) .sys-word{display:none}
 /* จอกว้าง (คอม) ฉากกว้างกว่ากลางจอ: ให้ขอบซ้ายขวาค่อยๆ จางหายเข้ากับพื้น */
 @media (min-width:600px){
   .scene-k .sc-bg{-webkit-mask-image:radial-gradient(50% 62% at 50% 32%,#000 62%,transparent);mask-image:radial-gradient(50% 62% at 50% 32%,#000 62%,transparent)}
@@ -105,3 +109,11 @@ html.kd-calm .sc-fall,html.kd-calm .sc-trav,html.kd-lite .sc-fall,html.kd-lite .
    ตัวหนังสือฝังในภาพ จึงวางเป็นการ์ดภาพเต็มใบ ไม่ใช้เป็นพื้นหลัง · โหลดเมื่อเปิดหน้าระบบเท่านั้น (loading=lazy) */
 .sys-poster{margin:6px auto 18px;max-width:640px;border-radius:22px;overflow:hidden;border:1px solid #ffffff1f;box-shadow:0 18px 44px #05081a80,0 0 0 1px #efba6414 inset;background:#0a0c1a}
 .sys-poster img{display:block;width:100%;height:auto;aspect-ratio:1/1}
+
+/* ── ฉากนิ่งลง ให้มงกุฎเป็นสิ่งเดียวที่มีชีวิต (พี่คิง 24 ธ.ค.: "ให้ขยับน้อยลง" แต่ "อยากให้มงกุฎไม่อยู่นิ่ง ... แบบมีมิติ")
+   เหลือ: ดาวลอยช้า · แสงบนน้ำ · ฟ้ารอบมงกุฎหายใจช้าและแสงวงแหวนรอบมงกุฎ (ชั้นหลังที่ให้มิติกับมงกุฎ)
+   หยุด: หยดน้ำ แสงวาบ วงคลื่น น้ำบิด หมอก ลูกไฟวิ่ง และวงเรืองในฉาก K */
+.scene-k .sc-bg,.scene-k .sc-lit,.scene-k .sc-glow,.sc-mist,.scene-s .sc-water,.scene-s .sc-streak,
+.sc-flare,.sc-pillar,.sc-spark,.sc-ring,.sc-fall,.scene-s .sc-dword b::after{animation:none!important}
+.sc-trav,.sc-fall,.sc-pillar,.sc-spark,.sc-ring{display:none!important}
+.scene-k .sc-bg{transform:scale(1.08)}
