@@ -133,7 +133,7 @@
     SWEEP.map(function (p) { return '<path fill="' + p[0] + '" d="' + p[1] + '"/>'; }).join('') + '</svg>') + '") calc(100vw - 222px) 0/220px 440px no-repeat';   // จอแคบเลื่อนลายออกขวา (ดู @media ท้าย CSS) เส้นทองจะได้ไม่พาดตัวหนังสือ
 
   var CSS = [
-    '.kdn,.kdn-sheet{--kdn-bg:#02030c;--kdn-ink:#f1ede4;--kdn-ink2:#c9c4ba;--kdn-gold:#d4b45e;--kdn-gold-hi:#e8cc7a;',
+    '.kdn,.kdn-sheet{--kdn-bg:#0f1729;--kdn-ink:#f1ede4;--kdn-ink2:#c9c4ba;--kdn-gold:#d4b45e;--kdn-gold-hi:#e8cc7a;',
     '--kdn-line:rgba(140,190,255,.20);--kdn-bad:#ff8aa0;font-family:"Noto Sans Thai Looped",system-ui,-apple-system,"Segoe UI",sans-serif;',
     'box-sizing:border-box;-webkit-tap-highlight-color:transparent}',
     // พื้นเมนู = ครามเข้มแบบผ้าย้อมคราม ลายเส้นสีงากับ 5 สีเด่นจะได้ลอยขึ้นมาชัด (แถบบนยังสีเดิม)
