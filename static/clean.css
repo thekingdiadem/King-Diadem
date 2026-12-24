@@ -1,0 +1,172 @@
+/* ══ CLEAN BLUE · ชุดสีสุดท้ายของทั้งแอป (23 ธ.ค. 2569) ══════════════════════════════════
+   พี่คิง: "สีแย่ลงมาก ทุกหน้าเลย แสบตามาก ไม่คลีนตาเหมือนคลาวด์ อยากได้ฟ้าน้ำเงินโทนมืดที่คลีนมากราวกับขาว
+   ทุกหน้าจริงๆ ตั้งแต่หน้าแรก"
+   ไฟล์นี้โหลดหลัง app.css และ scenes.css จึงเป็นคำสุดท้ายเรื่องสี · กติกา:
+     · พื้นเรียบ ไม่ไล่สีข้ามเฉด ไม่มีแสงส้มคลุมจอ ไม่มีขอบทองรอบการ์ด
+     · สีพื้นมีแค่ 3 ระดับ: พื้นหน้า (bg) · การ์ด (surface) · ช่องกรอก/ปุ่มรอง (surface-2)
+     · สีเน้นมีสีเดียว: ฟ้าอ่อน (accent) ใช้กับลิงก์ ของที่เลือก ปุ่มหลัก
+       ทองเหลือไว้แค่ชื่อแบรนด์ ตรามงกุฎ และโปสเตอร์ (ไม่ใช้กับปุ่มหรือกรอบ)
+     · ตัวหนังสือทุกระดับคมกว่าพื้นอย่างน้อย 7:1 (WCAG AAA) ทั้งพื้นมืดและพื้นสว่าง — tests/test_clean_blue.py ตรวจ
+   สีดิบเขียนได้เฉพาะในบล็อก :root ด้านล่างเท่านั้น กฎอื่นใช้ var(--…) */
+:root{
+  --c-tint:#384b76;  /* ย้อมภาพฉาก: สีนี้ให้เฉดกับความสด ภาพให้ความสว่าง · พื้นมืดของภาพออกมาเป็นน้ำเงินเข้มใกล้ --c-bg */
+  --c-orb:#4a6296; --c-orb-mid:#3a5287; --c-orb-soft:#6a84bb; --c-orb-edge:#a9bbe2;  /* วงหลังตัว K (โหมดสว่าง): แกน → กลาง → ขอบอ่อน → ขอบจางเข้าหาพื้นหน้า */
+  --c-bg:#0f1729; --c-surface:#151e33; --c-surface-2:#1b2641; --c-veil:#0f1729f2;
+  --c-ink:#eef2fa; --c-ink-2:#c9d1e1; --c-ink-3:#a9b3c8;
+  --c-line:#b4c6eb1c; --c-line-2:#b4c6eb33;
+  --c-accent:#a9c4ff; --c-accent-soft:#a9c4ff1f; --c-on-accent:#0f1729;
+  --c-btn:#e4ebfa; --c-btn-2:#d3def5;
+  --c-gold:#e6cd93; --c-ok:#a3d6b8; --c-bad:#f4aab8;
+  --c-shadow:#04081466;
+  /* พื้นสว่าง (กลางวัน ลาเต้ สีที่เลือกเอง): การ์ดขาว หมึกน้ำเงินเข้ม */
+  --l-surface:#ffffff; --l-surface-2:#f1f4fa; --l-ink:#141c2e; --l-ink-2:#2a3550; --l-ink-3:#3d4966;
+  --l-line:#1a2a4a1a; --l-line-2:#1a2a4a2e; --l-accent:#22427a; --l-btn:#1c2c4f; --l-on-btn:#ffffff;
+  --l-shadow:#1a2a4a1f;
+}
+
+/* ── ค่ากลางที่ชิ้นเดิมทั้งแอปอ่านอยู่: ชี้มาที่ชุดสีนี้ (ธีมกลางคืน ซึ่งเป็นค่าเริ่มต้น)
+   ธีมอื่นที่เลือกเอง (พาสเทล พิกเซล Y2K) คงสีของตัวเอง แต่ได้พื้นเรียบไม่มีแสงส้มเหมือนกัน ── */
+html:is(:not([data-theme]),[data-theme="night"]),
+html[data-ink="dark"] body[data-view="universe"]{
+  --bg:var(--c-bg); --paper:var(--c-bg);
+  --ink:var(--c-ink); --ink-2:var(--c-ink-2); --ink-3:var(--c-ink-3);
+  --line:var(--c-line); --line-2:var(--c-line-2);
+  --glass:var(--c-veil); --pane:var(--c-surface); --rim:linear-gradient(var(--c-line),var(--c-line));
+  --blue:var(--c-accent); --blue-hi:var(--c-accent); --sky:var(--c-accent); --sky-hi:var(--c-accent); --focus:var(--c-accent);
+  --gold:var(--c-gold); --gold-hi:var(--c-gold); --lyla:var(--c-gold); --vega:var(--c-accent); --info:var(--c-accent);
+  --ok:var(--c-ok); --bad:var(--c-bad); --warn:var(--c-gold); --crisis:var(--c-bad);
+  --champ:linear-gradient(var(--c-btn),var(--c-btn-2)); --silver:var(--champ);
+  --warm:var(--champ); --cool:var(--champ); --dusk:var(--champ); --pastel:var(--champ); --arc:var(--champ);
+  --lift:0 10px 28px -18px var(--c-shadow);
+}
+html:is(:not([data-theme]),[data-theme="night"]) body{background:var(--c-bg);color:var(--c-ink)}
+
+/* ── พื้นเรียบ: เอาแสงส้มคลุมจอ (แสงสนธยา) และขอบมืดรอบจอออกทุกธีม ── */
+html::before,html.opening::before,html.kd-lite::before{background:none!important}
+body::before{background:none!important}
+
+/* ── แถบบน แถบแท็บ ช่องพิมพ์: พื้นเดียวกับหน้า ไม่ไล่สี ── */
+html:is(:not([data-theme]),[data-theme="night"]) #topbar{background:var(--c-bg)!important;box-shadow:0 1px 0 var(--c-line)}
+html:is(:not([data-theme]),[data-theme="night"]) #composer{background:linear-gradient(0deg,var(--c-bg) 70%,transparent)!important}
+html:is(:not([data-theme]),[data-theme="night"]) #tabbar{background:var(--c-surface)!important;box-shadow:0 0 0 1px var(--c-line),0 12px 30px -16px var(--c-shadow)!important}
+#tabbar::before{background:none!important}
+html:is(:not([data-theme]),[data-theme="night"]) .inrow{background:var(--c-surface)!important;box-shadow:inset 0 0 0 1px var(--c-line-2)!important}
+.inrow::before,.inrow::after{background:none!important;opacity:0!important}
+#tabbar button.on .i,.nav button.on i{box-shadow:none!important}
+
+/* ── การ์ดทุกแบบ: พื้นการ์ดเรียบ ขอบบาง ── */
+html:is(:not([data-theme]),[data-theme="night"]) :is(.card,.glass,.gauge,.eqd,.u-port,.st-more,.qk,.crisis-card,.help-card,.companion,.dz){
+  background:var(--c-surface)!important;box-shadow:inset 0 0 0 1px var(--c-line)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+:is(.card,.glass,.u-link,.u-legend)::before{background:none!important}
+.card-h::before{background:var(--c-accent)!important;box-shadow:none!important}
+.card-h::after{background:var(--c-line)!important}
+.card-h h2{background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;color:var(--ink)!important;filter:none!important}
+.eq-deck::before{background:var(--c-line)!important}
+.eqd::before{background:var(--c-accent)!important}
+
+/* ── ปุ่มหลัก: ฟ้าขาวนุ่ม ตัวน้ำเงินเข้ม ไม่มีประกายวิ่ง ── */
+html:is(:not([data-theme]),[data-theme="night"]) :is(.btn.primary,#send){background:var(--champ)!important;color:var(--c-on-accent)!important;box-shadow:none!important}
+.btn.primary::after{display:none!important}
+html:is(:not([data-theme]),[data-theme="night"]) :is(#tabbar button.on .i,.nav button.on i,.seg button.on,#u-mode button.on){color:var(--c-on-accent)!important}
+html:is(:not([data-theme]),[data-theme="night"]) .st-hi span{background:var(--c-accent-soft)!important;color:var(--c-accent)!important}
+html:is(:not([data-theme]),[data-theme="night"]) .st-chip,html:is(:not([data-theme]),[data-theme="night"]) .st-chip:nth-child(n){background:var(--c-surface)!important;border-color:var(--c-line-2)!important;color:var(--c-ink)!important;box-shadow:none!important}
+a{color:var(--c-accent)}
+
+/* ── ตัวเลขวงแหวนหน้าระบบ: สีเดียว ── */
+html:is(:not([data-theme]),[data-theme="night"]) .gauge .val,html:is(:not([data-theme]),[data-theme="night"]) .gauge.hot .val{stroke:var(--c-accent)!important;filter:none!important}
+.gauge.ok .val{filter:none!important}
+html:is(:not([data-theme]),[data-theme="night"]) .gauge b{color:var(--c-ink)!important;background:none!important;-webkit-text-fill-color:currentColor}
+
+/* ── ฉากภาพบนหน้าเครื่องมือและหน้าระบบ: ลดสีจัดลงให้เข้ากับพื้น (ภาพเดิม แค่นุ่มลง) ── */
+.scene .sc-img{filter:saturate(.32) brightness(.62) contrast(1.04);mix-blend-mode:lighten}
+.scene :is(.sc-flare,.sc-streak,.sc-glow,.sc-mist,.sc-pillar,.sc-spark){filter:saturate(.25);opacity:.55}
+.scene .sc-base{background:var(--c-bg)!important}
+/* ภาพบนสุดหน้าเครื่องมือกับหน้าระบบ ย้อมเป็นน้ำเงินเข้ม (พี่คิง 24 ธ.ค.: "ย้อมเป็นน้ำเงินเลย")
+   ภาพเป็นขาวดำก่อน แล้วชั้นบนสุดใส่เฉดน้ำเงินแบบ color · พื้นหลังของชั้นภาพเป็นสีพื้นเว็บ ส่วนที่ดำในภาพจึงกลืนกับหน้า */
+html:is(:not([data-theme]),[data-theme="night"],[data-theme="day"]) .scene :is(.sc-img,.sc-lit){filter:grayscale(1) brightness(.36) contrast(1.1)}
+html:is(:not([data-theme]),[data-theme="night"],[data-theme="day"]) .scene :is(.sc-flare,.sc-streak,.sc-glow,.sc-mist,.sc-pillar,.sc-spark){filter:grayscale(1);opacity:.35}
+html:is(:not([data-theme]),[data-theme="night"],[data-theme="day"]) :is(.scene-k .sc-bg,.scene-s .sc-sky,.scene-s .sc-water){background:var(--c-bg)}
+html:is(:not([data-theme]),[data-theme="night"],[data-theme="day"]) :is(.scene-k .sc-bg,.scene-s .sc-sky,.scene-s .sc-water)::after{content:"";position:absolute;inset:0;pointer-events:none;background:var(--c-tint);mix-blend-mode:color}
+.scene .sc-shade{background:linear-gradient(180deg,transparent 45%,var(--c-bg) 82%)!important}
+:is(.crest-186,.crest)::before{background:radial-gradient(closest-side,var(--c-accent-soft),transparent)!important}
+:is(.crest-186,.crest)::after{background:linear-gradient(90deg,transparent,var(--c-line-2) 30%,var(--c-ink-3) 50%,var(--c-line-2) 70%,transparent)!important}
+:is(.crest-186,.crest) img{filter:none!important;animation:none!important}
+
+/* ── เมนูเลือกธีม: ทึบ ไม่เห็นของข้างหลัง ── */
+.theme-menu{background:var(--c-surface)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:0 0 0 1px var(--c-line-2),0 18px 40px -16px var(--c-shadow)!important}
+html[data-ink="dark"] .theme-menu{background:var(--l-surface)!important;box-shadow:0 0 0 1px var(--l-line-2),0 18px 40px -16px var(--l-shadow)!important}
+
+/* ══ พื้นสว่าง: การ์ดขาว หมึกน้ำเงินเข้ม ตัวหนังสือในป้ายอ่านออก ══ */
+html[data-ink="dark"] body:not([data-view="universe"]){
+  --ink:var(--l-ink); --ink-2:var(--l-ink-2); --ink-3:var(--l-ink-3); --line:var(--l-line); --line-2:var(--l-line-2);
+  --gold:var(--l-accent); --gold-hi:var(--l-accent); --blue:var(--l-accent); --blue-hi:var(--l-accent); --pane:var(--l-surface);
+  --champ:linear-gradient(var(--l-btn),var(--l-btn)); --silver:var(--champ);
+  --rim:linear-gradient(var(--l-line),var(--l-line)); --lift:0 10px 26px -18px var(--l-shadow)}
+html[data-ink="dark"] body:not([data-view="universe"]) :is(.card,.glass,.gauge,.eqd,.st-more,.inrow,.qk,.crisis-card,.help-card,.companion,.dz){
+  background:var(--l-surface)!important;box-shadow:inset 0 0 0 1px var(--l-line),0 8px 22px -18px var(--l-shadow)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html[data-ink="dark"] body:not([data-view="universe"]) :is(.btn.primary,#send,#tabbar button.on .i,.nav button.on i,.seg button.on,#u-mode button.on){background:var(--l-btn)!important;color:var(--l-on-btn)!important}
+html[data-ink="dark"] body:not([data-view="universe"]) .st-chip,html[data-ink="dark"] body:not([data-view="universe"]) .st-chip:nth-child(n){background:var(--l-surface)!important;border-color:var(--l-line-2)!important;color:var(--l-ink)!important}
+html[data-ink="dark"] body:not([data-view="universe"]) .gauge .val{stroke:var(--l-accent)!important;filter:none!important}
+html[data-ink="dark"] body:not([data-view="universe"]) .gauge b{color:var(--l-ink)!important}
+html[data-ink="dark"] body:not([data-view="universe"]) a{color:var(--l-accent)}
+html[data-ink="dark"] body:not([data-view="universe"]) #tabbar{background:var(--l-surface)!important;box-shadow:0 0 0 1px var(--l-line),0 10px 26px -16px var(--l-shadow)!important}
+html[data-ink="dark"] body:not([data-view="universe"]) .card-h::before{background:var(--l-accent)!important}
+html[data-ink="dark"] body:not([data-view="universe"]) .card-h::after{background:var(--l-line)!important}
+
+/* ── ป้ายสัญลักษณ์สมการ แถบหมวดไฟล์ และปุ่มหมวด (หน้าระบบ) ── */
+html:is(:not([data-theme]),[data-theme="night"]) .eqd .sym{color:var(--c-on-accent)}
+html[data-ink="dark"] body:not([data-view="universe"]) .eqd .sym{color:var(--l-on-btn)}
+html:is(:not([data-theme]),[data-theme="night"]) .legend button{background:var(--c-surface-2);border-color:var(--c-line);color:var(--c-ink-2)}
+html[data-ink="dark"] body:not([data-view="universe"]) .legend button{background:var(--l-surface-2);border-color:var(--l-line-2);color:var(--l-ink-2)}
+html:is(:not([data-theme]),[data-theme="night"]) .stack{background:var(--c-surface-2)}
+/* สีหมวดยังแยกหมวดได้ แต่จัดน้อยลง */
+:is(.stack i,.legend .sw){filter:saturate(.7) brightness(.95)}
+html[data-ink="dark"] body:not([data-view="universe"]) .st-hi span{background:var(--l-surface-2)!important;color:var(--l-accent)!important;box-shadow:inset 0 0 0 1px var(--l-line-2)}
+.theme-menu .on{background:var(--c-accent-soft)!important}
+html[data-ink="dark"] .theme-menu .on{background:var(--l-surface-2)!important}
+
+/* ── บนคอม: ฉากอวกาศของหน้าปรึกษาเคยโผล่เป็นแถบดำข้างหน้าเครื่องมือและหน้าระบบ พร้อมแสงส้มจาง ── */
+#app::before{background:none!important}
+html:is(:not([data-theme]),[data-theme="night"]) #cosmos-gl{background:var(--c-bg)}
+body:is([data-view="tools"],[data-view="system"]) #cosmos{opacity:0;transition:opacity .4s}
+
+/* ── ปุ่มโหมดที่เลือกในช่องพิมพ์ และช่องกรอกในการ์ด ── */
+html:is(:not([data-theme]),[data-theme="night"]) #composer .comp-bar .mode-seg button.on{background:var(--c-accent-soft)!important;color:var(--c-accent)!important}
+html:is(:not([data-theme]),[data-theme="night"]) .view :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),textarea,select):not(#input){background:var(--c-surface-2)!important;border-color:var(--c-line-2)!important;color:var(--c-ink)}
+html[data-ink="dark"] body:not([data-view="universe"]) .view :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),textarea,select):not(#input){background:var(--l-surface-2)!important;border-color:var(--l-line-2)!important;color:var(--l-ink)}
+/* ม่านที่หรี่ฉากอวกาศหลังหน้าเครื่องมือและหน้าระบบ: เป็นสีพื้นเดียวกับหน้า (เดิมดำ 66% ทับพื้นน้ำเงินจนกลายเป็นแถบดำ) */
+html:is(:not([data-theme]),[data-theme="night"]) #veil{background:var(--c-bg)!important}
+
+/* ── กระจกสองด้าน (24 ธ.ค.): หน้าจักรวาลเป็นอวกาศทั้งกลางวันและกลางคืน จึงใช้หน้าเดียวกัน
+   เดิมกลางวันได้ปุ่มทองกับการ์ดดำ ส่วนกลางคืนได้ปุ่มฟ้าขาวกับการ์ดน้ำเงิน — ตอนนี้เหมือนกันทั้งสองด้าน */
+html[data-ink="dark"] body[data-view="universe"] :is(#topbar){background:var(--c-bg)!important;box-shadow:0 1px 0 var(--c-line)}
+html[data-ink="dark"] body[data-view="universe"] #tabbar{background:var(--c-surface)!important;box-shadow:0 0 0 1px var(--c-line),0 12px 30px -16px var(--c-shadow)!important}
+html[data-ink="dark"] body[data-view="universe"] :is(#tabbar button.on .i,#u-mode button.on){background:var(--champ)!important;color:var(--c-on-accent)!important}
+html[data-ink="dark"] body[data-view="universe"] :is(.u-link,#u-mode,.u-legend,.u-port){background:var(--c-surface)!important;box-shadow:0 0 0 1px var(--c-line)!important}
+
+/* ── จักรวาล: ส่วนที่ดำสนิทของฟ้ายกขึ้นเป็นน้ำเงินพื้นเว็บ ดาวกับทางช้างเผือกยังสว่างเท่าเดิม (lighten)
+   #veil ในหน้าจักรวาลไม่ได้ใช้บังอะไร (data-veil="0") จึงใช้เป็นชั้นยกพื้นได้ */
+body[data-view="universe"][data-veil="0"] #veil{opacity:1!important;background:var(--c-bg)!important;mix-blend-mode:lighten}
+
+/* ── วงหลังตัว K ในโหมดสว่าง: เดิมเป็นดำทึบขอบเบลอเป็นคราบ (เงาเกาะแสงในภาพ ไม่กลม)
+   ตอนนี้เป็นน้ำเงินทั้งวง เข้มตรงที่ตัว K กับวงแหวนอยู่ แล้วค่อยสว่างออกจนกลืนกับพื้นฟ้าอ่อนของหน้า ไม่มีดำ
+   ปั้นด้วยตา ไม่ได้ล็อกค่าด้วยเทสต์ ปรับต่อได้ */
+html[data-ink="dark"] .crest img{background:radial-gradient(closest-side,var(--c-orb) 0,var(--c-tint) 30%,var(--c-orb-mid) 64%,var(--c-orb-soft) 80%,var(--c-orb-edge) 91%,transparent 100%)!important;filter:none!important}
+
+/* ── แถบข้างบนคอม โหมดสว่าง (24 ธ.ค.): ชื่อแบรนด์ ปุ่มแชทใหม่ และหน้าที่เลือกอยู่ เคยเป็นสีอ่อนบนพื้นขาว อ่านไม่ออก
+   ตอนนี้เป็นหมึกน้ำเงินเข้ม · แชทที่เปิดอยู่ใช้พื้นฟ้าจางกับขีดน้ำเงิน แทนแสงส้ม
+   หน้าจักรวาล (อวกาศทั้งสองโหมด) แถบข้างเป็นน้ำเงินแบบกลางคืน */
+html[data-ink="dark"] body:not([data-view="universe"]) #sidebar .brand b{background:none!important;-webkit-text-fill-color:currentColor;color:var(--l-ink)!important;animation:none}
+html[data-ink="dark"] body:not([data-view="universe"]) #new-chat{color:var(--l-accent)!important;border-color:var(--l-line-2)!important}
+html[data-ink="dark"] body:not([data-view="universe"]) #new-chat:hover{color:var(--l-ink)!important;border-color:var(--l-accent)!important;background:var(--l-surface-2)!important}
+html[data-ink="dark"] body:not([data-view="universe"]) .nav button{color:var(--l-ink-2)}
+html[data-ink="dark"] body:not([data-view="universe"]) .nav button.on{color:var(--l-ink)!important;background:var(--l-surface-2)!important}
+html[data-ink="dark"] body:not([data-view="universe"]) .nav button:not(.on) i{color:var(--l-accent)}
+html[data-ink="dark"] body:not([data-view="universe"]) .sess.on{background:var(--l-surface-2)!important}
+html[data-ink="dark"] body:not([data-view="universe"]) .sess.on::before{background:var(--l-accent)!important;box-shadow:none!important}
+html[data-ink="dark"] body:not([data-view="universe"]) .sess button.t{color:var(--l-ink-2)} html[data-ink="dark"] body:not([data-view="universe"]) .sess.on button.t{color:var(--l-ink)}
+html[data-ink="dark"] body:not([data-view="universe"]) #sidebar :is(.acc-link,.up-card .uc-t){color:var(--l-accent)}
+html[data-ink="dark"] body[data-view="universe"] #sidebar{background:var(--c-bg)!important;box-shadow:1px 0 0 var(--c-line)!important}
+html[data-ink="dark"] body[data-view="universe"] #sidebar :is(.brand b,.nav button,.sess button.t,.acc-link,#new-chat,.btn){color:var(--c-ink-2)}
+html[data-ink="dark"] body[data-view="universe"] #sidebar .nav button.on{color:var(--c-ink)!important}
+

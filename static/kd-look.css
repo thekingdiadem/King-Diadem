@@ -3,30 +3,30 @@
    พื้นหลังบางหน้าดำเรียบ บางหน้าไล่สี การ์ดและช่องกรอกมุมไม่เท่ากัน — เปิดหลายหน้าแล้วดูเหมือนคนละคนทำ
    ไฟล์นี้โหลดเป็นอย่างสุดท้ายใน <head> ของทุกหน้า (ยกเว้นหน้าแรกกับ /static/kit.html ที่ใช้ app.css อยู่แล้ว
    ท้องฟ้าจริง /sky ที่สีต้องไม่เพี้ยน และหน้าฉุกเฉิน /safe ที่ไม่แตะ) แล้วทำ 4 อย่าง:
-     1. ชุดสีเดียว = ชุด TIMELESS ของหน้าแรก (app.css) · ชื่อตัวแปรเดิมของแต่ละหน้าชี้มาที่ชุดนี้ ไม่ต้องแก้ทีละหน้า
-     2. พื้นหลังเดียว = พื้นเที่ยงคืน + แสงสนธยาบางๆ (เดิมอยู่ใน brand/brand.css) วางไว้หลังเนื้อหา ไม่บังการกด
+     1. ชุดสีเดียว = ชุด CLEAN BLUE ของหน้าแรก (static/clean.css · 23 ธ.ค. 2569 พี่คิงขอน้ำเงินมืดที่คลีนสบายตา) · ชื่อตัวแปรเดิมของแต่ละหน้าชี้มาที่ชุดนี้
+     2. พื้นหลังเดียว = พื้นน้ำเงินมืดเรียบ ไม่มีแสงส้มคลุม (--kd-glow:none) วางไว้หลังเนื้อหา
      3. ตัวอักษรและหัวข้อแบบเดียว = Noto Sans Thai Looped ทั้งหน้า · หัวข้อหนา 600 สีขาวนวล ไม่ถ่างตัว (ไทยถ่างแล้วอ่านยาก)
      4. การ์ด ปุ่ม และช่องกรอกแบบเดียว = มุม ขอบ และพื้นจาก KD KIT
    สีดิบมีได้แค่ในบล็อก :root แรกด้านล่าง (tests/test_kd_look.py ตรวจ) · แถบบนและเมนูกลาง (kd_nav.js, .kdn) ไม่ถูกแตะ */
 :root{
-  --kd-bg:#02030c; --kd-ink:#f1ede4; --kd-ink-2:#c9c4ba; --kd-ink-3:#aaa49a;
-  --kd-gold:#d4b45e; --kd-gold-hi:#e8cc7a; --kd-blue:#78bcff; --kd-blue-hi:#a9d4ff;
-  --kd-line:rgba(140,190,255,.10); --kd-line-2:rgba(140,190,255,.20);
-  --kd-ok:#93c4a4; --kd-warn:#d4b45e; --kd-bad:#ff8aa0;
-  --kd-pane:linear-gradient(180deg,rgba(6,8,26,.72),rgba(2,3,12,.82));
-  --kd-field:rgba(6,8,26,.72);
-  --kd-glow:radial-gradient(120% 44% at 50% 112%,rgba(236,150,84,.16),rgba(216,120,90,.06) 46%,rgba(216,120,90,0) 72%),
-            radial-gradient(80% 60% at -8% 30%,rgba(78,120,232,.14),rgba(78,120,232,0) 68%),
-            radial-gradient(80% 60% at 108% 34%,rgba(212,180,94,.11),rgba(212,180,94,0) 68%);
+  --kd-bg:#0f1729; --kd-ink:#eef2fa; --kd-ink-2:#c9d1e1; --kd-ink-3:#a9b3c8;
+  --kd-gold:#e6cd93; --kd-gold-hi:#e6cd93; --kd-blue:#a9c4ff; --kd-blue-hi:#a9c4ff;
+  --kd-line:rgba(180,198,235,.11); --kd-line-2:rgba(180,198,235,.2);
+  --kd-ok:#a3d6b8; --kd-warn:#e6cd93; --kd-bad:#f4aab8;
+  --kd-pane:linear-gradient(#151e33,#151e33);
+  --kd-field:#1b2641;
+  --kd-glow:none;
+  --kd-tint:#384b76;   /* ย้อมภาพพื้นหลังให้เป็นน้ำเงินเดียวกับหน้าแรก (static/clean.css --c-tint) */
 }
+
 :root{
   --kd-f:"Noto Sans Thai Looped",system-ui,-apple-system,"Segoe UI",sans-serif;
   --kd-f-code:"DM Mono","IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
   --kd-r-sm:8px; --kd-r-md:12px; --kd-r-lg:16px; --kd-r-xl:24px; --kd-r-pill:999px; --kd-tap:44px;
 
   /* 1. ชื่อตัวแปรเดิมของแต่ละหน้า → ชุดเดียว (ชื่อที่หน้าต่างๆ ใช้ซ้ำกันมากสุด นับ 15 ธ.ค.) */
-  --void:var(--kd-bg); --bg:var(--kd-bg); --deep:var(--kd-bg);
-  --gold:var(--kd-gold); --gold-hi:var(--kd-gold-hi); --amber:var(--kd-gold); --accent:var(--kd-gold-hi);
+  --void:var(--kd-bg); --bg:var(--kd-bg); --deep:var(--kd-bg); --pane:var(--kd-pane);
+  --gold:var(--kd-gold); --gold-hi:var(--kd-gold-hi); --amber:var(--kd-gold); --accent:var(--kd-blue-hi);
   --gold-lo:color-mix(in srgb,var(--kd-gold) 10%,transparent);
   --gold-line:color-mix(in srgb,var(--kd-gold) 24%,transparent);
   --blue:var(--kd-blue-hi); --blue-hi:var(--kd-blue-hi);
@@ -50,7 +50,7 @@ html:root body{background:transparent;color:var(--kd-ink);font-family:var(--kd-f
 html:root::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--kd-glow)}
 
 /* ลิงก์ในเนื้อหาสีเดียวทุกหน้า: ทองแชมเปญ (เดิมบางหน้าฟ้า บางหน้าทอง บางหน้าน้ำเงินเข้มของเบราว์เซอร์ที่อ่านแทบไม่ออก) */
-html:root body a:not([class]):not(.kdn *,.kdn-sheet *){color:var(--kd-gold-hi);text-underline-offset:3px}
+html:root body a:not([class]):not(.kdn *,.kdn-sheet *){color:var(--kd-blue-hi);text-underline-offset:3px}
 
 /* 3. หัวข้อแบบเดียว (ขนาดของแต่ละหน้ายังเดิม เพราะแต่ละหน้าวางต่างกัน) */
 html:root body :where(h1,h2,h3):not(.kdn *,.kdn-sheet *){font-family:var(--kd-f);font-weight:600;letter-spacing:normal;
@@ -66,4 +66,13 @@ html:root body :where(input:not([type="checkbox"],[type="radio"],[type="range"],
   background:var(--kd-field);color:var(--kd-ink);font:inherit;font-family:var(--kd-f)}
 html:root body textarea:not(.kdn *,.kdn-sheet *){padding:var(--kd-r-sm) var(--kd-r-md);min-height:96px}
 html:root body :where(input,select,textarea):not(.kdn *,.kdn-sheet *)::placeholder{color:var(--kd-ink-3)}
-html:root body :where(input,select,textarea,button,a):not(.kdn *,.kdn-sheet *):focus-visible{outline:2px solid var(--kd-gold-hi);outline-offset:2px}
+html:root body :where(input,select,textarea,button,a):not(.kdn *,.kdn-sheet *):focus-visible{outline:2px solid var(--kd-blue-hi);outline-offset:2px}
+
+/* 5. ภาพพื้นหลังเต็มจอ (หน้าเข้าสู่ระบบ สมัคร) ย้อมน้ำเงินแบบเดียวกับภาพบนหน้าแรก (24 ธ.ค.)
+   ชั้นแรกให้เฉดน้ำเงิน ชั้นที่สองยกส่วนที่ดำสนิทขึ้นเป็นพื้นเว็บ · ดาวยังสว่างเท่าเดิม */
+html:root body #bg:not(.kdn *,.kdn-sheet *)::before,html:root body #bg:not(.kdn *,.kdn-sheet *)::after{content:"";position:absolute;inset:0;pointer-events:none}
+html:root body #bg:not(.kdn *,.kdn-sheet *)::before{background:var(--kd-tint);mix-blend-mode:color}
+html:root body #bg:not(.kdn *,.kdn-sheet *)::after{background:var(--kd-bg);mix-blend-mode:lighten}
+
+/* ท้องฟ้าดาว (#sky) ของหน้าอื่น: ส่วนที่ดำสนิทยกขึ้นเป็นน้ำเงินพื้นเว็บ ดาวยังสว่างเท่าเดิม · หน้าท้องฟ้าจริง /sky ไม่โหลดไฟล์นี้ */
+html:root body #sky:not(.kdn *,.kdn-sheet *){mix-blend-mode:lighten}

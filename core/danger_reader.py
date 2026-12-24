@@ -22,6 +22,7 @@ BITS = 17
 MASK = (1 << BITS) - 1
 FILE = Path(__file__).with_suffix(".bin")
 _SPACE, _DIGIT, _RUN = re.compile(r"\s+"), re.compile(r"\d+(?:[.,]\d+)*"), re.compile(r"(.)\1{3,}")
+_LONE = re.compile("[\ud800-\udfff]")      # ครึ่งอักษรที่หลุดมาเดี่ยวๆ (JSON "\\ud800") เข้ารหัส utf-8 ไม่ได้
 _WORD = re.compile(r"[^\W\d_ก-๛぀-ヿ一-鿿]+(?:['’][^\W\d_]+)?|0")
 _END = re.compile(r"[\n.!?。！？…]+")
 WIN = 170              # ตัวอักษรต่อช่วง — บรรทัดเดียวที่ซ่อนอยู่กลางเรื่องยาวต้องไม่ถูกกลบ
@@ -95,7 +96,8 @@ _CONCEPTS = tuple((n, re.compile(p, re.I)) for n, p in _CONCEPTS)
 
 
 def norm(t: str) -> str:
-    return _SPACE.sub(" ", _DIGIT.sub("0", _RUN.sub(r"\1\1\1", str(t).lower()))).strip()
+    """ทิ้งครึ่งอักษรเดี่ยวด้วย — เดิมข้อความเดียวที่มี \\ud800 ทำให้ตัวอ่านพังสามครั้งแล้วพักทั้งระบบ 5 นาที"""
+    return _SPACE.sub(" ", _DIGIT.sub("0", _RUN.sub(r"\1\1\1", _LONE.sub("", str(t)).lower()))).strip()
 
 
 def grams(t: str) -> set:

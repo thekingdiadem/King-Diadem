@@ -133,7 +133,7 @@
     SWEEP.map(function (p) { return '<path fill="' + p[0] + '" d="' + p[1] + '"/>'; }).join('') + '</svg>') + '") calc(100vw - 222px) 0/220px 440px no-repeat';   // จอแคบเลื่อนลายออกขวา (ดู @media ท้าย CSS) เส้นทองจะได้ไม่พาดตัวหนังสือ
 
   var CSS = [
-    '.kdn,.kdn-sheet{--kdn-bg:#02030c;--kdn-ink:#f1ede4;--kdn-ink2:#c9c4ba;--kdn-gold:#d4b45e;--kdn-gold-hi:#e8cc7a;',
+    '.kdn,.kdn-sheet{--kdn-bg:#0f1729;--kdn-ink:#f1ede4;--kdn-ink2:#c9c4ba;--kdn-gold:#d4b45e;--kdn-gold-hi:#e8cc7a;',
     '--kdn-line:rgba(140,190,255,.20);--kdn-bad:#ff8aa0;font-family:"Noto Sans Thai Looped",system-ui,-apple-system,"Segoe UI",sans-serif;',
     'box-sizing:border-box;-webkit-tap-highlight-color:transparent}',
     // พื้นเมนู = ครามเข้มแบบผ้าย้อมคราม ลายเส้นสีงากับ 5 สีเด่นจะได้ลอยขึ้นมาชัด (แถบบนยังสีเดิม)
@@ -151,7 +151,7 @@
     '.kdn-sheet p,.kdn-sheet h2{background:none;border:0;padding:0;width:auto}',
     '.kdn-bar{position:sticky;top:0;z-index:900;display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;',
     'align-self:stretch;min-height:52px;margin:0;padding:6px max(12px,env(safe-area-inset-right)) 6px max(12px,env(safe-area-inset-left));',
-    'background:rgba(2,3,12,.92);border-bottom:1px solid var(--kdn-line)}',
+    'background:color-mix(in srgb,var(--kdn-bg) 92%,transparent);border-bottom:1px solid var(--kdn-line)}',
     // หน้าที่ body เป็น flex แนวนอน (เช่น กระเป๋าเครดิต) แถบจะกลายเป็นคอลัมน์ข้างๆ — ตรึงไว้บนสุดแทน แล้วเว้นที่ให้เนื้อหา
     '.kdn-bar.kdn-fixed{position:fixed;left:0;right:0;top:0}',
     '.kdn-float{position:fixed;z-index:50;display:flex;gap:6px;top:calc(10px + env(safe-area-inset-top))}',
