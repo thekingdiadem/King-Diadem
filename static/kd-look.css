@@ -16,6 +16,7 @@
   --kd-pane:linear-gradient(#151e33,#151e33);
   --kd-field:#1b2641;
   --kd-glow:none;
+  --kd-tint:#384b76;   /* ย้อมภาพพื้นหลังให้เป็นน้ำเงินเดียวกับหน้าแรก (static/clean.css --c-tint) */
 }
 
 :root{
@@ -24,7 +25,7 @@
   --kd-r-sm:8px; --kd-r-md:12px; --kd-r-lg:16px; --kd-r-xl:24px; --kd-r-pill:999px; --kd-tap:44px;
 
   /* 1. ชื่อตัวแปรเดิมของแต่ละหน้า → ชุดเดียว (ชื่อที่หน้าต่างๆ ใช้ซ้ำกันมากสุด นับ 15 ธ.ค.) */
-  --void:var(--kd-bg); --bg:var(--kd-bg); --deep:var(--kd-bg);
+  --void:var(--kd-bg); --bg:var(--kd-bg); --deep:var(--kd-bg); --pane:var(--kd-pane);
   --gold:var(--kd-gold); --gold-hi:var(--kd-gold-hi); --amber:var(--kd-gold); --accent:var(--kd-blue-hi);
   --gold-lo:color-mix(in srgb,var(--kd-gold) 10%,transparent);
   --gold-line:color-mix(in srgb,var(--kd-gold) 24%,transparent);
@@ -66,3 +67,12 @@ html:root body :where(input:not([type="checkbox"],[type="radio"],[type="range"],
 html:root body textarea:not(.kdn *,.kdn-sheet *){padding:var(--kd-r-sm) var(--kd-r-md);min-height:96px}
 html:root body :where(input,select,textarea):not(.kdn *,.kdn-sheet *)::placeholder{color:var(--kd-ink-3)}
 html:root body :where(input,select,textarea,button,a):not(.kdn *,.kdn-sheet *):focus-visible{outline:2px solid var(--kd-blue-hi);outline-offset:2px}
+
+/* 5. ภาพพื้นหลังเต็มจอ (หน้าเข้าสู่ระบบ สมัคร) ย้อมน้ำเงินแบบเดียวกับภาพบนหน้าแรก (24 ธ.ค.)
+   ชั้นแรกให้เฉดน้ำเงิน ชั้นที่สองยกส่วนที่ดำสนิทขึ้นเป็นพื้นเว็บ · ดาวยังสว่างเท่าเดิม */
+html:root body #bg:not(.kdn *,.kdn-sheet *)::before,html:root body #bg:not(.kdn *,.kdn-sheet *)::after{content:"";position:absolute;inset:0;pointer-events:none}
+html:root body #bg:not(.kdn *,.kdn-sheet *)::before{background:var(--kd-tint);mix-blend-mode:color}
+html:root body #bg:not(.kdn *,.kdn-sheet *)::after{background:var(--kd-bg);mix-blend-mode:lighten}
+
+/* ท้องฟ้าดาว (#sky) ของหน้าอื่น: ส่วนที่ดำสนิทยกขึ้นเป็นน้ำเงินพื้นเว็บ ดาวยังสว่างเท่าเดิม · หน้าท้องฟ้าจริง /sky ไม่โหลดไฟล์นี้ */
+html:root body #sky:not(.kdn *,.kdn-sheet *){mix-blend-mode:lighten}

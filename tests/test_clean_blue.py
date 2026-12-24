@@ -83,3 +83,27 @@ def test_top_pictures_are_tinted_dark_blue():
     tint = re.search(r"--c-tint:#([0-9a-f]{6})", BODY).group(1)
     r, g, b = (int(tint[i:i + 2], 16) for i in (0, 2, 4))
     assert b > g > r and b - r >= 40          # เฉดน้ำเงินชัด ไม่ใช่เทา
+
+
+ROOT_BLOCK = re.search(r":root\{(.*?)\}", BODY, re.S).group(1)
+TOKENS = dict(re.findall(r"(--[cl]-[a-z0-9-]+):(#[0-9a-f]{6,8})", ROOT_BLOCK))
+
+
+def test_every_colour_has_a_job_written_down():
+    """docs/COLOR.md คือหวี: ทุกสีใน :root ต้องมีหน้าที่เขียนไว้ และทุกสีในตารางต้องมีอยู่จริง"""
+    doc = (Path(__file__).resolve().parents[1] / "docs" / "COLOR.md").read_text(encoding="utf-8")
+    listed = set(re.findall(r"^\| `(--[cl]-[a-z0-9-]+)` \|", doc, re.M))
+    assert set(TOKENS) == listed, (set(TOKENS) ^ listed)
+
+
+def _hue(hexv):
+    import colorsys
+    r, g, b = (int(hexv[i:i + 2], 16) / 255 for i in (1, 3, 5))
+    return colorsys.rgb_to_hls(r, g, b)[0] * 360
+
+
+def test_one_accent_per_mode_and_one_blue_family():
+    accents = [k for k in TOKENS if re.fullmatch(r"--[cl]-accent\d*", k)]      # ห้ามมีสีเน้นที่สอง
+    assert sorted(accents) == ["--c-accent", "--l-accent"]
+    for k in ("--c-bg", "--c-surface", "--c-surface-2", "--c-tint", "--c-orb", "--l-ink", "--l-btn"):
+        assert 205 <= _hue(TOKENS[k]) <= 235, (k, _hue(TOKENS[k]))
