@@ -140,3 +140,11 @@ def test_observatory_roles_stay_apart():
     assert 30 <= hue(_tok("c-accent")) <= 50
     assert 195 <= hue(_tok("c-data")) <= 225
     assert 120 <= hue(_tok("c-ok")) <= 160
+
+
+def test_cut_pass_keeps_decoration_off():
+    """รอบตัดจุดสะดุดตา (24 ธ.ค.): แสงเรืองและเส้นซ้อนที่ตัดแล้วต้องไม่กลับมา"""
+    css = CSS
+    for rule in ("#view-title{text-shadow:none!important}", ".dot.ok{box-shadow:none!important}", ".pill{box-shadow:none!important}"):
+        assert rule in css, rule
+    assert ".radio-row label:has(input:checked){border-color:var(--c-accent)!important" in css
