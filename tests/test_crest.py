@@ -81,15 +81,33 @@ def test_system_page_shows_the_pr186_crown_exactly_as_it_was():
     import hashlib
     raw = (ROOT / "static/brand/crest-pr186.svg").read_bytes()
     assert hashlib.sha256(raw).hexdigest() == "b83e59b9e1e7117f02ed5bb940bb8da23ee847ffb9a176623bda7cadc8928b8b"
-    tag = '<div class="crest-186" aria-hidden="true"><img src="/static/brand/crest-pr186.svg" alt="" width="132" height="132" decoding="async"></div>'
+    # 24 ธ.ค. พี่คิงอยากให้มงกุฎขยับนิดหน่อยแบบมีมิติ: ชั้นที่ตัดจากโค้ดต้นฉบับซ้อนอยู่ ภาพต้นฉบับยังเป็นไฟล์เดิมทุกไบต์
+    tag = '<div class="crest-186" aria-hidden="true"><img src="/static/brand/crest-pr186.svg" alt="" width="132" height="132" decoding="async"><span class="crown-3d"><img class="cl-back" src="/static/brand/crown-layers/back.svg" alt="" width="132" height="132" decoding="async" loading="lazy"><img class="cl-beam" src="/static/brand/crown-layers/beam.svg" alt="" width="132" height="132" decoding="async" loading="lazy"><img class="cl-wings" src="/static/brand/crown-layers/wings.svg" alt="" width="132" height="132" decoding="async" loading="lazy"><img class="cl-centre" src="/static/brand/crown-layers/centre.svg" alt="" width="132" height="132" decoding="async" loading="lazy"><img class="cl-front" src="/static/brand/crown-layers/front.svg" alt="" width="132" height="132" decoding="async" loading="lazy"><img class="cl-tip" src="/static/brand/crown-layers/tip.svg" alt="" width="132" height="132" decoding="async" loading="lazy"></span></div>'
     assert PAGE.count(tag) == 1
     sys_view = PAGE[PAGE.index('<section class="view" id="view-system"'):]
     assert sys_view.index(tag) < sys_view.index('<div class="sys-hero">')        # อยู่หัวหน้าระบบ แทนตรา K
     assert "k-logo.png" not in sys_view[:sys_view.index('<div class="sys-hero">')]
-    # หน้าตาตามกฎของ PR #186: 132 จุด (จอ ≥ 380 จุดเป็น 168) แสงฟ้า/ทองรอบตรา และไม่มีแอนิเมชัน
+    # หน้าตาตามกฎของ PR #186: 132 จุด (จอ ≥ 380 จุดเป็น 168) แสงฟ้า/ทองรอบตรา · การขยับอยู่ใน clean.css ตามที่พี่คิงขอ 24 ธ.ค.
     assert ".crest-186 img,.crest img{position:relative;z-index:1;width:132px;height:132px;filter:drop-shadow(0 0 18px rgba(120,170,255,.35)) drop-shadow(0 10px 26px rgba(236,150,84,.28))}" in PAGE
     assert ".crest-186,.crest{position:relative;height:168px;margin:2px 0 18px;display:grid;place-items:center;pointer-events:none}" in PAGE
     assert 'html[data-ink="dark"] .crest-186 img{filter:drop-shadow(0 2px 3px rgba(20,24,60,.35)) drop-shadow(0 12px 22px rgba(120,80,20,.18))}' in PAGE
     assert "@media (min-width:380px){ .crest-186{height:204px} .crest-186 img{width:168px;height:168px} }" in PAGE
     i = PAGE.index("ตรามงกุฎบนหน้าระบบ")
     assert "animation" not in PAGE[i:PAGE.index("rgba(120,80,20,.18))}", i)]
+
+
+def test_crown_moves_with_depth_but_rests_for_reduced_motion():
+    """24 ธ.ค. พี่คิง: "เอาแบบเดิมๆ แต่ขยับนิดหน่อยมีมิติ ไม่ต้องมีเอฟเฟคเงาเวาวับ"
+    มิติมาจากชั้นที่เลื่อนไม่เท่ากันเท่านั้น ไม่มีแสงวิ่ง ไม่หมุน และหยุดใช้ภาพต้นฉบับเมื่อผู้ใช้ขอลดการเคลื่อนไหว"""
+    clean = (ROOT / "static/clean.css").read_text(encoding="utf-8")
+    scenes = (ROOT / "static/scenes/scenes.css").read_text(encoding="utf-8")
+    block = clean[clean.index("มงกุฎหน้าระบบมีมิติ"):]
+    assert "@keyframes crown-sway{" in block and "rotate" not in block[:block.index("#sim-orbit")]
+    assert "crown-light" not in clean and "drop-shadow" not in block[:block.index("#sim-orbit")]
+    assert "@media (prefers-reduced-motion:reduce){ #view-system .crest-186 .crown-3d{display:none} #view-system .crest-186>img{visibility:visible} }" in clean
+    layers = ROOT / "static/brand/crown-layers"
+    src = (ROOT / "static/brand/crest-pr186.svg").read_text(encoding="utf-8")
+    for name in ("back", "beam", "wings", "centre", "front", "tip"):
+        part = (layers / f"{name}.svg").read_text(encoding="utf-8")
+        assert src[src.index("<defs>"):src.index("</defs>")] in part     # สี gradient และรูปทรงชุดเดียวกับต้นฉบับ
+    assert ".sc-trav,.sc-fall,.sc-pillar,.sc-spark,.sc-ring{display:none!important}" in scenes
