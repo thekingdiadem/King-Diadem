@@ -172,3 +172,15 @@ html[data-ink="dark"] body[data-view="universe"] #sidebar{background:var(--c-bg)
 html[data-ink="dark"] body[data-view="universe"] #sidebar :is(.brand b,.nav button,.sess button.t,.acc-link,#new-chat,.btn){color:var(--c-ink-2)}
 html[data-ink="dark"] body[data-view="universe"] #sidebar .nav button.on{color:var(--c-ink)!important}
 
+
+/* ── ตัดจุดสะดุดตา (พี่คิง 24 ธ.ค.: "ลดจุดสะดุดสายตาจนตัดอะไรไม่ได้อีกแล้ว")
+   ตัดเฉพาะของตกแต่งที่ไม่มีหน้าที่ ทุกอย่างที่คนกดใช้ยังอยู่ที่เดิม */
+#view-title{text-shadow:none!important}                                   /* แสงเรืองรอบชื่อหน้า */
+.dot.ok{box-shadow:none!important}                                         /* แสงเรืองรอบจุดสถานะ สีบอกสถานะพออยู่แล้ว */
+.sys-poster{box-shadow:0 18px 44px var(--c-shadow)!important}              /* เส้นทองซ้อนในขอบโปสเตอร์ เหลือขอบเดียว */
+.pill{box-shadow:none!important}                                           /* เส้นไฮไลต์ซ้อนขอบปุ่มเล็ก */
+html[data-ink="dark"] body:not([data-view="universe"]) .st-chip{box-shadow:0 1px 2px var(--l-shadow)!important}   /* เส้นขาวซ้อนขอบชิปโหมดสว่าง */
+html[data-ink="dark"] body:not([data-view="universe"]) :is(#send,.btn.primary){box-shadow:0 1px 2px var(--l-shadow)!important}   /* เงาทองฟุ้งใต้ปุ่มหลักโหมดสว่าง */
+/* แพ็กที่เลือก: ส้มเรืองไม่มีหน้าที่ในชุดสีนี้ ใช้สีเน้นของที่เลือกแทน ไม่มีแสงเรือง */
+.radio-row label:has(input:checked){border-color:var(--c-accent)!important;background:var(--c-accent-soft)!important;box-shadow:none!important}
+html[data-ink="dark"] body:not([data-view="universe"]) .radio-row label:has(input:checked){border-color:var(--l-accent)!important;background:var(--l-surface-2)!important}
