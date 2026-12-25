@@ -137,3 +137,8 @@ html.kd-calm .sc-fall,html.kd-calm .sc-trav,html.kd-lite .sc-fall,html.kd-lite .
 /* ฟ้ารุ่ง: แสงเทาที่ค้างจากฉากผิวน้ำเดิมบังเงาเมืองตรงกลาง เอาออก · ป้ายสถานะเลื่อนลงไปอยู่บนถนน ไม่ทับตึก */
 .scene-s :is(.sc-flare,.sc-mist,.sc-streak){display:none!important}
 html:not([data-ink]) #view-system .sys-hero #sys-live{margin-top:22px}
+/* หน้าจักรวาล: ดาวทุกดวงลอยเหนือเมืองเดียวกับฟ้ารุ่งหน้าระบบ · เงาเมืองยามดึกชิดแถบเมนูล่าง ไม่รับการแตะ */
+.u-town{display:none}
+html:not([data-ink]) .u-town{display:block;position:absolute;left:0;right:0;bottom:0;height:150px;pointer-events:none;z-index:0;
+  background:url(/static/scenes/draw/town.svg) 50% 0/auto 120px repeat-x,linear-gradient(#070a1c,#070a1c) 0 118px/100% 100% no-repeat}
+@media (max-width:899px){ html:not([data-ink]) .u-town{height:calc(var(--tab-h) + var(--sab) + 150px)} }

@@ -88,13 +88,13 @@ defs_s=f'''<linearGradient id="bg" x1="0" y1="0" x2="0" y2="{HZ}" gradientUnits=
 <linearGradient id="ring" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5fa2ff"/><stop offset=".45" stop-color="#e8f0ff"/><stop offset="1" stop-color="#f0b45c"/></linearGradient>
 <linearGradient id="orb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5fa2ff" stop-opacity=".1"/><stop offset=".25" stop-color="#8fc0ff" stop-opacity=".85"/><stop offset=".5" stop-color="#fff6e2"/><stop offset=".75" stop-color="#f0b45c" stop-opacity=".9"/><stop offset="1" stop-color="#f0b45c" stop-opacity=".1"/></linearGradient>'''
 INK="#070a1c"
-def skyline(rng):
+def skyline(rng, HZ=HZ, W=360, mid=(56,304)):
     g=[]
     # ตึกแถว: ใต้คำ KING DIADEM (x 60–300) เตี้ยไม่เกิน 14 ไม่ให้ทับตัวอักษร ริมจอสูงได้
     x=-4
-    while x<364:
+    while x<W+4:
         w=rng.uniform(14,34)
-        cap=10 if 56<x<304 else 24
+        cap=10 if mid[0]<x<mid[1] else 24
         h=rng.uniform(6,cap)
         g.append(f'<rect x="{x:.1f}" y="{HZ-h:.1f}" width="{w+.6:.1f}" height="{h+40:.1f}" fill="{INK}"/>')
         # หน้าร้านเปิดไฟตอนเช้ามืด: แถบไฟเล็กๆ ที่ฐานตึก
@@ -106,7 +106,7 @@ def skyline(rng):
                 g.append(f'<rect x="{x+rng.uniform(2,w-4):.1f}" y="{HZ-h+3+k*6:.1f}" width="1.4" height="1.8" fill="#ffd9a0" opacity=".7"/>')
         x+=w
     return "\n".join(g)
-def palm(x,h,lean,rng):
+def palm(x,h,lean,rng,HZ=HZ):
     tx=x+lean; ty=HZ-h
     p=[f'<path d="M{x} {HZ} Q{x+lean*.2:.1f} {HZ-h*.55:.1f} {tx:.1f} {ty:.1f}" stroke="{INK}" stroke-width="1.6" fill="none"/>']
     for a in (-160,-130,-100,-62,-30,-5,20,200):
@@ -115,10 +115,10 @@ def palm(x,h,lean,rng):
         mx=tx+L*.55*math.cos(math.radians(a)); my=ty+L*.55*math.sin(math.radians(a))-3
         p.append(f'<path d="M{tx:.1f} {ty:.1f} Q{mx:.1f} {my:.1f} {ex:.1f} {ey:.1f}" stroke="{INK}" stroke-width="2.2" stroke-linecap="round" fill="none"/>')
     return "\n".join(p)
-def lamp(x,h,side=1):
+def lamp(x,h,side=1,HZ=HZ):
     return (f'<path d="M{x} {HZ} V{HZ-h} q0 -3 {6*side} -3" stroke="{INK}" stroke-width=".9" fill="none"/>'
             f'<circle cx="{x+6*side}" cy="{HZ-h-2}" r="1.5" fill="#ffe2ad"/>')
-def tower(x):
+def tower(x,HZ=HZ):
     return (f'<rect x="{x-1.2}" y="{HZ-46}" width="2.4" height="46" fill="{INK}"/>'
             f'<path d="M{x-6} {HZ-46} Q{x} {HZ-60} {x+6} {HZ-46} Q{x} {HZ-41} {x-6} {HZ-46}Z" fill="{INK}"/>'
             f'<rect x="{x-.4}" y="{HZ-61}" width=".8" height="9" fill="{INK}"/>')
@@ -167,4 +167,12 @@ while y<300:
     y+=2.4+y*.05
 body_w='<rect width="380" height="432" fill="url(#bg)"/>\n<g>'+"\n".join(g)+'</g>'
 (out/"water.svg").write_text(svg(380,432,body_w,defs_w),encoding="utf-8")
-for f in ("tools.svg","sky.svg","water.svg"): print(f,(out/f).stat().st_size)
+# ── หน้าจักรวาล: เงาเมืองยามดึกใต้ฟ้าดาว 400×120 วางชิดแถบเมนูล่าง ─────────────────
+# ดาวทุกดวงในหน้านี้คือการคุยหนึ่งครั้ง ลอยอยู่เหนือเมืองเดียวกับฟ้ารุ่งหน้าระบบ (ก่อนรุ่ง ฟ้ายังม่วงจางๆ)
+TH=106
+defs_t=f'''<linearGradient id="g" x1="0" y1="0" x2="0" y2="{TH}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#2a2a6a" stop-opacity="0"/><stop offset=".55" stop-color="#2a2a6a" stop-opacity=".25"/><stop offset="1" stop-color="#4b3a82" stop-opacity=".6"/></linearGradient>'''
+body_t=(f'<rect width="400" height="{TH}" fill="url(#g)"/><rect y="{TH}" width="400" height="{120-TH}" fill="{INK}"/>'
+        +skyline(random.Random(2025),TH,400,(-1,-1))+tower(64,TH)+palm(22,34,-5,random.Random(5),TH)+palm(372,36,5,random.Random(6),TH)
+        +palm(250,24,-3,random.Random(8),TH)+lamp(140,22,1,TH)+lamp(316,22,-1,TH))
+(out/"town.svg").write_text(svg(400,120,body_t,defs_t).replace('preserveAspectRatio="none"','preserveAspectRatio="xMidYMax slice"'),encoding="utf-8")
+for f in ("tools.svg","sky.svg","water.svg","town.svg"): print(f,(out/f).stat().st_size)
