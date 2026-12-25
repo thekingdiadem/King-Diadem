@@ -220,6 +220,8 @@
 "เครื่องมือและคู่มือ": "Nástroje a průvodci",
 "คู่มือ · ข้อมูลรอบตัว · ฝึกตัดสินใจ": "Průvodci · Místní informace · Cvičení rozhodování",
 "ทำอะไรก่อน ระหว่าง และหลังเกิดภัย": "Co dělat před katastrofou, během ní a po ní",
+"อำนาจไหลไปหาใคร": "Kam odchází moc?",
+"ตรวจสัญญาและสิทธิ์แอปก่อนกดตกลง": "Zkontrolujte smlouvu nebo oprávnění aplikace, než souhlasíte",
 "ดูแลไต เบาหวาน ความดัน": "Ledviny, cukrovka, krevní tlak",
 "อ่านค่าเลือดจากใบแล็บ ไม่ต้องสมัคร": "Přečti si výsledky krevních testů, bez registrace",
 "คู่มือคุณแม่ตั้งครรภ์": "Průvodce těhotenstvím",

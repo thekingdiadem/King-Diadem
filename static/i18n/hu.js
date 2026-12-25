@@ -220,6 +220,8 @@
 "เครื่องมือและคู่มือ": "Eszközök és útmutatók",
 "คู่มือ · ข้อมูลรอบตัว · ฝึกตัดสินใจ": "Útmutatók · Helyi információk · Döntési gyakorlat",
 "ทำอะไรก่อน ระหว่าง และหลังเกิดภัย": "Mit tegyél egy katasztrófa előtt, alatt és után",
+"อำนาจไหลไปหาใคร": "Kihez kerül a hatalom?",
+"ตรวจสัญญาและสิทธิ์แอปก่อนกดตกลง": "Nézze át a szerződést vagy az alkalmazás engedélyeit, mielőtt elfogadja",
 "ดูแลไต เบาหวาน ความดัน": "Vese, cukorbetegség, vérnyomás",
 "อ่านค่าเลือดจากใบแล็บ ไม่ต้องสมัคร": "Vérvizsgálati eredmények olvasása, regisztráció nélkül",
 "คู่มือคุณแม่ตั้งครรภ์": "Terhességi útmutató",

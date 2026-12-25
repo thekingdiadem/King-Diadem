@@ -220,6 +220,8 @@
 "เครื่องมือและคู่มือ": "Amathuluzi nemihlahlandlela",
 "คู่มือ · ข้อมูลรอบตัว · ฝึกตัดสินใจ": "Imihlahlandlela · Ulwazi lwendawo · Ukuzijwayeza izinqumo",
 "ทำอะไรก่อน ระหว่าง และหลังเกิดภัย": "Okufanele ukwenze ngaphambi, ngesikhathi nangemva kwenhlekelele",
+"อำนาจไหลไปหาใคร": "Amandla aya kubani?",
+"ตรวจสัญญาและสิทธิ์แอปก่อนกดตกลง": "Hlola inkontileka noma izimvume zohlelo lokusebenza ngaphambi kokuvuma",
 "ดูแลไต เบาหวาน ความดัน": "Izinso, isifo sikashukela, umfutho wegazi",
 "อ่านค่าเลือดจากใบแล็บ ไม่ต้องสมัคร": "Funda imiphumela yokuhlolwa kwegazi, ngaphandle kokubhalisa",
 "คู่มือคุณแม่ตั้งครรภ์": "Umhlahlandlela wokukhulelwa",

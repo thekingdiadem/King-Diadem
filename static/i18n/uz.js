@@ -220,6 +220,8 @@
 "เครื่องมือและคู่มือ": "Vositalar va qo‘llanmalar",
 "คู่มือ · ข้อมูลรอบตัว · ฝึกตัดสินใจ": "Qo‘llanmalar · Mahalliy ma’lumot · Qaror mashqi",
 "ทำอะไรก่อน ระหว่าง และหลังเกิดภัย": "Ofatdan oldin, uning paytida va keyin nima qilish kerak",
+"อำนาจไหลไปหาใคร": "Hokimiyat kimga oʻtadi?",
+"ตรวจสัญญาและสิทธิ์แอปก่อนกดตกลง": "Rozi boʻlishdan oldin shartnoma yoki ilova ruxsatlarini tekshiring",
 "ดูแลไต เบาหวาน ความดัน": "Buyrak, qandli diabet, qon bosimi",
 "อ่านค่าเลือดจากใบแล็บ ไม่ต้องสมัคร": "Qon tahlili natijalarini o‘qish, ro‘yxatdan o‘tmasdan",
 "คู่มือคุณแม่ตั้งครรภ์": "Homiladorlik qo‘llanmasi",

@@ -220,6 +220,8 @@
 "เครื่องมือและคู่มือ": "Mga tool at gabay",
 "คู่มือ · ข้อมูลรอบตัว · ฝึกตัดสินใจ": "Mga gabay · Lokal na impormasyon · Pagsasanay sa desisyon",
 "ทำอะไรก่อน ระหว่าง และหลังเกิดภัย": "Ano ang gagawin bago, habang at pagkatapos ng sakuna",
+"อำนาจไหลไปหาใคร": "Kanino napupunta ang kapangyarihan?",
+"ตรวจสัญญาและสิทธิ์แอปก่อนกดตกลง": "Suriin ang kontrata o mga pahintulot ng app bago pumayag",
 "ดูแลไต เบาหวาน ความดัน": "Bato, diabetes, presyon ng dugo",
 "อ่านค่าเลือดจากใบแล็บ ไม่ต้องสมัคร": "Basahin ang resulta ng blood test, walang pagpaparehistro",
 "คู่มือคุณแม่ตั้งครรภ์": "Gabay sa pagbubuntis",

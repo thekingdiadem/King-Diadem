@@ -1,7 +1,7 @@
 """
 core/simple_pages.py — หน้าเว็บที่แค่ส่งไฟล์ HTML ใน static/ ให้ที่ URL สั้น (ไม่ต้องรู้จักบัญชี โควตา หรือ AI)
 
-/learn · /safe · /filmed · /lost · /sky · /equations · /saturn · /universe · /proof
+/learn · /safe · /filmed · /lost · /sky · /equations · /saturn · /universe · /proof · /power
 แยกออกจาก app.py ให้ไฟล์หลักเล็กลง · app.py include router นี้ ณ ตำแหน่งเดิม — URL และเนื้อหาเหมือนเดิมทุกอย่าง
 """
 from fastapi import APIRouter
@@ -60,6 +60,13 @@ async def black_saturn_page():
 async def universe_page():
     """หน้า The Universe (ลูกโลก ภัยพิบัติจริง ดาวจริง) ที่ URL สั้น — ลิงก์เดิม /static/king_diadem_universe.html ยังใช้ได้"""
     return FileResponse("static/king_diadem_universe.html")
+
+
+@router.get("/power")
+async def power_page():
+    """อำนาจไหลไปหาใคร (static/power.html · static/power.js): วางสัญญาหรือคำขอสิทธิ์ · ลองให้อำนาจ AI ทีละอย่าง
+    · บัญชีอำนาจของเว็บเอง — กฎทั้งหมดอยู่ที่ core/regent/"""
+    return FileResponse("static/power.html")
 
 
 @router.get("/proof")

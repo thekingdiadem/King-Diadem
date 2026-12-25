@@ -220,6 +220,8 @@
 "เครื่องมือและคู่มือ": "Instrumente și ghiduri",
 "คู่มือ · ข้อมูลรอบตัว · ฝึกตัดสินใจ": "Ghiduri · Informații locale · Exercițiu de decizie",
 "ทำอะไรก่อน ระหว่าง และหลังเกิดภัย": "Ce să faci înainte, în timpul și după un dezastru",
+"อำนาจไหลไปหาใคร": "La cine ajunge puterea?",
+"ตรวจสัญญาและสิทธิ์แอปก่อนกดตกลง": "Verificați un contract sau permisiunile unei aplicații înainte de a accepta",
 "ดูแลไต เบาหวาน ความดัน": "Rinichi, diabet, tensiune arterială",
 "อ่านค่าเลือดจากใบแล็บ ไม่ต้องสมัคร": "Citește rezultatele analizelor de sânge, fără înregistrare",
 "คู่มือคุณแม่ตั้งครรภ์": "Ghid pentru sarcină",

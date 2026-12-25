@@ -220,6 +220,8 @@
 "เครื่องมือและคู่มือ": "Alatan dan panduan",
 "คู่มือ · ข้อมูลรอบตัว · ฝึกตัดสินใจ": "Panduan · Maklumat tempatan · Latihan membuat keputusan",
 "ทำอะไรก่อน ระหว่าง และหลังเกิดภัย": "Apa yang perlu dilakukan sebelum, semasa dan selepas bencana",
+"อำนาจไหลไปหาใคร": "Ke mana kuasa itu pergi?",
+"ตรวจสัญญาและสิทธิ์แอปก่อนกดตกลง": "Semak kontrak atau kebenaran aplikasi sebelum bersetuju",
 "ดูแลไต เบาหวาน ความดัน": "Buah pinggang, diabetes, tekanan darah",
 "อ่านค่าเลือดจากใบแล็บ ไม่ต้องสมัคร": "Baca keputusan ujian darah, tanpa daftar",
 "คู่มือคุณแม่ตั้งครรภ์": "Panduan kehamilan",
