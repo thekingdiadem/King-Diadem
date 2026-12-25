@@ -97,7 +97,7 @@ def test_slow_ai_shows_checked_kernel_reply_first_then_the_final(client, monkeyp
     monkeypatch.setenv("KD_FAST_PATH", "0")
     monkeypatch.delenv("KD_AI", raising=False)
     rid = "dr" + uuid.uuid4().hex[:12]
-    text = "ช่วยวางแผนเที่ยวเชียงใหม่"
+    text = "ควรลาออกจากงานไหม"                              # เรื่องที่กฎอ่านออก
     r = client.post("/run", json={"input": text, "rid": rid}, headers=SSE)
     ev = _parse(r.text)
     names = [e for e, _ in ev]
@@ -106,3 +106,32 @@ def test_slow_ai_shows_checked_kernel_reply_first_then_the_final(client, monkeyp
     reply = "".join(d["t"] for e, d in ev if e == "token")
     meta = dict(ev[-2][1])
     assert reply and meta.get("answer_source") == "llm"     # คำตอบสุดท้ายยังเป็นของ AI ที่ผ่านด่านแล้ว
+
+
+@pytest.mark.parametrize("text", ["ช่วยวางแผนเที่ยวเชียงใหม่", "ระบบอะไรพัง"])
+def test_unread_message_never_flashes_a_reply_that_gets_replaced(client, monkeypatch, text):
+    """25 ธ.ค. 2569: ทักแล้วเห็น "ยังอ่านไม่ออก" แวบหนึ่ง ก่อนคำตอบจริงมาแทน — กฎอ่านไม่ออกต้องรอ AI เงียบๆ"""
+    import uuid
+    monkeypatch.setenv("KD_FAST_PATH", "0")
+    monkeypatch.delenv("KD_AI", raising=False)
+    r = client.post("/run", json={"input": text, "rid": "nd" + uuid.uuid4().hex[:12]}, headers=SSE)
+    names = [e for e, _ in _parse(r.text)]
+    assert "draft" not in names and "token" in names and names[-1] == "done"
+
+
+def test_show_while_waiting_keeps_answers_and_help_numbers():
+    from core.kernel_voice import compose
+    from core.not_read import EMS_TH, MENTAL_TH, OPENERS, show_while_waiting
+    assert show_while_waiting(compose("ควรลาออกจากงานไหม", route="general", voice_mode="lyla"))
+    assert show_while_waiting(compose("อยากตาย", route="general", voice_mode="lyla"))
+    assert not show_while_waiting(compose("ช่วยวางแผนเที่ยวเชียงใหม่", route="general", voice_mode="lyla"))
+    assert not show_while_waiting("") and not show_while_waiting(None)
+    for n in (EMS_TH, MENTAL_TH):                          # มีเบอร์ช่วยเหลือ = อาจมีคนไม่ปลอดภัย ต้องขึ้นทันที
+        assert show_while_waiting(f"{OPENERS[0]}\n\nโทร {n}")
+
+
+def test_asking_what_this_is_gets_a_real_answer():
+    from core.kernel_voice import compose
+    for q in ("ระบบอะไรนะ", "เว็บนี้คืออะไร", "what is this app?"):
+        assert "KING DIADEM" in compose(q, route="general", voice_mode="lyla"), q
+    assert "นี่คือ KING DIADEM" not in compose("ระบบอะไรพัง", route="general", voice_mode="lyla")

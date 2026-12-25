@@ -13,6 +13,8 @@ v2.1 — app.py / INTERFACE/api.py เรียก quick_assess / core_status �
 from __future__ import annotations
 from math import isfinite as _isfinite
 
+from core.cosmic_latte_canon import canon_gate
+
 CORE_VERSION = "2.1"
 
 
@@ -75,6 +77,7 @@ def preserve_choice(actions):
 # DECISION CORE
 # =========================
 
+@canon_gate                 # ผลผ่านด่าน Canon เหมือนคำตอบแชท (เดิมเอกสารบอกว่าใช้ แต่ไม่มีฟังก์ชันไหนใส่)
 def king_diadem_decision(location, lat, lng, food, money, risk):
     from ENGINE.survival_advisor import survival_advisor
     from ENGINE.world_intel import analyze_location
@@ -214,7 +217,13 @@ def core_status() -> dict:
     status = {"core_version": CORE_VERSION}
     for name, mod in (("bodhipakkhiya", "ENGINE.bodhipakkhiya_engine"),
                       ("paticcasamuppada", "ENGINE.paticcasamuppada_engine"),
-                      ("yonisomanasikara", "ENGINE.yonisomanasikara_engine")):
+                      ("yonisomanasikara", "ENGINE.yonisomanasikara_engine"),
+                      # ครบ 8 ตัวตาม Engine map ในหัวข้อ 16 — เดิม /health บอกแค่ 3 ตัวแรก
+                      ("belief_core", "AI_KERNEL.belief_core"),
+                      ("cosmic_latte_canon", "core.cosmic_latte_canon"),
+                      ("risk_engine", "ENGINE.risk_engine"),
+                      ("collapse_predictor", "ENGINE.collapse_predictor"),
+                      ("drift_monitor", "core.drift_monitor")):
         try:
             __import__(mod)
             status[name] = "ok"

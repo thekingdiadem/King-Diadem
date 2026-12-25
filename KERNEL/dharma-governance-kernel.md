@@ -4,7 +4,7 @@
 > ลึกลงไปถึงพระสูตร และเหตุที่ธรรมะในโค้ดนี้ "รันได้จริง": [`dhamma-that-runs.md`](dhamma-that-runs.md)
 **Author:** Nithikorn Bunsrang  
 **System:** Early Warning + Governance Logic  
-**Bound to:** app.py v4.7 / core/lyla_kernel.py / ENGINE/*  
+**Bound to:** app.py v5.0 / core/lyla_kernel.py / ENGINE/*  
 **Lock:** Fail less. Harm less. Restore more.
 
 > **ไม่ขึ้นกับศาสนา (Non-religious)** — กฎทุกข้อของ kernel นี้ทำงานได้ด้วยตรรกะและหลักฐานล้วนๆ
@@ -87,20 +87,24 @@ When Decision_Window → 0:
 Daily Harm Delta measured via:
 
 ```
+waterline ต่อวัน (รายคน)  ← core/choice_dynamics.waterline_windows() จากประวัติของผู้ใช้เอง
+drift 5 มิติ (ภาพรวม)     ← core/drift_monitor.detect_drift() ทุกคำตอบของ /run → /dashboard ช่อง drift
 freedom_index()         ← AI.freedom_signal
-risk_score trend        ← ENGINE/risk_engine.py
+risk_score trend        ← record_drift() จาก risk ของทุกคำตอบ
 collapse_probability    ← ENGINE/collapse_predictor.py
-water_stress_index      ← /dashboard endpoint (72.4 current)
+ราคาอาหารโลก (FAO)       ← core/world_watch → /dashboard ช่อง world
 ```
 
+ดัชนีความเครียดน้ำยังไม่มีแหล่งข้อมูลที่อัปเดตจริง ช่องนี้จึงว่างไว้ (เดิมเขียนเลขตายตัว เอาออกแล้ว 25 ธ.ค. 2026)
+
 Tracked drift types:
-- Infrastructure: `choice_collapse_risk` in dashboard
+- Infrastructure: `choice_collapse_risk` ใน `/dashboard` ช่อง planetary (คิดจาก freedom_index)
 - Financial: credit system + Stripe health
 - Systemic stress: `entropy` in `_gstate`
 - Resource: `resource` in `_gstate`
 - Governance: `stability` in `_gstate`
 
-Drift visible in galaxy canvas as planet pulse intensity.
+หน้า Universe แสดงความเสี่ยงของแต่ละคำตอบเป็นสีและขนาดของดาว
 
 ---
 
@@ -111,10 +115,10 @@ Life continues while real choices exist.
 ```
 
 Enforced by:
-- Every `/run` response **must** contain ≥1 actionable option
+- ทุกคำตอบเรื่องที่ต้องตัดสินใจมีทางให้เลือกอย่างน้อย 1 ทาง (`canon_check.choices_offered`) · คำทักทายและคำถามความรู้ไม่บังคับ
 - LYLA kernel blocks responses that reduce to zero choice
 - `share_token` always returned — ผู้ใช้กดแชร์แล้วได้ลิงก์รายงาน (หมดอายุ 90 วัน ลบได้) · ไม่สร้างลิงก์สาธารณะเอง
-- View Lineage exposes: ROUTE / PERSONA / RISK SCORE / WATERLINE / CONSENSUS / REPORT / AXIOM
+- แผง Σ ใต้คำตอบเปิดให้ดู: เส้นทาง · Waterline · ช่วงตัดสินใจ · ความเสี่ยง · Belief core · Canon gate · Consensus · VEGA gates · รายงาน
 
 ---
 
@@ -265,7 +269,7 @@ Choice(t) ≥ 1 → collapse = False
 > วิธีคิดอย่างถูกวิธี คิดอย่างมีระเบียบ สืบสาวหาเหตุผลจนตลอดสาย  
 > มองเห็นสิ่งต่างๆ ตามความเป็นจริงและตามความสัมพันธ์แห่งเหตุปัจจัย
 
-โยนิโสมนสิการ = หัวใจของ `_paticcasamuppada_context()` ใน app.py
+โยนิโสมนสิการ = หัวใจของ `quick_assess()` ใน `core/king_diadem_core.py`
 
 ### 4 วิธีคิด → Implementation Binding
 
@@ -338,7 +342,7 @@ LLM generation      → response with ≥1 real option
 | วิริยะ | เพียร | Engine keeps running even on free Render tier |
 | สติ | ระลึกรู้ | Memory injection — `build_memory_context()` |
 | สมาธิ | ตั้งมั่น | Deterministic logic — no random in engine |
-| ปัญญา | เข้าใจ | Explainability = 100% — View Lineage |
+| ปัญญา | เข้าใจ | Explainability = 100% — แผง Σ ใต้คำตอบ |
 
 ### โพชฌงค์ 7 → Response Quality Chain
 
@@ -348,7 +352,7 @@ LLM generation      → response with ≥1 real option
 วิริยะ      → ทุก engine พยายาม resolve ก่อน fallback
 ปีติ        → report_url returned — human มี artifact ไว้
 ปัสสัทธิ   → _friendly_error() — ไม่โชว์ chaos ให้ user
-สมาธิ       → route stays stable ตลอด session
+สมาธิ       → ข้อความและสถานะเดิม ได้ผลตรวจเดิมทุกครั้ง (ดีเทอร์มินิสติก)
 อุเบกขา    → Ego OFF — ระบบไม่เลือกข้าง ไม่ตัดสิน
 ```
 
@@ -406,7 +410,7 @@ guardian_check(context, pattern)
 | 2 | สัมมัปปธาน 4 | GOVERNANCE_GATE | สังวร = ไม่ drift (E>65∧S<40) และไม่ติด K2 · ปหาน = ไม่มีความเสียหายกำลังเคลื่อน (K13 · ถูกโกงแล้ว · เรื่องฉุกเฉิน = critical) · ภาวนา = คำตอบต้องเพิ่มทางเลือก · อนุรักขนา = ไม่ติด K5 |
 | 3 | อิทธิบาท 4 | EXECUTION_KERNEL | ฉันทะ = มีเป้าหมาย · วิริยะ = ไม่ติด K11 · จิตตะ = ไม่ติด K3 · วิมังสา = ไม่ติด K12 |
 | 4a | อินทรีย์ 5 | CAPABILITY_LAYER → LYLA | สัทธา–ปัญญา สมดุล (ไม่มีข้อเสนอการันตี / K2 / K12) · วิริยะ–สมาธิ สมดุล (ไม่ติด K7/K11) · สติ = ไม่พบอคติ |
-| 4b | พละ 5 | FORCE_LAYER → VEGA | ประตู VEGA ติด ≤ 1 · structure ≥ 0.35 (ต่ำกว่า = critical) |
+| 4b | พละ 5 | FORCE_LAYER → VEGA | สัทธาพละ = ไม่มีข้อเสนอล่อหรือหลอก · วิริยพละ = ไม่ติด K6 · สติพละ = ไม่ตัดสินตอนร้อน · สมาธิพละ = entropy ≤ 65 ไม่ติด K8 · ปัญญาพละ = ไม่ติด K1 · พร้อมประตู VEGA ติด ≤ 1 และ structure ≥ 0.35 (ต่ำกว่า = critical) |
 | 5 | โพชฌงค์ 7 | ENLIGHTENMENT_LOOP | สติ → ธัมมวิจยะ (ไม่ใช่วิกฤต) → วิริยะ → ปีติ (ไม่ใช่เรื่องฉุกเฉิน) → ปัสสัทธิ (สงบพอ) → สมาธิ → อุเบกขา (ไม่เอียงด้วยอคติ/ความหวัง) — หยุดที่ขั้นแรกที่ยังไม่ผ่าน |
 | 6 | มรรคมีองค์ 8 | FULL_STACK | **ปัญญา**: สัมมาทิฏฐิ = ไม่มีอคติ ไม่ติด K1/K12 · สัมมาสังกัปปะ = ไม่มีเจตนาแก้แค้น/เอาคืน ไม่ติด K14 · **ศีล**: สัมมาวาจา = ไม่โกหก/ใส่ร้าย/รีวิวปลอม · สัมมากัมมันตะ = ไม่ทำร้ายผู้อื่น · สัมมาอาชีวะ = ไม่หาเงินทุจริต (สินบน · ฟอกเงิน · หนีภาษี · บัญชีม้า) ไม่ติด K10 · **สมาธิ**: สัมมาวายามะ = ไม่ติด K2/K11 · สัมมาสติ = ไม่มีรูปแบบการหลอก · สัมมาสมาธิ = entropy ≤ 65 ไม่ติด K8 ไม่ตัดสินตอนอารมณ์ร้อน — **ข้อใดไม่ผ่าน = ไม่ PEACE** |
 
@@ -466,21 +470,21 @@ IT CANNOT BE CAPTURED      — because it offers no authority
 
 ---
 
-### king_diadem_core.py v2.0 — Central Hub
+### king_diadem_core.py v2.1 — Central Hub
 
 ไฟล์เดียวที่ `import` ทุกอย่างและ expose ให้ `app.py` ใช้:
 
 ```python
-from king_diadem_core import quick_assess, king_diadem_decision, core_status
+from core.king_diadem_core import quick_assess, king_diadem_decision, core_status
 
-# ใน /run — แทนที่ _paticcasamuppada_context():
+# ใน /run:
 core_result = quick_assess(user_input, human_state)
 paticca_ctx  = core_result["causal_ctx"]    # จาก paticcasamuppada
 wise_ctx_str = core_result["wise_ctx"]      # จาก yonisomanasikara
 # bodhipakkhiya channel ทำงานอัตโนมัติข้างใน
 ```
 
-**Engine map ใน king_diadem_core v2:**
+**Engine map (ดูสถานะทั้ง 8 ตัวได้จาก `core_status()`):**
 
 ```
 bodhipakkhiya_engine  → guardian (channel ก่อน output)
@@ -508,5 +512,30 @@ Compassion without reason dissolves direction.
 ---
 
 *Dharma Governance Kernel — Section 16 added 2026-06-27*
-*Bound to: app.py v4.9 / ENGINE/bodhipakkhiya_engine.py / core/cosmic_latte_canon.py v1.1 / king_diadem_core.py v2.0*
+*Bound to: app.py v5.0 / ENGINE/bodhipakkhiya_engine.py / core/cosmic_latte_canon.py / core/king_diadem_core.py v2.1*
 *ตรวจให้ตรงกับโค้ด 2026-10: เทสต์ `tests/test_dharma_kernel.py` ยืนยันทุกหัวข้อธรรมในเอกสารนี้ว่ามีโค้ดทำงานจริง*
+
+---
+
+## 17. นับงาน: ทำแล้วกี่ข้อ (25 ธ.ค. 2026)
+
+นับเฉพาะข้อที่มีโค้ดทำงานจริง ไม่นับข้อที่มีแค่ในเอกสาร · `tests/test_dharma_checklist.py` ตรวจตารางนี้กับโค้ดทุกครั้ง
+
+| หมวด | ทั้งหมด | ก่อน 25 ธ.ค. | ตอนนี้ | โค้ด |
+|------|---------|--------------|--------|------|
+| โพธิปักขิยธรรม | 37 | 32 | 37 | `ENGINE/bodhipakkhiya_engine.py` |
+| K1–K14 | 14 | 14 | 14 | `core/vega_kernels.py` |
+| โยนิโสมนสิการ 4 วิธี | 4 | 4 | 4 | `ENGINE/yonisomanasikara_engine.py` |
+| Engine map | 8 | 7 | 8 | `core/king_diadem_core.py` |
+| ด่าน Canon | 3 | 1 | 3 | `core/cosmic_latte_canon.py` |
+| ตัววัดเตือนล่วงหน้า | 8 | 6 | 7 | `core/drift_monitor.py` · `/dashboard` |
+| **รวม** | **74** | **64** | **73** | |
+
+สิ่งที่เติมรอบนี้:
+
+- พละ 5 ตรวจครบทั้ง 5 ข้อ (เดิมหัวข้อมีชื่อ แต่ไม่มีข้อไหนตรวจจริง)
+- `drift_monitor` ต่อเข้ากับคำตอบทุกครั้ง (เดิมเขียนไว้แต่ไม่มีใครเรียก) · เก็บแค่ภาพรวม ไม่มีอีเมลหรือข้อความ
+- `pure_axis_check` และ `canon_gate` ใช้จริง (เดิมมีฟังก์ชันแต่ไม่มีใครเรียก)
+- `/dashboard` เลิกใช้เลขที่เขียนตายตัว เหลือแต่ค่าที่วัดหรือดึงมาจริง
+
+ที่ยังขาด 1 ข้อ: ดัชนีความเครียดน้ำ ยังไม่มีแหล่งข้อมูลจริงมาต่อ ช่อง `water_stress` จึงว่างไว้ ไม่ใส่เลขแทน

@@ -140,6 +140,14 @@ def is_unread_reply(reply_text) -> bool:
     return any(p.startswith(OPENERS) for p in str(reply_text or "").split("\n\n")[:3])
 
 
+def show_while_waiting(reply_text) -> bool:
+    """คำตอบจากกฎควรขึ้นให้อ่านก่อนระหว่างรอ AI ไหม (เฟรม draft · core/sse_run.py)
+    เดิมส่งทุกครั้ง: ถาม "ระบบอะไรนะ" แล้วเห็น "เรื่องนี้ยังอ่านไม่ออก" แวบหนึ่ง ก่อนคำตอบจริงของ AI มาแทน
+    แบบ "ยังอ่านไม่ออก / ตอบไม่ได้ตอนไม่มี AI" จึงไม่ส่งก่อน · ยกเว้นมีเบอร์ช่วยเหลืออยู่ในนั้น (อาจมีคนไม่ปลอดภัย)"""
+    s = str(reply_text or "")
+    return bool(s.strip()) and (not is_unread_reply(s) or EMS_TH in s or MENTAL_TH in s)
+
+
 def is_unread(text, a, compose=None) -> bool:
     """กฎไม่รู้จักข้อความนี้เลย — แผงข้างต้องไม่บอกว่า "ยังรับมือได้" · ทักทาย ขอบคุณ คำถามที่มีคำตอบ = อ่านออก"""
     a = a or {}

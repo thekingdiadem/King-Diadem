@@ -237,7 +237,7 @@ def drift_summary() -> dict:
     with _HLOCK:
         hist = list(_drift_history)
     if not hist:
-        return {"error": "no_history"}
+        return {"samples": 0}          # เพิ่งเปิดเซิร์ฟเวอร์ ยังไม่มีคำตอบให้วัด — ไม่ใช่ข้อผิดพลาด
 
     scores = [float(r.get("drift_score") or 0.0) for r in hist]
     statuses = [r.get("status") for r in hist]

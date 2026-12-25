@@ -10,10 +10,10 @@ Live demo: https://king-diadem.onrender.com
 
 | | |
 |---|---|
-| Application code | ~55,000 lines of Python (FastAPI) in `app.py`, `core/`, `ENGINE/`, `AI_KERNEL/` · ~15,000 lines of JavaScript in `static/` |
-| Automated tests | 660+ test files, 3,400+ test functions (~34,000 lines) — the full suite must pass in CI before every merge |
+| Application code | ~69,000 lines of Python (FastAPI) in `app.py`, `core/`, `ENGINE/`, `AI_KERNEL/` · ~12,000 lines of JavaScript in `static/` |
+| Automated tests | 730+ test files, 4,300+ test functions (~43,000 lines) — the full suite must pass in CI before every merge |
 | Safety core | deterministic: it still answers when the external AI is down, and crisis replies are never behind a quota |
-| Streaming | `/run` supports Server-Sent Events; unreviewed AI text is never streamed to the user |
+| Streaming | `/run` supports Server-Sent Events; unreviewed AI text is never streamed to the user. While the AI is thinking, a rule-based answer is shown first only when the rules understood the message |
 | Quantum readiness | honest write-up: why QKD cannot apply to a web app, which parts are already quantum-safe, and the one real risk (TLS key exchange) with its PQC fix — [`SECURITY/QUANTUM_READINESS.md`](SECURITY/QUANTUM_READINESS.md), checked by `tests/test_quantum_readiness.py` |
 | Where to start reading | [`docs/PROJECT_MAP.md`](docs/PROJECT_MAP.md) (which topic lives in which file) · [`KERNEL/dhamma-that-runs.md`](KERNEL/dhamma-that-runs.md) (design principles ↔ code) |
 | Why it exists | [The Stick-Figure Way](docs/stick-figure/README.md) — the founder's story in 9 points, and how each one became a rule in this system ([ภาษาไทย](docs/stick-figure/th.md)) |
@@ -176,6 +176,8 @@ The application includes pages and APIs with concrete functions:
 | `/give` | send a real sentence for LYLA to learn from |
 | `/letter` | narrative / founder letter |
 | `/architecture` | architecture and repo map |
+| `/proof` | evidence page: what is tested and how |
+| `/pricing` | plans and prices |
 | `/privacy` · `/terms` · `/refund` · `/support` | legal and contact pages |
 | `/wallet` | credit, premium, account payment state |
 | `/report/<id>` | shareable generated reports |
@@ -203,7 +205,7 @@ It also includes API routes for:
 
 ```text
 Backend:     FastAPI + Python
-AI:          Google Gemini + fallback deterministic logic
+AI:          Google Gemini (chat) · Claude (code mode, only when a key is set) + fallback deterministic logic
 Database:    SQLite locally · Turso (SQLite in the cloud, over HTTPS) in production
 Auth:        Google OAuth + signed session cookies
 Payments:    Stripe checkout + webhook validation
@@ -222,7 +224,7 @@ The codebase explicitly includes:
 - user-safe handling for potentially dangerous situations
 - server-side validation of third-party payment events
 - report lifecycle and temporary share-token handling
-- search and sharing: `robots.txt` and `sitemap.xml` (`core/site_pages.py`), front-page titles and descriptions in 54 languages with hreflang (`core/seo_langs.py`), and canonical, Open Graph and JSON-LD on every public page (checked by `tests/test_seo_every_page.py`)
+- search and sharing: `robots.txt` and `sitemap.xml` (`core/site_pages.py`), front-page titles and descriptions for 57 languages and regional variants with hreflang (`core/seo_langs.py`), and canonical, Open Graph and JSON-LD on every public page (checked by `tests/test_seo_every_page.py`)
 
 ---
 
@@ -234,11 +236,12 @@ Numbers as of December 2026 (counted from the code):
 
 | | |
 |---|---|
-| Pull requests | 548 merged (20 Dec 2026) |
-| Test files · test functions | 664 · 3,400+ (the full suite must pass before every commit) |
+| Pull requests | 590+ merged (25 Dec 2026) |
+| Test files · test functions | 730+ · 4,300+ (the full suite must pass in CI before every merge) |
 | Blind (held-out) set | 4,887 messages · dangerous messages missed entirely **0 / 2,350** · false alarms **2 / 2,423** (`python scripts/blind_score.py`) |
 | Regression corpus | 2,400+ labelled messages that must keep their answer forever (`tests/corpus/`) |
-| Languages | 7 (web UI and replies) |
+| Languages | 7 in full (web UI and replies) · general replies in 54 (`tests/test_54_languages.py`) |
+| Dharma governance kernel | 73 of 74 items have running code (table in [`KERNEL/dharma-governance-kernel.md`](KERNEL/dharma-governance-kernel.md) section 17, checked by `tests/test_dharma_checklist.py`) |
 
 How the blind set is kept honest: new held-out messages are committed **before** any rule is written; once a message is fixed it moves to the regression corpus and fresh unseen messages replace it. In the December 2026 Chinese + Vietnamese rounds the system typically caught only 2–4 of every 8 brand-new messages before the fix — that is the real "unseen" accuracy for veiled phrasing, and it is reported as-is.
 
@@ -255,6 +258,21 @@ It already contains substantial implementation in:
 - large automated tests covering pages, logic, safety, and language behavior
 
 The project is not “just a concept repo” anymore. It is a functioning decision-support application with operational layers and deployment-oriented engineering.
+
+### How this compares with December 2026 AI news and guidance
+
+Checked against the code on 25 Dec 2026. The rows say what is really here, including what is missing.
+
+| Topic in the news | What this system has | What it does not have |
+|---|---|---|
+| Newer models (Gemini Helium, Claude Sonnet 5.6) | The model is a setting, not code: `GEMINI_MODEL`, `GEMINI_FALLBACK_MODELS`, `CODE_MODEL`. Defaults: `gemini-3.5-flash-lite`, then two backups; code mode `claude-sonnet-5-5` | The new models have not been tried on this system's own test messages, so the defaults stay |
+| Do not depend on one vendor | Official vendor endpoints only (`core/llm_provider_policy.py`). If one fails: next Gemini model, then rule-based answers with no AI at all | Automatic switching between two different vendors |
+| Separate memory for each user | Memory is stored per signed-in account, guests have none, and the user can turn it off, clear it or delete the account | Separate memory for each chat session of the same account |
+| Expiry for logs and stored data | Shared reports and attached sentences 90 days · quota counters 7 days · masking evidence 400 days · admin actions 1 year | The decision audit log is kept at least 6 months and is not deleted automatically |
+| Limited tools and permissions for AI | The chat AI has no tools and cannot act by itself. The tool list is fixed and anything that writes or sends needs a one-time human permit (`core/human_gate.py`). Google sign-in asks only for `openid email profile` | |
+| Post-quantum cryptography | Inventory and honest write-up in [`SECURITY/QUANTUM_READINESS.md`](SECURITY/QUANTUM_READINESS.md) | The key exchange between Cloudflare and Render is not confirmed |
+
+The agent-security items above come from regulators' resolutions and advisories. They are guidance, not a certificate this project holds.
 
 ---
 

@@ -3,7 +3,7 @@
 > อ่านคำศัพท์ยากแบบภาษาคน: [`GLOSSARY.md`](GLOSSARY.md) — หนึ่งคำ หนึ่งความหมาย ทุกภาษา
 **Author:** Nithikorn Bunsrang  
 **System:** Early Warning + Governance Logic  
-**Bound to:** app.py v4.8 / core/lyla_kernel.py / ENGINE/*  
+**Bound to:** app.py v5.0 / core/lyla_kernel.py / ENGINE/*  
 **Lock:** Fail less. Harm less. Restore more.
 
 ---
@@ -77,20 +77,24 @@ When Decision_Window → 0:
 Daily Harm Delta measured via:
 
 ```
+waterline ต่อวัน (รายคน)  ← core/choice_dynamics.waterline_windows() จากประวัติของผู้ใช้เอง
+drift 5 มิติ (ภาพรวม)     ← core/drift_monitor.detect_drift() ทุกคำตอบของ /run → /dashboard ช่อง drift
 freedom_index()         ← AI.freedom_signal
-risk_score trend        ← ENGINE/risk_engine.py
+risk_score trend        ← record_drift() จาก risk ของทุกคำตอบ
 collapse_probability    ← ENGINE/collapse_predictor.py
-water_stress_index      ← /dashboard endpoint (72.4 current)
+ราคาอาหารโลก (FAO)       ← core/world_watch → /dashboard ช่อง world
 ```
 
+ดัชนีความเครียดน้ำยังไม่มีแหล่งข้อมูลที่อัปเดตจริง ช่องนี้จึงว่างไว้ (เดิมเขียนเลขตายตัว เอาออกแล้ว 25 ธ.ค. 2026)
+
 Tracked drift types:
-- Infrastructure: `choice_collapse_risk` in dashboard
+- Infrastructure: `choice_collapse_risk` ใน `/dashboard` ช่อง planetary (คิดจาก freedom_index)
 - Financial: credit system + Stripe health
 - Systemic stress: `entropy` in `_gstate`
 - Resource: `resource` in `_gstate`
 - Governance: `stability` in `_gstate`
 
-Drift visible in galaxy canvas as planet pulse intensity.
+หน้า Universe แสดงความเสี่ยงของแต่ละคำตอบเป็นสีและขนาดของดาว
 
 ---
 
@@ -101,10 +105,10 @@ Life continues while real choices exist.
 ```
 
 Enforced by:
-- Every `/run` response **must** contain ≥1 actionable option
+- ทุกคำตอบเรื่องที่ต้องตัดสินใจมีทางให้เลือกอย่างน้อย 1 ทาง (`canon_check.choices_offered`) · คำทักทายและคำถามความรู้ไม่บังคับ
 - LYLA kernel blocks responses that reduce to zero choice
 - `share_token` always returned — ผู้ใช้กดแชร์แล้วได้ลิงก์รายงาน (หมดอายุ 90 วัน ลบได้) · ไม่สร้างลิงก์สาธารณะเอง
-- View Lineage exposes: ROUTE / PERSONA / RISK SCORE / WATERLINE / CONSENSUS / REPORT / AXIOM
+- แผง Σ ใต้คำตอบเปิดให้ดู: เส้นทาง · Waterline · ช่วงตัดสินใจ · ความเสี่ยง · Belief core · Canon gate · Consensus · VEGA gates · รายงาน
 
 ---
 
@@ -255,7 +259,7 @@ Choice(t) ≥ 1 → collapse = False
 > วิธีคิดอย่างถูกวิธี คิดอย่างมีระเบียบ สืบสาวหาเหตุผลจนตลอดสาย  
 > มองเห็นสิ่งต่างๆ ตามความเป็นจริงและตามความสัมพันธ์แห่งเหตุปัจจัย
 
-โยนิโสมนสิการ = หัวใจของ `_paticcasamuppada_context()` ใน app.py
+โยนิโสมนสิการ = หัวใจของ `quick_assess()` ใน `core/king_diadem_core.py`
 
 ### 4 วิธีคิด → Implementation Binding
 
@@ -328,7 +332,7 @@ LLM generation      → response with ≥1 real option
 | วิริยะ | เพียร | Engine keeps running even on free Render tier |
 | สติ | ระลึกรู้ | Memory injection — `build_memory_context()` |
 | สมาธิ | ตั้งมั่น | Deterministic logic — no random in engine |
-| ปัญญา | เข้าใจ | Explainability = 100% — View Lineage |
+| ปัญญา | เข้าใจ | Explainability = 100% — แผง Σ ใต้คำตอบ |
 
 ### โพชฌงค์ 7 → Response Quality Chain
 
@@ -338,7 +342,7 @@ LLM generation      → response with ≥1 real option
 วิริยะ      → ทุก engine พยายาม resolve ก่อน fallback
 ปีติ        → report_url returned — human มี artifact ไว้
 ปัสสัทธิ   → _friendly_error() — ไม่โชว์ chaos ให้ user
-สมาธิ       → route stays stable ตลอด session
+สมาธิ       → ข้อความและสถานะเดิม ได้ผลตรวจเดิมทุกครั้ง (ดีเทอร์มินิสติก)
 อุเบกขา    → Ego OFF — ระบบไม่เลือกข้าง ไม่ตัดสิน
 ```
 
