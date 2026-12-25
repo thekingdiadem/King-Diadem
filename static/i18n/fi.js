@@ -220,6 +220,8 @@
 "เครื่องมือและคู่มือ": "Työkalut ja oppaat",
 "คู่มือ · ข้อมูลรอบตัว · ฝึกตัดสินใจ": "Oppaat · Paikalliset tiedot · Päätösharjoitus",
 "ทำอะไรก่อน ระหว่าง และหลังเกิดภัย": "Mitä tehdä ennen katastrofia, sen aikana ja sen jälkeen",
+"อำนาจไหลไปหาใคร": "Kenelle valta siirtyy?",
+"ตรวจสัญญาและสิทธิ์แอปก่อนกดตกลง": "Tarkista sopimus tai sovelluksen luvat ennen kuin hyväksyt",
 "ดูแลไต เบาหวาน ความดัน": "Munuaiset, diabetes, verenpaine",
 "อ่านค่าเลือดจากใบแล็บ ไม่ต้องสมัคร": "Lue verikokeiden tulokset, ilman rekisteröitymistä",
 "คู่มือคุณแม่ตั้งครรภ์": "Raskausopas",

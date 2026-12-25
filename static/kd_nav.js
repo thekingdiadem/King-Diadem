@@ -61,12 +61,13 @@
     ['เครื่องมือ', 'Tools', [
       ['/?tab=tools', 'จำลองทางเลือก · เช็กก่อนนัดเจอ', 'Choice simulator · Meet-up check'],
       ['/nearby', 'ภัยใกล้ตัว', 'Hazards near you'],
+      ['/power', 'อำนาจไหลไปหาใคร · ตรวจสัญญา สิทธิ์แอป', 'Where the power goes · check a contract or app'],
       /* ราคาอาหาร (/food) ซ่อนไว้ก่อน 18 ธ.ค. 2569 จนกว่าจะมีเครื่องในไทยส่งราคามา · ต้องตรงกับแท็บเครื่องมือใน static/index.html */
       ['/survival', 'คู่มือเอาชีวิตรอด', 'Survival guide'],
       ['/kidney', 'ดูแลไต เบาหวาน ความดัน', 'Kidney, diabetes, blood pressure'],
       ['/pregnancy', 'คู่มือคุณแม่ตั้งครรภ์', 'Pregnancy guide'],
       ['/learn', 'เรียนรู้ระบบ · ฝึกจำลองวิกฤต', 'Learn · crisis practice']
-    ], ['เช็กก่อนนัดเจอ ดูแลไต คู่มือคนท้อง', 'Meet-up check, kidney care, pregnancy']],
+    ], ['ตรวจสัญญา เช็กก่อนนัดเจอ ดูแลไต', 'Contract check, meet-up check, kidney care']],
     ['ระบบ', 'System', [
       ['/?tab=system', 'ระบบจริง', 'The live system'],
       ['/circuit', 'วงจรระบบ', 'System circuit'],

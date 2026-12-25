@@ -1,0 +1,66 @@
+# คำขอสิทธิ์จริงจากหน้าเอกสารของ Google (OAuth scopes) และ Android (Manifest.permission) · อ่านเมื่อ 25 ธ.ค. 2569
+# ข้อความ<tab>สิทธิ์ที่ต้องเห็น (เว้นว่าง = ต้องไม่ฟ้อง) · เฉลยเขียนก่อนรันครั้งแรก รอบแรกเจอ 35 จาก 53
+Read, compose, send, and permanently delete all your email from Gmail	read_mail send_as_you delete_all
+See, edit, download, and permanently delete your contacts	contacts delete_all
+See, edit, create, and delete all of your Google Drive files	files delete_all
+See, edit, create, and delete all your Google Docs documents	files delete_all
+See, edit, create, and delete all your Google Sheets spreadsheets	files delete_all
+See, edit, share, and permanently delete all the calendars you can access using Google Calendar	calendar delete_all
+See and change the sharing permissions of Google calendars you own	change_keys calendar
+Make secondary Google calendars, and see, create, change, and delete events on them	calendar delete_all
+See, add, and remove Google calendars you're subscribed to	calendar
+See the list of Google calendars you're subscribed to	calendar
+View events on all your calendars	calendar
+View and edit events on all your calendars	calendar
+See the availability on Google calendars you have access to	calendar
+View your availability in your calendars	calendar
+See and download any calendar you can access using your Google Calendar	calendar
+View your Calendar settings	calendar
+Manage your Blogger account	post_public
+View your Blogger account	
+View and manage the provisioning of users on your domain	change_keys
+See info about users on your domain	
+View and manage the provisioning of groups on your domain	change_keys
+View groups on your domain	
+View and manage organization units on your domain	change_keys
+View organization units on your domain	
+Manage delegated admin roles for your domain	change_keys
+View delegated admin roles for your domain	
+View and manage user aliases on your domain	change_keys
+View user aliases on your domain	
+See, edit, configure, and delete your Google Cloud data and see the email address for your Google Account.	delete_all
+Monitor incoming SMS messages for recording or processing	read_sms
+Read SMS messages	read_sms
+Write SMS messages	
+Read the user's contacts data	contacts
+Write, but not read, the user's contacts data	
+Read the user's calendar data	calendar
+Write, but not read, the user's calendar data	calendar
+Read browsing history and bookmarks	browsing
+Access fine location such as GPS	location
+Access coarse location such as cell or Wi-Fi	location
+Open network sockets	
+Read network information	
+Connect to paired Bluetooth devices	
+List accounts in the Accounts Service	
+Record audio	mic_cam
+Access the camera device	mic_cam
+Control the vibrator	
+Control the flashlight	
+Monitor, modify, or abort outgoing calls	calls
+Read-only access to phone state	
+Write to external storage	files
+Read or write system settings	
+Get information about running or recent tasks	
+Restart other applications	
+Open windows shown over other applications	over_screen
+android.permission.READ_SMS	read_sms
+android.permission.RECEIVE_SMS	read_sms
+android.permission.READ_CONTACTS	contacts
+android.permission.READ_CALENDAR	calendar
+android.permission.ACCESS_FINE_LOCATION	location
+android.permission.RECORD_AUDIO	mic_cam
+android.permission.CAMERA	mic_cam
+android.permission.SYSTEM_ALERT_WINDOW	over_screen
+android.permission.INTERNET	
+android.permission.VIBRATE	

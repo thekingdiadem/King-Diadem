@@ -220,6 +220,8 @@
 "เครื่องมือและคู่มือ": "Ferramentas e guias",
 "คู่มือ · ข้อมูลรอบตัว · ฝึกตัดสินใจ": "Guias · Informações locais · Prática de decisão",
 "ทำอะไรก่อน ระหว่าง และหลังเกิดภัย": "O que fazer antes, durante e depois de um desastre",
+"อำนาจไหลไปหาใคร": "Para onde vai o poder?",
+"ตรวจสัญญาและสิทธิ์แอปก่อนกดตกลง": "Confira um contrato ou as permissões de um app antes de aceitar",
 "ดูแลไต เบาหวาน ความดัน": "Rins, diabetes, pressão arterial",
 "อ่านค่าเลือดจากใบแล็บ ไม่ต้องสมัคร": "Leia seus exames de sangue, sem cadastro",
 "คู่มือคุณแม่ตั้งครรภ์": "Guia da gravidez",

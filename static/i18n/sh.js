@@ -220,6 +220,8 @@
 "เครื่องมือและคู่มือ": "Alati i vodiči",
 "คู่มือ · ข้อมูลรอบตัว · ฝึกตัดสินใจ": "Vodiči · Lokalne informacije · Vježba odlučivanja",
 "ทำอะไรก่อน ระหว่าง และหลังเกิดภัย": "Što učiniti prije, tijekom i nakon katastrofe",
+"อำนาจไหลไปหาใคร": "Kome odlazi moć?",
+"ตรวจสัญญาและสิทธิ์แอปก่อนกดตกลง": "Proverite ugovor ili dozvole aplikacije pre nego što pristanete",
 "ดูแลไต เบาหวาน ความดัน": "Bubrezi, dijabetes, krvni tlak",
 "อ่านค่าเลือดจากใบแล็บ ไม่ต้องสมัคร": "Pročitaj nalaze krvi, bez registracije",
 "คู่มือคุณแม่ตั้งครรภ์": "Vodič kroz trudnoću",

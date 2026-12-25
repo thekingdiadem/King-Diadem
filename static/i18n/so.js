@@ -220,6 +220,8 @@
 "เครื่องมือและคู่มือ": "Qalab iyo hagayaal",
 "คู่มือ · ข้อมูลรอบตัว · ฝึกตัดสินใจ": "Hagayaal · Macluumaad deegaan · Tababar go'aan",
 "ทำอะไรก่อน ระหว่าง และหลังเกิดภัย": "Waxa la sameeyo ka hor, inta lagu jiro iyo ka dib masiibo",
+"อำนาจไหลไปหาใคร": "Awooddu yay u tagaysaa?",
+"ตรวจสัญญาและสิทธิ์แอปก่อนกดตกลง": "Hubi heshiiska ama oggolaanshaha app-ka ka hor intaadan ogolaan",
 "ดูแลไต เบาหวาน ความดัน": "Kelyaha, sonkorowga, dhiig-karka",
 "อ่านค่าเลือดจากใบแล็บ ไม่ต้องสมัคร": "Akhri natiijooyinka baaritaanka dhiigga, diiwaangelin la'aan",
 "คู่มือคุณแม่ตั้งครรภ์": "Hagaha uurka",

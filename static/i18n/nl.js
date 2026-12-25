@@ -220,6 +220,8 @@
 "เครื่องมือและคู่มือ": "Hulpmiddelen en gidsen",
 "คู่มือ · ข้อมูลรอบตัว · ฝึกตัดสินใจ": "Gidsen · Lokale info · Beslissen oefenen",
 "ทำอะไรก่อน ระหว่าง และหลังเกิดภัย": "Wat te doen voor, tijdens en na een ramp",
+"อำนาจไหลไปหาใคร": "Waar gaat de macht heen?",
+"ตรวจสัญญาและสิทธิ์แอปก่อนกดตกลง": "Controleer een contract of app-machtigingen voordat u akkoord gaat",
 "ดูแลไต เบาหวาน ความดัน": "Nieren, diabetes, bloeddruk",
 "อ่านค่าเลือดจากใบแล็บ ไม่ต้องสมัคร": "Lees je bloeduitslagen, zonder aanmelden",
 "คู่มือคุณแม่ตั้งครรภ์": "Zwangerschapsgids",

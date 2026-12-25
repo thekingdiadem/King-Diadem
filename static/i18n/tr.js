@@ -220,6 +220,8 @@
 "เครื่องมือและคู่มือ": "Araçlar ve rehberler",
 "คู่มือ · ข้อมูลรอบตัว · ฝึกตัดสินใจ": "Rehberler · Yerel bilgiler · Karar alıştırması",
 "ทำอะไรก่อน ระหว่าง และหลังเกิดภัย": "Felaketten önce, sırasında ve sonrasında ne yapmalı",
+"อำนาจไหลไปหาใคร": "Güç kime gidiyor?",
+"ตรวจสัญญาและสิทธิ์แอปก่อนกดตกลง": "Kabul etmeden önce sözleşmeyi veya uygulama izinlerini kontrol edin",
 "ดูแลไต เบาหวาน ความดัน": "Böbrek, diyabet, tansiyon",
 "อ่านค่าเลือดจากใบแล็บ ไม่ต้องสมัคร": "Kan testi sonuçlarını okuyun, kayıt yok",
 "คู่มือคุณแม่ตั้งครรภ์": "Hamilelik rehberi",

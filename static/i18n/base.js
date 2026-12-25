@@ -738,6 +738,7 @@ window.KD_I18N_BASE = {
     'คู่มือ · ข้อมูลรอบตัว · ฝึกตัดสินใจ': ['Guides · Local info · Decision practice', 'ガイド · 身近な情報 · 判断の練習'],
     'ราคาข้าว ไข่ หมู ผัก เทียบ 30 วันก่อน': ['Rice, egg, pork and vegetable prices vs 30 days ago', '米・卵・豚肉・野菜の価格を30日前と比較'],
     'ทำอะไรก่อน ระหว่าง และหลังเกิดภัย': ['What to do before, during and after a disaster', '災害の前・最中・後にすること'],
+    'อำนาจไหลไปหาใคร': ['Where does the power go?', '力は誰の手に渡る？'], 'ตรวจสัญญาและสิทธิ์แอปก่อนกดตกลง': ['Check a contract or app permissions before you agree', '同意する前に契約書やアプリの権限を確認'],
     'ดูแลไต เบาหวาน ความดัน': ['Kidneys, diabetes, blood pressure', '腎臓・糖尿病・血圧'],
     'อ่านค่าเลือดจากใบแล็บ ไม่ต้องสมัคร': ['Read your lab blood results, no sign-up', '検査結果の血液値を読む・登録不要'],
     'คู่มือคุณแม่ตั้งครรภ์': ['Pregnancy guide', '妊娠ガイド'],

@@ -1182,6 +1182,35 @@ async def post_meetup_check(request: Request, data: dict):
     return {"ok": True, **r}
 
 
+@app.post("/api/power-check")
+async def post_power_check(request: Request, data: dict):
+    """อ่านสัญญาหรือคำขอสิทธิ์ แล้วบอกว่าอำนาจไหลไปหาใคร ข้อไหนเอาคืนยากที่สุด
+    (core/regent/examine.py — กฎล้วน ไม่ใช้ AI · อ่านแล้วทิ้ง)"""
+    if not await run_in_threadpool(_rate_check, "pc|" + _client_ip(request)):
+        return JSONResponse({"ok": False, "error": "ส่งถี่ไปนิดนึงค่ะ พักสักครู่นะคะ"}, status_code=429)
+    data = data if isinstance(data, dict) else {}
+    text = data.get("text")
+    if not isinstance(text, str) or not text.strip():
+        return JSONResponse({"ok": False, "error": "วางข้อความก่อนนะคะ"}, status_code=400)
+    from core.regent.examine import examine
+    return await run_in_threadpool(examine, text, str(data.get("lang") or ""))
+
+
+@app.get("/api/power-try")
+def get_power_try(ask: str = "", lang: str = "th"):
+    """ลองสั่ง AI ของร้านสมมติ — คำตัดสินมาจากตัวล็อกจริง (core/regent/demo.py) · รับแค่ชื่อปุ่ม ไม่รับข้อความ"""
+    from core.regent import demo
+    r = demo.attempt(ask, lang) if ask else demo.welcome(lang)
+    return r or JSONResponse({"error": "ไม่รู้จักปุ่มนี้"}, status_code=404)
+
+
+@app.get("/api/power-house")
+def get_power_house():
+    """บัญชีอำนาจของเว็บเอง (core/regent/house.py) — โชว์ในหน้า /power"""
+    from core.regent.house import public
+    return JSONResponse(public(), headers={"Cache-Control": "public, max-age=3600"})
+
+
 @app.post("/api/feedback")
 async def post_feedback(request: Request, data: dict):
     if not feedback_loop:
@@ -3219,6 +3248,15 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
         _rk = None
     if _rk and not k_assess.get("crisis"):
         sig_ctx.append(_road_hint(_rk, user_input, hot_sick=_rk_sick, followup=_rk_next))
+    # วางสัญญาหรือคำขอสิทธิ์มาทั้งฉบับ (core/regent/examine.py) — ชี้บรรทัดที่ยกอำนาจให้อีกฝ่าย · เรื่องอันตรายมาก่อนเสมอ
+    if not k_assess.get("crisis") and not (k_assess.get("text_risk") or 0) and len(user_input) >= 80:
+        try:
+            from core.regent.examine import llm_hint as _power_hint
+            _pw = _power_hint(user_input)
+        except Exception:
+            _pw = ""
+        if _pw:
+            sig_ctx.append(_pw)
     if (not _fk or _fk == "threat") and "sextortion" in k_topics:
         sig_ctx.append("[ผู้ใช้ถูกขู่ปล่อยคลิป/รูป แบล็กเมล์ หรือถูกแอบถ่าย: บอกว่าเขาไม่ผิด ไม่จ่ายเงิน ไม่ส่งรูปเพิ่ม เก็บหลักฐานก่อนบล็อก "
                        "แจ้ง 1441 หรือ thaipoliceonline.go.th · report บัญชีในแอป · StopNCII.org · อายุไม่ถึง 18 โทร 1387]")

@@ -20,7 +20,7 @@ PAGES = {
     "/nearby": "static/nearby.html", "/food": "static/food.html",
     "/ask": "static/ask.html", "/kidney": "static/kidney.html", "/sky": "static/sky.html",
     "/universe": "static/king_diadem_universe.html",
-    "/equations": "static/equations.html", "/architecture": "static/architecture.html", "/proof": "static/proof.html",
+    "/equations": "static/equations.html", "/architecture": "static/architecture.html", "/proof": "static/proof.html", "/power": "static/power.html",
     "/circuit": "static/circuit.html", "/saturn": "static/black_saturn.html",
     "/static/planets.html": "static/planets.html", "/give": "static/give.html", "/letter": "static/letter.html",
     "/support": "static/support.html", "/privacy": "static/privacy.html", "/terms": "static/terms.html",

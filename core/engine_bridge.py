@@ -928,6 +928,9 @@ FILMED_PAGE_EN = {"label": "All the steps, if you want to read", "url": "/filmed
 # สัตว์เลี้ยงหาย — แผนตามหาตามชนิดสัตว์ + ทำใบประกาศในเครื่อง (static/lost.html · core/lost_pet.py)
 LOST_PAGE = {"label": "แผนตามหา · ทำใบประกาศ", "url": "/lost"}
 LOST_PAGE_EN = {"label": "Search plan · make a flyer", "url": "/lost?lang=en"}
+# วางสัญญาหรือคำขอสิทธิ์มา — หน้าที่ชี้ทีละข้อ (static/power.html · core/regent/examine.py)
+POWER_PAGE = {"label": "ดูทีละข้อว่ายกอะไรให้ใคร", "url": "/power"}
+POWER_PAGE_EN = {"label": "See each clause: who gets what", "url": "/power?lang=en"}
 _NEAR_ASK = re.compile(r"ใกล้(?:ฉัน|หนู|ผม|เรา|ๆ|ที่สุด|บ้าน)|แถวนี้|อยู่ตรงไหน|ไปที่ไหนได้|หาที่ไหน")
 _PLACE_WORDS = (("hospital", r"โรงพยาบาล|โรงบาล|รพ\.|คลินิก|ห้องฉุกเฉิน"), ("police", r"สถานีตำรวจ|โรงพัก|แจ้งความ"),
                 ("shelter", r"ศูนย์อพยพ|ศูนย์พักพิง|ที่พักพิง|ที่หลบภัย"), ("pharmacy", r"ร้านขายยา|ซื้อยา"),
@@ -985,6 +988,13 @@ def nearby(text: str, disaster: dict | None = None, relationship: str | None = N
     if pk:
         page = LOST_PAGE_EN if en else LOST_PAGE
         out.append({"label": page["label"], "url": page["url"] + "#" + pk})
+    if not (disaster and disaster.get("active")) and not want and not out:      # มีเรื่องด่วนกว่า = ปุ่มนั้นก่อน
+        try:
+            from core.regent.examine import looks_like as _is_contract
+            if _is_contract(text):
+                out.append(POWER_PAGE_EN if en else POWER_PAGE)
+        except Exception:  # pragma: no cover
+            pass
     for k in want:
         if k in names and k not in seen:
             seen.add(k)

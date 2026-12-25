@@ -220,6 +220,8 @@
 "เครื่องมือและคู่มือ": "Kayan aiki da jagorori",
 "คู่มือ · ข้อมูลรอบตัว · ฝึกตัดสินใจ": "Jagorori · Bayanan gida · Atisayen yanke shawara",
 "ทำอะไรก่อน ระหว่าง และหลังเกิดภัย": "Abin da za a yi kafin, lokacin da kuma bayan bala'i",
+"อำนาจไหลไปหาใคร": "Ina ikon yake zuwa?",
+"ตรวจสัญญาและสิทธิ์แอปก่อนกดตกลง": "Duba kwangila ko izinin manhaja kafin ka amince",
 "ดูแลไต เบาหวาน ความดัน": "Ƙoda, ciwon sukari, hawan jini",
 "อ่านค่าเลือดจากใบแล็บ ไม่ต้องสมัคร": "Karanta sakamakon gwajin jini, ba tare da rajista ba",
 "คู่มือคุณแม่ตั้งครรภ์": "Jagorar ciki",

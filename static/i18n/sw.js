@@ -220,6 +220,8 @@
 "เครื่องมือและคู่มือ": "Zana na miongozo",
 "คู่มือ · ข้อมูลรอบตัว · ฝึกตัดสินใจ": "Miongozo · Taarifa za eneo · Mazoezi ya maamuzi",
 "ทำอะไรก่อน ระหว่าง และหลังเกิดภัย": "Cha kufanya kabla, wakati na baada ya maafa",
+"อำนาจไหลไปหาใคร": "Mamlaka yanaenda kwa nani?",
+"ตรวจสัญญาและสิทธิ์แอปก่อนกดตกลง": "Kagua mkataba au ruhusa za programu kabla ya kukubali",
 "ดูแลไต เบาหวาน ความดัน": "Figo, kisukari, shinikizo la damu",
 "อ่านค่าเลือดจากใบแล็บ ไม่ต้องสมัคร": "Soma matokeo ya kipimo cha damu, bila kujisajili",
 "คู่มือคุณแม่ตั้งครรภ์": "Mwongozo wa ujauzito",

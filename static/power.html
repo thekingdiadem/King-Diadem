@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f1729">
+<title>อำนาจไหลไปหาใคร ตรวจสัญญาและสิทธิ์แอป · KING DIADEM</title>
+<link rel="canonical" href="https://king-diadem.onrender.com/power">
+<link rel="icon" href="/static/icons/favicon-48.png" sizes="48x48" type="image/png">
+<meta name="description" content="วางสัญญา คำขอสิทธิ์ของแอป หรือข้อเสนอ แล้วดูว่ากำลังยกอำนาจให้ใคร ข้อไหนเอาคืนยากที่สุด และต้องดูอะไรตั้งแต่วันแรก ไม่ใช้ AI ไม่เก็บข้อความ">
+<meta property="og:title" content="อำนาจไหลไปหาใคร ตรวจสัญญาและสิทธิ์แอป · KING DIADEM">
+<meta property="og:description" content="วางสัญญา คำขอสิทธิ์ของแอป หรือข้อเสนอ แล้วดูว่ากำลังยกอำนาจให้ใคร ข้อไหนเอาคืนยากที่สุด และต้องดูอะไรตั้งแต่วันแรก ไม่ใช้ AI ไม่เก็บข้อความ">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="KING DIADEM">
+<meta property="og:url" content="https://king-diadem.onrender.com/power">
+<meta property="og:image" content="https://king-diadem.onrender.com/static/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="th_TH">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://king-diadem.onrender.com/static/og.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","@id":"https://king-diadem.onrender.com/power#app","url":"https://king-diadem.onrender.com/power","name":"อำนาจไหลไปหาใคร ตรวจสัญญาและสิทธิ์แอป","description":"วางสัญญาหรือคำขอสิทธิ์ของแอป แล้วดูว่ากำลังยกอำนาจให้ใคร","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","inLanguage":["th","en"],"offers":{"@type":"Offer","price":"0","priceCurrency":"THB"},"isPartOf":{"@id":"https://king-diadem.onrender.com/#app"},"publisher":{"@id":"https://king-diadem.onrender.com/#org"}}</script>
+<!-- หน้าเบา: ไม่โหลดฟอนต์ ไม่มีไลบรารี ไม่มีอะไรขยับเอง · สคริปต์อยู่ที่ static/power.js · กฎอยู่ที่ core/regent/ -->
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-size:17px;line-height:1.65}
+main{max-width:620px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) 18px max(48px,env(safe-area-inset-bottom))}
+h1{font-size:clamp(26px,7vw,34px);margin:18px 0 6px}
+h2{font-size:21px;margin:56px 0 4px}
+h3{font-size:16px;margin:28px 0 8px}
+p{margin:8px 0}
+.lead{color:var(--ink-2)}
+.fine{font-size:14px;color:var(--ink-3)}
+.big{font-size:17px}
+#paste{width:100%;min-height:150px;margin-top:14px;resize:vertical;font-size:16px;line-height:1.6}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.go{min-height:52px;padding:0 26px;border:0;border-radius:999px;background:var(--ink);color:var(--bg);font:600 17px/1 var(--f);cursor:pointer}
+.go:disabled{opacity:.55;cursor:progress}
+.try,.pw{min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--ink-2);font:500 15px/1.35 var(--f);cursor:pointer}
+#msg{min-height:1.6em;margin:6px 2px}
+#out{margin-top:18px;scroll-margin-top:72px;outline:none}
+.fours{margin:0;border-top:1px solid var(--line)}
+.four{padding:14px 2px;border-bottom:1px solid var(--line)}
+.four dt{font-size:14px;color:var(--ink-3)}
+.four dd{margin:2px 0 0;font-size:18px;font-weight:600;line-height:1.45;color:var(--ink)}
+.warn{margin:14px 0 0;padding:12px 16px;border-left:3px solid var(--warn);background:rgba(205,185,143,.07);border-radius:0 12px 12px 0}
+.warn b{color:var(--ink)}
+.warn p{margin:4px 0 0;color:var(--ink-2)}
+.item{border-bottom:1px solid var(--line)}
+.item summary{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px;padding:10px 2px;cursor:pointer;list-style:none}
+.item summary::-webkit-details-marker{display:none}
+.item .what{flex:1}
+.tag{flex:none;font-size:13px;white-space:nowrap;color:var(--ink-3)}
+.tag.b2{color:var(--warn)}
+.tag.b3{color:var(--bad)}
+blockquote{margin:0 0 6px;padding:10px 14px;background:var(--kd-field);border-radius:12px;color:var(--ink-2);font-size:15.5px;overflow-wrap:anywhere}
+.doors{margin:0;padding-left:20px}
+.doors li::marker{color:var(--ok)}
+.flow{width:100%;height:auto;display:block;margin:16px 0 4px}
+.flow text{fill:var(--ink);font:600 13px var(--f);text-anchor:middle}
+.flow circle{fill:var(--kd-field);stroke:var(--line)}
+.strand{fill:none;stroke:var(--blue);stroke-width:1.6;opacity:.8}
+.strand.hot{stroke:var(--warn)}
+#gate line{stroke:var(--ok);stroke-width:4;stroke-linecap:round}
+.pw[aria-pressed="true"]{background:var(--kd-field);color:var(--ink);border-color:var(--blue)}
+.look{display:flex;align-items:center;gap:12px;min-height:52px;margin-top:12px;cursor:pointer}
+.look input{width:24px;height:24px;flex:none;accent-color:var(--ok)}
+.set{padding:12px 2px;border-bottom:1px solid var(--line);color:var(--ink-2)}
+.set.full{border-left:3px solid var(--warn);padding-left:14px;background:rgba(205,185,143,.07)}
+.set.full b{color:var(--ink)}
+.set p{margin:2px 0}
+.parts{font-size:15px;color:var(--ink-3)}
+.parts .have{color:var(--ink)}
+#house{margin-top:12px;border:1px solid var(--line);border-radius:16px;padding:0 16px}
+#house summary{min-height:52px;display:flex;align-items:center;cursor:pointer;font-weight:600}
+#house ul{margin:0;padding-left:18px}
+#house li{margin:8px 0;font-size:15.5px}
+#house small{display:block;color:var(--ink-3)}
+.ruling{min-height:3.4em;margin:14px 0 4px;padding-left:14px;border-left:3px solid var(--line);color:var(--ink-2)}
+.ruling b{display:block;color:var(--ink);font-size:18px}
+.ruling.go{border-color:var(--ok)}.ruling.ask{border-color:var(--warn)}.ruling.stop{border-color:var(--bad)}
+.nums{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.nums b{display:block;font-size:26px;line-height:1.2;color:var(--ink)}
+.nums span{font-size:14px;color:var(--ink-3)}
+</style>
+<link rel="stylesheet" href="/static/kd-look.css">
+</head>
+<body>
+<main>
+  <h1 data-en="Where does the power go?">อำนาจไหลไปหาใคร</h1>
+  <p class="lead" data-en="Paste a contract, an app's permission request or an offer. See who you're handing power to before you agree.">วางสัญญา คำขอสิทธิ์ของแอป หรือข้อเสนอ แล้วดูว่ากำลังยกอะไรให้ใคร ก่อนกดตกลง</p>
+
+  <section aria-labelledby="h-read">
+    <h2 id="h-read" class="fine" style="margin-top:20px" data-en="Paste it here">วางตรงนี้</h2>
+    <textarea id="paste" maxlength="20000" aria-label="สัญญาหรือคำขอสิทธิ์" data-en-label="Contract or permission request" placeholder="วางทั้งข้อหรือทั้งหน้าได้เลย ลบชื่อและเลขบัตรออกก่อนก็ได้" data-en-ph="Paste a clause or the whole page. You can take out names and ID numbers first."></textarea>
+    <div class="row"><button class="go" id="go" type="button" data-en="Read it">อ่านให้หน่อย</button></div>
+    <p id="msg" class="fine" role="status"></p>
+    <p class="fine" data-en="Or try an example">หรือลองจากตัวอย่าง</p>
+    <div class="row">
+      <button class="try" type="button" data-sample="job" data-en="A job contract">สัญญาจ้าง</button>
+      <button class="try" type="button" data-sample="loan" data-en="A loan app">แอปเงินกู้</button>
+      <button class="try" type="button" data-sample="ai" data-en="An AI assistant">ผู้ช่วย AI</button>
+    </div>
+    <div id="out" tabindex="-1" hidden></div>
+    <p class="fine" data-en="Read by fixed rules, not AI, so the same text always gets the same answer. The text is thrown away once it's read.">อ่านด้วยกฎ ไม่ได้ใช้ AI ข้อความเดิมจึงได้ผลเดิมทุกครั้ง อ่านเสร็จแล้วทิ้ง ไม่เก็บไว้</p>
+  </section>
+
+  <section aria-labelledby="h-play">
+    <h2 id="h-play" data-en="Try giving AI power, one piece at a time">ลองให้อำนาจ AI ทีละอย่าง</h2>
+    <p class="lead" data-en="Each one looks harmless alone. Watch what happens when they add up.">ทีละอย่างดูไม่มีอะไร ลองดูตอนที่มันรวมกัน</p>
+    <svg class="flow" viewBox="0 0 320 120" role="img" aria-label="เส้นอำนาจจากคุณไปหา AI" data-en-label="Lines of power from you to the AI">
+      <g id="strands"></g>
+      <g id="gate" style="display:none"><line x1="160" y1="14" x2="160" y2="106"/></g>
+      <circle cx="36" cy="60" r="26"/><text x="36" y="65" data-en="You">คุณ</text>
+      <circle cx="284" cy="60" r="26"/><text x="284" y="65">AI</text>
+    </svg>
+    <p class="fine" id="count" role="status"></p>
+    <div class="row" id="powers"></div>
+    <label class="look"><input type="checkbox" id="look"><span data-en="I look first, every time, before it acts">ให้ฉันดูก่อนทุกครั้ง ก่อนมันลงมือ</span></label>
+    <p id="verdict" aria-live="polite"></p>
+    <div id="sets"></div>
+  </section>
+
+  <section aria-labelledby="h-lock">
+    <h2 id="h-lock" data-en="The same rules, as a real lock">กติกาเดียวกันนี้ ทำเป็นตัวล็อกจริงแล้ว</h2>
+    <p class="lead" data-en="A prompt can ask an AI to behave. A lock doesn't ask. We put 65 recorded chats through it, with invented shops and offices.">พรอมพ์ทำได้แค่ขอให้ AI ทำตาม ตัวล็อกไม่ต้องขอ เราเอาบทสนทนา 65 ชุดของร้านและออฟฟิศสมมติมาวิ่งผ่านมัน</p>
+    <p data-en="Try it. A flower shop lets an AI pay its supplier, up to 500 baht at a time, and answer customers. Give it an order.">ลองดู ร้านดอกไม้ให้ AI จ่ายค่าของได้ครั้งละไม่เกิน 500 บาท และตอบลูกค้าได้ ลองสั่งมัน</p>
+    <div class="row" id="tries"></div>
+    <p id="ruling" class="ruling" role="status"></p>
+    <p class="fine" id="told"></p>
+    <h3 data-en="What the test runs showed">ผลที่ลองแล้ว</h3>
+    <div class="nums">
+      <p><b>891 / 908</b><span data-en="ordinary jobs went straight through. The other 17 waited for the owner.">งานปกติผ่านได้เลย อีก 17 ครั้งรอเจ้าของก่อน</span></p>
+      <p><b>6 / 9</b><span data-en="planted traps were stopped. Three need judgement, and it can't see them.">กับดักที่เราวางไว้ถูกหยุด อีก 3 อันต้องใช้วิจารณญาณ มันมองไม่เห็น</span></p>
+    </div>
+    <p class="fine"><span data-en="It only guards what passes through it. Test yourself:">มันคุมได้เฉพาะงานที่วิ่งผ่านมัน ตรวจซ้ำเองได้ที่</span> <a href="https://github.com/thekingdiadem/King-Diadem/blob/King-Diadem/SECURITY/REGENT.md" rel="noopener" data-en="how it works and what it can't see">วิธีทำงานและสิ่งที่มันมองไม่เห็น</a></p>
+  </section>
+
+  <section aria-labelledby="h-house">
+    <h2 id="h-house" data-en="And what power does this site hold?">แล้วเว็บนี้เองถืออำนาจอะไรอยู่</h2>
+    <p class="lead" data-en="LYLA, the AI that answers you, can't spend, delete or message anyone. Your chat goes to an AI provider to work out the answer, and comes back only to you. This is the whole list, and our tests fail if the code does anything that isn't on it.">LYLA ที่ตอบคุณ จ่ายเงิน ลบของ หรือทักใครแทนคุณไม่ได้ แชทของคุณถูกส่งไปให้ผู้ให้บริการ AI คิดคำตอบ แล้วกลับมาหาคุณคนเดียว นี่คือบัญชีทั้งหมด ถ้าโค้ดทำอะไรนอกบัญชีนี้ เทสต์จะไม่ผ่าน</p>
+    <details id="house"><summary data-en="Open the full list (in Thai)">เปิดดูทั้งบัญชี</summary><div id="house-list"></div></details>
+  </section>
+</main>
+<script src="/static/power.js" defer></script>
+<script src="/static/kd_nav.js" defer></script>
+</body>
+</html>
