@@ -147,7 +147,7 @@ def eternal_snapshot(system_state: Optional[dict] = None) -> dict:
     # Step 4 — Drift detection
     drift = None
     try:
-        drift = detect_drift(state) if _DRIFT else _drift_fallback(state)
+        drift = detect_drift(state, record=False) if _DRIFT else _drift_fallback(state)
     except Exception as e:
         drift = _drift_fallback(state)
         errors["drift"] = str(e)

@@ -1,7 +1,7 @@
 """หัวข้อ 17 ของ KERNEL/dharma-governance-kernel.md: จำนวนที่บอกว่า "ทำแล้ว" ต้องนับได้จากโค้ดจริง
 
-25 ธ.ค. 2569: เจ้าของถามว่าทำไปกี่ข้อแล้ว นับจริงได้ 64 จาก 74 — พละ 5 มีแต่ชื่อ · drift_monitor · pure_axis_check · canon_gate
-เขียนไว้แต่ไม่มีใครเรียก · /dashboard มีเลขที่เขียนตายตัว (น้ำ 72.4)"""
+25 ธ.ค. 2569: เจ้าของถามว่าทำไปกี่ข้อแล้ว นับจริงได้ 65 จาก 74 — พละ 5 มีแต่ชื่อ · pure_axis_check · canon_gate
+เขียนไว้แต่ไม่มีใครเรียก · drift_monitor วัดแค่ 1 ใน 5 มิติ · /dashboard มีเลขที่เขียนตายตัว (น้ำ 72.4)"""
 import re
 from pathlib import Path
 
@@ -22,7 +22,7 @@ def _row(name):
 
 def test_table_adds_up():
     rows = [_row(n) for n in ("โพธิปักขิยธรรม", "K1–K14", "โยนิโสมนสิการ 4 วิธี", "Engine map", "ด่าน Canon", "ตัววัดเตือนล่วงหน้า")]
-    assert tuple(sum(c) for c in zip(*rows)) == _row("รวม") == (74, 64, 73)
+    assert tuple(sum(c) for c in zip(*rows)) == _row("รวม") == (74, 65, 73)
     assert "73 of 74" in (ROOT / "README.md").read_text(encoding="utf-8")
 
 
@@ -69,6 +69,15 @@ def test_run_feeds_the_drift_monitor_without_personal_data(client, monkeypatch):
     assert len(D._drift_history) == 1 and D._session_history == before
     assert not {"user_email", "session_id", "input"} & set(D._drift_history[0])
     assert client.get("/dashboard").json()["drift"]
+
+
+def test_simulated_cycle_is_not_counted_as_a_real_reply(monkeypatch):
+    """รอบจำลองวัด drift ด้วย แต่ต้องไม่ปนกับภาพรวมของคำตอบจริง (เดิมคำตอบเดียวนับ 2 ครั้ง)"""
+    from core import drift_monitor as D
+    from ENGINE.eternal_runtime import eternal_snapshot
+    monkeypatch.setattr(D, "_drift_history", [])
+    assert "drift_score" in eternal_snapshot({"entropy": 95, "resource": 5, "stability": 5})["drift"]
+    assert D._drift_history == []
 
 
 def test_dashboard_has_no_made_up_numbers(client, monkeypatch):

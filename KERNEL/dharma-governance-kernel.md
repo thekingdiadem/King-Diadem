@@ -526,15 +526,15 @@ Compassion without reason dissolves direction.
 | โพธิปักขิยธรรม | 37 | 32 | 37 | `ENGINE/bodhipakkhiya_engine.py` |
 | K1–K14 | 14 | 14 | 14 | `core/vega_kernels.py` |
 | โยนิโสมนสิการ 4 วิธี | 4 | 4 | 4 | `ENGINE/yonisomanasikara_engine.py` |
-| Engine map | 8 | 7 | 8 | `core/king_diadem_core.py` |
+| Engine map | 8 | 8 | 8 | `core/king_diadem_core.py` |
 | ด่าน Canon | 3 | 1 | 3 | `core/cosmic_latte_canon.py` |
 | ตัววัดเตือนล่วงหน้า | 8 | 6 | 7 | `core/drift_monitor.py` · `/dashboard` |
-| **รวม** | **74** | **64** | **73** | |
+| **รวม** | **74** | **65** | **73** | |
 
 สิ่งที่เติมรอบนี้:
 
 - พละ 5 ตรวจครบทั้ง 5 ข้อ (เดิมหัวข้อมีชื่อ แต่ไม่มีข้อไหนตรวจจริง)
-- `drift_monitor` ต่อเข้ากับคำตอบทุกครั้ง (เดิมเขียนไว้แต่ไม่มีใครเรียก) · เก็บแค่ภาพรวม ไม่มีอีเมลหรือข้อความ
+- `drift_monitor` วัดครบ 5 มิติจากคำตอบจริง และแสดงที่ `/dashboard` (เดิมวัดแค่ entropy จากรอบจำลอง และไม่มีที่ไหนแสดงผล) · เก็บแค่ภาพรวม ไม่มีอีเมลหรือข้อความ
 - `pure_axis_check` และ `canon_gate` ใช้จริง (เดิมมีฟังก์ชันแต่ไม่มีใครเรียก)
 - `/dashboard` เลิกใช้เลขที่เขียนตายตัว เหลือแต่ค่าที่วัดหรือดึงมาจริง
 

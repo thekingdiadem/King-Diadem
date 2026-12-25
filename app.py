@@ -4089,7 +4089,8 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
     except Exception:
         pass
     # DHD (KERNEL/dharma-governance-kernel.md หัวข้อ 5): ค่า drift ของคำตอบนี้ตามน้ำหนัก FATE 5 มิติ
-    # เดิม core/drift_monitor มีครบแต่ไม่มีใครเรียก · ไม่ส่งอีเมลหรือ session → เก็บแค่ภาพรวมระบบ
+    # เดิมมีแค่รอบจำลอง (ENGINE/eternal_runtime) เรียก วัดได้มิติเดียวคือ entropy และไม่มีที่ไหนแสดงผล
+    # ไม่ส่งอีเมลหรือ session → เก็บแค่ภาพรวมระบบ
     try:
         if _detect_drift:
             _offered = int((result.get("canon_check") or {}).get("choices_offered", 0) or 0)
