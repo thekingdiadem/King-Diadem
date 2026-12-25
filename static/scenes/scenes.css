@@ -125,3 +125,20 @@ html.kd-calm .sc-fall,html.kd-calm .sc-trav,html.kd-lite .sc-fall,html.kd-lite .
    ภาพเดิมเป็นภาพ 720 จุดที่ถูกขยายเกือบ 3 เท่าบนมือถือแล้วย้อมเทา จึงขุ่น · ภาพใหม่ใน static/scenes/draw/
    เป็นเส้นและจุดล้วน คมทุกขนาดจอ ไม่มีเบลอ ไฟล์รวมไม่ถึง 60 KB */
 .scene .sc-img{filter:none!important}
+/* ฟ้ารุ่งของพี่คิง (25 ธ.ค. 06:13): พื้นล่างเป็นถนนเปียกยามเช้า ไม่ใช่ผิวน้ำ จึงไม่ต้องมีเส้นคลื่น */
+.scene-s .sc-lines{display:none}
+/* ขอบฟ้าต้องเป็นเส้นตรงยาว: จางเฉพาะซ้ายขวา ไม่จางเป็นวงรี (วงรีทำให้ฟ้ารุ่งดูเหมือนลูกบอล) */
+@media (max-width:379px),(min-width:400px){
+  .scene-s .sc-sky{-webkit-mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent);mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent)}
+}
+@media (min-width:600px){
+  .scene-s .sc-sky{-webkit-mask-image:linear-gradient(90deg,transparent,#000 30%,#000 70%,transparent);mask-image:linear-gradient(90deg,transparent,#000 30%,#000 70%,transparent)}
+}
+/* ฟ้ารุ่ง: แสงเทาที่ค้างจากฉากผิวน้ำเดิมบังเงาเมืองตรงกลาง เอาออก · ป้ายสถานะเลื่อนลงไปอยู่บนถนน ไม่ทับตึก */
+.scene-s :is(.sc-flare,.sc-mist,.sc-streak){display:none!important}
+html:not([data-ink]) #view-system .sys-hero #sys-live{margin-top:22px}
+/* หน้าจักรวาล: ดาวทุกดวงลอยเหนือเมืองเดียวกับฟ้ารุ่งหน้าระบบ · เงาเมืองยามดึกชิดแถบเมนูล่าง ไม่รับการแตะ */
+.u-town{display:none}
+html:not([data-ink]) .u-town{display:block;position:absolute;left:0;right:0;bottom:0;height:150px;pointer-events:none;z-index:0;
+  background:url(/static/scenes/draw/town.svg) 50% 0/auto 120px repeat-x,linear-gradient(#070a1c,#070a1c) 0 118px/100% 100% no-repeat}
+@media (max-width:899px){ html:not([data-ink]) .u-town{height:calc(var(--tab-h) + var(--sab) + 150px)} }
