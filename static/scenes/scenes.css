@@ -22,8 +22,8 @@ html:not([data-ink]) #view-tools .card.glass,html:not([data-ink]) #view-system .
 .scene-k{--k:1;left:calc(50% - 380px);top:calc(94px - 190px);transform-origin:380px 190px}
 @media (min-width:380px){ .scene-k{--k:1.12} }
 .scene-k .sc-bg{position:absolute;left:102px;top:0;width:556px;height:1000px;transform-origin:284px 190px;animation:sc-breathe-k 36s ease-in-out infinite alternate;will-change:transform}
-.scene-k .sc-img,.scene-k .sc-lit{position:absolute;inset:0;background:url(/static/scenes/tools.webp) 0 0/556px 1000px no-repeat}
-.scene-k .sc-lit{background-image:url(/static/scenes/tools-lit.webp);opacity:0;animation:sc-shimmer 11s ease-in-out infinite;will-change:opacity}
+.scene-k .sc-img,.scene-k .sc-lit{position:absolute;inset:0;background:url(/static/scenes/draw/tools.svg) 0 0/556px 1000px no-repeat}
+.scene-k .sc-lit{display:none}
 .scene-k .sc-glow{position:absolute;inset:0;background:radial-gradient(circle at 284px 190px,#fff4dc59 0,#c6d9f233 58px,transparent 125px);animation:sc-ring 9s ease-in-out infinite}
 .scene-k .sc-trav{position:absolute;top:0;left:0;width:10px;height:10px;border-radius:50%;background:radial-gradient(circle,#fff 0,#ffe0a0 35%,transparent 70%);box-shadow:0 0 18px 6px #efba6499,0 0 40px 14px #6179b055;offset-path:path("M 138 760 C 168 600, 348 560, 294 420 S 218 280, 284 190");offset-rotate:0deg;animation:sc-travel 9s cubic-bezier(.45,.05,.55,.95) infinite}
 .scene-k .sc-shade{position:absolute;inset:0;background:linear-gradient(transparent 45%,#0a0c1acc 66%,#0a0c1a 82%)}
@@ -41,10 +41,10 @@ html:not([data-ink]) #view-tools .crest img{filter:drop-shadow(0 0 10px #efba648
 @media (min-width:380px){ .scene-s{--k:1.12;top:calc(2px + 102px - 173px)} }
 .scene-s .sc-base{position:absolute;inset:0;background:linear-gradient(#0a0c1a,#121b42 30%,#0a0c1a 80%)}
 .scene-s .sc-sky{position:absolute;top:40px;left:200px;width:360px;height:330px;transform-origin:180px 133px;animation:sc-breathe-s 32s ease-in-out infinite alternate;will-change:transform;-webkit-mask-image:linear-gradient(transparent,#000 9%,#000 90%,transparent);mask-image:linear-gradient(transparent,#000 9%,#000 90%,transparent)}
-.scene-s .sc-sky .sc-img,.scene-s .sc-sky .sc-lit{position:absolute;inset:0;background:url(/static/scenes/sky.webp) 0 0/360px 330px no-repeat}
-.scene-s .sc-sky .sc-lit{background-image:url(/static/scenes/sky-lit.webp);opacity:0;animation:sc-shimmer 12s ease-in-out infinite;will-change:opacity}
+.scene-s .sc-sky .sc-img,.scene-s .sc-sky .sc-lit{position:absolute;inset:0;background:url(/static/scenes/draw/sky.svg) 0 0/360px 330px no-repeat}
+.scene-s .sc-sky .sc-lit{display:none}
 .scene-s .sc-water{position:absolute;top:352px;left:190px;width:380px;height:410px;overflow:hidden;transform-origin:50% 0;animation:sc-wave 14s ease-in-out infinite;-webkit-mask-image:linear-gradient(transparent,#000 50px,#000 70%,transparent);mask-image:linear-gradient(transparent,#000 50px,#000 70%,transparent)}
-.scene-s .sc-water .sc-img{position:absolute;inset:0;background:url(/static/scenes/water.webp) 0 0/380px 432px no-repeat}
+.scene-s .sc-water .sc-img{position:absolute;inset:0;background:url(/static/scenes/draw/water.svg) 0 0/380px 432px no-repeat}
 .scene-s .sc-lines{position:absolute;left:0;right:0;top:-24px;height:460px;background:repeating-linear-gradient(180deg,transparent 0 9px,#c6d9f20b 10px,transparent 12px);animation:sc-flow 7s linear infinite;will-change:transform}
 .scene-s .sc-streak{position:absolute;left:175px;top:0;width:30px;height:200px;margin-left:-15px;transform-origin:50% 0;background:radial-gradient(50% 100% at 50% 0,#fff3d6e6,#efba6488 30%,#c8683033 60%,transparent);opacity:.12;animation:sc-streak 10s cubic-bezier(.2,.6,.3,1) infinite;will-change:transform,opacity}
 .sc-skymask{-webkit-mask-image:linear-gradient(#000 296px,transparent 370px);mask-image:linear-gradient(#000 296px,transparent 370px)}
@@ -117,3 +117,8 @@ html.kd-calm .sc-fall,html.kd-calm .sc-trav,html.kd-lite .sc-fall,html.kd-lite .
 .sc-flare,.sc-pillar,.sc-spark,.sc-ring,.sc-fall,.scene-s .sc-dword b::after{animation:none!important}
 .sc-trav,.sc-fall,.sc-pillar,.sc-spark,.sc-ring{display:none!important}
 .scene-k .sc-bg{transform:scale(1.08)}
+
+/* ── ฉากวาดใหม่เป็นเวกเตอร์ (พี่คิง 25 ธ.ค.: "มันกลายเป็นเละ ... เอาให้คม ลื่น ไม่แลค")
+   ภาพเดิมเป็นภาพ 720 จุดที่ถูกขยายเกือบ 3 เท่าบนมือถือแล้วย้อมเทา จึงขุ่น · ภาพใหม่ใน static/scenes/draw/
+   เป็นเส้นและจุดล้วน คมทุกขนาดจอ ไม่มีเบลอ ไฟล์รวมไม่ถึง 60 KB */
+.scene .sc-img{filter:none!important}
