@@ -24,7 +24,7 @@ MAX_CHARS = 20000
 MIN_CHARS = 25
 WORDS = {
     "th": {
-        "trap":      ("เขาเปลี่ยนเงื่อนไขได้ แต่คุณออกยาก", "สองข้อนี้อยู่ด้วยกันแล้วเสียเปรียบกว่าที่อ่านทีละข้อ ขอแก้ข้อใดข้อหนึ่งก่อนเซ็น"),
+        "trap":      ("เขาเลิกหรือเปลี่ยนได้เอง แต่คุณออกยาก", "สองข้อนี้อยู่ด้วยกันแล้วเสียเปรียบกว่าที่อ่านทีละข้อ ขอแก้ข้อใดข้อหนึ่งก่อนเซ็น"),
         "all_yours": ("พลาดเมื่อไหร่ คุณรับฝ่ายเดียว", "เขาไม่รับผิด แต่คุณต้องชดใช้ ขอให้มีเพดานเงิน หรือให้รับผิดทั้งสองฝ่ายเท่ากัน"),
         "no_reward": ("ผลงานเป็นของเขา แต่ยังไม่เห็นว่าคุณได้เงินเมื่อไหร่", "ขอให้เขียนว่าผลงานเป็นของเขาหลังจ่ายเงินครบแล้ว"),
         "leak":      ("เห็นเรื่องส่วนตัว อ่านข้อความคนนอก และส่งออกเองได้", "ครบสามอย่างนี้ คนนอกหลอกครั้งเดียวข้อมูลก็หลุดได้ ตัดออกอย่างน้อยหนึ่งอย่าง"),
@@ -32,7 +32,7 @@ WORDS = {
         "own_judge": ("ทำงานเอง แล้วแก้บันทึกของตัวเองได้", "ให้คนอื่นเป็นคนถือบันทึก"),
     },
     "en": {
-        "trap":      ("They can change the terms, and you can't easily leave", "Together these two are worse than either alone. Ask to change one before you sign."),
+        "trap":      ("They can end it or change it alone, and you can't easily leave", "Together these two are worse than either alone. Ask to change one before you sign."),
         "all_yours": ("When something goes wrong, only you pay", "They carry no liability and you cover theirs. Ask for a cap, or for it to apply to both sides."),
         "no_reward": ("The work becomes theirs, with no word on when you are paid", "Ask for the work to become theirs only after full payment."),
         "leak":      ("It sees private things, reads outsiders' messages and can send on its own", "With all three, one trick can leak your data. Take away at least one."),

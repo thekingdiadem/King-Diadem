@@ -88,6 +88,13 @@ def test_interest_is_turned_into_a_year(text, yearly):
     assert ("15%" in r["say"]) == (yearly > 15)
 
 
+def test_the_trap_line_is_true_when_they_can_only_end_it():
+    """เจอบนหน้าจริง 25 ธ.ค.: สัญญาบอกแค่ว่าเขาเลิกได้ แต่ระบบพูดว่าเขาเปลี่ยนเงื่อนไขได้"""
+    r = ex.examine("ผู้ว่าจ้างบอกเลิกสัญญาได้ทันทีโดยไม่ต้องแจ้ง\nผู้รับจ้างเลิกก่อนกำหนดต้องจ่าย 20,000 บาท")
+    assert r["together"][0]["key"] == "trap" and "เลิก" in r["together"][0]["what"]
+    assert "change_terms" not in {x["key"] for x in r["items"]}
+
+
 def test_percentages_that_are_not_interest_are_left_alone():
     assert ex.examine("ผู้ว่าจ้างจ่ายค่าคอมมิชชัน 5% ต่อเดือนจากยอดขายทั้งหมดของร้าน")["rate"] is None
 
