@@ -341,6 +341,9 @@ def validate_output(output: dict) -> dict:
     output["canon_check"]["choices_offered"] = choices
     # Article 11 — Options ≤ 3: บันทึกไว้ให้ตรวจย้อนได้ (ไม่ block — เกิน 3 ทางไม่ใช่การปิดทางเลือก)
     output["canon_check"]["options_within_limit"] = choices <= MAX_OPTIONS
+    # PURE AXIS (เอกสารหัวข้อ 16): ไม่สั่ง ไม่การันตี ไม่อ้างอำนาจ — จดไว้ให้ตรวจย้อน ไม่ block
+    # เดิมมีฟังก์ชันนี้อยู่แต่ไม่มีใครเรียก
+    output["canon_check"]["pure_axis"] = pure_axis_check(text_to_check)["violations"]
     if "choice_collapse" in check["violations"] and (choices >= 2 or choice_affirmed(text_to_check)):
         check["violations"] = ["choice_collapse_restored" if v == "choice_collapse" else v for v in check["violations"]]
         output["canon_check"]["violations"] = check["violations"]

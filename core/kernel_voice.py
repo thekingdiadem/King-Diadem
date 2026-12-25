@@ -3979,6 +3979,8 @@ def _compose(text: str, route: str = "general", voice_mode: str = "lyla",
                    "who": (f"I'm {'VEGA' if vega else 'LYLA'}, KING DIADEM's assistant — an AI, not a person. I help you think "
                            "through what's weighing on you and lay out options you can still step back from. "
                            "I'm not a doctor or a lawyer; for urgent things I'll point you to real help."),
+                   "system": ("This is KING DIADEM, a system that helps you think through hard decisions. Tell me what's going on and I'll "
+                              "lay out the options you still have and the risk of each. You always make the decision."),
                    "bored": "A quiet moment can be useful. Is there something you'd like to do or think through?"}[chat_en]
             return f"{say}\n\n{sign}" + ("\n· Answered from the system's equations — no AI used" if footer else "")
         if lang == "en" and not a["topics"] and not a["crisis"] and len(t.strip()) <= 24 and _hit(t, GREETINGS):
@@ -4123,6 +4125,8 @@ def _compose(text: str, route: str = "general", voice_mode: str = "lyla",
             "who": (f"{'ผม' if vega else 'ฉัน'}คือ {'VEGA' if vega else 'LYLA'} ผู้ช่วยของ KING DIADEM — เป็น AI ไม่ใช่คน{end} "
                     "ช่วยฟังเรื่องที่หนักใจ เรียงทางเลือก และบอกว่าทางไหนยังเหลือทางถอย "
                     f"แต่ไม่ใช่แพทย์หรือทนาย เรื่องด่วนจะบอกเบอร์ที่ช่วยได้จริงให้{end}"),
+            "system": (f"นี่คือ KING DIADEM ระบบช่วยคิดเวลาต้องตัดสินใจเรื่องยาก{end} เล่าเรื่องที่ค้างใจมาได้เลย "
+                       f"ระบบจะเรียงทางเลือกที่ยังเหลือ และบอกความเสี่ยงของแต่ละทาง คนตัดสินใจคือคุณเสมอ{end}"),
             "bored": (f"ช่วงว่างๆ แบบนี้ก็ดีนะ{end} อยากใช้เวลานี้ทำอะไรสักอย่าง หรืออยากคิดเรื่องไหนให้ชัดขึ้น "
                       "เล่ามาได้เลย · ถ้าเบื่อจนไม่อยากทำอะไรมาหลายวันแล้ว บอกได้เหมือนกัน"),
         }[chat]

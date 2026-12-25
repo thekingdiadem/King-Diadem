@@ -155,6 +155,7 @@ def detect_drift(
     system_state: dict,
     user_email: Optional[str] = None,
     session_id: Optional[str] = None,
+    record: bool = True,
 ) -> dict:
     """
     Main drift detection entry point.
@@ -166,6 +167,8 @@ def detect_drift(
         rule_violation   — override attempt frequency     [0–100]
         downside_ignored — upside-first reasoning count   [0–100]
         choice_count     — current available choices      [int ≥ 0]
+
+    record=False — คำนวณอย่างเดียว ไม่นับเข้าภาพรวม (รอบจำลองของ eternal_snapshot ไม่ใช่คำตอบจริง)
 
     Returns structured DriftZero report dict.
     """
@@ -203,7 +206,8 @@ def detect_drift(
         "titan_prime":    f"Choice({choice_count}) ≥ {CHOICE_FLOOR} → collapse = {choice_count < CHOICE_FLOOR}",
     }
 
-    _push_history(result, key)
+    if record:
+        _push_history(result, key)
     return result
 
 
@@ -237,7 +241,7 @@ def drift_summary() -> dict:
     with _HLOCK:
         hist = list(_drift_history)
     if not hist:
-        return {"error": "no_history"}
+        return {"samples": 0}          # เพิ่งเปิดเซิร์ฟเวอร์ ยังไม่มีคำตอบให้วัด — ไม่ใช่ข้อผิดพลาด
 
     scores = [float(r.get("drift_score") or 0.0) for r in hist]
     statuses = [r.get("status") for r in hist]

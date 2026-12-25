@@ -107,11 +107,8 @@ def planetary_status() -> dict:
         "network_nodes":       node_count,
         "intent_engine_ok":    intent_ok,
         "learning":            learning,
-        # 3 ค่านี้เป็นค่าคงที่ในโค้ด ไม่ได้วัดจากแหล่งจริง — ระบุให้ผู้อ่านรู้
-        "global_food_security":"DECLINING",
-        "water_stress_index":  72.4,
-        "energy_drift_daily":  0.1,
-        "static_reference":    ["global_food_security", "water_stress_index", "energy_drift_daily"],
+        # เดิมมี 3 ค่าที่เขียนตายตัวในโค้ด (อาหารโลก "DECLINING" · น้ำ 72.4 · พลังงาน 0.1) — เอาออก
+        # ตัวเลขที่ไม่ได้วัดจริงไม่ควรอยู่ข้างตัวเลขที่วัดจริง · ราคาอาหารโลกของจริงอยู่ที่ /dashboard → world
         "choice_collapse_risk":choice_collapse,
         "lyla_signal":         lyla_signal,
     }

@@ -156,6 +156,19 @@ def structural_check(text: str, pattern: dict, sig: dict | None = None) -> list[
                   else f"ประตูของ VEGA ติด {len(g)} ข้อ ({', '.join(sorted(g))}) — แรงที่จะพาไปพังมากกว่าแรงต้าน"),
             _item("โครงสร้าง", st >= 0.35, f"structure {st:.2f} ≥ 0.35" if st >= 0.35
                   else f"structure {st:.2f} < 0.35 — ประคองก่อนตัดสินใจใหญ่", critical=st < 0.35),
+            # พละ = แรงที่ไม่ไหวไปตามสิ่งตรงข้าม (ไม่เชื่อ · เกียจคร้าน · ประมาท · ฟุ้งซ่าน · ไม่รู้) — เดิมหัวข้อนี้มีชื่อ "พละ 5"
+            # แต่ตรวจแค่ 2 อย่างข้างบน ไม่มีข้อไหนเป็นพละเลย (นับจริง: 37 ข้อมีโค้ด 32)
+            _item("สัทธาพละ", not (sig["offer"] or sig["scam"]),
+                  "ยืนอยู่กับหลักของตัวเองได้" if not (sig["offer"] or sig["scam"])
+                  else "มีคนกำลังชวนหรือเร่งให้ทิ้งหลักของตัวเอง — กลับมาเช็กกับสิ่งที่รู้แน่ก่อน"),
+            _item("วิริยพละ", "K6" not in g, "ยังมีแรงแก้ ไม่ปล่อยเลย" if "K6" not in g
+                  else "เริ่มชินกับความเสียหาย — ซ่อมจุดเล็กที่สุดก่อนหนึ่งจุด"),
+            _item("สติพละ", not sig["agitated"], "ไม่ประมาท มีจังหวะคิด" if not sig["agitated"]
+                  else "กำลังจะทำตอนร้อน — พักให้มีจังหวะคิดก่อน"),
+            _item("สมาธิพละ", e <= 65 and "K8" not in g, "ใจไม่ฟุ้งจนเสียทิศ" if e <= 65 and "K8" not in g
+                  else "ใจฟุ้งหรือล้า — คิดทีละเรื่อง"),
+            _item("ปัญญาพละ", "K1" not in g, "ยอมรับความจริงได้" if "K1" not in g
+                  else "ยังไม่อยากมองความจริงบางข้อ — เขียนข้อเท็จจริงออกมาก่อน"),
         ]),
         # 6 มรรค 8 — FULL_STACK · ครบ 8 องค์ จัดเป็น 3 หมวด: ปัญญา (Intelligence) · ศีล (Security) · สมาธิ (Stability)
         ("มรรคมีองค์ 8", "FULL_STACK", [
@@ -231,7 +244,8 @@ def guardian_check(context, pattern=None) -> dict:
     layers = structural_check(text, pattern, sig)
     loop = bojjhanga_loop(text, pattern, layers, sig)
     items = [x for L in layers for x in L["items"]]
-    failed = [x for x in items if not x["ok"]]
+    # พละ 5 ใช้สัญญาณชุดเดียวกับชั้นอื่น — เรียงไว้ท้าย บริบทที่แนบให้ AI (4 ข้อแรก) จึงยังเป็นข้อที่เจาะจงกว่า
+    failed = sorted((x for x in items if not x["ok"]), key=lambda x: x["name"].endswith("พละ"))
     critical = [x for x in failed if x["critical"]]
     health = round(sum(x["ok"] for x in items) / len(items), 3)
     st = structure_score(pattern)

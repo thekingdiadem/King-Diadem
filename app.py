@@ -241,6 +241,13 @@ except Exception as e:
     planetary_status = get_learning = get_nodes = None
     record_learning  = add_node = node_summary = None
 
+# ── DRIFT MONITOR (KERNEL/dharma-governance-kernel.md หัวข้อ 5) ──
+try:
+    from core.drift_monitor import detect_drift as _detect_drift, drift_summary as _drift_summary
+except Exception as e:
+    print(f"⚠ drift_monitor: {type(e).__name__}")
+    _detect_drift = _drift_summary = None
+
 from core import fair_share as _fair   # คนเดียวหรือฝูงเดียวใช้แรงเซิร์ฟเวอร์เกินส่วนไม่ได้
 
 # ── DECISION AUDIT TRAIL: เขียนต่อท้าย + ร้อยด้วย hash (core/audit_log.py) ──
@@ -1728,6 +1735,16 @@ async def get_system_map():
 
 
 # ── DASHBOARD ─────────────────────────────────────────────────────
+def _dashboard_world() -> dict:
+    """ภาพโลกจากแหล่งจริง (FAO · NOAA ผ่าน core/world_watch) — ดึงไม่ได้บอกว่าไม่มีข้อมูล ไม่ใส่เลขแทน"""
+    from core import world_watch as _ww
+    r = _ww.snapshot()
+    f = r.get("ffpi") or {}
+    return {"state": r.get("state"), "food_price_index": f.get("food"), "food_price_month": f.get("month"),
+            "food_price_change_pct": f.get("change_pct"),
+            "water_stress": None}      # ยังไม่มีแหล่งข้อมูลน้ำที่อัปเดตจริง
+
+
 @app.get("/dashboard")
 def dashboard():
     try:    status   = planetary_status() if planetary_status else {}
@@ -1739,16 +1756,9 @@ def dashboard():
     return {
         "observer":  "KING DIADEM",
         "planetary": status,
-        # ค่าใน supply_chain เป็นค่าคงที่ที่เขียนไว้ในโค้ด ไม่ได้มาจากแหล่งข้อมูลจริง
-        "supply_chain": {
-            "source":                 "static_placeholder — not live data",
-            "global_food_security":   "DECLINING",
-            "energy_drift_daily":     0.1,
-            "water_stress_index":     72.4,
-            "choice_collapse_risk":   "MODERATE",
-            "lyla_signal":            "Systems losing 0.1% choice daily",
-            "intervention_threshold": "Choice < 30%",
-        },
+        # เดิมช่องนี้เป็นค่าคงที่ที่เขียนไว้ในโค้ด (น้ำ 72.4 · "MODERATE") — ตอนนี้มีแต่ค่าที่ระบบวัดหรือดึงมาจริง
+        "drift":           _safe(_drift_summary) if _drift_summary else None,     # core/drift_monitor: ภาพรวม 50 คำตอบล่าสุด ไม่มีข้อมูลรายคน
+        "world":           _safe(_dashboard_world),
         # /dashboard เปิดสาธารณะ — ไม่ส่งข้อความคำถาม/การตัดสินใจของผู้ใช้ออกไป เหลือแค่ผลลัพธ์
         "recent_learning": [
             {k: e.get(k) for k in ("id", "timestamp", "success", "outcome_label")}
@@ -3641,7 +3651,10 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
         # สตรีม (core/sse_run ขั้น 2): ให้เห็นคำตอบจากสมการก่อนระหว่างรอ AI — ข้อความเดียวกับที่ใช้ตอน AI ล่ม
         # ซึ่งผ่านด่านความปลอดภัยของ kernel_voice แล้ว · คำตอบสุดท้ายที่ตรวจครบจะมาแทนที่
         try:
-            _progress.set_draft(kernel_compose(user_input, route=route, voice_mode=vm))
+            from core.not_read import show_while_waiting as _early_ok
+            _early = kernel_compose(user_input, route=route, voice_mode=vm)
+            if _early_ok(_early):          # "ยังอ่านไม่ออก" ไม่ใช่คำตอบ — รอ AI ดีกว่าโผล่มาแล้วหายไป
+                _progress.set_draft(_early)
         except Exception as e:
             print(f"⚠ draft: {type(e).__name__}")
     if fast_path:
@@ -4075,6 +4088,21 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
             record_choice(max(1, int(offered)))
     except Exception:
         pass
+    # DHD (KERNEL/dharma-governance-kernel.md หัวข้อ 5): ค่า drift ของคำตอบนี้ตามน้ำหนัก FATE 5 มิติ
+    # เดิมมีแค่รอบจำลอง (ENGINE/eternal_runtime) เรียก วัดได้มิติเดียวคือ entropy และไม่มีที่ไหนแสดงผล
+    # ไม่ส่งอีเมลหรือ session → เก็บแค่ภาพรวมระบบ
+    try:
+        if _detect_drift:
+            _offered = int((result.get("canon_check") or {}).get("choices_offered", 0) or 0)
+            _about = bool((k_assess or {}).get("topics"))            # ทักทายไม่มีทางเลือก ไม่ใช่ drift
+            _detect_drift({"entropy": human_state.get("entropy", 0) if _has_user_state(data.get("context")) else 0,
+                           "choice_reduction": {0: 100, 1: 50}.get(_offered, 0) if _about else 0,
+                           "explainability": 0 if core_result.get("bodhi_detail") else 100,
+                           "rule_violation": 100 if result.get("canon_violation") else 0,
+                           "downside_ignored": 100 if offer_flags else 0,
+                           "choice_count": max(1, _offered)})
+    except Exception as e:
+        print(f"⚠ drift: {type(e).__name__}")
 
     # ── ช่วงตัดสินใจเป็นวันจริง จากประวัติ waterline ของผู้ใช้เอง (ล็อกอิน + เปิดความจำ เท่านั้น) ──
     if email and email != "anonymous":
