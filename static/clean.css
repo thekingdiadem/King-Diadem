@@ -80,15 +80,13 @@ html:is(:not([data-theme]),[data-theme="night"]) .gauge .val,html:is(:not([data-
 html:is(:not([data-theme]),[data-theme="night"]) .gauge b{color:var(--c-ink)!important;background:none!important;-webkit-text-fill-color:currentColor}
 
 /* ── ฉากภาพบนหน้าเครื่องมือและหน้าระบบ: ลดสีจัดลงให้เข้ากับพื้น (ภาพเดิม แค่นุ่มลง) ── */
-.scene .sc-img{filter:saturate(.32) brightness(.62) contrast(1.04);mix-blend-mode:lighten}
 .scene :is(.sc-flare,.sc-streak,.sc-glow,.sc-mist,.sc-pillar,.sc-spark){filter:saturate(.25);opacity:.55}
 .scene .sc-base{background:var(--c-bg)!important}
 /* ภาพบนสุดหน้าเครื่องมือกับหน้าระบบ ย้อมเป็นน้ำเงินเข้ม (พี่คิง 24 ธ.ค.: "ย้อมเป็นน้ำเงินเลย")
    ภาพเป็นขาวดำก่อน แล้วชั้นบนสุดใส่เฉดน้ำเงินแบบ color · พื้นหลังของชั้นภาพเป็นสีพื้นเว็บ ส่วนที่ดำในภาพจึงกลืนกับหน้า */
-html:is(:not([data-theme]),[data-theme="night"],[data-theme="day"]) .scene :is(.sc-img,.sc-lit){filter:grayscale(1) brightness(.36) contrast(1.1)}
-html:is(:not([data-theme]),[data-theme="night"],[data-theme="day"]) .scene :is(.sc-flare,.sc-streak,.sc-glow,.sc-mist,.sc-pillar,.sc-spark){filter:grayscale(1);opacity:.35}
+html:is(:not([data-theme]),[data-theme="night"],[data-theme="day"]) .scene :is(.sc-flare,.sc-streak,.sc-glow,.sc-mist,.sc-pillar,.sc-spark){filter:saturate(.25);opacity:.35}
 html:is(:not([data-theme]),[data-theme="night"],[data-theme="day"]) :is(.scene-k .sc-bg,.scene-s .sc-sky,.scene-s .sc-water){background:var(--c-bg)}
-html:is(:not([data-theme]),[data-theme="night"],[data-theme="day"]) :is(.scene-k .sc-bg,.scene-s .sc-sky,.scene-s .sc-water)::after{content:"";position:absolute;inset:0;pointer-events:none;background:var(--c-tint);mix-blend-mode:color}
+/* ฉากวาดใหม่เป็นเวกเตอร์สีน้ำเงินเข้มในตัวแล้ว (25 ธ.ค.) ไม่ต้องย้อมสีทับ */
 .scene .sc-shade{background:linear-gradient(180deg,transparent 45%,var(--c-bg) 82%)!important}
 :is(.crest-186,.crest)::before{background:radial-gradient(closest-side,var(--c-accent-soft),transparent)!important}
 :is(.crest-186,.crest)::after{background:linear-gradient(90deg,transparent,var(--c-line-2) 30%,var(--c-ink-3) 50%,var(--c-line-2) 70%,transparent)!important}

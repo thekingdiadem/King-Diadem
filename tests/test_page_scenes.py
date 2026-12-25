@@ -36,15 +36,16 @@ def test_each_page_has_its_own_scene_behind_its_own_crest():
 
 
 def test_scene_images_are_light_and_only_load_with_their_page():
-    files = ["tools.webp", "tools-lit.webp", "sky.webp", "sky-lit.webp", "water.webp"]
+    """25 ธ.ค. ฉากวาดใหม่เป็นเวกเตอร์ คมทุกขนาดจอ (ภาพเดิม 720 จุดขยายบนมือถือแล้วเละ)"""
+    files = ["draw/tools.svg", "draw/sky.svg", "draw/water.svg"]
     total = 0
     for f in files:
         raw = (ROOT / "static/scenes" / f).read_bytes()
-        assert raw[:4] == b"RIFF" and raw[8:12] == b"WEBP", f
+        assert raw.startswith(b"<svg ") and b"<image" not in raw and b"feGaussianBlur" not in raw, f   # เส้นล้วน ไม่มีภาพถ่าย ไม่มีเบลอ
         total += len(raw)
         assert SCENE_CSS.count(f"/static/scenes/{f}") == 1, f       # ใช้ผ่าน CSS ในแท็บของมันเท่านั้น
         assert f"/static/scenes/{f}" not in PAGE
-    assert total < 400_000                                          # ทั้งสองฉากรวมกันไม่เกิน 400 KB
+    assert total < 120_000
     assert ".sc-clip,.scene{display:none}" in SCENE_CSS               # แท็บซ่อนอยู่ = ไม่โหลดภาพ
 
 
