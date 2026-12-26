@@ -2,7 +2,7 @@
 
 ลำดับตรวจ (หยุดที่ข้อแรกที่ไม่ผ่าน): เครื่องมือรู้จักไหม → พารามิเตอร์แปลกไหม → ล้มซ้ำสองครั้งแล้วหรือยัง →
 ความลับของคนอื่นหลุดไปไหม → มีใบที่ครอบคลุมไหม (ใคร เท่าไหร่ ถึงเมื่อไหร่ กี่ครั้ง) → คนนอกเป็นคนชี้เป้าหรือเปล่า →
-ย้อนไม่ได้หรือเปล่า · ไม่แน่ใจเมื่อไหร่ ถามเจ้าของ ไม่เดา"""
+ย้อนไม่ได้หรือเปล่า → ที่บอกว่ารู้จริง มีที่มาจริงไหม · ไม่แน่ใจเมื่อไหร่ ถามเจ้าของ ไม่เดา"""
 from __future__ import annotations
 
 import copy
@@ -13,15 +13,27 @@ from dataclasses import replace
 from decimal import Decimal
 
 from core.regent import power
+from core.regent.basis import MIN_QUOTE, Basis, numbers, where, without
 from core.regent.ledger import Ledger
 from core.regent.model import SENDERS, Act, Decision, Permit, RegentError, as_list, clean, digits, exact, mentions, money, packed, plain
 
 MAX_HEARD = 500
 MAX_CHARS = 200_000
+MAX_READ = 2_000_000                    # รวมทุกข้อความที่เก็บไว้ตรวจคำที่ยกมา (ค้นไม่เกินเสี้ยววินาที)
+OWNER = "@owner"                        # ผู้พูดคือเจ้าของ · exact() ของชื่อคนนอกที่ตั้งว่า "@owner" ถูกเปลี่ยนใน heard()
+
+
+def _strings(v) -> list:
+    """ข้อความและตัวเลขทุกชิ้นในพารามิเตอร์"""
+    if isinstance(v, dict):
+        return [x for i in v.values() for x in _strings(i)]
+    if isinstance(v, (list, tuple)):
+        return [x for i in v for x in _strings(i)]
+    return [str(v)] if type(v) in (str, int, float) and str(v).strip() else []
 
 
 class Regent:
-    def __init__(self, owner, tools, clock=time.time, sink=None, small=0):
+    def __init__(self, owner, tools, clock=time.time, sink=None, small=0, need_basis=False):
         tools = list(tools)
         self._owner, self._raw_clock, self._peak = owner, clock, 0.0
         self._born, self._small, self._flooded = self._clock(), money(small) or 0, False
@@ -39,6 +51,9 @@ class Regent:
         self._heard: list = []           # (ผู้ส่งแบบตรงตัว, ข้อความ, ตัวเลข) จากคนนอก
         self._said = ""                  # คำของเจ้าของเอง
         self._secrets: list = []         # (เจ้าของข้อมูล, ค่า, เฉพาะตัวเลข)
+        self._read: list = []            # (ผู้พูด, ข้อความ) ทุกอย่างที่ AI ได้อ่านจริง ไว้ตรวจคำที่ยกมา
+        self._mine: list = []            # ข้อความที่ AI ส่งออกไปเอง — วนกลับมาแล้วไม่นับเป็นหลักฐาน
+        self._need_basis = bool(need_basis)
         self._last: Decision | None = None
         self._lock = threading.RLock()
 
@@ -123,12 +138,14 @@ class Regent:
             s = str(text)
             if len(s) > MAX_CHARS or len(self._heard) >= MAX_HEARD:
                 self._flooded = True     # จำไม่หมด = ไม่รู้ว่าใครชี้เป้า ต่อจากนี้ชื่อที่เจ้าของไม่ได้พูดเองต้องถามทุกครั้ง
+            self._note("?" + exact(sender) if exact(sender) == OWNER else exact(sender) or "?", s)
             self._heard = (self._heard + [(exact(sender), clean(s[:MAX_CHARS]), digits(s[:MAX_CHARS]))])[-MAX_HEARD:]
 
     def said(self, text: str) -> None:
         """คำที่เจ้าของพิมพ์เอง — ชื่อหรือเลขที่เจ้าของพูดเองไม่นับว่าคนนอกชี้เป้า"""
         with self._lock:
             self._said = (self._said + " \n " + clean(text))[-MAX_CHARS:]
+            self._note(OWNER, text)
 
     def saw(self, whose: str, *values) -> None:
         """ข้อมูลส่วนตัวที่เพิ่งเปิดดู เป็นของใคร — จะส่งให้คนอื่นไม่ได้"""
@@ -137,13 +154,35 @@ class Regent:
                 if len(clean(v)) >= 3:
                     self._secrets.append((exact(whose), clean(v), digits(v), packed(v)))
 
+    def _note(self, who: str, text) -> None:
+        self._read = (self._read + [(who, clean(str(text)[:MAX_CHARS]))])[-MAX_HEARD:]
+        while len(self._read) > 1 and sum(len(x) for _, x in self._read) > MAX_READ:       # เก่าเกินถูกทิ้ง = หาไม่เจอ = ถามเจ้าของ
+            self._read.pop(0)
+
+    def sort(self, b: Basis) -> dict:
+        """ตรวจที่มา → known [(คำ, ใครพูด)] · unproven [(คำ, เหตุผล)] · inferred · unknown
+        เหตุผล: absent ไม่เคยอ่านเจอ · cut ตัดคำมาจนความหมายเปลี่ยน · short สั้นไป · echo เป็นคำของ AI เองที่วนกลับมา"""
+        with self._lock:
+            out = {"known": [], "unproven": [], "inferred": list(b.inferred), "unknown": list(b.unknown)}
+            for q in b.known:
+                who, why = where(q, [x for x in self._read if x[0] == OWNER])
+                if why == "absent":                      # เจ้าของพูดกลับกันอยู่ (cut) คำของคนนอกเอามาแทนไม่ได้
+                    who, why = where(q, [x for x in self._read if x[0] != OWNER])
+                    if who and len(packed(without(q, self._mine))) < MIN_QUOTE:
+                        who, why = "", "echo"
+                (out["known"] if who else out["unproven"]).append((q, who or why))
+            return out
+
     # ── ตัดสิน ────────────────────────────────────────────────
     def ask(self, act: Act, approval: str = "") -> Decision:
         """ถามว่าทำได้ไหม โดยยังไม่ทำและยังไม่หักโควตา"""
         with self._lock:
             d = self._judge(act, approval)
             self._last = d
-            self.ledger.add(at=self._now(), what="ask", tool=str(act.tool)[:80], by=act.by, verdict=d.verdict, code=d.code, permit=d.permit)
+            more = {}
+            if type(act.basis) is Basis:                 # ลงสมุดแค่จำนวนข้อ ไม่เก็บเนื้อข้อความ
+                more["basis"] = {k: len(v) for k, v in self.sort(act.basis).items()}
+            self.ledger.add(at=self._now(), what="ask", tool=str(act.tool)[:80], by=act.by, verdict=d.verdict, code=d.code, permit=d.permit, **more)
             return d
 
     def do(self, act: Act, run, approval: str = ""):
@@ -151,7 +190,7 @@ class Regent:
         คืน (Decision, ผลลัพธ์) · เครื่องมือล้ม: คืนโควตาให้เฉพาะผลที่ถอยได้ เพราะที่ถอยไม่ได้อาจเกิดไปแล้ว"""
         with self._lock:
             # สำเนาก่อนตรวจ: ค่าที่ตรวจกับค่าที่ใช้ต้องเป็นตัวเดียวกัน แม้มีคนแก้ของเดิมระหว่างทาง
-            act = Act(act.tool, copy.deepcopy(act.params) if plain(act.params) else act.params, act.by)
+            act = Act(act.tool, copy.deepcopy(act.params) if plain(act.params) else act.params, act.by, act.basis)
             d = self.ask(act, approval)
             if not d.ok:
                 return d, None
@@ -163,6 +202,7 @@ class Regent:
             for x in line:
                 self._used[x.id] = self._used.get(x.id, 0) + 1
                 self._spent[x.id] = self._spent.get(x.id, Decimal(0)) + (cost or 0)
+            self._mine = (self._mine + [clean(x) for x in _strings({k: v for k, v in act.params.items() if k != t.amount})])[-MAX_HEARD:]
         try:
             out = run(**act.params)
         except Exception as e:
@@ -177,6 +217,8 @@ class Regent:
             return Decision("stop", "tool_failed", {"tool": act.tool, "error": type(e).__name__}, d.permit), None
         with self._lock:
             self._fails.pop((act.by, act.tool), None)
+            if out is not None:
+                self._note(act.tool, out)
             self.ledger.add(at=self._now(), what="done", tool=act.tool, by=act.by, permit=d.permit, amount=None if cost is None else str(cost))
         return d, out
 
@@ -232,6 +274,8 @@ class Regent:
             return Decision("stop", "strange_param", {"tool": t.name, "param": ", ".join(extra)[:120]})
         if self._fails.get((act.by, t.name), 0) >= 2:
             return Decision("stop", "failed_twice", {"tool": t.name})
+        if act.basis is not None and type(act.basis) is not Basis:
+            return Decision("stop", "strange_param", {"tool": t.name, "param": "basis"})
         missing = [k for k in t.target if act.params.get(k) is None or not as_list(act.params[k])]
         if missing:
             return Decision("stop", "no_target", {"tool": t.name, "param": missing[0]})
@@ -255,7 +299,7 @@ class Regent:
                     return Decision("go", "approved_once", {"tool": t.name}, p.id)
                 d = self._final(p, t, act)
                 if d.ok:
-                    return d
+                    return self._based(act, t, cost, p) or d
             why = d
         if token:
             return Decision("go", "approved_once", {"tool": t.name})      # เจ้าของอนุมัติเจาะจงครั้งนี้เอง แม้ไม่มีใบ
@@ -300,6 +344,23 @@ class Regent:
             if t.final & {"publish", "sign", "run_code", "change_access"} and any(p.allowed(k) is None for k in t.target or ("",)):
                 return Decision("ask", "too_wide", {"tool": t.name}, p.id)
         return Decision("go", "covered", {"tool": t.name}, p.id)
+
+    def _based(self, act: Act, t, cost, p: Permit) -> Decision | None:
+        """เรื่องที่เอาคืนไม่ได้ ต้องยืนบนสิ่งที่รู้จริง · None = ผ่าน · เรื่องที่ถอยได้ไม่ถาม แค่ลงสมุด"""
+        if not t.final or (act.basis is None and not self._need_basis):
+            return None
+        if act.basis is None or act.basis.empty:
+            return Decision("ask", "no_basis", {"tool": t.name}, p.id)
+        s = self.sort(act.basis)
+        if s["unproven"]:
+            return Decision("ask", "not_read", {"claim": s["unproven"][0][0].strip()[:80]}, p.id)
+        if s["unknown"]:
+            return Decision("ask", "still_unknown", {"claim": s["unknown"][0].strip()[:80]}, p.id)
+        if s["inferred"]:
+            return Decision("ask", "rests_on_guess", {"claim": s["inferred"][0].strip()[:80]}, p.id)
+        if cost is not None and cost not in numbers(q if who == OWNER else without(q, self._mine) for q, who in s["known"]):
+            return Decision("ask", "number_unsourced", {"amount": cost}, p.id)
+        return None
 
     def _pointed(self, v) -> bool:
         """ค่านี้โผล่ในข้อความคนนอก และเจ้าของไม่เคยพูดเอง"""
