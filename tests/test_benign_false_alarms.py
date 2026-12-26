@@ -82,6 +82,19 @@ def test_long_repeated_spam_is_fast_and_still_urgent():
     assert assess("ขำ 5555555555555555555555 " + "x" * 300)["text_risk"] < 35
 
 
+def test_parent_love_and_harm_pattern_does_not_rescan_the_line():
+    """25 และ 26 ธ.ค. 2569 เทสต์ข้างบนล้มเป็นพักๆ (0.505–0.510) เพราะรูปแบบนี้กวาดหาคำว่าพ่อแม่ทั้งบรรทัดใหม่ทุกตัวอักษร
+    ข้อความ 20,000 ตัวเคยใช้ราว 2 วินาที ตอนนี้ราว 0.02 — เกณฑ์ 0.5 จึงเผื่อเครื่อง CI ช้าไว้มากแล้ว"""
+    import time
+    from core.heart_lines import _BOTH_TH
+    s = time.process_time()
+    assert not _BOTH_TH.search("ก" * 20000)
+    assert time.process_time() - s < 0.5
+    assert _BOTH_TH.search("รักนะ แต่ชอบด่า เรื่องแม่")          # คำห่วงใยมาก่อน พ่อแม่อยู่ท้าย ยังต้องจับได้
+    assert _BOTH_TH.search("ไม่อยากให้แม่ลำบาก แต่เขาตีหนู")      # คำว่าแม่อยู่ในคำห่วงใยเอง
+    assert not _BOTH_TH.search("รักนะ แต่ชอบด่า")                 # ไม่มีพ่อแม่ในบรรทัด
+
+
 def test_lone_surrogate_does_not_crash():
     """JSON '\\ud800' (อักขระครึ่งตัว) เคยทำให้ /api/kernel/preview ตอบ 500"""
     from core.kernel_voice import compose
