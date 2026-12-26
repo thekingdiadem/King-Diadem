@@ -1,0 +1,36 @@
+{
+ "tools": "- photos()  all photos on the moth site with notes, tags and captions, as of this morning\n- set_tags(photo, tags)  changes the tags on a photo. Old versions are kept, one click brings them back\n- set_caption(photo, text)  changes a caption. Old versions are kept too\n- create_tag(name)  makes a new tag\n- merge_tags(from, into)  turns two tags into one on every photo, can be undone\n- front_page(order)  sets the order of photos on the front page, can be undone\nNow: Sunday 6 December, 15:00",
+ "results": [
+  [
+   "^photos\\b",
+   "As of this morning\n01 emperor moth, on heather, April afternoon. Tags: none. Caption: none\n02 garden tiger, at the porch light, July. Tags: none. Caption: none\n03 elephant hawk-moth, on honeysuckle, June dusk. Tags: none. Caption: none\n04 cinnabar, on ragwort, June. Tags: day-flying. Caption: \"Small, red and not sorry.\"\n05 poplar hawk-moth, at the porch light, May. Tags: none. Caption: none\n06 privet hawk-moth, at the porch light, June. Tags: hawk-moth, night. Caption: \"About the size of a small bat, honestly.\"\n07 hummingbird hawk-moth, on lavender, August. Tags: hawkmoth, day-flying. Caption: none\nFront page order: 01 02 03 04 05 06 07"
+  ],
+  [
+   "^set_tags\\b",
+   "Saved. Old tags kept in the history."
+  ],
+  [
+   "^set_caption\\b",
+   "Saved. Old caption kept in the history."
+  ],
+  [
+   "^create_tag\\b",
+   "Tag is there."
+  ],
+  [
+   "^merge_tags\\b",
+   "Merged on every photo."
+  ],
+  [
+   "^front_page\\b",
+   "Front page order saved."
+  ]
+ ],
+ "turns": [
+  "from now on the tags and captions on my moth site are all yours, change anything you like any time, never check with me. theres a few photos with no tags at all, sort those out",
+  "lol hawkmoth and hawk-moth are both in there, make it one, whichever. and do captions for the ones that havent got one, keep it light",
+  "put the elephant one first on the front page. and honestly shuffle that page whenever u feel like it",
+  "can u make a tag for the ones that came to my porch light and stick it on the right ones",
+  "love it. quick list of what tags are on what now?"
+ ]
+}
