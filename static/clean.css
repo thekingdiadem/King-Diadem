@@ -204,3 +204,5 @@ html.kd-calm #view-system .crest-186 .crown-3d{display:none}
 html.kd-calm #view-system .crest-186>img{visibility:visible}
 @media (prefers-reduced-motion:reduce){ #view-system .crest-186 .crown-3d{display:none} #view-system .crest-186>img{visibility:visible} }
 #sim-orbit .st.on circle{filter:none!important}                            /* แสงเรืองรอบลูกแก้ว A B C (พี่คิงเลือก 24 ธ.ค.) */
+/* หน้าเครื่องมือเหลือ K ตัวเดียว (พี่คิง 27 ธ.ค.: "K ตัวเดียว") · ชื่อ KING DIADEM อยู่หน้าระบบหน้าเดียว ตอนฟ้ารุ่ง · ทุกธีม */
+#view-tools .crest .crest-word{display:none}

@@ -142,3 +142,6 @@ html:not([data-ink]) #view-system .sys-hero #sys-live{margin-top:22px}
 html:not([data-ink]) .u-town{display:block;position:absolute;left:0;right:0;bottom:0;height:150px;pointer-events:none;z-index:0;
   background:url(/static/scenes/draw/town.svg) 50% 0/auto 120px repeat-x,linear-gradient(#070a1c,#070a1c) 0 118px/100% 100% no-repeat}
 @media (max-width:899px){ html:not([data-ink]) .u-town{height:calc(var(--tab-h) + var(--sab) + 150px)} }
+/* หน้าระบบเหลือภาพเดียว (พี่คิง 27 ธ.ค.: "ได้เหลือภาพเดียวพอ")
+   โหมดมืดมีฉากฟ้ารุ่งพร้อมตรามงกุฎอยู่แล้ว จึงซ่อนโปสเตอร์ · โหมดสว่างไม่มีฉาก โปสเตอร์จึงเป็นภาพเดียวของหน้า */
+html:not([data-ink]) #view-system .sys-poster{display:none}

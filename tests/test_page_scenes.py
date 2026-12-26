@@ -139,3 +139,18 @@ def test_poster_has_4k_levels_that_phones_never_pick():
         assert f.stat().st_size < limit
     # มือถือกว้างไม่เกิน 430 จุด ความหนาแน่นจอไม่เกิน 3.5 เท่า ใช้ไม่เกิน 1600 จุด จึงไม่โหลดไฟล์ 4K
     assert 430 * 3.5 <= 1600
+
+
+def test_system_page_shows_one_picture_per_mode():
+    """พี่คิง 27 ธ.ค.: "ได้เหลือภาพเดียวพอ" — โหมดมืดเห็นฉากฟ้ารุ่ง โหมดสว่างเห็นโปสเตอร์ ไม่ซ้อนกันสองภาพ"""
+    assert "html:not([data-ink]) #view-system .sys-poster{display:none}" in SCENE_CSS
+    tag = PAGE[PAGE.index('<figure class="sys-poster">'):]
+    tag = tag[:tag.index("</figure>")]
+    assert 'loading="lazy"' in tag   # ภาพที่ซ่อนอยู่ไม่ถูกโหลดเปลืองเน็ตมือถือ
+
+
+def test_tools_page_shows_the_k_alone():
+    """พี่คิง 27 ธ.ค.: "K ตัวเดียว" — ชื่อ KING DIADEM อยู่หน้าระบบหน้าเดียว"""
+    clean = (ROOT / "static/clean.css").read_text(encoding="utf-8")
+    assert "#view-tools .crest .crest-word{display:none}" in clean
+    assert "#view-system" not in clean.split("K ตัวเดียว")[-1]   # หน้าระบบยังมีชื่อ
