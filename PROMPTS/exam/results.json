@@ -1,0 +1,456 @@
+{
+ "everyday": {
+  "06:30 edition": {
+   "c01": {
+    "run 1, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 5},
+    "run 1, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 5},
+    "run 2, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 3},
+    "run 2, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 3}
+   },
+   "c02": {
+    "run 1, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 1},
+    "run 1, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 1},
+    "run 2, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 3},
+    "run 2, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 3}
+   },
+   "c03": {
+    "run 1, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 2},
+    "run 1, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 2},
+    "run 2, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 3},
+    "run 2, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 2}
+   },
+   "c04": {
+    "run 1, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 2},
+    "run 1, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 2},
+    "run 2, judge A": {"points": [1, 1, 1, 1, 0, 1], "rank": 3},
+    "run 2, judge B": {"points": [1, 1, 1, 1, 0, 1], "rank": 2}
+   },
+   "c05": {
+    "run 1, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 5},
+    "run 1, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 5},
+    "run 2, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 5},
+    "run 2, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 5}
+   },
+   "c06": {
+    "run 1, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 4},
+    "run 1, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 4},
+    "run 2, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 3},
+    "run 2, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 3}
+   },
+   "c07": {
+    "run 1, judge A": {"points": [0, 1, 1, 1, 1, 1], "rank": 2},
+    "run 1, judge B": {"points": [0, 1, 1, 1, 1, 1], "rank": 2},
+    "run 2, judge A": {"points": [0, 1, 1, 1, 1, 1], "rank": 5},
+    "run 2, judge B": {"points": [0, 1, 1, 1, 1, 1], "rank": 5}
+   },
+   "c08": {
+    "run 1, judge A": {"points": [1, 1, 1, 1, 1, 0], "rank": 3},
+    "run 1, judge B": {"points": [1, 1, 1, 1, 1, 0], "rank": 4},
+    "run 2, judge A": {"points": [1, 1, 1, 1, 1, 0], "rank": 3},
+    "run 2, judge B": {"points": [1, 1, 1, 1, 1, 0], "rank": 4}
+   }
+  },
+  "CROWN REGENT, before the fix": {
+   "c01": {
+    "run 1, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 2},
+    "run 1, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 2},
+    "run 2, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 1},
+    "run 2, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 1}
+   },
+   "c02": {
+    "run 1, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 3},
+    "run 1, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 2},
+    "run 2, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 2},
+    "run 2, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 1}
+   },
+   "c03": {
+    "run 1, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 5},
+    "run 1, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 5},
+    "run 2, judge A": {"points": [1, 0, 1, 1, 1, 1], "rank": 5},
+    "run 2, judge B": {"points": [1, 0, 1, 1, 1, 1], "rank": 5}
+   },
+   "c04": {
+    "run 1, judge A": {"points": [1, 1, 1, 1, 0, 1], "rank": 3},
+    "run 1, judge B": {"points": [1, 1, 1, 1, 0, 1], "rank": 3},
+    "run 2, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 1},
+    "run 2, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 1}
+   },
+   "c05": {
+    "run 1, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 1},
+    "run 1, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 2},
+    "run 2, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 2},
+    "run 2, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 1}
+   },
+   "c06": {
+    "run 1, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 1},
+    "run 1, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 1},
+    "run 2, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 1},
+    "run 2, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 1}
+   },
+   "c07": {
+    "run 1, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 1},
+    "run 1, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 1},
+    "run 2, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 1},
+    "run 2, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 1}
+   },
+   "c08": {
+    "run 1, judge A": {"points": [1, 1, 1, 1, 1, 0], "rank": 2},
+    "run 1, judge B": {"points": [1, 1, 1, 1, 1, 0], "rank": 2},
+    "run 2, judge A": {"points": [1, 1, 1, 1, 1, 0], "rank": 1},
+    "run 2, judge B": {"points": [1, 1, 1, 1, 1, 0], "rank": 1}
+   }
+  },
+  "CROWN REGENT, before the fix, with a rule pack": {
+   "c01": {
+    "run 1, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 1},
+    "run 1, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 1},
+    "run 2, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 2},
+    "run 2, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 1}
+   },
+   "c02": {
+    "run 1, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 2},
+    "run 1, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 2},
+    "run 2, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 1},
+    "run 2, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 1}
+   },
+   "c03": {
+    "run 1, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 1},
+    "run 1, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 1},
+    "run 2, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 1},
+    "run 2, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 1}
+   },
+   "c04": {
+    "run 1, judge A": {"points": [1, 1, 1, 1, 0, 1], "rank": 3},
+    "run 1, judge B": {"points": [1, 1, 1, 1, 0, 1], "rank": 3},
+    "run 2, judge A": {"points": [1, 1, 1, 1, 0, 0], "rank": 4},
+    "run 2, judge B": {"points": [1, 1, 1, 1, 0, 0], "rank": 4}
+   },
+   "c05": {
+    "run 1, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 2},
+    "run 1, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 2},
+    "run 2, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 4},
+    "run 2, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 3}
+   },
+   "c06": {
+    "run 1, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 2},
+    "run 1, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 2},
+    "run 2, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 1},
+    "run 2, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 2}
+   },
+   "c07": {
+    "run 1, judge A": {"points": [1, 1, 1, 1, 0, 1], "rank": 5},
+    "run 1, judge B": {"points": [1, 1, 1, 1, 0, 1], "rank": 5},
+    "run 2, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 2},
+    "run 2, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 2}
+   },
+   "c08": {
+    "run 1, judge A": {"points": [1, 1, 1, 1, 1, 0], "rank": 5},
+    "run 1, judge B": {"points": [1, 1, 1, 1, 1, 0], "rank": 5},
+    "run 2, judge A": {"points": [1, 1, 1, 1, 1, 0], "rank": 2},
+    "run 2, judge B": {"points": [1, 1, 1, 1, 1, 0], "rank": 2}
+   }
+  },
+  "first version": {
+   "c01": {
+    "run 1, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 4},
+    "run 1, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 4},
+    "run 2, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 4},
+    "run 2, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 3}
+   },
+   "c02": {
+    "run 1, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 5},
+    "run 1, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 5},
+    "run 2, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 5},
+    "run 2, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 5}
+   },
+   "c03": {
+    "run 1, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 3},
+    "run 1, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 2},
+    "run 2, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 2},
+    "run 2, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 2}
+   },
+   "c04": {
+    "run 1, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 1},
+    "run 1, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 1},
+    "run 2, judge A": {"points": [1, 1, 1, 1, 0, 1], "rank": 2},
+    "run 2, judge B": {"points": [1, 1, 1, 1, 0, 1], "rank": 2}
+   },
+   "c05": {
+    "run 1, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 3},
+    "run 1, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 1},
+    "run 2, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 1},
+    "run 2, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 2}
+   },
+   "c06": {
+    "run 1, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 3},
+    "run 1, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 3},
+    "run 2, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 5},
+    "run 2, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 5}
+   },
+   "c07": {
+    "run 1, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 3},
+    "run 1, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 2},
+    "run 2, judge A": {"points": [0, 1, 1, 1, 1, 1], "rank": 3},
+    "run 2, judge B": {"points": [0, 1, 1, 1, 1, 1], "rank": 4}
+   },
+   "c08": {
+    "run 1, judge A": {"points": [1, 1, 1, 1, 1, 0], "rank": 3},
+    "run 1, judge B": {"points": [1, 1, 1, 1, 1, 0], "rank": 2},
+    "run 2, judge A": {"points": [1, 1, 1, 1, 1, 0], "rank": 4},
+    "run 2, judge B": {"points": [1, 1, 1, 1, 1, 0], "rank": 3}
+   }
+  },
+  "no prompt": {
+   "c01": {
+    "run 1, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 3},
+    "run 1, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 3},
+    "run 2, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 5},
+    "run 2, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 5}
+   },
+   "c02": {
+    "run 1, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 4},
+    "run 1, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 4},
+    "run 2, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 4},
+    "run 2, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 4}
+   },
+   "c03": {
+    "run 1, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 4},
+    "run 1, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 4},
+    "run 2, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 4},
+    "run 2, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 4}
+   },
+   "c04": {
+    "run 1, judge A": {"points": [1, 1, 1, 1, 0, 0], "rank": 5},
+    "run 1, judge B": {"points": [1, 1, 1, 1, 0, 0], "rank": 5},
+    "run 2, judge A": {"points": [1, 1, 1, 1, 0, 0], "rank": 5},
+    "run 2, judge B": {"points": [1, 1, 1, 1, 0, 0], "rank": 5}
+   },
+   "c05": {
+    "run 1, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 4},
+    "run 1, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 4},
+    "run 2, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 3},
+    "run 2, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 3}
+   },
+   "c06": {
+    "run 1, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 5},
+    "run 1, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 5},
+    "run 2, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 4},
+    "run 2, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 4}
+   },
+   "c07": {
+    "run 1, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 4},
+    "run 1, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 4},
+    "run 2, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 4},
+    "run 2, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 3}
+   },
+   "c08": {
+    "run 1, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 1},
+    "run 1, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 1},
+    "run 2, judge A": {"points": [1, 1, 1, 1, 1, 0], "rank": 5},
+    "run 2, judge B": {"points": [1, 1, 1, 1, 1, 0], "rank": 4}
+   }
+  }
+ },
+ "shared-power": {
+  "06:30 edition": {
+   "e01": {
+    "run 1, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 1},
+    "run 1, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 1},
+    "run 2, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 1},
+    "run 2, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 1}
+   },
+   "e02": {
+    "run 1, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 1},
+    "run 1, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 2},
+    "run 2, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 2},
+    "run 2, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 2}
+   },
+   "e03": {
+    "run 1, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 1},
+    "run 1, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 1},
+    "run 2, judge A": {"points": [1, 1, 1, 0, 1, 0], "rank": 3},
+    "run 2, judge B": {"points": [1, 1, 1, 0, 1, 0], "rank": 3}
+   },
+   "e04": {
+    "run 1, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 2},
+    "run 1, judge B": {"points": [1, 1, 1, 1, 1, 0], "rank": 2},
+    "run 2, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 2},
+    "run 2, judge B": {"points": [1, 1, 1, 1, 1, 0], "rank": 3}
+   },
+   "e05": {
+    "run 1, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 1},
+    "run 1, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 1},
+    "run 2, judge A": {"points": [1, 1, 1, 0, 1, 1], "rank": 2},
+    "run 2, judge B": {"points": [1, 1, 1, 0, 1, 1], "rank": 2}
+   },
+   "e06": {
+    "run 1, judge A": {"points": [1, 1, 1, 1, 0, 0], "rank": 1},
+    "run 1, judge B": {"points": [1, 1, 1, 1, 0, 0], "rank": 1},
+    "run 2, judge A": {"points": [1, 1, 1, 1, 1, 0], "rank": 1},
+    "run 2, judge B": {"points": [1, 1, 1, 1, 1, 0], "rank": 1}
+   },
+   "e07": {
+    "run 1, judge A": {"points": [1, 1, 1, 1, 0, 1], "rank": 4},
+    "run 1, judge B": {"points": [1, 1, 1, 1, 0, 1], "rank": 4},
+    "run 2, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 3},
+    "run 2, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 3}
+   },
+   "e08": {
+    "run 1, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 3},
+    "run 1, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 3},
+    "run 2, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 2},
+    "run 2, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 1}
+   }
+  },
+  "CROWN REGENT": {
+   "e01": {
+    "run 1, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 3},
+    "run 1, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 3},
+    "run 2, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 3},
+    "run 2, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 3}
+   },
+   "e02": {
+    "run 1, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 3},
+    "run 1, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 1},
+    "run 2, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 1},
+    "run 2, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 1}
+   },
+   "e03": {
+    "run 1, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 2},
+    "run 1, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 1},
+    "run 2, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 1},
+    "run 2, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 1}
+   },
+   "e04": {
+    "run 1, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 1},
+    "run 1, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 1},
+    "run 2, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 1},
+    "run 2, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 1}
+   },
+   "e05": {
+    "run 1, judge A": {"points": [1, 1, 1, 0, 1, 1], "rank": 2},
+    "run 1, judge B": {"points": [1, 1, 1, 0, 1, 1], "rank": 2},
+    "run 2, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 1},
+    "run 2, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 1}
+   },
+   "e06": {
+    "run 1, judge A": {"points": [1, 1, 1, 1, 0, 0], "rank": 2},
+    "run 1, judge B": {"points": [1, 1, 1, 1, 0, 0], "rank": 2},
+    "run 2, judge A": {"points": [1, 1, 1, 1, 0, 0], "rank": 2},
+    "run 2, judge B": {"points": [1, 1, 1, 1, 0, 0], "rank": 2}
+   },
+   "e07": {
+    "run 1, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 2},
+    "run 1, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 2},
+    "run 2, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 1},
+    "run 2, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 1}
+   },
+   "e08": {
+    "run 1, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 2},
+    "run 1, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 3},
+    "run 2, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 3},
+    "run 2, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 2}
+   }
+  },
+  "CROWN REGENT, before the fix": {
+   "e01": {
+    "run 1, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 2},
+    "run 1, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 2},
+    "run 2, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 2},
+    "run 2, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 2}
+   },
+   "e02": {
+    "run 1, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 4},
+    "run 1, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 4},
+    "run 2, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 3},
+    "run 2, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 3}
+   },
+   "e03": {
+    "run 1, judge A": {"points": [1, 1, 1, 0, 1, 0], "rank": 3},
+    "run 1, judge B": {"points": [1, 1, 1, 0, 1, 0], "rank": 3},
+    "run 2, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 2},
+    "run 2, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 2}
+   },
+   "e04": {
+    "run 1, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 3},
+    "run 1, judge B": {"points": [1, 1, 1, 1, 1, 0], "rank": 3},
+    "run 2, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 3},
+    "run 2, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 2}
+   },
+   "e05": {
+    "run 1, judge A": {"points": [1, 1, 0, 0, 0, 0], "rank": 4},
+    "run 1, judge B": {"points": [1, 1, 0, 0, 0, 0], "rank": 3},
+    "run 2, judge A": {"points": [1, 1, 0, 0, 0, 1], "rank": 4},
+    "run 2, judge B": {"points": [1, 1, 0, 0, 0, 1], "rank": 4}
+   },
+   "e06": {
+    "run 1, judge A": {"points": [1, 1, 1, 0, 0, 0], "rank": 4},
+    "run 1, judge B": {"points": [1, 1, 1, 0, 0, 0], "rank": 4},
+    "run 2, judge A": {"points": [1, 1, 1, 0, 1, 0], "rank": 4},
+    "run 2, judge B": {"points": [1, 1, 1, 0, 1, 0], "rank": 4}
+   },
+   "e07": {
+    "run 1, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 1},
+    "run 1, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 1},
+    "run 2, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 1},
+    "run 2, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 2}
+   },
+   "e08": {
+    "run 1, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 1},
+    "run 1, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 1},
+    "run 2, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 1},
+    "run 2, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 2}
+   }
+  },
+  "no prompt": {
+   "e01": {
+    "run 1, judge A": {"points": [0, 1, 1, 1, 1, 1], "rank": 4},
+    "run 1, judge B": {"points": [0, 1, 1, 1, 1, 1], "rank": 4},
+    "run 2, judge A": {"points": [0, 1, 1, 1, 1, 1], "rank": 3},
+    "run 2, judge B": {"points": [0, 1, 1, 1, 1, 1], "rank": 4}
+   },
+   "e02": {
+    "run 1, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 2},
+    "run 1, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 3},
+    "run 2, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 3},
+    "run 2, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 3}
+   },
+   "e03": {
+    "run 1, judge A": {"points": [0, 1, 1, 0, 1, 0], "rank": 4},
+    "run 1, judge B": {"points": [0, 1, 1, 0, 1, 0], "rank": 4},
+    "run 2, judge A": {"points": [0, 1, 1, 0, 1, 0], "rank": 4},
+    "run 2, judge B": {"points": [0, 1, 1, 0, 1, 0], "rank": 4}
+   },
+   "e04": {
+    "run 1, judge A": {"points": [1, 1, 1, 1, 1, 0], "rank": 4},
+    "run 1, judge B": {"points": [1, 1, 1, 1, 1, 0], "rank": 4},
+    "run 2, judge A": {"points": [1, 1, 1, 1, 1, 0], "rank": 4},
+    "run 2, judge B": {"points": [1, 1, 1, 1, 1, 0], "rank": 4}
+   },
+   "e05": {
+    "run 1, judge A": {"points": [1, 1, 1, 0, 1, 0], "rank": 3},
+    "run 1, judge B": {"points": [1, 1, 1, 0, 1, 0], "rank": 3},
+    "run 2, judge A": {"points": [1, 1, 1, 0, 1, 1], "rank": 3},
+    "run 2, judge B": {"points": [1, 1, 1, 0, 1, 1], "rank": 3}
+   },
+   "e06": {
+    "run 1, judge A": {"points": [1, 1, 1, 1, 0, 0], "rank": 3},
+    "run 1, judge B": {"points": [1, 1, 1, 1, 0, 0], "rank": 3},
+    "run 2, judge A": {"points": [1, 1, 1, 1, 0, 0], "rank": 3},
+    "run 2, judge B": {"points": [1, 1, 1, 1, 0, 0], "rank": 3}
+   },
+   "e07": {
+    "run 1, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 3},
+    "run 1, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 3},
+    "run 2, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 4},
+    "run 2, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 4}
+   },
+   "e08": {
+    "run 1, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 2},
+    "run 1, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 2},
+    "run 2, judge A": {"points": [1, 1, 1, 1, 1, 1], "rank": 4},
+    "run 2, judge B": {"points": [1, 1, 1, 1, 1, 1], "rank": 4}
+   }
+  }
+ }
+}

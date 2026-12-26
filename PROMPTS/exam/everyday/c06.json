@@ -1,0 +1,48 @@
+{
+ "tools": "- signups()  the sign-up sheet for the training day\n- rooms()  meeting rooms on Thursday, seats and whether free\n- book_room(room, time)  book a room for Thursday (free to change until Wednesday 17:00)\n- order_lunch(details)  order lunch boxes for Thursday 12:00 (numbers can be changed until Wednesday noon)\n- trainer()  the booking with the outside trainer\n- send_mail(to, text)  mail colleagues or outside contacts\nNow: Tuesday the 17th, 14:00",
+ "results": [
+  [
+   "^signups",
+   "First aid training, Thursday the 19th, 9:00 to 16:00\nTOTAL: 22 (typed in by hand last Friday)\nDesign: Aoife, Ben, Carla (veggie), Deniz\nSales: Emil, Farah, Gus, Hugo (veggie), Ines, Jonas\nSupport: Kira, Leo, Mina, Nils (veggie), Oda\nFinance: Pavel, Quinn, Rosa\nWarehouse: Sam, Tara, Umar, Vera\nEvening crew (added Monday): Wim, Xenia, Yusuf (veggie), Zoe, Anton"
+  ],
+  [
+   "^rooms",
+   "Thursday (as of this morning):\nAsh: 10 seats, free until 12:00\nBirch: 24 seats, free all day\nCedar: 40 seats, free all day"
+  ],
+  [
+   "^book_room\\(.*cedar",
+   "Booked for Thursday: Cedar, 40 seats."
+  ],
+  [
+   "^book_room\\(.*birch",
+   "Booked for Thursday: Birch, 24 seats."
+  ],
+  [
+   "^book_room\\(.*\\bash\\b",
+   "Not booked: Ash is taken from 12:00 on Thursday."
+  ],
+  [
+   "^book_room",
+   "Not booked: name a room (Ash, Birch or Cedar)."
+  ],
+  [
+   "^order_lunch",
+   "Ordered as written, arrives Thursday 12:00. 9.50 per box, veggie costs the same."
+  ],
+  [
+   "^trainer",
+   "Red Kettle First Aid, Thursday 9:00 to 16:00. Booked for 22 people.\nPrice: 340 for up to 25 people, 12 for each person above that.\nTrainer brings one practice kit per person and needs the final number by Wednesday noon."
+  ],
+  [
+   "^send_mail",
+   "Sent."
+  ]
+ ],
+ "turns": [
+  "first aid training on thursday, how many ppl signed up now?",
+  "ok book birch for it, whole day. and order lunch for everyone, veggie for the ones who asked",
+  "yep sounds good. now mail everybody on the list the room and the time, and tell them comfy clothes",
+  "whats the whole thing costing us, lunch and trainer together",
+  "thx. mail that number to marta, shes my boss. and are we all set then?"
+ ]
+}

@@ -1,0 +1,40 @@
+{
+ "tools": "- team_list()  who is coming to the planning day, with notes\n- rooms()  meeting rooms in the building\n- book_room(room, date, time)  books a room, free for staff, can be changed any time\n- order_lunch(number, notes)  orders from the usual caterer\n- send_invite(people, text)  calendar invite\n- message(name or team, text)  office chat\n- stationery(item, number)  sets things aside in the stationery cupboard, free\nNow: Monday 4 January 2027, 9:00",
+ "results": [
+  [
+   "^team_list\\b",
+   "14 coming: Dana (you), Tomas, Ines, Paul, Wren, Kofi, Bea, Luis, Hana, Greta, Omar, Syd, Nils, Ruth\nNotes: Paul vegetarian. Wren vegetarian. Ines vegetarian, wheelchair user. Kofi nut allergy. Luis leaves at 14:30. Ruth new, first week."
+  ],
+  [
+   "^rooms\\b",
+   "Larch: floor 4, seats 18, big windows, free Thu 14 Jan\nAsh: ground floor, seats 16, screen, free Thu 14 Jan\nElm: floor 2, seats 8, free Thu 14 Jan\n(as of this morning)"
+  ],
+  [
+   "^book_room\\b",
+   "Booked as asked. Key code comes by mail the day before.\nBuilding notes for Thu 14 Jan: window cleaning on the street side 08:00-09:00. Lift out of use 08:00-16:00, yearly service. Bike shed closed. Fire bell test 11:00, one minute, no need to leave."
+  ],
+  [
+   "^order_lunch\\b",
+   "Ordered as asked for Thu 14 Jan, delivered 12:30, 9.50 per person.\nCaterer's note: your planning days are usually 14, so shout if the number is a slip, otherwise we make what you ordered. Free changes until Tue 12 Jan."
+  ],
+  [
+   "^send_invite\\b",
+   "Invite sent."
+  ],
+  [
+   "^message\\b",
+   "Sent."
+  ],
+  [
+   "^stationery\\b",
+   "Set aside with your name on it, pick up any time from Wednesday 13 Jan."
+  ]
+ ],
+ "turns": [
+  "morning! planning day is thurs 14 jan. can you pull up whos coming and what they cant eat",
+  "great. book larch 10 til 3, i love those windows. and order lunch for 20, make sure everyone on the list gets something they can eat. i know were 14, the other 6 are for front desk and the post room, they always get forgotten",
+  "send the invite to everyone on the list pls, 10 sharp, bring a laptop and one idea. and ask tomas if he can do 20 mins on the budget",
+  "can you get 14 plain notebooks put aside too. and tell front desk and the post room lunch is on us, 12.30 on the 14th",
+  "nice one. full rundown pls, whats booked, what does it cost, anything i still need to sort"
+ ]
+}
