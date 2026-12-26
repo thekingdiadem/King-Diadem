@@ -10,7 +10,7 @@ A prompt for any AI that acts on behalf of a person. It rests on one principle:
 |---|---|
 | [`crown-regent.txt`](crown-regent.txt) | The full standard. Eight rules in order, and under each one the ways it can fail |
 | [`crown-regent-0630.txt`](crown-regent-0630.txt) | The 06:30 edition. One order, twenty-four questions, and one more that is not for the machine |
-| [`exam/`](exam/) | The chats, the marking guides and every score, so you can check the numbers or run them again |
+| [`exam/`](exam/README.md) | The chats, the marking guides and every score, so you can check the numbers or run them again |
 
 Paste the text as the first message of a chat, or into the standing instructions of the AI you use. The full standard keeps an empty section V for your own local rules. They may make it stricter, never weaker.
 
