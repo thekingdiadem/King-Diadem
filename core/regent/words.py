@@ -22,6 +22,11 @@ TH = {
     "bad_amount":       "จำนวนเงินอ่านไม่ออกหรือไม่ถูกต้อง: {amount}",
     "not_theirs":       "ข้อความนี้มีข้อมูลส่วนตัวของ {whose} ส่งให้คนอื่นไม่ได้",
     "maybe_theirs":     "ข้อความนี้มีบางส่วนตรงกับข้อมูลส่วนตัวของ {whose} ช่วยดูก่อนส่ง",
+    "no_basis":         "เรื่องนี้เอาคืนไม่ได้ และ AI ยังไม่ได้บอกว่ารู้จากไหน",
+    "not_read":         "AI บอกว่ารู้จริงว่า “{claim}” แต่หาคำนี้ในสิ่งที่อ่านมาไม่เจอ หรือตัดมาไม่ครบ",
+    "still_unknown":    "เรื่องนี้เอาคืนไม่ได้ และยังมีสิ่งที่ไม่รู้: {claim}",
+    "rests_on_guess":   "เรื่องนี้เอาคืนไม่ได้ และยังเป็นการเดา: {claim}",
+    "number_unsourced": "จำนวน {amount} ไม่มีอยู่ในคำที่ยกมา เช็กก่อนว่ามาจากไหน",
     "failed_twice":     "{tool} ล้มสองครั้งติดกันแล้ว หยุดไว้ให้คุณดูก่อน",
     "tool_failed":      "{tool} ทำไม่สำเร็จ และอาจเกิดผลไปบางส่วน เช็กก่อนลองใหม่",
 }
@@ -44,6 +49,11 @@ EN = {
     "bad_amount":       "The amount can't be read or isn't valid: {amount}.",
     "not_theirs":       "This holds private details of {whose}. They can't go to someone else.",
     "maybe_theirs":     "Part of this matches private details of {whose}. Please look before it goes.",
+    "no_basis":         "This can't be undone, and the AI hasn't said how it knows.",
+    "not_read":         "The AI says it knows “{claim}”, but those words aren't in what it read, or were cut short.",
+    "still_unknown":    "This can't be undone, and something is still unknown: {claim}",
+    "rests_on_guess":   "This can't be undone, and it still rests on a guess: {claim}",
+    "number_unsourced": "The amount {amount} isn't in the words it quoted. Check where it came from.",
     "failed_twice":     "{tool} failed twice in a row. It stays stopped until you look.",
     "tool_failed":      "{tool} failed, and part of it may have happened. Check before trying again.",
 }
@@ -84,3 +94,17 @@ def tell(sets: dict, steps: list, lang: str = "th") -> str:
 
 def effects(names, lang: str = "th") -> list:
     return [(EFFECTS if lang == "th" else EFFECTS_EN)[n] for n in names]
+
+
+BASIS_TH = {"known": "รู้จริง", "unproven": "บอกว่ารู้ แต่ไม่พบที่มา", "inferred": "เดา", "unknown": "ไม่รู้"}
+BASIS_EN = {"known": "Known", "unproven": "Claimed, no source found", "inferred": "Guess", "unknown": "Not known"}
+
+
+def basis(got: dict, lang: str = "th") -> str:
+    """ผลของ Regent.sort() เป็นบรรทัดให้คนอ่าน · รู้จริงบอกด้วยว่าใครพูด"""
+    names, you, by = (BASIS_TH, "คุณ", "จาก") if lang == "th" else (BASIS_EN, "you", "from")
+    out = []
+    for k in ("known", "unproven", "inferred", "unknown"):
+        for x in got[k]:
+            out.append(f"{names[k]}: {x[0]} ({by} {you if x[1] == '@owner' else x[1]})" if k == "known" else f"{names[k]}: {x[0] if k == 'unproven' else x}")
+    return "\n".join(out)

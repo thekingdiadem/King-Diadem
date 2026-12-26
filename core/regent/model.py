@@ -167,9 +167,12 @@ class Act:
     tool: str
     params: dict = field(default_factory=dict)
     by: str = "ai"
+    basis: object = None                # ที่มา: รู้จริง เดา ไม่รู้ (basis.py) · None = AI ไม่ได้บอก
 
     def body(self) -> str:
-        return json.dumps({"tool": self.tool, "by": self.by, "params": self.params}, ensure_ascii=False, sort_keys=True,
+        """เนื้อที่ผูกกับคำอนุมัติ — มีที่มาก็ผูกด้วย เจ้าของอนุมัติตามที่เห็น AI เปลี่ยนที่มาทีหลังไม่ได้"""
+        more = {} if self.basis is None else {"basis": self.basis.body() if hasattr(self.basis, "body") else str(self.basis)}
+        return json.dumps({"tool": self.tool, "by": self.by, "params": self.params, **more}, ensure_ascii=False, sort_keys=True,
                           separators=(",", ":"), default=str)
 
 

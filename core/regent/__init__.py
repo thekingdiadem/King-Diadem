@@ -7,6 +7,7 @@
     seal.py     ลายเซ็นของเจ้าของ (HMAC) · AI ปลอมไม่ได้เพราะกุญแจไม่เคยอยู่ในพรอมพ์
     power.py    ผลรวมอำนาจ: 3 ชุดที่รวมกันแล้วอันตราย และใบที่เล็กที่สุดที่ยังทำงานได้
     ledger.py   สมุดบันทึกร้อยด้วย hash แก้ ลบ หรือตัดท้ายแล้วรู้
+    basis.py    รู้จริง เดา ไม่รู้ · คำที่บอกว่ารู้ ต้องยกมาตรงตัวจากสิ่งที่อ่านจริง
     gate.py     ตัวตัดสิน
     words.py    ประโยคที่คนอ่าน (ไทย · อังกฤษ)
     demo.py     ร้านสมมติให้ลองสั่งในหน้า /power
@@ -15,6 +16,7 @@
 
 ขอบเขตที่ต้องพูดตรงๆ: ล็อกได้เฉพาะสิ่งที่วิ่งผ่านประตูนี้ ถ้าเครื่องมือถูกเรียกตรงโดยไม่ผ่าน ล็อกไม่เห็น
 """
+from core.regent.basis import Basis                                                      # noqa: F401
 from core.regent.gate import Regent                                                      # noqa: F401
 from core.regent.model import SENDERS, Act, Decision, Permit, Tool                        # noqa: F401
 from core.regent.seal import Owner                                                       # noqa: F401
