@@ -22,7 +22,7 @@
 | สคริปต์ | `scripts/` | สร้างข้อมูลแผนที่ดาว/โลก, วัดผล, stress test |
 | เอกสารแนวคิด | `*.md` ที่ root, `KERNEL/`, `INTERFACE/`, `docs/` | ปรัชญา, whitepaper, roadmap |
 | ธรรมะที่รันได้ | `KERNEL/dhamma-that-runs.md` | หลักธรรมสมัยพุทธกาล (พระสูตรอ้างอิง) ↔ โค้ดที่ใช้จริง และเหตุที่รันได้ |
-| หลักคิดที่อ่านแยกได้ | `KERNEL/human-entropy-buffer.md` · `KERNEL/identity-and-human-complexity.md` · `PROMPTS/keeper-of-logic.md` | Layer 4 กันชนความเหนื่อยของคนสร้าง · เข้าใจคนโดยไม่ต้องบอกว่าเขาทำถูก · พรอมพ์ตรวจเหตุผล (LYLA ไม่ได้ใช้) · `tests/test_idea_documents.py` |
+| หลักคิดที่อ่านแยกได้ | `KERNEL/human-entropy-buffer.md` · `KERNEL/identity-and-human-complexity.md` · `PROMPTS/keeper-of-logic.md` | Layer 4 กันชนความเหนื่อยของคนสร้าง · เข้าใจคนโดยไม่ต้องบอกว่าเขาทำถูก · พรอมพ์ตรวจเหตุผล (LYLA ไม่ได้ใช้) · หน้าเว็บ `/ideas` = `core/ideas_page.py` อ่านจากไฟล์เหล่านี้ตรงๆ + `static/ideas.js` · `tests/test_idea_documents.py` · `tests/test_ideas_page.py` |
 | Deploy | `render.yaml`, `gunicorn.conf.py`, `requirements.txt` | Render.com, ดิสก์ `/var/data` |
 
 ---

@@ -1,7 +1,7 @@
 """
 core/guides_world.py — คู่มือที่เป็น HTML ล้วน และข้อมูลโลกสาธารณะ (ไม่ต้องรู้จักบัญชี โควตา หรือ AI)
 
-/survival · /pregnancy · /api/survival · /api/hazards · /api/quakes · /api/choice-lab
+/survival · /ideas · /pregnancy · /api/survival · /api/hazards · /api/quakes · /api/choice-lab
 แยกออกจาก app.py ให้ไฟล์หลักเล็กลง · app.py include router นี้ ณ ตำแหน่งเดิม — URL และเนื้อหาเหมือนเดิมทุกอย่าง
 """
 from fastapi import APIRouter
@@ -21,6 +21,20 @@ async def survival_page(lang: str = "th"):
     if lang not in _SURVIVAL_HTML:
         _SURVIVAL_HTML[lang] = render(lang)
     return HTMLResponse(_SURVIVAL_HTML[lang], headers={"Cache-Control": "public, max-age=3600"})
+
+
+_IDEAS_HTML: dict = {}
+
+
+@router.get("/ideas")
+async def ideas_page(lang: str = "th"):
+    """หลักคิดของเจ้าของโปรเจกต์ที่อ่านแยกได้ (core/ideas_page.py) — เนื้อหาอ่านจาก KERNEL/ กับ PROMPTS/"""
+    from fastapi.responses import HTMLResponse
+    from core.ideas_page import render
+    lang = "en" if lang == "en" else "th"
+    if lang not in _IDEAS_HTML:
+        _IDEAS_HTML[lang] = render(lang)
+    return HTMLResponse(_IDEAS_HTML[lang], headers={"Cache-Control": "public, max-age=3600"})
 
 
 _PREGNANCY_HTML: dict = {}

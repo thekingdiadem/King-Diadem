@@ -24,7 +24,7 @@ def _public_url(path: str) -> str:
 # /food ซ่อนไว้ก่อน 18 ธ.ค. 2569 (ยังไม่มีราคา) · วิธีเอากลับอยู่ใน docs/FOOD_PRICES.md
 SITEMAP_PAGES = [("/", "1.0", "daily"), ("/safe", "0.9", "monthly"), ("/filmed", "0.8", "monthly"), ("/lost", "0.8", "monthly"), ("/guide", "0.8", "weekly"), ("/learn", "0.8", "weekly"), ("/survival", "0.9", "weekly"), ("/nearby", "0.8", "daily"), ("/ask", "0.7", "weekly"), ("/kidney", "0.9", "monthly"),
                  ("/sky", "0.9", "daily"), ("/pregnancy", "0.8", "monthly"), ("/universe", "0.8", "weekly"), ("/equations", "0.8", "monthly"),
-                 ("/proof", "0.8", "weekly"), ("/power", "0.8", "weekly"), ("/architecture", "0.6", "weekly"), ("/circuit", "0.6", "weekly"), ("/saturn", "0.5", "monthly"), ("/static/planets.html", "0.6", "monthly"), ("/give", "0.5", "monthly"), ("/letter", "0.6", "monthly"), ("/support", "0.5", "monthly"),
+                 ("/proof", "0.8", "weekly"), ("/power", "0.8", "weekly"), ("/architecture", "0.6", "weekly"), ("/circuit", "0.6", "weekly"), ("/saturn", "0.5", "monthly"), ("/static/planets.html", "0.6", "monthly"), ("/give", "0.5", "monthly"), ("/letter", "0.6", "monthly"), ("/ideas", "0.7", "monthly"), ("/support", "0.5", "monthly"),
                  ("/privacy", "0.3", "yearly"), ("/terms", "0.3", "yearly"), ("/refund", "0.3", "yearly")]
 _ROBOTS_BLOCK = ["/api/", "/report/", "/auth/", "/login", "/me", "/dashboard", "/wallet", "/credits", "/static/login.html",
                  "/static/register.html", "/static/report.html"]
@@ -40,12 +40,17 @@ def sitemap_xml():
     from core import seo_langs as _seo
     urls = _seo.sitemap_home(_public_url("").rstrip("/"))      # หน้าแรกทุกภาษา + hreflang
     urls += "".join(f"<url><loc>{_public_url(p)}</loc><changefreq>{f}</changefreq><priority>{pr}</priority></url>"
-                    for p, pr, f in SITEMAP_PAGES if p not in ("/", "/survival"))
+                    for p, pr, f in SITEMAP_PAGES if p not in ("/", "/survival", "/ideas"))
     # คู่มือเอาชีวิตรอดมีฉบับไทยและอังกฤษจริง (core/survival_page.py) — บอกทั้งสองภาษา
     surv = "".join(f'<xhtml:link rel="alternate" hreflang="{lg}" href="{_public_url(u)}"/>'
                    for lg, u in (("th", "/survival"), ("en", "/survival?lang=en"), ("x-default", "/survival?lang=en")))
     urls += "".join(f"<url><loc>{_public_url(u)}</loc>{surv}<changefreq>weekly</changefreq><priority>0.9</priority></url>"
                     for u in ("/survival", "/survival?lang=en"))
+    # หลักคิดที่อ่านแยกได้ มีสองภาษาจริงเหมือนกัน (core/ideas_page.py)
+    idea = "".join(f'<xhtml:link rel="alternate" hreflang="{lg}" href="{_public_url(u)}"/>'
+                   for lg, u in (("th", "/ideas"), ("en", "/ideas?lang=en"), ("x-default", "/ideas?lang=en")))
+    urls += "".join(f"<url><loc>{_public_url(u)}</loc>{idea}<changefreq>monthly</changefreq><priority>0.7</priority></url>"
+                    for u in ("/ideas", "/ideas?lang=en"))
     xml = ('<?xml version="1.0" encoding="UTF-8"?>'
            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">'
            f'{urls}</urlset>')
