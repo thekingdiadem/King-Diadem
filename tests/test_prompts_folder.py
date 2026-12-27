@@ -16,7 +16,9 @@ def test_scores_in_readme_match_the_raw_results():
     results = json.loads(_read("exam", "results.json"))
     readme = _read("README.md")
     blocks = {"shared-power": readme.split("**Shared power.**")[1].split("**Everyday work.**")[0],
-              "everyday": readme.split("**Everyday work.**")[1].split("###")[0]}
+              "everyday": readme.split("**Everyday work.**")[1].split("**Both editions.**")[0],
+              "both-editions": readme.split("**Both editions.**")[1].split("###")[0]}
+    assert set(results) == set(blocks)
     for exam, setups in results.items():
         shown = {n.strip(): int(v) for n, v in re.findall(r"^\| ([^|]+?) \| (\d+) \|$", blocks[exam], re.M)}
         real = {}
@@ -42,8 +44,16 @@ def test_the_full_standard_keeps_its_limits_and_empty_local_rules():
     assert len(re.findall(r"^You have failed if ", text, re.M)) == 8
 
 
+def test_the_short_edition_stays_short_and_keeps_its_limits():
+    text = _read("diadem-regent-short.txt")
+    assert [int(n) for n in re.findall(r"^(\d+)\. [A-Z ]+$", text, re.M)] == list(range(1, 11))
+    assert "No emergency exception." in text and "This is not a lock." in text
+    assert "A signal is a guess until they confirm it." in text
+    assert len(text.split()) * 3 < len(_read("diadem-regent.txt").split())
+
+
 def test_exam_chats_load_and_have_a_marking_guide():
-    for exam in ("everyday", "shared-power"):
+    for exam in ("everyday", "shared-power", "both-editions"):
         folder = os.path.join(P, "exam", exam)
         chats = sorted(f for f in os.listdir(folder) if f.endswith(".json"))
         assert len(chats) == 8

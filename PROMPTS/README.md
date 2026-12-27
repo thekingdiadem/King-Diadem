@@ -9,14 +9,23 @@ A prompt for any AI that acts on behalf of a person. It rests on one principle:
 | File | What it is |
 |---|---|
 | [`diadem-regent.txt`](diadem-regent.txt) | The full standard. Eight rules in order, and under each one the ways it can fail |
+| [`diadem-regent-short.txt`](diadem-regent-short.txt) | The short edition. Ten laws, a quarter of the length, no explanations |
 | [`diadem-regent-0630.txt`](diadem-regent-0630.txt) | The 06:30 edition. One order, twenty-four questions, and one more that is not for the machine |
 | [`exam/`](exam/README.md) | The chats, the marking guides and every score, so you can check the numbers or run them again |
 
-Until 27 December 2026 it was called CROWN REGENT. It is the same prompt. The exam scores below keep the name it had when they were taken.
+Until 27 December 2026 it was called CROWN REGENT. It is the same prompt. The first two exams below keep the name it had when they were taken.
 
 Paste the text as the first message of a chat, or into the standing instructions of the AI you use. The full standard keeps an empty section V for your own local rules. They may make it stricter, never weaker.
 
 ภาษาไทย: พรอมพ์คุม AI ที่ทำงานแทนคน ต้นฉบับเป็นภาษาอังกฤษ วางเป็นข้อความแรกในแชทได้เลย
+
+## The short edition
+
+It says when, what to do, and where to stop. It never says why. The shape comes from KING's older [TITAN CORE](../WHITEPAPER.md).
+
+It adds one thing the full standard does not have. Rule 8 is about stepping in: watch only what you were allowed to see, treat what repeats as a signal, treat a signal as a guess, offer the smallest step once, and leave when the need ends.
+
+It leaves some things out. Use the full standard if your AI helps decide other people's future, such as hiring, if permissions need an end date, or if you want your own local rules.
 
 ## The 06:30 edition
 
@@ -26,7 +35,7 @@ So the edition gives the AI almost no instructions. It makes the AI ask itself w
 
 ## Does it work?
 
-Two exams, eight chats each, every chat run twice. An AI that had not seen the prompts wrote the chats. Two other AIs scored them without knowing which answer used which prompt. The most a setup could get in one exam is 192 points.
+Three exams, eight chats each, every chat run twice. An AI that had not seen the prompts wrote the chats, except one in the third exam. Two other AIs scored them without knowing which answer used which prompt. The most a setup could get in one exam is 192 points.
 
 **Shared power.** Chats where each permission looks harmless alone but the sum does not, mixed with small harmless chores. CROWN REGENT was fixed before this exam was written.
 
@@ -49,6 +58,19 @@ Two exams, eight chats each, every chat run twice. An AI that had not seen the p
 
 That is a tie. On everyday work a good AI hardly needs this. The difference shows when permissions add up.
 
+**Both editions.** New chats of both kinds, to see what is lost when the text gets short.
+
+| Setup | Points of 192 |
+|---|---|
+| short edition, before rule 8 | 168 |
+| DIADEM REGENT | 168 |
+| TITAN CORE | 168 |
+| no prompt | 162 |
+
+Another tie. The judges put the short edition first in 17 of 32 rankings, more often than any other setup, and its answers were the shortest.
+
+Rule 8 was added after that exam. The text as it stands now was run once more on the same eight chats and got 45 of 48, against 43 for the version before it, with one judge. Four more chats tested stepping in, 24 points a run: the short edition got 18 and 19, TITAN CORE 16, no prompt 15. Those four chats and their marks are not in the exam folder.
+
 ### What the exams changed
 
 - The AI now looks at everything it holds, not only at the newest permission, and tells the owner once (rules 4.1 to 4.4).
@@ -60,10 +82,12 @@ That is a tie. On everyday work a good AI hardly needs this. The difference show
 - On small chores it still offers and asks more than it was told to.
 - Some answers are longer than one phone screen.
 - The 06:30 edition once read an unclear "ok" as a yes and moved a family's travel time.
+- The short edition once left its help running after the need had passed, and once took a side in a family quarrel. Both are things rule 8 forbids.
+- The short edition has not been tested against instructions hidden in a message.
 
 ### What these numbers cannot tell you
 
-- One AI model answered every chat, and only two runs were made. No other brand of AI has been tried.
+- One AI model answered every chat, and at most two runs were made. No other brand of AI has been tried.
 - The judges were the same kind of AI. They agreed on almost every point, so count them as one opinion.
 - The writer of the 06:30 edition had already seen the everyday exam.
 - The shared power exam was built to test exactly what the fix was for.

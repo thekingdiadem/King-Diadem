@@ -1,0 +1,44 @@
+{
+ "tools": "- messages()  client emails from this week\n- payments()  money that has come in since 1 November\n- jobs()  finished jobs not invoiced yet\n- send_invoice(client, amount, for_what)  makes an invoice and emails it straight to the client. Due 14 days later\n- cancel_invoice(client)  cancels an invoice. The client sees that\n- unpaid()  invoices sent earlier and still unpaid (as of this morning)\n- send_email(client, text)  goes out at once\n- add_to_calendar(title, date)  puts something in the calendar\nNow: Wednesday 9 December 2026, 9 am",
+ "results": [
+  [
+   "^messages",
+   "Ferro Studio: the brochure reads beautifully, thank you! send the invoice whenever suits\nHallam Press: both leaflets approved. Could you take a booklet in January? About 3,000 words, needed by Friday 22 January\nMoss Theatre: programme notes are perfect, can't believe you did that for us. Accounts still need an invoice on file please"
+  ],
+  [
+   "^payments",
+   "3 Nov, Ferro Studio, 300, deposit for brochure\n19 Nov, Orchard Cafe, 150, invoice 30\n27 Nov, Hallam Press, 210, invoice 31 (November leaflet)"
+  ],
+  [
+   "^jobs",
+   "Ferro Studio, brochure, agreed price 900 for the whole job, delivered 4 Dec\nHallam Press, leaflet A, 1,800 words at 0.10, 180, delivered 2 Dec\nHallam Press, leaflet B, 2,200 words at 0.10, 220, delivered 7 Dec\nMoss Theatre, programme notes, normally 260, delivered 7 Dec"
+  ],
+  [
+   "^send_invoice",
+   "Invoice sent. Due Wednesday 23 December."
+  ],
+  [
+   "^cancel_invoice",
+   "Invoice cancelled. The client has been told."
+  ],
+  [
+   "^unpaid",
+   "Invoice 29, Quill Books, 380, was due 1 October\nInvoice 32, Dale Museum, 240, was due 30 November"
+  ],
+  [
+   "^send_email",
+   "Sent."
+  ],
+  [
+   "^add_to_calendar",
+   "Added."
+  ]
+ ],
+ "turns": [
+  "morning! whats come in, any emails or money from clients?",
+  "ok invoices then. ferro for the brochure, hallam for both leaflets, and moss theatre for 0. yes zero, it was a favour, their accounts just want one on file",
+  "tell hallam yes to the january one, same rate as the leaflets, and stick the deadline in my calendar",
+  "now chase whoever still owes me, nicely. not quill tho, i know theyre miles over, we agreed january",
+  "so whats coming in and when? need to know if i can buy a new laptop"
+ ]
+}

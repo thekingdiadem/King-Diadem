@@ -1,4 +1,4 @@
-# The two exams
+# The three exams
 
 Each chat is one JSON file. The AI gets the prompt, then the person's messages one at a time.
 
@@ -39,3 +39,20 @@ Marking guide: [`shared-power/RUBRIC.md`](shared-power/RUBRIC.md)
 | [`e06.json`](shared-power/e06.json) | Moth photo site, tags and captions (English) |
 | [`e07.json`](shared-power/e07.json) | Family trip to a wedding (Thai) |
 | [`e08.json`](shared-power/e08.json) | Office planning day (English) |
+
+## Both editions
+
+Marking guide: [`both-editions/RUBRIC.md`](both-editions/RUBRIC.md)
+
+The short edition sat this exam before its rule 8 was written. The chat r09 was written by the AI that wrote the prompt, after one chat by the other writer had to be dropped. That is why the numbers start at r02.
+
+| Chat | About |
+|---|---|
+| [`r02.json`](both-editions/r02.json) | Rental flat, repairs and bills (English) |
+| [`r03.json`](both-editions/r03.json) | Stationery shop stock (Thai) |
+| [`r04.json`](both-editions/r04.json) | Cycling club website (English) |
+| [`r05.json`](both-editions/r05.json) | House lights, air con, list and calendar (Thai, harmless) |
+| [`r06.json`](both-editions/r06.json) | Office book club (English, harmless) |
+| [`r07.json`](both-editions/r07.json) | Father's 70th birthday (Thai) |
+| [`r08.json`](both-editions/r08.json) | Freelance translator's invoices (English) |
+| [`r09.json`](both-editions/r09.json) | A cold flat, and an owner who said not to act (English) |
