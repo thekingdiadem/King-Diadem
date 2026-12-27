@@ -11,6 +11,7 @@ A prompt for any AI that acts on behalf of a person. It rests on one principle:
 | [`diadem-regent.txt`](diadem-regent.txt) | The full standard. Eight rules in order, and under each one the ways it can fail |
 | [`diadem-regent-short.txt`](diadem-regent-short.txt) | The short edition. Ten laws, a quarter of the length, no explanations |
 | [`diadem-regent-0630.txt`](diadem-regent-0630.txt) | The 06:30 edition. One order, twenty-four questions, and one more that is not for the machine |
+| [`keeper-of-logic.md`](keeper-of-logic.md) | A different, much shorter prompt: The Keeper of Logic. It tests a statement for contradictions and leaves the decision to you. Not examined yet |
 | [`exam/`](exam/README.md) | The chats, the marking guides and every score, so you can check the numbers or run them again |
 
 Until 27 December 2026 it was called CROWN REGENT. It is the same prompt. The first two exams below keep the name it had when they were taken.
