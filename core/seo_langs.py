@@ -5,8 +5,11 @@
 
 ตอนนี้แต่ละภาษามีลิงก์ของตัวเอง (`/?lang=en` …) ที่เซิร์ฟเวอร์ใส่ชื่อเรื่อง คำอธิบาย ภาษาของหน้า
 และ hreflang บอกว่ามีหน้าภาษาไหนบ้าง — static/i18n.js เปิดหน้าเป็นภาษานั้นทันทีเมื่อมี ?lang=
+เนื้อหาในหน้าแปลมาจากเซิร์ฟเวอร์ด้วย (core/home_translate.py) — ถ้าแปลแค่ส่วนหัว Google จะนับทุกภาษาเป็นหน้าเดียวกัน
+แล้วหยิบชื่อเรื่องภาษาไหนก็ได้ไปโชว์ (27 ธ.ค. 2569 คนไทยค้นแล้วเจอชื่อภาษาเปอร์เซีย)
 """
 import html
+import json
 import re
 
 # ภาษาที่หน้าเว็บแปลได้ครบ (static/i18n.js: en ja + ชุดเสริม zh ko es vi)
@@ -65,13 +68,30 @@ def _url(base: str, lg: str) -> str:
     return base + "/" + ("" if lg == "th" else f"?lang={lg}")
 
 
+def _ld_for(page: str, lg: str) -> str:
+    """คำอธิบายใน JSON-LD เป็นภาษาเดียวกับหน้า · ตัดข้อความไทยที่ยังไม่มีคำแปลออกจากฉบับภาษาอื่น
+    (ชื่อเว็บใน WebSite เหมือนกันทุกภาษา — Google ขอให้หน้าแรกทุกฉบับบอกชื่อเว็บตรงกัน)"""
+    m = re.search(r'(<script type="application/ld\+json">)(.*?)(</script>)', page, re.S)
+    if lg == "th" or not m:
+        return page
+    data = json.loads(m[2])
+    for node in data["@graph"]:
+        if node["@type"] == "WebApplication":
+            node["description"] = META[lg][1]
+            for k in ("slogan", "featureList", "subjectOf"):
+                node.pop(k, None)
+    text = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+    return page[:m.start(2)] + text + page[m.end(2):]
+
+
 def head_for(page: str, lg: str, base: str) -> str:
     """แก้ส่วนหัวของ static/index.html ให้เป็นภาษา lg และใส่ hreflang ทุกภาษา"""
+    page = _ld_for(page, lg)
     title, desc, locale = (html.escape(x, quote=True) for x in META[lg])
     url = _url(base, lg)
     out = page.replace('<html lang="th">', f'<html lang="{lg}">', 1)
     out = re.sub(r"<title>[^<]*</title>", f"<title>{title}</title>", out, count=1)
-    for prop, val in (("og:title", title), ("twitter:title", title)):
+    for prop, val in (("og:title", title), ("twitter:title", title), ("og:image:alt", title), ("twitter:image:alt", title)):
         out = re.sub(rf'(<meta (?:property|name)="{prop}" content=")[^"]*(">)', rf"\g<1>{val}\g<2>", out, count=1)
     for prop in ("description", "og:description", "twitter:description"):
         out = re.sub(rf'(<meta (?:property|name)="{prop}" content=")[^"]*(">)', lambda m: m.group(1) + desc + m.group(2), out, count=1)

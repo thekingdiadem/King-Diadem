@@ -944,7 +944,8 @@ def root(request: Request):
     lg = _seo.lang_of(request.query_params.get("lang"))
     page = _index_html() if _GSV else open("static/index.html", encoding="utf-8").read()
     from core.http_guard import versioned_assets as _ver     # ?v=hash → app.js/app.css แคชได้นาน เปิดครั้งต่อไปไม่ต้องโหลดซ้ำ
-    return HTMLResponse(_seo.head_for(_ver(page), lg, _public_url("").rstrip("/")))
+    from core.home_translate import translate_body           # เนื้อหาเป็นภาษานั้นจริงตั้งแต่ส่งออกไป ไม่ใช่แค่ชื่อเรื่อง
+    return HTMLResponse(_seo.head_for(translate_body(_ver(page), lg), lg, _public_url("").rstrip("/")))
 
 _MP_KEYS = ("checked", "upside", "constraint")
 _MP_DAYS = 30
