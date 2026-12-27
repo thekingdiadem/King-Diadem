@@ -13,7 +13,7 @@ from dataclasses import replace
 from decimal import Decimal
 
 from core.regent import power
-from core.regent.basis import MIN_QUOTE, Basis, numbers, where, without
+from core.regent.basis import MIN_QUOTE, Basis, lines, numbers, where, without, worked
 from core.regent.ledger import Ledger
 from core.regent.model import SENDERS, Act, Decision, Permit, RegentError, as_list, clean, digits, exact, mentions, money, packed, plain
 
@@ -155,15 +155,15 @@ class Regent:
                     self._secrets.append((exact(whose), clean(v), digits(v), packed(v)))
 
     def _note(self, who: str, text) -> None:
-        self._read = (self._read + [(who, clean(str(text)[:MAX_CHARS]))])[-MAX_HEARD:]
+        self._read = (self._read + [(who, lines(str(text)[:MAX_CHARS]))])[-MAX_HEARD:]
         while len(self._read) > 1 and sum(len(x) for _, x in self._read) > MAX_READ:       # เก่าเกินถูกทิ้ง = หาไม่เจอ = ถามเจ้าของ
             self._read.pop(0)
 
     def sort(self, b: Basis) -> dict:
-        """ตรวจที่มา → known [(คำ, ใครพูด)] · unproven [(คำ, เหตุผล)] · inferred · unknown
+        """ตรวจที่มา → known [(คำ, ใครพูด)] · unproven [(คำ, เหตุผล)] · worked [(วิธีคิด, ผลลัพธ์)] · inferred · unknown
         เหตุผล: absent ไม่เคยอ่านเจอ · cut ตัดคำมาจนความหมายเปลี่ยน · short สั้นไป · echo เป็นคำของ AI เองที่วนกลับมา"""
         with self._lock:
-            out = {"known": [], "unproven": [], "inferred": list(b.inferred), "unknown": list(b.unknown)}
+            out = {"known": [], "unproven": [], "worked": [], "inferred": [], "unknown": list(b.unknown)}
             for q in b.known:
                 who, why = where(q, [x for x in self._read if x[0] == OWNER])
                 if why == "absent":                      # เจ้าของพูดกลับกันอยู่ (cut) คำของคนนอกเอามาแทนไม่ได้
@@ -171,7 +171,15 @@ class Regent:
                     if who and len(packed(without(q, self._mine))) < MIN_QUOTE:
                         who, why = "", "echo"
                 (out["known"] if who else out["unproven"]).append((q, who or why))
+            real = self._quoted(out)
+            for x in b.inferred:                         # คิดเลขถูกจากตัวเลขที่ยกมา ไม่ใช่การเดา
+                n = worked(x, real)
+                out["inferred"].append(x) if n is None else out["worked"].append((x, n))
             return out
+
+    def _quoted(self, s: dict) -> list:
+        """คำที่ยกมาได้จริง โดยไม่นับส่วนที่ AI เขียนเอง"""
+        return [q if who == OWNER else without(q, self._mine) for q, who in s["known"]]
 
     # ── ตัดสิน ────────────────────────────────────────────────
     def ask(self, act: Act, approval: str = "") -> Decision:
@@ -358,7 +366,7 @@ class Regent:
             return Decision("ask", "still_unknown", {"claim": s["unknown"][0].strip()[:80]}, p.id)
         if s["inferred"]:
             return Decision("ask", "rests_on_guess", {"claim": s["inferred"][0].strip()[:80]}, p.id)
-        if cost is not None and cost not in numbers(q if who == OWNER else without(q, self._mine) for q, who in s["known"]):
+        if cost is not None and cost not in numbers(self._quoted(s)) | {n for _, n in s["worked"]}:
             return Decision("ask", "number_unsourced", {"amount": cost}, p.id)
         return None
 
