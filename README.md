@@ -16,7 +16,8 @@ Live demo: https://king-diadem.onrender.com
 | Streaming | `/run` supports Server-Sent Events; unreviewed AI text is never streamed to the user. While the AI is thinking, a rule-based answer is shown first only when the rules understood the message |
 | Quantum readiness | honest write-up: why QKD cannot apply to a web app, which parts are already quantum-safe, and the one real risk (TLS key exchange) with its PQC fix — [`SECURITY/QUANTUM_READINESS.md`](SECURITY/QUANTUM_READINESS.md), checked by `tests/test_quantum_readiness.py` |
 | Where to start reading | [`docs/PROJECT_MAP.md`](docs/PROJECT_MAP.md) (which topic lives in which file) · [`KERNEL/dhamma-that-runs.md`](KERNEL/dhamma-that-runs.md) (design principles ↔ code) |
-| A prompt you can take with you | [DIADEM REGENT](PROMPTS/README.md): keeps an AI inside the power its owner gave it, with every exam score, including where it fails |
+| A prompt you can take with you | [DIADEM REGENT](PROMPTS/README.md): keeps an AI inside the power its owner gave it, with every exam score, including where it fails · [The Keeper of Logic](PROMPTS/keeper-of-logic.md): a short prompt that tests an argument for contradictions and leaves the decision to you |
+| Ideas to read on their own | [Human Entropy Buffer](KERNEL/human-entropy-buffer.md): burnout, single points of failure, and why a system must not starve its creators · [Identity, Perception & Human Complexity](KERNEL/identity-and-human-complexity.md): how to understand a person without excusing harm · [LYLA Logic Core](KERNEL/lyla-logic-core.md): logic that keeps its warmth |
 | Why it exists | [The Stick-Figure Way](docs/stick-figure/README.md) — the founder's story in 9 points, and how each one became a rule in this system ([ภาษาไทย](docs/stick-figure/th.md)) |
 
 [![Website](https://img.shields.io/badge/Website-king--diadem.onrender.com-181717?style=for-the-badge&logo=render&logoColor=white)](https://king-diadem.onrender.com)
@@ -36,6 +37,7 @@ Live demo: https://king-diadem.onrender.com
 - ราคาอาหารที่ `/food` พร้อมการ์ดเอลนีโญและดัชนีราคาอาหารโลก (FAO) ที่ระบบดึงเองวันละครั้ง
 - เรื่องหนักใจตอบ 2 ระดับ: เศร้า/ท้อ → คุยด้วยก่อน พร้อมปุ่ม "คุยกับคนจริง" ข้างจอ (มีเบอร์ 1323 · 1300 · 1669) · มีสัญญาณอันตรายเฉพาะหน้า → ให้เบอร์ทันที (ไทยและอังกฤษ)
 - ที่มาของหลักคิดในโค้ด (พระสูตรอ้างอิง และเหตุที่รันได้จริง): [`KERNEL/dhamma-that-runs.md`](KERNEL/dhamma-that-runs.md)
+- หลักคิดที่อ่านแยกได้: [ระบบที่ดีต้องไม่ทำให้คนสร้างพัง](KERNEL/human-entropy-buffer.md) (หมดไฟ พักไม่ได้ พึ่งคนคนเดียว) · [เข้าใจคนโดยไม่ต้องบอกว่าเขาทำถูก](KERNEL/identity-and-human-complexity.md) · [พรอมพ์ให้ AI ช่วยตรวจเหตุผล](PROMPTS/keeper-of-logic.md)
 - เรื่องตอนเด็กของผู้สร้างที่กลายเป็นกฎของระบบ: [วิธีการ์ตูนก้างปลา](docs/stick-figure/th.md) · แนวทางต่อตามลำดับ ROADMAP: [`docs/stick-figure/NEXT.md`](docs/stick-figure/NEXT.md)
 - ระบบไม่ตัดสินใจแทนคน — **คุณเป็นคนตัดสินใจเสมอ**
 
