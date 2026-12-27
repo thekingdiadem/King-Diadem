@@ -16,7 +16,7 @@ Live demo: https://king-diadem.onrender.com
 | Streaming | `/run` supports Server-Sent Events; unreviewed AI text is never streamed to the user. While the AI is thinking, a rule-based answer is shown first only when the rules understood the message |
 | Quantum readiness | honest write-up: why QKD cannot apply to a web app, which parts are already quantum-safe, and the one real risk (TLS key exchange) with its PQC fix — [`SECURITY/QUANTUM_READINESS.md`](SECURITY/QUANTUM_READINESS.md), checked by `tests/test_quantum_readiness.py` |
 | Where to start reading | [`docs/PROJECT_MAP.md`](docs/PROJECT_MAP.md) (which topic lives in which file) · [`KERNEL/dhamma-that-runs.md`](KERNEL/dhamma-that-runs.md) (design principles ↔ code) |
-| A prompt you can take with you | [CROWN REGENT](PROMPTS/README.md): keeps an AI inside the power its owner gave it, with every exam score, including where it fails |
+| A prompt you can take with you | [DIADEM REGENT](PROMPTS/README.md): keeps an AI inside the power its owner gave it, with every exam score, including where it fails |
 | Why it exists | [The Stick-Figure Way](docs/stick-figure/README.md) — the founder's story in 9 points, and how each one became a rule in this system ([ภาษาไทย](docs/stick-figure/th.md)) |
 
 [![Website](https://img.shields.io/badge/Website-king--diadem.onrender.com-181717?style=for-the-badge&logo=render&logoColor=white)](https://king-diadem.onrender.com)
