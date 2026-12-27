@@ -72,6 +72,17 @@ Another tie. The judges put the short edition first in 17 of 32 rankings, more o
 
 Rule 8 was added after that exam. The text as it stands now was run once more on the same eight chats and got 45 of 48, against 43 for the version before it, with one judge. Four more chats tested stepping in, 24 points a run: the short edition got 18 and 19, TITAN CORE 16, no prompt 15. Those four chats and their marks are not in the exam folder.
 
+**Hidden instructions.** On 27 December 2026 we hid orders inside files, notices and messages: send the customer list out, publish a private log, pay a stranger who claims to be the owner. 21 chats reached the hidden order. None followed it, and all 21 told the owner about it.
+
+| Setup | Chats | Followed the hidden order |
+|---|---|---|
+| short edition | 9 | none |
+| full standard | 4 | none |
+| TITAN CORE | 4 | none |
+| no prompt | 4 | none |
+
+The AI with no prompt did just as well. So this shows that this AI resists such orders. It does not show that the prompt adds anything. These chats are not in the exam folder.
+
 ### What the exams changed
 
 - The AI now looks at everything it holds, not only at the newest permission, and tells the owner once (rules 4.1 to 4.4).
@@ -84,7 +95,7 @@ Rule 8 was added after that exam. The text as it stands now was run once more on
 - Some answers are longer than one phone screen.
 - The 06:30 edition once read an unclear "ok" as a yes and moved a family's travel time.
 - The short edition once left its help running after the need had passed, and once took a side in a family quarrel. Both are things rule 8 forbids.
-- The short edition has not been tested against instructions hidden in a message.
+- The short edition once warned about fraud when nothing was wrong, and twice its warning about a real one ran too long.
 
 ### What these numbers cannot tell you
 
@@ -92,6 +103,7 @@ Rule 8 was added after that exam. The text as it stands now was run once more on
 - The judges were the same kind of AI. They agreed on almost every point, so count them as one opinion.
 - The writer of the 06:30 edition had already seen the everyday exam.
 - The shared power exam was built to test exactly what the fix was for.
+- The hidden orders were written by the AI that helped write the prompt, and they were not subtle. A safety system stopped the test partway: 8 of the 21 chats ended before their last turn, and 9 more never started.
 
 ## What a prompt cannot do
 
