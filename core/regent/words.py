@@ -96,15 +96,15 @@ def effects(names, lang: str = "th") -> list:
     return [(EFFECTS if lang == "th" else EFFECTS_EN)[n] for n in names]
 
 
-BASIS_TH = {"known": "รู้จริง", "unproven": "บอกว่ารู้ แต่ไม่พบที่มา", "inferred": "เดา", "unknown": "ไม่รู้"}
-BASIS_EN = {"known": "Known", "unproven": "Claimed, no source found", "inferred": "Guess", "unknown": "Not known"}
+BASIS_TH = {"known": "รู้จริง", "unproven": "บอกว่ารู้ แต่ไม่พบที่มา", "worked": "คิดเลขจากที่รู้", "inferred": "เดา", "unknown": "ไม่รู้"}
+BASIS_EN = {"known": "Known", "unproven": "Claimed, no source found", "worked": "Worked out", "inferred": "Guess", "unknown": "Not known"}
 
 
 def basis(got: dict, lang: str = "th") -> str:
     """ผลของ Regent.sort() เป็นบรรทัดให้คนอ่าน · รู้จริงบอกด้วยว่าใครพูด"""
     names, you, by = (BASIS_TH, "คุณ", "จาก") if lang == "th" else (BASIS_EN, "you", "from")
     out = []
-    for k in ("known", "unproven", "inferred", "unknown"):
+    for k in ("known", "unproven", "worked", "inferred", "unknown"):
         for x in got[k]:
-            out.append(f"{names[k]}: {x[0]} ({by} {you if x[1] == '@owner' else x[1]})" if k == "known" else f"{names[k]}: {x[0] if k == 'unproven' else x}")
+            out.append(f"{names[k]}: {x[0]} ({by} {you if x[1] == '@owner' else x[1]})" if k == "known" else f"{names[k]}: {x[0] if k in ('unproven', 'worked') else x}")
     return "\n".join(out)

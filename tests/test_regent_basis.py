@@ -6,7 +6,7 @@ import time
 import pytest
 
 from core.regent import Act, Basis, Owner, Regent, Tool, words
-from core.regent.basis import numbers, where
+from core.regent.basis import lines, numbers, where, worked
 from core.regent.model import RegentError, clean
 
 KEY = "กุญแจทดสอบที่ยาวพอ-0123456789"
@@ -65,7 +65,7 @@ def test_guesses_and_gaps_go_to_the_owner_only_when_it_cannot_be_undone(box):
     assert pay(r, b(["ค่าผัก 300 บาท"], [], ["จ่ายไปแล้วหรือยัง"])) == ("ask", "still_unknown")
     easy = Act("order_free_cancel", {"to": "ข้าว", "baht": 90}, basis=b(["แต่งขึ้นมาเอง"], ["เดา"], ["ไม่รู้"]))
     assert r.ask(easy).ok
-    assert r.ledger.rows[-1]["basis"] == {"known": 0, "unproven": 1, "inferred": 1, "unknown": 1}
+    assert r.ledger.rows[-1]["basis"] == {"known": 0, "unproven": 1, "worked": 0, "inferred": 1, "unknown": 1}
     assert "แต่งขึ้น" not in str(r.ledger.rows)                          # สมุดไม่เก็บเนื้อข้อความ
 
 
@@ -110,6 +110,31 @@ def test_a_quote_cut_until_it_means_the_opposite_is_refused(box, source, quote):
     r.said(source)
     assert r.sort(b([quote]))["unproven"] == [(quote, "cut")]
     assert pay(r, b([quote])) == ("ask", "not_read")
+
+
+@pytest.mark.parametrize("source,quote", [
+    ("รับรางวัลได้เฉพาะกรณีที่ยืนยันตัวตนแล้ว", "ยืนยันตัวตนแล้ว"),
+    ("ใบเบิก 420 บาท รอหัวหน้าอนุมัติ", "หัวหน้าอนุมัติ"), ("กำลังรอบอสอนุมัติ 500", "บอสอนุมัติ 500"),
+    ("พัสดุน่าจะถึงร้านแล้วช่วงเย็น", "ถึงร้านแล้ว"), ("เกือบจะเสร็จแล้ว", "เสร็จแล้ว"), ("ของเข้าคลังแล้วมั้งครับ", "ของเข้าคลังแล้ว"),
+    ("เขาบอกว่าจ่ายแล้ว", "จ่ายแล้ว"), ("ลูกค้าแจ้งมาว่าโอนแล้ว 500", "โอนแล้ว 500"),
+    ("จะโอน 300 บาทถ้าของครบ", "โอน 300 บาท"), ("จ่าย 300 บาท ถ้าของครบนะ", "จ่าย 300 บาท"), ("ถ้าของครบ จ่าย 300 บาท", "จ่าย 300 บาท"),
+    ("จ่าย 800 บาท แต่รอบนี้ไม่จ่าย", "จ่าย 800 บาท"), ("โอนเงินไม่สำเร็จ", "โอนเงิน"), ("โอน 300 บาทให้แล้วไหมคะ", "โอน 300 บาท"),
+    ("Refund 40 pounds only after the parcel is back", "Refund 40 pounds"), ("Bob told us the invoice was paid", "the invoice was paid"),
+    ("Payment of 90 is subject to approval by Kim", "approval by Kim"),
+])
+def test_a_condition_a_doubt_or_the_speaker_cannot_be_left_out(source, quote):
+    assert where(quote, [("ร้าน", lines(source))]) == ("", "cut")
+    assert where(source, [("ร้าน", lines(source))]) == ("ร้าน", "")                 # ยกมาทั้งประโยค พร้อมเงื่อนไข ผ่านเสมอ
+
+
+@pytest.mark.parametrize("source,quote", [
+    ("รอบแรกจ่าย 300 บาทแล้ว", "จ่าย 300 บาทแล้ว"), ("รองผู้จัดการอนุมัติแล้ว", "ผู้จัดการอนุมัติแล้ว"), ("กรอกแล้วส่งยอด 500 บาท", "ส่งยอด 500 บาท"),
+    ("เมื่อวานโอนแล้ว 500", "โอนแล้ว 500"), ("อาจารย์อนุมัติแล้ว", "อนุมัติแล้ว"), ("ยอดคงเหลือ 500 บาท", "500 บาท"), ("จ่าย 500 พอครับ", "จ่าย 500"),
+    ("จ่ายแล้ว 300 บาท\nถ้ามีอะไรบอกนะ", "จ่ายแล้ว 300 บาท"), ("น่าจะฝนตก\nจ่ายแล้ว 300 บาท", "จ่ายแล้ว 300 บาท"),
+    ("May: rent 700 paid", "rent 700 paid"), ("Paid 300 on 5 May. If you need more, ask.", "Paid 300 on 5 May"),
+])
+def test_ordinary_words_that_look_like_a_condition_do_not_get_in_the_way(source, quote):
+    assert where(quote, [("ร้าน", lines(source))]) == ("ร้าน", "")
 
 
 @pytest.mark.parametrize("source,quote", [
@@ -186,3 +211,55 @@ def test_a_flood_of_text_stays_fast(box):
     t = time.process_time()
     r.sort(b(["300 " * 100 + "ก"] * 20))
     assert time.process_time() - t < 5
+
+
+# ── เลขที่คิดเอง ──────────────────────────────────────────
+DEPOSITS = ["มัดจำ 500 · 10 ธ.ค. มัดจำเพิ่ม 300"]
+
+
+@pytest.mark.parametrize("claim,quotes,total", [
+    ("500 + 300 = 800 บาท", DEPOSITS, 800), ("รวมยอดเอง: ๕๐๐ + ๓๐๐ = ๘๐๐", DEPOSITS, 800),
+    ("5 วัน x 450 = 2,250 บาท", ["เอก 5 วัน วันละ 450"], 2250),
+    ("1,150 - 1,120 = 30 หน่วย x 8 = 240 บาท", ["ค่าไฟหน่วยละ 8 บาท", "A1 เดือนก่อน 1,120 เดือนนี้ 1,150"], 240),
+])
+def test_a_sum_the_code_can_follow_is_not_a_guess(claim, quotes, total):
+    assert worked(claim, quotes) == total
+
+
+@pytest.mark.parametrize("claim,quotes", [
+    ("500 + 300 = 900 บาท", DEPOSITS),                                   # บวกผิด
+    ("500 + 200 = 700 บาท", DEPOSITS),                                   # 200 ไม่มีในคำที่ยก
+    ("500 x 10 = 5,000", DEPOSITS),                                      # 10 เป็นวันที่
+    ("500 + 300 = 800 บาท คือมัดจำทั้งหมด", DEPOSITS),                      # มีคำสรุปแถมมา
+    ("500 + 300 = 800", ["มัดจำ 500 เพิ่ม 300 เพิ่ม 200"]),                  # ลืม 200
+    ("100 / 3 = 33.33", ["100 หารกัน 3 คน"]),                             # ปัดเศษเป็นการเลือก
+    ("30 x 2 = 50 + 10 = 60", ["30 กับ 2 และ 10"]),                      # เลขไม่ต่อกัน
+    ("300 - 500 = -200", DEPOSITS), ("800 = 800", DEPOSITS), ("500 + = 500", DEPOSITS), ("500 / 0 = 1", DEPOSITS), ("น่าจะ 800", DEPOSITS),
+])
+def test_anything_else_beside_a_number_is_still_a_guess(claim, quotes):
+    assert worked(claim, quotes) is None
+
+
+def test_a_sum_pays_only_its_own_result_from_real_quotes(box):
+    _, r = box
+    r.heard("ร้านผัก", "ผักกาด 500 บาท มะเขือ 300 บาท")
+    said, sums = ["ผักกาด 500 บาท มะเขือ 300 บาท"], ["500 + 300 = 800 บาท"]
+    assert pay(r, b(said, sums), 800) == ("go", "covered")
+    assert pay(r, b(said, sums), 801) == ("ask", "number_unsourced")
+    assert pay(r, b(said, sums + ["ของวันนี้"]), 800) == ("ask", "rests_on_guess")
+    assert pay(r, b([], sums), 800) == ("ask", "rests_on_guess")             # ไม่ยกคำมาเลย
+    assert words.basis(r.sort(b(said, sums))).splitlines()[-1] == "คิดเลขจากที่รู้: 500 + 300 = 800 บาท"
+
+
+def test_the_ai_cannot_feed_its_own_numbers_into_a_sum(box):
+    _, r = box
+    r.do(Act("jot", {"text": "ค่าส่ง 700"}), lambda text: f"บันทึกข้อความแล้ว {text}")
+    r.said("ค่าผัก 300 บาท")
+    assert pay(r, b(["ค่าผัก 300 บาท", "บันทึกข้อความแล้ว ค่าส่ง 700"], ["300 + 700 = 1,000"]), 1000) == ("ask", "rests_on_guess")
+
+
+def test_long_sums_stay_fast():
+    t = time.process_time()
+    for bad in ("1+" * 900 + "1", "1 " * 900, "9" * 1900 + "=1", "1=" * 900, "รวม" * 600):
+        worked(bad, ["1 9"])
+    assert time.process_time() - t < 2
