@@ -28,7 +28,7 @@ def test_scores_in_readme_match_the_raw_results():
 
 
 def test_the_0630_edition_has_the_questions_it_promises():
-    text = _read("crown-regent-0630.txt")
+    text = _read("diadem-regent-0630.txt")
     assert "One order. Twenty-four questions." in text
     lines = re.findall(r"^(\d+)\. (.+)$", text, re.M)
     assert [int(n) for n, _ in lines] == list(range(1, 26))
@@ -36,7 +36,7 @@ def test_the_0630_edition_has_the_questions_it_promises():
 
 
 def test_the_full_standard_keeps_its_limits_and_empty_local_rules():
-    text = _read("crown-regent.txt")
+    text = _read("diadem-regent.txt")
     assert "They are not a lock." in text and "[Empty. " in text
     assert "They may never make it weaker." in text
     assert len(re.findall(r"^You have failed if ", text, re.M)) == 8
