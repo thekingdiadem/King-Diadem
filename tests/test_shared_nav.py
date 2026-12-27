@@ -25,6 +25,7 @@ PAGES = {
     "/static/planets.html": "static/planets.html", "/give": "static/give.html", "/letter": "static/letter.html",
     "/support": "static/support.html", "/privacy": "static/privacy.html", "/terms": "static/terms.html",
     "/refund": "static/refund.html", "/wallet": "static/wallet.html",
+    "/ideas": "core/ideas_page.py",                         # สร้างจากเซิร์ฟเวอร์ แต่มีเมนูกลางเหมือนหน้าอื่น
 }
 # คู่มือภัยพิบัติกับคู่มือคนท้องตั้งใจไม่มีสคริปต์เลย (เปิดได้แม้เน็ตแทบไม่มี · tests/test_survival_guide.py, test_pregnancy.py)
 # สองหน้านี้จึงไม่โหลดเมนู แต่ต้องมีลิงก์กลับหน้าแรกแบบ HTML ธรรมดาเสมอ

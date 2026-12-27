@@ -77,6 +77,7 @@
       ['/guide', 'คู่มือการใช้งาน', 'Human guide'],
       ['/ask', 'ถาม LYLA (หน้าเดียว)', 'Ask LYLA (single page)'],
       ['/letter', 'จดหมายจากผู้ก่อตั้ง', 'Founder’s letter'],
+      ['/ideas', 'หลักคิดที่เอาไปใช้ได้', 'Ideas you can use'],
       ['/give', 'ส่งประโยคให้ LYLA เรียนรู้', 'Teach LYLA a sentence']
     ], ['ทำงานยังไง ผลสอบจริง คู่มือ', 'How it works, real scores, guide']]
   ];
