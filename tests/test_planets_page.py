@@ -85,3 +85,14 @@ def test_background_is_the_real_sky_behind_each_body_today():
     assert -150 < r["5"][0] < -125 and 35 < r["5"][1] < 55        # พฤหัส: ปู/สิงโต (ฟ้าเหนือดาราจักร)
     assert 90 < r["6"][0] < 135 and r["6"][1] < -50                # เสาร์: ปลา (ฟ้าใต้ดาราจักร)
     assert "REALSKY(new Date())" in src
+
+
+def test_eye_button_hides_all_text_and_remembers():
+    """พี่คิง 29 ธ.ค.: "ย่อลงหน่อยให้เห็นทั้งดาว แล้วก็ทำแบบปิดตา" — ปุ่มตาซ่อนตัวหนังสือทั้งหมด เลื่อนดวงได้ตามเดิม จำไว้ในเครื่อง"""
+    page = (pathlib.Path(__file__).resolve().parent.parent / "static/planets.html").read_text(encoding="utf-8")
+    nav = page[page.index('<nav class="nav"'):page.index("</nav>")]
+    assert 'id="eye"' in nav and 'aria-pressed="false"' in nav and 'aria-label="ซ่อนตัวหนังสือ"' in nav
+    assert "body.no-text .panel,body.no-text .what{opacity:0;visibility:hidden" in page
+    assert "localStorage.setItem(K, off ? 'off' : 'on')" in page and "K = 'kd-planets-text'" in page
+    assert "@media (hover:hover){.arrow:hover{" in page          # ลูกศรไม่ค้างสีทองหลังแตะบนมือถือ
+    assert ".31*uRes.x*(k>5.5&&k<6.5?.67" in page and ".33*uRes.y" in page          # ดาวบนมือถือเล็กลงนิดและขึ้นบน การ์ดอยู่ใต้ดาวทั้งดวง

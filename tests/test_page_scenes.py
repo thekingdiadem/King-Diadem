@@ -154,3 +154,15 @@ def test_tools_page_shows_the_k_alone():
     clean = (ROOT / "static/clean.css").read_text(encoding="utf-8")
     assert "#view-tools .crest .crest-word{display:none}" in clean
     assert "#view-system" not in clean.split("K ตัวเดียว")[-1]   # หน้าระบบยังมีชื่อ
+
+
+def test_system_page_shows_the_live_circuit_around_the_crest():
+    """พี่คิง 29 ธ.ค.: ฉากฟ้ารุ่ง "ทำให้ความไฮเทคหายวั๊บ" — หัวหน้าระบบเป็นวงจรระบบจริง (ไฟล์จริง เส้นเรียกใช้จริง) รอบตรามงกุฎ"""
+    app = (ROOT / "static/app.js").read_text(encoding="utf-8")
+    sys_view = PAGE[PAGE.index('<section class="view" id="view-system"'):]
+    head = sys_view[:sys_view.index('<div class="sys-hero">')]
+    assert head.index('sys-orbit-back') < head.index('class="crest-186"') < head.index('sys-orbit-front')
+    assert "function sysOrbit(){" in app and "MAP.edges" in app[app.index("function sysOrbit(){"):]
+    assert "requestAnimationFrame" not in app[app.index("function sysOrbit(){"):app.index("function buildSystem(){")]   # วาดครั้งเดียว ไม่วนทุกเฟรม
+    assert "html:not([data-ink]) #view-system .sc-anchor>.sc-clip{display:none}" in SCENE_CSS   # ฉากฟ้ารุ่งยังอยู่ครบ แค่ซ่อน
+    assert 'loading="lazy"' not in head[head.index('class="crown-3d"'):]                         # ชั้นมงกุฎโหลดทันที ไม่มาช้าบน 4G

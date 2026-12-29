@@ -3900,8 +3900,129 @@ var PIPE = [
 var catOn = {};
 CATS.forEach(function(c){ catOn[c[0]] = true; });
 function catColor(c){ return 'var(--c-' + c + ')'; }
+/* หัวหน้าระบบ (พี่คิง 29 ธ.ค.: ฉากฟ้ารุ่งทำให้ "ความไฮเทคหายวั๊บ") — หน้าที่พูดถึงระบบ ให้เห็นระบบจริง
+   ทุกจุดคือไฟล์หนึ่งไฟล์ใน repo ทุกเส้นคือการเรียกใช้ที่มีอยู่จริง (ชุดเดียวกับหน้า /circuit จาก /api/system_map)
+   วงในสุดทองคือโมดูลที่รันจริง ถัดออกไปคือหน้าเว็บ เทสต์ แล้วเอกสาร · วาดครั้งเดียวเมื่อข้อมูลมา ไม่วนทุกเฟรม เครื่องไม่แลค
+   วงเอียงเป็นวงรี จุดครึ่งหลังวาดหลังตรา ครึ่งหน้าวาดทับหน้าตรา จึงเห็นตราลอยอยู่กลางวงจรแบบมีมิติ */
+var ORBIT_RING = { boot: [.56, .56], request: [.63, .63], web: [.70, .80], tests: [.84, .90], pkg: [.93, .93], config: [.93, .97], docs: [.95, .99], site: [.97, .97] };
+var ORBIT_COL = { boot: '240,194,122', request: '255,227,168', web: '143,184,255', tests: '169,155,230', pkg: '199,207,230', config: '125,139,176', docs: '111,127,168', site: '111,159,208' };
+/* พื้นหลังหลังตรามงกุฎ (พี่คิง 29 ธ.ค.: "อยากได้พื้นหลังตรามงกุฎใหม่" "วาดให้คมเหมือนที่ทำวิดีโอล่าสุด")
+   วาดครั้งเดียวด้วยความละเอียดเท่าจอจริง ไม่มีภาพให้โหลด ไม่มีแสงวาว */
+var skyKey = '';
+function sysSky(){
+  var cv = $('#view-system .sys-sky'); if(!cv || !cv.offsetWidth) return;
+  var kind = document.documentElement.dataset.sky || 'deep';
+  var W = cv.offsetWidth, H = cv.offsetHeight, dpr = Math.min(3, window.devicePixelRatio || 1);
+  var key = kind + W + 'x' + H + '@' + dpr; if(key === skyKey) return; skyKey = key;
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  var g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+  var crest = innerWidth >= 380 ? 168 : 132, cx = W / 2, cy = 96 + 150 + crest * 38 / 512;
+  var seed = 186; function rnd(){ seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+  var px = 1 / dpr;                                   // หนึ่งจุดจอจริง ดาวเล็กสุดคมเท่าเม็ดพิกเซล
+  function star(x, y, r, a, warm){
+    var t = rnd(), c = warm ? '255,226,184' : t < .5 ? '214,226,255' : t < .8 ? '255,255,255' : '190,206,255';
+    g.fillStyle = 'rgba(' + c + ',' + a + ')';
+    if(r <= px * 1.2){ g.fillRect(Math.round(x * dpr) / dpr, Math.round(y * dpr) / dpr, px, px); return; }
+    g.beginPath(); g.arc(x, y, r, 0, 2 * Math.PI); g.fill();
+  }
+  function cloud(x, y, rx, ry, rot, col, a){
+    g.save(); g.translate(x, y); g.rotate(rot); g.scale(1, ry / rx);
+    var gr = g.createRadialGradient(0, 0, 0, 0, 0, rx);
+    gr.addColorStop(0, 'rgba(' + col + ',' + a + ')'); gr.addColorStop(1, 'rgba(' + col + ',0)');
+    g.fillStyle = gr; g.beginPath(); g.arc(0, 0, rx, 0, 2 * Math.PI); g.fill(); g.restore();
+  }
+  var n = Math.round(W * H / 90), i;
+  if(kind === 'deep'){
+    /* 1 ห้วงลึก: ดาวละเอียดกับกาแล็กซีจิ๋วนับร้อยแบบภาพเปิดวิดีโอ ดาวชุดเดียวกับหน้าถามและระบบสุริยะ */
+    for(i = 0; i < 34; i++) cloud(rnd() * W, rnd() * H, 60 + rnd() * 140, 30 + rnd() * 70, rnd() * 3, rnd() < .45 ? '44,70,150' : rnd() < .7 ? '90,58,130' : '120,80,60', .11);
+    for(i = 0; i < n * 2.2; i++){ var m = rnd(); star(rnd() * W, rnd() * H, m < .9 ? px : m < .985 ? .7 : 1.15, .3 + rnd() * .65, rnd() < .14); }
+    for(i = 0; i < 260; i++){
+      var gx = rnd() * W, gy = rnd() * H, gs = .6 + Math.pow(rnd(), 2.2) * 4.5, ga = rnd() * Math.PI, warm = rnd() < .55;
+      g.save(); g.translate(gx, gy); g.rotate(ga); g.scale(1, .35 + rnd() * .5);
+      var gg = g.createRadialGradient(0, 0, 0, 0, 0, gs * 2.2);
+      gg.addColorStop(0, warm ? 'rgba(255,220,170,.95)' : 'rgba(205,222,255,.9)'); gg.addColorStop(.3, warm ? 'rgba(230,150,80,.45)' : 'rgba(120,150,235,.42)'); gg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = gg; g.beginPath(); g.arc(0, 0, gs * 2.2, 0, 2 * Math.PI); g.fill(); g.restore();
+    }
+  } else if(kind === 'band'){
+    /* 2 ทางช้างเผือก: แถบดาวแน่นพาดเฉียงหลังตรา มีฝุ่นมืดคั่นกลางแบบภาพทางช้างเผือกในวิดีโอ */
+    var ang = -.42, ca = Math.cos(ang), sa = Math.sin(ang);
+    function band(t){ return Math.exp(-t * t / (2 * 70 * 70)); }
+    for(i = 0; i < 40; i++){ var u = (rnd() - .5) * W * 1.6, v = (rnd() - .5) * 120; cloud(cx + u * ca - v * sa, cy + u * sa + v * ca, 50 + rnd() * 100, 18 + rnd() * 34, ang, rnd() < .55 ? '150,172,235' : rnd() < .8 ? '210,176,214' : '235,200,150', .13); }
+    for(i = 0; i < n * 4.5; i++){
+      var x = rnd() * W, y = rnd() * H, d = (x - cx) * -sa + (y - cy) * ca;
+      if(rnd() > .12 + .88 * band(d)) continue;
+      var m2 = rnd(); star(x, y, m2 < .93 ? px : m2 < .99 ? .65 : 1.05, .25 + rnd() * .55 * (.5 + band(d)), rnd() < .1);
+    }
+    g.globalCompositeOperation = 'destination-out';  // ฝุ่นมืดกลางแถบ
+    for(i = 0; i < 70; i++){ var u2 = (rnd() - .5) * W * 1.6, v2 = (rnd() - .5) * 26 + Math.sin(u2 / 60) * 10; cloud(cx + u2 * ca - v2 * sa, cy + u2 * sa + v2 * ca, 14 + rnd() * 30, 5 + rnd() * 9, ang + (rnd() - .5) * .5, '0,0,0', .7); }
+    g.globalCompositeOperation = 'source-over';
+  } else {
+    /* 3 ทางดาว: ดาวหมุนรอบตราเหมือนตราคือดาวเหนือ เส้นบางเท่าพิกเซล แบบภาพก่อนตราขึ้นในวิดีโอ */
+    for(i = 0; i < n * 1.4; i++){
+      var r = 30 + Math.pow(rnd(), .7) * Math.hypot(W, H) * .62, a0 = rnd() * 2 * Math.PI, len = .2 + rnd() * .75, q = rnd();
+      var col = q < .42 ? '160,186,245' : q < .66 ? '214,190,240' : q < .86 ? '245,204,140' : q < .94 ? '240,170,190' : '255,255,255';
+      g.strokeStyle = 'rgba(' + col + ',' + (.14 + rnd() * .4) + ')'; g.lineWidth = q > .97 ? .9 : px * (1 + Math.round(rnd()));
+      g.beginPath(); g.arc(cx, cy, r, a0, a0 + len); g.stroke();
+    }
+  }
+}
+function sysOrbit(){
+  try { sysSky(); } catch(e){}
+  var back = $('#view-system .sys-orbit-back'), front = $('#view-system .sys-orbit-front');
+  if(!back || !front || !MAP || !MAP.files || !MAP.files.length) return;
+  if(!back.offsetWidth) return;                    // ซ่อนอยู่ (ธีมสว่าง หรือหน้าอื่นเปิดอยู่) ยังไม่ต้องวาด
+  var W = back.offsetWidth, H = back.offsetHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
+  /* พี่คิง 29 ธ.ค.: ตราต้อง "มีมิติทำปฏิกิริยากับฉาก ไม่ใช่เหมือนรูปตัดแปะ"
+     วงจรเอียงเท่ากับวงโคจรในตรา (-11°) และศูนย์กลางตรงกับวงโคจรของตรา วงของตราจึงเป็นวงหนึ่งของระบบ
+     ครึ่งหลังของทุกวงอยู่หลังตรา ครึ่งหน้าพาดผ่านหน้าตรา ตราทอดเงาลงบนจานวงจร จุดใกล้ตราอุ่นเป็นสีทอง */
+  var crest = innerWidth >= 380 ? 168 : 132, cx = W / 2, cy = H / 2 + crest * 38 / 512;
+  var R = Math.min(W / 2 - 4, 270), TILT = -11 * Math.PI / 180, FLAT = .27;
+  var cs = Math.cos(TILT), sn = Math.sin(TILT), F = MAP.files, by = {}, pos = [];
+  F.forEach(function(f, i){ (by[f[2]] = by[f[2]] || []).push(i); });
+  Object.keys(by).forEach(function(c){
+    var ids = by[c], ring = ORBIT_RING[c] || [.97, .99], n = ids.length;
+    ids.forEach(function(i, k){
+      var a = 2 * Math.PI * (k + .5) / n + (c.length * .7), t = n > 1 ? ((k * 7919) % n) / n : .5;
+      var rr = ring[0] + (ring[1] - ring[0]) * t, r = R * rr, x = r * Math.cos(a), y = r * FLAT * Math.sin(a);
+      pos[i] = { x: cx + x * cs - y * sn, y: cy + x * sn + y * cs, back: Math.sin(a) < 0, c: c, rr: rr, s: Math.max(.7, Math.min(2.1, Math.log(1 + (F[i][1] || 1)) / 3.2)) };
+    });
+  });
+  [back, front].forEach(function(cv){ cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); });
+  var b = back.getContext('2d'), f2 = front.getContext('2d');
+  b.setTransform(dpr, 0, 0, dpr, 0, 0); f2.setTransform(dpr, 0, 0, dpr, 0, 0);
+  b.clearRect(0, 0, W, H); f2.clearRect(0, 0, W, H);
+  function guide(g, k, from, to, col, al, lw){
+    g.strokeStyle = 'rgba(' + col + ',' + al + ')'; g.lineWidth = lw;
+    g.beginPath(); g.ellipse(cx, cy, R * k, R * k * FLAT, TILT, from, to); g.stroke();
+  }
+  var GUIDES = [[.56, '240,194,122', .24], [.63, '240,194,122', .18], [.75, '143,184,255', .11], [.87, '169,155,230', .1], [.96, '143,184,255', .08]];
+  GUIDES.forEach(function(q){ guide(b, q[0], Math.PI, 2 * Math.PI, q[1], q[2], .5); });   // ครึ่งหลัง: อยู่หลังตรา
+  (MAP.edges || []).forEach(function(e){            // เส้นเรียกใช้จริง โค้งเข้าหาแกนกลางใต้ตรา
+    var p = pos[e[0]], q = pos[e[1]]; if(!p || !q) return;
+    var hot = p.c === 'boot' || p.c === 'request' || q.c === 'boot' || q.c === 'request';
+    var mx = cx + ((p.x + q.x) / 2 - cx) * .28, my = cy + ((p.y + q.y) / 2 - cy) * .28;
+    b.strokeStyle = hot ? 'rgba(240,194,122,.07)' : 'rgba(143,184,255,.045)'; b.lineWidth = .5;
+    b.beginPath(); b.moveTo(p.x, p.y); b.quadraticCurveTo(mx, my, q.x, q.y); b.stroke();
+  });
+  function dot(g, p, al, sz){
+    var c = (ORBIT_COL[p.c] || '125,139,176').split(',').map(Number), w = Math.max(0, Math.min(1, (.78 - p.rr) / .22)) * .55;   // ใกล้ตราอุ่นขึ้น
+    g.fillStyle = 'rgba(' + Math.round(c[0] + (240 - c[0]) * w) + ',' + Math.round(c[1] + (200 - c[1]) * w) + ',' + Math.round(c[2] + (130 - c[2]) * w) + ',' + al + ')';
+    g.beginPath(); g.arc(p.x, p.y, sz, 0, 2 * Math.PI); g.fill();
+  }
+  pos.forEach(function(p){ if(p && p.back) dot(b, p, .55, p.s * .8); });
+  /* เงาของตราตกบนจานวงจร: จุดและเส้นใต้ตรามืดลง เหมือนตราลอยอยู่เหนือจานจริง */
+  b.save(); b.translate(cx, cy + crest * .1); b.rotate(TILT); b.scale(1, FLAT * 1.3);
+  var sh = b.createRadialGradient(0, 0, 0, 0, 0, crest * .62);
+  sh.addColorStop(0, 'rgba(6,9,24,.72)'); sh.addColorStop(.6, 'rgba(6,9,24,.35)'); sh.addColorStop(1, 'rgba(6,9,24,0)');
+  b.fillStyle = sh; b.beginPath(); b.arc(0, 0, crest * .62, 0, 2 * Math.PI); b.fill(); b.restore();
+  GUIDES.forEach(function(q){ guide(f2, q[0], 0, Math.PI, q[1], q[2] + .06, .6); });       // ครึ่งหน้า: พาดผ่านหน้าตรา
+  pos.forEach(function(p){ if(p && !p.back) dot(f2, p, .92, p.s); });
+}
+var orbitT = 0;
+window.addEventListener('resize', function(){ clearTimeout(orbitT); orbitT = setTimeout(sysOrbit, 250); });
 function buildSystem(){
   if(sysBuilt) return; sysBuilt = true;
+  setTimeout(function(){ try { sysOrbit(); } catch(e){} }, 0);
   loadLiveMap();                                   // ขอตัวเลขสดก่อน ป้ายจะได้ขึ้นว่า "กำลังโหลด" ไม่ใช่ "ชุดที่ฝังไว้"
   sysStats();
   $('#sys-eq').outerHTML = eqDeck();
@@ -3922,6 +4043,7 @@ function gotMap(d, live){
   /* วาดพังที่จุดใดก็ไม่ให้ลากป้ายค้าง "กำลังโหลด" ไปด้วย */
   try { if(window.Cosmos) Cosmos.setMap(d); } catch(e){}
   try { if(sysBuilt){ sysStats(); renderFiles(); } } catch(e){}
+  try { if(sysBuilt) sysOrbit(); } catch(e){}
   if($('#nav-files')) $('#nav-files').textContent = MAP.files.length;
   return true;
 }
@@ -4017,7 +4139,7 @@ var VIEW_TITLE = { chat:'ปรึกษา', universe:'จักรวาล', 
 var curView = 'chat';
 /* ม่านบนจักรวาล: 0 = เห็นเต็ม · 1 = จางลงให้อ่านแชทได้ · 2 = มืดสำหรับหน้าข้อมูล */
 function updateVeil(){
-  document.body.dataset.veil = curView === 'universe' ? '0' : curView === 'chat' ? ($('#empty').classList.contains('hide') ? '1' : '0') : '2';
+  document.body.dataset.veil = curView === 'universe' ? '0' : curView === 'system' ? '1' : curView === 'chat' ? ($('#empty').classList.contains('hide') ? '1' : '0') : '2';
 }
 function setView(v){
   if(!VIEW_TITLE[v]) v = 'chat';
@@ -4030,6 +4152,7 @@ function setView(v){
   syncTrace(v);
   if(v === 'system') buildSystem();
   if(v === 'universe') loadLiveMap();
+  if(v === 'system') setTimeout(function(){ try { sysOrbit(); } catch(e){} }, 30);   // วงจรวาดใหม่ตามขนาดจอเมื่อกลับมาหน้าระบบ
   if(v === 'chat') scrollBottom();
   document.body.dataset.view = v;
   if(v !== 'universe') UView.close(true);                  // ออกจากแท็บจักรวาล ปิดมุมมองดาวด้วย (หน้าในกรอบไม่วิ่งค้าง)
