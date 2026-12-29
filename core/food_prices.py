@@ -461,6 +461,31 @@ def _snapshot_rows(snap_get, now: float):
         return _snap.rows[1] if _snap.rows else None
 
 
+_WHY_EVERY = 3600
+_why_at = [0.0]
+
+
+def why_unavailable() -> str:
+    """เหตุผลที่ไม่มีราคา (ไม่มีความลับ) — ไว้ใน log ให้คนดูแลรู้ทันทีว่าต้องแก้ตรงไหน"""
+    parts = []
+    if not SNAPSHOT_URL and not os.getenv("FOOD_SYNC_TOKEN", ""):
+        parts.append("no Thai price source set up: FOOD_SYNC_TOKEN and MOC_SNAPSHOT_URL are both empty, "
+                     "so no machine in Thailand can send prices (docs/FOOD_PRICES.md)")
+    elif not SNAPSHOT_URL:
+        parts.append("no snapshot received yet on /api/food/sync from the Thailand-side syncer")
+    else:
+        parts.append("MOC_SNAPSHOT_URL gave no usable snapshot")
+    parts.append("direct fetch is off (MOC_DIRECT_ENABLED)" if not DIRECT
+                 else "direct fetch to dataapi.moc.go.th failed (it does not answer servers outside Thailand)")
+    return "; ".join(parts)
+
+
+def _why_none(now: float) -> None:
+    if now - _why_at[0] >= _WHY_EVERY:          # ชั่วโมงละครั้ง ไม่ให้ log ท่วม
+        _why_at[0] = now
+        print(f"⚠ food_prices unavailable: {why_unavailable()}")
+
+
 def _age(rows: list, today: date) -> int | None:
     latest = max((r["date"] for r in rows), default=None)
     return (today - date.fromisoformat(latest)).days if latest else None
@@ -486,6 +511,7 @@ def basket(get=None, today: date | None = None, now: float | None = None, deadli
         if d["items"] and (best is None or max(r["date"] for r in d["items"]) >= max(r["date"] for r in best["items"])):
             best = {"state": d["state"], "items": d["items"], "via": "direct"}
     if best is None:
+        _why_none(now)
         return {"ok": False, "state": "unavailable", "items": [], "as_of": None, "age_days": None,
                 "source": "กรมการค้าภายใน กระทรวงพาณิชย์ (data.moc.go.th)", "via": None, "checked": int(now)}
     rows = [r for k in BASKET_KEYS for r in best["items"] if r["key"] == k]
