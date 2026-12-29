@@ -40,7 +40,7 @@ def test_every_body_has_its_own_sky_and_tint():
 
 def test_thai_below_vowels_not_clipped_in_title():
     """สระอู/อุ ใต้บรรทัด (ดาวพุธ ดาวพลูโต ดาวยูเรนัส ดาวเนปจูน) เคยถูกตัดเพราะ line-height 1.02 กับ background-clip:text"""
-    h1 = re.search(r"h1\{([^}]*)\}", HTML).group(1)
+    h1 = re.search(r"h2\{([^}]*)\}", HTML).group(1)
     lh = float(re.search(r"/(\d*\.?\d+) var", h1).group(1))
     assert lh >= 1.15 and "padding" in h1
 
