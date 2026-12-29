@@ -9,6 +9,8 @@ core/world_watch.py — อ่านข้อมูลโลกที่ตั�
   · ตรวจทุกช่องก่อนส่ง: สถานะต้องอยู่ในรายการที่รู้จัก ตัวเลขต้องอยู่ในช่วงที่เป็นไปได้ ข้อความอื่นจากไฟล์ไม่ถูกส่งต่อ
   · ข้อมูลเก่าเกิน 3 วัน (ตัวดึงหยุดทำงาน) → state "old" หน้าเว็บบอก "ข้อมูลเมื่อ ..." ไม่ทำเหมือนสด
   · ข่าวโรคระบาด WHO: เก็บแค่หัวข้อ วันที่ ลิงก์ WHO · หัวข้อผ่าน injection_guard ก่อนถึง LYLA (เป็นข้อความของคนอื่น)
+  · เอลนีโญ: ใช้ RONI เป็นค่าหลัก (ดัชนีทางการของ NOAA ตั้งแต่ 1 ก.พ. 2569) ไม่มี RONI ค่อยใช้ ONI
+    แนวโน้ม คาดการณ์ อันดับในประวัติศาสตร์ และ "ช่วงนี้ของปีไทย" คำนวณจากข้อมูลจริง + วันที่วันนี้ ไม่มีคนป้อน
   · WORLD_SNAPSHOT_URL=off ปิดทั้งหมด
 """
 from __future__ import annotations
@@ -18,7 +20,7 @@ import os
 import re
 import threading
 import time
-from datetime import date, datetime
+from datetime import date, datetime, timedelta, timezone
 
 DEFAULT_URL = "https://raw.githubusercontent.com/thekingdiadem/King-Diadem/data-snapshots/world/latest.json"
 SNAPSHOT_URL = os.getenv("WORLD_SNAPSHOT_URL", DEFAULT_URL).strip()
@@ -36,6 +38,9 @@ WHO_ITEM = "https://www.who.int/emergencies/disease-outbreak-news/item/"
 _WHO_URL = re.compile(re.escape(WHO_ITEM) + r"[A-Za-z0-9][A-Za-z0-9-]{0,119}")
 _DON = re.compile(r"20\d\d-DON\d{1,5}")
 OUTBREAK_MAX = 10
+SERIES_MAX = 12
+STRENGTHS = ("weak", "moderate", "strong", "very_strong")
+NH_SEASONS = ("spring", "summer", "autumn", "winter")
 
 
 def _day(v) -> str | None:
@@ -70,8 +75,60 @@ def _enso(x) -> dict | None:
         y, a = o.get("year"), _num(o.get("anom"), -5, 5)
         if isinstance(y, int) and not isinstance(y, bool) and 1950 <= y <= 2100 and a is not None:
             oni = {"season": o["season"], "year": y, "anom": round(a, 2)}
-    return {"status": x["status"], "issued": _day(x.get("issued")), "oni": oni,
-            "as_of": _day(x.get("fetched_at"))}
+    return {"status": x["status"], "issued": _day(x.get("issued")), "oni": oni, "roni": _roni(x.get("roni")),
+            "outlook": _outlook(x.get("outlook")), "as_of": _day(x.get("fetched_at"))}
+
+
+def _year(v) -> int | None:
+    return v if isinstance(v, int) and not isinstance(v, bool) and 1950 <= v <= 2100 else None
+
+
+def _roni(o) -> dict | None:
+    """RONI: ค่าล่าสุด + แนวโน้ม 12 ฤดู + อันดับ · ช่องไหนเพี้ยน ช่องนั้นหาย"""
+    if not isinstance(o, dict) or o.get("season") not in SEASONS:
+        return None
+    y, a = _year(o.get("year")), _num(o.get("anom"), -5, 5)
+    if y is None or a is None:
+        return None
+    ser = o.get("series")
+    ser = [round(v, 2) for v in ser[-SERIES_MAX:]] if isinstance(ser, list) and all(
+        _num(v, -5, 5) is not None for v in ser) else []
+    rank = None
+    k = o.get("rank")
+    if isinstance(k, dict) and k.get("kind") in ("el", "la"):
+        n, of, since = k.get("rank"), k.get("of"), _year(k.get("since"))
+        peak, ps, py = _num(k.get("peak"), -5, 5), k.get("peak_season"), _year(k.get("peak_year"))
+        ok = all(isinstance(v, int) and not isinstance(v, bool) for v in (n, of)) and 1 <= n <= of <= 200
+        if ok and since and peak is not None and ps in SEASONS and py:
+            top = []
+            for t in (k.get("top") or [])[:3] if isinstance(k.get("top"), list) else []:
+                if isinstance(t, dict) and t.get("season") in SEASONS and _year(t.get("year")) and \
+                        _num(t.get("anom"), -5, 5) is not None:
+                    top.append({"season": t["season"], "year": t["year"], "anom": round(t["anom"], 2)})
+            rank = {"kind": k["kind"], "rank": n, "of": of, "since": since, "peak": round(peak, 2),
+                    "peak_season": ps, "peak_year": py, "top": top}
+    return {"season": o["season"], "year": y, "anom": round(a, 2), "series": ser, "rank": rank}
+
+
+_SEASON_TXT = re.compile(r"(" + "|".join(SEASONS) + r") (19|20)\d\d")
+
+
+def _outlook(o) -> dict | None:
+    """คาดการณ์ NOAA: รับเฉพาะรหัสที่รู้จักและตัวเลข"""
+    if not isinstance(o, dict):
+        return None
+    st = lambda v: v if v in STRENGTHS else None
+    th, ch = o.get("through"), o.get("chance")
+    when = o.get("then_when")
+    out = {"strength_lo": st(o.get("strength_lo")), "strength_hi": st(o.get("strength_hi")),
+           "through": th if isinstance(th, str) and _SEASON_TXT.fullmatch(th) else None,
+           "chance": ch if isinstance(ch, int) and not isinstance(ch, bool) and 0 < ch <= 100 else None,
+           "then": o.get("then") if o.get("then") in ("weaken", "neutral", "la_nina", "el_nino") else None,
+           "then_when": when if when in NH_SEASONS or (isinstance(when, str) and _SEASON_TXT.fullmatch(when)) else None,
+           "next_issue": _day(o.get("next_issue"))}
+    if out["strength_lo"] is None:
+        out["strength_hi"] = None
+    return out if any(v is not None for v in out.values()) else None
 
 
 def _ffpi(x) -> dict | None:
@@ -221,7 +278,7 @@ def wants_world(text: str) -> bool:
 
 
 def strength(anom) -> str | None:
-    """ระดับความแรงจากค่า ONI (เกณฑ์ที่ใช้กันทั่วไป: 0.5 อ่อน · 1.0 ปานกลาง · 1.5 แรง · 2.0 แรงมาก)"""
+    """ระดับความแรง (เกณฑ์ที่ NOAA ใช้: 0.5 อ่อน · 1.0 ปานกลาง · 1.5 แรง · 2.0 แรงมาก)"""
     if not isinstance(anom, (int, float)) or isinstance(anom, bool) or math.isnan(anom):
         return None
     a = abs(anom)
@@ -233,50 +290,217 @@ def phase(status) -> str:
     return "el" if status in _EL else "la" if status in _LA else "none"
 
 
-def chat_card(r: dict) -> dict | None:
-    """ผลย่อให้การ์ดใต้คำตอบในแชท — มีแต่สถานะที่รู้จักและตัวเลขที่ตรวจแล้ว"""
+def index_of(e) -> tuple[str, dict] | None:
+    """ค่าหลักที่ใช้วัดความแรง: RONI (ทางการตั้งแต่ ก.พ. 2569) · ไม่มี → ONI"""
+    if not isinstance(e, dict):
+        return None
+    if e.get("roni"):
+        return "RONI", e["roni"]
+    if e.get("oni"):
+        return "ONI", e["oni"]
+    return None
+
+
+def trend(series, outlook=None) -> str | None:
+    """แนวโน้มจาก 3 ฤดูล่าสุด: rising · peaking (ยังขึ้นแต่ช้าลง หรือ NOAA คาดว่าจะอ่อนลง) · steady · falling"""
+    if not isinstance(series, list) or len(series) < 3:
+        return None
+    a, b, c = series[-3:]
+    d1, d2 = b - a, c - b
+    mag = 1 if c >= 0 else -1                     # ลานีญา: ค่ายิ่งติดลบยิ่งแรง
+    d1, d2 = d1 * mag, d2 * mag
+    will_weaken = isinstance(outlook, dict) and outlook.get("then") in ("weaken", "neutral", "la_nina", "el_nino")
+    if d2 <= -0.1:
+        return "falling"
+    if abs(c) >= 0.5 and (will_weaken or (d2 < d1 and d2 < 0.3)) and d2 > -0.1:
+        return "peaking"
+    if d2 >= 0.1:
+        return "rising"
+    return "steady"
+
+
+BKK = timezone(timedelta(hours=7))
+
+
+def _today() -> date:
+    """วันนี้ตามเวลาไทย (เซิร์ฟเวอร์อยู่ UTC)"""
+    return datetime.now(BKK).date()
+
+
+def th_season(today: date) -> str:
+    """ช่วงของปีไทย: cool (พ.ย.–ก.พ. หน้าหนาว ต้นหน้าแล้ง) · hot (มี.ค.–พ.ค.) · rain (มิ.ย.–ต.ค.)"""
+    m = today.month
+    return "cool" if m in (11, 12, 1, 2) else "hot" if m in (3, 4, 5) else "rain"
+
+
+_TH_MON = ("ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค.")
+_NH_TH = {"spring": "มี.ค.–พ.ค.", "summer": "มิ.ย.–ส.ค.", "autumn": "ก.ย.–พ.ย.", "winter": "ธ.ค.–ก.พ."}
+
+
+def th_months(season: str, year: int) -> str:
+    """ฤดู 3 เดือนของ CPC → เดือนไทยและ พ.ศ. เช่น JFM 2027 → "ม.ค.–มี.ค. 2570" (ปีของฤดู = ปีของเดือนกลาง)"""
+    i = SEASONS.index(season)
+    s, e = (i - 1) % 12, (i + 1) % 12
+    ys = year - 1 if s > i else year
+    ye = year + 1 if e < i else year
+    if ys != ye:
+        return f"{_TH_MON[s]} {ys + 543}–{_TH_MON[e]} {ye + 543}"
+    return f"{_TH_MON[s]}–{_TH_MON[e]} {ye + 543}"
+
+
+def _season_txt(v) -> str:
+    if v in _NH_TH:
+        return _NH_TH[v]
+    if isinstance(v, str) and _SEASON_TXT.fullmatch(v):
+        a, y = v.split()
+        return th_months(a, int(y))
+    return ""
+
+
+_LV = {"very_strong": "แรงมาก", "strong": "แรง", "moderate": "ปานกลาง", "weak": "อ่อน", "neutral": "ใกล้ปกติ"}
+_TREND = {"rising": "กำลังแรงขึ้น", "peaking": "ใกล้จุดสูงสุดแล้ว", "steady": "ทรงตัว", "falling": "กำลังอ่อนลง"}
+_THEN = {"weaken": "ค่อยๆ อ่อนลง", "neutral": "กลับสู่ภาวะปกติ", "la_nina": "เปลี่ยนเป็นลานีญา",
+         "el_nino": "เปลี่ยนเป็นเอลนีโญ"}
+
+# ผลกับไทยตามช่วงของปี — ความรู้ที่ใช้กันทั่วไป (กรมอุตุนิยมวิทยา · NOAA) เลือกตามวันที่วันนี้ ไม่ต้องมีคนเปลี่ยน
+_FX = {
+    ("el", "cool"): "หนาวมักสั้นและอุ่นกว่าปกติ ฝนแทบไม่มีไปอีกหลายเดือน น้ำในเขื่อนตอนนี้ต้องใช้ยาวถึงหน้าฝน "
+                    "อากาศนิ่งและแห้งทำให้ฝุ่น PM2.5 สะสมง่าย",
+    ("el", "hot"): "มักร้อนจัดกว่าปกติ ไฟป่าและฝุ่นภาคเหนือหนัก น้ำใช้บางพื้นที่อาจขาด "
+                   "(เม.ย. 2559 หลังเอลนีโญแรงปี 2558 ไทยร้อนทำสถิติ)",
+    ("el", "rain"): "ฝนมักมาช้า น้อยกว่าปกติ และทิ้งช่วงนาน เสี่ยงน้ำไม่พอทำนาปี",
+    ("la", "cool"): "หนาวมักนานและหนาวกว่าปกติ ภาคใต้เสี่ยงฝนหนักช่วง พ.ย.–ม.ค.",
+    ("la", "hot"): "หน้าร้อนมักร้อนน้อยกว่าปกติ ฝนอาจมาเร็ว",
+    ("la", "rain"): "ฝนมักมากกว่าปกติ เสี่ยงน้ำท่วมและน้ำป่า",
+}
+_DO = {
+    ("el", "cool"): ("เริ่มประหยัดน้ำตั้งแต่ตอนนี้ เพราะฝนจะไม่มาอีกหลายเดือน",
+                     "ถ้าทำนาปรัง ถามชลประทานหรือเกษตรอำเภอก่อนว่าปีนี้มีน้ำให้แค่ไหน",
+                     "เตรียมหน้ากาก N95 ไว้ช่วงฝุ่นขึ้น"),
+    ("el", "hot"): ("ดื่มน้ำบ่อย เลี่ยงแดดช่วง 11:00–15:00 น. ดูแลเด็กและผู้สูงอายุเป็นพิเศษ",
+                    "ห้ามเผาในที่โล่ง และเตรียมหน้ากาก N95",
+                    "สำรองน้ำใช้ในบ้าน"),
+    ("el", "rain"): ("รองน้ำฝนเก็บไว้ทุกครั้งที่ฝนตก",
+                     "ถ้าทำนา ถามเกษตรอำเภอก่อนหว่านว่าควรรอฝนให้แน่นอนก่อนไหม",
+                     "วางงบค่าอาหารเผื่อไว้"),
+    ("la", "cool"): ("เตรียมเสื้อกันหนาวให้เด็กและผู้สูงอายุ",
+                     "คนภาคใต้ ติดตามประกาศกรมอุตุนิยมวิทยาและ ปภ. เรื่องฝนหนัก"),
+    ("la", "hot"): ("เคลียร์ทางระบายน้ำรอบบ้านก่อนหน้าฝน",
+                    "ติดตามประกาศกรมอุตุนิยมวิทยา"),
+    ("la", "rain"): ("เคลียร์ทางระบายน้ำรอบบ้าน",
+                     "เก็บเอกสารสำคัญไว้ที่สูง",
+                     "ติดตามประกาศกรมอุตุนิยมวิทยาและ ปภ."),
+}
+_SEASON_TH = {"cool": "หน้าหนาว ต้นหน้าแล้ง", "hot": "หน้าร้อน", "rain": "หน้าฝน"}
+
+
+def _ahead(p: str, season: str, lv: str | None) -> str:
+    """ผลหนักที่ยังมาไม่ถึง: เอลนีโญแรงตอนหน้าหนาว → หน้าร้อนที่จะถึงคือช่วงเสี่ยงสุดของไทย"""
+    if p == "el" and season == "cool" and lv in ("strong", "very_strong"):
+        return ("ผลหนักสุดกับไทยมักมาหลังเอลนีโญถึงจุดสูงสุด คือหน้าร้อน มี.ค.–พ.ค. ที่จะถึง "
+                "เตรียมเรื่องน้ำ ความร้อน และฝุ่นไว้ตั้งแต่ตอนนี้")
+    if p == "el" and season == "hot" and lv in ("strong", "very_strong"):
+        return "หน้าฝนที่จะถึงอาจมาช้าและน้อย อย่าเพิ่งใช้น้ำสำรองหมด"
+    return ""
+
+
+def chat_card(r: dict, today: date | None = None) -> dict | None:
+    """ผลย่อให้การ์ดใต้คำตอบในแชท — มีแต่รหัสที่รู้จักและตัวเลขที่ตรวจแล้ว"""
     if not isinstance(r, dict):
         return None
     if r.get("state") not in ("live", "old"):
         return {"state": "unavailable"}
+    today = today or _today()
     out = {"state": r["state"], "date": r.get("generated_at")}
     e = r.get("enso")
     if isinstance(e, dict):
         o = e.get("oni") or {}
-        out["enso"] = {"status": e["status"], "phase": phase(e["status"]), "issued": e.get("issued"),
-                       "oni": o.get("anom"), "season": f"{o['season']} {o['year']}" if o else None,
-                       "strength": strength(o.get("anom")) if o else None}
+        ix = index_of(e)
+        name, v = ix if ix else (None, {})
+        p = phase(e["status"])
+        live_p = p if not e["status"].startswith("final_") else "none"
+        lv = strength(v.get("anom")) if v else None
+        ol = e.get("outlook") or {}
+        rk = (v.get("rank") if name == "RONI" else None) or None
+        season = th_season(today)
+        out["enso"] = {"status": e["status"], "phase": p, "issued": e.get("issued"),
+                       "index": name, "value": v.get("anom") if v else None,
+                       "season": f"{v['season']} {v['year']}" if v else None,
+                       "oni": o.get("anom"), "strength": lv,
+                       "trend": trend(v.get("series"), ol) if v else None,
+                       "outlook": {k: ol.get(k) for k in ("strength_lo", "strength_hi", "through", "chance",
+                                                           "then", "then_when", "next_issue")} if ol else None,
+                       "rank": {k: rk[k] for k in ("kind", "rank", "of", "since")} if rk and rk["kind"] == p else None,
+                       "th_season": season if live_p in ("el", "la") else None,
+                       "ahead": bool(_ahead(live_p, season, lv))}
     f = r.get("ffpi")
     if isinstance(f, dict):
         out["ffpi"] = {k: f.get(k) for k in ("month", "food", "change_pct", "year_change_pct", "cereals", "oils")}
     return out
 
 
-_DO = {
-    "el": "ใช้น้ำประหยัดและสำรองน้ำไว้ก่อนหน้าแล้ง · ถ้าทำเกษตร ปรึกษาเกษตรอำเภอเรื่องน้ำก่อนลงปลูกรอบหน้า · วางงบค่าอาหารเผื่อไว้",
-    "la": "เคลียร์ทางระบายน้ำรอบบ้าน · ติดตามประกาศกรมอุตุนิยมวิทยาและ ปภ. · เก็บเอกสารสำคัญไว้ที่สูง",
-}
-
-
-def llm_note(r: dict) -> str:
-    """บริบทให้ LYLA (ภาษาไทย) แบ่งเป็นส่วน: ตัวเลขจริง · ผลต่อไทย · ทำอะไรได้ · กติกา — มีแต่ตัวเลขที่ดึงมาได้จริง"""
+def llm_note(r: dict, today: date | None = None) -> str:
+    """บริบทให้ LYLA (ภาษาไทย) แบ่งเป็นส่วน: ตัวเลข · แนวโน้ม · คาดการณ์ · ประวัติศาสตร์ · ช่วงนี้ของไทย · ทำได้เลย · กติกา
+    มีแต่ตัวเลขที่ดึงมาได้จริง และข้อความที่ระบบเขียนเอง (ไม่มีข้อความจากหน้าเว็บของคนอื่น)"""
     if not isinstance(r, dict) or r.get("state") not in ("live", "old"):
         return ("[ข้อมูลโลก (เอลนีโญ/ราคาอาหารโลก) | สถานะ: ตอนนี้ดึงไม่ได้ | กติกา: อย่าเดาว่ามีเอลนีโญหรือไม่ "
                 "ห้ามแต่งตัวเลข บอกผู้ใช้ตรงๆ ว่ายังไม่มีข้อมูลล่าสุด]")
-    facts, effect, todo = [], "", ""
+    today = today or _today()
+    facts, parts = [], []
     e = r.get("enso")
     if isinstance(e, dict):
         s = f"NOAA CPC ประกาศ {e.get('issued') or '(ไม่ทราบวัน)'}: {_TH_STATUS[e['status']]}"
-        o = e.get("oni")
-        if o:
-            lv = {"very_strong": "แรงมาก", "strong": "แรง", "moderate": "ปานกลาง", "weak": "อ่อน",
-                  "neutral": "ใกล้ปกติ"}[strength(o["anom"])]
-            s += f" · ONI ช่วง {o['season']} {o['year']} = {o['anom']:+.2f} องศา ({lv})"
+        ix = index_of(e)
+        lv = None
+        if ix:
+            name, v = ix
+            lv = strength(v["anom"])
+            label = "RONI (ดัชนีทางการของ NOAA)" if name == "RONI" else "ONI"
+            s += f" · {label} ช่วง {th_months(v['season'], v['year'])} = {v['anom']:+.2f} องศา ({_LV[lv]})"
+            if name == "RONI" and e.get("oni"):
+                s += (f" · ค่าแบบเดิม ONI = {e['oni']['anom']:+.2f} (ONI ไม่หักผลที่ทะเลเขตร้อนทั้งโลกอุ่นขึ้น "
+                      "NOAA จึงเปลี่ยนมาใช้ RONI ตั้งแต่ ก.พ. 2569 ให้ตอบด้วย RONI เป็นหลัก)")
         facts.append(s)
         p = phase(e["status"]) if not e["status"].startswith("final_") else "none"   # เพิ่งจบ: ไม่เตือนต่อ
-        effect = {"el": "ฝนมักน้อยกว่าปกติ เสี่ยงแล้ง ข้าวและมันสำปะหลังได้รับผลก่อน",
-                  "la": "ฝนมักมากกว่าปกติ เสี่ยงน้ำท่วม"}.get(p, "")
-        todo = _DO.get(p, "")
+        ol = e.get("outlook") or {}
+        if ix:
+            name, v = ix
+            tr = trend(v.get("series"), ol)
+            ser = v.get("series") or []
+            if tr:
+                parts.append("แนวโน้ม: " + _TREND[tr] + (f" (3 ช่วงล่าสุด {' → '.join(f'{x:+.2f}' for x in ser[-3:])})"
+                                                          if len(ser) >= 3 else ""))
+            rk = v.get("rank")
+            if name == "RONI" and rk and rk["kind"] == p:
+                kind = "เอลนีโญ" if rk["kind"] == "el" else "ลานีญา"
+                h = (f"เทียบประวัติศาสตร์: ครั้งนี้แรงสุดที่ {rk['peak']:+.2f} แรงเป็นอันดับ {rk['rank']} "
+                     f"จาก {rk['of']} ครั้งของ{kind}ที่ NOAA บันทึกตั้งแต่ปี {rk['since'] + 543} (ครั้งนี้ยังไม่จบ)")
+                if rk.get("top"):
+                    h += " · ครั้งที่แรงที่สุดก่อนหน้า: " + ", ".join(
+                        f"{th_months(t['season'], t['year'])} ({t['anom']:+.2f})" for t in rk["top"])
+                parts.append(h)
+        if ol:
+            o = []
+            if ol.get("strength_lo"):
+                rng = _LV[ol["strength_lo"]] + ("" if ol["strength_hi"] == ol["strength_lo"] else f"ถึง{_LV[ol['strength_hi']]}")
+                kind = "ลานีญา" if phase(e["status"]) == "la" else "เอลนีโญ"
+                o.append(f"{kind}{rng}" + (f" ต่อเนื่องถึง {_season_txt(ol['through'])}" if ol.get("through") else ""))
+            elif ol.get("through"):
+                o.append(f"สถานะนี้ต่อเนื่องถึง {_season_txt(ol['through'])}")
+            if ol.get("chance"):
+                o.append(f"โอกาสมากกว่า {ol['chance']}%")
+            if ol.get("then"):
+                o.append("จากนั้น" + _THEN[ol["then"]] + (f"ช่วง {_season_txt(ol['then_when'])}" if ol.get("then_when") else ""))
+            if o:
+                parts.append("NOAA คาดการณ์: " + " · ".join(o) +
+                             (f" (ประกาศครั้งหน้า {ol['next_issue']})" if ol.get("next_issue") else ""))
+        season = th_season(today)
+        if p in ("el", "la"):
+            parts.append(f"ช่วงนี้ของไทย ({_SEASON_TH[season]}, วันนี้ {today.isoformat()}): " + _FX[(p, season)])
+            ah = _ahead(p, season, lv)
+            if ah:
+                parts.append("ที่ต้องเตรียม: " + ah)
+            parts.append("ทำได้เลย: " + " · ".join(_DO[(p, season)]))
     f = r.get("ffpi")
     if isinstance(f, dict):
         s = f"ดัชนีราคาอาหารโลก FAO เดือน {f['month']} = {f['food']:.1f}"
@@ -289,12 +513,10 @@ def llm_note(r: dict) -> str:
     old = (f" (ข้อมูลเมื่อ {r.get('generated_at')} เก่ากว่า {FRESH_DAYS} วัน — บอกผู้ใช้ว่าอาจไม่ใช่ล่าสุด)"
            if r.get("state") == "old" else "")
     out = "[ข้อมูลโลกจริง" + old + " | ตัวเลข: " + "; ".join(facts)
-    if effect:
-        out += " | ผลที่มักเกิดกับไทย: " + effect
-    if todo:
-        out += " | ทำได้เลย: " + todo
-    return out + (" | กติกา: ใช้เฉพาะตัวเลขนี้ ห้ามแต่งตัวเลขหรือพยากรณ์เอง ตอบภาษาง่าย สั้น "
-                  "เลือกสิ่งที่ทำได้ที่ตรงกับเรื่องของผู้ใช้ 1-2 ข้อ]")
+    for x in parts:
+        out += " | " + x
+    return out + (" | กติกา: ใช้เฉพาะตัวเลขและคาดการณ์นี้ ห้ามแต่งตัวเลขหรือพยากรณ์เอง ผลกับไทยเป็นสิ่งที่มักเกิด "
+                  "ไม่ใช่สิ่งที่แน่นอน ตอบภาษาง่าย สั้น เลือกสิ่งที่ทำได้ที่ตรงกับเรื่องของผู้ใช้ 1-2 ข้อ]")
 
 
 # ── แชท: ถามเรื่องโรคระบาด ─────────────────────────────────────────────────────────────────────

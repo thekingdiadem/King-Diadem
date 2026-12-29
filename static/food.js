@@ -22,6 +22,7 @@
       s_la_nina_advisory: 'กำลังเกิดลานีญา', s_la_nina_watch: 'เฝ้าระวัง อาจเกิดลานีญา', s_final_la_nina_advisory: 'ลานีญากำลังจบ',
       s_not_active: 'ตอนนี้ไม่มีเอลนีโญหรือลานีญา', w_issued: 'NOAA ประกาศ {d}',
       w_oni: 'ผิวน้ำทะเลแปซิฟิกช่วงกลาง ต่างจากปกติ {v}°C (เฉลี่ย 3 เดือน {s} {y})',
+      w_roni: 'ดัชนีหลักของ NOAA (RONI) {v}°C เฉลี่ย 3 เดือน {s} {y}',
       w_effect: 'ช่วงเอลนีโญ ฝนในไทยและอาเซียนมักน้อยลง ข้าวกับมันสำปะหลังมักได้รับผลก่อน ตามด้วยอ้อย ข้าวโพด ผลไม้ ราคาจึงมักขยับขึ้น (วิจัยกรุงศรี)',
       w_ffpi: 'ดัชนีราคาอาหารโลก {v} จุด ({m})', w_vs_prev: 'เทียบเดือนก่อน {p}%', w_vs_year: 'เทียบปีก่อน {p}%',
       w_src: 'ข้อมูลจาก NOAA CPC และ FAO · ระบบดึงเองทุกวัน', w_old: 'ข้อมูลเมื่อ {d} · รอบใหม่ยังดึงไม่ได้',
@@ -42,6 +43,7 @@
       s_la_nina_advisory: 'La Niña is happening', s_la_nina_watch: 'Watch: La Niña may develop', s_final_la_nina_advisory: 'La Niña is ending',
       s_not_active: 'No El Niño or La Niña right now', w_issued: 'NOAA update {d}',
       w_oni: 'Central Pacific sea surface is {v}°C from normal (3-month average {s} {y})',
+      w_roni: 'NOAA\'s main index (RONI) {v}°C, 3-month average {s} {y}',
       w_effect: 'During El Niño, rain in Thailand and Southeast Asia usually drops. Rice and cassava are usually hit first, then sugarcane, corn and fruit, so prices tend to rise (Krungsri Research).',
       w_ffpi: 'FAO Food Price Index {v} points ({m})', w_vs_prev: 'vs last month {p}%', w_vs_year: 'vs a year ago {p}%',
       w_src: 'Sources: NOAA CPC and FAO · updated automatically every day', w_old: 'Data from {d} · the latest update could not be fetched',
@@ -63,6 +65,7 @@
     s_la_nina_advisory: 'ラニーニャ発生中', s_la_nina_watch: '注意：ラニーニャ発生の可能性', s_final_la_nina_advisory: 'ラニーニャは終息に向かっています',
     s_not_active: '現在エルニーニョもラニーニャも発生していません', w_issued: 'NOAA発表 {d}',
     w_oni: '太平洋中部の海面水温は平年差 {v}°C（3か月平均 {s} {y}）',
+    w_roni: 'NOAAの主要指数（RONI）{v}°C（3か月平均 {s} {y}）',
     w_effect: 'エルニーニョの時期はタイと東南アジアの雨が少なくなりがちです。まず米とキャッサバ、次にサトウキビ・トウモロコシ・果物が影響を受け、価格が上がりやすくなります（クルンシィ・リサーチ）。',
     w_ffpi: 'FAO食料価格指数 {v} ポイント（{m}）', w_vs_prev: '前月比 {p}%', w_vs_year: '前年比 {p}%',
     w_src: '出典：NOAA CPC・FAO · 毎日自動で更新', w_old: '{d}時点のデータ · 最新の更新を取得できませんでした',
@@ -83,6 +86,7 @@
     s_la_nina_advisory: '拉尼娜正在发生', s_la_nina_watch: '注意：可能出现拉尼娜', s_final_la_nina_advisory: '拉尼娜即将结束',
     s_not_active: '目前没有厄尔尼诺或拉尼娜', w_issued: 'NOAA 发布 {d}',
     w_oni: '太平洋中部海面温度与常年相差 {v}°C（3个月平均 {s} {y}）',
+    w_roni: 'NOAA 主要指数（RONI）{v}°C（3个月平均 {s} {y}）',
     w_effect: '厄尔尼诺期间，泰国和东南亚的降雨通常减少。大米和木薯通常最先受影响，其次是甘蔗、玉米和水果，价格往往上涨（大城银行研究）。',
     w_ffpi: '粮农组织食品价格指数 {v} 点（{m}）', w_vs_prev: '环比 {p}%', w_vs_year: '同比 {p}%',
     w_src: '来源：NOAA CPC 与粮农组织 · 每日自动更新', w_old: '数据截至 {d} · 暂时无法获取最新数据',
@@ -103,6 +107,7 @@
     s_la_nina_advisory: '라니냐 진행 중', s_la_nina_watch: '주의: 라니냐 발생 가능', s_final_la_nina_advisory: '라니냐가 끝나가는 중',
     s_not_active: '지금은 엘니뇨도 라니냐도 없음', w_issued: 'NOAA 발표 {d}',
     w_oni: '태평양 중부 해수면 온도 평년 대비 {v}°C (3개월 평균 {s} {y})',
+    w_roni: 'NOAA 주요 지수(RONI) {v}°C (3개월 평균 {s} {y})',
     w_effect: '엘니뇨 기간에는 태국과 동남아시아의 비가 대체로 줄어듭니다. 쌀과 카사바가 먼저 영향을 받고 사탕수수, 옥수수, 과일이 뒤따라 가격이 오르기 쉽습니다 (크룽스리 리서치).',
     w_ffpi: 'FAO 식량가격지수 {v}포인트 ({m})', w_vs_prev: '전월 대비 {p}%', w_vs_year: '전년 대비 {p}%',
     w_src: '출처: NOAA CPC · FAO · 매일 자동 업데이트', w_old: '{d} 기준 데이터 · 최신 업데이트를 가져오지 못했습니다',
@@ -123,6 +128,7 @@
     s_la_nina_advisory: 'La Niña está activa', s_la_nina_watch: 'Vigilancia: puede formarse La Niña', s_final_la_nina_advisory: 'La Niña está terminando',
     s_not_active: 'Ahora no hay El Niño ni La Niña', w_issued: 'Aviso de NOAA {d}',
     w_oni: 'La superficie del Pacífico central está {v}°C respecto a lo normal (promedio de 3 meses {s} {y})',
+    w_roni: 'Índice principal de la NOAA (RONI) {v}°C, promedio de 3 meses {s} {y}',
     w_effect: 'Con El Niño suele llover menos en Tailandia y el Sudeste Asiático. El arroz y la yuca suelen sufrir primero, luego la caña de azúcar, el maíz y la fruta, y los precios tienden a subir (Krungsri Research).',
     w_ffpi: 'Índice de precios de los alimentos de la FAO {v} puntos ({m})', w_vs_prev: 'vs mes anterior {p}%', w_vs_year: 'vs hace un año {p}%',
     w_src: 'Fuentes: NOAA CPC y FAO · se actualiza solo cada día', w_old: 'Datos del {d} · no se pudo obtener la última actualización',
@@ -143,6 +149,7 @@
     s_la_nina_advisory: 'La Niña đang diễn ra', s_la_nina_watch: 'Theo dõi: có thể hình thành La Niña', s_final_la_nina_advisory: 'La Niña sắp kết thúc',
     s_not_active: 'Hiện không có El Niño hay La Niña', w_issued: 'NOAA công bố {d}',
     w_oni: 'Mặt biển Thái Bình Dương vùng giữa chênh {v}°C so với bình thường (trung bình 3 tháng {s} {y})',
+    w_roni: 'Chỉ số chính của NOAA (RONI) {v}°C, trung bình 3 tháng {s} {y}',
     w_effect: 'Khi có El Niño, mưa ở Thái Lan và Đông Nam Á thường ít đi. Lúa gạo và sắn thường bị ảnh hưởng trước, sau đó là mía, ngô và trái cây, nên giá thường tăng (Krungsri Research).',
     w_ffpi: 'Chỉ số giá lương thực FAO {v} điểm ({m})', w_vs_prev: 'so với tháng trước {p}%', w_vs_year: 'so với năm trước {p}%',
     w_src: 'Nguồn: NOAA CPC và FAO · tự cập nhật mỗi ngày', w_old: 'Dữ liệu ngày {d} · chưa lấy được bản cập nhật mới',
@@ -212,8 +219,9 @@
     $('w_enso_box').hidden = !okE;
     if (okE) {
       $('w_enso').textContent = t('s_' + e.status) + (e.issued ? ' · ' + t('w_issued', { d: e.issued }) : '');
-      var o = e.oni;
-      $('w_oni').textContent = o && typeof o.anom === 'number' ? t('w_oni', { v: signed(o.anom, 1), s: o.season, y: o.year }) : '';
+      /* RONI = ดัชนีทางการของ NOAA ตั้งแต่ ก.พ. 2569 · ไฟล์เก่าที่ยังไม่มี RONI ใช้ ONI */
+      var o = e.roni && typeof e.roni.anom === 'number' ? e.roni : e.oni, key = o === e.roni ? 'w_roni' : 'w_oni';
+      $('w_oni').textContent = o && typeof o.anom === 'number' ? t(key, { v: signed(o.anom, 1), s: o.season, y: o.year }) : '';
       $('w_effect').hidden = e.status.indexOf('el_nino') < 0;
     }
     $('w_ffpi_box').hidden = !okF;

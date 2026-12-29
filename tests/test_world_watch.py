@@ -20,7 +20,9 @@ ENSO_HTML = """<html><body><table>
 <tr><td>issued by CLIMATE PREDICTION CENTER/NCEP/NWS</td></tr>
 <tr><td>10 December 2026</td></tr>
 <tr><td><b>ENSO Alert System Status:</b> <b><a href="ensoalert_readme.shtml">El Ni&ntilde;o Advisory</a></b></td></tr>
-<tr><td><b>Synopsis:</b> El Ni&ntilde;o continues. <script>var x = "ENSO Alert System Status: Not Active";</script></td></tr>
+<tr><td><b>Synopsis:</b> A strong-to-very strong El Ni&ntilde;o is likely through January-March 2027 (remaining greater
+than an 81% chance), before weakening through the Northern Hemisphere spring. <script>var x = "ENSO Alert System Status: Not Active";</script></td></tr>
+<tr><td>The next ENSO Diagnostics Discussion is scheduled for 14 January 2027.</td></tr>
 </table></body></html>"""
 
 ONI_TXT = """ SEAS  YR   TOTAL   ANOM
@@ -30,6 +32,27 @@ ONI_TXT = """ SEAS  YR   TOTAL   ANOM
   JAS 2026  29.12   2.16
   ASO 2026  29.30   2.31
 """
+
+
+
+def _roni_txt(tail=None):
+    """รูปแบบเดียวกับ RONI.ascii.txt ของ CPC (SEAS YR ANOM) · ปี 1950–2025 เป็นค่าตัวอย่าง มีเอลนีโญแรง 3 ครั้ง ลานีญา 1 ครั้ง
+    ปี 2569 (2026) ตรงกับค่าจริงถึง ASO = +2.0 · แถวท้ายว่างแบบไฟล์จริงที่ยังไม่มีค่าฤดูถัดไป"""
+    seas = ws.SEASONS
+    peaks = {(1982, "JAS"): 1.0, (1982, "ASO"): 1.5, (1982, "SON"): 1.8, (1982, "OND"): 2.0, (1982, "NDJ"): 2.2,
+             (1983, "DJF"): 2.4, (1983, "JFM"): 1.9,
+             (1997, "JJA"): 1.2, (1997, "JAS"): 1.6, (1997, "ASO"): 1.9, (1997, "SON"): 2.2, (1997, "OND"): 2.3,
+             (1997, "NDJ"): 2.2, (2015, "JAS"): 1.0, (2015, "ASO"): 1.4, (2015, "SON"): 1.7, (2015, "OND"): 1.9,
+             (2015, "NDJ"): 1.8, (1988, "JJA"): -1.0, (1988, "JAS"): -1.3, (1988, "ASO"): -1.6, (1988, "SON"): -1.8,
+             (1988, "OND"): -1.7}
+    rows = ["SEAS   YR  ANOM"]
+    for y in range(1950, 2026):
+        rows += [f"{s:>4} {y} {peaks.get((y, s), 0.1):5.2f}" for s in seas]
+    rows += [f"{s:>4} 2026 {v:5.2f}" for s, v in zip(seas, tail or (-0.91, -0.76, -0.44, -0.04, 0.49, 0.97, 1.36, 1.69, 2.0))]
+    return "\n".join(rows) + "\n SON 2026\n"
+
+
+RONI_TXT = _roni_txt()
 
 FAO_PAGE = """<a href="/media/docs/worldfoodsituationlibraries/wfs-library/ffpi-data-2026-12.xlsx?sfvrsn=1">xlsx</a>
 <a href="/media/docs/worldfoodsituationlibraries/wfs-library/food_price_indices_data.csv?sfvrsn=523ebd2a_86&amp;download=true">CSV</a>"""
@@ -75,6 +98,8 @@ def fake_get(fail=()):
             return ENSO_HTML
         if "oni.ascii" in url:
             return ONI_TXT
+        if "RONI.ascii" in url:
+            return RONI_TXT
         if url == ws.FAO_PAGE:
             return FAO_PAGE
         if "food_price_indices_data.csv" in url:
@@ -333,13 +358,18 @@ def _live():
     return ww.snapshot(get=lambda url: SNAP, now=1000, today=date(2026, 12, 13))
 
 
+DEC = date(2026, 12, 13)
+
+
 def test_note_is_sectioned_with_real_numbers_only():
-    note = ww.llm_note(_live())
-    for part in ("| ตัวเลข:", "| ผลที่มักเกิดกับไทย:", "| ทำได้เลย:", "| กติกา:"):
+    note = ww.llm_note(_live(), today=DEC)
+    for part in ("| ตัวเลข:", "| แนวโน้ม:", "| เทียบประวัติศาสตร์:", "| NOAA คาดการณ์:", "| ช่วงนี้ของไทย",
+                 "| ที่ต้องเตรียม:", "| ทำได้เลย:", "| กติกา:"):
         assert part in note
-    assert "2026-12-10" in note and "+2.31" in note and "แรงมาก" in note
+    assert "2026-12-10" in note and "RONI" in note and "+2.00" in note and "แรงมาก" in note
+    assert "+2.31" in note                                              # ONI แบบเดิมยังบอก แต่บอกว่าใช้ RONI เป็นหลัก
     assert "132.0" in note and "-1.3%" in note and "+5.6%" in note and "ไม่ใช่ราคาตลาดในไทยโดยตรง" in note
-    assert "ห้ามแต่ง" in note and "ข้าวและมันสำปะหลัง" in note
+    assert "ห้ามแต่ง" in note and "ไม่ใช่สิ่งที่แน่นอน" in note
 
 
 def test_note_and_card_when_down_say_so():
@@ -361,18 +391,24 @@ def test_note_when_old_tells_user_not_latest():
 def test_note_effects_follow_status(status, effect, todo):
     r = _live()
     r["enso"] = {**r["enso"], "status": status}
-    note = ww.llm_note(r)
+    note = ww.llm_note(r, today=date(2026, 8, 1))                      # หน้าฝน
     if effect:
         assert effect in note and todo in note
     else:
-        assert "ผลที่มักเกิดกับไทย" not in note and "ทำได้เลย" not in note
+        assert "ช่วงนี้ของไทย" not in note and "ทำได้เลย" not in note and "ที่ต้องเตรียม" not in note
 
 
 def test_chat_card_keeps_only_checked_fields():
-    c = ww.chat_card(_live())
+    c = ww.chat_card(_live(), today=DEC)
     assert c["state"] == "live" and c["date"] == "2026-12-13"
-    assert c["enso"] == {"status": "el_nino_advisory", "phase": "el", "issued": "2026-12-10", "oni": 2.31,
-                         "season": "ASO 2026", "strength": "very_strong"}
+    assert c["enso"] == {"status": "el_nino_advisory", "phase": "el", "issued": "2026-12-10", "index": "RONI",
+                         "value": 2.0, "season": "ASO 2026", "oni": 2.31, "strength": "very_strong",
+                         "trend": "peaking",
+                         "outlook": {"strength_lo": "strong", "strength_hi": "very_strong", "through": "JFM 2027",
+                                     "chance": 81, "then": "weaken", "then_when": "spring",
+                                     "next_issue": "2027-01-14"},
+                         "rank": {"kind": "el", "rank": 3, "of": 4, "since": 1950},
+                         "th_season": "cool", "ahead": True}
     assert set(c["ffpi"]) == {"month", "food", "change_pct", "year_change_pct", "cereals", "oils"}
 
 
@@ -400,7 +436,7 @@ def test_chat_world_note_reaches_lyla(client, monkeypatch):
     FAKE_LLM["systems"].clear()
     client.post("/run", json={"input": "เอลนีโญปีนี้จะมีผลกับชาวนาไหม"})
     sent = " ".join(FAKE_LLM["prompts"] + FAKE_LLM["systems"])
-    assert "ข้อมูลโลกจริง" in sent and "+2.31" in sent
+    assert "ข้อมูลโลกจริง" in sent and "+2.00" in sent and "RONI" in sent
 
 
 def test_chat_other_topics_do_not_read_world(world_chat):
