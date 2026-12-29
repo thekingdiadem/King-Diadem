@@ -248,5 +248,9 @@
 "วางแชทกับคนที่จะนัดเจอ หรือคนที่ขอให้โอนเงินหรือลงทุน": "Uchrashishni rejalashtirgan yoki sizdan pul o‘tkazish yoki sarmoya kiritishni so‘rayotgan odam bilan suhbatni shu yerga joylashtiring",
 "ไม่ส่งให้ AI และไม่เก็บข้อความ · ถ้ากำลังมีอันตรายตอนนี้ โทร 191": "AI’ga yuborilmaydi, saqlanmaydi · Hozir xavfda bo‘lsangiz, 191 raqamiga qo‘ng‘iroq qiling",
 "ตรวจแชทนี้": "Shu suhbatni tekshirish",
-"อันตรายตอนนี้": "Hozirgi xavf"
+"อันตรายตอนนี้": "Hozirgi xavf",
+"ระบบช่วยตัดสินใจที่ทุกคำตอบต้องเหลือทางเลือก": "Har bir javobi chiqish yo‘lini qoldiradigan qaror tizimi",
+"ระบบตัดสินใจที่ตรวจสอบได้ ทำงานด้วยสมการ ไม่ใช่การเดา": "Taxmin bilan emas, tenglama bilan ishlaydigan, tekshirsa bo‘ladigan qaror yadrosi",
+"DriftZero ตรวจแผนก่อนลงมือ": "DriftZero harakatdan oldin rejani tekshiradi",
+"LYLA ฟังและตอบด้วยใจ": "LYLA tinglaydi va o‘zbek tilida e’tibor bilan javob beradi"
 };

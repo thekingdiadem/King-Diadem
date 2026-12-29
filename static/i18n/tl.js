@@ -248,5 +248,9 @@
 "วางแชทกับคนที่จะนัดเจอ หรือคนที่ขอให้โอนเงินหรือลงทุน": "I-paste ang usapan sa taong balak mong makita o humihiling sa iyong magpadala ng pera o mag-invest",
 "ไม่ส่งให้ AI และไม่เก็บข้อความ · ถ้ากำลังมีอันตรายตอนนี้ โทร 191": "Hindi ipinapadala sa AI at hindi itinatago · Kung nasa panganib ka ngayon, tumawag sa 191",
 "ตรวจแชทนี้": "Suriin ang usapang ito",
-"อันตรายตอนนี้": "Panganib ngayon"
+"อันตรายตอนนี้": "Panganib ngayon",
+"ระบบช่วยตัดสินใจที่ทุกคำตอบต้องเหลือทางเลือก": "Sistema ng desisyon kung saan bawat sagot ay nag-iiwan ng daan palabas",
+"ระบบตัดสินใจที่ตรวจสอบได้ ทำงานด้วยสมการ ไม่ใช่การเดา": "Isang decision core na masusuri, gumagana sa mga equation at hindi sa hula",
+"DriftZero ตรวจแผนก่อนลงมือ": "Sinusuri ng DriftZero ang plano bago kumilos",
+"LYLA ฟังและตอบด้วยใจ": "Nakikinig si LYLA at sumasagot nang may malasakit, sa Filipino"
 };

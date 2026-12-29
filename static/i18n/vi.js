@@ -959,5 +959,9 @@
 "อันตรายตอนนี้ โทร {n}": "Đang nguy hiểm? Gọi {n}",
 "ตำรวจ ช่วยประสานรถพยาบาล": "Cảnh sát, có thể giúp gọi xe cấp cứu",
 "ศูนย์ช่วยเหลือสังคม 24 ชม.": "Trung tâm hỗ trợ xã hội, 24 giờ (Thái Lan)",
-"สะมาริตันส์ รับฟังใจ 12:00–22:00 น.": "Samaritans Thái Lan, 12:00–22:00 (giờ Thái Lan)"
+"สะมาริตันส์ รับฟังใจ 12:00–22:00 น.": "Samaritans Thái Lan, 12:00–22:00 (giờ Thái Lan)",
+"ระบบช่วยตัดสินใจที่ทุกคำตอบต้องเหลือทางเลือก": "Hệ thống ra quyết định mà câu trả lời nào cũng để lại lối đi",
+"ระบบตัดสินใจที่ตรวจสอบได้ ทำงานด้วยสมการ ไม่ใช่การเดา": "Lõi ra quyết định có thể kiểm chứng, vận hành bằng phương trình chứ không phỏng đoán",
+"DriftZero ตรวจแผนก่อนลงมือ": "DriftZero kiểm tra kế hoạch trước khi hành động",
+"LYLA ฟังและตอบด้วยใจ": "LYLA lắng nghe và trả lời bằng sự quan tâm"
 };

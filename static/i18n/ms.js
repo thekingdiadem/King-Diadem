@@ -248,5 +248,9 @@
 "วางแชทกับคนที่จะนัดเจอ หรือคนที่ขอให้โอนเงินหรือลงทุน": "Tampal perbualan dengan orang yang anda rancang untuk berjumpa atau yang meminta anda memindahkan wang atau melabur",
 "ไม่ส่งให้ AI และไม่เก็บข้อความ · ถ้ากำลังมีอันตรายตอนนี้ โทร 191": "Tidak dihantar kepada AI dan tidak disimpan · Jika anda dalam bahaya sekarang, hubungi 191",
 "ตรวจแชทนี้": "Semak perbualan ini",
-"อันตรายตอนนี้": "Bahaya sekarang"
+"อันตรายตอนนี้": "Bahaya sekarang",
+"ระบบช่วยตัดสินใจที่ทุกคำตอบต้องเหลือทางเลือก": "Sistem keputusan yang setiap jawapannya meninggalkan jalan keluar",
+"ระบบตัดสินใจที่ตรวจสอบได้ ทำงานด้วยสมการ ไม่ใช่การเดา": "Teras keputusan yang boleh disemak, bekerja dengan persamaan, bukan tekaan",
+"DriftZero ตรวจแผนก่อนลงมือ": "DriftZero menyemak rancangan sebelum bertindak",
+"LYLA ฟังและตอบด้วยใจ": "LYLA mendengar dan menjawab dengan prihatin, dalam bahasa Melayu"
 };

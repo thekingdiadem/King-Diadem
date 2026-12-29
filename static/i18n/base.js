@@ -805,5 +805,10 @@ window.KD_I18N_BASE = {
     'อันตรายตอนนี้ โทร {n}': ['In danger now? Call {n}', '今すぐ危険なら {n} へ'],
     'ตำรวจ ช่วยประสานรถพยาบาล': ['Police, can help get an ambulance', '警察（救急車の手配を手伝えます）'],
     'ศูนย์ช่วยเหลือสังคม 24 ชม.': ['Social help, 24 hours (Thailand)', '社会支援センター 24時間（タイ）'],
-    'สะมาริตันส์ รับฟังใจ 12:00–22:00 น.': ['Samaritans of Thailand, 12:00–22:00', 'タイ・サマリタンズ 12:00〜22:00（タイ時間）']
+    'สะมาริตันส์ รับฟังใจ 12:00–22:00 น.': ['Samaritans of Thailand, 12:00–22:00', 'タイ・サマリタンズ 12:00〜22:00（タイ時間）'],
+    // หน้าระบบ: บอกว่า KING DIADEM คืออะไร (ข้อความเดียวกับ core/seo_langs.META)
+    'ระบบช่วยตัดสินใจที่ทุกคำตอบต้องเหลือทางเลือก': ['A decision system where every answer leaves you a way forward', 'どの答えにも必ず進む道が残る意思決定システム'],
+    'ระบบตัดสินใจที่ตรวจสอบได้ ทำงานด้วยสมการ ไม่ใช่การเดา': ['A verifiable decision kernel that works by equations, not guesses', '推測ではなく数式で動く、検証できる意思決定カーネル'],
+    'DriftZero ตรวจแผนก่อนลงมือ': ['DriftZero checks a plan before you act', 'DriftZeroが行動前に計画を点検'],
+    'LYLA ฟังและตอบด้วยใจ': ['LYLA listens and answers with care', 'LYLAが耳を傾け心で答える']
 };

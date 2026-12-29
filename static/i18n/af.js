@@ -248,5 +248,9 @@
 "วางแชทกับคนที่จะนัดเจอ หรือคนที่ขอให้โอนเงินหรือลงทุน": "Plak hier die gesprek met iemand wat jy beplan om te ontmoet of wat jou vra om geld oor te dra of te belê",
 "ไม่ส่งให้ AI และไม่เก็บข้อความ · ถ้ากำลังมีอันตรายตอนนี้ โทร 191": "Word nie na KI gestuur nie en word nie gestoor nie · As jy nou in gevaar is, bel 191",
 "ตรวจแชทนี้": "Kontroleer hierdie gesprek",
-"อันตรายตอนนี้": "Gevaar nou"
+"อันตรายตอนนี้": "Gevaar nou",
+"ระบบช่วยตัดสินใจที่ทุกคำตอบต้องเหลือทางเลือก": "'n Besluitstelsel waarin elke antwoord 'n uitweg laat",
+"ระบบตัดสินใจที่ตรวจสอบได้ ทำงานด้วยสมการ ไม่ใช่การเดา": "'n Kontroleerbare besluitkern wat met 'n vergelyking werk, nie met raaiwerk nie",
+"DriftZero ตรวจแผนก่อนลงมือ": "DriftZero kontroleer die plan voor aksie",
+"LYLA ฟังและตอบด้วยใจ": "LYLA luister en antwoord sorgsaam in Afrikaans"
 };

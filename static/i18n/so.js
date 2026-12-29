@@ -248,5 +248,9 @@
 "วางแชทกับคนที่จะนัดเจอ หรือคนที่ขอให้โอนเงินหรือลงทุน": "Halkan ku dheji wada sheekaysiga qof aad qorshaynayso inaad la kulanto ama kaa codsanaya inaad lacag u wareejiso ama maalgashato",
 "ไม่ส่งให้ AI และไม่เก็บข้อความ · ถ้ากำลังมีอันตรายตอนนี้ โทร 191": "Looma diro AI lamana kaydiyo · Haddii aad hadda khatar ku jirto, wac 191",
 "ตรวจแชทนี้": "Hubi wada sheekaysigan",
-"อันตรายตอนนี้": "Khatar hadda"
+"อันตรายตอนนี้": "Khatar hadda",
+"ระบบช่วยตัดสินใจที่ทุกคำตอบต้องเหลือทางเลือก": "Nidaam go'aan oo jawaab kastaa ka tagto waddo looga baxo",
+"ระบบตัดสินใจที่ตรวจสอบได้ ทำงานด้วยสมการ ไม่ใช่การเดา": "Xudun go'aan oo la hubin karo, oo ku shaqeysa isla'eg ee aan ahayn mala-awaal",
+"DriftZero ตรวจแผนก่อนลงมือ": "DriftZero waxay hubisaa qorshaha ka hor ficilka",
+"LYLA ฟังและตอบด้วยใจ": "LYLA way dhagaysataa oo si taxaddar leh ugu jawaabtaa Af-Soomaali"
 };

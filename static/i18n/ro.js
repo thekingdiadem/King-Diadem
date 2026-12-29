@@ -248,5 +248,9 @@
 "วางแชทกับคนที่จะนัดเจอ หรือคนที่ขอให้โอนเงินหรือลงทุน": "Lipește aici conversația cu cineva cu care plănuiești să te întâlnești sau care îți cere să transferi bani sau să investești",
 "ไม่ส่งให้ AI และไม่เก็บข้อความ · ถ้ากำลังมีอันตรายตอนนี้ โทร 191": "Nu este trimis la AI și nu se păstrează · Dacă ești în pericol acum, sună la 191",
 "ตรวจแชทนี้": "Verifică această conversație",
-"อันตรายตอนนี้": "Pericol acum"
+"อันตรายตอนนี้": "Pericol acum",
+"ระบบช่วยตัดสินใจที่ทุกคำตอบต้องเหลือทางเลือก": "Un sistem de decizie în care fiecare răspuns lasă o ieșire",
+"ระบบตัดสินใจที่ตรวจสอบได้ ทำงานด้วยสมการ ไม่ใช่การเดา": "Un nucleu de decizie verificabil, care lucrează cu o ecuație, nu cu presupuneri",
+"DriftZero ตรวจแผนก่อนลงมือ": "DriftZero verifică planul înainte de acțiune",
+"LYLA ฟังและตอบด้วยใจ": "LYLA ascultă și răspunde atent în română"
 };

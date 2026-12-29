@@ -248,5 +248,9 @@
 "วางแชทกับคนที่จะนัดเจอ หรือคนที่ขอให้โอนเงินหรือลงทุน": "Namathisela lapha ingxoxo nomuntu ohlela ukuhlangana naye noma okucela ukuthi udlulisele imali noma utshale",
 "ไม่ส่งให้ AI และไม่เก็บข้อความ · ถ้ากำลังมีอันตรายตอนนี้ โทร 191": "Ayithunyelwa ku-AI futhi ayigcinwa · Uma usengozini manje, shayela u-191",
 "ตรวจแชทนี้": "Hlola le ngxoxo",
-"อันตรายตอนนี้": "Ingozi manje"
+"อันตรายตอนนี้": "Ingozi manje",
+"ระบบช่วยตัดสินใจที่ทุกคำตอบต้องเหลือทางเลือก": "Uhlelo lwezinqumo lapho yonke impendulo ishiya indlela yokuphuma",
+"ระบบตัดสินใจที่ตรวจสอบได้ ทำงานด้วยสมการ ไม่ใช่การเดา": "Umgogodla wezinqumo ongahlolwa osebenza ngesibalo, hhayi ngokuqagela",
+"DriftZero ตรวจแผนก่อนลงมือ": "I-DriftZero ihlola uhlelo ngaphambi kokwenza",
+"LYLA ฟังและตอบด้วยใจ": "ULYLA uyalalela aphendule ngokucophelela ngesiZulu"
 };
