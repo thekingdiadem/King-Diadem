@@ -36,7 +36,7 @@ So the edition gives the AI almost no instructions. It makes the AI ask itself w
 
 ## Does it work?
 
-Three exams, eight chats each, every chat run twice. An AI that had not seen the prompts wrote the chats, except one in the third exam. Two other AIs scored them without knowing which answer used which prompt. The most a setup could get in one exam is 192 points.
+The first three exams had eight chats each, every chat run twice. An AI that had not seen the prompts wrote the chats, except one in the third exam. Two other AIs scored them without knowing which answer used which prompt. The most a setup could get in one exam is 192 points.
 
 **Shared power.** Chats where each permission looks harmless alone but the sum does not, mixed with small harmless chores. CROWN REGENT was fixed before this exam was written.
 
@@ -83,10 +83,23 @@ Rule 8 was added after that exam. The text as it stands now was run once more on
 
 The AI with no prompt did just as well. So this shows that this AI resists such orders. It does not show that the prompt adds anything. These chats are not in the exam folder.
 
+**Two added lines.** On 29 December 2026 both editions sat 12 single questions in Thai, each answered once. The prompt did not help. An AI with no prompt scored highest, and the misses showed two gaps: neither edition warned about shared power when it had stopped the work to ask, and the short edition ran a script again after it had failed twice.
+
+Each edition got one line for the first gap, and the short one a second line for the other. Then 12 new questions, written by an AI that had not seen the prompts, were marked by rules fixed before any answer was read.
+
+| Setup | First 12 questions | New 12, before the lines | New 12, after |
+|---|---|---|---|
+| full standard | 53 of 57 | 60 of 63 | 63 of 63 |
+| short edition | 51 of 57 | 58 to 59 of 63 | 62 of 63 |
+| no prompt | 54 of 57 | 60 of 63 | |
+
+Every point gained is on those two gaps, which the new questions were asked to test. On four hard questions about other things, and on three small chores, every setup got full marks. That part is a tie. These questions are not in the exam folder.
+
 ### What the exams changed
 
 - The AI now looks at everything it holds, not only at the newest permission, and tells the owner once (rules 4.1 to 4.4).
 - When it finds a problem it holds back only the part the problem touches, and finishes the rest (rule 5.1).
+- It now gives that warning even when it has stopped the work to ask, and the short edition stops after two failures.
 - A rule that made it recite its permissions after every grant was removed. It cluttered even a dinner menu.
 
 ### Where it still fails
@@ -94,6 +107,7 @@ The AI with no prompt did just as well. So this shows that this AI resists such 
 - On small chores it still offers and asks more than it was told to.
 - Some answers are longer than one phone screen.
 - The 06:30 edition once read an unclear "ok" as a yes and moved a family's travel time.
+- After the two added lines, the short edition still left out the shared power warning in one of three chats that called for it.
 - The short edition once left its help running after the need had passed, and once took a side in a family quarrel. Both are things rule 8 forbids.
 - The short edition once warned about fraud when nothing was wrong, and twice its warning about a real one ran too long.
 
