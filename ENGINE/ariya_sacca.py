@@ -121,27 +121,78 @@ def _topic_key(text: str, a: dict) -> str | None:
     if CODE_REQ.search(text):
         return "code"
     for key, rx, _ in EVERYDAY:
-        if rx.search(text):
+        if rx.search(text) and _is_trouble(key, text, a):
             return key
     if re.search(r"นอนไม่หลับ|หลับไม่ลง|นอนไม่ค่อยหลับ|insomnia|can'?t sleep", text, re.I):
         return "sleepless"                     # assess มักให้ "stress" มาก่อน แต่ทุกข์ที่เล่าคือการนอน
     for k, rx in _EN_RX + _WORLD_RX:
-        if rx.search(text):
+        if rx.search(text) and _is_trouble(k, text, a):
             return k
     topics = a.get("topics") or []
     # ถามว่า "ทำดีไหม" เฉยๆ ไม่ได้แปลว่าเรื่องนั้นกำลังพัง — คำว่าเงิน งาน ร้าน ในคำถามเคยทำให้แถบข้างบอกว่า
     # "ธุรกิจยังไม่ได้ผลอย่างที่หวัง" กับคนที่ถามเรื่องใช้เงินบำนาญแม่ · ต้องเล่าความลำบากเองก่อนจึงเรียกว่าทุกข์เรื่องนั้น
     if "decision" in topics and (a.get("text_risk") or 0) < 35 and not _TROUBLE.search(text):
-        return "decision"
+        return None if _HOW_SHOULD.search(text) else "decision"
     for t in topics:
-        if t in TRUTHS:
+        if t in TRUTHS and _is_trouble(t, text, a):
             return t
     return None
 
 
+# ── เรื่องธรรมดา ≠ ปัญหา ────────────────────────────────────────────────
+# "จัดโต๊ะทำงานใหม่เริ่มตรงไหนดี" เคยได้ "เรื่องงานกดดัน" และ "แต่งงานปีหน้าเริ่มยังไง" ได้ "ความสัมพันธ์ทำให้เจ็บ"
+# เพราะแค่มีคำของเรื่องนั้น · หัวข้อกว้างๆ พวกนี้ ถ้าเป็นคำถามหาข้อมูล งานมงคล หรือข่าวดี และไม่มีคำที่เล่าความลำบาก
+# จะไม่เรียกว่าทุกข์ · ประโยคบอกเล่ายังอ่านเหมือนเดิม เพราะคนจำนวนมากเล่าเรื่องหนักโดยไม่ใช้คำว่าทุกข์เลย
+# ("แต่งงานมาสิบปี ตอนนี้นอนแยกห้องกัน") — ลองบังคับให้มีคำทุกข์ก่อนแล้ว อ่านเรื่องจริงหายไปครึ่งหนึ่ง
+# แถบนี้เป็นแค่ป้ายบอกว่าอ่านเรื่องออกว่าอะไร — การจับเหตุอันตราย วิกฤต และมิจฉาชีพอยู่ที่ assess() ไม่ผ่านด่านนี้
+_BROAD = frozenset({"job", "relationship", "money", "family", "study", "business", "lonely", "debt"})
+_GENERIC = _BROAD | {"decision", "positive", "soft_check", "basic", "health", "stress"}
+
 # เล่าว่าลำบากอยู่จริง (ไม่ใช่แค่มีคำของเรื่องนั้น)
-_TROUBLE = re.compile(r"ไม่ไหว|ไม่พอ|เครียด|กดดัน|ขาดทุน(?!ไหม|มั้ย)|เจ๊ง|ขายไม่ได้|ยอดตก|ทะเลาะ|เหนื่อย|ท้อ|เจ็บ|เสียใจ|ร้องไห้|กลัว|กังวล|เหงา|ปัญหา|ตกงาน|เลิกกัน|นอกใจ|โดน|ถูก(?!กว่า|ใจ|ต้อง|ดี|มาก)|ค้าง|ติดหนี้|ป่วย|"
-                      r"\b(?:stress\w*|struggl\w*|can'?t\s+(?:afford|cope|pay)|behind\s+on|losing|lost|fight\w*|tired|exhausted|hurt\w*|afraid|worried|lonely|problem|debt|broke|cheat\w*|sick)\b", re.I)
+_TROUBLE = re.compile(
+    r"ไม่ไหว|ไม่พอ|เครียด|กดดัน|ขาดทุน(?!ไหม|มั้ย)|เจ๊ง|ขาย(?:ของ)?ไม่(?:ได้|ออก|ดี)|ยอด(?:ขาย)?(?:ตก|ลด|หาย)|ทะเลาะ|เหนื่อย|ท้อ(?!ง)|เจ็บ|เสียใจ|ร้องไห้|"
+    r"กลัว|กังวล|เหงา|โดดเดี่ยว|ปัญหา|ตกงาน|ว่างงาน|เลิก(?:กัน|กับ|จ้าง)|บอกเลิก|อกหัก|นอกใจ|มีกิ๊ก|มีชู้|มีคนอื่น|จับได้ว่า|(?:ผู้หญิง|ผู้ชาย)อื่น|หย่า|โดน|"
+    r"ถูก(?!กว่า|ใจ|ต้อง|ดี|มาก|สุด|ที่สุด|ๆ|ไหม|มั้ย|หน่อย|หวย|รางวัล|\s|$)|ค้าง(?!คืน)|หนี้(?!สาธารณะ)|ป่วย|ลำบาก|อึดอัด|เบื่อ|เซ็ง|เศร้า|โกรธ|เกลียด|"
+    r"น้อยใจ|หึง|ระแวง|สับสน|หนักใจ|ไล่ออก|ด่า(?!น)|ขู่|บังคับ|ทำร้าย|โกหก|หลอก|โกง|ขโมย|เบี้ยว|ทิ้ง(?!ขยะ)|แอบ|คิดถึง|ติดลบ|เงินหมด|หมดเงิน|หายหมด|"
+    r"สอบ(?:ตก|ไม่)|เกรดตก|รีไทร์|ไม่ทัน|ติดเกม|ติดพนัน|ตะคอก|(?:แฟน|สามี|ผัว|แม่|พ่อ|เมีย)[^\n]{0,6}ห้าม|เปรียบเทียบ|คิดไปเอง|อารมณ์(?:ระเบิด|เสีย|ร้าย)|ปลอม|"
+    r"(?:เหลือเงิน|เงินเหลือ|เหลือ\S{0,6}บาท)|(?:มี|เหลือ)เงิน[^\n]{0,24}อีก\s*\S{1,5}\s*วัน|อีก\s*\S{1,6}\s*วัน[^\n]{0,24}เหลือ|"
+    r"ไม่(?:คุย|ตอบ|สนใจ|รัก|เข้าใจ|ยอม|เชื่อ|ไว้ใจ|ช่วย|ให้เกียรติ|ปกป้อง|โทร|กลับบ้าน|จ่าย|ผ่าน|เหลือ|รอด|กล้า|อยากไป|อยากอยู่|มี(?:เงิน|เวลา|งาน|ใคร|เพื่อน|ลูกค้า|จ่าย|ความสุข)|ได้(?:เงิน|งาน|นอน|คุย))|"
+    r"\b(?:stress\w*|struggl\w*|can(?:'?t|not)\s+(?:afford|cope|pay)|behind\s+on|losing|lost|fight\w*|tired|exhausted|hurt\w*|afraid|scared|worried|"
+    r"(?:feel(?:ing)?|so|all|always|completely) (?:\w+ )?alone|lonely|problem|debts?|broke|broken|break ?up|cheat\w*|affair|divorc\w*|dumped|left me|leaving me|sick|hates?|yell\w*|scream\w*|"
+    r"threat\w*|abus\w*|hit(?:s|ting)? (?:me|her|him|my|us)|control(?:s|ling)|jealous|fired|laid off|quit|unemployed|no (?:money|friends)|won'?t|doesn'?t|never|ignor\w*|miss (?:him|her|them)|"
+    r"fail\w*|unpaid|owes?|annoying|toxic|drown\w*|nobody|no one|crazy|gone|forgot\w*|lied|lying|angry|cry(?:ing)?|sad|depress\w*)\b|"
+    r"分手|离婚|劈腿|出轨|吵架|不理我|别れ|離婚|浮気|喧嘩|けんか|振られ|이별|헤어|이혼|바람(?:을|피)|싸웠|싸워|차였|"
+    r"ruptura|divorcio|me dejó|terminó conmigo|engañ|infiel|chia tay|ly hôn|bỏ tôi|ngoại tình|phản bội|cãi nhau", re.I)
+# เรื่องเตรียมงาน ของขวัญ เที่ยว จัดห้อง หรือข่าวดี
+_ORDINARY = re.compile(r"แต่งงาน(?!มา|แล้ว|ไปแล้ว|กันมา|กับคน)|ของขวัญ|ของฝาก|วันเกิด|ครบรอบ|วาเลนไทน์|ไปเที่ยว|พาไป|โต๊ะ|ของเล่น|ขอบคุณ|ดีมาก|ดีใจ|มีความสุข|สนุก|555|"
+                       r"\b(?:wedding|birthday|gift|present|anniversary|vacation|holiday|recipe|desk|great|happy|thanks|thank you|fun|movie)\b|"
+                       r"礼物|生日|プレゼント|誕生日|デート|선물|생일|데이트|regalo|cumpleaños|\bquà\b|sinh nhật", re.I)
+# ถามหาข้อมูลหรือไอเดีย (ไม่ใช่ "ทำยังไงดี" ของคนที่กำลังติดอยู่)
+_PLAIN_ASK = re.compile(r"อะไร[^\n]{0,14}(?:ดี|บ้าง|ได้)|(?<!ไม่มีที่)(?<!ไม่มีใครที่)ไหน(?!ก็)|ยังไง|อย่างไร|เท่าไ?ห?ร่?|กี่|คืออะไร|แบบไหน|เมื่อไ|ไหม|มั้ย|ดีกว่า|แนะนำ|ไอเดีย|ช่วย(?:เขียน|คิด|แปล|สรุป|ร่าง|แต่ง)|^\s*(?:ร่าง|เขียน|แปล|สรุป|คำนวณ)|"
+                        r"^\s*(?:what|which|how|when|where|who|is|are|can|could|does|do|best|things|any|good|write|draft|translate|summari[sz]e)\b|\bideas?\b|"
+                        r"什么|哪|怎么|吗|何|どこ|いつ|どう|뭐|무엇|어디|언제|어떻게|\bqué\b|\bcuál|\bcuándo|\bdónde|\bcómo|\bgì\b|\bnào\b|\bđâu\b", re.I)
+_STUCK_ASK = re.compile(r"ทำ(?:ยัง)?ไงดี|ทำอย่างไรดี|ควรทำ(?:ยัง)?ไง|ควรทำอย่างไร|ต้องทำ(?:ยัง)?ไง|\bwhat (?:should|do|can) i do\b|怎么办|どうすれば|どうしたら|어떡해|어떻게 해야|qué hago|phải làm sao", re.I)
+_WAR_STORY = re.compile(r"\bworld war (?:1|2|i|ii|one|two)\b|\bww ?(?:1|2|ii?)\b|\b(?:civil|cold|vietnam|korean|gulf|trojan) war\b|\bwar (?:documentary|film|novel|book|history|series)\b|"
+                        r"第[一二]次世界|一战|二战|(?:primera|segunda) guerra|제[12]차|chiến tranh thế giới thứ (?:nhất|hai)", re.I)
+_DEBT_WORD = re.compile(r"\b(?:national|public|government|technical|tech|sovereign) debt\b|หนี้สาธารณะ|\bwhat (?:is|are|does)\b[^.?!\n]{0,20}\bdebts?\b", re.I)
+# "how should I …" ถามวิธี ไม่ใช่กำลังเลือกไม่ได้
+_HOW_SHOULD = re.compile(r"\b(?:how|where|when)\b[^.?!\n]{0,24}\bshould (?:i|we)\b|\bwhat should (?:i|we) (?:get|buy|wear|cook|eat|bring|pack|name|call|watch|read)\b", re.I)
+
+
+def _is_trouble(key: str, text: str, a: dict) -> bool:
+    """หัวข้อนี้เป็นทุกข์จริงไหม หรือแค่มีคำของเรื่องนั้นอยู่ในคำถามธรรมดา"""
+    serious = (a.get("text_risk") or 0) >= 35 or bool(set(a.get("topics") or []) - _GENERIC)
+    if key == "war_prep":
+        return serious or not _WAR_STORY.search(text) or bool(re.search(r"\b(?:afraid|scared|worried|prepare)\b|กลัว", text, re.I))
+    if key not in _BROAD or serious:
+        return True
+    if key == "debt" and _DEBT_WORD.search(text):
+        return False
+    if _TROUBLE.search(text):
+        return True
+    if _ORDINARY.search(text):
+        return False
+    return bool(_STUCK_ASK.search(text)) or not _PLAIN_ASK.search(text)
 
 
 def _first_step(text: str) -> str:

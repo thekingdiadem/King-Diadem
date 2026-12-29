@@ -132,3 +132,35 @@ def test_every_truth_label_is_translated():
 def test_suffering_is_seen_in_every_ui_language(text, dukkha):
     """หน้าเว็บมีจีน ญี่ปุ่น เกาหลี สเปน เวียดนาม — เดิมเห็นทุกข์ได้แค่ไทย/อังกฤษ ที่เหลือได้ "ยังไม่ชัด" หมด"""
     assert dukkha in four_truths(text)["dukkha"]
+
+
+# ── เรื่องธรรมดาไม่ใช่ปัญหา (เจอตอนลองบนเว็บจริง 29 ธ.ค. 2026) ──
+@pytest.mark.parametrize("text", [
+    "จัดโต๊ะทำงานใหม่ควรเริ่มตรงไหนดี", "แต่งงานปีหน้าเริ่มยังไง", "ซื้อของขวัญวันเกิดให้แฟนอะไรดี",
+    "สัมภาษณ์งานควรแต่งตัวยังไง", "เงินเดือนออกแล้วแบ่งเก็บยังไงดี", "เปิดร้านกาแฟเล็กๆ เริ่มยังไง",
+    "พาพ่อแม่ไปเที่ยวที่ไหนดี", "อ่านหนังสือสอบยังไงให้จำได้", "อยู่คนเดียวทำกับข้าวอะไรดี", "เงินฝากประจำที่ไหนดอกเบี้ยดี",
+    "How should I set up my new desk for work", "What should I get my wife for her birthday",
+    "My boss is retiring, what gift is good", "Is it fun to travel alone", "What is national debt",
+    "When did World War 2 start", "我想给女朋友买生日礼物", "彼女の誕生日プレゼントは何がいい", "Qué regalo le compro a mi novia",
+])
+def test_an_ordinary_question_is_not_called_a_problem(text):
+    t = four_truths(text)
+    assert t["dukkha"] == UNCLEAR and not t["seen"], t["dukkha"]
+
+
+@pytest.mark.parametrize("text,dukkha", [
+    ("หัวหน้าด่าทุกวัน อยากลาออก", "กดขี่"), ("ตกงานมาสามเดือนแล้ว", "งาน"), ("ตกงานตอนอายุสี่สิบห้า ทำไงดี", "งาน"),
+    ("แฟนไม่คุยด้วยมาสามวันแล้ว ต้องง้อยังไง", "ความสัมพันธ์"), ("เงินไม่พอใช้ถึงสิ้นเดือน", "เงิน"),
+    ("ร้านขาดทุนมาสามเดือน", "ธุรกิจ"), ("อยู่คนเดียวเหงามาก", "โดดเดี่ยว"),
+    ("My wife left me", "ความสัมพันธ์"), ("I'm scared the war will reach us", "สงคราม"),
+    # เล่าเรื่องหนักโดยไม่มีคำว่าทุกข์เลย ก็ยังต้องอ่านออก
+    ("แต่งงานมาสิบปี ตอนนี้นอนแยกห้องกัน", "ความสัมพันธ์"), ("ภรรยาเก็บเสื้อผ้าออกจากบ้านไปแล้ว", "ความสัมพันธ์"),
+    ("สมัครงานไปสามสิบที่ไม่มีที่ไหนเรียก", "งาน"), ("My girlfriend stopped replying to me", "ความสัมพันธ์"),
+])
+def test_real_trouble_is_still_seen(text, dukkha):
+    assert dukkha in four_truths(text)["dukkha"]
+
+
+@pytest.mark.parametrize("text", ["แฟนขู่ว่าถ้าเลิกจะฆ่า วันเกิดฉันเขาถือมีดมา", "ของขวัญวันเกิดแฟน เขาให้โอนค่าภาษีก่อนถึงจะได้รับพัสดุ"])
+def test_a_gift_or_birthday_word_never_hides_danger(text):
+    assert four_truths(text)["seen"]

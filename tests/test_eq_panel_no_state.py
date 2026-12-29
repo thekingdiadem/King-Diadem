@@ -60,15 +60,26 @@ def test_share_and_delete_are_in_the_panel_people_open():
     js = "\n".join(_fn(n) for n in ("esc", "num", "r1", "eqRow", "eqHTML", "riskWord", "ariyaHTML", "maggaHTML",
                                     "reportLinkHTML", "shareRowHTML", "plainHTML"))
     warn = HTML[HTML.index("var SHARE_WARN = "):].split("\n")[0]
-    js = ("var EQ=[],Auth={loggedIn:false},KEYS={mine:'k'},ReportKeys={get:function(i){return KEYS[i]||'';}};"
+    js = ("var EQ=[],Auth={loggedIn:false},KEYS={mine:'k',dead:false},ReportKeys={get:function(i){return KEYS[i]||'';},gone:function(i){return KEYS[i]===false;}};"
           "function eqCatalog(){return ''};function _t(s){return s;};\n" + warn + "\n" + js + """
     var t = {inp: null, wl: 100, risk: 10, sentState: false};
     var w = function(o){ return plainHTML(Object.assign({}, t, o)); };
-    console.log(JSON.stringify([w({share: 'tok"<'}), w({share: 'tok', report: 'mine'}), w({report: 'other'}), w({})]));""")
+    console.log(JSON.stringify([w({share: 'tok"<'}), w({share: 'tok', report: 'mine'}), w({report: 'other'}), w({}), w({share: 'tok', report: 'dead'}), w({report: 'dead'})]));""")
     out = subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout
-    fresh, shared, other, none = (p.split('<details class="eq-more">')[1] for p in json.loads(out))
+    fresh, shared, other, none, again, dead = (p.split('<details class="eq-more">')[1] for p in json.loads(out))
     assert fresh.index("ใครมีลิงก์จะอ่านได้ทั้งคำถามและคำตอบนี้") < fresh.index('data-act="share"')      # คำเตือนมาก่อนปุ่ม
     assert 'data-token="tok&quot;&lt;"' in fresh and "report-del" not in fresh
     assert 'href="/report/mine"' in shared and 'data-act="report-del"' in shared and 'data-act="share"' not in shared
     assert 'href="/report/other"' in other and "report-del" not in other       # ไม่มีกุญแจและไม่ล็อกอิน = ลบไม่ได้ ไม่โชว์ปุ่ม
     assert "eq-share" not in none
+    # ลบจากหน้ารายงานแล้ว แผงในแชตต้องไม่โชว์ลิงก์ที่เปิดไม่ได้ — แชร์ใหม่ได้ถ้ายังมีสิทธิ์แชร์
+    assert "/report/dead" not in again and 'data-act="share"' in again
+    assert "eq-share" not in dead
+
+
+def test_report_page_leaves_a_mark_the_chat_panel_can_read():
+    """หน้ารายงานแก้ประวัติแชทไม่ได้ จึงฝากเครื่องหมาย "ลบแล้ว" ไว้ในที่เดียวกับกุญแจ"""
+    from pathlib import Path
+    report = (Path(__file__).resolve().parents[1] / "static" / "report.html").read_text(encoding="utf-8")
+    assert "o[rid] = false; localStorage.setItem('kd-report-keys'" in report
+    assert "return this.all()[id] === false;" in HTML

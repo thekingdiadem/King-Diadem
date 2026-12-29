@@ -538,7 +538,7 @@ a { text-decoration: none; color: inherit; }
     try{ var v = (JSON.parse(localStorage.getItem('kd-report-keys') || '{}') || {})[rid]; return typeof v === 'string' ? v : ''; }catch(_){ return ''; }
   }
   function forgetKey(rid){
-    try{ var o = JSON.parse(localStorage.getItem('kd-report-keys') || '{}') || {}; delete o[rid]; localStorage.setItem('kd-report-keys', JSON.stringify(o)); }catch(_){}
+    try{ var o = JSON.parse(localStorage.getItem('kd-report-keys') || '{}') || {}; o[rid] = false; localStorage.setItem('kd-report-keys', JSON.stringify(o)); }catch(_){}
   }
   window.doDelete = function(btn){
     if(!confirm('ลบรายงานนี้ถาวรไหมคะ? คนที่มีลิงก์จะเปิดไม่ได้อีก')) return;
