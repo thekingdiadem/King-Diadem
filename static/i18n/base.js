@@ -326,7 +326,7 @@ window.KD_I18N_BASE = {
     'ผ่าน': ['passed', '合格'],
     'รายงาน': ['Report', 'レポート'],
     'สร้างลิงก์แชร์': ['Create share link', '共有リンクを作成'],
-    'เปิดได้ 90 วัน · ใครมีลิงก์ก็อ่านได้': ['open for 90 days · anyone with the link can read it', '90日間有効 · リンクを知っている人は誰でも読めます'],
+    'ใครมีลิงก์จะอ่านได้ทั้งคำถามและคำตอบนี้ ลิงก์หมดอายุใน 90 วัน และลบเองได้': ['Anyone with the link can read both this question and the answer. The link expires in 90 days, and you can delete it yourself.', 'リンクを知っている人は、この質問と回答の両方を読めます。リンクは90日で切れ、自分で削除もできます。'],
     'คำเตือน': ['Warning', '注意'],
     'ยังไม่ได้ระบุ “สถานะของฉัน” — waterline และความเสี่ยงข้างบนมาจากค่าเริ่มต้นของ backend ไม่ใช่สภาพจริงของคุณ': ['“My state” is not set — the waterline and risk above come from backend defaults, not your real situation', '「自分の状態」が未入力です — 上の水位とリスクはバックエンドの初期値で、あなたの実際の状況ではありません'],
     'สัญญาณจากข้อความ / DecisionEngine': ['signals from the message / DecisionEngine', 'メッセージからの信号 / DecisionEngine'],

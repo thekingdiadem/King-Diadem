@@ -40,7 +40,7 @@ def test_no_state_shows_only_text_risk():
 @pytest.mark.skipif(not shutil.which("node"), reason="ต้องใช้ node")
 def test_panel_speaks_plain_language_first():
     """เจ้าของโปรเจกต์: สูตร W · E, R · ⌊⌋ ทำให้คนทั่วไปเข้าถึงยาก → สรุปเป็นคำก่อน สูตรพับไว้ใน "ดูวิธีคำนวณ" """
-    js = "\n".join(_fn(n) for n in ("esc", "num", "r1", "eqRow", "eqHTML", "riskWord", "ariyaHTML", "maggaHTML", "plainHTML", "eqStrip"))
+    js = "\n".join(_fn(n) for n in ("esc", "num", "r1", "eqRow", "eqHTML", "riskWord", "ariyaHTML", "maggaHTML", "shareRowHTML", "plainHTML", "eqStrip"))
     js = "var EQ=[];function eqCatalog(){return ''};function _t(s,v){return v?s.replace(/\\{(\\w+)\\}/g,function(m,k){return v[k];}):s;};\n" + js + """
     var t = {inp: null, wl: 100, risk: 55, sentState: false};
     console.log(JSON.stringify([plainHTML(t), eqStrip(t), plainHTML({inp: null, wl: 100, risk: 90, sentState: false})]));"""
@@ -52,3 +52,23 @@ def test_panel_speaks_plain_language_first():
     assert "ดูวิธีคำนวณ" in more and "max(1" in more                                         # สูตรเต็มยังอยู่ครบ
     assert "W " not in strip and "Risk " not in strip and "ยังรับมือได้" in strip
     assert "ต้องดูแลด่วน" in high
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="ต้องใช้ node")
+def test_share_and_delete_are_in_the_panel_people_open():
+    """ปุ่มแชร์เคยอยู่ในแผงที่ไม่มีใครเรียกใช้ จึงหายจากหน้าแชตตั้งแต่ 3 ต.ค. โดยไม่มีเทสต์ไหนแดง"""
+    js = "\n".join(_fn(n) for n in ("esc", "num", "r1", "eqRow", "eqHTML", "riskWord", "ariyaHTML", "maggaHTML",
+                                    "reportLinkHTML", "shareRowHTML", "plainHTML"))
+    warn = HTML[HTML.index("var SHARE_WARN = "):].split("\n")[0]
+    js = ("var EQ=[],Auth={loggedIn:false},KEYS={mine:'k'},ReportKeys={get:function(i){return KEYS[i]||'';}};"
+          "function eqCatalog(){return ''};function _t(s){return s;};\n" + warn + "\n" + js + """
+    var t = {inp: null, wl: 100, risk: 10, sentState: false};
+    var w = function(o){ return plainHTML(Object.assign({}, t, o)); };
+    console.log(JSON.stringify([w({share: 'tok"<'}), w({share: 'tok', report: 'mine'}), w({report: 'other'}), w({})]));""")
+    out = subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout
+    fresh, shared, other, none = (p.split('<details class="eq-more">')[1] for p in json.loads(out))
+    assert fresh.index("ใครมีลิงก์จะอ่านได้ทั้งคำถามและคำตอบนี้") < fresh.index('data-act="share"')      # คำเตือนมาก่อนปุ่ม
+    assert 'data-token="tok&quot;&lt;"' in fresh and "report-del" not in fresh
+    assert 'href="/report/mine"' in shared and 'data-act="report-del"' in shared and 'data-act="share"' not in shared
+    assert 'href="/report/other"' in other and "report-del" not in other       # ไม่มีกุญแจและไม่ล็อกอิน = ลบไม่ได้ ไม่โชว์ปุ่ม
+    assert "eq-share" not in none

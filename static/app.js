@@ -734,9 +734,6 @@ function traceHTML(t){
   if(t.consensus) row('Consensus', '<span class="mono">' + esc(t.consensus) + '</span>');
   /* VEGA 14 Gates — ประตูที่ติดจากข้อความ พร้อมคำถามของแต่ละประตู */
   if(Array.isArray(t.gates) && t.gates.length) row('VEGA gates', t.gates.map(function(g){ return '<div><span class="badge warn">' + esc(g.id) + '</span> <b>' + esc(g.name) + '</b> — ' + esc(g.ask) + '</div>'; }).join(''));
-  /* ลิงก์รายงานสร้างเมื่อกดแชร์เท่านั้น — ไม่มีลิงก์สาธารณะเกิดเองทุกครั้งที่ถาม */
-  if(t.report) row('รายงาน', reportLinkHTML(t.report));
-  else if(t.share) row('รายงาน', '<button type="button" class="btn ghost" data-act="share" data-token="' + esc(t.share) + '">สร้างลิงก์แชร์</button> <span class="muted">เปิดได้ 90 วัน · ใครมีลิงก์ก็อ่านได้</span>');
   if(t.warn) row('คำเตือน', '<span class="badge warn">' + esc(t.warn) + '</span>');
   var note = t.sentState ? '' : '<div class="tr-note">ยังไม่ได้ระบุ “สถานะของฉัน” — waterline และความเสี่ยงข้างบนมาจากค่าเริ่มต้นของ backend ไม่ใช่สภาพจริงของคุณ</div>';
   return '<div class="trace">' + rows.join('') + note + '</div>';
@@ -832,7 +829,7 @@ function eqHTML(t){
   gates.push('canon ' + (t.canon === 'blocked' ? '✕' : '✓'));
   if(t.belief && t.belief.lvl) gates.push('belief ' + esc(String(t.belief.lvl).toUpperCase()));
   if(t.consensus) gates.push(esc(t.consensus));
-  rows.push(eqRow('⊢', gates.join(' · '), t.report ? '<a href="/report/' + encodeURIComponent(t.report) + '" target="_blank" rel="noopener">↗</a>' : ''));
+  rows.push(eqRow('⊢', gates.join(' · '), ''));
   t._n = {risk: risk, C: C, P: P, paused: paused, noState: !s};
   return '<div class="eq">' + rows.join('') + '</div>';
 }
@@ -850,7 +847,7 @@ function plainHTML(t){
     '<div class="pr"><span class="pk">ใครตัดสินใจ</span><span class="pv">' + (n.paused ? 'ระบบชวนพักก่อน' : 'คุณเลือกเองเสมอ') + '</span></div>' +
     (n.noState ? '<p class="pn">ประเมินจากข้อความอย่างเดียว — บอกสถานะของคุณ (พลังงาน การนอน) จะแม่นขึ้น</p>' : '') +
     '</div>';
-  return h + ariyaHTML(t) + maggaHTML(t) + '<details class="eq-more"><summary>ดูวิธีคำนวณ</summary>' + eq + '</details>';
+  return h + ariyaHTML(t) + maggaHTML(t) + '<details class="eq-more"><summary>ดูวิธีคำนวณ</summary>' + eq + shareRowHTML(t) + '</details>';
 }
 /* อ่านเรื่องนี้ (ENGINE/ariya_sacca — อริยสัจ 4) — แสดงด้วยคำสากล: ปัญหา · สาเหตุ · ปลายทาง · ทางไป
    หลักคิดเดิมทำงานครบที่เซิร์ฟเวอร์ แค่ไม่ใช้ศัพท์ทางศาสนาบนหน้าจอ ให้ทุกคนอ่านเข้าใจ · เนื้อความจากเซิร์ฟเวอร์ แปลได้ */
@@ -2945,9 +2942,19 @@ function reportLinkHTML(id){
   return '<a href="/report/' + encodeURIComponent(id) + '" target="_blank" rel="noopener" class="mono">/report/' + esc(id) + '</a>'
     + (Auth.loggedIn || ReportKeys.get(id) ? ' <button type="button" class="btn ghost" data-act="report-del" data-id="' + esc(id) + '">ลบลิงก์นี้</button>' : '');
 }
+/* แชร์รายงาน อยู่ใน "ดูวิธีคำนวณ" ใต้คำตอบ (เดิมอยู่ในแผงเก่าที่เลิกใช้ตั้งแต่ 3 ต.ค. จึงไม่มีใครเห็นปุ่ม)
+   บอกก่อนกดว่าใครมีลิงก์ก็อ่านได้ · ผลลัพธ์ขึ้นในแถวเดียวกัน เพราะบนมือถือ toast อยู่ใต้หน้าต่าง */
+var SHARE_WARN = 'ใครมีลิงก์จะอ่านได้ทั้งคำถามและคำตอบนี้ ลิงก์หมดอายุใน 90 วัน และลบเองได้';
+function shareRowHTML(t, note){
+  if(!t || !(t.report || t.share)) return '';
+  return '<div class="eq-share">' + (t.report ? reportLinkHTML(t.report)
+      : '<p>' + SHARE_WARN + '</p><button type="button" class="btn ghost" data-act="share" data-token="' + esc(t.share) + '">สร้างลิงก์แชร์</button>')
+    + '<p class="eq-share-m" role="status">' + esc(note || '') + '</p></div>';
+}
+function shareNote(box, msg){ var el = box && box.querySelector('.eq-share-m'); if(el) el.textContent = msg; }
 document.addEventListener('click', async function(e){
   var b = e.target.closest('[data-act="report-del"]'); if(!b) return;
-  e.preventDefault(); var id = b.getAttribute('data-id');
+  e.preventDefault(); var id = b.getAttribute('data-id'), box = b.closest('.eq-share');
   if(!confirm(_t('ลบรายงานนี้ถาวรไหมคะ? คนที่มีลิงก์จะเปิดไม่ได้อีก'))) return;
   b.disabled = true;
   try{
@@ -2955,14 +2962,13 @@ document.addEventListener('click', async function(e){
     ReportKeys.set(id, '');
     Chat.cur().msgs.forEach(function(m){ if(m.tr && m.tr.report === id) m.tr.report = ''; });
     Chat.persist();
-    b.parentNode.innerHTML = '<span class="muted">ลบรายงานแล้ว</span>';
-    toast('ลบรายงานแล้ว');
-  }catch(err){ b.disabled = false; toast(err.message || 'ลบไม่สำเร็จ ลองใหม่อีกครั้งนะคะ', true); }
+    box.innerHTML = '<p role="status">ลบรายงานแล้ว</p>';
+  }catch(err){ b.disabled = false; shareNote(box, err.message || 'ลบไม่สำเร็จ ลองใหม่อีกครั้งนะคะ'); }
 });
-/* แชร์รายงาน: สร้างลิงก์ตอนกด → คัดลอกให้ · จำไว้ในข้อความ ครั้งหน้าเห็นลิงก์เลย */
+/* สร้างลิงก์ตอนกด → คัดลอกให้ · จำไว้ในข้อความ ครั้งหน้าเห็นลิงก์เลย */
 document.addEventListener('click', async function(e){
   var b = e.target.closest('[data-act="share"]'); if(!b) return;
-  e.preventDefault(); var tok = b.getAttribute('data-token'); b.disabled = true;
+  e.preventDefault(); var tok = b.getAttribute('data-token'), box = b.closest('.eq-share'); b.disabled = true;
   try{
     var d = await readJson(await fetch('/api/report/share', {method:'POST', credentials:'same-origin', headers:{'Content-Type':'application/json'}, body: JSON.stringify({token: tok})}));
     if(d.delete_key) ReportKeys.set(d.report_id, d.delete_key);
@@ -2970,9 +2976,8 @@ document.addEventListener('click', async function(e){
     Chat.persist();
     var url = d.share_url || (location.origin + d.report_url), copied = false;
     try{ await navigator.clipboard.writeText(url); copied = true; }catch(_){}
-    b.parentNode.innerHTML = reportLinkHTML(d.report_id);
-    toast(copied ? 'คัดลอกลิงก์รายงานแล้วค่ะ' : 'สร้างลิงก์รายงานแล้วค่ะ');
-  }catch(err){ b.disabled = false; toast(err.message || 'สร้างลิงก์ไม่สำเร็จ', true); }
+    box.outerHTML = shareRowHTML({report: d.report_id}, copied ? 'คัดลอกลิงก์รายงานแล้วค่ะ' : 'สร้างลิงก์รายงานแล้วค่ะ');
+  }catch(err){ b.disabled = false; shareNote(box, err.message || 'สร้างลิงก์ไม่สำเร็จ'); }
 });
 document.addEventListener('click', function(e){
   var a = e.target.closest('[data-act="state"]'); if(!a) return;

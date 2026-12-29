@@ -509,7 +509,7 @@
 "ผ่าน": "đạt",
 "รายงาน": "Báo cáo",
 "สร้างลิงก์แชร์": "Tạo liên kết chia sẻ",
-"เปิดได้ 90 วัน · ใครมีลิงก์ก็อ่านได้": "mở trong 90 ngày · ai có liên kết đều đọc được",
+"ใครมีลิงก์จะอ่านได้ทั้งคำถามและคำตอบนี้ ลิงก์หมดอายุใน 90 วัน และลบเองได้": "Ai có liên kết đều đọc được cả câu hỏi và câu trả lời này. Liên kết hết hạn sau 90 ngày và bạn có thể tự xóa.",
 "คำเตือน": "Cảnh báo",
 "ยังไม่ได้ระบุ “สถานะของฉัน” — waterline และความเสี่ยงข้างบนมาจากค่าเริ่มต้นของ backend ไม่ใช่สภาพจริงของคุณ": "“Trạng thái của tôi” chưa được đặt — mực nước và rủi ro ở trên lấy từ giá trị mặc định của máy chủ, không phải tình hình thật của bạn",
 "สัญญาณจากข้อความ / DecisionEngine": "tín hiệu từ tin nhắn / DecisionEngine",
