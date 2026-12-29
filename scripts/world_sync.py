@@ -7,6 +7,9 @@ scripts/world_sync.py — ตัวดึงข้อมูลโลกราย
 แหล่ง (ไม่ต้องใช้ key ทั้งหมด):
   · สถานะเอลนีโญ/ลานีญา — NOAA CPC ENSO Diagnostic Discussion (ออกเดือนละครั้ง)
   · ค่า ONI ล่าสุด (อุณหภูมิผิวน้ำแปซิฟิกช่วงกลางต่างจากปกติ เฉลี่ย 3 เดือน) — NOAA CPC
+  · ค่า RONI (ดัชนีหลักของ NOAA ตั้งแต่ 1 ก.พ. 2569: เทียบกับทะเลเขตร้อนทั้งโลก ตัดผลโลกร้อนออก)
+    พร้อมแนวโน้ม 12 ฤดูล่าสุด และอันดับความแรงเทียบทุกครั้งตั้งแต่ปี 1950 — คำนวณเองจากตาราง
+  · คาดการณ์ของ NOAA (ความแรง · ถึงเมื่อไหร่ · โอกาส · หลังจากนั้น · วันประกาศครั้งหน้า) เก็บเป็นรหัสและตัวเลข
   · ดัชนีราคาอาหารโลก — FAO Food Price Index (ออกเดือนละครั้ง ไฟล์ CSV)
   · ข่าวโรคระบาด — WHO Disease Outbreak News (API สาธารณะ ออกเมื่อมีเหตุ) เก็บแค่หัวข้อ วันที่ รหัส และลิงก์
 
@@ -40,6 +43,7 @@ TIMEOUT = 30
 
 ENSO_URL = "https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso_advisory/ensodisc.shtml"
 ONI_URL = "https://www.cpc.ncep.noaa.gov/data/indices/oni.ascii.txt"
+RONI_URL = "https://www.cpc.ncep.noaa.gov/data/indices/RONI.ascii.txt"
 FAO_PAGE = "https://www.fao.org/worldfoodsituation/FoodPricesIndex"
 FAO_HOST = "www.fao.org"
 
@@ -120,14 +124,132 @@ def parse_oni(text: str) -> dict:
     return last
 
 
+SERIES_KEEP = 12            # แนวโน้ม: เก็บกี่ฤดูล่าสุด (1 ปี)
+EVENT_MIN = 0.5             # เกณฑ์ NOAA: ห่างจากปกติ ≥ 0.5 ติดกัน ≥ 5 ฤดู = นับเป็น 1 ครั้ง
+EVENT_RUN = 5
+STRENGTHS = ("weak", "moderate", "strong", "very_strong")
+_STR = r"(weak|moderate|strong|very[\s-]strong)"
+
+
+def parse_index_rows(text: str) -> list[dict]:
+    """ตารางดัชนีรายฤดูของ CPC (ONI: SEAS YR TOTAL ANOM · RONI: SEAS YR ANOM) → ทุกแถว เรียงตามเวลา
+    คอลัมน์สุดท้ายคือค่าห่างจากปกติ · แถวที่เพี้ยนหรือยังว่างถูกข้าม"""
+    rows = []
+    for line in text.splitlines():
+        p = line.split()
+        if len(p) not in (3, 4) or p[0] not in SEASONS:
+            continue
+        try:
+            year, anom = int(p[1]), float(p[-1])
+        except ValueError:
+            continue
+        if 1950 <= year <= 2100 and math.isfinite(anom) and -5 <= anom <= 5:
+            rows.append({"season": p[0], "year": year, "anom": round(anom, 2)})
+    return rows
+
+
+def _events(rows: list[dict], sign: int) -> list[dict]:
+    """ครั้งของเอลนีโญ (sign=1) หรือลานีญา (sign=-1) ตามเกณฑ์ NOAA → ค่าสูงสุดของแต่ละครั้ง"""
+    out, run = [], []
+    for r in rows + [None]:
+        if r is not None and r["anom"] * sign >= EVENT_MIN:
+            run.append(r)
+            continue
+        if len(run) >= EVENT_RUN or (r is None and len(run) >= 3):   # ครั้งที่ยังไม่จบ: นับเมื่อเกิน 3 ฤดูแล้ว
+            peak = max(run, key=lambda x: x["anom"] * sign)
+            out.append({**peak, "ongoing": r is None})
+        run = []
+    return out
+
+
+def parse_roni(text: str) -> dict:
+    """RONI.ascii.txt → ค่าล่าสุด + แนวโน้ม 12 ฤดู + อันดับของครั้งนี้เทียบทุกครั้งตั้งแต่ 1950 · เพี้ยน → ValueError"""
+    rows = parse_index_rows(text)
+    if len(rows) < 24:                            # ไฟล์จริงมีตั้งแต่ 1950 · สั้นกว่า 2 ปีแปลว่าเพี้ยน
+        raise ValueError("roni: too few rows")
+    last = rows[-1]
+    out = {**last, "series": [r["anom"] for r in rows[-SERIES_KEEP:]], "rank": None}
+    sign = 1 if last["anom"] >= EVENT_MIN else -1 if last["anom"] <= -EVENT_MIN else 0
+    if sign:
+        ev = _events(rows, sign)
+        if ev and ev[-1]["ongoing"]:
+            cur = ev[-1]
+            better = sum(1 for e in ev[:-1] if e["anom"] * sign > cur["anom"] * sign)
+            top = sorted(ev[:-1], key=lambda e: -e["anom"] * sign)[:3]
+            out["rank"] = {"kind": "el" if sign > 0 else "la", "rank": better + 1, "of": len(ev),
+                           "peak": cur["anom"], "peak_season": cur["season"], "peak_year": cur["year"],
+                           "since": rows[0]["year"],
+                           "top": [{"anom": e["anom"], "season": e["season"], "year": e["year"]} for e in top]}
+    return out
+
+
+def _season_of(m1: str, year: str) -> str | None:
+    """"January-March 2027" → "JFM 2027" (ชื่อฤดูของ CPC เรียงจาก DJF ที่มีเดือนกลางคือมกราคม)"""
+    if m1 not in MONTHS:
+        return None
+    return f"{SEASONS[(MONTHS.index(m1) + 1) % 12]} {year}"
+
+
+def parse_enso_outlook(page: str) -> dict | None:
+    """ประโยคคาดการณ์ใน Synopsis → รหัสและตัวเลขเท่านั้น (ไม่เก็บข้อความ) · อ่านไม่ออก → None
+    ตัวอย่างจริง 10 ธ.ค. 2569: "A strong-to-very strong El Niño is likely through January-March 2027
+    (remaining greater than an 81% chance), before weakening through the Northern Hemisphere spring." """
+    t = _plain(page)
+    m = re.search(r"Synopsis:\s*(.{0,600})", t, re.I)
+    syn = m.group(1) if m else ""
+    out = {"strength_lo": None, "strength_hi": None, "through": None, "chance": None,
+           "then": None, "then_when": None, "next_issue": None}
+    s = re.search(_STR + r"(?:\s*-?\s*to\s*-?\s*" + _STR + r")?\s+(?:El\s+Ni[ñn]o|La\s+Ni[ñn]a)\s+is\s+"
+                  r"(?:likely|favored|expected|anticipated)", syn, re.I)
+    if s:
+        def code(w):
+            return re.sub(r"[\s-]+", "_", w.lower())
+        out["strength_lo"] = code(s.group(1))
+        out["strength_hi"] = code(s.group(2)) if s.group(2) else out["strength_lo"]
+    th = re.search(r"through\s+(?:the\s+)?(" + "|".join(MONTHS) + r")\s*-\s*(?:" + "|".join(MONTHS) +
+                   r")\s+(20\d\d)", syn)
+    if th:
+        out["through"] = _season_of(th.group(1), th.group(2))
+    c = re.search(r"(\d{1,3})\s*%\s*chance", syn)
+    if c and 0 < int(c.group(1)) <= 100:
+        out["chance"] = int(c.group(1))
+    after = re.search(r"\b(?:before|followed by|then|with a transition)\b(.{0,160})", syn, re.I)
+    if after:
+        a = after.group(1)
+        out["then"] = ("la_nina" if re.search(r"La\s+Ni[ñn]a", a) else
+                       "el_nino" if re.search(r"El\s+Ni[ñn]o", a) else
+                       "neutral" if re.search(r"ENSO-?\s*neutral", a, re.I) else
+                       "weaken" if re.search(r"weaken", a, re.I) else None)
+        w = re.search(r"Northern Hemisphere\s+(spring|summer|autumn|fall|winter)", a, re.I)
+        if w:
+            out["then_when"] = {"fall": "autumn"}.get(w.group(1).lower(), w.group(1).lower())
+        else:
+            w = re.search(r"(" + "|".join(MONTHS) + r")\s*-\s*(?:" + "|".join(MONTHS) + r")\s+(20\d\d)", a)
+            if w:
+                out["then_when"] = _season_of(w.group(1), w.group(2))
+    n = re.search(r"next ENSO Diagnostics? Discussion is scheduled for\s+(\d{1,2})\s+(" + "|".join(MONTHS) +
+                  r")\s+(20\d\d)", t, re.I)
+    if n:
+        out["next_issue"] = datetime(int(n.group(3)), MONTHS.index(n.group(2)) + 1, int(n.group(1))).date().isoformat()
+    if out["strength_lo"] not in STRENGTHS:
+        out["strength_lo"] = out["strength_hi"] = None
+    if out["strength_hi"] not in STRENGTHS:
+        out["strength_hi"] = out["strength_lo"]
+    return out if any(v is not None for v in out.values()) else None
+
+
 def fetch_enso(get=http_get) -> dict:
-    s = parse_enso_status(get(ENSO_URL))
-    try:
-        oni = parse_oni(get(ONI_URL))
-    except Exception as e:                       # ONI ล้ม ยังใช้สถานะได้
-        print(f"⚠ oni: {type(e).__name__}", file=sys.stderr)
-        oni = None
-    return {**s, "oni": oni, "source": ENSO_URL}
+    page = get(ENSO_URL)
+    s = parse_enso_status(page)
+    extra = {}
+    for key, fn in (("oni", lambda: parse_oni(get(ONI_URL))), ("roni", lambda: parse_roni(get(RONI_URL))),
+                    ("outlook", lambda: parse_enso_outlook(page))):
+        try:
+            extra[key] = fn()
+        except Exception as e:                   # ส่วนเสริมล้ม ยังใช้สถานะได้
+            print(f"⚠ {key}: {type(e).__name__}", file=sys.stderr)
+            extra[key] = None
+    return {**s, **extra, "source": ENSO_URL}
 
 
 # ── ราคาอาหารโลก (FAO) ────────────────────────────────────────────────────

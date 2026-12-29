@@ -3327,6 +3327,35 @@ var WW_FX = { el: 'กับไทย ฝนมักน้อยกว่าป
 var WW_DO = { el: ['ใช้น้ำประหยัด และสำรองน้ำไว้ก่อนหน้าแล้ง', 'ถ้าทำเกษตร ปรึกษาเกษตรอำเภอเรื่องน้ำก่อนปลูกรอบหน้า'],
   la: ['เคลียร์ทางระบายน้ำรอบบ้าน', 'ติดตามประกาศกรมอุตุนิยมวิทยาและ ปภ.'] };
 function wwPct(v){ return (typeof v === 'number' && isFinite(v)) ? (v > 0 ? '+' : '') + v.toFixed(1) + '%' : ''; }
+/* ช่วงนี้ของปีไทย (core/world_watch.th_season) → ผลที่มักเกิดและสิ่งที่ทำได้ · เลือกตามวันที่ ไม่ต้องมีคนเปลี่ยน */
+var WW_TR = { rising: 'กำลังแรงขึ้น', peaking: 'ใกล้จุดสูงสุดแล้ว', steady: 'ทรงตัว', falling: 'กำลังอ่อนลง' };
+var WW_THEN = { weaken: 'ค่อยๆ อ่อนลง', neutral: 'กลับสู่ปกติ', la_nina: 'เปลี่ยนเป็นลานีญา', el_nino: 'เปลี่ยนเป็นเอลนีโญ' };
+var WW_NH = { spring: 3, summer: 6, autumn: 9, winter: 12 };
+var WW_SFX = {
+  el: { cool: 'หน้าหนาวนี้มักอุ่นกว่าปกติ ฝนแทบไม่มี ฝุ่นสะสมง่าย', hot: 'หน้าร้อนนี้มักร้อนจัดกว่าปกติ ไฟป่าและฝุ่นหนัก', rain: 'หน้าฝนนี้ฝนมักมาช้า น้อย และทิ้งช่วง' },
+  la: { cool: 'หน้าหนาวนี้มักหนาวนานกว่าปกติ ภาคใต้เสี่ยงฝนหนัก', hot: 'หน้าร้อนนี้มักร้อนน้อยลง ฝนอาจมาเร็ว', rain: 'หน้าฝนนี้ฝนมักมากกว่าปกติ เสี่ยงน้ำท่วม' } };
+var WW_AHEAD = { cool: 'ช่วงเสี่ยงสุดของไทยคือหน้าร้อน มี.ค.–พ.ค. ที่จะถึง', hot: 'หน้าฝนที่จะถึงอาจมาช้าและน้อย อย่าเพิ่งใช้น้ำสำรองหมด' };
+var WW_SDO = {
+  el: { cool: ['เริ่มประหยัดน้ำตั้งแต่ตอนนี้', 'ทำนาปรัง ถามชลประทานก่อนว่าปีนี้มีน้ำแค่ไหน'],
+        hot: ['ดื่มน้ำบ่อย เลี่ยงแดด 11:00–15:00 น.', 'ห้ามเผาในที่โล่ง เตรียมหน้ากาก N95'],
+        rain: ['รองน้ำฝนเก็บไว้ทุกครั้งที่ฝนตก', 'ทำนา ถามเกษตรอำเภอก่อนหว่าน'] },
+  la: { cool: ['เตรียมเสื้อกันหนาวให้เด็กและผู้สูงอายุ', 'คนภาคใต้ ติดตามประกาศเรื่องฝนหนัก'],
+        hot: ['เคลียร์ทางระบายน้ำรอบบ้านก่อนหน้าฝน', 'ติดตามประกาศกรมอุตุนิยมวิทยา'],
+        rain: ['เคลียร์ทางระบายน้ำรอบบ้าน', 'เก็บเอกสารสำคัญไว้ที่สูง'] } };
+var WW_SEAS = ['DJF', 'JFM', 'FMA', 'MAM', 'AMJ', 'MJJ', 'JJA', 'JAS', 'ASO', 'SON', 'OND', 'NDJ'];
+function wwLoc(){ var L = { th: 'th-TH', en: 'en-US', 'en-GB': 'en-GB', ja: 'ja-JP', zh: 'zh-CN', 'zh-TW': 'zh-TW', 'zh-HK': 'zh-HK', ko: 'ko-KR', es: 'es-ES', vi: 'vi-VN' };
+  return L[(window.KD_I18N && KD_I18N.get()) || 'th'] || 'en-US'; }
+function wwMon(m, y){ /* m = 1–12 · y = ปี ค.ศ. หรือ null · ไทยได้ พ.ศ. เอง */
+  try { var o = { month: 'short' }; if(y) o.year = 'numeric'; return new Date(y || 2000, m - 1, 15).toLocaleDateString(wwLoc(), o); }
+  catch(_){ return m + (y ? '/' + y : ''); } }
+function wwSeason(code){ /* "JFM 2027" → ม.ค.–มี.ค. 2570 (ปีของฤดู = ปีของเดือนกลาง) */
+  var p = String(code || '').split(' '), i = WW_SEAS.indexOf(p[0]), y = parseInt(p[1], 10);
+  if(i < 0 || !y) return '';
+  var s = (i + 11) % 12, e = (i + 1) % 12, ys = s > i ? y - 1 : y, ye = e < i ? y + 1 : y;
+  return ys !== ye ? wwMon(s + 1, ys) + '–' + wwMon(e + 1, ye) : wwMon(s + 1) + '–' + wwMon(e + 1, ye); }
+function wwWhen(w){ if(WW_NH[w]){ var m = WW_NH[w]; return wwMon(m) + '–' + wwMon((m + 1) % 12 + 1); } return wwSeason(w); }
+function wwDay(iso){ var p = String(iso).split('-'); try { return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString(wwLoc(), { day: 'numeric', month: 'short', year: 'numeric' }); } catch(_){ return String(iso); } }
+function wwYear(y){ try { return new Date(y, 6, 1).toLocaleDateString(wwLoc(), { year: 'numeric' }); } catch(_){ return String(y); } }
 function worldCard(r){
   if(!r || typeof r !== 'object') return '';
   var h = '<div class="qk ww"><b>' + kdIcon('spark') + ' ' + esc(_t('เอลนีโญกับราคาอาหารโลก')) + '</b>';
@@ -3335,11 +3364,26 @@ function worldCard(r){
   if(r.state === 'old') h += '<p class="qk-f">' + esc(_t('ข้อมูลเมื่อ {d} ยังไม่ใช่ล่าสุด', { d: String(r.date || '') })) + '</p>';
   function row(txt, sub, big){ return '<div class="qk-r' + (big ? ' big' : '') + '"><span class="qk-m">•</span><span>' + txt + (sub ? '<i> · ' + sub + '</i>' : '') + '</span></div>'; }
   var ph = e && e.status.indexOf('final_') !== 0 && (e.phase === 'el' || e.phase === 'la') ? e.phase : '';
+  var sea = ph && WW_SFX[ph][e.th_season] ? e.th_season : '', ol = e && e.outlook, foot = '';
   if(e){
+    var v = typeof e.value === 'number' ? e.value : e.oni, ix = e.index || (typeof e.oni === 'number' ? 'ONI' : '');
     var sub = WW_LV[e.strength] ? esc(_t(WW_LV[e.strength])) : '';
-    if(typeof e.oni === 'number') sub += (sub ? ' · ' : '') + 'ONI ' + esc(wwPct(e.oni).replace('%', '')) + ' ' + esc(_t('องศา'));
+    if(typeof v === 'number') sub += (sub ? ' · ' : '') + esc(ix) + ' ' + esc(wwPct(v).replace('%', '')) + ' ' + esc(_t('องศา'));
     h += row(esc(_t(WW_STATUS[e.status])), sub, e.strength === 'very_strong' || e.strength === 'strong');
-    if(ph) h += row(esc(_t(WW_FX[ph])), '', false);
+    if(WW_TR[e.trend]) h += row(esc(_t('แนวโน้ม {t}', { t: _t(WW_TR[e.trend]) })), '', false);
+    if(ol && (WW_LV[ol.strength_lo] || ol.through)){
+      var lv = !WW_LV[ol.strength_lo] ? '' : ol.strength_hi && ol.strength_hi !== ol.strength_lo && WW_LV[ol.strength_hi]
+        ? _t('{a}ถึง{b}', { a: _t(WW_LV[ol.strength_lo]), b: _t(WW_LV[ol.strength_hi]) }) : _t(WW_LV[ol.strength_lo]);
+      var t1 = _t('NOAA คาด: {lv} ต่อถึง {m}', { lv: lv, m: wwSeason(ol.through) || '…' });
+      var t2 = WW_THEN[ol.then] ? _t('จากนั้น{x} ช่วง {m}', { x: _t(WW_THEN[ol.then]), m: wwWhen(ol.then_when) || '…' }) : '';
+      h += row(esc(t1), esc([typeof ol.chance === 'number' ? _t('โอกาส {p}%', { p: ol.chance }) : '', t2].filter(Boolean).join(' · ')), false);
+      if(ol.next_issue) foot = _t('NOAA ประกาศครั้งหน้า {d}', { d: wwDay(ol.next_issue) });
+    }
+    if(e.rank && e.rank.kind === ph) h += row(esc(_t('แรงอันดับ {n} จาก {of} ครั้ง ตั้งแต่ปี {y}', { n: e.rank.rank, of: e.rank.of, y: wwYear(e.rank.since) })), '', false);
+    if(sea){
+      h += row(esc(_t(WW_SFX[ph][sea])), '', false);
+      if(e.ahead && ph === 'el' && WW_AHEAD[sea]) h += row('<b>' + esc(_t(WW_AHEAD[sea])) + '</b>', '', false);
+    } else if(ph) h += row(esc(_t(WW_FX[ph])), '', false);
   }
   if(f){
     var m = String(f.month || '').split('-'), ch = [];
@@ -3347,9 +3391,9 @@ function worldCard(r){
     if(wwPct(f.year_change_pct)) ch.push(_t('{p} จากปีก่อน', { p: wwPct(f.year_change_pct) }));
     h += row(esc(_t('ราคาอาหารโลก (FAO) เดือน {m}', { m: m.length === 2 ? m[1] + '/' + m[0] : '' })) + ' ' + esc(f.food.toFixed(1)), esc(ch.join(' · ')), false);
   }
-  if(ph) h += '<p><b>' + esc(_t('ทำได้เลย')) + '</b></p>' + WW_DO[ph].map(function(x){ return row(esc(_t(x)), '', false); }).join('');
+  if(ph) h += '<p><b>' + esc(_t('ทำได้เลย')) + '</b></p>' + (sea ? WW_SDO[ph][sea] : WW_DO[ph]).map(function(x){ return row(esc(_t(x)), '', false); }).join('');
   /* ลิงก์ไปหน้าราคาของกินในไทย (/food) ซ่อนไว้ก่อน 18 ธ.ค. 2569: หน้านั้นยังไม่มีราคา */
-  return h + '<p class="qk-f">' + esc(_t('ข้อมูลจาก NOAA CPC และ FAO · ระบบอัปเดตเองทุกวัน')) + '</p></div>';
+  return h + '<p class="qk-f">' + esc(_t('ข้อมูลจาก NOAA CPC และ FAO · ระบบอัปเดตเองทุกวัน')) + (foot ? ' · ' + esc(foot) : '') + '</p></div>';
 }
 function nearbyOffer(){
   if(GeoShare.get() || !navigator.geolocation) return '';
