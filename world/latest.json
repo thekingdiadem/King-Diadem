@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "generated_at": "2026-12-29T13:29:53+07:00",
+ "generated_at": "2026-12-29T13:46:29+07:00",
  "errors": [],
  "enso": {
   "status": "el_nino_advisory",
@@ -60,12 +60,12 @@
    "strength_hi": "very_strong",
    "through": "JFM 2027",
    "chance": 81,
-   "then": "el_nino",
+   "then": "weaken",
    "then_when": "spring",
    "next_issue": "2027-01-14"
   },
   "source": "https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso_advisory/ensodisc.shtml",
-  "fetched_at": "2026-12-29T13:29:53+07:00"
+  "fetched_at": "2026-12-29T13:46:29+07:00"
  },
  "ffpi": {
   "month": "2026-11",
@@ -80,7 +80,7 @@
   "year_ago_month": "2025-11",
   "year_ago_food": 125.2,
   "source": "https://www.fao.org/worldfoodsituation/FoodPricesIndex",
-  "fetched_at": "2026-12-29T13:29:53+07:00"
+  "fetched_at": "2026-12-29T13:46:29+07:00"
  },
  "outbreaks": {
   "items": [
@@ -146,6 +146,6 @@
    }
   ],
   "source": "https://www.who.int/emergencies/disease-outbreak-news",
-  "fetched_at": "2026-12-29T13:29:53+07:00"
+  "fetched_at": "2026-12-29T13:46:29+07:00"
  }
 }
