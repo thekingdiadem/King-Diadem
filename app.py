@@ -149,6 +149,15 @@ except Exception as e:
     print(f"⚠ LLM/LYLA: {e}")
     llm = lyla = None
 
+# ── วงจรเรียนรู้: นับหัวข้อที่ระบบยังช่วยไม่ได้ (core/learning_loop.py) — ชื่อหัวข้อ + จำนวน ไม่มีข้อความ ──
+def _learn_gap(topic: str) -> None:
+    try:
+        from core import learning_loop as _ll
+        _ll.record_gap(topic)
+    except Exception as e:
+        print(f"⚠ learning_loop: {type(e).__name__}")
+
+
 # ── วงจรเรียนรู้จาก 👍/👎 (core/feedback_loop.py) ──────────────────────
 try:
     from core import feedback_loop
@@ -1599,6 +1608,17 @@ async def admin_security(request: Request):
     st["actions"] = await run_in_threadpool(admin_access.recent, 50)
     await run_in_threadpool(admin_access.record, email, "admin", "view_security", "")
     return st
+
+
+# ── สรุปการเรียนรู้รายสัปดาห์ (core/learning_loop.py) — ทายแม่นแค่ไหน · คนติดเรื่องอะไร · ควรเพิ่มแหล่งไหนก่อน ──
+# เฉพาะผู้ดูแล · มีแต่ตัวเลขนับ ไม่มีข้อความของผู้ใช้ · แหล่งใหม่ระบบแค่เสนอ ผู้สร้างเป็นคนอนุมัติ
+@app.get("/api/admin/learning")
+async def admin_learning(request: Request):
+    email = await run_in_threadpool(_session_email, request)
+    if not await run_in_threadpool(_is_admin, email):
+        return JSONResponse({"error": "not found"}, status_code=404)
+    from core import learning_loop as _ll, world_watch as _ww
+    return await run_in_threadpool(lambda: _ll.weekly(_ww.snapshot()))
 
 
 # ── ความจำข้ามแชทของ LYLA (เฉพาะผู้ที่เข้าสู่ระบบ) — ผู้ใช้ดู ปิด หรือล้างเองได้ ─────────
@@ -3423,6 +3443,9 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
             _fr = _fp.basket(deadline=_fp.CHAT_DEADLINE)
             dis_ctx += " " + _fp.llm_note(_fr)
             food_info = _fp.chat_card(_fr)
+            _gap = {"unavailable": "food_prices_missing", "old": "food_prices_old"}.get(_fr.get("state"))
+            if _gap:
+                _learn_gap(_gap)
     except Exception as e:
         print(f"⚠ food: {type(e).__name__}")
     # ถามเรื่องเอลนีโญ ภัยแล้ง ราคาอาหารโลก → ข้อมูลจริงที่ตัวดึงรายวันเก็บไว้ (core/world_watch.py · NOAA CPC + FAO)
@@ -3435,6 +3458,9 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
             _wr = _ww.snapshot()
             dis_ctx += " " + _ww.llm_note(_wr)
             world_info = _ww.chat_card(_wr)
+            _gap = {"unavailable": "world_data_down", "old": "world_data_old"}.get(_wr.get("state"))
+            if _gap:
+                _learn_gap(_gap)
     except Exception as e:
         print(f"⚠ world: {type(e).__name__}")
     # ถามเรื่องโรคระบาด → ข่าวล่าสุดจาก WHO ในไฟล์เดียวกัน (แคชเดียวกัน ไม่เพิ่มโควตา) · ให้ LYLA ตอบจากข้อมูลจริง
@@ -3442,9 +3468,22 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
         from core import world_watch as _ww
         if not dis and _ww.wants_outbreak(user_input):
             _progress.mark("world", "WHO")
-            dis_ctx += " " + _ww.outbreak_note(_ww.snapshot())
+            _ob = _ww.snapshot()
+            dis_ctx += " " + _ww.outbreak_note(_ob)
+            if _ob.get("state") == "unavailable":
+                _learn_gap("outbreak_data_down")
     except Exception as e:
         print(f"⚠ outbreak: {type(e).__name__}")
+    # เรื่องที่รู้แน่ว่าระบบยังไม่มีข้อมูล (น้ำในเขื่อน ฝุ่นล่วงหน้า ฝนล่วงหน้าหลายเดือน) → บอก LYLA ให้ไม่เดาตัวเลข
+    # และนับหัวข้อไว้ (core/learning_loop.py: เก็บแค่ชื่อหัวข้อ + จำนวน ไม่เก็บข้อความ) ให้ผู้สร้างรู้ว่าควรเพิ่มอะไรก่อน
+    try:
+        from core import learning_loop as _ll
+        _qgap = None if dis else _ll.gap_of_question(user_input)
+        if _qgap:
+            dis_ctx += " " + _ll.gap_note(_qgap)
+            _learn_gap(_qgap)
+    except Exception as e:
+        print(f"⚠ learning gap: {type(e).__name__}")
     # เขาขอทางออกเองแล้ว ("หาทางออกที" "ทำยังไงดี") — เดิม LYLA ยังแค่รับฟังแล้วถามกลับ
     # ข้อความสั้นๆ ต่อจากที่เพิ่งขอ ("หาทางออกที" → "เวก้า") ก็ยังเป็นคำขอเดิม
     last_user = next((str(h.get("content") or "") for h in reversed(history if isinstance(history, list) else [])

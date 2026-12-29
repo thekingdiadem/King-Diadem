@@ -185,6 +185,36 @@ def _iod(x) -> dict | None:
     return {"month": x["month"], "dmi": round(v, 2), "series": ser, "as_of": _day(x.get("fetched_at"))}
 
 
+def _forecasts(x) -> dict | None:
+    """สมุดคำทายของตัวดึง (scripts/world_sync.update_ledger) → คะแนนความแม่น · รับเฉพาะรหัสและตัวเลข"""
+    if not isinstance(x, dict) or not isinstance(x.get("entries"), list):
+        return None
+    rows = []
+    for e in x["entries"][-60:]:
+        if not isinstance(e, dict) or e.get("kind") not in ("noaa", "trend"):
+            continue
+        tg = e.get("target")
+        if not (isinstance(tg, str) and _SEASON_TXT.fullmatch(tg)):
+            continue
+        res = e.get("result") if e.get("result") in ("hit", "miss") else None
+        act = _num(e.get("actual"), -5, 5) if res else None
+        row = {"kind": e["kind"], "made": _day(e.get("made")), "target": tg, "result": res,
+               "actual": None if act is None else round(act, 2)}
+        if e["kind"] == "noaa":
+            if e.get("lo") not in STRENGTHS or e.get("hi") not in STRENGTHS:
+                continue
+            row.update(lo=e["lo"], hi=e["hi"])
+        else:
+            if e.get("said") not in ("rising", "peaking", "steady", "falling"):
+                continue
+            b = _num(e.get("base"), -5, 5)
+            row.update(said=e["said"], base=None if b is None else round(b, 2))
+        rows.append(row)
+    done = [r for r in rows if r["result"]]
+    return {"resolved": len(done), "hits": sum(r["result"] == "hit" for r in done),
+            "pending": sum(r["result"] is None for r in rows), "recent": done[-5:]}
+
+
 IOD_LIMIT = 0.4             # เกณฑ์ที่ใช้กันทั่วไป (สำนักอุตุฯ ออสเตรเลีย): ≥ +0.4 บวก · ≤ -0.4 ลบ
 
 
@@ -200,7 +230,8 @@ def parse(d) -> dict:
         raise ValueError("world: schema")
     gen = _day(d.get("generated_at"))
     out = {"generated_at": gen, "enso": _enso(d.get("enso")), "ffpi": _ffpi(d.get("ffpi")),
-           "outbreaks": _outbreaks(d.get("outbreaks")), "iod": _iod(d.get("iod"))}
+           "outbreaks": _outbreaks(d.get("outbreaks")), "iod": _iod(d.get("iod")),
+           "forecasts": _forecasts(d.get("forecasts"))}
     if not gen or (out["enso"] is None and out["ffpi"] is None and out["outbreaks"] is None):
         raise ValueError("world: empty")
     return out
@@ -551,6 +582,14 @@ def llm_note(r: dict, today: date | None = None) -> str:
             if ah:
                 parts.append("ที่ต้องเตรียม: " + ah)
             parts.append("ทำได้เลย: " + " · ".join(_DO[(p, season)]))
+    fc = r.get("forecasts")
+    if isinstance(fc, dict):
+        if fc["resolved"]:
+            parts.append(f"ความแม่นของระบบเอง: ทายถูก {fc['hits']} จาก {fc['resolved']} ครั้งที่ตรวจแล้ว "
+                         f"(รอตรวจอีก {fc['pending']}) — บอกผู้ใช้ตามจริงถ้าถามว่าเชื่อได้แค่ไหน")
+        elif fc["pending"]:
+            parts.append(f"ความแม่นของระบบเอง: เพิ่งเริ่มจดคำทาย {fc['pending']} ข้อ ยังไม่ถึงเวลาตรวจ "
+                         "— ถ้าผู้ใช้ถามว่าเชื่อได้แค่ไหน ให้บอกว่ายังไม่มีผลตรวจของตัวเอง ใช้ของ NOAA เป็นหลัก")
     i = r.get("iod")
     if isinstance(i, dict):
         ep = phase(e["status"]) if isinstance(e, dict) and not e["status"].startswith("final_") else "none"
