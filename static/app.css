@@ -459,6 +459,8 @@ body{font-size:15px}
 .eq-more>summary::-webkit-details-marker{display:none}
 .eq-more>summary::before{content:'▸ '}.eq-more[open]>summary::before{content:'▾ '}
 .eq-more[open]>summary{margin-bottom:6px}
+.eq-share{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:13px;line-height:1.55;color:var(--ink-2)}
+.eq-share p{margin:0 0 8px}.eq-share a{display:block;margin:0 0 8px;overflow-wrap:anywhere}.eq-share-m{margin:8px 0 0!important}.eq-share-m:empty{display:none}
 .eq .r{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:4px 10px;align-items:baseline;padding:10px 0;border-top:1px solid var(--line)}
 .eq .r:first-child{border-top:0}
 .eq .s{color:var(--gold);font-weight:600}

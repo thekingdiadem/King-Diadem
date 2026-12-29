@@ -509,7 +509,7 @@
 "ผ่าน": "aprobado",
 "รายงาน": "Informe",
 "สร้างลิงก์แชร์": "Crear enlace para compartir",
-"เปิดได้ 90 วัน · ใครมีลิงก์ก็อ่านได้": "abierto 90 días · cualquiera con el enlace puede leerlo",
+"ใครมีลิงก์จะอ่านได้ทั้งคำถามและคำตอบนี้ ลิงก์หมดอายุใน 90 วัน และลบเองได้": "Cualquiera con el enlace puede leer esta pregunta y la respuesta. El enlace caduca en 90 días y puedes eliminarlo tú.",
 "คำเตือน": "Advertencia",
 "ยังไม่ได้ระบุ “สถานะของฉัน” — waterline และความเสี่ยงข้างบนมาจากค่าเริ่มต้นของ backend ไม่ใช่สภาพจริงของคุณ": "«Mi estado» no está definido — la waterline y el riesgo de arriba son valores por defecto, no tu situación real",
 "สัญญาณจากข้อความ / DecisionEngine": "señales del mensaje / DecisionEngine",
