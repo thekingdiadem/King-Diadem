@@ -283,3 +283,57 @@ def test_reader_drops_then_same_as_current_event():
     assert e["outlook"]["then"] is None and e["outlook"]["then_when"] is None and e["outlook"]["chance"] == 81
     assert "เปลี่ยนเป็นเอลนีโญ" not in ww.llm_note({"state": "live", "generated_at": "2026-12-29", "enso": e,
                                                     "ffpi": None}, today=date(2026, 12, 29))
+
+
+# ── มหาสมุทรอินเดีย (IOD) — ตัวกำหนดฝนไทยคู่กับเอลนีโญ (เจ้าของโปรเจกต์ 29 ธ.ค. 2569: "ขยายได้เลย") ─────────
+
+def test_iod_parsed_from_cpc_monthly_file():
+    from tests.test_world_watch import IOD_TXT
+    r = ws.parse_iod(IOD_TXT)
+    assert r == {"month": "2026-11", "dmi": 0.77, "series": [-0.14, 0.29, 0.68, 0.9, 0.95, 0.77]}
+    with pytest.raises(ValueError):
+        ws.parse_iod("Year Month WTIO SETIO DMI\n2026 11 0 0 0.7\n")
+
+
+def test_iod_in_snapshot_and_down_keeps_previous():
+    assert SNAP["iod"]["dmi"] == 0.77
+    d = ws.build(SNAP, get=fake_get(fail=("dmi_current",)), now=NOW)
+    assert d["errors"] == ["iod"] and d["iod"] == SNAP["iod"]
+
+
+@pytest.mark.parametrize("v,ph", [(0.77, "pos"), (0.4, "pos"), (0.1, "neutral"), (-0.5, "neg"), (None, None)])
+def test_iod_phase(v, ph):
+    assert ww.iod_phase(v) == ph
+
+
+def test_iod_matters_only_in_thai_rain_months():
+    note = ww.llm_note(_live(), today=date(2026, 12, 29))
+    assert "IOD เดือน 2026-11): +0.77 (บวก" in note and "มีผลกับฝนไทยน้อย" in note
+    c = ww.chat_card(_live(), today=date(2026, 12, 29))["iod"]
+    assert c == {"month": "2026-11", "dmi": 0.77, "phase": "pos", "matters": False}
+    rain = ww.llm_note(_live(), today=date(2027, 8, 1))
+    assert "IOD บวกมักทำให้ฝนไทยน้อยลง ยิ่งมาพร้อมเอลนีโญยิ่งเสี่ยงแล้ง" in rain
+    assert ww.chat_card(_live(), today=date(2027, 8, 1))["iod"]["matters"] is True
+
+
+def test_iod_junk_dropped():
+    d = json.loads(json.dumps(SNAP))
+    d["iod"] = {"month": "soon", "dmi": 0.7}
+    assert ww.parse(d)["iod"] is None
+    d["iod"] = {"month": "2026-11", "dmi": 99}
+    assert ww.parse(d)["iod"] is None
+
+
+@pytest.mark.parametrize("text", ["มหาสมุทรอินเดียร้อนขึ้นมีผลกับฝนไทยไหม", "IOD ตอนนี้เป็นบวกไหม", "what is the indian ocean dipole now"])
+def test_iod_questions_reach_world(text):
+    assert ww.wants_world(text)
+
+
+def test_card_shows_iod_only_when_it_matters():
+    body = APP[APP.index("function worldCard(r)"):APP.index("function nearbyOffer(){")]
+    assert "io.matters" in body and "WW_IOD[io.phase]" in body
+    for lang in ("zh", "zh-TW", "zh-HK", "ko", "es", "vi"):
+        src = (ROOT / "static" / "i18n" / f"{lang}.js").read_text(encoding="utf-8")
+        pack = json.loads(src[src.index("= {") + 2: src.rindex("}") + 1])
+        for k in ("มหาสมุทรอินเดีย (IOD) {v}", "ฝนไทยมักน้อยลง", "ฝนไทยมักมากขึ้น"):
+            assert k in pack, (lang, k)

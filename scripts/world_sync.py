@@ -11,7 +11,6 @@ scripts/world_sync.py — ตัวดึงข้อมูลโลกราย
     พร้อมแนวโน้ม 12 ฤดูล่าสุด และอันดับความแรงเทียบทุกครั้งตั้งแต่ปี 1950 — คำนวณเองจากตาราง
   · คาดการณ์ของ NOAA (ความแรง · ถึงเมื่อไหร่ · โอกาส · หลังจากนั้น · วันประกาศครั้งหน้า) เก็บเป็นรหัสและตัวเลข
   · ดัชนีราคาอาหารโลก — FAO Food Price Index (ออกเดือนละครั้ง ไฟล์ CSV)
-  · น้ำในเขื่อนใหญ่ของไทย 35 แห่ง — กรมชลประทาน (SWOC open data, รายวัน) เก็บแค่ชื่อเขื่อน ภาค และตัวเลข
   · ค่ามหาสมุทรอินเดีย IOD (Dipole Mode Index รายเดือน) — NOAA CPC ตัวกำหนดฝนไทยคู่กับเอลนีโญ
   · ข่าวโรคระบาด — WHO Disease Outbreak News (API สาธารณะ ออกเมื่อมีเหตุ) เก็บแค่หัวข้อ วันที่ รหัส และลิงก์
 
@@ -46,8 +45,6 @@ TIMEOUT = 30
 ENSO_URL = "https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso_advisory/ensodisc.shtml"
 ONI_URL = "https://www.cpc.ncep.noaa.gov/data/indices/oni.ascii.txt"
 RONI_URL = "https://www.cpc.ncep.noaa.gov/data/indices/RONI.ascii.txt"
-DAM_URL = "https://swoc-api-service.rid.go.th/api/ml/dam-data"
-DAM_PAGE = "https://app.rid.go.th/reservoir/"
 IOD_URL = ("https://www.cpc.ncep.noaa.gov/products/international/ocean_monitoring/indian/IODMI/"
            "mnth.ersstv6.clim19912020.dmi_current.txt")
 FAO_PAGE = "https://www.fao.org/worldfoodsituation/FoodPricesIndex"
@@ -351,88 +348,6 @@ def fetch_outbreaks(get=http_get) -> dict:
 
 # ── รวม + เก็บค่าเดิมเมื่อแหล่งล้ม ─────────────────────────────────────────
 
-# ── น้ำในเขื่อนใหญ่ (กรมชลประทาน) ─────────────────────────────────────────────────
-
-DAM_MIN = 20                 # เขื่อนใหญ่มี 35 แห่ง · น้อยกว่านี้แปลว่าไฟล์ไม่ครบ ไม่ใช้
-DAM_LOW_KEEP = 5             # เก็บเขื่อนที่น้ำน้อยสุดกี่แห่ง
-_NAME = re.compile(r"[^\u0E00-\u0E7FA-Za-z0-9 .\-()]")
-_REGIONS = {"เหนือ": "north", "ตะวันออกเฉียงเหนือ": "northeast", "อีสาน": "northeast", "กลาง": "central",
-            "ตะวันออก": "east", "ตะวันตก": "west", "ใต้": "south",
-            "north": "north", "northeast": "northeast", "central": "central", "east": "east", "west": "west",
-            "south": "south"}
-
-
-def _f(v) -> float | None:
-    try:
-        x = float(str(v).replace(",", ""))
-    except (TypeError, ValueError):
-        return None
-    return x if math.isfinite(x) else None
-
-
-def _region(v) -> str | None:
-    t = str(v or "").strip().lower().replace("ภาค", "").strip()
-    if t in _REGIONS:
-        return _REGIONS[t]
-    for k in ("ตะวันออกเฉียงเหนือ", "ตะวันออก", "ตะวันตก", "เหนือ", "กลาง", "ใต้", "northeast", "north", "east",
-              "west", "central", "south"):
-        if k in t:
-            return _REGIONS[k]
-    return None
-
-
-def parse_dams(text: str) -> dict:
-    """ข้อมูลเขื่อนใหญ่ของกรมชลประทาน → ภาพรวมทั้งประเทศ รายภาค และเขื่อนที่น้ำน้อยสุด · เพี้ยน → ValueError
-    ล้านลูกบาศก์เมตร (ล้าน ลบ.ม.) · % = น้ำในอ่างเทียบความจุ · น้ำใช้การ = น้ำที่ปล่อยใช้ได้จริง (ไม่รวมน้ำก้นอ่าง)"""
-    d = json.loads(text)
-    rows = d
-    for key in ("data", "result", "results", "items"):
-        if isinstance(rows, dict) and isinstance(rows.get(key), list):
-            rows = rows[key]
-    if not isinstance(rows, list):
-        raise ValueError("dams: not a list")
-    dams = []
-    for r in rows:
-        if not isinstance(r, dict):
-            continue
-        name = _NAME.sub("", str(r.get("name") or r.get("dam_name") or "")).strip()[:40]
-        cap, vol = _f(r.get("capacity")), _f(r.get("volume"))
-        pct, use = _f(r.get("percent_storage")), _f(r.get("active_storage"))
-        if not name or cap is None or not 0 < cap <= 20_000:
-            continue
-        if vol is None and pct is not None:
-            vol = cap * pct / 100
-        if vol is None or not 0 <= vol <= cap * 1.5:
-            continue
-        if pct is None or not 0 <= pct <= 150:
-            pct = vol / cap * 100
-        dams.append({"name": name, "region": _region(r.get("region")), "cap": cap, "vol": vol, "pct": pct,
-                     "use": use if use is not None and -cap <= use <= cap * 1.5 else None,
-                     "in": _f(r.get("inflow")), "out": _f(r.get("outflow"))})
-    if len(dams) < DAM_MIN:
-        raise ValueError("dams: too few")
-    cap, vol = sum(x["cap"] for x in dams), sum(x["vol"] for x in dams)
-    uses = [x["use"] for x in dams if x["use"] is not None]
-    ins = [x["in"] for x in dams if x["in"] is not None and 0 <= x["in"] <= 5_000]
-    outs = [x["out"] for x in dams if x["out"] is not None and 0 <= x["out"] <= 5_000]
-    regions = {}
-    for rg in sorted({x["region"] for x in dams if x["region"]}):
-        g = [x for x in dams if x["region"] == rg]
-        regions[rg] = {"dams": len(g), "percent": round(sum(x["vol"] for x in g) / sum(x["cap"] for x in g) * 100, 1)}
-    low = sorted(dams, key=lambda x: x["pct"])[:DAM_LOW_KEEP]
-    return {"dams": len(dams), "capacity_mcm": round(cap), "volume_mcm": round(vol),
-            "percent": round(vol / cap * 100, 1),
-            "usable_mcm": round(sum(uses)) if len(uses) >= DAM_MIN else None,
-            "inflow_mcm": round(sum(ins), 1) if len(ins) >= DAM_MIN else None,
-            "outflow_mcm": round(sum(outs), 1) if len(outs) >= DAM_MIN else None,
-            "regions": regions,
-            "low": [{"name": x["name"], "region": x["region"], "percent": round(x["pct"], 1)} for x in low]}
-
-
-def fetch_dams(get=http_get) -> dict:
-    return {**parse_dams(get(DAM_URL)), "source": DAM_PAGE}
-
-
 # ── มหาสมุทรอินเดีย (IOD) ────────────────────────────────────────────────────────────
 
 def parse_iod(text: str) -> dict:
@@ -458,8 +373,9 @@ def fetch_iod(get=http_get) -> dict:
     return {**parse_iod(get(IOD_URL)), "source": IOD_URL}
 
 
-SOURCES = (("enso", fetch_enso), ("ffpi", fetch_ffpi), ("outbreaks", fetch_outbreaks),
-           ("dams", fetch_dams), ("iod", fetch_iod))
+# น้ำในเขื่อนของกรมชลประทาน (swoc-api-service.rid.go.th) ลองแล้ว 29 ธ.ค. 2569: ไม่ตอบเครื่องนอกไทย (HTTPError จาก GitHub Actions)
+# เหมือนกรมการค้าภายใน จึงไม่ใส่ไว้ที่นี่ · ต้องใช้เครื่องในไทยส่งมาแบบเดียวกับราคาอาหาร
+SOURCES = (("enso", fetch_enso), ("ffpi", fetch_ffpi), ("outbreaks", fetch_outbreaks), ("iod", fetch_iod))
 
 
 def build(prev: dict | None, get=http_get, now: datetime | None = None) -> dict:
@@ -512,7 +428,7 @@ def main(argv=None) -> int:
     print(json.dumps({"errors": d["errors"], "enso": (d.get("enso") or {}).get("status"),
                       "ffpi_month": (d.get("ffpi") or {}).get("month"),
                       "outbreaks": len((d.get("outbreaks") or {}).get("items") or []),
-                      "dams": (d.get("dams") or {}).get("dams"), "iod": (d.get("iod") or {}).get("month")},
+                      "iod": (d.get("iod") or {}).get("month")},
                      ensure_ascii=False))
     return 0
 

@@ -173,13 +173,34 @@ def _outbreaks(x) -> dict | None:
     return {"items": items, "as_of": _day(x.get("fetched_at"))}
 
 
+def _iod(x) -> dict | None:
+    """มหาสมุทรอินเดีย (Dipole Mode Index รายเดือน): เดือนล่าสุด + 6 เดือนย้อนหลัง"""
+    if not isinstance(x, dict) or not _month(x.get("month")):
+        return None
+    v = _num(x.get("dmi"), -5, 5)
+    if v is None:
+        return None
+    ser = x.get("series")
+    ser = [round(a, 2) for a in ser[-6:]] if isinstance(ser, list) and all(_num(a, -5, 5) is not None for a in ser) else []
+    return {"month": x["month"], "dmi": round(v, 2), "series": ser, "as_of": _day(x.get("fetched_at"))}
+
+
+IOD_LIMIT = 0.4             # เกณฑ์ที่ใช้กันทั่วไป (สำนักอุตุฯ ออสเตรเลีย): ≥ +0.4 บวก · ≤ -0.4 ลบ
+
+
+def iod_phase(v) -> str | None:
+    if not isinstance(v, (int, float)) or isinstance(v, bool) or math.isnan(v):
+        return None
+    return "pos" if v >= IOD_LIMIT else "neg" if v <= -IOD_LIMIT else "neutral"
+
+
 def parse(d) -> dict:
     """ไฟล์ latest.json → ข้อมูลที่ตรวจแล้ว · ใช้ไม่ได้เลย → ValueError"""
     if not isinstance(d, dict) or d.get("schema_version") != SCHEMA:
         raise ValueError("world: schema")
     gen = _day(d.get("generated_at"))
     out = {"generated_at": gen, "enso": _enso(d.get("enso")), "ffpi": _ffpi(d.get("ffpi")),
-           "outbreaks": _outbreaks(d.get("outbreaks"))}
+           "outbreaks": _outbreaks(d.get("outbreaks")), "iod": _iod(d.get("iod"))}
     if not gen or (out["enso"] is None and out["ffpi"] is None and out["outbreaks"] is None):
         raise ValueError("world: empty")
     return out
@@ -252,6 +273,7 @@ WORLD_ASK = re.compile(
     r"|ราคาอาหารโลก|อาหารโลก\S{0,8}(?:แพง|ราคา|ขึ้น|ลง)|โลกร้อน\S{0,15}(?:ข้าว|อาหาร|ราคา|ของแพง|แล้ง)"
     r"|(?:ของแพง|ข้าวแพง|ราคาอาหาร|ค่าครองชีพ|ของกินแพง)\S{0,15}(?:ทำไม|เพราะอะไร|เพราะ|สาเหตุ|ปีหน้า|จะขึ้นอีก|อีกไหม|อีกนานไหม)"
     r"|(?:ทำไม|เพราะอะไร)\S{0,10}(?:ของแพง|ข้าวแพง|ของกินแพง|ราคาอาหารขึ้น)"
+    r"|มหาสมุทรอินเดีย\S{0,20}(?:ฝน|ร้อน|เย็น|แล้ง|ผล|ไทย)|ไอโอดี|\bIOD\b|indian\s+ocean\s+dipole"
     r"|\bdroughts?\b|\b(?:world|global|fao)\s+food\s+(?:price|prices|index)\b",
     re.I,
 )
@@ -407,6 +429,28 @@ def _ahead(p: str, season: str, lv: str | None) -> str:
     return ""
 
 
+def iod_matters(today: date) -> bool:
+    """IOD มีผลกับฝนไทยชัดช่วง มิ.ย.–พ.ย. · ธ.ค.–พ.ค. มักอ่อนลงเองและมีผลน้อย"""
+    return 6 <= today.month <= 11
+
+
+_IOD_TH = {"pos": "บวก", "neg": "ลบ", "neutral": "ปกติ"}
+
+
+def _iod_part(i: dict, today: date, enso_phase: str) -> str:
+    ph = iod_phase(i["dmi"])
+    ser = i.get("series") or []
+    s = (f"มหาสมุทรอินเดีย (IOD เดือน {i['month']}): {i['dmi']:+.2f} ({_IOD_TH[ph]}"
+         + (f", 3 เดือนล่าสุด {' → '.join(f'{x:+.2f}' for x in ser[-3:])}" if len(ser) >= 3 else "") + ")")
+    if not iod_matters(today):
+        return s + " · ช่วง ธ.ค.–พ.ค. IOD มักอ่อนลงเองและมีผลกับฝนไทยน้อย ให้ดูเอลนีโญเป็นหลัก"
+    if ph == "pos":
+        return s + " · IOD บวกมักทำให้ฝนไทยน้อยลง" + (" ยิ่งมาพร้อมเอลนีโญยิ่งเสี่ยงแล้ง" if enso_phase == "el" else "")
+    if ph == "neg":
+        return s + " · IOD ลบมักทำให้ฝนไทยมากขึ้น" + (" ยิ่งมาพร้อมลานีญายิ่งเสี่ยงน้ำท่วม" if enso_phase == "la" else "")
+    return s + " · ไม่ได้เพิ่มหรือลดฝนไทย"
+
+
 def chat_card(r: dict, today: date | None = None) -> dict | None:
     """ผลย่อให้การ์ดใต้คำตอบในแชท — มีแต่รหัสที่รู้จักและตัวเลขที่ตรวจแล้ว"""
     if not isinstance(r, dict):
@@ -439,6 +483,9 @@ def chat_card(r: dict, today: date | None = None) -> dict | None:
     f = r.get("ffpi")
     if isinstance(f, dict):
         out["ffpi"] = {k: f.get(k) for k in ("month", "food", "change_pct", "year_change_pct", "cereals", "oils")}
+    i = r.get("iod")
+    if isinstance(i, dict):
+        out["iod"] = {"month": i["month"], "dmi": i["dmi"], "phase": iod_phase(i["dmi"]), "matters": iod_matters(today)}
     return out
 
 
@@ -504,6 +551,10 @@ def llm_note(r: dict, today: date | None = None) -> str:
             if ah:
                 parts.append("ที่ต้องเตรียม: " + ah)
             parts.append("ทำได้เลย: " + " · ".join(_DO[(p, season)]))
+    i = r.get("iod")
+    if isinstance(i, dict):
+        ep = phase(e["status"]) if isinstance(e, dict) and not e["status"].startswith("final_") else "none"
+        parts.append(_iod_part(i, today, ep))
     f = r.get("ffpi")
     if isinstance(f, dict):
         s = f"ดัชนีราคาอาหารโลก FAO เดือน {f['month']} = {f['food']:.1f}"
