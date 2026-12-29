@@ -68,7 +68,7 @@ def test_no_second_logo_row_or_brand_bar():
 
 
 def test_circuit_header_keeps_only_its_title():
-    assert "<header><h1>วงจร</h1></header>" in _read("circuit.html")
+    assert "<header><h1>วงจรระบบ</h1></header>" in _read("circuit.html")
 
 
 def test_food_and_nearby_keep_their_many_languages():

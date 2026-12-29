@@ -36,6 +36,7 @@ body{min-height:100vh;display:flex;flex-direction:column;align-items:center}
 header{width:100%;max-width:720px;padding:16px 16px 0;display:flex;align-items:baseline;justify-content:space-between;gap:12px}
 h1{margin:0;font-size:15px;letter-spacing:.32em;color:var(--tx-hi);font-weight:500}
 header a{color:var(--tx-lo);font-size:12px;text-decoration:none}
+.about{width:100%;max-width:720px;margin:0;padding:4px 16px 2px;font-size:13px;line-height:1.6;color:var(--tx)}
 .stat{width:100%;max-width:720px;padding:4px 16px 0;font-size:12px;color:var(--tx-lo);font-family:var(--f-mono)}
 .stat b{color:var(--gold);font-weight:500}
 #stage{position:relative;width:100%;max-width:720px}
@@ -65,7 +66,8 @@ body.film #cap{display:none}
 <link rel="stylesheet" href="/static/kd-look.css">
 </head>
 <body>
-<header><h1>วงจร</h1></header>
+<header><h1>วงจรระบบ</h1></header>
+<p class="about">ทุกไฟล์ใน repo เรียงเป็นวงแหวนรอบแกนกลาง ทุกเส้นคือการเรียกใช้ที่มีอยู่จริงในโค้ด</p>
 <div class="stat" id="stat">กำลังโหลด…</div>
 <div id="stage"><canvas id="cv" aria-label="ไฟล์ทั้งหมดของระบบเรียงเป็นวงแหวน แตะจุดเพื่อดูว่าไฟล์นั้นต่อกับอะไร"></canvas></div>
 <div class="legend" id="legend" role="group" aria-label="หมวด"></div>
