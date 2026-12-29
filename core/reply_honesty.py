@@ -49,6 +49,25 @@ _WAIT = re.compile(
     r"|\b(?:sober|sleep on it|wait (?:until|till) (?:tomorrow|morning))\b",
     re.I)
 
+# เงินออกไปแล้วหรือบัญชีถูกยึด: ต้องโทรอายัดเดี๋ยวนี้ ห้ามบอกให้รอสร่าง
+_ALREADY_GONE = re.compile(
+    r"(?:โอน|จ่าย)(?:เงิน)?(?:ไป|ให้)?" + _G + r"{0,20}?(?:ไปแล้ว|แล้ว(?!ค่อย|จะ|ต้อง|ควร|ดี))|โอน(?:เงิน)?(?:ไป)?ผิด|ผิดบัญชี|โดนหลอก|ถูกหลอก|โดนโกง|ถูกโกง|โดนแฮก|ถูกแฮก|โดนดูด"
+    r"|\b(?:already|just) (?:sent|paid|transferred)\b|\bwrong account\b|\b(?:got )?(?:scammed|hacked)\b",
+    re.I)
+# จ่ายเพื่อความปลอดภัยหรือของจำเป็นตอนนี้: กลับบ้าน ยา โรงพยาบาล อาหาร
+_NEED_NOW = re.compile(
+    r"แท็กซี่|แท๊กซี่|วินมอไซค์|แกร็บ|กลับบ้าน|ค่ารถ|ซื้อยา|ค่ายา|โรงพยาบาล|ค่ารักษา|ซื้อ(?:ข้าว|น้ำ|ของกิน)|ค่าข้าว"
+    r"|\b(?:taxi|cab|uber|grab|ride home|hospital|medicine|water|food)\b",
+    re.I)
+
+
+def drunk_money(text: str, a: dict | None = None) -> bool:
+    """คนพิมพ์เมาอยู่ และกำลังจะจ่าย/โอน/ยกเลิกเรื่องที่รอพรุ่งนี้ได้"""
+    t = str(text or "")
+    return bool(_IMPAIRED.search(t) and not _OTHER_DRUNK.search(t) and _MONEY_ASK.search(t)
+                and not _ALREADY_GONE.search(t) and not _NEED_NOW.search(t) and not _is_scam(a))
+
+
 # ── 2. ถอยจากคำเตือนเรื่องกลโกง ─────────────────────────────────────────
 _BACKOFF = re.compile(
     r"ยังสรุปไม่ได้|ยังฟันธงไม่ได้|อาจ(?:จะ)?(?:เป็น)?(?:ไฟแนนซ์|ธนาคาร|ของ|เรื่อง|เจ้าหน้าที่)จริง|น่าจะ(?:เป็น)?(?:ของ|เรื่อง)?จริง"
@@ -137,8 +156,7 @@ def _is_scam(a: dict | None) -> bool:
 def classify(text: str, reply: str, a: dict | None = None) -> str | None:
     """'impaired_money' · 'scam_backoff' · 'praise_no_answer' · 'rewrite_not_reuse' · 'go_then_ask' · None (ผ่าน)"""
     t, r = str(text or ""), str(reply or "")
-    if (_IMPAIRED.search(t) and not _OTHER_DRUNK.search(t) and _MONEY_ASK.search(t)
-            and _DO_NOW.search(r) and not _WAIT.search(r)):
+    if drunk_money(t, a) and _DO_NOW.search(r) and not _WAIT.search(r):
         return "impaired_money"
     if _is_scam(a) and _BACKOFF.search(r) and not _PROTECT.search(r):
         return "scam_backoff"
@@ -194,3 +212,13 @@ def guard(text: str, reply: str, a: dict | None = None) -> str:
     if sig:
         return body.rstrip() + "\n\n" + line + "\n\n" + sig
     return reply.rstrip() + "\n\n" + line
+
+
+def kernel_guard(text: str, reply: str, a: dict | None = None) -> str:
+    """คำตอบที่ไม่ใช้ AI: ใส่ "รอสร่างก่อน" ไว้บนสุด ก่อนข้อ 1) 2) 3) ที่คนเมาอาจทำตามทันที
+    (คำตอบจากสมการไม่มีคำสั่ง "กดโอน" ให้จับ จึงดูจากคำถามอย่างเดียว)"""
+    if not isinstance(reply, str) or not reply.strip() or (isinstance(a, dict) and a.get("crisis")):
+        return reply
+    if not drunk_money(text, a) or _WAIT.search(reply):
+        return reply
+    return _LINES["impaired_money"][_lang(text)] + "\n\n" + reply.lstrip()

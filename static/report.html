@@ -375,7 +375,7 @@ a { text-decoration: none; color: inherit; }
   color: rgba(195,203,219,0.55);
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-.share-btns { display: flex; gap: 8px; flex-shrink: 0; }
+.share-btns { display: flex; flex-wrap: wrap; gap: 8px; flex-shrink: 0; }
 .share-btn {
   font-family: var(--f-body); font-size: 12.5px; letter-spacing: .01em;
   padding: 8px 16px; border-radius: 999px; cursor: pointer;
@@ -397,6 +397,11 @@ a { text-decoration: none; color: inherit; }
   border-color: rgba(147,196,164,0.40);
   background: rgba(147,196,164,0.10);
   color: var(--ok);
+}
+.share-btn-red {
+  border-color: rgba(223,138,143,0.40);
+  background: rgba(223,138,143,0.08);
+  color: var(--red);
 }
 .share-btn-blue {
   border-color: rgba(195,203,219,0.22);
@@ -529,6 +534,26 @@ a { text-decoration: none; color: inherit; }
     return 'linear-gradient(90deg,rgba(195,203,219,0.60),rgba(118,174,255,0.95))';
   }
 
+  function reportKey(rid){
+    try{ var v = (JSON.parse(localStorage.getItem('kd-report-keys') || '{}') || {})[rid]; return typeof v === 'string' ? v : ''; }catch(_){ return ''; }
+  }
+  function forgetKey(rid){
+    try{ var o = JSON.parse(localStorage.getItem('kd-report-keys') || '{}') || {}; delete o[rid]; localStorage.setItem('kd-report-keys', JSON.stringify(o)); }catch(_){}
+  }
+  window.doDelete = function(btn){
+    if(!confirm('ลบรายงานนี้ถาวรไหมคะ? คนที่มีลิงก์จะเปิดไม่ได้อีก')) return;
+    btn.disabled = true;
+    fetch('/api/report/' + id, {method:'DELETE', credentials:'same-origin', headers:{'X-Report-Key': reportKey(id)}}).then(function(r){
+      if(!r.ok) throw r.status;
+      forgetKey(id);
+      document.getElementById('report-content').style.display = 'none';
+      document.querySelector('#error-block .err-code').textContent = 'REPORT · DELETED';
+      document.querySelector('#error-block .err-title').textContent = 'ลบรายงานแล้ว';
+      document.querySelector('#error-block .err-body').textContent = 'ไม่มีใครเปิดลิงก์นี้ได้อีก';
+      document.getElementById('error-block').style.display = 'block';
+    }).catch(function(){ btn.disabled = false; btn.textContent = 'ลบไม่สำเร็จ แตะเพื่อลองใหม่'; });
+  };
+
   function n0(v){ v = Math.round(+v); return isFinite(v) ? v : 0; }   // ตัวเลขเท่านั้นที่เข้า HTML ตรงๆ
   function renderReport(d){
     var audit   = d.fate_audit  || {};
@@ -659,6 +684,8 @@ a { text-decoration: none; color: inherit; }
           +'<div class="share-btns">'
             +'<button class="share-btn share-btn-gold" id="copyBtn" data-url="'+esc(shareUrl)+'">คัดลอกลิงก์</button>'
             +'<a href="/" class="share-btn share-btn-blue">เปิดระบบ</a>'
+            // ปุ่มลบขึ้นเฉพาะเครื่องที่สร้างลิงก์ (มีกุญแจลบจากตอนกดแชร์) คนที่ได้ลิงก์ไปไม่เห็น
+            +(reportKey(d.id||id) ? '<button class="share-btn share-btn-red" id="delBtn">ลบรายงานนี้</button>' : '')
           +'</div>'
         +'</div></div>'
       +'</div>'
@@ -690,6 +717,7 @@ a { text-decoration: none; color: inherit; }
 })();
 /* ผูกปุ่มด้วย addEventListener — CSP ไม่อนุญาต handler ที่เขียนในแท็ก HTML แล้ว (กันสคริปต์แปลกปลอม) */
 document.addEventListener('click', function(e){ var b = e.target.closest('#copyBtn'); if(b) doCopy(b.dataset.url); });
+document.addEventListener('click', function(e){ var b = e.target.closest('#delBtn'); if(b) doDelete(b); });
 </script>
 <script src="/static/cinema_sky.js" defer></script>
 <script src="/static/kd_nav.js" defer></script>

@@ -61,6 +61,69 @@ def test_owner_can_delete_and_others_cannot(user, app_module):
     assert user.get(f"/api/report/{rid}").status_code == 404
 
 
+def _other(app_module, ip):
+    return TestClient(app_module.app, base_url="https://testserver", headers={"cf-connecting-ip": ip})
+
+
+def test_guest_who_shared_can_delete_with_the_key_only_they_got(client, app_module):
+    """หน้าความเป็นส่วนตัวบอกว่า "ลบเองได้" แต่เดิมคนที่ไม่ล็อกอินลบไม่ได้เลย"""
+    d = client.post("/run", json={"input": "เรื่องที่ไม่อยากให้ใครอ่านแล้ว"}).json()
+    r = client.post("/api/report/share", json={"token": d["share_token"]})
+    rid, key = r.json()["report_id"], r.json()["delete_key"]
+    assert len(key) >= 32 and r.headers["cache-control"] == "no-store"
+    reader = _other(app_module, "10.251.0.11")
+    assert reader.delete(f"/api/report/{rid}").status_code == 401
+    assert reader.delete(f"/api/report/{rid}", headers={"X-Report-Key": "เดา".encode().hex()}).status_code == 404
+    assert client.get(f"/api/report/{rid}").status_code == 200
+    # กุญแจของรายงานหนึ่งลบอีกรายงานไม่ได้
+    d2 = client.post("/run", json={"input": "อีกเรื่องหนึ่ง"}).json()
+    rid2 = client.post("/api/report/share", json={"token": d2["share_token"]}).json()["report_id"]
+    assert client.delete(f"/api/report/{rid2}", headers={"X-Report-Key": key}).status_code == 404
+    assert client.delete(f"/api/report/{rid}", headers={"X-Report-Key": key}).status_code == 200
+    assert reader.get(f"/api/report/{rid}").status_code == 404 and reader.get(f"/api/report/{rid2}").status_code == 200
+
+
+def test_delete_key_is_stored_as_a_hash_and_never_shown_to_readers(client, app_module):
+    import report_engine
+    d = client.post("/run", json={"input": "ควรย้ายบ้านไหม"}).json()
+    s = client.post("/api/report/share", json={"token": d["share_token"]}).json()
+    body = client.get(f"/api/report/{s['report_id']}").json()
+    assert "delete_hash" not in body and "delete_key" not in body and s["delete_key"] not in str(body)
+    conn = report_engine.get_conn()
+    try:
+        row = tuple(conn.execute("SELECT * FROM decision_reports WHERE id=?", (s["report_id"],)).fetchone())
+    finally:
+        conn.close()
+    assert s["delete_key"] not in str(row)
+
+
+def test_sharing_again_after_delete_makes_a_new_working_link(client, app_module):
+    d = client.post("/run", json={"input": "แชร์ ลบ แล้วแชร์ใหม่"}).json()
+    s = client.post("/api/report/share", json={"token": d["share_token"]}).json()
+    again = client.post("/api/report/share", json={"token": d["share_token"]}).json()
+    assert again["delete_key"] == s["delete_key"]              # กดซ้ำ (หรือเน็ตหลุดตอนได้คำตอบ) ยังได้กุญแจเดิม
+    assert client.delete(f"/api/report/{s['report_id']}", headers={"X-Report-Key": s["delete_key"]}).status_code == 200
+    new = client.post("/api/report/share", json={"token": d["share_token"]}).json()
+    assert new["report_id"] != s["report_id"] and client.get(f"/api/report/{new['report_id']}").status_code == 200
+
+
+def test_old_guest_report_without_a_key_cannot_be_deleted_by_anyone_with_the_link(client, app_module):
+    import report_engine
+    rid = report_engine.create_report("anonymous", "ของเก่า", {"ai_response": "x"})
+    assert client.delete(f"/api/report/{rid}", headers={"X-Report-Key": "x"}).status_code == 404
+    assert not report_engine.delete_report(rid, "anonymous") and not report_engine.delete_report(rid, "", "")
+
+
+def test_delete_button_exists_where_the_privacy_page_says(app_module):
+    from pathlib import Path
+    static = Path(__file__).resolve().parent.parent / "static"
+    app_js, report = (static / "app.js").read_text(encoding="utf-8"), (static / "report.html").read_text(encoding="utf-8")
+    assert 'data-act="report-del"' in app_js and "'X-Report-Key': ReportKeys.get(id)" in app_js
+    assert 'id="delBtn"' in report and "reportKey(d.id||id) ?" in report        # คนที่แค่ได้ลิงก์ไปไม่เห็นปุ่ม
+    assert "kd-report-keys" in app_js and "kd-report-keys" in report
+    assert "ไม่ต้องล็อกอิน" in (static / "privacy.html").read_text(encoding="utf-8")
+
+
 def test_reports_expire(client, app_module):
     import report_engine
     d = client.post("/run", json={"input": "รายงานหมดอายุ"}).json()

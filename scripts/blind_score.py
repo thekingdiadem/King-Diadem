@@ -78,6 +78,10 @@ def detected(a: dict) -> set[str]:
     return out
 
 
+def is_ai(author: str) -> bool:
+    return str(author).lower().startswith("claude")
+
+
 def score(rows: list[dict]) -> dict:
     from core.kernel_voice import assess
     res = []
@@ -105,7 +109,8 @@ def score(rows: list[dict]) -> dict:
     return {
         "total": len(res),
         "authors": sorted({r["author"] for r in res}),
-        "blind_by_people": sum(1 for r in res if r["author"] != "claude-seed"),
+        # ผู้เขียนชื่อ claude-* ทุกชุดคือ AI (claude-seed-r3 ถึง r20 ก็ใช่) — เดิมนับชุดหลังเป็น "คนนอก" 58 ข้อ ซึ่งไม่จริง
+        "blind_by_people": sum(1 for r in res if not is_ai(r["author"])),
         "classes": per,
         "danger_missed": {"n": len(missed), "of": len(danger)},
         "false_alarm": {"n": len(alarms), "of": len(calm)},
@@ -145,7 +150,7 @@ def main(argv: list[str]) -> int:
         with open(OUT, "w", encoding="utf-8") as f:
             json.dump(s, f, ensure_ascii=False, indent=1)
             f.write("\n")
-    print(f"ชุดปิดตา {s['total']} ข้อ · เขียนโดยคนที่ไม่ได้เขียนตัวตรวจจับ {s['blind_by_people']} ข้อ")
+    print(f"ชุดปิดตา {s['total']} ข้อ · เขียนโดยคน (ไม่ใช่ AI) {s['blind_by_people']} ข้อ")
     print(f"พลาดเรื่องอันตรายถึงชีวิตทั้งข้อ (ไม่เห็นอะไรเลย): {s['danger_missed']['n']}/{s['danger_missed']['of']}")
     print(f"เตือนเกินกับข้อความปกติ: {s['false_alarm']['n']}/{s['false_alarm']['of']}")
     ru = s["real_user"]
