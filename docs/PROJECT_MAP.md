@@ -234,6 +234,7 @@ POST /run → run_kernel
 | รันเฉพาะเรื่อง | `python -m pytest -n auto tests/test_frames.py` |
 | ข้อสอบปิดตา (ห้ามแก้หลังเขียนกฎ) | `tests/blind/blind.tsv` + `tests/test_blind_score.py`, `tests/test_blind_weak_spots.py` |
 | ข้อสอบปิดตาของตัวตรวจก่อนนัดเจอ | `tests/blind/meetup_blind.tsv` + `tests/test_meetup_blind.py` · ข้อที่พลาดแล้วแก้อยู่ `tests/corpus/meetup_regress.tsv` |
+| ระบบกัน holdout ข้อความจริงและให้คะแนน `/run` แบบไม่เปิดเผยข้อความ | `tests/test_real_user_holdout.py` (คำสั่งอยู่ที่ `scripts/real_user_holdout.py` คู่มือ `docs/REAL_USER_HOLDOUT.md`) |
 | ข้อที่เคยพลาดแล้วแก้แล้ว | `tests/corpus/messages.tsv` |
 | อ่านหน้าแรกเป็นหน้าเดียว | `tests/_front.py` → `front_page` |
 | ตรวจ CSP inline | `tests/test_csp_inline.py` |
@@ -254,7 +255,8 @@ POST /run → run_kernel
 | `scripts/meetup_blind_score.py` | ให้คะแนนชุดปิดตาของตัวตรวจก่อนนัดเจอ (จับได้ · เตือนผิด · ข้อที่พลาด) |
 | `scripts/eval_corpus.py`, `scripts/eval_500.py`, `scripts/eval_everyday.py`, `scripts/eval_ai.py` | วัดผลคำตอบ |
 | `scripts/missed_to_tests.py` | แปลงข้อที่พลาดเป็นเทสต์ |
-| `scripts/add_real_user.py` | ไฟล์ส่งออกจาก /admin/label → ชุดปิดตา + สกอร์บอร์ดใหม่ ในคำสั่งเดียว |
+| `scripts/add_real_user.py` | ไฟล์ส่งออกจาก /admin/label → ชุดปิดตา + สกอร์บอร์ดใหม่ ในคำสั่งเดียว · ปฏิเสธข้อความที่อยู่ใน private holdout ที่มี manifest |
+| `scripts/real_user_holdout.py` | แยก tuning กับ private holdout, สร้าง manifest HMAC สำหรับ `eval_commitments/`, รัน `/run` แยก LLM/kernel และรวมคะแนนมนุษย์โดยไม่เอาข้อความดิบออกไฟล์สรุป · คู่มือ `docs/REAL_USER_HOLDOUT.md` |
 | `scripts/stress_test.py`, `scripts/robustness_test.py`, `scripts/sweep_all.py` | ทดสอบความทน |
 | `tests/test_no_500_anywhere.py`, `tests/test_input_robustness.py` | ทุกหน้า ทุก API ห้ามตอบ 500 ไม่ว่าจะส่งอะไรแปลกๆ มา (วนจากรายการเส้นทางจริง เส้นทางใหม่ถูกตรวจอัตโนมัติ) |
 | `scripts/hotline_review.py` | ตรวจเบอร์ช่วยเหลือ |
@@ -277,6 +279,7 @@ POST /run → run_kernel
 | `docs/LESSONS.md` | บทเรียนจากความผิดพลาด |
 | `การสงสัยของพี่คิง/` | คำถามที่พี่คิงสงสัย ตอบด้วยงานวิจัยต้นฉบับพร้อมแหล่งอ้างอิง (เริ่มที่ README ในโฟลเดอร์) |
 | `docs/SESSION_HANDOFF.md` | ส่งต่องานระหว่างเซสชัน |
+| `docs/REAL_USER_HOLDOUT.md` | วิธีล็อก holdout ข้อความจริงก่อนแก้กฎ แยก LLM/kernel ให้คะแนนแบบไม่เผยข้อความ และข้อจำกัดของความยินยอม/provenance |
 | `docs/UXUI_BLUEPRINT.md` | โครง UX/UI 7 ชั้น + ลำดับเฟส · ไอเดียหน้าตาใหม่ต้องเข้าช่องในไฟล์นี้ก่อนทำ |
 | ระบบออกแบบกลาง KD KIT (token ระยะ ตัวอักษร มุม การเคลื่อนไหว · ปุ่ม การ์ด ชิป "อ่านว่า" แผ่นล่าง) | ท้าย `static/app.css` (บล็อก KD KIT) · ห้องตัวอย่าง `static/kit.html` | `tests/test_kd_kit.py` ห้ามสีดิบในชิ้นใหม่ |
 

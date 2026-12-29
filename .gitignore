@@ -8,6 +8,10 @@ __pycache__/
 # ไฟล์ส่วนตัวที่ไม่ขึ้น repo สาธารณะ (เช่นรูปโปรไฟล์ผู้สร้าง — ส่งผ่าน KD_PROFILE_IMAGE)
 private/
 
+# holdout จากผู้ใช้จริง คีย์ผูกข้อมูล และคำตอบดิบ — เก็บในเครื่องเท่านั้น ห้าม commit
+/private_holdout/
+/eval_runs/
+
 # กุญแจและรหัสลับ — ห้ามขึ้น repo เด็ดขาด (ตั้งใน Render → Environment แทน)
 .env
 .env.*
