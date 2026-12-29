@@ -1,9 +1,7 @@
 {
  "schema_version": 1,
- "generated_at": "2026-12-29T13:58:21+07:00",
- "errors": [
-  "dams"
- ],
+ "generated_at": "2026-12-29T14:25:09+07:00",
+ "errors": [],
  "enso": {
   "status": "el_nino_advisory",
   "issued": "2026-12-10",
@@ -67,7 +65,7 @@
    "next_issue": "2027-01-14"
   },
   "source": "https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso_advisory/ensodisc.shtml",
-  "fetched_at": "2026-12-29T13:58:21+07:00"
+  "fetched_at": "2026-12-29T14:25:09+07:00"
  },
  "ffpi": {
   "month": "2026-11",
@@ -82,7 +80,7 @@
   "year_ago_month": "2025-11",
   "year_ago_food": 125.2,
   "source": "https://www.fao.org/worldfoodsituation/FoodPricesIndex",
-  "fetched_at": "2026-12-29T13:58:21+07:00"
+  "fetched_at": "2026-12-29T14:25:09+07:00"
  },
  "outbreaks": {
   "items": [
@@ -148,9 +146,8 @@
    }
   ],
   "source": "https://www.who.int/emergencies/disease-outbreak-news",
-  "fetched_at": "2026-12-29T13:58:21+07:00"
+  "fetched_at": "2026-12-29T14:25:09+07:00"
  },
- "dams": null,
  "iod": {
   "month": "2026-11",
   "dmi": 0.77,
@@ -163,6 +160,35 @@
    0.77
   ],
   "source": "https://www.cpc.ncep.noaa.gov/products/international/ocean_monitoring/indian/IODMI/mnth.ersstv6.clim19912020.dmi_current.txt",
-  "fetched_at": "2026-12-29T13:58:21+07:00"
+  "fetched_at": "2026-12-29T14:25:09+07:00"
+ },
+ "forecasts": {
+  "entries": [
+   {
+    "id": "noaa-2026-12-10",
+    "kind": "noaa",
+    "made": "2026-12-10",
+    "target": "JFM 2027",
+    "sign": 1,
+    "lo": "strong",
+    "hi": "very_strong",
+    "result": null,
+    "actual": null
+   },
+   {
+    "id": "trend-SON-2026",
+    "kind": "trend",
+    "made": "2026-12-29",
+    "said": "peaking",
+    "base": 2.15,
+    "sign": 1,
+    "target": "OND 2026",
+    "result": null,
+    "actual": null
+   }
+  ],
+  "resolved": 0,
+  "hits": 0,
+  "pending": 2
  }
 }
