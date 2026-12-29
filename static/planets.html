@@ -35,7 +35,12 @@ body.kdn-on .top .brand,body.kdn-embed .top .brand{visibility:hidden}
   transition:opacity .45s ease,transform .45s ease}
 .panel.out{opacity:0;transform:translateY(calc(-50% + 14px))}
 .kicker{font:500 13px/1.3 var(--f);letter-spacing:.02em;color:var(--gold);opacity:.92}
-h1{margin:.45em 0 0;padding:.08em 0 .22em;font:700 clamp(40px,6vw,76px)/1.18 var(--f);letter-spacing:-.01em;
+/* หน้านี้คือหน้าอะไร — ชื่อดวงข้างล่างเปลี่ยนตามที่เลื่อน จึงเป็นหัวข้อรอง (h2) */
+.what{position:fixed;z-index:2;top:calc(64px + env(safe-area-inset-top));left:18px;right:18px;max-width:420px;pointer-events:none;text-shadow:0 1px 8px #030409}
+.what h1{margin:0;font:600 16px/1.5 var(--f);color:var(--ink)}
+.what p{margin:0;font-size:13px;line-height:1.55;color:var(--ink-2)}
+@media (min-width:761px){.what{top:calc(9px + env(safe-area-inset-top));left:172px;right:120px;max-width:none}}   /* จอกว้าง: ข้างปุ่มเมนู ไม่ทับแผงข้อมูล */
+h2{margin:.45em 0 0;padding:.08em 0 .22em;font:700 clamp(40px,6vw,76px)/1.18 var(--f);letter-spacing:-.01em;
   background:linear-gradient(180deg,#fff7e4 0%,#e8c27a 55%,#9a6a2c 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
   filter:drop-shadow(0 6px 30px rgba(232,194,122,.18))}
 .en{font:500 clamp(15px,1.6vw,19px)/1.2 var(--d);letter-spacing:.3em;color:var(--ink-2);text-transform:uppercase}
@@ -58,11 +63,15 @@ dd{margin:0;color:var(--ink)}
   .panel{left:18px;right:18px;width:auto;top:auto;bottom:calc(84px + env(safe-area-inset-bottom));transform:none;
     background:linear-gradient(180deg,rgba(3,4,9,0) 0%,rgba(3,4,9,.86) 22%);padding-top:40px}
   .panel.out{transform:translateY(14px)}
-  h1{font-size:44px}
+  h2{font-size:44px}
   dl{display:none}
   .note{display:none}
   .credit{display:none}
 }
+/* จอเตี้ย: ที่ไม่พอ ให้ชื่อดวงก่อน (โปรแกรมอ่านจอยังได้ยิน) */
+@media (max-height:640px){.what{width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
+/* ฝังในแท็บจักรวาล: แถบของแอปบอกชื่อหน้าอยู่แล้ว */
+body.kdn-embed .what{width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media (prefers-reduced-motion:reduce){.panel{transition:none}}
 </style>
 <link rel="stylesheet" href="/static/kd-look.css">
@@ -73,9 +82,13 @@ dd{margin:0;color:var(--ink)}
   <a class="brand" href="/">KING DIADEM</a>
   <span class="count" id="count">01 / 12</span>
 </div>
+<header class="what">
+  <h1>ระบบสุริยะ</h1>
+  <p>ดวงอาทิตย์ ดาวเคราะห์ 8 ดวง พลูโต และซีรีส บนฟ้าจริงจากดาวเทียม Gaia</p>
+</header>
 <section class="panel" id="panel" aria-live="polite">
   <div class="kicker" id="kicker">THE SOLAR SYSTEM</div>
-  <h1 id="name">ดวงอาทิตย์</h1>
+  <h2 id="name">ดวงอาทิตย์</h2>
   <div class="en" id="en">The Sun</div>
   <p class="tag" id="tag"></p>
   <div class="chips" id="chips"></div>

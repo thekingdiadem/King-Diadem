@@ -48,6 +48,8 @@ body.kdn-on #sky-home,body.kdn-embed #sky-home{display:none}
   padding:14px;border-radius:22px;background:var(--panel);border:1px solid var(--line);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
   box-shadow:0 20px 60px -20px rgba(0,0,0,.8)}
 .hide{display:none!important}
+.sheet h1{margin:2px 6px 2px;font:600 17px/1.5 var(--f);color:var(--ink)}
+.sheet .about{margin:0 6px 14px;font-size:13px;line-height:1.55;color:var(--ink-2)}
 .sheet h2{margin:10px 6px 8px;font:600 12px var(--f);letter-spacing:.08em;color:var(--ink-3)}
 .sheet h2:first-child{margin-top:2px}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
@@ -116,6 +118,8 @@ html.sky-red{--ink:#ff8a7a;--ink-2:rgba(255,120,100,.8);--ink-3:rgba(255,120,100
 </div>
 
 <div id="sky-sheet" class="sheet hide" role="dialog" aria-label="ชั้นข้อมูลและเครื่องมือ">
+  <h1>ท้องฟ้าคืนนี้</h1>
+  <p class="about">ดาว ดาวเคราะห์ ดวงจันทร์ และกลุ่มดาว ตามตำแหน่งจริงบนฟ้า ณ ตอนนี้ ชี้มือถือขึ้นฟ้าเพื่อหาดาว</p>
   <h2>บนฟ้า</h2>
   <div class="grid">
     <button class="tile" type="button" data-layer="lines"><svg class="ic" viewBox="0 0 24 24"><circle cx="5" cy="18" r="1.6"/><circle cx="12" cy="5" r="1.6"/><circle cx="19" cy="16" r="1.6"/><path d="M6.2 16.8L11 6.4M13.2 6.3l4.8 8.4M6.6 17.8l10.8-1.6"/></svg>กลุ่มดาว</button>
