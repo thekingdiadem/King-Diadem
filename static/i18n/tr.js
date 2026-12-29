@@ -248,5 +248,9 @@
 "วางแชทกับคนที่จะนัดเจอ หรือคนที่ขอให้โอนเงินหรือลงทุน": "Buluşmayı planladığınız veya sizden para göndermenizi ya da yatırım yapmanızı isteyen kişiyle olan konuşmayı yapıştırın",
 "ไม่ส่งให้ AI และไม่เก็บข้อความ · ถ้ากำลังมีอันตรายตอนนี้ โทร 191": "Yapay zekâya gönderilmez, saklanmaz · Şu anda tehlikedeyseniz 191'i arayın",
 "ตรวจแชทนี้": "Bu konuşmayı kontrol et",
-"อันตรายตอนนี้": "Şu anda tehlike"
+"อันตรายตอนนี้": "Şu anda tehlike",
+"ระบบช่วยตัดสินใจที่ทุกคำตอบต้องเหลือทางเลือก": "Her yanıtın bir çıkış yolu bıraktığı karar sistemi",
+"ระบบตัดสินใจที่ตรวจสอบได้ ทำงานด้วยสมการ ไม่ใช่การเดา": "Tahmin yerine denklemlerle çalışan, doğrulanabilir bir karar çekirdeği",
+"DriftZero ตรวจแผนก่อนลงมือ": "DriftZero planı harekete geçmeden önce kontrol eder",
+"LYLA ฟังและตอบด้วยใจ": "LYLA dinler ve özenle, Türkçe yanıt verir"
 };

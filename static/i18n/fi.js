@@ -248,5 +248,9 @@
 "วางแชทกับคนที่จะนัดเจอ หรือคนที่ขอให้โอนเงินหรือลงทุน": "Liitä tähän keskustelu henkilön kanssa, jonka aiot tavata tai joka pyytää sinua siirtämään rahaa tai sijoittamaan",
 "ไม่ส่งให้ AI และไม่เก็บข้อความ · ถ้ากำลังมีอันตรายตอนนี้ โทร 191": "Ei lähetetä tekoälylle eikä tallenneta · Jos olet vaarassa juuri nyt, soita 191",
 "ตรวจแชทนี้": "Tarkista tämä keskustelu",
-"อันตรายตอนนี้": "Vaara nyt"
+"อันตรายตอนนี้": "Vaara nyt",
+"ระบบช่วยตัดสินใจที่ทุกคำตอบต้องเหลือทางเลือก": "Päätösjärjestelmä, jonka jokainen vastaus jättää ulospääsyn",
+"ระบบตัดสินใจที่ตรวจสอบได้ ทำงานด้วยสมการ ไม่ใช่การเดา": "Tarkistettava päätösydin, joka toimii yhtälöllä eikä arvailulla",
+"DriftZero ตรวจแผนก่อนลงมือ": "DriftZero tarkistaa suunnitelman ennen toimintaa",
+"LYLA ฟังและตอบด้วยใจ": "LYLA kuuntelee ja vastaa huolellisesti suomeksi"
 };

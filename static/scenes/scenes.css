@@ -145,3 +145,13 @@ html:not([data-ink]) .u-town{display:block;position:absolute;left:0;right:0;bott
 /* หน้าระบบเหลือภาพเดียว (พี่คิง 27 ธ.ค.: "ได้เหลือภาพเดียวพอ")
    โหมดมืดมีฉากฟ้ารุ่งพร้อมตรามงกุฎอยู่แล้ว จึงซ่อนโปสเตอร์ · โหมดสว่างไม่มีฉาก โปสเตอร์จึงเป็นภาพเดียวของหน้า */
 html:not([data-ink]) #view-system .sys-poster{display:none}
+/* หน้าระบบ: หัวเรื่องกับข้อความว่า KING DIADEM คืออะไร (พี่คิง 29 ธ.ค.) — เดิมหัวเรื่องของหน้าแรกมีแค่ Σ และซ่อนอยู่
+   ชื่อเห็นในฉากด้านบนแล้ว จึงซ่อนจากตาแต่โปรแกรมอ่านหน้าจอยังอ่าน · กลางคืนเริ่มใต้แนวเมือง ไม่ทับแสงส้ม */
+.sys-hero h1{display:block;font:600 clamp(20px,5.4vw,27px)/1.5 var(--f-sans);letter-spacing:0;margin:6px auto 10px;max-width:22em;text-align:center;text-wrap:balance;background:none;color:var(--ink);filter:none}
+html:not([data-ink]) .sys-hero h1{margin-top:58px}
+.sys-hero .sys-name{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.sys-hero p.sys-about{font-size:15px;line-height:1.7;color:var(--ink-2);max-width:34em;margin:0 auto 4px;text-align:center;text-wrap:balance}
+html:lang(th) .sys-hero h1{text-wrap:wrap}   /* แบ่งครึ่งเท่ากันแล้วไปตัดกลางคำว่า "คำตอบ" */
+.sys-hero{text-align:center}
+.sys-hero #sys-live{margin-top:14px}
+.sys-hero p.mono{max-width:none}

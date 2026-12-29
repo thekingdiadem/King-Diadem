@@ -248,5 +248,9 @@
 "วางแชทกับคนที่จะนัดเจอ หรือคนที่ขอให้โอนเงินหรือลงทุน": "Lim inn samtalen med noen du planlegger å møte eller som ber deg overføre penger eller investere",
 "ไม่ส่งให้ AI และไม่เก็บข้อความ · ถ้ากำลังมีอันตรายตอนนี้ โทร 191": "Sendes ikke til AI og lagres ikke · Hvis du er i fare nå, ring 191",
 "ตรวจแชทนี้": "Sjekk denne samtalen",
-"อันตรายตอนนี้": "Fare nå"
+"อันตรายตอนนี้": "Fare nå",
+"ระบบช่วยตัดสินใจที่ทุกคำตอบต้องเหลือทางเลือก": "Et beslutningssystem der hvert svar etterlater en utvei",
+"ระบบตัดสินใจที่ตรวจสอบได้ ทำงานด้วยสมการ ไม่ใช่การเดา": "En etterprøvbar beslutningskjerne som arbeider med en ligning, ikke gjetting",
+"DriftZero ตรวจแผนก่อนลงมือ": "DriftZero kontrollerer planen før handling",
+"LYLA ฟังและตอบด้วยใจ": "LYLA lytter og svarer omtenksomt på norsk"
 };

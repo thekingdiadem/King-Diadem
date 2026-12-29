@@ -955,5 +955,9 @@
 "อันตรายตอนนี้ โทร {n}": "¿En peligro ahora? Llama al {n}",
 "ตำรวจ ช่วยประสานรถพยาบาล": "Policía, puede ayudar a pedir una ambulancia",
 "ศูนย์ช่วยเหลือสังคม 24 ชม.": "Ayuda social, 24 horas (Tailandia)",
-"สะมาริตันส์ รับฟังใจ 12:00–22:00 น.": "Samaritans de Tailandia, 12:00–22:00 (hora tailandesa)"
+"สะมาริตันส์ รับฟังใจ 12:00–22:00 น.": "Samaritans de Tailandia, 12:00–22:00 (hora tailandesa)",
+"ระบบช่วยตัดสินใจที่ทุกคำตอบต้องเหลือทางเลือก": "Un sistema de decisión donde cada respuesta deja un camino",
+"ระบบตัดสินใจที่ตรวจสอบได้ ทำงานด้วยสมการ ไม่ใช่การเดา": "Un núcleo de decisión verificable que funciona con ecuaciones, no con suposiciones",
+"DriftZero ตรวจแผนก่อนลงมือ": "DriftZero revisa el plan antes de actuar",
+"LYLA ฟังและตอบด้วยใจ": "LYLA escucha y responde con cuidado"
 };

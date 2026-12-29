@@ -248,5 +248,9 @@
 "วางแชทกับคนที่จะนัดเจอ หรือคนที่ขอให้โอนเงินหรือลงทุน": "Illeszd be ide a beszélgetést valakivel, akivel találkozni készülsz, vagy aki pénzátutalást vagy befektetést kér tőled",
 "ไม่ส่งให้ AI และไม่เก็บข้อความ · ถ้ากำลังมีอันตรายตอนนี้ โทร 191": "Nem kerül az AI-hoz, nem tároljuk · Ha most veszélyben vagy, hívd a 191-et",
 "ตรวจแชทนี้": "Beszélgetés ellenőrzése",
-"อันตรายตอนนี้": "Veszély most"
+"อันตรายตอนนี้": "Veszély most",
+"ระบบช่วยตัดสินใจที่ทุกคำตอบต้องเหลือทางเลือก": "Döntési rendszer, amelyben minden válasz kiutat hagy",
+"ระบบตัดสินใจที่ตรวจสอบได้ ทำงานด้วยสมการ ไม่ใช่การเดา": "Ellenőrizhető döntési mag, amely egyenlettel dolgozik, nem találgatással",
+"DriftZero ตรวจแผนก่อนลงมือ": "A DriftZero cselekvés előtt ellenőrzi a tervet",
+"LYLA ฟังและตอบด้วยใจ": "LYLA meghallgat és figyelmesen válaszol magyarul"
 };
