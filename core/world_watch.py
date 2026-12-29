@@ -76,7 +76,7 @@ def _enso(x) -> dict | None:
         if isinstance(y, int) and not isinstance(y, bool) and 1950 <= y <= 2100 and a is not None:
             oni = {"season": o["season"], "year": y, "anom": round(a, 2)}
     return {"status": x["status"], "issued": _day(x.get("issued")), "oni": oni, "roni": _roni(x.get("roni")),
-            "outlook": _outlook(x.get("outlook")), "as_of": _day(x.get("fetched_at"))}
+            "outlook": _outlook(x.get("outlook"), x["status"]), "as_of": _day(x.get("fetched_at"))}
 
 
 def _year(v) -> int | None:
@@ -113,7 +113,7 @@ def _roni(o) -> dict | None:
 _SEASON_TXT = re.compile(r"(" + "|".join(SEASONS) + r") (19|20)\d\d")
 
 
-def _outlook(o) -> dict | None:
+def _outlook(o, status=None) -> dict | None:
     """คาดการณ์ NOAA: รับเฉพาะรหัสที่รู้จักและตัวเลข"""
     if not isinstance(o, dict):
         return None
@@ -128,6 +128,9 @@ def _outlook(o) -> dict | None:
            "next_issue": _day(o.get("next_issue"))}
     if out["strength_lo"] is None:
         out["strength_hi"] = None
+    own = {"el": "el_nino", "la": "la_nina"}.get(phase(status))
+    if out["then"] is not None and out["then"] == own:                # "เอลนีโญจะเปลี่ยนเป็นเอลนีโญ" อ่านผิด ไม่ส่งต่อ
+        out["then"] = out["then_when"] = None
     return out if any(v is not None for v in out.values()) else None
 
 

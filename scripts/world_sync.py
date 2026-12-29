@@ -215,11 +215,11 @@ def parse_enso_outlook(page: str) -> dict | None:
         out["chance"] = int(c.group(1))
     after = re.search(r"\b(?:before|followed by|then|with a transition)\b(.{0,160})", syn, re.I)
     if after:
-        a = after.group(1)
-        out["then"] = ("la_nina" if re.search(r"La\s+Ni[ñn]a", a) else
-                       "el_nino" if re.search(r"El\s+Ni[ñn]o", a) else
-                       "neutral" if re.search(r"ENSO-?\s*neutral", a, re.I) else
-                       "weaken" if re.search(r"weaken", a, re.I) else None)
+        a = re.split(r"(?<=[a-z0-9)])\.(?:\s|$)", after.group(1))[0]   # เฉพาะประโยคนี้ ไม่ล้นไปย่อหน้าถัดไป
+        hits = [(m.start(), code) for code, pat in (("la_nina", r"La\s+Ni[ñn]a"), ("el_nino", r"El\s+Ni[ñn]o"),
+                                                    ("neutral", r"ENSO-?\s*neutral"), ("weaken", r"weaken"))
+                for m in [re.search(pat, a, re.I)] if m]
+        out["then"] = min(hits)[1] if hits else None                    # คำที่มาก่อนคือสิ่งที่จะเกิดต่อ
         w = re.search(r"Northern Hemisphere\s+(spring|summer|autumn|fall|winter)", a, re.I)
         if w:
             out["then_when"] = {"fall": "autumn"}.get(w.group(1).lower(), w.group(1).lower())
