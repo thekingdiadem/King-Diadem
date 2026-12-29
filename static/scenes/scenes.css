@@ -176,3 +176,8 @@ html:not([data-ink]) #view-system .sys-orbit-back{animation:orbit-back 8s ease-i
 html:not([data-ink]) #view-system .sys-orbit-front{animation:orbit-front 8s ease-in-out infinite alternate;will-change:transform}
 html.kd-calm .sys-orbit,html.kd-lite .sys-orbit{animation:none!important}
 @media (prefers-reduced-motion:reduce){ html:not([data-ink]) #view-system .sys-orbit{animation:none} }
+/* พื้นหลังหลังตรา: กว้างเต็มจอ จางลงที่ขอบล่างกลืนกับหน้า */
+.sys-sky{display:none}
+html:not([data-ink]) #view-system .sys-sky{display:block;position:absolute;left:50%;top:-160px;width:100vw;height:500px;transform:translateX(-50%);pointer-events:none;z-index:0;
+  -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 18%,#000 62%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 18%,#000 62%,transparent 100%)}
+@media (min-width:380px){ html:not([data-ink]) #view-system .sys-sky{top:-142px} }
