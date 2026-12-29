@@ -155,3 +155,17 @@ html:lang(th) .sys-hero h1{text-wrap:wrap}   /* แบ่งครึ่งเ�
 .sys-hero{text-align:center}
 .sys-hero #sys-live{margin-top:14px}
 .sys-hero p.mono{max-width:none}
+/* หน้าระบบโหมดมืด: วงจรระบบจริงแทนฉากฟ้ารุ่ง (พี่คิง 29 ธ.ค.: ฉากฟ้ารุ่ง "ทำให้ความไฮเทคหายวั๊บ")
+   ทุกจุดคือไฟล์จริง ทุกเส้นคือการเรียกใช้จริง วาดโดย sysOrbit() ใน app.js · ตรามงกุฎอยู่ตรงกลางวง
+   ฉากฟ้ารุ่งยังอยู่ครบทุกไฟล์ ถ้าอยากเอากลับ ลบบรรทัด .sc-clip{display:none} กับ .sys-orbit ข้างล่างนี้ */
+.sys-orbit{display:none}
+html:not([data-ink]) #view-system .sc-anchor>.sc-clip{display:none}
+html:not([data-ink]) #view-system .sys-orbit{display:block;position:absolute;left:50%;top:-64px;width:min(100vw,560px);height:300px;transform:translateX(-50%);pointer-events:none}
+@media (min-width:380px){ html:not([data-ink]) #view-system .sys-orbit{top:-46px} }
+html:not([data-ink]) #view-system .sys-orbit-back{z-index:0}
+html:not([data-ink]) #view-system .crest-186{z-index:1}
+html:not([data-ink]) #view-system .sys-orbit-front{z-index:2}
+html:not([data-ink]) #view-system .sys-word{display:block;position:relative;z-index:3}
+html:not([data-ink]) #view-system .sys-word{margin:-14px 0 6px}
+html:not([data-ink]) #view-system .sc-anchor~.sys-hero{padding-top:6px}
+html:not([data-ink]) #view-system .sc-anchor~.sys-hero h1{margin-top:14px}

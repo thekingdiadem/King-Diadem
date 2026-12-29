@@ -3892,8 +3892,56 @@ var PIPE = [
 var catOn = {};
 CATS.forEach(function(c){ catOn[c[0]] = true; });
 function catColor(c){ return 'var(--c-' + c + ')'; }
+/* หัวหน้าระบบ (พี่คิง 29 ธ.ค.: ฉากฟ้ารุ่งทำให้ "ความไฮเทคหายวั๊บ") — หน้าที่พูดถึงระบบ ให้เห็นระบบจริง
+   ทุกจุดคือไฟล์หนึ่งไฟล์ใน repo ทุกเส้นคือการเรียกใช้ที่มีอยู่จริง (ชุดเดียวกับหน้า /circuit จาก /api/system_map)
+   วงในสุดทองคือโมดูลที่รันจริง ถัดออกไปคือหน้าเว็บ เทสต์ แล้วเอกสาร · วาดครั้งเดียวเมื่อข้อมูลมา ไม่วนทุกเฟรม เครื่องไม่แลค
+   วงเอียงเป็นวงรี จุดครึ่งหลังวาดหลังตรา ครึ่งหน้าวาดทับหน้าตรา จึงเห็นตราลอยอยู่กลางวงจรแบบมีมิติ */
+var ORBIT_RING = { boot: [.56, .56], request: [.63, .63], web: [.70, .80], tests: [.84, .90], pkg: [.93, .93], config: [.93, .97], docs: [.95, .99], site: [.97, .97] };
+var ORBIT_COL = { boot: '240,194,122', request: '255,227,168', web: '143,184,255', tests: '169,155,230', pkg: '199,207,230', config: '125,139,176', docs: '111,127,168', site: '111,159,208' };
+function sysOrbit(){
+  var back = $('#view-system .sys-orbit-back'), front = $('#view-system .sys-orbit-front');
+  if(!back || !front || !MAP || !MAP.files || !MAP.files.length) return;
+  if(!back.offsetWidth) return;                    // ซ่อนอยู่ (ธีมสว่าง หรือหน้าอื่นเปิดอยู่) ยังไม่ต้องวาด
+  var W = back.offsetWidth, H = back.offsetHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
+  var cx = W / 2, cy = H / 2, R = Math.min(W / 2 - 4, 270), TILT = -8 * Math.PI / 180, FLAT = .34;
+  var cs = Math.cos(TILT), sn = Math.sin(TILT), F = MAP.files, by = {}, pos = [];
+  F.forEach(function(f, i){ (by[f[2]] = by[f[2]] || []).push(i); });
+  Object.keys(by).forEach(function(c){
+    var ids = by[c], ring = ORBIT_RING[c] || [.97, .99], n = ids.length;
+    ids.forEach(function(i, k){
+      var a = 2 * Math.PI * (k + .5) / n + (c.length * .7), t = n > 1 ? ((k * 7919) % n) / n : .5;
+      var r = R * (ring[0] + (ring[1] - ring[0]) * t), x = r * Math.cos(a), y = r * FLAT * Math.sin(a);
+      pos[i] = { x: cx + x * cs - y * sn, y: cy + x * sn + y * cs, back: Math.sin(a) < 0, c: c, s: Math.max(.7, Math.min(2.1, Math.log(1 + (F[i][1] || 1)) / 3.2)) };
+    });
+  });
+  [back, front].forEach(function(cv){ cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); });
+  var b = back.getContext('2d'), f2 = front.getContext('2d');
+  b.setTransform(dpr, 0, 0, dpr, 0, 0); f2.setTransform(dpr, 0, 0, dpr, 0, 0);
+  b.clearRect(0, 0, W, H); f2.clearRect(0, 0, W, H);
+  b.lineWidth = .5;                                // วงนำสายตาของแต่ละกลุ่ม
+  [.56, .63, .75, .87, .96].forEach(function(k, j){
+    b.strokeStyle = 'rgba(' + (j < 2 ? '240,194,122' : '143,184,255') + ',' + (j < 2 ? .22 : .1) + ')';
+    b.beginPath(); b.ellipse(cx, cy, R * k, R * k * FLAT, TILT, 0, 2 * Math.PI); b.stroke();
+  });
+  (MAP.edges || []).forEach(function(e){            // เส้นเรียกใช้จริง โค้งเข้าหาแกนกลาง
+    var p = pos[e[0]], q = pos[e[1]]; if(!p || !q) return;
+    var hot = p.c === 'boot' || p.c === 'request' || q.c === 'boot' || q.c === 'request';
+    var mx = cx + ((p.x + q.x) / 2 - cx) * .28, my = cy + ((p.y + q.y) / 2 - cy) * .28;
+    b.strokeStyle = hot ? 'rgba(240,194,122,.07)' : 'rgba(143,184,255,.045)';
+    b.beginPath(); b.moveTo(p.x, p.y); b.quadraticCurveTo(mx, my, q.x, q.y); b.stroke();
+  });
+  pos.forEach(function(p){
+    if(!p) return;
+    var g = p.back ? b : f2;
+    g.fillStyle = 'rgba(' + (ORBIT_COL[p.c] || '125,139,176') + ',' + (p.back ? .55 : .92) + ')';
+    g.beginPath(); g.arc(p.x, p.y, p.back ? p.s * .8 : p.s, 0, 2 * Math.PI); g.fill();
+  });
+}
+var orbitT = 0;
+window.addEventListener('resize', function(){ clearTimeout(orbitT); orbitT = setTimeout(sysOrbit, 250); });
 function buildSystem(){
   if(sysBuilt) return; sysBuilt = true;
+  setTimeout(function(){ try { sysOrbit(); } catch(e){} }, 0);
   loadLiveMap();                                   // ขอตัวเลขสดก่อน ป้ายจะได้ขึ้นว่า "กำลังโหลด" ไม่ใช่ "ชุดที่ฝังไว้"
   sysStats();
   $('#sys-eq').outerHTML = eqDeck();
@@ -3914,6 +3962,7 @@ function gotMap(d, live){
   /* วาดพังที่จุดใดก็ไม่ให้ลากป้ายค้าง "กำลังโหลด" ไปด้วย */
   try { if(window.Cosmos) Cosmos.setMap(d); } catch(e){}
   try { if(sysBuilt){ sysStats(); renderFiles(); } } catch(e){}
+  try { if(sysBuilt) sysOrbit(); } catch(e){}
   if($('#nav-files')) $('#nav-files').textContent = MAP.files.length;
   return true;
 }
@@ -4009,7 +4058,7 @@ var VIEW_TITLE = { chat:'ปรึกษา', universe:'จักรวาล', 
 var curView = 'chat';
 /* ม่านบนจักรวาล: 0 = เห็นเต็ม · 1 = จางลงให้อ่านแชทได้ · 2 = มืดสำหรับหน้าข้อมูล */
 function updateVeil(){
-  document.body.dataset.veil = curView === 'universe' ? '0' : curView === 'chat' ? ($('#empty').classList.contains('hide') ? '1' : '0') : '2';
+  document.body.dataset.veil = curView === 'universe' ? '0' : curView === 'system' ? '1' : curView === 'chat' ? ($('#empty').classList.contains('hide') ? '1' : '0') : '2';
 }
 function setView(v){
   if(!VIEW_TITLE[v]) v = 'chat';
@@ -4020,7 +4069,7 @@ function setView(v){
   var vt = $('#view-title'); vt.textContent = VIEW_TITLE[v];
   if(prev !== v || !vt.classList.contains('cut')){ vt.classList.remove('cut'); void vt.offsetWidth; vt.classList.add('cut'); }
   syncTrace(v);
-  if(v === 'system') buildSystem();
+  if(v === 'system'){ buildSystem(); setTimeout(function(){ try { sysOrbit(); } catch(e){} }, 30); }
   if(v === 'universe') loadLiveMap();
   if(v === 'chat') scrollBottom();
   document.body.dataset.view = v;
