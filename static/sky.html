@@ -44,7 +44,7 @@ body.kdn-on #sky-home,body.kdn-embed #sky-home{display:none}
 #sky-time.shifted{color:#ffd28f}
 #sky-fov{position:fixed;z-index:4;left:50%;transform:translateX(-50%);bottom:calc(78px + env(safe-area-inset-bottom));font-size:12.5px;color:var(--ink-3);pointer-events:none}
 #sky-loc{position:fixed;z-index:4;right:18px;bottom:calc(58px + env(safe-area-inset-bottom));font-size:12px;color:var(--ink-3);pointer-events:none}
-.sheet{position:fixed;z-index:6;left:12px;bottom:calc(76px + env(safe-area-inset-bottom));width:min(380px,calc(100vw - 24px));max-height:calc(100vh - 110px);max-height:calc(100svh - 110px);overflow:auto;
+.sheet{position:fixed;z-index:6;left:12px;bottom:calc(76px + env(safe-area-inset-bottom));width:min(380px,calc(100vw - 24px));max-height:calc(100vh - 146px);max-height:calc(100svh - 146px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow:auto;
   padding:14px;border-radius:22px;background:var(--panel);border:1px solid var(--line);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
   box-shadow:0 20px 60px -20px rgba(0,0,0,.8)}
 .hide{display:none!important}

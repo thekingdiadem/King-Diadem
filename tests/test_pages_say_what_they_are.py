@@ -66,6 +66,22 @@ def test_solar_system_heading_does_not_change_with_the_planet():
     assert "<h1>ระบบสุริยะ</h1>" in page and '<h2 id="name">' in page
 
 
+def test_no_calc_that_browsers_throw_away():
+    # calc(a+b) ไม่มีช่องว่างรอบ + ทั้งบรรทัดใช้ไม่ได้ — หน้าถาม LYLA เคยไม่มีขอบเลย กล่องชิดขอบจอมือถือ
+    bad = [f.name for f in (ROOT / "static").glob("*.html")
+           if re.search(r"calc\((?:[^;{}]*\))?\+", f.read_text(encoding="utf-8"))]
+    assert not bad, bad
+
+
+def test_text_does_not_touch_the_planet_card_and_sky_sheet_clears_the_menu():
+    planets = (ROOT / "static" / "planets.html").read_text(encoding="utf-8")
+    pads = re.findall(r"\.panel\{[^}]*?padding:\d+px (\d+)px", planets)
+    assert len(pads) == 2 and min(map(int, pads)) >= 16
+    sky = (ROOT / "static" / "sky.html").read_text(encoding="utf-8")
+    # แผงอยู่เหนือขอบล่าง 76px · ปุ่มเมนูลอยสูงถึง 50px จากขอบบน
+    assert int(re.search(r"max-height:calc\(100svh - (\d+)px", sky).group(1)) - 76 >= 60
+
+
 def test_guide_sentence_is_already_translated():
     # หน้าคู่มือแปลจากคลังคำ — ใช้ประโยคเดียวกับหน้าระบบ จึงไม่มีภาษาไหนตกค้างเป็นไทย
     said = re.search(r'class="guide-about">KING DIADEM <span>([^<]+)</span>', (ROOT / "static" / "guide.html").read_text(encoding="utf-8")).group(1)
