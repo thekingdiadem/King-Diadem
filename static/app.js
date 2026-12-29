@@ -2932,6 +2932,7 @@ var ReportKeys = {
   k: 'kd-report-keys',
   all: function(){ try{ var o = JSON.parse(localStorage.getItem(this.k) || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; }catch(_){ return {}; } },
   get: function(id){ var v = this.all()[id]; return typeof v === 'string' ? v : ''; },
+  gone: function(id){ return this.all()[id] === false; },   // ลบไปแล้วจากหน้ารายงาน (หน้านั้นแก้ประวัติแชทไม่ได้ จึงฝากไว้ตรงนี้)
   set: function(id, key){
     var o = this.all(); if(key) o[id] = key; else delete o[id];
     var ids = Object.keys(o); while(ids.length > 300) delete o[ids.shift()];
@@ -2947,7 +2948,9 @@ function reportLinkHTML(id){
 var SHARE_WARN = 'ใครมีลิงก์จะอ่านได้ทั้งคำถามและคำตอบนี้ ลิงก์หมดอายุใน 90 วัน และลบเองได้';
 function shareRowHTML(t, note){
   if(!t || !(t.report || t.share)) return '';
-  return '<div class="eq-share">' + (t.report ? reportLinkHTML(t.report)
+  var live = t.report && !ReportKeys.gone(t.report);
+  if(!live && !t.share) return '';
+  return '<div class="eq-share">' + (live ? reportLinkHTML(t.report)
       : '<p>' + SHARE_WARN + '</p><button type="button" class="btn ghost" data-act="share" data-token="' + esc(t.share) + '">สร้างลิงก์แชร์</button>')
     + '<p class="eq-share-m" role="status">' + esc(note || '') + '</p></div>';
 }
