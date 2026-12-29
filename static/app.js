@@ -3903,39 +3903,51 @@ function sysOrbit(){
   if(!back || !front || !MAP || !MAP.files || !MAP.files.length) return;
   if(!back.offsetWidth) return;                    // ซ่อนอยู่ (ธีมสว่าง หรือหน้าอื่นเปิดอยู่) ยังไม่ต้องวาด
   var W = back.offsetWidth, H = back.offsetHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
-  var cx = W / 2, cy = H / 2, R = Math.min(W / 2 - 4, 270), TILT = -8 * Math.PI / 180, FLAT = .34;
+  /* พี่คิง 29 ธ.ค.: ตราต้อง "มีมิติทำปฏิกิริยากับฉาก ไม่ใช่เหมือนรูปตัดแปะ"
+     วงจรเอียงเท่ากับวงโคจรในตรา (-11°) และศูนย์กลางตรงกับวงโคจรของตรา วงของตราจึงเป็นวงหนึ่งของระบบ
+     ครึ่งหลังของทุกวงอยู่หลังตรา ครึ่งหน้าพาดผ่านหน้าตรา ตราทอดเงาลงบนจานวงจร จุดใกล้ตราอุ่นเป็นสีทอง */
+  var crest = innerWidth >= 380 ? 168 : 132, cx = W / 2, cy = H / 2 + crest * 38 / 512;
+  var R = Math.min(W / 2 - 4, 270), TILT = -11 * Math.PI / 180, FLAT = .27;
   var cs = Math.cos(TILT), sn = Math.sin(TILT), F = MAP.files, by = {}, pos = [];
   F.forEach(function(f, i){ (by[f[2]] = by[f[2]] || []).push(i); });
   Object.keys(by).forEach(function(c){
     var ids = by[c], ring = ORBIT_RING[c] || [.97, .99], n = ids.length;
     ids.forEach(function(i, k){
       var a = 2 * Math.PI * (k + .5) / n + (c.length * .7), t = n > 1 ? ((k * 7919) % n) / n : .5;
-      var r = R * (ring[0] + (ring[1] - ring[0]) * t), x = r * Math.cos(a), y = r * FLAT * Math.sin(a);
-      pos[i] = { x: cx + x * cs - y * sn, y: cy + x * sn + y * cs, back: Math.sin(a) < 0, c: c, s: Math.max(.7, Math.min(2.1, Math.log(1 + (F[i][1] || 1)) / 3.2)) };
+      var rr = ring[0] + (ring[1] - ring[0]) * t, r = R * rr, x = r * Math.cos(a), y = r * FLAT * Math.sin(a);
+      pos[i] = { x: cx + x * cs - y * sn, y: cy + x * sn + y * cs, back: Math.sin(a) < 0, c: c, rr: rr, s: Math.max(.7, Math.min(2.1, Math.log(1 + (F[i][1] || 1)) / 3.2)) };
     });
   });
   [back, front].forEach(function(cv){ cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); });
   var b = back.getContext('2d'), f2 = front.getContext('2d');
   b.setTransform(dpr, 0, 0, dpr, 0, 0); f2.setTransform(dpr, 0, 0, dpr, 0, 0);
   b.clearRect(0, 0, W, H); f2.clearRect(0, 0, W, H);
-  b.lineWidth = .5;                                // วงนำสายตาของแต่ละกลุ่ม
-  [.56, .63, .75, .87, .96].forEach(function(k, j){
-    b.strokeStyle = 'rgba(' + (j < 2 ? '240,194,122' : '143,184,255') + ',' + (j < 2 ? .22 : .1) + ')';
-    b.beginPath(); b.ellipse(cx, cy, R * k, R * k * FLAT, TILT, 0, 2 * Math.PI); b.stroke();
-  });
-  (MAP.edges || []).forEach(function(e){            // เส้นเรียกใช้จริง โค้งเข้าหาแกนกลาง
+  function guide(g, k, from, to, col, al, lw){
+    g.strokeStyle = 'rgba(' + col + ',' + al + ')'; g.lineWidth = lw;
+    g.beginPath(); g.ellipse(cx, cy, R * k, R * k * FLAT, TILT, from, to); g.stroke();
+  }
+  var GUIDES = [[.56, '240,194,122', .24], [.63, '240,194,122', .18], [.75, '143,184,255', .11], [.87, '169,155,230', .1], [.96, '143,184,255', .08]];
+  GUIDES.forEach(function(q){ guide(b, q[0], Math.PI, 2 * Math.PI, q[1], q[2], .5); });   // ครึ่งหลัง: อยู่หลังตรา
+  (MAP.edges || []).forEach(function(e){            // เส้นเรียกใช้จริง โค้งเข้าหาแกนกลางใต้ตรา
     var p = pos[e[0]], q = pos[e[1]]; if(!p || !q) return;
     var hot = p.c === 'boot' || p.c === 'request' || q.c === 'boot' || q.c === 'request';
     var mx = cx + ((p.x + q.x) / 2 - cx) * .28, my = cy + ((p.y + q.y) / 2 - cy) * .28;
-    b.strokeStyle = hot ? 'rgba(240,194,122,.07)' : 'rgba(143,184,255,.045)';
+    b.strokeStyle = hot ? 'rgba(240,194,122,.07)' : 'rgba(143,184,255,.045)'; b.lineWidth = .5;
     b.beginPath(); b.moveTo(p.x, p.y); b.quadraticCurveTo(mx, my, q.x, q.y); b.stroke();
   });
-  pos.forEach(function(p){
-    if(!p) return;
-    var g = p.back ? b : f2;
-    g.fillStyle = 'rgba(' + (ORBIT_COL[p.c] || '125,139,176') + ',' + (p.back ? .55 : .92) + ')';
-    g.beginPath(); g.arc(p.x, p.y, p.back ? p.s * .8 : p.s, 0, 2 * Math.PI); g.fill();
-  });
+  function dot(g, p, al, sz){
+    var c = (ORBIT_COL[p.c] || '125,139,176').split(',').map(Number), w = Math.max(0, Math.min(1, (.78 - p.rr) / .22)) * .55;   // ใกล้ตราอุ่นขึ้น
+    g.fillStyle = 'rgba(' + Math.round(c[0] + (240 - c[0]) * w) + ',' + Math.round(c[1] + (200 - c[1]) * w) + ',' + Math.round(c[2] + (130 - c[2]) * w) + ',' + al + ')';
+    g.beginPath(); g.arc(p.x, p.y, sz, 0, 2 * Math.PI); g.fill();
+  }
+  pos.forEach(function(p){ if(p && p.back) dot(b, p, .55, p.s * .8); });
+  /* เงาของตราตกบนจานวงจร: จุดและเส้นใต้ตรามืดลง เหมือนตราลอยอยู่เหนือจานจริง */
+  b.save(); b.translate(cx, cy + crest * .1); b.rotate(TILT); b.scale(1, FLAT * 1.3);
+  var sh = b.createRadialGradient(0, 0, 0, 0, 0, crest * .62);
+  sh.addColorStop(0, 'rgba(6,9,24,.72)'); sh.addColorStop(.6, 'rgba(6,9,24,.35)'); sh.addColorStop(1, 'rgba(6,9,24,0)');
+  b.fillStyle = sh; b.beginPath(); b.arc(0, 0, crest * .62, 0, 2 * Math.PI); b.fill(); b.restore();
+  GUIDES.forEach(function(q){ guide(f2, q[0], 0, Math.PI, q[1], q[2] + .06, .6); });       // ครึ่งหน้า: พาดผ่านหน้าตรา
+  pos.forEach(function(p){ if(p && !p.back) dot(f2, p, .92, p.s); });
 }
 var orbitT = 0;
 window.addEventListener('resize', function(){ clearTimeout(orbitT); orbitT = setTimeout(sysOrbit, 250); });
@@ -4069,8 +4081,9 @@ function setView(v){
   var vt = $('#view-title'); vt.textContent = VIEW_TITLE[v];
   if(prev !== v || !vt.classList.contains('cut')){ vt.classList.remove('cut'); void vt.offsetWidth; vt.classList.add('cut'); }
   syncTrace(v);
-  if(v === 'system'){ buildSystem(); setTimeout(function(){ try { sysOrbit(); } catch(e){} }, 30); }
+  if(v === 'system') buildSystem();
   if(v === 'universe') loadLiveMap();
+  if(v === 'system') setTimeout(function(){ try { sysOrbit(); } catch(e){} }, 30);   // วงจรวาดใหม่ตามขนาดจอเมื่อกลับมาหน้าระบบ
   if(v === 'chat') scrollBottom();
   document.body.dataset.view = v;
   if(v !== 'universe') UView.close(true);                  // ออกจากแท็บจักรวาล ปิดมุมมองดาวด้วย (หน้าในกรอบไม่วิ่งค้าง)

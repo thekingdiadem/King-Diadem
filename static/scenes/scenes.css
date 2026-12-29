@@ -169,3 +169,10 @@ html:not([data-ink]) #view-system .sys-word{display:block;position:relative;z-in
 html:not([data-ink]) #view-system .sys-word{margin:-14px 0 6px}
 html:not([data-ink]) #view-system .sc-anchor~.sys-hero{padding-top:6px}
 html:not([data-ink]) #view-system .sc-anchor~.sys-hero h1{margin-top:14px}
+/* ตรากับวงจรขยับไปด้วยกัน (พี่คิง 29 ธ.ค.: "มีมิติทำปฏิกิริยากับฉาก") — ครึ่งหลังขยับน้อย ครึ่งหน้าขยับมากกว่าตรานิดหนึ่ง เหมือนมองผ่านความลึก */
+@keyframes orbit-back{from{transform:translate(-50%,.8px)}to{transform:translate(-50%,-1px)}}
+@keyframes orbit-front{from{transform:translate(-50%,2px)}to{transform:translate(-50%,-2.6px)}}
+html:not([data-ink]) #view-system .sys-orbit-back{animation:orbit-back 8s ease-in-out infinite alternate;will-change:transform}
+html:not([data-ink]) #view-system .sys-orbit-front{animation:orbit-front 8s ease-in-out infinite alternate;will-change:transform}
+html.kd-calm .sys-orbit,html.kd-lite .sys-orbit{animation:none!important}
+@media (prefers-reduced-motion:reduce){ html:not([data-ink]) #view-system .sys-orbit{animation:none} }

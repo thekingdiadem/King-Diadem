@@ -95,4 +95,4 @@ def test_eye_button_hides_all_text_and_remembers():
     assert "body.no-text .panel,body.no-text .what{opacity:0;visibility:hidden" in page
     assert "localStorage.setItem(K, off ? 'off' : 'on')" in page and "K = 'kd-planets-text'" in page
     assert "@media (hover:hover){.arrow:hover{" in page          # ลูกศรไม่ค้างสีทองหลังแตะบนมือถือ
-    assert ".31*uRes.x" in page and ".33*uRes.y" in page          # ดาวบนมือถือเล็กลงนิดและขึ้นบน การ์ดอยู่ใต้ดาวทั้งดวง
+    assert ".31*uRes.x*(k>5.5&&k<6.5?.67" in page and ".33*uRes.y" in page          # ดาวบนมือถือเล็กลงนิดและขึ้นบน การ์ดอยู่ใต้ดาวทั้งดวง

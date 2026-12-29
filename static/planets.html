@@ -62,7 +62,7 @@ dd{margin:0;color:var(--ink)}
 .credit a{color:var(--ink-3)}
 @media (max-width:760px){
   .panel{left:18px;right:18px;width:auto;top:auto;bottom:calc(84px + env(safe-area-inset-bottom));transform:none;
-    background:linear-gradient(180deg,rgba(3,4,9,0) 0%,rgba(3,4,9,.86) 22%);padding:28px 20px 0}
+    background:linear-gradient(180deg,rgba(3,4,9,0) 0%,rgba(3,4,9,.86) 22%);padding:14px 16px 12px}
   .panel.out{transform:translateY(14px)}
   h2{font-size:44px}
   dl{display:none}
@@ -77,34 +77,33 @@ dd{margin:0;color:var(--ink)}
 body.kdn-embed .what{width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media (prefers-reduced-motion:reduce){.panel{transition:none}}
 </style>
-<link rel="stylesheet" href="/static/kd-look.css">
 <style>
 /* พี่คิง 29 ธ.ค.: "ตัวอักษรใหญ่เกินจนบังดาวไปครึ่งดาว … ย่อลงหน่อยให้เห็นทั้งดาว แล้วก็ทำแบบปิดตา"
-   มือถือ: ดาวขึ้นไปอยู่บน การ์ดเล็กลงอยู่ใต้ดาวทั้งดวง ป้ายข้อมูลเลื่อนแนวนอนแถวเดียว · ปุ่มตาซ่อนตัวหนังสือทั้งหมด จำไว้ในเครื่อง */
+   มือถือ: ดาวขึ้นไปอยู่บน การ์ดเล็กลงอยู่ใต้ดาวทั้งดวง ป้ายข้อมูลตัวเล็กลงขึ้นบรรทัดใหม่ได้ อ่านครบทุกป้าย · ปุ่มตาซ่อนตัวหนังสือทั้งหมด จำไว้ในเครื่อง */
 .eye .eye-off{display:none}
 body.no-text .eye .eye-on{display:none}
 body.no-text .eye .eye-off{display:block}
 body.no-text .panel,body.no-text .what{opacity:0;visibility:hidden;transition:opacity .35s ease,visibility 0s .35s}
 @media (max-width:760px){
-  html:root body .panel{left:14px;right:14px;bottom:calc(80px + env(safe-area-inset-bottom));padding:14px 16px 12px;
+  html:root body .panel{left:14px;right:14px;bottom:calc(80px + env(safe-area-inset-bottom));
     background:rgba(12,16,36,.8);border:1px solid rgba(190,205,255,.12);border-radius:18px;box-shadow:0 10px 30px rgba(3,4,9,.45)}
   .kicker{font-size:11.5px}
   h2{font-size:30px;margin-top:.12em;padding-bottom:.12em}
   .en{font-size:11.5px;letter-spacing:.28em}
   .tag{margin:8px 0 10px;font-size:14px;line-height:1.55}
-  .chips{flex-wrap:nowrap;overflow-x:auto;margin-bottom:0;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
-  .chips::-webkit-scrollbar{display:none}
-  .chip{flex:none;padding:5px 10px;font-size:12px;backdrop-filter:none}
+  .chips{gap:6px;margin-bottom:0}
+  .chip{padding:4px 9px;font-size:12px;backdrop-filter:none}
   .nav{gap:10px}
   .arrow{width:42px;height:42px}
 }
 @media (max-width:760px) and (max-height:700px){
-  html:root body .panel{bottom:calc(72px + env(safe-area-inset-bottom));padding:12px 14px 10px}
+  html:root body .panel{bottom:calc(72px + env(safe-area-inset-bottom))}
   h2{font-size:26px}
   .tag{font-size:13.5px;margin:6px 0 8px}
   .nav{bottom:calc(14px + env(safe-area-inset-bottom))}
 }
 </style>
+<link rel="stylesheet" href="/static/kd-look.css">
 </head>
 <body>
 <canvas id="gl" aria-hidden="true"></canvas>
@@ -280,7 +279,7 @@ var FS = [
 '   float gn=fb(vec3(gq*3.,uK*1.7+uT*.01));col+=uTint*exp(-dot(gq,gq)*2.6)*(.35+.65*gn)*.4; }',
 /* ตำแหน่งและขนาดดวง: เดสก์ท็อปอยู่ขวา · มือถืออยู่บน */
 ' float m=min(uRes.x,uRes.y);vec2 C=uMob>.5?vec2(.5*uRes.x,.33*uRes.y):vec2(.64*uRes.x,.5*uRes.y);',
-' float R=(uMob>.5?.31*uRes.x:.33*m)*(k<.5?1.15:1.)*uRot.z;',
+' float R=(uMob>.5?.31*uRes.x*(k>5.5&&k<6.5?.67:(k>6.5&&k<7.5?.8:1.)):.33*m)*(k<.5?1.15:1.)*uRot.z;',
 ' vec3 L=normalize(vec3(-.92,.28,.32));',
 ' vec2 d=(p-C)/R;float r=length(d);',
 /* วงแหวน 3 มิติ: ระนาบเอียง (ฉายตั้งฉาก) · หน้า-หลังถูกต้อง · เงาดาวทอดบนวงแหวน */
