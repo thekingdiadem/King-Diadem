@@ -996,5 +996,8 @@
 "ระบบช่วยตัดสินใจที่ทุกคำตอบต้องเหลือทางเลือก": "Un sistema de decisión donde cada respuesta deja un camino",
 "ระบบตัดสินใจที่ตรวจสอบได้ ทำงานด้วยสมการ ไม่ใช่การเดา": "Un núcleo de decisión verificable que funciona con ecuaciones, no con suposiciones",
 "DriftZero ตรวจแผนก่อนลงมือ": "DriftZero revisa el plan antes de actuar",
-"LYLA ฟังและตอบด้วยใจ": "LYLA escucha y responde con cuidado"
+"LYLA ฟังและตอบด้วยใจ": "LYLA escucha y responde con cuidado",
+"มหาสมุทรอินเดีย (IOD) {v}":"Océano Índico (IOD) {v}",
+"ฝนไทยมักน้อยลง":"las lluvias en Tailandia suelen ser menores",
+"ฝนไทยมักมากขึ้น":"las lluvias en Tailandia suelen ser mayores"
 };

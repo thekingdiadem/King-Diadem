@@ -11,6 +11,7 @@ scripts/world_sync.py — ตัวดึงข้อมูลโลกราย
     พร้อมแนวโน้ม 12 ฤดูล่าสุด และอันดับความแรงเทียบทุกครั้งตั้งแต่ปี 1950 — คำนวณเองจากตาราง
   · คาดการณ์ของ NOAA (ความแรง · ถึงเมื่อไหร่ · โอกาส · หลังจากนั้น · วันประกาศครั้งหน้า) เก็บเป็นรหัสและตัวเลข
   · ดัชนีราคาอาหารโลก — FAO Food Price Index (ออกเดือนละครั้ง ไฟล์ CSV)
+  · ค่ามหาสมุทรอินเดีย IOD (Dipole Mode Index รายเดือน) — NOAA CPC ตัวกำหนดฝนไทยคู่กับเอลนีโญ
   · ข่าวโรคระบาด — WHO Disease Outbreak News (API สาธารณะ ออกเมื่อมีเหตุ) เก็บแค่หัวข้อ วันที่ รหัส และลิงก์
 
 ตรวจก่อนเขียน: แหล่งไหนดึงไม่ได้หรือค่าเพี้ยน เก็บค่าเดิมจาก --prev ไว้ ไม่เขียนทับ
@@ -44,6 +45,8 @@ TIMEOUT = 30
 ENSO_URL = "https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso_advisory/ensodisc.shtml"
 ONI_URL = "https://www.cpc.ncep.noaa.gov/data/indices/oni.ascii.txt"
 RONI_URL = "https://www.cpc.ncep.noaa.gov/data/indices/RONI.ascii.txt"
+IOD_URL = ("https://www.cpc.ncep.noaa.gov/products/international/ocean_monitoring/indian/IODMI/"
+           "mnth.ersstv6.clim19912020.dmi_current.txt")
 FAO_PAGE = "https://www.fao.org/worldfoodsituation/FoodPricesIndex"
 FAO_HOST = "www.fao.org"
 
@@ -345,7 +348,117 @@ def fetch_outbreaks(get=http_get) -> dict:
 
 # ── รวม + เก็บค่าเดิมเมื่อแหล่งล้ม ─────────────────────────────────────────
 
-SOURCES = (("enso", fetch_enso), ("ffpi", fetch_ffpi), ("outbreaks", fetch_outbreaks))
+# ── มหาสมุทรอินเดีย (IOD) ────────────────────────────────────────────────────────────
+
+def parse_iod(text: str) -> dict:
+    """ไฟล์ DMI รายเดือนของ CPC (Year Month WTIO SETIO DMI) → เดือนล่าสุด + 6 เดือนย้อนหลัง · เพี้ยน → ValueError"""
+    rows = []
+    for line in text.splitlines():
+        p = line.split()
+        if len(p) < 5:
+            continue
+        try:
+            y, m, v = int(p[0]), int(p[1]), float(p[-1])
+        except ValueError:
+            continue
+        if 1950 <= y <= 2100 and 1 <= m <= 12 and math.isfinite(v) and -5 <= v <= 5 and v > -90:
+            rows.append((y, m, round(v, 2)))
+    if len(rows) < 24:
+        raise ValueError("iod: too few rows")
+    y, m, v = rows[-1]
+    return {"month": f"{y}-{m:02d}", "dmi": v, "series": [r[2] for r in rows[-6:]]}
+
+
+def fetch_iod(get=http_get) -> dict:
+    return {**parse_iod(get(IOD_URL)), "source": IOD_URL}
+
+
+# น้ำในเขื่อนของกรมชลประทาน (swoc-api-service.rid.go.th) ลองแล้ว 29 ธ.ค. 2569: ไม่ตอบเครื่องนอกไทย (HTTPError จาก GitHub Actions)
+# เหมือนกรมการค้าภายใน จึงไม่ใส่ไว้ที่นี่ · ต้องใช้เครื่องในไทยส่งมาแบบเดียวกับราคาอาหาร
+SOURCES = (("enso", fetch_enso), ("ffpi", fetch_ffpi), ("outbreaks", fetch_outbreaks), ("iod", fetch_iod))
+
+
+# ── ทายแล้วตรวจตัวเอง (สมุดคำทาย) ───────────────────────────────────────────────────
+# จดคำคาดการณ์ทุกครั้งที่มีของใหม่ แล้วเทียบกับค่าจริงเมื่อฤดูนั้นมาถึง → ระบบรู้ว่าตัวเองแม่นแค่ไหนโดยไม่ต้องมีคนป้อน
+#   · noaa  — คาดการณ์ความแรงของ NOAA (เช่น แรงถึงแรงมาก ถึง JFM 2027) เทียบ RONI จริงของฤดูนั้น
+#   · trend — แนวโน้มที่ระบบบอกเอง (กำลังแรงขึ้น/ใกล้สูงสุด/ทรงตัว/อ่อนลง) เทียบค่าฤดูถัดไป
+BANDS = {"weak": (0.5, 1.0), "moderate": (1.0, 1.5), "strong": (1.5, 2.0), "very_strong": (2.0, 9.0)}
+LEDGER_KEEP = 60
+
+
+def _season_rows(roni: dict) -> list[tuple[str, int, float]]:
+    """series ใน roni (12 ฤดูล่าสุด) → [(season, year, anom)] ย้อนชื่อฤดูจากฤดูล่าสุด"""
+    ser = roni.get("series") or []
+    i, y = SEASONS.index(roni["season"]), roni["year"]
+    out = []
+    for v in reversed(ser):
+        out.append((SEASONS[i], y, v))
+        i -= 1
+        if i < 0:
+            i, y = 11, y - 1
+    return list(reversed(out))
+
+
+def _next_season(season: str, year: int) -> tuple[str, int]:
+    i = SEASONS.index(season) + 1
+    return (SEASONS[i % 12], year + (1 if i == 12 else 0))
+
+
+def _trend_of(series: list, then: str | None) -> str | None:
+    """แนวโน้มแบบเดียวกับ core/world_watch.trend (ซ้ำไว้ที่นี่เพราะตัวดึงรันบน GitHub Actions แยกจากเว็บ)"""
+    if len(series) < 3:
+        return None
+    a, b, c = series[-3:]
+    mag = 1 if c >= 0 else -1
+    d1, d2 = (b - a) * mag, (c - b) * mag
+    if d2 <= -0.1:
+        return "falling"
+    if abs(c) >= 0.5 and (then in ("weaken", "neutral", "la_nina", "el_nino") or (d2 < d1 and d2 < 0.3)):
+        return "peaking"
+    return "rising" if d2 >= 0.1 else "steady"
+
+
+def _judge(e: dict, actual: float) -> bool:
+    if e["kind"] == "noaa":
+        v = actual * e["sign"]
+        lo, hi = BANDS[e["lo"]][0], BANDS[e["hi"]][1]
+        return lo <= v < hi
+    base, v = e["base"] * e["sign"], actual * e["sign"]
+    return {"rising": v > base, "peaking": v <= base + 0.15, "falling": v < base,
+            "steady": abs(v - base) < 0.2}[e["said"]]
+
+
+def update_ledger(prev, enso: dict | None, today: str) -> dict:
+    """สมุดคำทาย: เพิ่มคำทายใหม่ ตรวจคำทายที่ถึงเวลา · คืน {"entries": [...], "resolved", "hits", "pending"}"""
+    entries = [x for x in (prev or {}).get("entries", []) if isinstance(x, dict) and x.get("id")][-LEDGER_KEEP:]
+    have = {x["id"] for x in entries}
+    roni = (enso or {}).get("roni")
+    status = (enso or {}).get("status") or ""
+    sign = -1 if status.startswith("la_nina") else 1
+    ol = (enso or {}).get("outlook") or {}
+    if ol.get("strength_lo") in BANDS and ol.get("through") and (enso or {}).get("issued"):
+        i = f"noaa-{enso['issued']}"
+        if i not in have:
+            entries.append({"id": i, "kind": "noaa", "made": enso["issued"], "target": ol["through"], "sign": sign,
+                            "lo": ol["strength_lo"], "hi": ol.get("strength_hi") or ol["strength_lo"],
+                            "result": None, "actual": None})
+    if roni and roni.get("series"):
+        said = _trend_of(roni["series"], ol.get("then"))
+        i = f"trend-{roni['season']}-{roni['year']}"
+        if said and i not in have:
+            ns, ny = _next_season(roni["season"], roni["year"])
+            entries.append({"id": i, "kind": "trend", "made": today, "said": said, "base": roni["anom"],
+                            "sign": 1 if roni["anom"] >= 0 else -1, "target": f"{ns} {ny}",
+                            "result": None, "actual": None})
+        known = {f"{s} {y}": v for s, y, v in _season_rows(roni)}
+        for e in entries:
+            if e.get("result") is None and e.get("target") in known:
+                e["actual"] = known[e["target"]]
+                e["result"] = "hit" if _judge(e, e["actual"]) else "miss"
+                e["checked"] = today
+    done = [e for e in entries if e.get("result") in ("hit", "miss")]
+    return {"entries": entries, "resolved": len(done), "hits": sum(e["result"] == "hit" for e in done),
+            "pending": sum(e.get("result") is None for e in entries)}
 
 
 def build(prev: dict | None, get=http_get, now: datetime | None = None) -> dict:
@@ -360,6 +473,11 @@ def build(prev: dict | None, get=http_get, now: datetime | None = None) -> dict:
             print(f"⚠ {name}: {type(e).__name__}", file=sys.stderr)
             out["errors"].append(name)
             out[name] = prev.get(name) if isinstance(prev.get(name), dict) else None
+    try:
+        out["forecasts"] = update_ledger(prev.get("forecasts"), out.get("enso"), now.date().isoformat())
+    except Exception as e:                       # สมุดพัง ไม่ทำให้ข้อมูลส่วนอื่นหาย
+        print(f"⚠ forecasts: {type(e).__name__}", file=sys.stderr)
+        out["forecasts"] = prev.get("forecasts") if isinstance(prev.get("forecasts"), dict) else None
     return out
 
 
@@ -397,7 +515,9 @@ def main(argv=None) -> int:
         _write(os.path.join(a.daily_dir, d["generated_at"][:10] + ".json"), d)
     print(json.dumps({"errors": d["errors"], "enso": (d.get("enso") or {}).get("status"),
                       "ffpi_month": (d.get("ffpi") or {}).get("month"),
-                      "outbreaks": len((d.get("outbreaks") or {}).get("items") or [])}, ensure_ascii=False))
+                      "outbreaks": len((d.get("outbreaks") or {}).get("items") or []),
+                      "iod": (d.get("iod") or {}).get("month")},
+                     ensure_ascii=False))
     return 0
 
 

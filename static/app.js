@@ -3380,6 +3380,7 @@ var WW_SDO = {
   la: { cool: ['เตรียมเสื้อกันหนาวให้เด็กและผู้สูงอายุ', 'คนภาคใต้ ติดตามประกาศเรื่องฝนหนัก'],
         hot: ['เคลียร์ทางระบายน้ำรอบบ้านก่อนหน้าฝน', 'ติดตามประกาศกรมอุตุนิยมวิทยา'],
         rain: ['เคลียร์ทางระบายน้ำรอบบ้าน', 'เก็บเอกสารสำคัญไว้ที่สูง'] } };
+var WW_IOD = { pos: 'ฝนไทยมักน้อยลง', neg: 'ฝนไทยมักมากขึ้น' };
 var WW_SEAS = ['DJF', 'JFM', 'FMA', 'MAM', 'AMJ', 'MJJ', 'JJA', 'JAS', 'ASO', 'SON', 'OND', 'NDJ'];
 function wwLoc(){ var L = { th: 'th-TH', en: 'en-US', 'en-GB': 'en-GB', ja: 'ja-JP', zh: 'zh-CN', 'zh-TW': 'zh-TW', 'zh-HK': 'zh-HK', ko: 'ko-KR', es: 'es-ES', vi: 'vi-VN' };
   return L[(window.KD_I18N && KD_I18N.get()) || 'th'] || 'en-US'; }
@@ -3423,6 +3424,10 @@ function worldCard(r){
       if(e.ahead && ph === 'el' && WW_AHEAD[sea]) h += row('<b>' + esc(_t(WW_AHEAD[sea])) + '</b>', '', false);
     } else if(ph) h += row(esc(_t(WW_FX[ph])), '', false);
   }
+  /* มหาสมุทรอินเดีย (IOD) — ขึ้นเฉพาะช่วงที่มีผลกับฝนไทย (มิ.ย.–พ.ย.) และค่าไม่ปกติ · ช่วงอื่นไม่จำเป็น ไม่ใส่ */
+  var io = r.iod;
+  if(io && io.matters && WW_IOD[io.phase] && typeof io.dmi === 'number')
+    h += row(esc(_t('มหาสมุทรอินเดีย (IOD) {v}', { v: wwPct(io.dmi).replace('%', '') })), esc(_t(WW_IOD[io.phase])), false);
   if(f){
     var m = String(f.month || '').split('-'), ch = [];
     if(wwPct(f.change_pct)) ch.push(_t('{p} จากเดือนก่อน', { p: wwPct(f.change_pct) }));

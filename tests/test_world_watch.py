@@ -54,6 +54,12 @@ def _roni_txt(tail=None):
 
 RONI_TXT = _roni_txt()
 
+# รูปแบบเดียวกับไฟล์ DMI รายเดือนของ CPC (Year Month WTIO SETIO DMI) · 6 เดือนท้ายตรงกับค่าจริงถึง พ.ย. 2569
+IOD_TXT = "  Year   Month     WTIO      SETIO       DMI\n" + "\n".join(
+    f"  {y}     {m:2d}      0.10       0.00       0.10" for y in range(1950, 2026) for m in range(1, 13)) + "\n" + "\n".join(
+    f"  2026     {m:2d}      0.30       0.00      {v:5.2f}" for m, v in
+    zip(range(1, 12), (-0.05, 0.34, 0.25, 0.29, -0.16, -0.14, 0.29, 0.68, 0.90, 0.95, 0.77))) + "\n"
+
 FAO_PAGE = """<a href="/media/docs/worldfoodsituationlibraries/wfs-library/ffpi-data-2026-12.xlsx?sfvrsn=1">xlsx</a>
 <a href="/media/docs/worldfoodsituationlibraries/wfs-library/food_price_indices_data.csv?sfvrsn=523ebd2a_86&amp;download=true">CSV</a>"""
 
@@ -100,6 +106,8 @@ def fake_get(fail=()):
             return ONI_TXT
         if "RONI.ascii" in url:
             return RONI_TXT
+        if "dmi_current" in url:
+            return IOD_TXT
         if url == ws.FAO_PAGE:
             return FAO_PAGE
         if "food_price_indices_data.csv" in url:

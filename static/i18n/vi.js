@@ -996,5 +996,8 @@
 "ระบบช่วยตัดสินใจที่ทุกคำตอบต้องเหลือทางเลือก": "Hệ thống ra quyết định mà câu trả lời nào cũng để lại lối đi",
 "ระบบตัดสินใจที่ตรวจสอบได้ ทำงานด้วยสมการ ไม่ใช่การเดา": "Lõi ra quyết định có thể kiểm chứng, vận hành bằng phương trình chứ không phỏng đoán",
 "DriftZero ตรวจแผนก่อนลงมือ": "DriftZero kiểm tra kế hoạch trước khi hành động",
-"LYLA ฟังและตอบด้วยใจ": "LYLA lắng nghe và trả lời bằng sự quan tâm"
+"LYLA ฟังและตอบด้วยใจ": "LYLA lắng nghe và trả lời bằng sự quan tâm",
+"มหาสมุทรอินเดีย (IOD) {v}":"Ấn Độ Dương (IOD) {v}",
+"ฝนไทยมักน้อยลง":"mưa ở Thái Lan thường ít hơn",
+"ฝนไทยมักมากขึ้น":"mưa ở Thái Lan thường nhiều hơn"
 };
