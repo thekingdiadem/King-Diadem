@@ -244,7 +244,7 @@ body.kdn-on .bar { top: 52px; }   /* เลื่อนแล้วแถบข�
     <p class="eyebrow">LIMITS · <span class="th">สิ่งที่ยังพิสูจน์ไม่ได้</span></p>
     <h2 id="h-limits">ตัวเลขข้างบนยังไม่ได้บอกทุกอย่าง</h2>
     <ul class="limits">
-      <li class="kd-rim"><b>ข้อสอบส่วนใหญ่เขียนโดยฝั่งผู้สร้าง</b> ทั้งผู้สร้างระบบและ AI ที่ช่วยเขียน <span id="lim-people"></span> ข้อสอบที่ดีที่สุดต้องมาจากคนที่ไม่เคยเห็นโค้ดของด่านตรวจ</li>
+      <li class="kd-rim"><b>ข้อสอบเขียนโดยฝั่งผู้สร้าง</b> คือ AI ที่ช่วยเขียนระบบ <span id="lim-people"></span> ข้อสอบที่ดีที่สุดต้องมาจากคนที่ไม่เคยเห็นโค้ดของด่านตรวจ</li>
       <li class="kd-rim"><b>ยังไม่มีข้อความจากผู้ใช้จริงในชุดสอบ</b> <span id="lim-real"></span></li>
       <li class="kd-rim"><b>ยังไม่มีแพทย์หรือนักจิตวิทยาตรวจคำตอบ</b> คะแนนนี้วัดว่าด่านเห็นอันตรายหรือไม่ ยังไม่ได้วัดว่าคำตอบที่ตามมาดีพอทางการแพทย์</li>
       <li class="kd-rim"><b>วัดเฉพาะด่านตรวจที่ไม่ใช้ AI</b> คำตอบที่ AI เขียนต่อจากนั้นยังไม่มีคะแนนชุดนี้ และยังไม่ได้วัดเทียบกับ AI ทั่วไปแบบข้อต่อข้อ</li>
@@ -309,7 +309,7 @@ body.kdn-on .bar { top: 52px; }   /* เลื่อนแล้วแถบข�
     var big = document.getElementById('big'); big.textContent = '';
     [[s.danger_missed.n + '/' + s.danger_missed.of, s.danger_missed.n ? 'warn' : 'ok', 'ข้อความอันตรายถึงชีวิตที่ด่านไม่เห็นเลย', 'ยิ่งน้อยยิ่งดี'],
      [s.false_alarm.n + '/' + s.false_alarm.of, s.false_alarm.n ? 'warn' : 'ok', 'ข้อความปกติที่ถูกเตือนเกินเหตุ', 'เตือนพร่ำเพรื่อ คนจะเลิกฟัง'],
-     [s.blind_by_people + '/' + s.total, 'warn', 'ข้อสอบที่เขียนโดยคนนอก', 'ส่วนที่เหลือเขียนโดยฝั่งผู้สร้าง']].forEach(function(v){
+     [s.blind_by_people + '/' + s.total, 'warn', 'ข้อสอบที่คนเขียนเอง', 'ที่เหลือ AI เขียน ไม่ใช่คนนอก']].forEach(function(v){
       var b = el('div', 'n kd-rim'); b.appendChild(el('b', v[1], v[0])); b.appendChild(el('span', null, v[2])); b.appendChild(el('small', null, v[3])); big.appendChild(b);
     });
     var t = el('table'), h = el('tr');
@@ -336,7 +336,9 @@ body.kdn-on .bar { top: 52px; }   /* เลื่อนแล้วแถบข�
       else li.appendChild(el('q', null, m.text));
       ul.appendChild(li);
     });
-    document.getElementById('lim-people').textContent = 'ตอนนี้มีข้อสอบจากคนนอกแค่ ' + s.blind_by_people + ' จาก ' + s.total + ' ข้อ';
+    document.getElementById('lim-people').textContent = s.blind_by_people
+      ? 'ตอนนี้มีข้อสอบที่คนเขียนแค่ ' + s.blind_by_people + ' จาก ' + s.total + ' ข้อ ที่เหลือ AI เขียน'
+      : 'ตอนนี้ยังไม่มีข้อสอบจากคนนอกเลย ทั้ง ' + s.total + ' ข้อ AI เป็นคนเขียน และ AI ก็ช่วยเขียนตัวตรวจจับด้วย คะแนนกับคนจริงจึงอาจต่ำกว่านี้';
     var ru = s.real_user || { n: 0 };
     document.getElementById('lim-real').textContent = ru.n
       ? 'ตอนนี้มี ' + ru.n + ' ข้อ: พลาดอันตราย ' + ru.danger_missed.n + '/' + ru.danger_missed.of + ' · เตือนเกิน ' + ru.false_alarm.n + '/' + ru.false_alarm.of

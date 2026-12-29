@@ -249,7 +249,7 @@ Numbers as of December 2026 (counted from the code):
 
 How the blind set is kept honest: new held-out messages are committed **before** any rule is written; once a message is fixed it moves to the regression corpus and fresh unseen messages replace it. In the December 2026 Chinese + Vietnamese rounds the system typically caught only 2–4 of every 8 brand-new messages before the fix — that is the real "unseen" accuracy for veiled phrasing, and it is reported as-is.
 
-Honest caveat: only 58 of the blind-set messages were written by people other than the author of the detector, so real-world accuracy will be lower. Real user messages are the most valuable next input — label them at `/admin/label`.
+Honest caveat: every message in the blind set was written by an AI assistant that also helped write the detector. None comes from an outside person or a real user yet (an earlier version of this page wrongly said 58 did), so real-world accuracy will be lower. Real user messages are the most valuable next input — label them at `/admin/label`.
 
 It already contains substantial implementation in:
 

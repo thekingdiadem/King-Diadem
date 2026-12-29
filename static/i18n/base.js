@@ -351,6 +351,10 @@ window.KD_I18N_BASE = {
     'สูง ≥75': ['High ≥75', '高 ≥75'],
     'มือถือตั้งลดการเคลื่อนไหวไว้แล้ว — ปิดได้ที่การตั้งค่าของเครื่อง': ['Your device is set to reduce motion — you can change it in the device settings', '端末で「視差効果を減らす」が有効です — 端末の設定で変更できます'],
     'ช่วงฮาโลวีน เปิดธีมค้างคาวน่ารักๆ ได้ที่ปุ่มวงกลมมุมขวาบน': ['It’s Halloween — turn on the cute bat theme from the round button at the top right', 'ハロウィンの季節 右上の丸いボタンからかわいいコウモリのテーマをオンにできます'],
+    'ลบลิงก์นี้': ['Delete this link', 'このリンクを削除'],
+    'ลบรายงานนี้ถาวรไหมคะ? คนที่มีลิงก์จะเปิดไม่ได้อีก': ['Delete this report for good? People with the link will no longer be able to open it.', 'このレポートを完全に削除しますか？リンクを知っている人も開けなくなります。'],
+    'ลบรายงานแล้ว': ['Report deleted', 'レポートを削除しました'],
+    'ลบไม่สำเร็จ ลองใหม่อีกครั้งนะคะ': ['Couldn’t delete it. Please try again.', '削除できませんでした。もう一度お試しください。'],
     'คัดลอกลิงก์รายงานแล้วค่ะ': ['Report link copied', 'レポートのリンクをコピーしました'],
     'สร้างลิงก์รายงานแล้วค่ะ': ['Report link created', 'レポートのリンクを作成しました'],
     'สร้างลิงก์ไม่สำเร็จ': ['Could not create the link', 'リンクを作成できませんでした'],
@@ -834,5 +838,10 @@ window.KD_I18N_BASE = {
     'อันตรายตอนนี้ โทร {n}': ['In danger now? Call {n}', '今すぐ危険なら {n} へ'],
     'ตำรวจ ช่วยประสานรถพยาบาล': ['Police, can help get an ambulance', '警察（救急車の手配を手伝えます）'],
     'ศูนย์ช่วยเหลือสังคม 24 ชม.': ['Social help, 24 hours (Thailand)', '社会支援センター 24時間（タイ）'],
-    'สะมาริตันส์ รับฟังใจ 12:00–22:00 น.': ['Samaritans of Thailand, 12:00–22:00', 'タイ・サマリタンズ 12:00〜22:00（タイ時間）']
+    'สะมาริตันส์ รับฟังใจ 12:00–22:00 น.': ['Samaritans of Thailand, 12:00–22:00', 'タイ・サマリタンズ 12:00〜22:00（タイ時間）'],
+    // หน้าระบบ: บอกว่า KING DIADEM คืออะไร (ข้อความเดียวกับ core/seo_langs.META)
+    'ระบบช่วยตัดสินใจที่ทุกคำตอบต้องเหลือทางเลือก': ['A decision system where every answer leaves you a way forward', 'どの答えにも必ず進む道が残る意思決定システム'],
+    'ระบบตัดสินใจที่ตรวจสอบได้ ทำงานด้วยสมการ ไม่ใช่การเดา': ['A verifiable decision kernel that works by equations, not guesses', '推測ではなく数式で動く、検証できる意思決定カーネル'],
+    'DriftZero ตรวจแผนก่อนลงมือ': ['DriftZero checks a plan before you act', 'DriftZeroが行動前に計画を点検'],
+    'LYLA ฟังและตอบด้วยใจ': ['LYLA listens and answers with care', 'LYLAが耳を傾け心で答える']
 };

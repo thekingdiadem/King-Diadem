@@ -735,7 +735,7 @@ function traceHTML(t){
   /* VEGA 14 Gates — ประตูที่ติดจากข้อความ พร้อมคำถามของแต่ละประตู */
   if(Array.isArray(t.gates) && t.gates.length) row('VEGA gates', t.gates.map(function(g){ return '<div><span class="badge warn">' + esc(g.id) + '</span> <b>' + esc(g.name) + '</b> — ' + esc(g.ask) + '</div>'; }).join(''));
   /* ลิงก์รายงานสร้างเมื่อกดแชร์เท่านั้น — ไม่มีลิงก์สาธารณะเกิดเองทุกครั้งที่ถาม */
-  if(t.report) row('รายงาน', '<a href="/report/' + encodeURIComponent(t.report) + '" target="_blank" rel="noopener" class="mono">/report/' + esc(t.report) + '</a>');
+  if(t.report) row('รายงาน', reportLinkHTML(t.report));
   else if(t.share) row('รายงาน', '<button type="button" class="btn ghost" data-act="share" data-token="' + esc(t.share) + '">สร้างลิงก์แชร์</button> <span class="muted">เปิดได้ 90 วัน · ใครมีลิงก์ก็อ่านได้</span>');
   if(t.warn) row('คำเตือน', '<span class="badge warn">' + esc(t.warn) + '</span>');
   var note = t.sentState ? '' : '<div class="tr-note">ยังไม่ได้ระบุ “สถานะของฉัน” — waterline และความเสี่ยงข้างบนมาจากค่าเริ่มต้นของ backend ไม่ใช่สภาพจริงของคุณ</div>';
@@ -2930,17 +2930,47 @@ function syncTrace(v){
   var c = Chat.s && Chat.cur(), has = !!(c && c.msgs.some(function(x){ return x.tr; }));
   $('#app').classList.toggle('has-trace', v === 'chat' && has);
 }
+/* กุญแจลบรายงาน: ได้มาตอนกดแชร์ เก็บเฉพาะในเครื่องนี้ (ไม่ส่งขึ้นบัญชีไปกับประวัติแชท) หน้า /report/<id> ใช้ชุดเดียวกัน */
+var ReportKeys = {
+  k: 'kd-report-keys',
+  all: function(){ try{ var o = JSON.parse(localStorage.getItem(this.k) || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; }catch(_){ return {}; } },
+  get: function(id){ var v = this.all()[id]; return typeof v === 'string' ? v : ''; },
+  set: function(id, key){
+    var o = this.all(); if(key) o[id] = key; else delete o[id];
+    var ids = Object.keys(o); while(ids.length > 300) delete o[ids.shift()];
+    try{ localStorage.setItem(this.k, JSON.stringify(o)); }catch(_){}
+  }
+};
+function reportLinkHTML(id){
+  return '<a href="/report/' + encodeURIComponent(id) + '" target="_blank" rel="noopener" class="mono">/report/' + esc(id) + '</a>'
+    + (Auth.loggedIn || ReportKeys.get(id) ? ' <button type="button" class="btn ghost" data-act="report-del" data-id="' + esc(id) + '">ลบลิงก์นี้</button>' : '');
+}
+document.addEventListener('click', async function(e){
+  var b = e.target.closest('[data-act="report-del"]'); if(!b) return;
+  e.preventDefault(); var id = b.getAttribute('data-id');
+  if(!confirm(_t('ลบรายงานนี้ถาวรไหมคะ? คนที่มีลิงก์จะเปิดไม่ได้อีก'))) return;
+  b.disabled = true;
+  try{
+    await readJson(await fetch('/api/report/' + encodeURIComponent(id), {method:'DELETE', credentials:'same-origin', headers:{'X-Report-Key': ReportKeys.get(id)}}));
+    ReportKeys.set(id, '');
+    Chat.cur().msgs.forEach(function(m){ if(m.tr && m.tr.report === id) m.tr.report = ''; });
+    Chat.persist();
+    b.parentNode.innerHTML = '<span class="muted">ลบรายงานแล้ว</span>';
+    toast('ลบรายงานแล้ว');
+  }catch(err){ b.disabled = false; toast(err.message || 'ลบไม่สำเร็จ ลองใหม่อีกครั้งนะคะ', true); }
+});
 /* แชร์รายงาน: สร้างลิงก์ตอนกด → คัดลอกให้ · จำไว้ในข้อความ ครั้งหน้าเห็นลิงก์เลย */
 document.addEventListener('click', async function(e){
   var b = e.target.closest('[data-act="share"]'); if(!b) return;
   e.preventDefault(); var tok = b.getAttribute('data-token'); b.disabled = true;
   try{
     var d = await readJson(await fetch('/api/report/share', {method:'POST', credentials:'same-origin', headers:{'Content-Type':'application/json'}, body: JSON.stringify({token: tok})}));
+    if(d.delete_key) ReportKeys.set(d.report_id, d.delete_key);
     Chat.cur().msgs.forEach(function(m){ if(m.tr && m.tr.share === tok) m.tr.report = d.report_id; });
     Chat.persist();
     var url = d.share_url || (location.origin + d.report_url), copied = false;
     try{ await navigator.clipboard.writeText(url); copied = true; }catch(_){}
-    var row = b.parentNode; row.innerHTML = '<a href="' + esc(d.report_url) + '" target="_blank" rel="noopener" class="mono">' + esc(d.report_url) + '</a>';
+    b.parentNode.innerHTML = reportLinkHTML(d.report_id);
     toast(copied ? 'คัดลอกลิงก์รายงานแล้วค่ะ' : 'สร้างลิงก์รายงานแล้วค่ะ');
   }catch(err){ b.disabled = false; toast(err.message || 'สร้างลิงก์ไม่สำเร็จ', true); }
 });

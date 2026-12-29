@@ -78,7 +78,7 @@ HOUSE: tuple[Power, ...] = (
     Power("DATABASE/db.py:delete_account", "user", "delete", "ลบทุกอย่างของบัญชีตัวเอง", "", "พิมพ์อีเมลตัวเองยืนยัน"),
     Power("DATABASE/db.py:twofa_disable", "user", "change_access", "ปิดรหัสสองชั้นของตัวเอง", "", "ต้องใส่รหัสจากแอปก่อน"),
     Power("DATABASE/db.py:claim_verified_email", "user", "change_access", "ล้างรหัสผ่านเก่าเมื่อเจ้าของอีเมลตัวจริงเข้าด้วย Google", "", "Google ยืนยันอีเมลแล้ว"),
-    Power("report_engine.py:delete_report", "user", "delete", "ลบรายงานของตัวเอง", "", "ลบได้เฉพาะรายงานในบัญชีตัวเอง"),
+    Power("report_engine.py:delete_report", "user", "delete", "ลบรายงานของตัวเอง", "", "ลบได้เฉพาะรายงานในบัญชีตัวเอง หรือจากเครื่องที่ถือกุญแจลบ"),
     Power("core/push_alerts.py:unsubscribe", "user", "delete", "เลิกรับแจ้งเตือน", "", "ผู้ใช้กดเอง", True),
 
     # ── เงินที่จองไว้ระหว่างรอคำตอบ

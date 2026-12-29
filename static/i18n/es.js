@@ -534,6 +534,10 @@
 "สูง ≥75": "Alto ≥75",
 "มือถือตั้งลดการเคลื่อนไหวไว้แล้ว — ปิดได้ที่การตั้งค่าของเครื่อง": "Tu dispositivo tiene activado reducir movimiento — puedes cambiarlo en los ajustes del dispositivo",
 "ช่วงฮาโลวีน เปิดธีมค้างคาวน่ารักๆ ได้ที่ปุ่มวงกลมมุมขวาบน": "Es Halloween — activa el tema de murciélagos con el botón redondo de arriba a la derecha",
+"ลบลิงก์นี้": "Eliminar este enlace",
+"ลบรายงานนี้ถาวรไหมคะ? คนที่มีลิงก์จะเปิดไม่ได้อีก": "¿Eliminar este informe para siempre? Quien tenga el enlace ya no podrá abrirlo.",
+"ลบรายงานแล้ว": "Informe eliminado",
+"ลบไม่สำเร็จ ลองใหม่อีกครั้งนะคะ": "No se pudo eliminar. Inténtalo de nuevo.",
 "คัดลอกลิงก์รายงานแล้วค่ะ": "Enlace del informe copiado",
 "สร้างลิงก์รายงานแล้วค่ะ": "Enlace del informe creado",
 "สร้างลิงก์ไม่สำเร็จ": "No se pudo crear el enlace",
@@ -988,5 +992,9 @@
 "จากนั้น{x} ช่วง {m}":"después {x} en {m}",
 "โอกาส {p}%":"{p}% de probabilidad",
 "แรงอันดับ {n} จาก {of} ครั้ง ตั้งแต่ปี {y}":"Puesto {n} de {of} episodios en fuerza desde {y}",
-"NOAA ประกาศครั้งหน้า {d}":"próxima actualización de la NOAA {d}"
+"NOAA ประกาศครั้งหน้า {d}":"próxima actualización de la NOAA {d}",
+"ระบบช่วยตัดสินใจที่ทุกคำตอบต้องเหลือทางเลือก": "Un sistema de decisión donde cada respuesta deja un camino",
+"ระบบตัดสินใจที่ตรวจสอบได้ ทำงานด้วยสมการ ไม่ใช่การเดา": "Un núcleo de decisión verificable que funciona con ecuaciones, no con suposiciones",
+"DriftZero ตรวจแผนก่อนลงมือ": "DriftZero revisa el plan antes de actuar",
+"LYLA ฟังและตอบด้วยใจ": "LYLA escucha y responde con cuidado"
 };

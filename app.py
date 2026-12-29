@@ -3691,7 +3691,7 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
         # ซึ่งผ่านด่านความปลอดภัยของ kernel_voice แล้ว · คำตอบสุดท้ายที่ตรวจครบจะมาแทนที่
         try:
             from core.not_read import show_while_waiting as _early_ok
-            _early = kernel_compose(user_input, route=route, voice_mode=vm)
+            _early = _sober_first(user_input, kernel_compose(user_input, route=route, voice_mode=vm), k_assess)
             if _early_ok(_early):          # "ยังอ่านไม่ออก" ไม่ใช่คำตอบ — รอ AI ดีกว่าโผล่มาแล้วหายไป
                 _progress.set_draft(_early)
         except Exception as e:
@@ -3805,6 +3805,8 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
             result["ai_response"] = _ts_fit(result["ai_response"], _ur_len(user_input, history))
         except Exception as e:
             print(f"⚠ two_sides fit: {type(e).__name__}")
+        if not prior_kind:         # เมาอยู่แล้วถามเรื่องเงิน: ด่านนี้เดิมต่อไว้เฉพาะคำตอบของ AI
+            result["ai_response"] = _sober_first(user_input, result["ai_response"], k_assess)
         _progress.note("options", "decision engine · ตอบจากสมการ ไม่ใช้ AI")
         result.setdefault("pattern", human_state)
         result.setdefault("risk_score", human_state.get("risk_score", 0))
@@ -4093,8 +4095,9 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
                 fallback, source = "ขอโทษนะคะ คำตอบที่เตรียมไว้ยังไม่ดีพอจะส่งให้ ลองเล่าเพิ่มอีกนิดได้ไหมคะ ฉันอยู่ตรงนี้ค่ะ", None
                 if kernel_compose:
                     try:
-                        fallback = kernel_compose(user_input, route=b_route, voice_mode=vm,
-                                                  pattern=human_state if _has_user_state(data.get("context")) else None)
+                        fallback = _sober_first(user_input, kernel_compose(
+                            user_input, route=b_route, voice_mode=vm,
+                            pattern=human_state if _has_user_state(data.get("context")) else None), k_assess)
                         source = "kernel"
                     except Exception as _kc:
                         print(f"⚠ kernel_compose after canon block: {type(_kc).__name__}")
@@ -5121,10 +5124,20 @@ def _with_gate_questions(reply: str, gates: list, lang: str = "th") -> str:
     return (reply[:i] + "\n\n" + extra + reply[i:]) if i >= 0 else (reply + "\n\n" + extra)
 
 
+def _sober_first(text: str, reply: str, a: dict | None) -> str:
+    """คำตอบที่ไม่ใช้ AI ก็ต้องเตือนคนที่เมาก่อนจ่าย/โอน (core/reply_honesty.kernel_guard)"""
+    try:
+        from core.reply_honesty import kernel_guard
+        return kernel_guard(text, reply, a)
+    except Exception as e:
+        print(f"⚠ sober first: {type(e).__name__}")
+        return reply
+
+
 # ── แชร์รายงาน: จำผลของ /run ไว้ 2 ชั่วโมงในหน่วยความจำ (ไม่ลงดิสก์) จนกว่าผู้ใช้จะกดแชร์ ─────
 _SHARE_TTL, _SHARE_MAX = 2 * 3600, 2000
 _share_lock = threading.Lock()
-_share_cache: dict = {}        # token → {"email", "input", "result", "t", "report"}
+_share_cache: dict = {}        # token → {"email", "input", "result", "t", "report", "delete_key"}
 
 
 # ส่วนที่เป็นคำสั่งถึง AI หรือผลดิบของ engine — ไม่ใช่สิ่งที่ผู้ใช้ต้องเห็น (เดิมส่งกลับใน JSON ทั้งก้อน
@@ -5151,7 +5164,7 @@ def _remember_for_share(email: str, user_input: str, result: dict) -> str:
         if len(_share_cache) >= _SHARE_MAX:
             for k in [k for k, v in _share_cache.items() if now - v["t"] > _SHARE_TTL] or list(_share_cache)[:_SHARE_MAX // 10]:
                 _share_cache.pop(k, None)
-        _share_cache[token] = {"email": email or "anonymous", "input": user_input, "result": snap, "t": now, "report": None}
+        _share_cache[token] = {"email": email or "anonymous", "input": user_input, "result": snap, "t": now, "report": None, "delete_key": ""}
     return token
 
 
@@ -5171,22 +5184,34 @@ def share_report(request: Request, data: dict):
             return JSONResponse({"error": "แชร์ได้เฉพาะคำตอบของบัญชีตัวเองค่ะ"}, status_code=403)
         report_id = item["report"]
         if not report_id:
+            key = secrets.token_urlsafe(24)
             try:
-                report_id = _create_report(user_email=item["email"], user_input=item["input"], result=item["result"])
+                report_id = _create_report(user_email=item["email"], user_input=item["input"], result=item["result"], delete_key=key)
             except Exception as e:
                 print(f"⚠ share report failed: {type(e).__name__}")
                 return JSONResponse({"error": "สร้างลิงก์ไม่สำเร็จ ลองใหม่อีกครั้งนะคะ"}, status_code=500)
-            item["report"] = report_id
-    return {"report_id": report_id, "report_url": f"/report/{report_id}", "share_url": _public_url(f"/report/{report_id}")}
+            item["report"], item["delete_key"] = report_id, key
+        delete_key = item["delete_key"]
+    # delete_key: หน้าเว็บเก็บไว้ในเครื่องที่กดแชร์ ใช้ลบรายงานได้แม้ไม่ล็อกอิน · ฐานข้อมูลเก็บแค่ hash
+    return JSONResponse({"report_id": report_id, "report_url": f"/report/{report_id}", "share_url": _public_url(f"/report/{report_id}"),
+                         "delete_key": delete_key}, headers={"Cache-Control": "no-store"})
 
 
 @app.delete("/api/report/{report_id}")
 def delete_my_report(request: Request, report_id: str):
+    """ลบรายงานที่แชร์: บัญชีเจ้าของ หรือกุญแจลบที่ได้ตอนกดแชร์ (header X-Report-Key)"""
+    if not _rate_check("rd|" + _client_ip(request)):
+        return JSONResponse({"error": "ส่งถี่ไปนิดนึงค่ะ พักสักครู่แล้วลองใหม่ได้เลยนะคะ"}, status_code=429)
     email = _session_email(request)
-    if not email:
-        return JSONResponse({"error": "เข้าสู่ระบบก่อนนะคะ"}, status_code=401)
-    if not _delete_report or not _delete_report(report_id, email):
-        return JSONResponse({"error": "ไม่พบรายงานนี้ในบัญชีของคุณค่ะ"}, status_code=404)
+    key = (request.headers.get("x-report-key") or "")[:100]
+    if not email and not key:
+        return JSONResponse({"error": "ลบได้จากเครื่องที่สร้างลิงก์ หรือเข้าสู่ระบบด้วยบัญชีที่สร้างนะคะ"}, status_code=401)
+    if not _delete_report or not _delete_report(report_id, email, key):
+        return JSONResponse({"error": "ไม่พบรายงานนี้ หรือไม่ใช่รายงานของคุณค่ะ"}, status_code=404)
+    with _share_lock:              # กดแชร์คำตอบเดิมอีกครั้งต้องได้ลิงก์ใหม่ ไม่ใช่ลิงก์ที่ลบไปแล้ว
+        for v in _share_cache.values():
+            if v["report"] == report_id:
+                v["report"], v["delete_key"] = None, ""
     return {"ok": True}
 
 

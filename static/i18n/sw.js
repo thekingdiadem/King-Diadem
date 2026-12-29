@@ -248,5 +248,9 @@
 "วางแชทกับคนที่จะนัดเจอ หรือคนที่ขอให้โอนเงินหรือลงทุน": "Bandika hapa mazungumzo na mtu unayepanga kukutana naye au anayekuomba uhamishe pesa au uwekeze",
 "ไม่ส่งให้ AI และไม่เก็บข้อความ · ถ้ากำลังมีอันตรายตอนนี้ โทร 191": "Hayatumwi kwa AI na hayahifadhiwi · Ukiwa hatarini sasa, piga 191",
 "ตรวจแชทนี้": "Kagua mazungumzo haya",
-"อันตรายตอนนี้": "Hatari sasa"
+"อันตรายตอนนี้": "Hatari sasa",
+"ระบบช่วยตัดสินใจที่ทุกคำตอบต้องเหลือทางเลือก": "Mfumo wa maamuzi ambao kila jibu huacha njia ya kutokea",
+"ระบบตัดสินใจที่ตรวจสอบได้ ทำงานด้วยสมการ ไม่ใช่การเดา": "Kiini cha maamuzi kinachoweza kukaguliwa, kinachofanya kazi kwa mlinganyo badala ya kubahatisha",
+"DriftZero ตรวจแผนก่อนลงมือ": "DriftZero hukagua mpango kabla ya kutenda",
+"LYLA ฟังและตอบด้วยใจ": "LYLA husikiliza na kujibu kwa makini kwa Kiswahili"
 };

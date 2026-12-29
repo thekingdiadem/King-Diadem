@@ -534,6 +534,10 @@
 "สูง ≥75": "Cao ≥75",
 "มือถือตั้งลดการเคลื่อนไหวไว้แล้ว — ปิดได้ที่การตั้งค่าของเครื่อง": "Thiết bị của bạn đang đặt giảm chuyển động — có thể thay đổi trong cài đặt thiết bị",
 "ช่วงฮาโลวีน เปิดธีมค้างคาวน่ารักๆ ได้ที่ปุ่มวงกลมมุมขวาบน": "Halloween rồi — bật giao diện dơi dễ thương ở nút tròn góc trên bên phải",
+"ลบลิงก์นี้": "Xóa liên kết này",
+"ลบรายงานนี้ถาวรไหมคะ? คนที่มีลิงก์จะเปิดไม่ได้อีก": "Xóa vĩnh viễn báo cáo này? Người có liên kết sẽ không mở được nữa.",
+"ลบรายงานแล้ว": "Đã xóa báo cáo",
+"ลบไม่สำเร็จ ลองใหม่อีกครั้งนะคะ": "Không xóa được. Hãy thử lại.",
 "คัดลอกลิงก์รายงานแล้วค่ะ": "Đã sao chép liên kết báo cáo",
 "สร้างลิงก์รายงานแล้วค่ะ": "Đã tạo liên kết báo cáo",
 "สร้างลิงก์ไม่สำเร็จ": "Không tạo được liên kết",
@@ -988,5 +992,9 @@
 "จากนั้น{x} ช่วง {m}":"sau đó {x} vào {m}",
 "โอกาส {p}%":"khả năng {p}%",
 "แรงอันดับ {n} จาก {of} ครั้ง ตั้งแต่ปี {y}":"Mạnh thứ {n} trong {of} lần kể từ năm {y}",
-"NOAA ประกาศครั้งหน้า {d}":"NOAA cập nhật tiếp theo {d}"
+"NOAA ประกาศครั้งหน้า {d}":"NOAA cập nhật tiếp theo {d}",
+"ระบบช่วยตัดสินใจที่ทุกคำตอบต้องเหลือทางเลือก": "Hệ thống ra quyết định mà câu trả lời nào cũng để lại lối đi",
+"ระบบตัดสินใจที่ตรวจสอบได้ ทำงานด้วยสมการ ไม่ใช่การเดา": "Lõi ra quyết định có thể kiểm chứng, vận hành bằng phương trình chứ không phỏng đoán",
+"DriftZero ตรวจแผนก่อนลงมือ": "DriftZero kiểm tra kế hoạch trước khi hành động",
+"LYLA ฟังและตอบด้วยใจ": "LYLA lắng nghe và trả lời bằng sự quan tâm"
 };

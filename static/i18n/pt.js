@@ -248,5 +248,9 @@
 "วางแชทกับคนที่จะนัดเจอ หรือคนที่ขอให้โอนเงินหรือลงทุน": "Cole a conversa com alguém que você pretende encontrar, ou que pede para você enviar dinheiro ou investir",
 "ไม่ส่งให้ AI และไม่เก็บข้อความ · ถ้ากำลังมีอันตรายตอนนี้ โทร 191": "Não é enviado à IA nem guardado · Se você estiver em perigo agora, ligue 191",
 "ตรวจแชทนี้": "Verificar esta conversa",
-"อันตรายตอนนี้": "Perigo agora"
+"อันตรายตอนนี้": "Perigo agora",
+"ระบบช่วยตัดสินใจที่ทุกคำตอบต้องเหลือทางเลือก": "Um sistema de decisão em que cada resposta deixa um caminho",
+"ระบบตัดสินใจที่ตรวจสอบได้ ทำงานด้วยสมการ ไม่ใช่การเดา": "Um núcleo de decisão verificável que funciona com equações, não com palpites",
+"DriftZero ตรวจแผนก่อนลงมือ": "DriftZero revisa o plano antes de agir",
+"LYLA ฟังและตอบด้วยใจ": "LYLA escuta e responde com cuidado, em português"
 };

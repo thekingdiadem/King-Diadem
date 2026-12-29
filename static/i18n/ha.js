@@ -248,5 +248,9 @@
 "วางแชทกับคนที่จะนัดเจอ หรือคนที่ขอให้โอนเงินหรือลงทุน": "Liƙa a nan tattaunawa da wanda kake shirin haɗuwa da shi ko wanda ke roƙonka ka tura kuɗi ko ka zuba jari",
 "ไม่ส่งให้ AI และไม่เก็บข้อความ · ถ้ากำลังมีอันตรายตอนนี้ โทร 191": "Ba a aika wa AI kuma ba a adanawa · Idan kana cikin haɗari yanzu, kira 191",
 "ตรวจแชทนี้": "Duba wannan tattaunawar",
-"อันตรายตอนนี้": "Haɗari yanzu"
+"อันตรายตอนนี้": "Haɗari yanzu",
+"ระบบช่วยตัดสินใจที่ทุกคำตอบต้องเหลือทางเลือก": "Tsarin yanke shawara inda kowace amsa ke barin hanyar fita",
+"ระบบตัดสินใจที่ตรวจสอบได้ ทำงานด้วยสมการ ไม่ใช่การเดา": "Ginshiƙin yanke shawara da za a iya dubawa, mai aiki da lissafi ba zato ba",
+"DriftZero ตรวจแผนก่อนลงมือ": "DriftZero yana duba shirin kafin aiki",
+"LYLA ฟังและตอบด้วยใจ": "LYLA tana saurare kuma tana amsawa a hankali da Hausa"
 };

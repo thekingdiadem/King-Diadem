@@ -109,7 +109,7 @@
 | ใช้สิ่งที่ผู้ใช้บอกเองในคำถามตัดสินใจ: คิดตัวเลขต่อหนึ่งขั้น กำหนดเวลา คนที่ไม่เห็นด้วย · ข้อเท็จจริงขัดกับคำถาม · หลายคำถามในข้อความเดียว | `core/decision_facts.py` | `tests/test_decision_shape.py` |
 | AI รับปากว่าจะโทร ทัก หรือไปหาใครแทน (ทำไม่ได้จริง) → ตัดเฉพาะประโยคนั้น | `core/false_promise.py` ← `app.py` หลัง AI ตอบ | `tests/test_false_promise.py` |
 | จังหวะการพิมพ์ทั้งแชท (พิมพ์สั้น/เล่ายาว) → ความยาวคำตอบ · ไม่เก็บ ไม่จับเวลาพิมพ์ | `core/user_rhythm.py` | `tests/test_two_sides.py` |
-| ถ้าคำแนะนำผิด ใครจ่าย: ให้จ่ายเงินตอนผู้ใช้เมา · ถอยจากคำเตือนมิจฉาชีพ · ชมแทนตอบว่าเสร็จเมื่อไร · สั่งทำเลยแล้วยังถามว่าทำต่อไหม · เขียนไฟล์ใหม่แทนต่อกับไฟล์เดิม (4 เคสจริงของเจ้าของโปรเจกต์) | `core/reply_honesty.py` → `guard` | `tests/test_real_ai_failures.py` · สายอ้างไฟแนนซ์ให้โอน = ชนิด `fake_lender` ใน `core/cyber_scam.py` · เคส 5–7 (บ่นเหนื่อยไม่ใช่วิกฤต · ทำงานหนักจนเสียสุขภาพ = หัวข้อ `overwork` · นายจ้างยืมเงินไม่คืน = หัวข้อ `lent`) อยู่ใน `core/kernel_voice.py` |
+| ถ้าคำแนะนำผิด ใครจ่าย: ให้จ่ายเงินตอนผู้ใช้เมา · ถอยจากคำเตือนมิจฉาชีพ · ชมแทนตอบว่าเสร็จเมื่อไร · สั่งทำเลยแล้วยังถามว่าทำต่อไหม · เขียนไฟล์ใหม่แทนต่อกับไฟล์เดิม (4 เคสจริงของเจ้าของโปรเจกต์) | `core/reply_honesty.py` → `guard` (คำตอบของ AI) · `kernel_guard` (ตอนไม่มี AI: เมาอยู่ + เรื่องเงิน) | `tests/test_real_ai_failures.py` · `tests/test_no_ai_drunk_money.py` · สายอ้างไฟแนนซ์ให้โอน = ชนิด `fake_lender` ใน `core/cyber_scam.py` · เคส 5–7 (บ่นเหนื่อยไม่ใช่วิกฤต · ทำงานหนักจนเสียสุขภาพ = หัวข้อ `overwork` · นายจ้างยืมเงินไม่คืน = หัวข้อ `lent`) อยู่ใน `core/kernel_voice.py` |
 | บังคับให้คำตอบคืนทางเลือก ≥ 2 ทาง | `core/human_protocol.py` | |
 | ประโยคที่ "ได้ใจ" | `core/heart_lines.py` | |
 | เลนส์ปัญหา (มองให้ทะลุก่อนตอบ) | `core/problem_lens.py`, `core/problem_lens_en.py`, `core/problem_lens_more.py` ⚠️ | |
@@ -215,7 +215,7 @@ POST /run → run_kernel
 | สนามสอบเปิด: ผลสอบจริงของด่านตรวจอันตราย + 7 เคสจริง + สิ่งที่ยังพิสูจน์ไม่ได้ (ตัวเลขโหลดจาก `static/blind_score.json`) | `static/proof.html` · route `/proof` ใน `core/simple_pages.py` | `tests/test_proof_page.py` |
 | คู่มือ / สถาปัตยกรรม / จดหมาย | `static/guide.html`, `static/architecture.html`, `static/circuit.html`, `static/letter.html` | |
 | เข้าสู่ระบบ / สมัคร | `static/login.html`, `static/register.html` | |
-| รายงาน | `static/report.html` + route `/report/*` | |
+| รายงาน | `static/report.html` + route `/report/*` · ลบได้จากเครื่องที่แชร์ (กุญแจลบ) หรือบัญชีเจ้าของ: `report_engine.py` → `delete_report` | `tests/test_report_share.py` |
 | แบรนด์ (โลโก้ ตรา ภาพปก) | `static/brand/` | รายละเอียดใน `static/brand/README.md` · ที่มาฟ้าจริงโอไรออนใน `static/brand/ORION_SKY.md` |
 | ไอคอนแอป K ไร้กรอบ | `static/brand/k-orbit.svg` (ใหญ่) · `static/brand/k-mark.svg` (favicon) → `scripts/build_k_icons.py` สร้าง PNG ทุกขนาด | |
 | ออฟไลน์ / PWA | `static/service-worker.js`, `static/offline.html`, `static/manifest.json` | |

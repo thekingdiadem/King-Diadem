@@ -135,3 +135,24 @@ def test_every_public_page_declares_the_language_it_is_written_in():
         if lang != "th" and thai > latin:
             wrong.append((f.name, lang, thai, latin))
     assert not wrong, wrong
+
+
+@pytest.mark.parametrize("lg", LANGS)
+def test_home_page_says_what_king_diadem_is(lg):
+    """หน้าแรกไทยถูก Google อ่านแล้วแต่ไม่เก็บ (29 ธ.ค. 2569) — หัวเรื่องของหน้ามีแค่ Σ และไม่มีประโยคไหนบอกว่าเว็บนี้คืออะไร
+    ตอนนี้หน้าระบบมีหัวเรื่องจริงกับข้อความสั้นๆ ตรงกับชื่อเรื่องที่ Google เห็น (core/seo_langs.META)"""
+    body = _body(H.translate_body(PAGE, lg))
+    heads = re.findall(r"<h1[^>]*>(.*?)</h1>", body, re.S)
+    assert len(heads) == 1
+    text = " ".join(html.unescape(re.sub(r"<[^>]*>", "", heads[0])).split())
+    assert text.lower() == META[lg][0].replace(" — ", " ").lower()
+    about = [html.unescape(re.sub(r"<[^>]*>", "", p)) for p in re.findall(r'<p class="sys-about">(.*?)</p>', body, re.S)]
+    said = " ".join(about).lower()
+    assert len(about) == 2 and "driftzero" in said and "lyla" in said
+    assert about[0].lower() in META[lg][1].lower()
+
+
+def test_what_king_diadem_is_can_be_seen_by_people():
+    """ข้อความต้องเห็นได้จริง ไม่ใช่ซ่อนไว้ให้เครื่องมือค้นหาอ่านอย่างเดียว"""
+    css = (ROOT / "static" / "scenes" / "scenes.css").read_text(encoding="utf-8")
+    assert ".sys-hero h1{display:block" in css and ".sys-hero p.sys-about{font-size:15px" in css

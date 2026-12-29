@@ -2,7 +2,7 @@
 # สร้าง shareable Decision Report URL จาก decision result
 # เพิ่ม table: decision_reports ใน DB
 
-import sqlite3, os, json, math, secrets
+import hashlib, sqlite3, os, json, math, secrets
 
 DB_PATH = os.getenv("DB_PATH", "data/king_diadem.db")
 
@@ -74,6 +74,9 @@ def init_report_table():
     cols = {r[1] for r in conn.execute("PRAGMA table_info(decision_reports)")}
     if "source" not in cols:
         conn.execute("ALTER TABLE decision_reports ADD COLUMN source TEXT DEFAULT 'system'")
+    # กุญแจลบ (เก็บเฉพาะ hash): คนที่ไม่ล็อกอินก็ลบรายงานที่ตัวเองแชร์ได้
+    if "delete_hash" not in cols:
+        conn.execute("ALTER TABLE decision_reports ADD COLUMN delete_hash TEXT")
     # รายงานเก่าสร้างอัตโนมัติทุกครั้งที่ถาม (ผู้ใช้ไม่ได้เลือกแชร์) และไม่มีวันหมดอายุ
     # → ให้อายุนับจากวันที่สร้าง แล้วลบที่หมดอายุทิ้ง (ทำทุกครั้งที่เริ่มเซิร์ฟเวอร์)
     conn.execute(f"UPDATE decision_reports SET expires_at = datetime(created_at, '+{REPORT_TTL_DAYS} days') "
@@ -91,14 +94,19 @@ def _run_fate_audit(result: dict, user_input: str) -> dict:
     return axiom_audit(result)
 
 
+def _key_hash(delete_key: str) -> str:
+    return hashlib.sha256(("report-delete|" + str(delete_key)).encode("utf-8", "replace")).hexdigest()
+
+
 def create_report(
     user_email: str,
     user_input: str,
     result: dict,
     source: str = "system",
+    delete_key: str = "",
 ) -> str:
     """
-    สร้าง report และบันทึก DB
+    สร้าง report และบันทึก DB (delete_key: กุญแจลบของคนที่กดแชร์ — ลงฐานข้อมูลเฉพาะ hash)
     คืน report_id (16 hex = 64 bit; เดิม 12 hex = 48 bit)
     """
     init_report_table()
@@ -114,8 +122,8 @@ def create_report(
         conn.execute(
             """INSERT INTO decision_reports
                (id, user_email, input_text, route, persona,
-                ai_response, governance, risk_score, consensus, fate_audit, source, expires_at)
-               VALUES (?,?,?,?,?,?,?,?,?,?,?, datetime('now', ?))""",
+                ai_response, governance, risk_score, consensus, fate_audit, source, delete_hash, expires_at)
+               VALUES (?,?,?,?,?,?,?,?,?,?,?,?, datetime('now', ?))""",
             (
                 report_id,
                 user_email or "anonymous",
@@ -128,6 +136,7 @@ def create_report(
                 str(consensus)[:2000],
                 json.dumps(_finite(fate_audit), ensure_ascii=False),
                 "user" if source == "user" else "system",
+                _key_hash(delete_key) if delete_key else None,
                 f"+{REPORT_TTL_DAYS} days",
             )
         )
@@ -152,6 +161,7 @@ def get_report(report_id: str) -> dict | None:
         d = dict(row)
         # ลิงก์รายงานแชร์ได้สาธารณะ — ไม่เปิดเผยอีเมลเจ้าของ
         d.pop("user_email", None)
+        d.pop("delete_hash", None)
         d["user_submitted"] = d.get("source") == "user"
         d["risk_score"] = _f(d.get("risk_score"))
         try:
@@ -168,14 +178,17 @@ def get_report(report_id: str) -> dict | None:
   
 
 
-def delete_report(report_id: str, user_email: str) -> bool:
-    """เจ้าของลบรายงานของตัวเองได้ (ต้องล็อกอิน — รายงานของผู้ไม่ล็อกอินลบเองไม่ได้ แต่หมดอายุเอง)"""
-    if not user_email or user_email == "anonymous":
+def delete_report(report_id: str, user_email: str, delete_key: str = "") -> bool:
+    """เจ้าของลบรายงานของตัวเองได้: บัญชีที่สร้าง หรือเครื่องที่ถือกุญแจลบซึ่งได้ตอนกดแชร์
+    (เดิมคนที่ไม่ล็อกอินลบไม่ได้เลย ทั้งที่หน้าความเป็นส่วนตัวบอกว่าลบได้)"""
+    email = "" if user_email == "anonymous" else (user_email or "")
+    if not email and not delete_key:
         return False
     init_report_table()
     conn = get_conn()
     try:
-        n = conn.execute("DELETE FROM decision_reports WHERE id=? AND user_email=?", (report_id, user_email)).rowcount
+        n = conn.execute("DELETE FROM decision_reports WHERE id=? AND ((?<>'' AND user_email=?) OR (?<>'' AND delete_hash=?))",
+                         (report_id, email, email, delete_key, _key_hash(delete_key))).rowcount
         conn.commit()
         return n > 0
     finally:
