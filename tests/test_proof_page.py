@@ -61,3 +61,15 @@ def test_no_inline_handlers():
 
 def test_architecture_score_links_here():
     assert 'href="/proof"' in (ROOT / "static" / "architecture.html").read_text(encoding="utf-8")
+
+
+def test_ai_written_questions_are_never_counted_as_people():
+    """เดิมข้อที่ AI เขียนรอบหลัง (claude-seed-r3 ถึง r20) ถูกนับเป็น "คนนอก" 58 ข้อ"""
+    import json
+    from scripts.blind_score import is_ai, load
+    assert is_ai("claude-seed") and is_ai("claude-seed-r12") and not is_ai("real-user")
+    people = sum(1 for r in load() if not is_ai(r["author"]))
+    assert json.loads((ROOT / "static" / "blind_score.json").read_text(encoding="utf-8"))["blind_by_people"] == people
+    if not people:
+        assert "only 58" not in (ROOT / "README.md").read_text(encoding="utf-8")
+        assert "ยังไม่มีข้อสอบจากคนนอกเลย" in HTML
