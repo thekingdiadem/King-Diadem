@@ -262,3 +262,24 @@ def test_card_strings_have_english_and_japanese():
 def test_food_page_prefers_roni_in_every_language():
     assert FOOD.count("w_roni: '") == 7 and "e.roni" in FOOD
     assert not re.search(r"w_roni: '[^']*:", FOOD.replace("\\'", ""))    # ไม่มี ":" ในข้อความ (ตัวตรวจคำแปลอ่านผิด)
+
+
+def test_outlook_does_not_read_into_the_next_sentence():
+    """หน้าจริง 29 ธ.ค. 2569: ประโยคถัดไปขึ้นต้นว่า "El Niño continued..." เคยถูกอ่านเป็น "แล้วจะเปลี่ยนเป็นเอลนีโญ" """
+    o = ws.parse_enso_outlook(REAL_SYNOPSIS + " El Ni&ntilde;o continued during November, as indicated by "
+                              "above-average sea surface temperatures.")
+    assert o["then"] == "weaken" and o["then_when"] == "spring"
+
+
+def test_outlook_then_la_nina_after_el_nino():
+    o = ws.parse_enso_outlook("Synopsis: El Niño is expected to continue through March-May 2027, then a transition "
+                              "to La Niña is favored by June-August 2027.")
+    assert o["then"] == "la_nina" and o["then_when"] == "JJA 2027"
+
+
+def test_reader_drops_then_same_as_current_event():
+    e = _with({"outlook": {"strength_lo": "strong", "strength_hi": "very_strong", "through": "JFM 2027",
+                           "chance": 81, "then": "el_nino", "then_when": "spring", "next_issue": "2027-01-14"}})
+    assert e["outlook"]["then"] is None and e["outlook"]["then_when"] is None and e["outlook"]["chance"] == 81
+    assert "เปลี่ยนเป็นเอลนีโญ" not in ww.llm_note({"state": "live", "generated_at": "2026-12-29", "enso": e,
+                                                    "ffpi": None}, today=date(2026, 12, 29))
