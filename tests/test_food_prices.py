@@ -666,3 +666,31 @@ def test_late_background_answer_never_leaks_into_a_cleared_cache():
     assert "rice" not in fp._store.items
     r = fp.basket(get=fake_get(), today=TODAY, now=5)
     assert "rice" in {x["key"] for x in r["items"]}
+
+
+# ── ทำไมไม่มีราคา: บอกเหตุผลใน log (29 ธ.ค. 2569 หน้า /food ขึ้น "ดึงไม่ได้" แต่ log ไม่มีบรรทัดไหนบอกสาเหตุ) ──
+
+def test_unavailable_logs_the_reason_once_an_hour(monkeypatch, capsys):
+    from core import food_prices as fp
+    monkeypatch.setattr(fp, "SNAPSHOT_URL", "")
+    monkeypatch.setattr(fp, "DIRECT", False)
+    monkeypatch.delenv("FOOD_SYNC_TOKEN", raising=False)
+    monkeypatch.setattr(fp, "_load_saved", lambda: None)
+    monkeypatch.setattr(fp, "_why_at", [0.0])
+    fp.clear_cache()
+    r = fp.basket(now=10_000.0)
+    assert r["state"] == "unavailable" and r["items"] == []          # หน้าเว็บยังบอกตรงๆ ไม่แต่งราคา
+    out = capsys.readouterr().out
+    assert "food_prices unavailable" in out and "FOOD_SYNC_TOKEN" in out and "MOC_DIRECT_ENABLED" in out
+    fp.basket(now=10_500.0)
+    assert "food_prices unavailable" not in capsys.readouterr().out    # ไม่ซ้ำภายในชั่วโมง
+    fp.basket(now=14_000.0)
+    assert "food_prices unavailable" in capsys.readouterr().out
+
+
+def test_reason_never_prints_secret_values(monkeypatch):
+    from core import food_prices as fp
+    monkeypatch.setenv("FOOD_SYNC_TOKEN", "s3cret-token-value")
+    monkeypatch.setattr(fp, "SNAPSHOT_URL", "")
+    why = fp.why_unavailable()
+    assert "s3cret" not in why and "/api/food/sync" in why
