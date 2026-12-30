@@ -169,16 +169,16 @@ def test_system_page_uses_real_constellations_on_the_shared_sky():
     sys_view = PAGE[PAGE.index('<section class="view" id="view-system"'):]
     head = sys_view[:sys_view.index('<div class="sys-hero">')]
     assert head.index('class="sys-sky"') < head.index('class="crest-186"')
-    assert "function sysSky(){" in app and "fetch('/static/sky/catalog.json')" in app
+    assert "function sysSky(fromLoop){" in app and "fetch('/static/sky/catalog.json')" in app
     # พี่คิง 30 ธ.ค.: ฟ้าจริงทั้งโดมเหนือชลบุรีตอนนี้ หมุนช้าๆ หลายกลุ่มดาว ตำแหน่งจริง ไม่มีชื่อซ้อนกัน
     assert "sysSkyCatalog.lines[id]" in app and "SKY_LAT = 13.36" in app and "360.98564736629" in app
     lines = re.search(r"var SKY_LINES = \[([^\]]+)\]", app).group(1)
     catalog = json.loads((ROOT / "static/sky/catalog.json").read_text(encoding="utf-8"))
     for c in ("Ori", "Tau", "Gem", "Aur", "Sco", "Lib", "Cyg", "Lyr", "Aql"):
         assert "'" + c + "'" in lines and c in catalog["lines"]
-    body = app[app.index("function sysSky(){"):app.index("var skyResizeT")]
+    body = app[app.index("function sysSky(fromLoop){"):app.index("var skyResizeT")]
     assert "fillText" not in body                                   # ไม่มีชื่อทับกัน
-    assert "setTimeout(sysSky, 600)" in body and "skyStill()" in body   # วาดห่างๆ หยุดเมื่อไม่เห็น ลดการเคลื่อนไหวได้
+    assert "requestAnimationFrame(skyLoop)" in app and "skyStill()" in body and "ts - skyLast >= 41" in app   # หมุนลื่นราว 24 ภาพ/วินาที หยุดเมื่อไม่เห็น ลดการเคลื่อนไหวได้
     assert "html:not([data-ink]) #view-system .sys-orbit" not in SCENE_CSS
     assert "#view-system .sys-orbit{display:none!important}" in SCENE_CSS
     assert "#view-system .sc-anchor>.sc-clip{display:none!important}" in SCENE_CSS

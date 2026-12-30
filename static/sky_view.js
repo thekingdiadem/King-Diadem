@@ -245,7 +245,7 @@
       cx.globalAlpha = a; cx.drawImage(spr, p[0] - R, p[1] - R, R * 2, R * 2);
       var rad = core;
       hits.push({ x: p[0], y: p[1], o: st, l: l, kind: 'star' });
-      if (st.name && LAY.names && st.mag < Math.min(limit, 6.05) - 3.3) labels.push({ x: p[0] + rad + 5, y: p[1], t: st.name, c: 'rgba(214,226,255,.86)', f: '500 12px ', pri: st.mag });
+      if (st.name && LAY.names && st.mag < Math.min(limit, 6.05) - 3.3 && (!THAI || /[ก-๙]/.test(st.name))) labels.push({ x: p[0] + rad + 5, y: p[1], t: st.name, c: 'rgba(214,226,255,.86)', f: '500 12px ', pri: st.mag });
     }
     if (GAIA.meta && V.fov < 15 && limit > 10) drawGaia(limit, zmin, zoomK, sc);
     cx.restore(); cx.globalAlpha = 1;
@@ -269,6 +269,7 @@
     // ชื่อกลุ่มดาว
     if (LAY.lines && LAY.names && sc.starA > .3) CONS.forEach(function (c) {
       if (c.rank > (zoomK > 1.4 ? 3 : 2) && !/[ก-๙]/.test(c.name)) return;
+      if (THAI && !/[ก-๙]/.test(c.name)) return;            // หน้าไทยไม่ปนชื่ออังกฤษ (พี่คิง 30 ธ.ค.)
       var l = refract(local(c.v)); if (behindHill(l)) return;
       var p = proj(l); if (!onScreen(p, 0)) return;
       labels.push({ x: p[0], y: p[1], t: c.name, c: 'rgba(126,206,214,.78)', f: '400 13px ', pri: 10, center: true, spaced: true });
@@ -487,7 +488,7 @@
   var FONT = '"Noto Sans Thai Looped","Noto Sans Thai",system-ui,sans-serif';
   function drawLabels(L) {
     L.sort(function (a, b) { return a.pri - b.pri; });
-    var boxes = [];
+    var row = $('sky-cons'), rb = row && row.getBoundingClientRect(), boxes = rb && rb.height ? [[0, 0, F.W, rb.bottom + 6]] : [];   // ไม่ให้ชื่อดาวทับแถวกลุ่มดาว
     cx.textBaseline = 'middle'; cx.shadowColor = 'rgba(0,0,0,.9)'; cx.shadowBlur = 4;
     L.forEach(function (o) {
       cx.font = o.f + FONT;

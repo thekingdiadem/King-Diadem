@@ -209,3 +209,12 @@ def test_constellation_row_jumps_to_when_each_is_really_up():
         assert "'" + c + "'" in pick
     assert "sa < -12" in js and "function bestTime(c)" in js        # ฟ้ามืดจริง ไม่ใช่ตอนกลางวัน
     assert "HL && LINE_IDS[ci] === HL" in js
+
+
+def test_thai_page_shows_only_thai_names_and_keeps_the_row_clear():
+    """หน้าไทยไม่ปนชื่ออังกฤษ (Alhena, Unicorn) และชื่อดาวไม่ทับแถวปุ่มกลุ่มดาว"""
+    from pathlib import Path
+    js = (Path(__file__).resolve().parents[1] / "static" / "sky_view.js").read_text(encoding="utf-8")
+    assert "(!THAI || /[ก-๙]/.test(st.name))" in js
+    assert "if (THAI && !/[ก-๙]/.test(c.name)) return;" in js
+    assert "row && row.getBoundingClientRect()" in js
