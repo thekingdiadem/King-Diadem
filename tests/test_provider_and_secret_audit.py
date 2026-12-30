@@ -63,15 +63,21 @@ def test_audit_records_kinds_and_counts_never_the_values():
     secret_audit.flush()
     before = secret_audit.report(1)["messages_with_secrets"]
     tag = uuid.uuid4().hex[:6]
-    llm_gemini._msg("user", f"โอนเข้า 123-4-56789-0 กับ 9876543210987 ส่ง OTP: 4821{tag[:2]} ไป boss{tag}@gmail.com")
+    api_key = "secret_" + tag + "x" * 20
+    bearer = "token_" + tag + "y" * 20
+    google_key = "AIza" + "A" * 36
+    llm_gemini._msg("user", f"โอนเข้า 123-4-56789-0 กับ 9876543210987 ส่ง OTP: 4821{tag[:2]} "
+                            f"ไป boss{tag}@gmail.com API_KEY={api_key} Authorization: Bearer {bearer} {google_key}")
     secret_audit.flush()
     rep = secret_audit.report(1)
     assert rep["messages_with_secrets"] == before + 1
     assert rep["masked"]["long_number"] >= 2 and rep["masked"]["password"] >= 1 and rep["masked"]["email"] >= 1
+    assert rep["masked"]["credential"] >= 3
     assert rep["chain"]["ok"]
     blob = json.dumps(rep, ensure_ascii=False) + secret_audit.export_csv(1)
-    for secret in ("56789", "9876543210987", f"boss{tag}"):
+    for secret in ("56789", "9876543210987", f"boss{tag}", api_key, bearer, google_key):
         assert secret not in blob
+    assert ",credential,long_number," in blob
 
 
 def test_tampering_breaks_the_chain():
@@ -102,6 +108,9 @@ def test_admin_report_endpoints(client, app_module, monkeypatch):
     assert j["provider"]["verified"] is True and "never_stored" in j
     csv = client.get("/api/admin/secret-audit.csv")
     assert csv.status_code == 200 and csv.text.startswith("﻿id,time_utc,provider")
+    assert ",credential,long_number," in csv.text
+    page = open("static/admin_security.html", encoding="utf-8").read()
+    assert "credential: 'API key / token'" in page
 
 
 def test_flush_waits_for_the_batch_the_writer_already_took():
