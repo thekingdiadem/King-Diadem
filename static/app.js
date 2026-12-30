@@ -3900,53 +3900,66 @@ var PIPE = [
 var catOn = {};
 CATS.forEach(function(c){ catOn[c[0]] = true; });
 function catColor(c){ return 'var(--c-' + c + ')'; }
-/* แผนที่กลุ่มดาวจริงเหนือฉากจักรวาลร่วมกัน · วาดครั้งเดียวเมื่อข้อมูลหรือขนาดจอเปลี่ยน */
-var sysSkyCatalog = null, sysSkyLoading = false, skyKey = '';
+/* ฟ้าจริงหลังตรามงกุฎ (พี่คิง 29–30 ธ.ค.: "ปล่อยให้พื้นหลังเป็นตามดาวจริงโคจรไป" "เอาแบบของจริง ไม่ใช่จำเจแค่โอไรออน")
+   ฟ้าทั้งโดมเหนือชลบุรี ณ เวลานี้จริง (ดาวจาก Hipparcos/HYG ชุดเดียวกับแท็บจักรวาล) ตำแหน่งตรงตามจริงทุกดวง
+   ช่วงไหนกลุ่มไหนอยู่บนฟ้า ก็เห็นกลุ่มนั้น เช่น หัวค่ำเดือนนี้ นายพราน วัว ดาวลูกไก่ สารถี คนคู่ · เช้ามืด แมงป่อง คันชั่ง
+   หมุนตามฟ้าจริงเร็วขึ้น 30 เท่าให้ตาเห็น · ความสว่างและสีตามดาวจริง เส้นกลุ่มดาวบางมาก ไม่มีชื่อ ไม่มีแสงวาว
+   วาดใหม่ทุก 0.6 วินาทีเฉพาะตอนหน้าระบบเปิดอยู่และมองเห็น · ลดการเคลื่อนไหว = ภาพนิ่งของฟ้าตอนนี้ */
+var sysSkyCatalog = null, sysSkyLoading = false, skyT = 0, skyOpen = 0;
+var SKY_LAT = 13.36, SKY_LON = 100.98, SKY_FAST = 30;
+var SKY_LINES = ['Ori', 'Tau', 'Gem', 'Aur', 'CMa', 'CMi', 'Sco', 'Lib', 'Leo', 'Vir', 'Boo', 'Cyg', 'Lyr', 'Aql', 'Sgr', 'Cas', 'UMa', 'Cru', 'Cen', 'Peg'];
+function skyStill(){ return REDUCED || document.documentElement.classList.contains('kd-calm'); }
+function skyRGB(bv){ return bv < 0 ? '170,198,255' : bv < .3 ? '208,222,255' : bv < .6 ? '246,246,255' : bv < 1 ? '255,236,206' : bv < 1.4 ? '255,212,164' : '255,188,138'; }
 function sysSky(){
   var cv = $('#view-system .sys-sky'); if(!cv || !cv.offsetWidth) return;
   if(!sysSkyCatalog){
     if(!sysSkyLoading){
       sysSkyLoading = true;
       fetch('/static/sky/catalog.json').then(function(r){ if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function(data){
-        if(!data || !Array.isArray(data.stars) || !Array.isArray(data.named) || !data.lines || !Array.isArray(data.cons)) throw new Error('invalid star catalog');
-        sysSkyCatalog = data; skyKey = ''; sysSky();
+        if(!data || !Array.isArray(data.stars) || !data.lines) throw new Error('invalid star catalog');
+        sysSkyCatalog = data; sysSky();
       }).catch(function(e){ console.warn('[KD system sky] catalog unavailable', e); });
     }
     return;
   }
-  var W = cv.offsetWidth, H = cv.offsetHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
-  var key = W + 'x' + H + '@' + dpr; if(key === skyKey) return; skyKey = key;
-  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  var W = cv.offsetWidth, H = cv.offsetHeight, dpr = Math.min(3, window.devicePixelRatio || 1);
+  if(cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)){ cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
   var g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
-  var groups = { Ori: ['นายพราน', 'Orion'], Tau: ['วัว', 'Taurus'], Aur: ['สารถี', 'Auriga'], CMa: ['หมาใหญ่', 'Canis Major'], Lyr: ['พิณ', 'Lyra'], Aql: ['นกอินทรี', 'Aquila'], Cyg: ['หงส์', 'Cygnus'] };
-  var stars = sysSkyCatalog.stars, named = {};
-  sysSkyCatalog.named.forEach(function(n){ named[n[1]] = stars[n[0]]; });
-  function point(ra, dec){ return [ra / 360 * W, (90 - dec) / 180 * H]; }
-  function visible(ra, dec){ return ((ra >= 45 && ra <= 125) || (ra >= 260 && ra <= 325)) && dec >= -35 && dec <= 75; }
-  var english = document.documentElement.lang !== 'th';
-  Object.keys(groups).forEach(function(id){
-    (sysSkyCatalog.lines[id] || []).forEach(function(segment){
-      g.beginPath(); segment.forEach(function(v, i){ var p = point(v[0], v[1]); if(i === 0) g.moveTo(p[0], p[1]); else g.lineTo(p[0], p[1]); });
-      g.strokeStyle = 'rgba(186,205,245,.3)'; g.lineWidth = Math.max(.65, 1 / dpr); g.stroke();
+  if(!skyOpen) skyOpen = Date.now();
+  var now = Date.now(), t = skyStill() ? now : skyOpen + (now - skyOpen) * SKY_FAST;
+  var D = Math.PI / 180, jd = t / 86400000 + 2440587.5;
+  var lst = ((280.46061837 + 360.98564736629 * (jd - 2451545) + SKY_LON) % 360 + 360) % 360;   // เวลาดาราคติท้องถิ่น (องศา)
+  var sl = Math.sin(SKY_LAT * D), cl = Math.cos(SKY_LAT * D);
+  var cx = W / 2, cy = H * .46, R = Math.max(W, H) * .62, px = 1 / dpr;   // โดมฟ้า: จุดเหนือหัวอยู่หลังตรา ขอบฟ้าเลยขอบจอ
+  function place(ra, dec){
+    var h = (lst - ra) * D, d = dec * D, sd = Math.sin(d), cd = Math.cos(d);
+    var alt = Math.asin(sl * sd + cl * cd * Math.cos(h)); if(alt < 0) return null;
+    var az = Math.atan2(-cd * Math.sin(h), sl * cd * Math.cos(h) * -1 + cl * sd);
+    var r = R * Math.tan((Math.PI / 2 - alt) / 2);      // ภาพแบบเงยหน้ามองฟ้า: ทิศเหนือบน ทิศตะวันออกซ้าย
+    return [cx - r * Math.sin(az), cy - r * Math.cos(az)];
+  }
+  g.lineWidth = Math.max(.6, px); g.strokeStyle = 'rgba(170,192,240,.13)';
+  SKY_LINES.forEach(function(id){
+    (sysSkyCatalog.lines[id] || []).forEach(function(seg){
+      var on = false; g.beginPath();
+      seg.forEach(function(v){ var p = place(v[0], v[1]); if(!p){ on = false; return; } if(on) g.lineTo(p[0], p[1]); else g.moveTo(p[0], p[1]); on = true; });
+      g.stroke();
     });
-    var con = sysSkyCatalog.cons.filter(function(c){ return c.id === id; })[0];
-    if(con){ var p = point(con.at[0], con.at[1]); g.fillStyle = 'rgba(205,216,239,.68)'; g.font = '500 11px "Noto Sans Thai Looped",sans-serif'; g.fillText(english ? groups[id][1] : groups[id][0], p[0] + 4, p[1] - 4); }
   });
-  stars.forEach(function(s){
-    if(s[2] > 3.6 || !visible(s[0], s[1])) return;
-    var p = point(s[0], s[1]), r = Math.max(.8, Math.min(2.5, 2.8 - s[2] * .45));
-    g.fillStyle = s[3] < .15 ? 'rgba(193,215,255,.8)' : s[3] > 1.15 ? 'rgba(255,212,171,.82)' : 'rgba(238,239,247,.8)';
+  sysSkyCatalog.stars.forEach(function(s){
+    var m = s[2]; if(m > 5.4) return;
+    var p = place(s[0], s[1]); if(!p || p[0] < -3 || p[0] > W + 3 || p[1] < -3 || p[1] > H + 3) return;
+    var a = m < 1 ? 1 : m < 2 ? .95 : m < 3 ? .8 : m < 4 ? .55 : m < 4.8 ? .32 : .2;
+    var r = m < 0 ? 2.4 : m < 1 ? 2 : m < 2 ? 1.55 : m < 3 ? 1.15 : m < 4 ? .8 : 0;
+    g.fillStyle = 'rgba(' + skyRGB(s[3]) + ',' + a + ')';
+    if(!r){ var q = m < 4.8 ? 2 * px : px; g.fillRect(Math.round(p[0] * dpr) / dpr, Math.round(p[1] * dpr) / dpr, q, q); return; }
     g.beginPath(); g.arc(p[0], p[1], r, 0, 2 * Math.PI); g.fill();
   });
-  var labels = { Sirius: ['ซิริอัส', 'Sirius'], Betelgeuse: ['เบเทลจุส', 'Betelgeuse'], Aldebaran: ['อัลดิบาแรน', 'Aldebaran'],
-    Alcyone: ['ดาวลูกไก่', 'Pleiades'], Capella: ['คาเพลลา', 'Capella'], Vega: ['เวกา', 'Vega'], Altair: ['อัลแทร์', 'Altair'], Deneb: ['เดเนบ', 'Deneb'] };
-  Object.keys(labels).forEach(function(name){
-    var s = named[name]; if(!s || !visible(s[0], s[1])) return;
-    var p = point(s[0], s[1]), label = labels[name][english ? 1 : 0];
-    g.fillStyle = 'rgba(255,232,193,.95)'; g.beginPath(); g.arc(p[0], p[1], 2.4, 0, 2 * Math.PI); g.fill();
-    g.fillStyle = 'rgba(238,233,220,.84)'; g.font = '11px "Noto Sans Thai Looped",sans-serif'; g.fillText(label, p[0] + 5, p[1] - 5);
-  });
+  clearTimeout(skyT); skyT = 0;
+  if(!skyStill() && curView === 'system' && !document.hidden && cv.getBoundingClientRect().bottom > 0) skyT = setTimeout(sysSky, 600);
 }
+document.addEventListener('visibilitychange', function(){ if(!document.hidden && curView === 'system') sysSky(); });
+window.addEventListener('scroll', function(){ if(curView === 'system' && !skyT) sysSky(); }, { passive: true });
 var skyResizeT = 0;
 window.addEventListener('resize', function(){ clearTimeout(skyResizeT); skyResizeT = setTimeout(sysSky, 250); });
 function buildSystem(){
