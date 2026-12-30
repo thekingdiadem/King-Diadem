@@ -83,7 +83,9 @@
     LINES = Object.keys(CAT.lines).map(function (id) {
       return CAT.lines[id].map(function (seg) { return seg.map(function (p) { return mul(PM, eqv(p[0], p[1])); }); });
     });
-    CONS = CAT.cons.map(function (c) { return { v: mul(PM, eqv(c.at[0], c.at[1])), name: THAI && c.th ? c.th : c.en, en: c.en, rank: c.rank }; });
+    CONS = CAT.cons.map(function (c) { return { id: c.id, at: c.at, v: mul(PM, eqv(c.at[0], c.at[1])), name: THAI && c.th ? c.th : c.en, en: c.en, rank: c.rank }; });
+    LINE_IDS = Object.keys(CAT.lines);
+    try { buildCons(); } catch (e) {}
     [DEEP, DEEP2].forEach(function (DD) {                       // ดาวจาง 6–8 แล้ว 8–10 ต่อท้าย (ไฟล์เรียงตามความสว่างอยู่แล้ว)
       if (!DD || (DD === DEEP2 && !DEEP)) return;
       var D = DD.stars, k = DD.scale;
@@ -92,7 +94,7 @@
     MWL = MWRAW ? MWRAW.levels.map(function (lv) { return lv.map(function (ring) { return ring.map(function (p) { return mul(PM, eqv(p[0], p[1])); }); }); }) : null;
   }
   var GAIA = { meta: null, asked: false, tiles: {}, order: [] }, DEEP = null, DEEP2 = null, deep2Asked = false, MWRAW = null, MWL = null, mwc = null, mwx = null;
-  var LINES = [], CONS = [];
+  var LINES = [], CONS = [], LINE_IDS = [], HL = '';
   // ภาพดาวสำเร็จรูป 9 สี (ร้อนฟ้า → เย็นแดง) — วาดครั้งเดียว แล้วประทับซ้ำ เร็วกว่าไล่สีทุกดวงหลายเท่า
   var SPR = {};
   function starSprite(bv) {
@@ -206,8 +208,11 @@
     }
     // เส้นกลุ่มดาว
     if (LAY.lines && sc.starA > .15) {
-      cx.strokeStyle = 'rgba(126,196,214,' + (.42 * sc.starA).toFixed(2) + ')'; cx.lineWidth = 1;
-      LINES.forEach(function (c) {
+      cx.lineWidth = 1;
+      LINES.forEach(function (c, ci) {
+        var hl = HL && LINE_IDS[ci] === HL;                  // กลุ่มที่เลือก: เส้นทองชัดขึ้น เห็นรูปร่างทันที
+        cx.strokeStyle = hl ? 'rgba(240,206,140,' + (.85 * sc.starA).toFixed(2) + ')' : 'rgba(126,196,214,' + (.58 * sc.starA).toFixed(2) + ')';
+        cx.lineWidth = hl ? 1.6 : 1;
         c.forEach(function (seg) {
           cx.beginPath(); var pen = false;
           seg.forEach(function (v) { var p = proj(refract(local(v))); if (!p) { pen = false; return; } if (pen) cx.lineTo(p[0], p[1]); else cx.moveTo(p[0], p[1]); pen = true; });
@@ -233,7 +238,7 @@
       // ดาวแบบแสงจริง (PSF): แกนขาวคม ฟุ้งเป็นสีของดาว · ขนาดตามแสงจริง 10^(−0.4m) · วาดแบบแสงบวกกัน
       // ใกล้ขอบฟ้าแสงผ่านอากาศหนากว่า (airmass) → จางลงและอมแดง แบบที่ตาเห็นจริง
       var sh = Math.max(.02, l[2]), X = 1 / (sh + .025 * Math.exp(-11 * sh)), ext = LAY.ground ? .22 * (X - 1) : 0;
-      var m = st.mag + ext, rel = Math.pow(10, -.15 * (m - limit)), core = clamp(.55 * rel, .5, 7) * Math.pow(Math.min(zoomK, 6), .22);
+      var m = st.mag + ext, rel = Math.pow(10, -.15 * (m - limit)), core = clamp(.68 * rel, .55, 7) * Math.pow(Math.min(zoomK, 6), .22);
       var a = clamp((limit + 1.2 - m) / 2.4, .3, 1) * sc.starA;
       if (a < .03 || m > limit + .4) continue;
       var R = core * (m < 2.2 ? 5.5 : 3.2), spr = starSprite(st.bv + Math.min(.9, (X - 1) * .05));
@@ -601,6 +606,41 @@
     box.textContent = '';
     lines.forEach(function (ln) { var e = document.createElement(ln[0] === 's' ? 'span' : ln[0]); e.textContent = ln[1]; box.appendChild(e); });
     box.classList.remove('hide');
+  }
+
+  // ── แถวกลุ่มดาว: ไปเวลาที่กลุ่มนั้นขึ้นสูงสุดตอนฟ้ามืด (ภายใน 24 ชม.) แล้วหันไปหา · ตำแหน่งจริงทุกดวง ─────────
+  var CON_PICK = ['Ori', 'Tau', 'Gem', 'Aur', 'CMa', 'Leo', 'Vir', 'Lib', 'Sco', 'Sgr', 'Cyg', 'Lyr', 'UMa', 'Cas', 'Cru'];
+  function altOf(ra, dec, J) {
+    var h = (gmst(J) + loc.lon - ra) * D2R, d = dec * D2R, la = loc.lat * D2R;
+    return Math.asin(Math.sin(la) * Math.sin(d) + Math.cos(la) * Math.cos(d) * Math.cos(h)) / D2R;
+  }
+  function sunRaDec(J) {
+    var n = J - 2451545, L = 280.46 + .9856474 * n, g = (357.528 + .9856003 * n) * D2R, lam = (L + 1.915 * Math.sin(g) + .02 * Math.sin(2 * g)) * D2R, e = 23.439 * D2R;
+    return [Math.atan2(Math.cos(e) * Math.sin(lam), Math.cos(lam)) / D2R, Math.asin(Math.sin(e) * Math.sin(lam)) / D2R];
+  }
+  function bestTime(c) {
+    var t0 = Date.now(), best = null, bestA = -90, alt2 = null, alt2A = -90;
+    for (var m = 0; m <= 24 * 60; m += 15) {
+      var t = t0 + m * 60000, J = t / 86400000 + 2440587.5, s = sunRaDec(J), sa = altOf(s[0], s[1], J), a = altOf(c.at[0], c.at[1], J);
+      if (sa < -12 && a > bestA) { bestA = a; best = t; }
+      if (sa < -6 && a > alt2A) { alt2A = a; alt2 = t; }
+    }
+    return bestA > 5 ? best : alt2A > 0 ? alt2 : null;
+  }
+  function buildCons() {
+    var nav = $('sky-cons'); if (!nav || !CONS.length || nav.childNodes.length) return;
+    CON_PICK.forEach(function (id) {
+      var c = CONS.filter(function (x) { return x.id === id; })[0]; if (!c) return;
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = c.name; b.setAttribute('aria-pressed', 'false');
+      b.addEventListener('click', function () {
+        var t = bestTime(c); HL = id;
+        nav.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+        if (t != null) { offsetMin = Math.round((t - Date.now()) / 60000); prepDay = -1; }
+        dirty = true; kick();
+        setTimeout(function () { lookAt(refract(local(c.v)), 62); }, 80);   // รอเฟรมของเวลาใหม่ก่อน แล้วค่อยหัน
+      });
+      nav.appendChild(b);
+    });
   }
 
   // ── ค้นหา ───────────────────────────────────────────────────────────────────────────────

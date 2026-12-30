@@ -193,3 +193,19 @@ def test_gaia_loads_only_visible_tiles_on_deep_zoom():
     src = JS.read_text(encoding="utf-8")
     assert "V.fov < 15 && DEEP2 && !GAIA.asked" in src and "while (GAIA.order.length > 60)" in src
     assert "fetch('/static/sky/gaia/t' + t.k + '.bin')" in src
+
+
+def test_constellation_row_jumps_to_when_each_is_really_up():
+    """พี่คิง 30 ธ.ค.: "ไม่ใช่จำเจแค่โอไรออน ดาวลูกไก่ กลุ่มดาววัว เอาอันอื่นด้วยเช่นสกอเปี้ยน เจมิไน ไลบร้า สารถี"
+    แตะกลุ่มดาว → เวลาเลื่อนไปตอนที่กลุ่มนั้นขึ้นสูงสุดขณะฟ้ามืดจริง (ภายใน 24 ชม.) แล้วหันไปหา เส้นกลุ่มนั้นเป็นสีทอง"""
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    js = (root / "static" / "sky_view.js").read_text(encoding="utf-8")
+    html = (root / "static" / "sky.html").read_text(encoding="utf-8")
+    assert '<nav id="sky-cons"' in html
+    pick = js[js.index("var CON_PICK = ["):]
+    pick = pick[:pick.index("]")]
+    for c in ("Ori", "Tau", "Gem", "Aur", "Lib", "Sco"):
+        assert "'" + c + "'" in pick
+    assert "sa < -12" in js and "function bestTime(c)" in js        # ฟ้ามืดจริง ไม่ใช่ตอนกลางวัน
+    assert "HL && LINE_IDS[ci] === HL" in js
