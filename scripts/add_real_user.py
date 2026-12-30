@@ -6,7 +6,8 @@ scripts/add_real_user.py — ไฟล์ที่ส่งออกจากโ
 
 สคริปต์นี้:
   1. ตรวจทุกบรรทัด (4 คอลัมน์ · ป้ายถูกต้อง · ผู้เขียน = real-user) และลบเบอร์/อีเมลซ้ำอีกรอบ
-  2. ข้ามประโยคที่มีอยู่แล้วในชุดปิดตา หรือในชุดกันถอยหลัง (tests/corpus/messages.tsv)
+  2. ข้ามประโยคที่มีอยู่แล้วในชุดปิดตา หรือในชุดกันถอยหลัง และปฏิเสธข้อความจาก private holdout ที่มี manifest
+     (ดู scripts/real_user_holdout.py และ docs/REAL_USER_HOLDOUT.md)
   3. ต่อท้าย tests/blind/blind.tsv ใต้หัวข้อ real-user แล้วเขียนสกอร์บอร์ดใหม่ (static/blind_score.json)
   4. พิมพ์ว่าประโยคจริงข้อไหนที่ระบบยังพลาด — ข้อไหนตั้งใจแก้ ให้ย้ายไป tests/corpus/messages.tsv ตามกติกาข้อ 2 ของชุดปิดตา
 
@@ -55,6 +56,10 @@ def add(text: str, blind_path: str = bs.BLIND, corpus_path: str = CORPUS, out_pa
     rows, errors = parse(text)
     if errors:
         return {"ok": False, "errors": errors, "added": [], "skipped": 0, "misses": []}
+    from scripts.real_user_holdout import protection_error
+    protected = protection_error(rows, raw_text=text, root=ROOT)
+    if protected:
+        return {"ok": False, "errors": [protected], "added": [], "skipped": len(rows), "misses": []}
     known, new = _known(blind_path, corpus_path), []
     for r in rows:
         if r["text"] not in known:
