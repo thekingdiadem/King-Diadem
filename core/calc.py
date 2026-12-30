@@ -105,7 +105,8 @@ def percent(text: str):
 _UNITS = [
     (r"กิโลกรัม|กิโล(?!เมตร)|kg|kilograms?|กก\.?", "mass", 1000), (r"กรัม|g\b|grams?", "mass", 1),
     (r"ปอนด์|lbs?|pounds?", "mass", 453.59237), (r"ออนซ์|oz|ounces?", "mass", 28.349523125),
-    (r"ขีด", "mass", 100), (r"ตัน|tonnes?|tons?", "mass", 1_000_000),
+    (r"ขีด", "mass", 100), (r"ตัน|tonnes?", "mass", 1_000_000),
+    (r"(?:short )?tons?", "mass", 2000 * 453.59237),
     (r"กิโลเมตร|กม\.?|km|kilometers?|kilometres?", "len", 1000),
     (r"เซนติเมตร|เซน(?:ต์)?|ซม\.?|cm|centimeters?", "len", 0.01),
     (r"มิลลิเมตร|มม\.?|mm|millimeters?", "len", 0.001), (r"เมตร|ม\.|m\b|meters?|metres?", "len", 1),
