@@ -6,6 +6,8 @@ import os
 import sqlite3
 from datetime import datetime, timezone
 
+import pytest
+
 from DATABASE import backup as B
 
 
@@ -96,6 +98,14 @@ def test_cloud_dump_is_the_same_data_and_opens_as_a_normal_file(tmp_path, monkey
     import pytest
     with pytest.raises(FileExistsError):
         B.dump_cloud(out)
+
+
+@pytest.mark.parametrize("page", [0, -1, True, 1.5])
+def test_cloud_dump_rejects_nonpositive_page_without_creating_output(tmp_path, page):
+    out = str(tmp_path / "copy.db")
+    with pytest.raises(ValueError, match="positive integer"):
+        B.dump_cloud(out, page=page)
+    assert not os.path.exists(out)
 
 
 def test_broken_cloud_dump_leaves_no_half_file(tmp_path, monkeypatch):
