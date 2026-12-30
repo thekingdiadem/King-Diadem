@@ -32,3 +32,9 @@ def test_loan_shark_rate_warns_legal_cap():
 
 def test_debt_without_term_still_goes_to_debt_guide():
     assert calc.solve("กู้นอกระบบ 10000 ดอก 20% ต่อเดือน") is None
+
+
+def test_english_loan_term_is_case_insensitive():
+    lower = calc.loan("loan principal 100000 6% 1 year")
+    upper = calc.loan("loan principal 100000 6% 1 Year")
+    assert upper == lower
