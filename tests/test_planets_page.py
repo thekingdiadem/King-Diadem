@@ -70,6 +70,18 @@ def test_planets_can_be_turned_by_hand_and_zoomed():
     assert "onclick=" not in src
 
 
+def test_planet_motion_is_frame_rate_independent():
+    """การหมุน เฟด กล้อง และแรงเฉื่อยต้องใช้เวลาเป็นหน่วย ไม่กระชากเมื่อเฟรมเรตเปลี่ยน"""
+    from pathlib import Path
+    src = (Path(__file__).resolve().parent.parent / "static" / "planets.html").read_text(encoding="utf-8")
+    assert "var ms = lastT ? now - lastT : 16, dt = Math.max(.001, Math.min(.05, ms / 1000));" in src
+    assert "elapsed = Math.max(.008, (now - o[2]) / 1000)" in src
+    assert "rot.vx = dx * s / elapsed" in src
+    assert "Math.exp(-10 * dt)" in src
+    assert "1 - Math.exp(-6 * dt)" in src
+    assert "rot.vx *= inertia" in src
+
+
 def test_background_is_the_real_sky_behind_each_body_today():
     """ทุกดวงอยู่ใต้ฟ้าผืนเดียวกัน — ฉากหลังคือกลุ่มดาวจริงที่ดวงนั้นอยู่วันนี้ (มองจากโลก)"""
     import json, subprocess

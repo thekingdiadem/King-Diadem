@@ -999,5 +999,7 @@
 "LYLA ฟังและตอบด้วยใจ": "LYLA escucha y responde con cuidado",
 "มหาสมุทรอินเดีย (IOD) {v}":"Océano Índico (IOD) {v}",
 "ฝนไทยมักน้อยลง":"las lluvias en Tailandia suelen ser menores",
-"ฝนไทยมักมากขึ้น":"las lluvias en Tailandia suelen ser mayores"
+"ฝนไทยมักมากขึ้น":"las lluvias en Tailandia suelen ser mayores",
+"ข้อมูลดาว: Hipparcos/HYG ·":"Datos estelares: Hipparcos/HYG ·",
+"ดูดาวเต็มฟ้า ↗":"Ver todo el cielo estrellado ↗"
 };

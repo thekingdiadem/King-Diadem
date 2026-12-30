@@ -459,14 +459,15 @@ addEventListener('keydown', function(e){ if(e.key === 'ArrowRight') go(cur + 1);
    ฉากหลังเลื่อนตามช้ากว่าดาว (พารัลแลกซ์) จึงรู้สึกถึงมิติจริง · เปลี่ยนดวงใช้ปุ่ม ลูกศร หรือจุดด้านล่าง */
 var rot = {x: 0, y: 0, z: 1, vx: 0, vy: 0, tz: 1, held: false}, ptrs = {}, pinch0 = 0, z0 = 1;
 cv.style.touchAction = 'none';
-cv.addEventListener('pointerdown', function(e){ ptrs[e.pointerId] = [e.clientX, e.clientY]; rot.held = true; rot.vx = rot.vy = 0;
+cv.addEventListener('pointerdown', function(e){ ptrs[e.pointerId] = [e.clientX, e.clientY, performance.now()]; rot.held = true; rot.vx = rot.vy = 0;
   try{ cv.setPointerCapture(e.pointerId); }catch(_){}
   var k = Object.keys(ptrs); if(k.length === 2){ var a = ptrs[k[0]], b = ptrs[k[1]]; pinch0 = Math.hypot(a[0] - b[0], a[1] - b[1]); z0 = rot.tz; } });
 cv.addEventListener('pointermove', function(e){ var o = ptrs[e.pointerId]; if(!o) return;
-  var k = Object.keys(ptrs), dx = e.clientX - o[0], dy = e.clientY - o[1]; ptrs[e.pointerId] = [e.clientX, e.clientY];
+  var k = Object.keys(ptrs), now = performance.now(), elapsed = Math.max(.008, (now - o[2]) / 1000), dx = e.clientX - o[0], dy = e.clientY - o[1]; ptrs[e.pointerId] = [e.clientX, e.clientY, now];
   if(k.length >= 2){ var a = ptrs[k[0]], b = ptrs[k[1]]; if(pinch0) rot.tz = Math.max(.55, Math.min(1.7, z0 * Math.hypot(a[0] - b[0], a[1] - b[1]) / pinch0)); return; }
   var s = 3.2 / Math.max(320, Math.min(innerWidth, innerHeight));
-  rot.vx = dx * s; rot.vy = dy * s; rot.x += rot.vx; rot.y = Math.max(-1.2, Math.min(1.2, rot.y + rot.vy)); });
+  rot.vx = dx * s / elapsed; rot.vy = dy * s / elapsed;
+  rot.x += dx * s; rot.y = Math.max(-1.2, Math.min(1.2, rot.y + dy * s)); });
 function up(e){ delete ptrs[e.pointerId]; if(!Object.keys(ptrs).length){ rot.held = false; pinch0 = 0; } }
 cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
 cv.addEventListener('wheel', function(e){ e.preventDefault(); rot.tz = Math.max(.55, Math.min(1.7, rot.tz * Math.exp(-e.deltaY * .0012))); }, {passive: false});
@@ -481,24 +482,25 @@ var lastT = 0, slowN = 0, fastN = 0;
 function frame(now){
   requestAnimationFrame(frame);
   if(!gl || document.hidden) return;
-  var dt = lastT ? now - lastT : 16; lastT = now;
-  if(dt > 22) slowN++; else slowN = Math.max(0, slowN - 1);
-  if(dt < 14) fastN++; else fastN = 0;
+  var ms = lastT ? now - lastT : 16, dt = Math.max(.001, Math.min(.05, ms / 1000)); lastT = now;
+  if(ms > 22) slowN++; else slowN = Math.max(0, slowN - 1);
+  if(ms < 14) fastN++; else fastN = 0;
   if(slowN > 20 && QS > .55){ QS = Math.max(.55, QS * .85); slowN = 0; size(); }
   else if(fastN > 240 && QS < 1){ QS = Math.min(1, QS * 1.1); fastN = 0; size(); }
   var t = REDUCED ? 0 : (now - t0) / 1000;
   /* เปลี่ยนดวง: มืดลงแล้วสว่างขึ้นเป็นดวงใหม่ */
-  if(shown !== cur){ fade = Math.max(0, fade - .08); if(fade === 0) shown = cur; } else fade = Math.min(1, fade + .05);
+  if(shown !== cur){ fade *= REDUCED ? 0 : Math.exp(-10 * dt); if(fade < .02){ fade = 0; shown = cur; } } else fade += (1 - fade) * (1 - Math.exp(-(REDUCED ? 30 : 12) * dt));
   /* กล้องค่อยๆ แพนไปยังฟ้าของดวงใหม่ ระหว่างเปลี่ยนดวง */
-  var tv = VIEW[cur], k = REDUCED ? 1 : .035;
+  var tv = VIEW[cur], k = REDUCED ? 1 : 1 - Math.exp(-6 * dt);
   vw[0] = lerpAng(vw[0], tv[0], k); vw[1] += (tv[1] - vw[1]) * k; vw[2] += (tv[2] - vw[2]) * k;
   for(var c3 = 0; c3 < 3; c3++) tint[c3] += (tv[3][c3] - tint[c3]) * k;
   gl.uniform3f(U.uView, vw[0] * Math.PI / 180, vw[1] * Math.PI / 180, vw[2]); gl.uniform3f(U.uTint, tint[0], tint[1], tint[2]);
   /* แรงเฉื่อยหลังปล่อยมือ แล้วค่อยๆ คืนท่าเดิม · ระยะหายใจช้าๆ ไม่เคยเท่าเดิม (แต่ละดวงจังหวะต่างกัน) */
-  if(!rot.held){ rot.x += rot.vx; rot.y = Math.max(-1.2, Math.min(1.2, rot.y + rot.vy)); rot.vx *= .94; rot.vy *= .94;
-    if(Math.abs(rot.vx) + Math.abs(rot.vy) < .002){ rot.y *= .985; rot.tz += (1 - rot.tz) * .004; } }
+  if(!rot.held){ rot.x += rot.vx * dt; rot.y = Math.max(-1.2, Math.min(1.2, rot.y + rot.vy * dt));
+    var inertia = Math.exp(-10 * dt); rot.vx *= inertia; rot.vy *= inertia;
+    if(Math.abs(rot.vx) + Math.abs(rot.vy) < .002){ rot.y *= Math.exp(-3 * dt); rot.tz += (1 - rot.tz) * (1 - Math.exp(-2.5 * dt)); } }
   var breathe = REDUCED ? 1 : 1 + .025 * Math.sin(t * .11 + shown * 1.7);
-  rot.z += (rot.tz * breathe - rot.z) * .12;
+  rot.z += (rot.tz * breathe - rot.z) * (1 - Math.exp(-10 * dt));
   gl.uniform3f(U.uRot, rot.x, rot.y, rot.z);
   gl.uniform2f(U.uRes, cv.width, cv.height); gl.uniform1f(U.uT, t); gl.uniform1f(U.uK, shown);
   gl.uniform1f(U.uMix, .35 + .65 * fade); gl.uniform1f(U.uSkyOn, skyOn); gl.uniform1f(U.uEarthOn, earthOn);
