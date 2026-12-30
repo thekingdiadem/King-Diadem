@@ -3915,19 +3915,26 @@ function catColor(c){ return 'var(--c-' + c + ')'; }
    ช่วงไหนกลุ่มไหนอยู่บนฟ้า ก็เห็นกลุ่มนั้น เช่น หัวค่ำเดือนนี้ นายพราน วัว ดาวลูกไก่ สารถี คนคู่ · เช้ามืด แมงป่อง คันชั่ง
    หมุนตามฟ้าจริงเร็วขึ้น 30 เท่าให้ตาเห็น · ความสว่างและสีตามดาวจริง เส้นกลุ่มดาวบางมาก ไม่มีชื่อ ไม่มีแสงวาว
    วาดใหม่ทุก 0.6 วินาทีเฉพาะตอนหน้าระบบเปิดอยู่และมองเห็น · ลดการเคลื่อนไหว = ภาพนิ่งของฟ้าตอนนี้ */
-var sysSkyCatalog = null, sysSkyLoading = false, skyT = 0, skyOpen = 0;
-var SKY_LAT = 13.36, SKY_LON = 100.98, SKY_FAST = 30;
+var sysSkyCatalog = null, sysSkyLoading = false, skyT = 0, skyOpen = 0, skyLast = 0, skyRaf = 0;
+var SKY_LAT = 13.36, SKY_LON = 100.98, SKY_FAST = 120;   // พี่คิง 30 ธ.ค. 19:00: "อยากให้มีการโคจรดาว เหมือนแอปเราฝั่งดูดาว" → หมุนให้เห็นจริง (ราว 0.5° ต่อวินาที)
 var SKY_LINES = ['Ori', 'Tau', 'Gem', 'Aur', 'CMa', 'CMi', 'Sco', 'Lib', 'Leo', 'Vir', 'Boo', 'Cyg', 'Lyr', 'Aql', 'Sgr', 'Cas', 'UMa', 'Cru', 'Cen', 'Peg'];
 function skyStill(){ return REDUCED || document.documentElement.classList.contains('kd-calm'); }
 function skyRGB(bv){ return bv < 0 ? '170,198,255' : bv < .3 ? '208,222,255' : bv < .6 ? '246,246,255' : bv < 1 ? '255,236,206' : bv < 1.4 ? '255,212,164' : '255,188,138'; }
-function sysSky(){
+function skyLoop(ts){
+  skyRaf = 0;
+  if(curView !== 'system' || document.hidden || skyStill()) return;
+  var cv = $('#view-system .sys-sky'); if(!cv || cv.getBoundingClientRect().bottom <= 0) return;   // เลื่อนพ้นจอ = หยุด
+  if(ts - skyLast >= 41){ skyLast = ts; sysSky(true); }                                          // ราว 24 ภาพ/วินาที ลื่นแต่ไม่กินเครื่อง
+  skyRaf = requestAnimationFrame(skyLoop);
+}
+function sysSky(fromLoop){
   var cv = $('#view-system .sys-sky'); if(!cv || !cv.offsetWidth) return;
   if(!sysSkyCatalog){
     if(!sysSkyLoading){
       sysSkyLoading = true;
       fetch('/static/sky/catalog.json').then(function(r){ if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function(data){
         if(!data || !Array.isArray(data.stars) || !data.lines) throw new Error('invalid star catalog');
-        sysSkyCatalog = data; sysSky();
+        sysSkyCatalog = data; sysSkyCatalog.bright = data.stars.filter(function(s){ return s[2] <= 5.4; }); sysSky();
       }).catch(function(e){ console.warn('[KD system sky] catalog unavailable', e); });
     }
     return;
@@ -3940,15 +3947,16 @@ function sysSky(){
   var D = Math.PI / 180, jd = t / 86400000 + 2440587.5;
   var lst = ((280.46061837 + 360.98564736629 * (jd - 2451545) + SKY_LON) % 360 + 360) % 360;   // เวลาดาราคติท้องถิ่น (องศา)
   var sl = Math.sin(SKY_LAT * D), cl = Math.cos(SKY_LAT * D);
-  var cx = W / 2, cy = H * .46, R = Math.max(W, H) * .62, px = 1 / dpr;   // โดมฟ้า: จุดเหนือหัวอยู่หลังตรา ขอบฟ้าเลยขอบจอ
+  var cx = W / 2, cy = H * .46, R = Math.max(W, H) * .62;
   function place(ra, dec){
     var h = (lst - ra) * D, d = dec * D, sd = Math.sin(d), cd = Math.cos(d);
     var alt = Math.asin(sl * sd + cl * cd * Math.cos(h)); if(alt < 0) return null;
-    var az = Math.atan2(-cd * Math.sin(h), sl * cd * Math.cos(h) * -1 + cl * sd);
+    var az = Math.atan2(-cd * Math.sin(h), cl * sd - sl * cd * Math.cos(h));
     var r = R * Math.tan((Math.PI / 2 - alt) / 2);      // ภาพแบบเงยหน้ามองฟ้า: ทิศเหนือบน ทิศตะวันออกซ้าย
     return [cx - r * Math.sin(az), cy - r * Math.cos(az)];
   }
-  g.lineWidth = Math.max(.6, px); g.strokeStyle = 'rgba(170,192,240,.13)';
+  /* เส้นกลุ่มดาวบางคม ชัดพอให้เห็นรูปร่าง แบบหน้าดูดาว */
+  g.lineWidth = 1 / dpr * Math.max(1, dpr * .75); g.strokeStyle = 'rgba(126,196,214,.34)'; g.lineCap = 'round';
   SKY_LINES.forEach(function(id){
     (sysSkyCatalog.lines[id] || []).forEach(function(seg){
       var on = false; g.beginPath();
@@ -3956,20 +3964,31 @@ function sysSky(){
       g.stroke();
     });
   });
-  sysSkyCatalog.stars.forEach(function(s){
-    var m = s[2]; if(m > 5.4) return;
-    var p = place(s[0], s[1]); if(!p || p[0] < -3 || p[0] > W + 3 || p[1] < -3 || p[1] > H + 3) return;
-    var a = m < 1 ? 1 : m < 2 ? .95 : m < 3 ? .8 : m < 4 ? .55 : m < 4.8 ? .32 : .2;
-    var r = m < 0 ? 2.4 : m < 1 ? 2 : m < 2 ? 1.55 : m < 3 ? 1.15 : m < 4 ? .8 : 0;
-    g.fillStyle = 'rgba(' + skyRGB(s[3]) + ',' + a + ')';
-    if(!r){ var q = m < 4.8 ? 2 * px : px; g.fillRect(Math.round(p[0] * dpr) / dpr, Math.round(p[1] * dpr) / dpr, q, q); return; }
-    g.beginPath(); g.arc(p[0], p[1], r, 0, 2 * Math.PI); g.fill();
+  /* ดาวกลมคมเท่าความละเอียดจอจริง สีและความสว่างตามดาวจริง ดาวสว่างมีขอบนุ่มบางๆ ไม่วาว */
+  var B = sysSkyCatalog.bright;
+  for(var i = 0; i < B.length; i++){
+    var s = B[i], m = s[2], p = place(s[0], s[1]);
+    if(!p || p[0] < -4 || p[0] > W + 4 || p[1] < -4 || p[1] > H + 4) continue;
+    var col = skyRGB(s[3]), a = m < 1 ? 1 : m < 2 ? .96 : m < 3 ? .84 : m < 4 ? .62 : m < 4.8 ? .4 : .26;
+    var r = m < 0 ? 2.2 : m < 1 ? 1.85 : m < 2 ? 1.45 : m < 3 ? 1.1 : m < 4 ? .8 : m < 4.8 ? .6 : .45;
+    if(m < 2){ g.fillStyle = 'rgba(' + col + ',' + (a * .16) + ')'; g.beginPath(); g.arc(p[0], p[1], r * 2.4, 0, 2 * Math.PI); g.fill(); }
+    g.fillStyle = 'rgba(' + col + ',' + a + ')'; g.beginPath(); g.arc(p[0], p[1], Math.max(r, .6 / dpr * 2), 0, 2 * Math.PI); g.fill();
+  }
+  /* ชื่อ KING DIADEM กับหัวเรื่องต้องอ่านได้ ไม่มีเส้นพาด: จางฟ้าตรงหลังตัวหนังสือ */
+  var cr = cv.getBoundingClientRect();
+  ['#view-system .sys-word', '#view-system .sys-hero h1'].forEach(function(sel){
+    var el = $(sel); if(!el) return; var r = el.getBoundingClientRect(); if(!r.width) return;
+    var x0 = r.left - cr.left, y0 = r.top - cr.top, ww = r.width, hh = r.height;
+    if(y0 > H || y0 + hh < 0) return;
+    g.save(); g.globalCompositeOperation = 'destination-out';
+    var gr = g.createRadialGradient(x0 + ww / 2, y0 + hh / 2, 0, x0 + ww / 2, y0 + hh / 2, ww * .62);
+    gr.addColorStop(0, 'rgba(0,0,0,.92)'); gr.addColorStop(.7, 'rgba(0,0,0,.55)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    g.translate(0, 0); g.fillStyle = gr; g.beginPath(); g.ellipse(x0 + ww / 2, y0 + hh / 2, ww * .62, hh * 1.1 + 10, 0, 0, 2 * Math.PI); g.fill(); g.restore();
   });
-  clearTimeout(skyT); skyT = 0;
-  if(!skyStill() && curView === 'system' && !document.hidden && cv.getBoundingClientRect().bottom > 0) skyT = setTimeout(sysSky, 600);
+  if(!fromLoop && !skyRaf && !skyStill()) skyRaf = requestAnimationFrame(skyLoop);
 }
 document.addEventListener('visibilitychange', function(){ if(!document.hidden && curView === 'system') sysSky(); });
-window.addEventListener('scroll', function(){ if(curView === 'system' && !skyT) sysSky(); }, { passive: true });
+window.addEventListener('scroll', function(){ if(curView === 'system' && !skyRaf) sysSky(); }, { passive: true });
 var skyResizeT = 0;
 window.addEventListener('resize', function(){ clearTimeout(skyResizeT); skyResizeT = setTimeout(sysSky, 250); });
 function buildSystem(){
