@@ -47,6 +47,12 @@ def test_retention_never_deletes_by_itself(tmp_path):
     assert os.path.exists(tmp_path / "audit-2025-01.jsonl")
 
 
+def test_epoch_zero_is_a_valid_explicit_timestamp(tmp_path):
+    assert os.path.basename(audit_log._file(0, str(tmp_path))) == "audit-1970-01.jsonl"
+    (tmp_path / "audit-2025-01.jsonl").write_text("")
+    assert audit_log.prunable(root=str(tmp_path), now=0) == []
+
+
 def test_front_page_says_lyla_is_ai():
     """EU AI Act Art. 50: ผู้ใช้ต้องรู้ว่ากำลังคุยกับ AI ตั้งแต่ก่อนพิมพ์ ไม่ใช่ต่อเมื่อถาม"""
     page = front_page()

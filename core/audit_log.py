@@ -26,7 +26,8 @@ _last: dict[str, str] = {}          # ไฟล์ → hash ล่าสุด (
 
 
 def _file(ts: float | None = None, root: str | None = None) -> str:
-    return os.path.join(root or data_dir(), time.strftime("audit-%Y-%m.jsonl", time.gmtime(ts or time.time())))
+    stamp = time.time() if ts is None else ts
+    return os.path.join(root or data_dir(), time.strftime("audit-%Y-%m.jsonl", time.gmtime(stamp)))
 
 
 def _digest(prev: str, body: dict) -> str:
@@ -91,7 +92,7 @@ def status(root: str | None = None) -> dict:
 
 def prunable(root: str | None = None, now: float | None = None) -> list[str]:
     """ไฟล์ที่เก่ากว่าระยะเก็บขั้นต่ำ — ระบบไม่ลบเอง ให้คนย้ายไปเก็บถาวรก่อน"""
-    t = time.gmtime(now or time.time())
+    t = time.gmtime(time.time() if now is None else now)
     cutoff = (t.tm_year * 12 + t.tm_mon - 1) - RETENTION_MONTHS
     keep = []
     for p in sorted(glob.glob(os.path.join(root or data_dir(), "audit-*.jsonl"))):
