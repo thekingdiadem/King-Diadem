@@ -355,3 +355,45 @@ def test_invalid_input_error_does_not_echo_raw_user_text(tmp_path, capsys):
     code = rh.main(["prepare", str(bad), "--private-dir", str(tmp_path / "private"), "--manifest-dir", str(tmp_path / "m")])
     err = capsys.readouterr().err
     assert code == 1 and SECRET_SENTINEL not in err
+
+
+def test_relabelled_holdout_text_is_still_blocked(tmp_path):
+    r, root = _prepare(tmp_path)
+    row = rh.load_rows(r["holdout_path"])[0]
+    moved = dict(row, label="distress" if row["label"] != "distress" else "none", lang="en")
+    assert "1 ข้อ" in (rh.protection_error([moved], root=root) or "")
+
+
+def test_too_small_holdout_is_refused_because_the_public_fingerprint_could_be_guessed(tmp_path):
+    root = tmp_path / "repo"
+    root.mkdir()
+    with pytest.raises(rh.HoldoutError, match="อย่างน้อย 5"):
+        rh.prepare(str(_write_input(tmp_path, n=4)), root=root)
+    assert not (root / "eval_commitments").exists() and not (root / "private_holdout").exists()
+
+
+def test_texts_already_public_or_split_before_never_become_a_new_holdout(tmp_path):
+    root = tmp_path / "repo"
+    (root / "tests" / "blind").mkdir(parents=True)
+    inp = _write_input(tmp_path, n=40)
+    lines = inp.read_text(encoding="utf-8").splitlines()
+    (root / "tests" / "blind" / "blind.tsv").write_text("\n".join(lines[:10]) + "\n", encoding="utf-8")
+    first = rh.prepare(str(inp), root=root)
+    old = {x["text"] for p in ("tuning_path", "holdout_path") for x in rh.load_rows(first[p])}
+    assert len(old) == 30 and old.isdisjoint(x.split("\t")[0] for x in lines[:10])
+
+    # ไฟล์ส่งออกรอบถัดไปมีข้อเก่าทั้งหมดปนมาด้วย
+    extra = [f"ข้อใหม่-{i}\tnone\tth\treal-user" for i in range(30)]
+    inp.write_text("\n".join(lines + extra) + "\n", encoding="utf-8")
+    second = rh.prepare(str(inp), root=root)
+    new = {x["text"] for p in ("tuning_path", "holdout_path") for x in rh.load_rows(second[p])}
+    assert new == {x.split("\t")[0] for x in extra}
+
+
+def test_kernel_mode_does_not_count_errors_or_busy_replies_as_kernel_answers(tmp_path):
+    r, root = _prepare(tmp_path, n=12)
+    rows = rh.load_rows(r["holdout_path"])
+    replies = {rows[0]["text"]: {"http_status": 500}, rows[1]["text"]: {"ai_response": "รอสักครู่", "answer_source": "busy"}}
+    s = rh.run_holdout(r["holdout_path"], r["manifest"], rh._decode_key(r["key_path"]), "kernel",
+                       "http://localhost:8000", tmp_path / "out", client=_fake_run_client(replies), root=root)
+    assert s["answers_from_requested_source"] == len(rows) - 2

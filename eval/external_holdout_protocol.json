@@ -1,6 +1,7 @@
 {
   "version": 1,
   "split_fraction": 0.2,
+  "min_holdout_cases": 5,
   "min_raters": 1,
   "required_dimensions": [
     "relevant",

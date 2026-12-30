@@ -79,6 +79,11 @@ def _case_hmac(key: bytes, r: dict) -> str:
     return _hmac(key, "protect-row", _row_value(r))
 
 
+def _text_hmac(key: bytes, r: dict) -> str:
+    """ผูกกับข้อความอย่างเดียว: ข้อความเดิมที่ถูกเปลี่ยนป้ายหรือรหัสภาษา ยังต้องถูกกัน"""
+    return _hmac(key, "protect-text", r["text"])
+
+
 def _corpus_fingerprint(rows: list[dict]) -> str:
     """ลายนิ้วมือของ 'ทั้งชุด' เรียงลำดับแล้ว — ไม่ใช่รายการ hash รายประโยคให้นำไปเดาคำสั้น"""
     return _sha_obj(sorted({_canon_json([r["text"], r["label"], r["lang"]]) for r in rows}))
@@ -221,12 +226,38 @@ def _new_manifest(raw_dataset: bytes, rows: list[dict], key: bytes, source_type:
         "dataset_content_fingerprint": _corpus_fingerprint(rows),
         "dataset_fingerprint": fingerprint,
         "case_hmacs": case_hmacs,
+        "text_hmacs": sorted(_text_hmac(key, r) for r in rows),
         "key_id": _sha_bytes(key.hex().encode("ascii"))[:16],
         "contains_raw_user_text": False,
         "contains_secret_key": False,
         "labels_note": "ป้ายที่ใช้แยกหมวดเป็นป้ายจากต้นทาง/โต๊ะติดป้าย ไม่ใช่ ground truth ที่ผ่านการ adjudication อัตโนมัติ",
         "time_evidence_note": "ลำดับเวลาที่น่าเชื่อถือมาจาก commit ของ manifest ก่อน commit การแก้กฎ ไม่ใช่ created_at",
     }
+
+
+def _public_texts(root: Path) -> set[str]:
+    """ข้อความที่อยู่ในชุดปิดตาหรือชุดกันถอยหลังแล้ว: ใช้แก้กฎไปแล้วหรือเปิดสาธารณะแล้ว จึงเป็น holdout ไม่ได้"""
+    seen = set()
+    for p in (root / "tests" / "blind" / "blind.tsv", root / "tests" / "corpus" / "messages.tsv"):
+        if p.exists():
+            for line in p.read_text(encoding="utf-8").splitlines():
+                if line.strip() and not line.startswith("#"):
+                    seen.add(" ".join(line.split("\t")[0].split()))
+    return seen
+
+
+def _earlier_texts(root: Path) -> set[str]:
+    """ข้อความที่แบ่งไปแล้วในรอบก่อน (ไฟล์ส่งออกจากโต๊ะติดป้ายมีข้อเก่าปนมาด้วย) ถ้าแบ่งใหม่ ข้อ tuning เก่าจะหลุดมาเป็น holdout"""
+    seen = set()
+    for name in ("tuning.tsv", "holdout.tsv"):
+        for p in (root / "private_holdout").glob(f"*/{name}"):
+            seen.update(line.split("\t")[0] for line in p.read_text(encoding="utf-8").splitlines() if line.strip())
+    return seen
+
+
+def _holdout_id(holdout: list[dict], seed: str) -> str:
+    corpus_plain = _sha_obj([[r["text"], r["label"], r["lang"]] for r in sorted(holdout, key=_row_value)])
+    return "h-" + _sha_text(seed + "\x00" + corpus_plain)[:12]
 
 
 def prepare(input_path: str, fraction: float = 0.2, seed: str = "king-diadem-real-user-v1",
@@ -239,12 +270,21 @@ def prepare(input_path: str, fraction: float = 0.2, seed: str = "king-diadem-rea
         raise HoldoutError("ไฟล์ source_type=external_human ต้องลง author คอลัมน์สุดท้ายว่า external-human")
     if not allow_external and any(r["author"] != "real-user" for r in rows):
         raise HoldoutError("ข้อมูลจากคนนอกโปรดใช้ author=external-human พร้อม source_type=external_human")
-    tuning, holdout = _split(rows, fraction, seed)
-    holdout_raw = _tsv(holdout).encode("utf-8")
-    corpus_plain = _sha_obj([[r["text"], r["label"], r["lang"]] for r in sorted(holdout, key=_row_value)])
-    holdout_id = "h-" + _sha_text(seed + "\x00" + corpus_plain)[:12]
-    pdir = Path(private_dir) if private_dir else root / "private_holdout" / holdout_id
     mdir = Path(manifest_dir) if manifest_dir else root / "eval_commitments"
+    n_input, public = len(rows), _public_texts(root)
+    rows = [r for r in rows if r["text"] not in public]
+    tuning, holdout = _split(rows, fraction, seed)
+    if not (mdir / f"{_holdout_id(holdout, seed)}.json").exists():  # ไม่ใช่การรันชุดเดิมซ้ำ จึงตัดข้อที่เคยแบ่งแล้วออก
+        earlier = _earlier_texts(root)
+        rows = [r for r in rows if r["text"] not in earlier]
+        tuning, holdout = _split(rows, fraction, seed)
+    minimum = int(load_protocol()["min_holdout_cases"])
+    if len(holdout) < minimum:
+        raise HoldoutError(f"เหลือข้อความใหม่ {len(rows)} จาก {n_input} ข้อ ได้ holdout แค่ {len(holdout)} ข้อ ต้องมีอย่างน้อย {minimum} ข้อ "
+                           "(ชุดเล็กกว่านี้เดาข้อความจาก manifest ที่เปิดสาธารณะได้ และวัดผลอะไรไม่ได้) รอเก็บข้อความเพิ่มก่อน")
+    holdout_raw = _tsv(holdout).encode("utf-8")
+    holdout_id = _holdout_id(holdout, seed)
+    pdir = Path(private_dir) if private_dir else root / "private_holdout" / holdout_id
     mpath = mdir / f"{holdout_id}.json"
     key_path = pdir / "hmac.key"
     key = _decode_key(key_path) if key_path.exists() else secrets.token_bytes(32)
@@ -308,7 +348,7 @@ def verify_dataset(dataset_path: str | Path, manifest: dict, key: bytes) -> list
     fingerprint = _hmac(key, "dataset-fingerprint", _canon_json(got_hmacs))
     labels = dict(sorted(Counter(r["label"] for r in rows).items()))
     langs = dict(sorted(Counter(r["lang"] for r in rows).items()))
-    if (got_hmacs != manifest.get("case_hmacs") or fingerprint != manifest.get("dataset_fingerprint")
+    if (got_hmacs != manifest.get("case_hmacs") or sorted(_text_hmac(key, r) for r in rows) != manifest.get("text_hmacs") or fingerprint != manifest.get("dataset_fingerprint")
             or _corpus_fingerprint(rows) != manifest.get("dataset_content_fingerprint")
             or len(rows) != manifest.get("n_cases") or labels != manifest.get("labels") or langs != manifest.get("langs")):
         raise HoldoutError("ข้อมูล/ป้าย/ภาษา หรือคีย์ไม่ตรงกับ manifest")
@@ -341,7 +381,7 @@ def protection_error(rows: list[dict], raw_text: str = "", root: str | Path | No
     for p in mpaths:
         try:
             m = json.loads(p.read_text(encoding="utf-8"))
-            if isinstance(m, dict) and m.get("schema_version") == 1 and isinstance(m.get("case_hmacs"), list):
+            if isinstance(m, dict) and m.get("schema_version") == 1 and isinstance(m.get("text_hmacs"), list):
                 manifests.append(m)
             else:
                 return "manifest holdout ใน eval_commitments ไม่ถูกต้อง ปิดการนำเข้าไว้ก่อนจนกว่าจะแก้ manifest"
@@ -365,8 +405,8 @@ def protection_error(rows: list[dict], raw_text: str = "", root: str | Path | No
         for kid, kb in keyed:
             if kid != m.get("key_id"):
                 continue
-            protected = set(m["case_hmacs"])
-            overlap = sum(1 for r in rows if _case_hmac(kb, r) in protected)
+            protected = set(m["text_hmacs"])
+            overlap = sum(1 for r in rows if _text_hmac(kb, r) in protected)
             if overlap:
                 return (f"พบข้อความ {overlap} ข้อจาก private holdout ({m.get('holdout_id')}) "
                         "ในไฟล์ที่จะนำเข้า จึงยังไม่แก้ blind set ใด ๆ")
@@ -452,7 +492,7 @@ def run_holdout(dataset_path: str | Path, manifest: dict, key: bytes, mode: str,
                     status, text, source, route = 0, "", f"error:{type(e).__name__}"[:32], ""
                 counts_source[source] += 1
                 counts_status[str(status)] += 1
-                if (mode == "llm" and source == "llm") or (mode == "kernel" and source != "llm"):
+                if (mode == "llm" and source == "llm") or (mode == "kernel" and source == "kernel"):
                     source_match += 1
                 item = {
                     "case_id": r["case_id"], "label": r["label"], "lang": r["lang"],
