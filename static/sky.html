@@ -40,6 +40,11 @@ body.kdn-on #sky-home,body.kdn-embed #sky-home{display:none}
 #sky-rose-btn{bottom:calc(14px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:56px;height:56px}
 #sky-rose{width:48px;height:48px;transition:transform .15s linear}
 #sky-rose text{font:700 9px var(--f);fill:var(--ink-3)}
+/* แถวกลุ่มดาว (พี่คิง 30 ธ.ค.: "ไม่ใช่จำเจแค่โอไรออน") — แตะแล้วฟ้าเลื่อนไปเวลาที่กลุ่มนั้นขึ้นสูงสุดตอนฟ้ามืด และหันไปหา */
+#sky-cons{position:fixed;z-index:4;left:0;right:0;top:calc(64px + env(safe-area-inset-top));display:flex;gap:8px;overflow-x:auto;padding:0 14px;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 24px),transparent)}
+#sky-cons::-webkit-scrollbar{display:none}
+#sky-cons button{flex:none;font:500 13px/1 var(--f);color:var(--ink-2);background:rgba(16,24,46,.62);border:1px solid rgba(150,180,230,.22);border-radius:999px;padding:8px 12px;cursor:pointer}
+#sky-cons button[aria-pressed="true"]{color:#f3e3bf;border-color:rgba(240,206,140,.6);background:rgba(40,36,30,.6)}
 #sky-time{position:fixed;z-index:4;right:18px;bottom:calc(20px + env(safe-area-inset-bottom));font:600 30px/1 var(--f);color:var(--ink-2);letter-spacing:.02em;font-variant-numeric:tabular-nums}
 #sky-time.shifted{color:#ffd28f}
 #sky-fov{position:fixed;z-index:4;left:50%;transform:translateX(-50%);bottom:calc(78px + env(safe-area-inset-bottom));font-size:12.5px;color:var(--ink-3);pointer-events:none}
@@ -106,6 +111,7 @@ html.sky-red{--ink:#ff8a7a;--ink-2:rgba(255,120,100,.8);--ink-3:rgba(255,120,100
     <text x="0" y="22" text-anchor="middle">S</text><text x="-18" y="3" text-anchor="middle">W</text>
   </svg>
 </button>
+<nav id="sky-cons" aria-label="ไปที่กลุ่มดาว"></nav>
 <div id="sky-fov" aria-hidden="true"></div>
 <div id="sky-loc" aria-hidden="true"></div>
 <div id="sky-time" aria-live="off"></div>
