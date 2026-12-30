@@ -146,7 +146,8 @@ def test_system_page_uses_one_shared_sky_without_the_old_poster():
     clean = (ROOT / "static/clean.css").read_text(encoding="utf-8")
     assert "#view-system .sys-poster,#view-system .sc-anchor>.sc-clip{display:none!important}" in SCENE_CSS
     assert "#view-system .sys-sky{display:block" in SCENE_CSS
-    assert 'body[data-view="system"] #veil,body[data-view="system"] #app::before{opacity:0}' in SCENE_CSS
+    assert 'body[data-view="system"] #app::before{opacity:0}' in SCENE_CSS
+    assert 'body[data-view="system"] #veil{opacity:.84}' in SCENE_CSS   # พี่คิง 30 ธ.ค.: น้ำเงินเข้มมีมิติ ไม่ใช่ดำสนิท
     assert 'body[data-view="tools"] #cosmos{opacity:0' in clean
     assert 'body[data-view="system"] #cosmos{opacity:0' not in clean
     tag = PAGE[PAGE.index('<figure class="sys-poster">'):]
@@ -169,10 +170,15 @@ def test_system_page_uses_real_constellations_on_the_shared_sky():
     head = sys_view[:sys_view.index('<div class="sys-hero">')]
     assert head.index('class="sys-sky"') < head.index('class="crest-186"')
     assert "function sysSky(){" in app and "fetch('/static/sky/catalog.json')" in app
-    assert "sysSkyCatalog.lines[id]" in app and "sysSkyCatalog.named" in app
-    assert "Betelgeuse" in app and "Aldebaran" in app and "Alcyone" in app
+    # พี่คิง 30 ธ.ค.: ฟ้าจริงทั้งโดมเหนือชลบุรีตอนนี้ หมุนช้าๆ หลายกลุ่มดาว ตำแหน่งจริง ไม่มีชื่อซ้อนกัน
+    assert "sysSkyCatalog.lines[id]" in app and "SKY_LAT = 13.36" in app and "360.98564736629" in app
+    lines = re.search(r"var SKY_LINES = \[([^\]]+)\]", app).group(1)
     catalog = json.loads((ROOT / "static/sky/catalog.json").read_text(encoding="utf-8"))
-    assert {"Ori", "Aur", "Tau", "Lyr", "Aql", "Cyg"}.issubset(catalog["lines"])
+    for c in ("Ori", "Tau", "Gem", "Aur", "Sco", "Lib", "Cyg", "Lyr", "Aql"):
+        assert "'" + c + "'" in lines and c in catalog["lines"]
+    body = app[app.index("function sysSky(){"):app.index("var skyResizeT")]
+    assert "fillText" not in body                                   # ไม่มีชื่อทับกัน
+    assert "setTimeout(sysSky, 600)" in body and "skyStill()" in body   # วาดห่างๆ หยุดเมื่อไม่เห็น ลดการเคลื่อนไหวได้
     assert "html:not([data-ink]) #view-system .sys-orbit" not in SCENE_CSS
     assert "#view-system .sys-orbit{display:none!important}" in SCENE_CSS
     assert "#view-system .sc-anchor>.sc-clip{display:none!important}" in SCENE_CSS

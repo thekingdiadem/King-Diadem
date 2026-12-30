@@ -11,6 +11,7 @@
 :root{
   --c-tint:#384b76;  /* ย้อมภาพฉาก: สีนี้ให้เฉดกับความสด ภาพให้ความสว่าง · พื้นมืดของภาพออกมาเป็นน้ำเงินเข้มใกล้ --c-bg */
   --c-orb:#4a6296; --c-orb-mid:#3a5287; --c-orb-soft:#6a84bb; --c-orb-edge:#a9bbe2;  /* วงหลังตัว K (โหมดสว่าง): แกน → กลาง → ขอบอ่อน → ขอบจางเข้าหาพื้นหน้า */
+  --c-sky-1:#23325f; --c-sky-2:#16224a; --c-sky-3:#0f1834; --c-sky-4:#0b1328;   /* ฉากหลังน้ำเงินเข้มมีมิติ */
   --c-bg:#0f1729; --c-surface:#151e33; --c-surface-2:#1b2641; --c-veil:#0f1729f2;
   --c-ink:#eef2fa; --c-ink-2:#c9d1e1; --c-ink-3:#a9b3c8;
   --c-line:#b4c6eb1c; --c-line-2:#b4c6eb33;
@@ -136,6 +137,8 @@ html:is(:not([data-theme]),[data-theme="night"]) .view :is(input:not([type="chec
 html[data-ink="dark"] body:not([data-view="universe"]) .view :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),textarea,select):not(#input){background:var(--l-surface-2)!important;border-color:var(--l-line-2)!important;color:var(--l-ink)}
 /* ม่านที่หรี่ฉากอวกาศหลังหน้าเครื่องมือและหน้าระบบ: เป็นสีพื้นเดียวกับหน้า (เดิมดำ 66% ทับพื้นน้ำเงินจนกลายเป็นแถบดำ) */
 html:is(:not([data-theme]),[data-theme="night"]) #veil{background:var(--c-bg)!important}
+/* น้ำเงินเข้มมีมิติ (พี่คิง 30 ธ.ค.: "สีแชท สีระบบยังเฉยมาก") — ด้านบนสว่างนุ่มแบบฟ้าหลังพลบ ไล่ลงเป็นน้ำเงินลึก ไม่มีสีแสบตา */
+html:is(:not([data-theme]),[data-theme="night"]) body:not([data-view="universe"]) #veil{background:radial-gradient(130% 62% at 50% -6%,var(--c-sky-1) 0%,var(--c-sky-2) 34%,var(--c-sky-3) 66%,var(--c-sky-4) 100%)!important}
 
 /* ── กระจกสองด้าน (24 ธ.ค.): หน้าจักรวาลเป็นอวกาศทั้งกลางวันและกลางคืน จึงใช้หน้าเดียวกัน
    เดิมกลางวันได้ปุ่มทองกับการ์ดดำ ส่วนกลางคืนได้ปุ่มฟ้าขาวกับการ์ดน้ำเงิน — ตอนนี้เหมือนกันทั้งสองด้าน */
