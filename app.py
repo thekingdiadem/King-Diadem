@@ -3588,7 +3588,7 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
         try:
             _progress.mark("numbers")
             calc_ctx = bridge_analyze(user_input).get("llm_ctx", "")
-            _progress.note("numbers", "engine_bridge · " + ("คิดจากตัวเลขในเรื่อง" if calc_ctx else "ไม่มีตัวเลขให้คิด"))
+            _progress.note("numbers", ("คิดจากตัวเลขในเรื่อง" if calc_ctx else "ไม่มีตัวเลขให้คิด"))
         except Exception as e:
             print(f"⚠ engine_bridge: {type(e).__name__}")
     extra_ctx = " ".join(p for p in [
@@ -3641,7 +3641,7 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
             from core.person_reading import read as _p_read, llm_hint as _p_hint
             _ph = _p_hint(_p_read(user_input))
             if _ph:
-                _progress.note("people", "person_reading · อ่านท่าทีคนในเรื่องแล้ว")
+                _progress.note("people", "อ่านท่าทีคนในเรื่องแล้ว")
             if _ph:
                 effective += "\n\n" + _ph
         except Exception:
@@ -3846,14 +3846,14 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
             print(f"⚠ two_sides fit: {type(e).__name__}")
         if not prior_kind:         # เมาอยู่แล้วถามเรื่องเงิน: ด่านนี้เดิมต่อไว้เฉพาะคำตอบของ AI
             result["ai_response"] = _sober_first(user_input, result["ai_response"], k_assess)
-        _progress.note("options", "decision engine · ตอบจากสมการ ไม่ใช้ AI")
+        _progress.note("options", "ตอบจากสมการ ไม่ใช้ AI")
         result.setdefault("pattern", human_state)
         result.setdefault("risk_score", human_state.get("risk_score", 0))
         result.setdefault("bodhipakkhiya", core_result.get("bodhi_verdict", ""))
     else:
         result.setdefault("answer_source", "llm")
         if result.get("answer_source") == "llm":
-            _progress.note("options", "decision engine · AI ช่วยเรียบเรียง")
+            _progress.note("options", "AI ช่วยเรียบเรียง")
         # AI เห็นอันตรายที่กฎไม่เห็น → คำตอบต้องมีเบอร์ที่ตรงเรื่อง (core/second_eye.py)
         # มาก่อนด่านสุดท้าย ไม่งั้นลูกกลืนถ่านจะได้บรรทัดสายด่วนสุขภาพจิตแทน 1669 · AI ไม่ได้บอกอะไร = ไม่เติม
         try:

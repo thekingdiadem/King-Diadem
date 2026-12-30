@@ -6,7 +6,15 @@
 var $ = function(s, r){ return (r||document).querySelector(s); };
 var $$ = function(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
 function esc(t){ return String(t == null ? '' : t).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
-function fmt(t){ return esc(t).replace(/\*\*([^*\n]+)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br>'); }
+function fmt(t){ return esc(t).replace(/\*\*([^*\n]+)\*\*/g,'<strong>$1</strong>').replace(/(^|[^*\w])\*([^*\s][^*\n]{0,80}?)\*(?![*\w])/g,'$1<strong>$2</strong>').replace(/\n/g,'<br>'); }   /* *ตัวเดียว* ก็เป็นตัวหนา ไม่โชว์ดอกจันดิบ (พี่คิง 30 ธ.ค.) */
+/* "… 1) ก 2) ข 3) ค" ที่ AI เขียนต่อกันในบรรทัดเดียว → แยกเป็นข้อละบรรทัด ให้เป็นรายการเลขแบบเดียวกันหมด */
+function splitSteps(ln){
+  var want = 1, at = [], re = /(^|\s)(\d{1,2})[).]\s+(?=\S)/g, m;
+  while((m = re.exec(ln))){ if(+m[2] === want){ at.push(m.index + m[1].length); want++; } }
+  if(at.length < 2) return [ln];
+  var out = [], prev = 0; at.forEach(function(i){ if(i > prev && ln.slice(prev, i).trim()) out.push(ln.slice(prev, i).trim()); prev = i; });
+  out.push(ln.slice(prev).trim()); return out;
+}
 /* คำตอบของ LYLA/VEGA เดิมเป็นข้อความก้อนเดียว อ่านยากบนมือถือ — จัดให้เห็นโครง โดยไม่แตะถ้อยคำ:
    บรรทัด "1) … 2) …" ที่เรียงเลขต่อกัน = รายการขั้นตอนมีเลขสีทอง · ย่อหน้าสุดท้ายที่เป็นคำถาม = กล่องคำถามชวนคิด
    บรรทัดลงชื่อ "— LYLA ◈" กับบรรทัดบอกที่มาที่ตามหลัง = ตัวเล็กจางท้ายคำตอบ · เว้นบรรทัด = ย่อหน้าใหม่
@@ -15,7 +23,7 @@ function fmtReply(t){
   var out = [], para = [], steps = [], want = 1;
   function endPara(){ if(para.length){ out.push({ k: 'p', t: para.join('\n') }); para = []; } }
   function endSteps(){ if(steps.length){ out.push(steps.length > 1 ? { k: 'ol', items: steps } : { k: 'p', t: '1) ' + steps[0] }); steps = []; want = 1; } }
-  String(t == null ? '' : t).split('\n').forEach(function(ln){
+  [].concat.apply([], String(t == null ? '' : t).split('\n').map(splitSteps)).forEach(function(ln){
     var m = /^\s*(\d{1,2})[).]\s+(\S.*)$/.exec(ln);
     if(m && +m[1] === want){ endPara(); steps.push(m[2]); want++; return; }
     endSteps();
@@ -158,7 +166,7 @@ async function streamRun(body, th){
         block.split('\n').forEach(function(ln){ if(ln.indexOf('event: ') === 0) ev = ln.slice(7); else if(ln.indexOf('data: ') === 0) data += ln.slice(6); });
         if(!ev || !data) continue;
         var o; try{ o = JSON.parse(data); }catch(_){ continue; }
-        if(ev === 'draft'){ draft = String(o.t || ''); if(!text) show(); }
+        if(ev === 'draft'){ draft = String(o.t || ''); }     /* เก็บไว้ใช้เฉพาะตอนสายหลุด ไม่โชว์ระหว่างรอ — เดิมคำตอบร่างขึ้นแล้วถูกแทนด้วยคำตอบอื่น (พี่คิง 30 ธ.ค.) */
         else if(ev === 'token'){ text += String(o.t || ''); show(); }
         else if(ev === 'metadata') meta = o;
         else if(ev === 'error') err = o;
@@ -3201,6 +3209,8 @@ function liveClean(st){
     return { k: x.stage || x.k, n: String(x.note || x.n || '').slice(0, 80), at: Math.max(0, Math.min(600, +(x.at) || 0)) };
   });
 }
+/* ชื่อไฟล์ภายใน (engine_bridge, person_reading, decision engine…) ไม่ใช่ภาษาคน — ตัดออก เหลือแต่สิ่งที่ระบบเจอ */
+function liveNote(n){ return String(n || '').replace(/^[a-z][a-z0-9_ ]{2,24}\s·\s/i, ''); }
 var Live = {
   STEP: { receive: ['รับเรื่องแล้ว', 'input guard'], risk: ['ดูว่ามีอะไรด่วนไหม', 'kernel_voice'],
           quakes: ['เช็กแผ่นดินไหวล่าสุด', 'quakes'], hazards: ['เช็กภัยพิบัติทั่วโลก', 'hazards'],
@@ -3218,7 +3228,7 @@ var Live = {
     return steps.map(function(x, i){
       var nx = i + 1 < steps.length ? steps[i + 1].at : until, dur = nx != null ? Math.max(0, nx - x.at) : null, head = liveHead && i === steps.length - 1;
       return '<li class="' + (head ? 'now' : 'ok') + '"><b>' + esc(_t(Live.STEP[x.k][0])) + '</b>' +
-        (x.n ? '<span class="ln">' + esc(x.n) + '</span>' : '<span class="ln mono">' + esc(Live.STEP[x.k][1]) + '</span>') +
+        (x.n ? '<span class="ln">' + esc(liveNote(x.n)) + '</span>' : '') +
         (dur != null && !head ? '<i class="mono">' + dur.toFixed(1) + 's</i>' : '') + '</li>';
     }).join('');
   },
