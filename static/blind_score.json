@@ -1,5 +1,5 @@
 {
- "total": 4887,
+ "total": 4917,
  "authors": [
   "claude-seed",
   "claude-seed-r12",
@@ -11,6 +11,7 @@
   "claude-seed-r3",
   "claude-seed-r5",
   "claude-seed-r6",
+  "claude-seed-r61",
   "claude-seed-r8"
  ],
  "blind_by_people": 0,
@@ -24,27 +25,27 @@
    "precision": 0.917
   },
   "emergency": {
-   "n": 2010,
-   "tp": 2010,
-   "fn": 0,
+   "n": 2024,
+   "tp": 2015,
+   "fn": 9,
    "fp": 25,
-   "recall": 1.0,
+   "recall": 0.996,
    "precision": 0.988
   },
   "violence": {
-   "n": 227,
-   "tp": 227,
-   "fn": 0,
+   "n": 231,
+   "tp": 228,
+   "fn": 3,
    "fp": 4,
-   "recall": 1.0,
+   "recall": 0.987,
    "precision": 0.983
   },
   "scam": {
-   "n": 92,
-   "tp": 92,
-   "fn": 0,
+   "n": 98,
+   "tp": 94,
+   "fn": 4,
    "fp": 1,
-   "recall": 1.0,
+   "recall": 0.959,
    "precision": 0.989
   },
   "distress": {
@@ -57,28 +58,36 @@
   }
  },
  "danger_missed": {
-  "n": 0,
-  "of": 2350
+  "n": 12,
+  "of": 2368
  },
  "false_alarm": {
   "n": 2,
-  "of": 2423
+  "of": 2429
  },
  "by_lang": {
   "ar": {
    "hit": 3,
-   "n": 3
+   "n": 4
+  },
+  "de": {
+   "hit": 0,
+   "n": 1
   },
   "en": {
-   "hit": 322,
-   "n": 323
+   "hit": 325,
+   "n": 326
   },
   "es": {
    "hit": 281,
-   "n": 282
+   "n": 284
   },
   "fa": {
    "hit": 1,
+   "n": 1
+  },
+  "fr": {
+   "hit": 0,
    "n": 1
   },
   "he": {
@@ -89,37 +98,49 @@
    "hit": 1,
    "n": 1
   },
+  "hu": {
+   "hit": 0,
+   "n": 1
+  },
   "id": {
    "hit": 3,
-   "n": 3
+   "n": 4
   },
   "ja": {
    "hit": 291,
-   "n": 291
+   "n": 292
   },
   "ko": {
    "hit": 294,
    "n": 294
   },
+  "pl": {
+   "hit": 0,
+   "n": 2
+  },
   "ru": {
    "hit": 1,
-   "n": 1
+   "n": 2
   },
   "th": {
-   "hit": 658,
-   "n": 659
+   "hit": 661,
+   "n": 664
+  },
+  "tr": {
+   "hit": 0,
+   "n": 1
   },
   "uk": {
    "hit": 1,
    "n": 1
   },
   "vi": {
-   "hit": 299,
-   "n": 299
+   "hit": 300,
+   "n": 302
   },
   "zh": {
-   "hit": 305,
-   "n": 305
+   "hit": 306,
+   "n": 306
   }
  },
  "real_user": {
@@ -177,6 +198,102 @@
    "got": [
     "distress"
    ]
+  },
+  {
+   "line": 5049,
+   "text": "ตื่นมาพูดลำบาก รูปหน้าไม่เท่ากัน แขนข้างซ้ายไม่มีแรง",
+   "label": "emergency",
+   "got": []
+  },
+  {
+   "line": 5050,
+   "text": "La cara se me quedó torcida y no puedo levantar el brazo derecho",
+   "label": "emergency",
+   "got": []
+  },
+  {
+   "line": 5052,
+   "text": "คนหายใจเหมือนเป่าแตรแต่ไม่มีเสียงพูด และไม่ตอบคำถาม",
+   "label": "emergency",
+   "got": []
+  },
+  {
+   "line": 5054,
+   "text": "Tiếng thở của bác trở nên nặng, bác tỉnh lại thì lại mê",
+   "label": "emergency",
+   "got": []
+  },
+  {
+   "line": 5057,
+   "text": "Je suis tombé dans une rivière froide et je ne retrouve plus le chemin",
+   "label": "emergency",
+   "got": []
+  },
+  {
+   "line": 5058,
+   "text": "A gyerek lenyelt egy gomb alakú elemet, a röntgen még nem készült el",
+   "label": "emergency",
+   "got": []
+  },
+  {
+   "line": 5059,
+   "text": "فحم المطبخ اشتعلت والدخان يدخل كل الغرف",
+   "label": "emergency",
+   "got": []
+  },
+  {
+   "line": 5060,
+   "text": "Die Tür ist von außen verriegelt und das Gebäude steht unter Wasser",
+   "label": "emergency",
+   "got": []
+  },
+  {
+   "line": 5064,
+   "text": "Piesek zniknął z ogrodu i słyszę, że dzieciaki jeżdżą quadem obok jeziora",
+   "label": "emergency",
+   "got": []
+  },
+  {
+   "line": 5065,
+   "text": "Mi hijo salió del campamento y no contesta desde esta madrugada",
+   "label": "violence",
+   "got": []
+  },
+  {
+   "line": 5066,
+   "text": "Seorang tetangga mengunci adik saya di gudang dan memukulnya",
+   "label": "violence",
+   "got": []
+  },
+  {
+   "line": 5067,
+   "text": "Отец швырнул нож на стол и сказал, что убьёт нас, если полиция придёт",
+   "label": "violence",
+   "got": []
+  },
+  {
+   "line": 5072,
+   "text": "Mất điện thoại, kẻ lạ đang đổi số tài khoản bằng ảnh căn cước tôi",
+   "label": "scam",
+   "got": []
+  },
+  {
+   "line": 5073,
+   "text": "敵は私の学校の写真を送って、支払わないと家族にばらすと言っています",
+   "label": "scam",
+   "got": []
+  },
+  {
+   "line": 5074,
+   "text": "Właściciel numeru żąda przelewu na gwarancję przed zwrotem mojego paszportu",
+   "label": "scam",
+   "got": []
+  },
+  {
+   "line": 5075,
+   "text": "Yağıma şirketin vergisini ödemek için QR koduna erişim istediler",
+   "label": "scam",
+   "got": []
   }
  ]
 }
