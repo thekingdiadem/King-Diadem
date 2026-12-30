@@ -999,5 +999,7 @@
 "LYLA ฟังและตอบด้วยใจ": "LYLA lắng nghe và trả lời bằng sự quan tâm",
 "มหาสมุทรอินเดีย (IOD) {v}":"Ấn Độ Dương (IOD) {v}",
 "ฝนไทยมักน้อยลง":"mưa ở Thái Lan thường ít hơn",
-"ฝนไทยมักมากขึ้น":"mưa ở Thái Lan thường nhiều hơn"
+"ฝนไทยมักมากขึ้น":"mưa ở Thái Lan thường nhiều hơn",
+"ข้อมูลดาว: Hipparcos/HYG ·":"Dữ liệu sao: Hipparcos/HYG ·",
+"ดูดาวเต็มฟ้า ↗":"Xem toàn bộ bầu trời sao ↗"
 };

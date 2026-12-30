@@ -49,12 +49,12 @@ def test_scene_images_are_light_and_only_load_with_their_page():
     assert ".sc-clip,.scene{display:none}" in SCENE_CSS               # แท็บซ่อนอยู่ = ไม่โหลดภาพ
 
 
-def test_scenes_show_only_in_the_night_theme():
+def test_scenes_only_show_at_night_outside_the_shared_system_sky():
     assert "html:not([data-ink]) .scene{display:block" in SCENE_CSS
     for rule in re.findall(r"[^{}]+\{[^}]*\}", SCENE_CSS):
-        sel = rule.split("{")[0]
-        if "#view-tools" in sel or "#view-system" in sel:
-            assert "html:not([data-ink])" in sel, sel                # ธีมพื้นสว่างหน้าตาเหมือนเดิมทุกอย่าง
+        if "#view-tools" in rule.split("{")[0]:
+            assert "html:not([data-ink])" in rule.split("{")[0], rule
+    assert "#view-system .sc-anchor>.sc-clip{display:none!important}" in SCENE_CSS
 
 
 def test_smooth_on_phones_no_blur_or_blend_behind_moving_layers():
@@ -141,9 +141,14 @@ def test_poster_has_4k_levels_that_phones_never_pick():
     assert 430 * 3.5 <= 1600
 
 
-def test_system_page_shows_one_picture_per_mode():
-    """พี่คิง 27 ธ.ค.: "ได้เหลือภาพเดียวพอ" — โหมดมืดเห็นฉากฟ้ารุ่ง โหมดสว่างเห็นโปสเตอร์ ไม่ซ้อนกันสองภาพ"""
-    assert "html:not([data-ink]) #view-system .sys-poster{display:none}" in SCENE_CSS
+def test_system_page_uses_one_shared_sky_without_the_old_poster():
+    """หัวหน้าระบบใช้ท้องฟ้าร่วมกับจักรวาล ไม่มีโปสเตอร์หรือฉากฟ้าแยกซ้อน"""
+    clean = (ROOT / "static/clean.css").read_text(encoding="utf-8")
+    assert "#view-system .sys-poster,#view-system .sc-anchor>.sc-clip{display:none!important}" in SCENE_CSS
+    assert "#view-system .sys-sky{display:block" in SCENE_CSS
+    assert 'body[data-view="system"] #veil,body[data-view="system"] #app::before{opacity:0}' in SCENE_CSS
+    assert 'body[data-view="tools"] #cosmos{opacity:0' in clean
+    assert 'body[data-view="system"] #cosmos{opacity:0' not in clean
     tag = PAGE[PAGE.index('<figure class="sys-poster">'):]
     tag = tag[:tag.index("</figure>")]
     assert 'loading="lazy"' in tag   # ภาพที่ซ่อนอยู่ไม่ถูกโหลดเปลืองเน็ตมือถือ
@@ -156,13 +161,20 @@ def test_tools_page_shows_the_k_alone():
     assert "#view-system" not in clean.split("K ตัวเดียว")[-1]   # หน้าระบบยังมีชื่อ
 
 
-def test_system_page_shows_the_live_circuit_around_the_crest():
-    """พี่คิง 29 ธ.ค.: ฉากฟ้ารุ่ง "ทำให้ความไฮเทคหายวั๊บ" — หัวหน้าระบบเป็นวงจรระบบจริง (ไฟล์จริง เส้นเรียกใช้จริง) รอบตรามงกุฎ"""
+def test_system_page_uses_real_constellations_on_the_shared_sky():
+    """หัวหน้าระบบใช้ท้องฟ้าชุดเดียวกับจักรวาล และกลุ่มดาวจริงแทนจานวงจรหลายสี"""
+    import json
     app = (ROOT / "static/app.js").read_text(encoding="utf-8")
     sys_view = PAGE[PAGE.index('<section class="view" id="view-system"'):]
     head = sys_view[:sys_view.index('<div class="sys-hero">')]
-    assert head.index('sys-orbit-back') < head.index('class="crest-186"') < head.index('sys-orbit-front')
-    assert "function sysOrbit(){" in app and "MAP.edges" in app[app.index("function sysOrbit(){"):]
-    assert "requestAnimationFrame" not in app[app.index("function sysOrbit(){"):app.index("function buildSystem(){")]   # วาดครั้งเดียว ไม่วนทุกเฟรม
-    assert "html:not([data-ink]) #view-system .sc-anchor>.sc-clip{display:none}" in SCENE_CSS   # ฉากฟ้ารุ่งยังอยู่ครบ แค่ซ่อน
+    assert head.index('class="sys-sky"') < head.index('class="crest-186"')
+    assert "function sysSky(){" in app and "fetch('/static/sky/catalog.json')" in app
+    assert "sysSkyCatalog.lines[id]" in app and "sysSkyCatalog.named" in app
+    assert "Betelgeuse" in app and "Aldebaran" in app and "Alcyone" in app
+    catalog = json.loads((ROOT / "static/sky/catalog.json").read_text(encoding="utf-8"))
+    assert {"Ori", "Aur", "Tau", "Lyr", "Aql", "Cyg"}.issubset(catalog["lines"])
+    assert "html:not([data-ink]) #view-system .sys-orbit" not in SCENE_CSS
+    assert "#view-system .sys-orbit{display:none!important}" in SCENE_CSS
+    assert "#view-system .sc-anchor>.sc-clip{display:none!important}" in SCENE_CSS
+    assert 'class="mono sys-star-credit"' in sys_view
     assert 'loading="lazy"' not in head[head.index('class="crown-3d"'):]                         # ชั้นมงกุฎโหลดทันที ไม่มาช้าบน 4G

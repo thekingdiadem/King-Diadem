@@ -168,6 +168,8 @@ window.KD_I18N_BASE = {
     'ดาวลูกไก่': ['Pleiades', 'すばる'],
     'ดาวโรหิณี': ['Aldebaran', 'アルデバラン'],
     'ดาวไถ': ['Orion’s Belt', 'オリオンのベルト'],
+    'ข้อมูลดาว: Hipparcos/HYG ·': ['Star data: Hipparcos/HYG ·', '星データ: Hipparcos/HYG ·'],
+    'ดูดาวเต็มฟ้า ↗': ['View the full sky ↗', '星空をすべて見る ↗'],
     'HALT · ช่วยเหลือฉุกเฉิน': ['HALT · Emergency help', 'HALT · 緊急支援'],
     'เงินเก็บ': ['Savings', '貯金'],
     'รายได้/เดือน': ['Income/month', '月収'],

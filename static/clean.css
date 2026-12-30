@@ -128,7 +128,7 @@ html[data-ink="dark"] .theme-menu .on{background:var(--l-surface-2)!important}
 /* ── บนคอม: ฉากอวกาศของหน้าปรึกษาเคยโผล่เป็นแถบดำข้างหน้าเครื่องมือและหน้าระบบ พร้อมแสงส้มจาง ── */
 #app::before{background:none!important}
 html:is(:not([data-theme]),[data-theme="night"]) #cosmos-gl{background:var(--c-bg)}
-body:is([data-view="tools"],[data-view="system"]) #cosmos{opacity:0;transition:opacity .4s}
+body[data-view="tools"] #cosmos{opacity:0;transition:opacity .4s}
 
 /* ── ปุ่มโหมดที่เลือกในช่องพิมพ์ และช่องกรอกในการ์ด ── */
 html:is(:not([data-theme]),[data-theme="night"]) #composer .comp-bar .mode-seg button.on{background:var(--c-accent-soft)!important;color:var(--c-accent)!important}
