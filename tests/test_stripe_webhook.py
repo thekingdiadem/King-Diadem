@@ -220,4 +220,5 @@ def test_chargeback_takes_back_everything_even_if_already_spent(hook, paid_topup
 
 def test_refund_of_a_purchase_that_gave_no_credits_is_ignored(hook, monkeypatch):
     monkeypatch.setattr(stripe.checkout.Session, "list", lambda payment_intent, limit: {"data": []})
+    monkeypatch.setattr(stripe.InvoicePayment, "list", lambda **k: {"data": []})
     assert hook(_charge_event("evt_none_" + uuid.uuid4().hex[:6], "charge.refunded", "pi_x", 5000, 5000))[0] == 200

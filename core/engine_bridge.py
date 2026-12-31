@@ -824,7 +824,7 @@ def _disaster(text: str) -> dict | None:
 # ── 6. คิดเลขที่ผู้ใช้ถาม (ENGINE/tool_executor) ─────────────────────────
 # ต้องมีทั้งนิพจน์ (ตัวเลข เครื่องหมาย ตัวเลข) และคำถามหาผล — "24/7" "1-2 วัน" "50/50" ไม่ใช่โจทย์
 # ลบต้องมีช่องว่างทั้งสองข้าง ("25000 - 18000") — "1-2 วัน" เป็นช่วง ไม่ใช่โจทย์
-_CALC_EXPR = re.compile(r"(?:(?<=\s)|^)-?(?<![\d/.])\d[\d,]*(?:\.\d+)?(?:(?:\s*[+×x*÷]\s*|\s+-\s+)\d[\d,]*(?:\.\d+)?)+(?![\d/])")
+_CALC_EXPR = re.compile(r"(?:(?<=\s)|^)-?(?<![\d/.])\d[\d,]*(?:\.\d+)?(?:(?:\s*[+×x*÷]\s*|\s+-\s+)\d[\d,]*(?:\.\d+)?(?:\s*%(?!\s*\d))?)+(?![\d/])")
 _CALC_ASK = re.compile(r"เท่าไหร่|เท่าไร|เท่าใด|ได้เท่า|ทั้งหมดกี่|รวมกี่|คิดยังไง|ช่วยคิด|ช่วยคำนวณ|คำนวณ|=\s*\?|=\s*$|how much", re.I)
 
 
@@ -855,6 +855,9 @@ def _calc(text: str) -> dict | None:
     for m in list(_CALC_EXPR.finditer(text))[:3]:
         raw = m.group(0)
         expr = raw.replace(",", "").replace("×", "*").replace("x", "*").replace("÷", "/")
+        if "%" in expr:                                              # "200 + 10%" = 220 — เดิมทิ้ง % แล้วบอก AI ว่า 210
+            from core.calc import _percent_steps
+            expr = _percent_steps(expr)
         r = _safe_calc(expr)
         if "result" not in r:
             if r.get("error") == "หารด้วยศูนย์":                     # "100 ÷ 0" เคยเงียบไปเฉยๆ

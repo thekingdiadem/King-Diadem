@@ -1,7 +1,8 @@
 # DATABASE/db.py — KING DIADEM v2.2
 # v2.2 — เพิ่ม chat_memory table สำหรับ cross-session RAG memory
 
-import sqlite3, os, json, hashlib, hmac, re, secrets
+import sqlite3, os, json, hashlib, hmac, re, secrets, time
+from datetime import datetime, timedelta, timezone
 
 DB_PATH = os.getenv("DB_PATH", "data/king_diadem.db")
 
@@ -136,6 +137,17 @@ def init_db():
             stripe_subscription TEXT,
             updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
         );
+        CREATE TABLE IF NOT EXISTS stripe_subs (
+            subscription TEXT PRIMARY KEY,
+            user_email TEXT NOT NULL,
+            customer TEXT,
+            premium INTEGER NOT NULL DEFAULT 0,
+            until REAL NOT NULL DEFAULT 0,
+            ended INTEGER NOT NULL DEFAULT 0,
+            updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+        );
+        CREATE INDEX IF NOT EXISTS idx_stripe_subs_user ON stripe_subs(user_email);
+        CREATE INDEX IF NOT EXISTS idx_stripe_subs_customer ON stripe_subs(customer);
         CREATE TABLE IF NOT EXISTS user_passwords (
             user_email TEXT PRIMARY KEY,
             password_hash TEXT NOT NULL,
@@ -451,10 +463,11 @@ def twofa_disable(email: str):
 
 # ── ลบบัญชี (ผู้ใช้กดเอง — PDPA สิทธิ์ขอลบ · Play Store ต้องมีในแอป) ──────────────
 # ลบทุกอย่างที่ผูกกับอีเมล ยกเว้น payments + credit_ledger (หลักฐานทางบัญชี/ภาษี ตามที่นโยบายบอกไว้)
+# usage_daily ลบเฉพาะวันก่อนๆ: ตัวนับของวันนี้อยู่ต่อ (core/housekeeping ล้างเองใน 7 วัน) — เดิมลบแล้วสมัครใหม่ได้โควตาฟรีเต็มทุกรอบ
 # และ session_versions (ถ้าลบ เลขรุ่นกลับเป็น 0 → cookie เก่าที่ถูกเพิกถอนแล้วจะกลับมาใช้ได้)
 _ACCOUNT_TABLES = (("users", "email"), ("credits", "user_email"), ("decision_log", "user_email"),
                    ("user_chat_state", "user_email"), ("chat_memory", "user_email"), ("waterline_log", "user_email"),
-                   ("pending_charges", "email"), ("usage_daily", "identity"), ("premium", "user_email"),
+                   ("pending_charges", "email"), ("premium", "user_email"), ("stripe_subs", "user_email"),
                    ("user_passwords", "user_email"), ("verified_emails", "email"), ("user_2fa", "email"),
                    ("decision_reports", "user_email"))
 
@@ -470,6 +483,13 @@ def delete_account(email: str) -> dict:
         # ดูก่อนว่ามีตารางไหน — คำสั่งที่ error กลางธุรกรรมบน Turso จะยกเลิกทั้งธุรกรรม
         have = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
         conn.execute("BEGIN IMMEDIATE")
+        # บัญชีเก่าก่อนมีสมุดบัญชี: จดไว้ว่าเคยได้เครดิตต้อนรับแล้ว (0 เครดิต) สมัครใหม่จะได้ไม่ได้ซ้ำ
+        conn.execute("INSERT INTO credit_ledger (user_email, delta, reason, ref) "
+                     "SELECT ?, 0, 'grant', 'welcome' WHERE EXISTS (SELECT 1 FROM credits WHERE lower(user_email) = ?) "
+                     "AND NOT EXISTS (SELECT 1 FROM credit_ledger WHERE lower(user_email) = ? AND ref = 'welcome')",
+                     (email, email, email))
+        out["usage_daily"] = conn.execute("DELETE FROM usage_daily WHERE lower(identity) = ? AND day < ?",
+                                          (email, datetime.now(timezone(timedelta(hours=7))).strftime("%Y-%m-%d"))).rowcount
         for table, col in _ACCOUNT_TABLES:
             if table in have:
                 out[table] = conn.execute(f"DELETE FROM {table} WHERE lower({col}) = ?", (email,)).rowcount   # nosec B608 — ชื่อจากค่าคงที่ข้างบน
@@ -782,8 +802,82 @@ def email_for_stripe_customer(customer: str):
         return None
     conn = get_conn()
     try:
-        row = conn.execute("SELECT user_email FROM premium WHERE stripe_customer = ?", (customer,)).fetchone()
+        row = (conn.execute("SELECT user_email FROM premium WHERE stripe_customer = ?", (customer,)).fetchone()
+               or conn.execute("SELECT user_email FROM stripe_subs WHERE customer = ?", (customer,)).fetchone())
         return row["user_email"] if row else None
+    finally:
+        conn.close()
+
+
+# ── สมาชิกหลายตัวต่อบัญชี ─────────────────────────────────────
+# ตาราง premium เก็บได้ subscription เดียว: สมัคร Basic ทับ Premium แล้วยกเลิก Basic → Premium ที่ยังจ่ายอยู่หายไปด้วย
+# stripe_subs จดทุกตัว · premium เป็นผลรวม (วันหมดที่ไกลที่สุดของ Premium ที่ยังอยู่)
+def get_subscription(sub_id: str):
+    if not sub_id:
+        return None
+    conn = get_conn()
+    try:
+        row = conn.execute("SELECT * FROM stripe_subs WHERE subscription = ?", (sub_id,)).fetchone()
+        return dict(row) if row else None
+    finally:
+        conn.close()
+
+
+def live_subscriptions(user_email: str) -> list:
+    """subscription ที่ยังไม่จบของบัญชีนี้ รวมตัวที่จดไว้ก่อนมีตาราง stripe_subs"""
+    conn = get_conn()
+    try:
+        em = (user_email or "").strip().lower()
+        ids = [r[0] for r in conn.execute("SELECT subscription FROM stripe_subs WHERE lower(user_email) = ? AND ended = 0", (em,))]
+        for r in conn.execute("SELECT stripe_subscription FROM premium WHERE lower(user_email) = ?", (em,)):
+            if r[0] and r[0] not in ids and not conn.execute("SELECT 1 FROM stripe_subs WHERE subscription = ?", (r[0],)).fetchone():
+                ids.append(r[0])
+        return ids
+    finally:
+        conn.close()
+
+
+def record_subscription(user_email: str, sub_id: str, customer: str = None, premium: bool = False,
+                        until: float = 0, ended: bool = False) -> float:
+    """จดสถานะของ subscription หนึ่งตัว แล้วคิดวันหมด Premium ของบัญชีใหม่จากทุกตัวที่ยังอยู่ (ธุรกรรมเดียว)
+    → วันหมด Premium ของบัญชี · Basic ไม่แตะวันหมด Premium"""
+    now = time.time()
+    conn = get_conn()
+    try:
+        conn.execute("BEGIN IMMEDIATE")
+        old = conn.execute("SELECT premium_until, stripe_customer, stripe_subscription FROM premium WHERE user_email = ?",
+                           (user_email,)).fetchone()
+        # Premium ที่จดไว้ก่อนมีตารางนี้ — ย้ายเข้ามาก่อน ไม่ให้หายตอนคิดผลรวม
+        if old and old[2] and old[2] != sub_id and float(old[0] or 0) > now:
+            conn.execute("INSERT OR IGNORE INTO stripe_subs (subscription, user_email, customer, premium, until) VALUES (?, ?, ?, 1, ?)",
+                         (old[2], user_email, old[1], float(old[0])))
+        conn.execute("""INSERT INTO stripe_subs (subscription, user_email, customer, premium, until, ended) VALUES (?, ?, ?, ?, ?, ?)
+                        ON CONFLICT(subscription) DO UPDATE SET
+                          user_email = excluded.user_email, customer = COALESCE(excluded.customer, stripe_subs.customer),
+                          premium = excluded.premium, until = excluded.until, ended = excluded.ended,
+                          updated_at = CURRENT_TIMESTAMP""",
+                     (sub_id, user_email, customer, int(bool(premium)), float(until or 0), int(bool(ended))))
+        # ตัวที่ผูกกับหน้า "จัดการสมาชิก": Premium ที่ยังอยู่ก่อน แล้วค่อยแพ็กเกจอื่นที่ยังไม่จบ
+        best = conn.execute("SELECT subscription, customer, premium, until FROM stripe_subs WHERE user_email = ? AND ended = 0 "
+                            "ORDER BY premium DESC, until DESC, updated_at DESC LIMIT 1", (user_email,)).fetchone()
+        if best and best[2]:
+            total = float(best[3])
+        elif premium:
+            total = min(float(until or 0), now) if ended else float(until or 0)
+        else:
+            total = float(old[0] or 0) if old else 0.0
+        show_sub, show_cus = (best[0], best[1]) if best else (sub_id, customer)
+        conn.execute("""INSERT INTO premium (user_email, premium_until, stripe_customer, stripe_subscription, updated_at)
+                        VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP)
+                        ON CONFLICT(user_email) DO UPDATE SET premium_until = excluded.premium_until,
+                          stripe_customer = COALESCE(excluded.stripe_customer, premium.stripe_customer),
+                          stripe_subscription = COALESCE(excluded.stripe_subscription, premium.stripe_subscription),
+                          updated_at = CURRENT_TIMESTAMP""", (user_email, total, show_cus, show_sub))
+        conn.commit()
+        return total
+    except Exception:
+        conn.rollback()
+        raise
     finally:
         conn.close()
 
@@ -1070,17 +1164,20 @@ def ensure_user(email: str):
     conn = get_conn()
     try:
         conn.execute("INSERT OR IGNORE INTO users (email) VALUES (?)", (email,))
+        # เครดิตต้อนรับครั้งเดียวต่ออีเมล ดูจากสมุดบัญชีที่ยังอยู่หลังลบบัญชี — เดิมลบแล้วสมัครใหม่ได้ 10 ทุกรอบ
         cur = conn.execute(
-            "INSERT OR IGNORE INTO credits (user_email, amount) VALUES (?, 10)",
-            (email,)
+            "INSERT OR IGNORE INTO credits (user_email, amount) SELECT ?, CASE WHEN EXISTS "
+            "(SELECT 1 FROM credit_ledger WHERE lower(user_email) = lower(?) AND ref = 'welcome') THEN 0 ELSE 10 END",
+            (email, email)
         )
         # เครดิตต้อนรับเคยเข้ายอดคงเหลือโดยไม่ลงสมุดบัญชี → ยอดในสมุดน้อยกว่าของจริง 10 ทุกบัญชี
         # และหน้า wallet ที่เตรียมป้าย "เครดิตเริ่มต้น" (grant) ไว้ ขึ้นว่า "ยังไม่มีรายการ"
         # จดเฉพาะตอนเพิ่งสร้างแถวเครดิตจริง (rowcount == 1) — เรียกซ้ำ/พร้อมกันไม่จดซ้ำ
         if cur.rowcount == 1:
             conn.execute(
-                "INSERT INTO credit_ledger (user_email, delta, reason, ref) VALUES (?, 10, 'grant', 'welcome')",
-                (email,)
+                "INSERT INTO credit_ledger (user_email, delta, reason, ref) SELECT ?, 10, 'grant', 'welcome' "
+                "WHERE NOT EXISTS (SELECT 1 FROM credit_ledger WHERE lower(user_email) = lower(?) AND ref = 'welcome')",
+                (email, email)
             )
         conn.commit()
     finally:

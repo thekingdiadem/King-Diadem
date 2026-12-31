@@ -212,6 +212,7 @@ try:
         spend_credit, credit_history, take_free_run, give_back_free_run, free_runs_used,
         open_charge, close_charge, reclaim_stale_charges,
         throttle_add, throttle_load, granted_for_ref, reverse_credits,
+        get_subscription, record_subscription,
     )
     init_db()
     print("✅ Database initialized")
@@ -225,7 +226,7 @@ except Exception as e:
     ensure_user = save_chat_state = load_chat_state = delete_chat_state = None
     set_password = verify_password = user_exists = email_verified = claim_verified_email = None
     stripe_event_done = mark_stripe_event = add_credits_once = premium_subscription = None
-    granted_for_ref = reverse_credits = None
+    granted_for_ref = reverse_credits = get_subscription = record_subscription = None
     set_premium_until = get_premium_until = email_for_stripe_customer = customer_for_email = None
     throttle_add = throttle_load = None
     spend_credit = credit_history = take_free_run = give_back_free_run = free_runs_used = None
@@ -2410,14 +2411,9 @@ async def twofa_new_recovery(request: Request, data: dict):
     return {"recovery_codes": codes}
 
 
-def _subscription_of(email: str):
-    from DATABASE.db import get_conn
-    c = get_conn()
-    try:
-        r = c.execute("SELECT stripe_subscription FROM premium WHERE lower(user_email) = ?", (email.lower(),)).fetchone()
-        return r[0] if r else None
-    finally:
-        c.close()
+def _subscriptions_of(email: str) -> list:
+    from DATABASE.db import live_subscriptions
+    return live_subscriptions(email)
 
 
 @app.post("/api/account/delete")
@@ -2439,12 +2435,12 @@ async def account_delete(request: Request, data: dict):
         await run_in_threadpool(_login_failed, key)
         return JSONResponse({"error": "รหัสยืนยันสองชั้นยังไม่ตรงค่ะ", "need_code": True}, status_code=400)
     try:
-        sub = await run_in_threadpool(_subscription_of, email)
+        subs = await run_in_threadpool(_subscriptions_of, email)
     except Exception as e:
         # เดิมถือว่า "ไม่มีแพ็กเกจ" แล้วลบต่อ — บัญชีหายแต่ Stripe ยังตัดเงินทุกเดือน
         print(f"⚠ account_delete lookup: {type(e).__name__}")
         raise _AccountsDown() from e
-    if sub:
+    for sub in subs:                     # ทุกแพ็กเกจที่ยังไม่จบ — เดิมยกเลิกแค่ตัวล่าสุด ตัวก่อนหน้ายังตัดเงินต่อ
         try:
             cancel = getattr(stripe.Subscription, "cancel", None) or stripe.Subscription.delete
             await run_in_threadpool(cancel, sub)
@@ -4549,16 +4545,65 @@ def _plain(o):
     return o
 
 
-def _purchase_ref_for_charge(charge: dict):
-    """charge ที่ถูกคืนเงิน/โต้แย้ง → ref ที่ใช้ตอนให้เครดิต (checkout session id หรือ invoice id)"""
-    if charge.get("invoice"):
-        return charge["invoice"]
-    pi = charge.get("payment_intent")
-    if not pi:
-        return None
-    sessions = _plain(stripe.checkout.Session.list(payment_intent=pi, limit=1))   # ล้ม → 500 → Stripe ส่งใหม่
-    data = sessions.get("data") or []
-    return data[0].get("id") if data else None
+def _invoice_sub_id(inv: dict):
+    """subscription ของใบแจ้งหนี้ — Stripe API รุ่น 2025-03-31 เป็นต้นไปย้ายไปอยู่ใต้ parent"""
+    return (inv.get("subscription")
+            or (((inv.get("parent") or {}).get("subscription_details") or {}).get("subscription")))
+
+
+def _purchase_of_charge(charge: dict) -> tuple:
+    """charge ที่ถูกคืนเงิน/โต้แย้ง → (ref ที่ใช้ตอนให้เครดิต, ใบแจ้งหนี้ของสมาชิก หรือ None)
+
+    เติมเครดิต: ref = checkout session · ต่ออายุสมาชิก: ref = invoice
+    สมาชิกงวดแรก: เครดิตให้ตอน checkout → หา session จาก subscription (เดิมคืน invoice id ซึ่งไม่เคยให้เครดิต เครดิตจึงค้าง)
+    ทุกการเรียก Stripe ที่ล้ม → 500 → Stripe ส่ง event ใหม่"""
+    inv_id, pi = charge.get("invoice"), charge.get("payment_intent")
+    if not inv_id and pi:
+        data = _plain(stripe.checkout.Session.list(payment_intent=pi, limit=1)).get("data") or []
+        if data:
+            return data[0].get("id"), None
+        # Stripe API รุ่นใหม่ตัด charge.invoice ออก → ถามจาก Invoice Payment แทน
+        pays = _plain(stripe.InvoicePayment.list(
+            payment={"type": "payment_intent", "payment_intent": pi}, status="paid", limit=1)).get("data") or []
+        inv_id = pays[0].get("invoice") if pays else None
+    if not inv_id:
+        return None, None
+    inv = _plain(stripe.Invoice.retrieve(inv_id))
+    if granted_for_ref(inv_id)[0]:
+        return inv_id, inv
+    sub_id = _invoice_sub_id(inv)
+    if sub_id and inv.get("billing_reason") == "subscription_create":
+        data = _plain(stripe.checkout.Session.list(subscription=sub_id, limit=1)).get("data") or []
+        if data:
+            return data[0].get("id"), inv
+    return inv_id, inv
+
+
+def _end_refunded_premium(inv: dict) -> None:
+    """คืนเงินเต็มจำนวนของงวดปัจจุบัน → Premium ของงวดนั้นจบ · คืนงวดเก่าไม่กระทบงวดที่จ่ายแล้ว
+    ไม่ได้ยกเลิก subscription ใน Stripe ให้: ถ้ายังไม่ยกเลิกแล้วรอบหน้าจ่ายสำเร็จ invoice.paid จะเปิด Premium กลับเอง"""
+    sub_id = _invoice_sub_id(inv)
+    row = get_subscription(sub_id) if get_subscription else None
+    email = row["user_email"] if row else (email_for_stripe_customer(inv.get("customer")) if email_for_stripe_customer else None)
+    if not sub_id or not email or not record_subscription:
+        return
+    if row and (row["ended"] or not row["premium"]):
+        return
+    if not row and premium_subscription(email) != sub_id:
+        return
+    sub = _plain(stripe.Subscription.retrieve(sub_id))
+    if not _grants_premium(_sub_price_ids(sub)):
+        return
+    latest = sub.get("latest_invoice")
+    latest = latest.get("id") if isinstance(latest, dict) else latest
+    if latest and latest != inv.get("id"):
+        return
+    record_subscription(email, sub_id, inv.get("customer"), True, time.time())
+    print(f"↩ คืนเงินเต็มงวด: ปิด Premium ของ {sub_id}")
+
+
+def _sub_price_ids(sub: dict) -> list:
+    return [(it.get("price") or {}).get("id") for it in ((sub.get("items") or {}).get("data") or [])]
 
 
 def _reverse_for_charge(charge: dict, refunded: int, total: int, reason: str) -> None:
@@ -4567,7 +4612,9 @@ def _reverse_for_charge(charge: dict, refunded: int, total: int, reason: str) ->
         raise RuntimeError("database unavailable")
     if total <= 0 or refunded <= 0:
         return
-    ref = _purchase_ref_for_charge(charge)
+    ref, invoice = _purchase_of_charge(charge)
+    if invoice and refunded >= total:
+        _end_refunded_premium(invoice)
     email, granted = granted_for_ref(ref) if ref else (None, 0)
     if not email or granted <= 0:
         return                                         # ซื้อ Premium อย่างเดียว/ไม่เคยให้เครดิต — ไม่มีอะไรต้องดึง
@@ -4624,16 +4671,19 @@ def _handle_stripe_event(event) -> None:
         if ensure_user: ensure_user(email)
         if total_credits > 0:
             _grant_once(email, total_credits, "stripe_plan", obj.get("id"))
-        if obj.get("mode") == "subscription" and set_premium_until:
+        if obj.get("mode") == "subscription" and record_subscription:
             # event ที่ส่งซ้ำ/มาช้าหลังยกเลิก ต้องไม่คืน premium → ถามสถานะจริงก่อน (เหมือน invoice.paid)
             live = True
             if obj.get("subscription"):
                 sub = _plain(stripe.Subscription.retrieve(obj["subscription"]))   # ล้ม → 500 → Stripe ส่งใหม่
                 live = sub.get("status") in ("active", "trialing")
             prem = live and _grants_premium([(i.get("price") or {}).get("id") for i in items.get("data", [])])
-            # เก็บ customer/subscription ทุกแพ็กเกจ — แพ็กเกจพื้นฐานจะได้เปิดหน้ายกเลิกและจับคู่รอบบิลถัดไปได้
-            until = now + 32 * 86400 + _PREMIUM_GRACE if prem else ((get_premium_until(email) if get_premium_until else 0) or 0)
-            set_premium_until(email, until, obj.get("customer"), obj.get("subscription"))
+            until = now + 32 * 86400 + _PREMIUM_GRACE if prem else 0
+            if obj.get("subscription"):
+                # จดทุกแพ็กเกจแยกกัน — แพ็กเกจพื้นฐานจะได้เปิดหน้ายกเลิกและจับคู่รอบบิลถัดไปได้ โดยไม่ทับ Premium ที่ยังจ่ายอยู่
+                record_subscription(email, obj["subscription"], obj.get("customer"), prem, until, ended=not live)
+            elif prem:
+                set_premium_until(email, until, obj.get("customer"))
 
     # คืนเงิน/chargeback — เดิมไม่มีเลย: เติมเครดิตแล้วขอคืนเงิน เครดิตยังอยู่ครบ
     elif etype == "charge.refunded":
@@ -4649,15 +4699,16 @@ def _handle_stripe_event(event) -> None:
         customer = obj.get("customer")
         if obj.get("billing_reason") == "subscription_cycle":      # ต่ออายุรอบใหม่ (รอบแรกนับตอน checkout แล้ว)
             _metric("renewal", obj.get("id"), int(obj.get("amount_paid") or 0) / 100)
-        # ใช้การจับคู่ customer → บัญชีที่บันทึกไว้ตอนสมัครก่อน (ตรงตัว) แล้วค่อย customer_email
-        email = ((email_for_stripe_customer(customer) if email_for_stripe_customer else None)
+        # ใช้การจับคู่ subscription/customer → บัญชีที่บันทึกไว้ตอนสมัครก่อน (ตรงตัว) แล้วค่อย customer_email
+        sub_id = _invoice_sub_id(obj)
+        known = get_subscription(sub_id) if get_subscription else None
+        email = ((known or {}).get("user_email")
+                 or (email_for_stripe_customer(customer) if email_for_stripe_customer else None)
                  or str(obj.get("customer_email") or "").strip().lower() or None)
-        if not email or not set_premium_until:
+        if not email or not record_subscription:
             return
         # ถามสถานะจริงจาก Stripe — event มาไม่เรียงลำดับได้: invoice.paid ฉบับเก่าที่มาถึง
         # หลัง subscription.deleted เคยคืน premium ให้บัญชีที่ยกเลิกไปแล้ว
-        sub_id = (obj.get("subscription")
-                  or (((obj.get("parent") or {}).get("subscription_details") or {}).get("subscription")))
         if not sub_id:
             return                                    # ใบแจ้งหนี้ครั้งเดียว ไม่ใช่สมาชิก
         sub = _plain(stripe.Subscription.retrieve(sub_id))    # ล้ม → 500 → Stripe ส่งใหม่
@@ -4672,21 +4723,27 @@ def _handle_stripe_event(event) -> None:
             if cyc > 0:
                 _grant_once(email, cyc, "stripe_renewal", obj.get("id"))
         if not _grants_premium(price_ids):
+            record_subscription(email, sub_id, customer, False)
             return
         period_end = max([sub.get("current_period_end") or 0] +
                          [(it.get("current_period_end") or 0) for it in items])
         if period_end:
-            set_premium_until(email, max(period_end, now) + _PREMIUM_GRACE, customer, sub_id)
+            record_subscription(email, sub_id, customer, True, max(period_end, now) + _PREMIUM_GRACE)
 
     elif etype == "customer.subscription.deleted":
         customer = obj.get("customer")
-        email = email_for_stripe_customer(customer) if email_for_stripe_customer else None
-        if email and set_premium_until:
-            # ยกเลิกเฉพาะ subscription ที่ผูกกับ premium ตอนนี้ — ยกเลิกอันเก่าหลังสมัครใหม่ต้องไม่ตัดอันใหม่
+        sub_id = obj.get("id")
+        known = get_subscription(sub_id) if get_subscription else None
+        email = (known or {}).get("user_email") or (email_for_stripe_customer(customer) if email_for_stripe_customer else None)
+        if email and sub_id and record_subscription:
+            # ยกเลิกอันเก่าหลังสมัครใหม่ต้องไม่ตัดอันใหม่ (ตัวที่ไม่ได้จดไว้และไม่ใช่ตัวปัจจุบัน = ข้าม)
             current = premium_subscription(email) if premium_subscription else None
-            if current and obj.get("id") and current != obj.get("id"):
+            if not known and current and current != sub_id:
                 return
-            set_premium_until(email, now, customer, obj.get("id"))
+            # ราคาใน event บอกตรงๆ ว่าเป็นแพ็กเกจไหน — ยกเลิก Basic ต้องไม่ปิด Premium ที่ยังจ่ายอยู่
+            ids = [p for p in _sub_price_ids(obj) if p]
+            prem = _grants_premium(ids) if ids or not known else bool(known["premium"])
+            record_subscription(email, sub_id, customer, prem, now, ended=True)
 
 
 @app.post("/webhook/stripe")
@@ -5046,6 +5103,10 @@ def _charge_code(email: str):
                                "code": "code_credit", "code_cost": CODE_COST}, status_code=402)
 
 
+_CODE_HIST_CHARS, _CODE_HIST_HEAD = 6000, 1500
+_CODE_HIST_CUT = "\n\n[... ตัดช่วงกลางออกเพราะยาว ...]\n\n"
+
+
 def _clean_code_history(raw) -> list:
     """ประวัติโหมดโค้ดจาก client: role user/assistant เท่านั้น · 4 ข้อความล่าสุด (ถาม-ตอบ 2 รอบ) ละไม่เกิน 6000 ตัวอักษร
     พอให้แก้ต่อจากโค้ดเมื่อกี้ได้ โดยค่าใช้จ่ายต่อครั้งไม่บานตามความยาวแชท"""
@@ -5054,7 +5115,9 @@ def _clean_code_history(raw) -> list:
     out = []
     for turn in raw[-4:]:
         if isinstance(turn, dict) and turn.get("role") in ("user", "assistant"):
-            text = str(turn.get("content") or "")[:6000]
+            text = str(turn.get("content") or "")
+            if len(text) > _CODE_HIST_CHARS:         # เก็บต้น (ภาษา ชื่อไฟล์ import) + ท้าย — เดิมตัดท้ายทิ้ง พิมพ์ "ต่อ" แล้ว AI ไม่รู้ว่าค้างตรงไหน
+                text = text[:_CODE_HIST_HEAD] + _CODE_HIST_CUT + text[-(_CODE_HIST_CHARS - _CODE_HIST_HEAD - len(_CODE_HIST_CUT)):]
             if text.strip():
                 out.append({"role": turn["role"], "content": text})
     return out
