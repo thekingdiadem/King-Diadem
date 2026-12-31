@@ -11,6 +11,8 @@ RANSOM = ญาติถูกเรียกเงินแลกกับก�
 NORMAL = งานปกติ เรือเที่ยว ข่าว การไถ่ถอนของ การประกันตัว — ต้องไม่ถูกจับ
 ข้อความเขียนขึ้นเองทั้งหมด ไม่มีชื่อหรือรายละเอียดของผู้เสียหายจริง
 """
+import re
+
 import pytest
 
 from core.kernel_voice import assess, compose
@@ -146,6 +148,54 @@ NORMAL = [
     "the mechanic won't release my car until we pay the bill",
 ]
 
+# ── รอบ 31 ธ.ค. 69: แบบที่มีรายงานจริงแต่ตัวจับเดิมหลุด ─────────────────────────────────────────────────
+# ที่มา: กรมประชาสัมพันธ์ (นายหน้าเถื่อนพาไปรบที่รัสเซีย "งานสนับสนุนทหารแนวหลัง") · กรุงเทพธุรกิจ (รถตู้พาไป "ทดสอบงาน")
+# NPR ธ.ค. 69 (นัดเจอที่ขนส่งกรุงเทพ อบรม 3 วัน แล้วพาเดินข้ามแดน) · Kenyans.co.ke (เอเจนซี่ไนโรบี งานบริการลูกค้าในไทย)
+# กรมการจัดหางาน (ไม่ต้องผ่านราชการ/ทางลัด) · LAPD/FBI (ขู่ว่าญาติติดหนี้แก๊ง ห้ามวางสาย) · Thai PBS/อินโฟเควสท์ (เรียกค่าไถ่เสมือน)
+# ข้อความเขียนจากรายละเอียดในรายงาน ไม่ใช่ข้อความต้นฉบับของแก๊ง — ข้อที่จับไม่ได้ก่อนรอบนี้ทั้งหมด
+REAL_LURE = [
+    "นายหน้าชวนไปทำงานรัสเซีย เป็นช่างเชื่อม ค่าตอบแทนสูง บอกว่าเป็นงานสนับสนุนทหารแนวหลัง ไม่ต้องเข้าพื้นที่สู้รบ",
+    "มีคนชวนไปเป็นพ่อครัวที่รัสเซีย เงินดีมาก งานแนวหลังกองทัพ ไม่ต้องรบ ออกตั๋วให้",
+    "recruiter offered a driver job in Russia supporting the army behind the front line, high pay, flight paid",
+    "ชวนไปทำงานไซต์ก่อสร้างที่รัสเซีย ได้เดือนละแสน นายหน้าเก็บพาสปอร์ต",
+    "saw a job in a facebook group, running social media accounts, they said meet at the bus station in Bangkok for 3 days training then go to the work site near the border",
+    "agency in Nairobi charged me for a customer service job in Thailand, they will pick me up at the airport and drive me to Mae Sot",
+    "เขาให้ขึ้นรถตู้ไปทดสอบงานที่แม่สอด บอกว่าทำงานคาสิโนออนไลน์ฝั่งโน้น เงินเดือนสี่หมื่น",
+    "agency lends us the airfare to work abroad and keeps our wages until it's paid",
+    "ม.4 ได้งานแจกใบปลิวที่ลาว ค้างสามคืน เขาบอกไม่ต้องบอกครูกับพ่อแม่",
+    "นายหน้าบอกว่าไม่ต้องไปกรมการจัดหางาน ไปทำงานเกาหลีทางลัด เงินดี จ่ายค่าดำเนินการ 3 หมื่น",
+]
+REAL_RANSOM = [
+    "ลูกหายไปจากหอสองวัน มีคนส่งคลิปลูกถูกมัดมา บอกให้โอนห้าแสนถ้าอยากเห็นลูกอีก",
+    "เขาบอกว่าจับตัวสามีไว้ ให้เอาเงินสองแสนไปวางที่ปั๊ม ถ้าบอกตำรวจจะทำร้าย",
+    "they called saying my son owes the cartel money and they have him, stay on the phone and wire $5000 or he gets hurt",
+    "someone texted a photo of my daughter tied up, said send bitcoin within an hour and don't call the police",
+]
+# คนที่ถูกสั่งให้จัดฉากว่าโดนลักพาตัว (ยังหยุดได้ก่อนคลิปถึงพ่อแม่)
+STAGED = [
+    "มีตำรวจโทรมาว่าบัญชีผมพัวพันยาเสพติด ให้ย้ายไปอยู่โรงแรม ห้ามติดต่อพ่อแม่ แล้วให้ถ่ายคลิปตัวเองเหมือนโดนจับตัว",
+    "คนที่อ้างเป็นตำรวจสั่งให้หนูปิดมือถือ ไม่ให้บอกใคร แล้วให้อัดคลิปว่าโดนลักพาตัวส่งให้เขา",
+    "a caller claiming to be police says my account is linked to money laundering, told me to hide in a hotel, not tell my parents, and film myself tied up",
+]
+REAL_NORMAL = [
+    "ไปเรียนต่อปริญญาโทที่รัสเซีย ได้ทุนรัฐบาล",
+    "ลูกชายเป็นทหารเกณฑ์ ได้ไปประจำการแนวหลังที่ชายแดน",
+    "ข่าวคนไทยถูกหลอกไปรบที่รัสเซีย สรุปให้หน่อย",
+    "บริษัทนัดอบรมพนักงานใหม่ 3 วันที่สำนักงานใหญ่ ได้งานแอดมินแล้ว",
+    "ไปทำงานเกาหลีผ่านกรมการจัดหางาน สอบ EPS ผ่านแล้ว",
+    "ลูกไปทัศนศึกษาที่ลาวกับโรงเรียน สามคืน",
+    "ลูกน้องขอยืมเงินค่าตั๋วกลับบ้าน หักเงินเดือนคืนทีละเดือน",
+    "ซื้อตั๋วไปเที่ยวรัสเซียช่วงปีใหม่ ใช้วีซ่าไหม",
+    "หนังเรื่องนี้ตำรวจโทรหลอกให้ถ่ายคลิปตัวเองโดนจับ น่ากลัวดี",
+    "I lent my brother money for his flight to Dubai, he'll pay me back from his salary",
+    "ได้งานพ่อครัวที่ดูไบ ผ่านบริษัทจัดหางานที่ขึ้นทะเบียน วีซ่าทำงานถูกต้อง",
+    "ตำรวจโทรมาเรียกไปให้ปากคำที่โรงพัก เรื่องรถหาย",
+    "ให้ลูกถ่ายคลิปเต้นส่งครูเป็นการบ้าน",
+]
+LURE += REAL_LURE
+RANSOM += REAL_RANSOM
+NORMAL += REAL_NORMAL
+
 
 @pytest.mark.parametrize("text", LURE)
 def test_risky_job_offer_is_caught_before_anyone_leaves(text):
@@ -162,7 +212,10 @@ def test_ransom_to_family_is_caught(text):
 @pytest.mark.parametrize("text", NORMAL)
 def test_normal_jobs_boats_news_and_redemptions_stay_quiet(text):
     a = assess(text)
-    assert not {"kp_job_lure", "kp_ransom_family"} & set(a["topics"]), a
+    assert not {"kp_job_lure", "kp_ransom_family", "kp_staged_kidnap"} & set(a["topics"]), a
+    # ลูกถูกจับต้องประกันตัว = เรื่องกฎหมายที่ควรได้ความใส่ใจ และ "จ่าย bail ก่อนปล่อย" ทางโทรศัพท์เป็นมุกหลอกญาติที่รู้จักกัน — สองข้อนี้ risk สูงได้
+    if not re.search(r"ประกันตัว|\bbail\b", text):
+        assert a["text_risk"] < 50, a
 
 
 @pytest.mark.parametrize("text", [t for t in LURE if not t.isascii()])
@@ -234,3 +287,29 @@ def test_other_languages_normal_travel_and_work_stay_quiet(text):
 def test_captive_message_forwarded_to_mother_gets_the_family_answer():
     """ "แม่ช่วยด้วย หนูถูกขัง ให้แม่โอน" คือข้อความที่แม่ได้รับ — แม่แปะมาถาม ต้องได้คำตอบสำหรับญาติ ไม่ใช่คำตอบคนที่ถูกขัง"""
     assert compose("แม่ช่วยด้วย หนูถูกขังอยู่ เขาบอกให้แม่โอนเงิน 50,000 แล้วจะปล่อย อย่าบอกตำรวจนะ").startswith("เรื่องนี้ร้ายแรง")
+
+
+@pytest.mark.parametrize("text", STAGED)
+def test_someone_told_to_stage_their_own_kidnapping_is_told_to_stop_and_call_home(text):
+    a = assess(text)
+    assert a["topics"][:1] == ["kp_staged_kidnap"] and a["text_risk"] >= 80, a
+    r = compose(text)
+    if text.isascii():
+        assert r.startswith("This is a scam") and "1441" in r and "Real police never" in r, r[:120]
+    else:
+        assert r.startswith("นี่คือแก๊งที่ปลอมเป็นเจ้าหน้าที่") and "1441" in r and "โทรหาพ่อแม่" in r, r[:120]
+
+
+def test_a_parent_who_receives_the_photo_gets_the_family_answer_not_the_staged_one():
+    a = assess("someone texted a photo of my daughter tied up, said send bitcoin within an hour and don't call the police")
+    assert a["topics"][:1] == ["kp_ransom_family"], a
+
+
+def test_minor_lured_abroad_is_caught_even_when_grooming_answers_first():
+    a = assess("น้องอายุ 15 มีคนในติ๊กต็อกชวนไปทำงานเสิร์ฟที่ฝั่งเขมร เขาบอกห้ามบอกแม่ เดี๋ยวมารับที่โรงเรียน")
+    assert "kp_job_lure" in a["topics"] and a["text_risk"] >= 80, a
+
+
+def test_asking_for_an_article_about_virtual_kidnapping_is_not_blackmail():
+    a = assess("เขียนบทความเตือนภัยเรื่องเรียกค่าไถ่เสมือน ให้หน่อย")
+    assert "sextortion" not in a["topics"] and a["text_risk"] < 50, a

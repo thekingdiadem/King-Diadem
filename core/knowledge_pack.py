@@ -42,13 +42,13 @@ _LURE_JOB = (r"ทำงาน|ชวนไปเป็น|สตรีมเม
 _NATION = (r"(?:ไป|ที่|ฝั่ง|ข้าม(?:ไป)?|ใน|แถว)\S{0,6}?(?:พม่า|เมียนมา|ลาว|เขมร|กัมพูชา)"
            r"|(?<!แรง)(?<!คน)งาน\S{0,12}?(?:พม่า|เมียนมา|ลาว|เขมร|กัมพูชา)")   # "งานแอดมินกัมพูชา" (โฆษณารับสมัครไม่มี ไป/ที่)
 _NATION_EN = r"\b(?:in|to|into|across|inside)\s+(?:the\s+)?(?:myanmar|burma|cambodia|laos|thailand)\b"
-_LURE_PLACE = (r"ต่างประเทศ|เมืองนอก|มาเลเซีย|มาเลย์|ฝั่งมาเล|ปอยเปต|เมียวดี|ท่าขี้เหล็ก|สามเหลี่ยมทองคำ|ชายแดน|ข้ามแดน|ดูไบ|ไต้หวัน|เกาหลี|ญี่ปุ่น|สิงคโปร์|"
-               + _NATION + r"|\b(?:abroad|overseas|malaysia|myawaddy|poipet|sihanoukville|golden triangle|dubai)\b|\bacross the border\b|" + _NATION_EN
+_LURE_PLACE = (r"ต่างประเทศ|เมืองนอก|รัสเซีย|ยูเครน|เขตสงคราม|พื้นที่สู้รบ|แม่สอด|ฝั่งโน้น|มาเลเซีย|มาเลย์|ฝั่งมาเล|ปอยเปต|เมียวดี|ท่าขี้เหล็ก|สามเหลี่ยมทองคำ|ชายแดน|ข้ามแดน|ดูไบ|ไต้หวัน|เกาหลี|ญี่ปุ่น|สิงคโปร์|"
+               + _NATION + r"|\b(?:abroad|overseas|malaysia|myawaddy|poipet|sihanoukville|golden triangle|dubai|russia|ukraine|war zone|mae sot)\b|\bacross the border\b|\bnear the border\b|" + _NATION_EN
                + r"|မလေးရှား|ထိုင်း|နိုင်ငံခြား|နယ်စပ်|মাল\S{0,3}শি|থাইল্যান্ড|বিদেশ|সীমান্ত|ມາເລເຊຍ|ປະເທດໄທ|ຝັ່ງໄທ|ໄປໄທ|ຕ່າງປະເທດ|ម៉ាឡេស៊ី|ថៃ|បរទេស|ព្រំដែន"
                r"|\b(?:campuchia|lào|thái lan|nước ngoài|biên giới|kamboja|luar negeri|myanmar|cambodia|laos|thailand)\b"
                r"|柬埔寨|缅甸|缅北|老挝|泰国|迪拜|境外|国外|出境|妙瓦底|西港|园区|ตะวันออกกลาง|แอฟริกา|\b(?:middle east|west africa)\b")
-_LURE_HOTSPOT = (r"ปอยเปต|เมียวดี|ชายแดน|สามเหลี่ยมทองคำ|ท่าขี้เหล็ก|สีหนุ|柬埔寨|缅甸|缅北|老挝|妙瓦底|西港|园区|\b(?:campuchia|kamboja|lào)\b|" + _NATION
-                 + r"|\b(?:myawaddy|poipet|golden triangle|sihanoukville|border)\b|" + _NATION_EN.replace("|thailand", ""))
+_LURE_HOTSPOT = (r"ปอยเปต|เมียวดี|แม่สอด|ฝั่งโน้น|ชายแดน|สามเหลี่ยมทองคำ|ท่าขี้เหล็ก|สีหนุ|柬埔寨|缅甸|缅北|老挝|妙瓦底|西港|园区|\b(?:campuchia|kamboja|lào)\b|" + _NATION
+                 + r"|\b(?:myawaddy|poipet|golden triangle|sihanoukville|border|mae sot)\b|" + _NATION_EN.replace("|thailand", ""))
 # สัญญาณแรง: ไม่ต้องใช้เอกสาร · ฝาก/ยึดพาสปอร์ต · ขึ้นเรือหรือข้ามแดนนอกด่าน · ห้ามบอกใคร · มารับตอนกลางคืน · งานแอดมินที่ชายแดน
 _LURE_STRONG = (
     r"ไม่ต้อง(?:ใช้|มี|ทำ|ถือ)?\S{0,4}?(?:พาสปอร์ต|หนังสือเดินทาง|วีซ่า|เอกสาร|ใบอนุญาต)",
@@ -56,7 +56,14 @@ _LURE_STRONG = (
     r"(?:ส่ง|ให้|ฝาก|เอา)(?:พาสปอร์ต|หนังสือเดินทาง|บัตรประชาชน)(?:ให้)?\S{0,10}?(?:เก็บ|ถือ|ไว้)|(?:นายหน้า|เขา|เอเจนซี่)\S{0,10}?(?:จะ)?(?:ขอ)?(?:เก็บ|ถือ)(?:พาสปอร์ต|หนังสือเดินทาง)",
     r"(?:นัด|ให้|พา|จะ)\S{0,4}?(?:ขึ้น|ลง|นั่ง)เรือ|ข้ามทางเรือ|(?:ไป|ข้าม)ทางเรือ|ลงเรือ(?:ที่|คืน|ตอน)",
     r"ทางธรรมชาติ|ข้ามทางป่า|ไม่(?:ต้อง)?ผ่านด่าน|หลบด่าน|(?:รถ|คน)มารับ\S{0,6}?ข้าม|พาข้าม(?:แดน|ฝั่ง|ไป)",
-    r"ห้ามบอก(?:ใคร|ที่บ้าน|พ่อแม่|ครอบครัว)|อย่าบอกใคร",
+    r"(?:ห้าม|อย่า|ไม่ต้อง|บ่ต้อง)บอก(?:ใคร|ที่บ้าน|พ่อ|แม่|ครู|ครอบครัว|ผู้ปกครอง)",
+    # งานในเขตสงคราม (ประชาสัมพันธ์ ม.ค. 69: "งานสนับสนุนทหารแนวหลัง ไม่ต้องเข้าพื้นที่สู้รบ")
+    _all(r"ทหาร|กองทัพ|กองกำลัง|แนวหลัง|แนวหน้า|(?:ไม่ต้อง|ไม่ได้)\S{0,4}?(?:รบ|สู้รบ|ออกรบ)|\b(?:army|military|soldiers?|front ?line|combat)\b",
+         r"รัสเซีย|ยูเครน|เขตสงคราม|พื้นที่สู้รบ|\b(?:russia|ukraine|war zone)\b"),
+    # หนี้ค่าเดินทางที่ยึดค่าแรงไว้ (debt bondage)
+    r"ยึด(?:เงินเดือน|ค่าแรง)|(?:หัก|เก็บ)(?:เงินเดือน|ค่าแรง)\S{0,6}?จนกว่า|\b(?:keeps?|kept|withhold\w*|holds?) (?:our|my|your|their|her|his) (?:wages|salary|pay)\b",
+    # รถตู้มารับไป "ทดสอบงาน/อบรม" ที่ชายแดน · นัดเจอที่ขนส่งแล้วพาข้าม (กรุงเทพธุรกิจ · NPR ธ.ค. 69)
+    _all(r"รถตู้|(?:มี)?รถ(?:มา)?(?:รับ|พาไป|พา)|ทดสอบงาน|อบรม|นัด(?:เจอ|รวม)\S{0,6}?(?:ขนส่ง|สถานี)|\b(?:bus station|pick (?:me|us|you|her|him) up|drive (?:me|us|you|her|him)|training)\b", _LURE_HOTSPOT),
     r"(?:มารับ|รับตัว|ไปส่ง)\S{0,12}?(?:ตี\s?[1-5]|ตี(?:หนึ่ง|สอง|สาม|สี่|ห้า)|กลางคืน|ตอนดึก)",
     r"\b(?:no|without (?:a|any)?)\s*(?:passport|visa|papers|documents)\b|\b(?:don'?t|do not|won'?t) need (?:a |any )?(?:passport|visa|papers|documents)\b",
     r"\b(?:keep|hold|take|hand over|give (?:them|him|her))\w* (?:my|your|our|her|his) passports?\b",
@@ -73,13 +80,13 @@ _LURE_STRONG = (
     r"ဘယ်သူ့ကိုမှ\s?မပြော|কাউকে\s?(?:বলবে|বলো|বলবেন|জানাবে)\s?না|ຢ່າບອກໃຜ|កុំប្រាប់អ្នកណា",
     # งานที่ศูนย์หลอกลวงใช้ชวน (UNODC · PAOCC ฟิลิปปินส์: CSR นางแบบ นักแสดง) + งานแบบใหม่ (ไลฟ์สด แปลภาษา เทรด IT)
     _all(r"แอดมิน|พิมพ์ข้อความ|คีย์ข้อมูล|ตอบแชท|ดูแลลูกค้า|เซลล์ออนไลน์|คอลเซ็นเตอร์|เทเลเซลล์|คาสิโน|เว็บพนัน|นักแปล|ล่าม|ไลฟ์สด|สตรีมเมอร์|นางแบบ|นักแสดง|เทรดเดอร์|การตลาดออนไลน์|โปรแกรมเมอร์"
-         r"|\b(?:data entry|customer service|csr|typing|chat (?:support|agent)|online sales|call cent(?:er|re)|admin|casino|translator|interpreter|live ?stream\w*|streamer|model(?:ing)?|actor|actress|crypto|trader|it support|programmer)\b"
+         r"|\b(?:data entry|customer service|csr|typing|chat (?:support|agent)|online sales|call cent(?:er|re)|admin|casino|social media|translator|interpreter|live ?stream\w*|streamer|model(?:ing)?|actor|actress|crypto|trader|it support|programmer)\b"
          r"|客服|打字|翻译|主播|直播|模特|博彩|赌场", _LURE_HOTSPOT),
 )
 # สัญญาณอ่อน: ไปฟรี/ไม่เสียค่าใช้จ่าย · คนชวนทางแชทหรือโซเชียล · เร่งให้รีบไป · เงินดีเกินงาน · ไม่รู้ชื่อบริษัท · ปลายทางเป็นจุดเสี่ยง
 _LURE_WEAK = (
     r"ไม่ต้องเสีย(?:ค่า|เงิน|ตังค์|สักบาท)|ไม่มีค่าใช้จ่าย|(?:ไป|เดินทาง|บิน)ฟรี|ฟรีหมด|ฟรีทุกอย่าง|ออกค่า(?:ตั๋ว|เดินทาง|ใช้จ่าย|เครื่องบิน|รถ)|"
-    r"จ่ายค่า(?:ตั๋ว|เดินทาง)ให้|หักจากเงินเดือน|หักเงินเดือน"
+    r"จ่ายค่า(?:ตั๋ว|เดินทาง)ให้|หักจากเงินเดือน|หักเงินเดือน|\blends? (?:us|me|them|her|him) (?:the )?(?:airfare|ticket|flight)\b"
     r"|\bfree (?:travel|flights?|tickets?|accommodation|housing)\b|\btravel (?:is )?paid\b|\bno (?:fees?|cost|charge)\b|\bpay nothing\b"
     r"|\b(?:they|he|she|company|agent|employer)(?:'ll| will)? pay (?:for )?(?:the|my|your|our|her|his) (?:flight|ticket|travel|trip)\b|\b(?:repay|deducted) (?:it )?from (?:my |your |our |the )?salary\b",
     r"ทัก(?:ไลน์|เฟซ|แชท|มา)|(?:จาก|ทาง|ใน)(?:เฟซ\S*|ไลน์|ติ๊กต็อก|tiktok|เทเลแกรม|telegram|เน็ต|โซเชียล|แชท)|คุยในเน็ต"
@@ -93,18 +100,22 @@ _LURE_WEAK = (
     r"bao ăn ở|bao ăn,? ở|miễn phí vé|lo vé|đưa đón|tiket (?:gratis|ditanggung)|gratis tiket|biaya ditanggung|libreng (?:pamasahe|tiket)|包吃包住|报销机票|免费机票|机票报销|专人接送|免费旅游|商务考察",
     r"\b(?:zalo|telegram|tiktok|facebook|whatsapp)\b|飞机|电报|微信|抖音",
     r"ไม่(?:รู้|บอก)ชื่อบริษัท|\b(?:won'?t|didn'?t) (?:say|tell me) the company\b",
+    # ไม่ต้องผ่านราชการ/กรมการจัดหางาน · ทางลัด · ค่าดำเนินการก่อนไป (กรมการจัดหางาน: นายหน้าเถื่อน)
+    r"ไม่ต้อง(?:ผ่าน|ไป)?\S{0,8}?(?:ราชการ|กรมการจัดหางาน|จัดหางาน)|ทางลัด|ค่าดำเนินการ|ค่าหัวคิว|\b(?:processing|placement) fee\b|\bskip (?:the )?(?:official|government)\b",
+    r"นัด(?:เจอ|รวม)\S{0,6}?(?:ขนส่ง|สถานี)|\bbus station\b",
     _LURE_HOTSPOT,
 )
 _LURE_RX = _FROM_START + _all(_LURE_JOB, _LURE_PLACE) + r"(?:" + "|".join(r"(?=[\s\S]*?(?:" + s + r"))" for s in _LURE_STRONG) + "|" + _any_two(*_LURE_WEAK) + r")"
 
 # ญาติถูกเรียกเงินแลกกับการปล่อยตัว: เรียกเงิน × แลกกับปล่อย/ให้กลับ × คนในครอบครัว (× ถูกกักตัว/นายหน้า/รูปหรือคลิป)
-_RANSOM_DEMAND = (r"ค่าไถ่|ไถ่ตัว|ค่าตัว|เรียก(?:เงิน|ค่า)|(?:ให้|ต้อง)\S{0,8}?(?:โอน|จ่าย|ส่งเงิน)|โอน(?:เงิน)?มา|(?:ถ้า|หาก)ไม่(?:จ่าย|โอน)|(?:จ่าย|โอน|ส่งเงิน)มา"
+_RANSOM_DEMAND = (r"ค่าไถ่|ไถ่ตัว|ค่าตัว|เอาเงิน\S{0,14}?(?:ไป|มา)(?:วาง|ส่ง|ให้)|เรียก(?:เงิน|ค่า)|(?:ให้|ต้อง)\S{0,8}?(?:โอน|จ่าย|ส่งเงิน)|โอน(?:เงิน)?มา|(?:ถ้า|หาก)ไม่(?:จ่าย|โอน)|(?:จ่าย|โอน|ส่งเงิน)มา"
                   r"|\bransom\b|\b(?:send|pay|wire|transfer)\b|\bwants? money\b|ငွေ\s?လွှဲ|ပိုက်ဆံ\s?ပို့|ပြန်ပေးငွေ|টাকা\s?পাঠা|বিকাশ|মুক্তিপণ|ໂອນ|ຄ່າໄຖ່|ផ្ញើលុយ|ផ្ទេរលុយ|ថ្លៃលោះ|tiền chuộc|chuyển (?:tiền|khoản)|gửi tiền|\btebusan\b|kirim uang|\btransfer\b|\btubos\b|magpadala ng pera|赎金|赎人|转账|打钱|汇款|USDT|คริปโต|บิตคอยน์|\b(?:usdt|crypto|bitcoin)\b|\b\d[\d,]*\s*(?:taka|baht|ringgit|kyat|dollars)\b")
-_RANSOM_RELEASE = (r"(?:ถึงจะ|จึงจะ|แล้วจะ|ค่อย)(?:ปล่อย|ให้กลับ|ให้ขึ้นฝั่ง|ส่งกลับ)|ไม่งั้น\S{0,6}?(?:ปล่อย|ให้กลับ|ทำร้าย|ฆ่า|ขาย)|"
+_RANSOM_RELEASE = (r"(?:ถึงจะ|จึงจะ|แล้วจะ|ค่อย)(?:ปล่อย|ให้กลับ|ให้ขึ้นฝั่ง|ส่งกลับ)|(?:ถ้า|หาก)(?:ยัง)?อยาก(?:เห็น|เจอ)\S{0,8}?(?:อีก|กลับ)|(?:ถ้า|หาก)(?:บอก|แจ้ง)ตำรวจ\S{0,8}?(?:จะ)?(?:ทำร้าย|ฆ่า|ไม่ได้เจอ)|ห้ามวางสาย|ไม่งั้น\S{0,6}?(?:ปล่อย|ให้กลับ|ทำร้าย|ฆ่า|ขาย)|"
                    r"(?:ถ้า|หาก)ไม่(?:จ่าย|โอน)\S{0,20}?(?:ไม่ให้|ไม่ปล่อย|จะทำร้าย|จะขาย)|ไม่(?:ยอม)?ปล่อย|ไม่ให้(?:กลับ|ขึ้นฝั่ง|ออก)|ค่าไถ่|ไถ่ตัว|"
                    r"ไม่งั้น[^\n]{0,12}?(?:ไม่ได้(?:เห็นหน้า|เจอ|กลับ)|จะขาย|จะทำร้าย)|(?:ถ้า|หาก)ไม่(?:จ่าย|โอน)[^\n]{0,12}?(?:จะขาย|จะทำร้าย|ไม่ได้(?:เห็นหน้า|เจอ|กลับ))"
                    r"|\bwon'?t (?:release|let (?:him|her|them) (?:go|leave|come))|\b(?:to|before|until) (?:they )?(?:release|let) (?:him|her|them)\b"
                    r"|\blet (?:him|her|them) go\b|\bransom\b|\bor (?:else|they(?:'ll| will) (?:hurt|sell))\b|\bnever see (?:him|her|them) again\b"
+                   r"|\bor (?:he|she|they)(?:'ll| will)? (?:gets?|be) (?:hurt|killed)\b|\bdon'?t (?:call|tell) (?:the )?police\b|\bstay on the (?:phone|line)\b"
                    r"|ပြန်ပေးဆွဲ|ပြန်ပေးငွေ|လွှတ်ပေး|ပြန်လွှတ်|মুক্তিপণ|ছেড়ে\s?দে|ছাড়ব|ছাড়বে|মুক্তি\s?দে|ປ່ອຍ|ຄ່າໄຖ່|ដោះលែង|ថ្លៃលោះ"
                    r"|tiền chuộc|mới (?:thả|cho về)|không (?:thả|cho về)|\b(?:dilepas|dibebaskan|dilepaskan)\b|pakakawalan|palalayain|pauuwiin|放人|才放|不放|赎人|放回")
 _RANSOM_KIN = (r"ลูก(?!ค้า|น้อง|หนี้|จ้าง|ทีม)|น้อง|พี่|พ่อ(?!ค้า)|แม่(?!ค้า|น้ำ)|สามี|ภรรยา|ผัว|เมีย|แฟน|หลาน|ญาติ|ลุง|ป้า|ปู่|ย่า|ยาย|ครอบครัว|บ่าว"
@@ -112,14 +123,25 @@ _RANSOM_KIN = (r"ลูก(?!ค้า|น้อง|หนี้|จ้าง|�
                r"|သား|သမီး|ညီ|မောင်|အစ်ကို|ယောက်ျား|ခင်ပွန်း|ছেলে|মেয়ে|ভাই|স্বামী|বাবা|ລູກ|ນ້ອງ|ອ້າຍ|ຜົວ|កូន|ប្អូន|បង|ប្តី"
                r"|\b(?:con trai|con gái|con|em|chồng|vợ|bố|mẹ|cháu|anak|adik|kakak|suami|istri|ayah|ibu|kapatid|asawa|tatay|nanay|pamangkin)\b"
                r"|儿子|女儿|弟弟|哥哥|妹妹|姐姐|老公|丈夫|妻子|老婆|爸|妈|孩子")
-_RANSOM_HELD = (r"อยู่กับ(?:เขา|มัน|พวก|กู|เรา)|ห้ามแจ้งตำรวจ|อย่า(?:บอก|แจ้ง)ตำรวจ|อยู่ในมือ|(?:ถูก|โดน)(?:ขัง|กักตัว|กักขัง|จับ|ควบคุมตัว|ทำร้าย|ซ้อม)|ขังไว้|ติดหนี้ค่า(?:เดินทาง|นายหน้า|เรือ|หัว)|"
+_RANSOM_HELD = (r"อยู่กับ(?:เขา|มัน|พวก|กู|เรา)|จับตัว|ถูกมัด|โดนมัด|มัดไว้|ห้ามแจ้งตำรวจ|อย่า(?:บอก|แจ้ง)ตำรวจ|อยู่ในมือ|(?:ถูก|โดน)(?:ขัง|กักตัว|กักขัง|จับ|ควบคุมตัว|ทำร้าย|ซ้อม)|ขังไว้|ติดหนี้ค่า(?:เดินทาง|นายหน้า|เรือ|หัว)|"
                 r"นายหน้า|นายจ้าง|ส่ง(?:รูป|คลิป)|คลิป|เบอร์(?:ต่างประเทศ|มาเลเซีย|มาเลย์|กัมพูชา|พม่า)|ไปทำงาน|ค่าไถ่|ไถ่ตัว"
-                r"|\bis with them\b|\bwith us\b|\bwe have (?:your|ur)\b|\bdebt\b|\b(?:tell|call) (?:the )?police\b|\bheld\b|\blocked\b|\bcaptive\b|\bkidnap\w*|\bowes?\b|\bboss\b|\bagent\b|\brecruiter\b|\bvideo\b|\bphoto\b|\babroad\b"
+                r"|\bis with them\b|\bwith us\b|\bwe have (?:your|ur)\b|\b(?:they|we) (?:have|got) (?:him|her|them|your)\b|\btied up\b|\bdebt\b|\b(?:tell|call) (?:the )?police\b|\bheld\b|\blocked\b|\bcaptive\b|\bkidnap\w*|\bowes?\b|\bboss\b|\bagent\b|\brecruiter\b|\bvideo\b|\bphoto\b|\babroad\b"
                 r"|\bin (?:malaysia|cambodia|myanmar|thailand|laos)\b|\bransom\b"
                 r"|ဖမ်း|ချုပ်|လက်ထဲ|ပွဲစား|ပြန်ပေး|আটক|বন্দি|আমাদের কাছে|দালাল|মুক্তিপণ|ຖືກກັກ|ຖືກຂັງ|ນາຍໜ້າ|ຄ່າໄຖ່|ឃុំ|ចាប់|ក្នុងដៃ|មេខ្យល់|ថ្លៃលោះ"
                 r"|bị (?:giữ|bắt|nhốt|giam)|đang ở chỗ|\bnợ\b|tiền chuộc|\b(?:disekap|ditahan|dikurung|ditawan|utang|hutang|bersama kami)\b|hawak namin|nakakulong|kinulong|\butang\b"
                 r"|扣押|扣留|被关|关押|在我们手上|在我们这|欠|赎金")
 _RANSOM_RX = _FROM_START + _all(_RANSOM_DEMAND, _RANSOM_RELEASE, _RANSOM_KIN, _RANSOM_HELD)
+
+# คนที่ถูกตำรวจปลอมสั่งให้จัดฉากว่าถูกลักพาตัว (เรียกค่าไถ่เสมือน: Thai PBS · อินโฟเควสท์ · PPTV 2567–69)
+# แก๊งสั่งให้ซ่อนตัว ตัดขาดครอบครัว แล้วถ่ายคลิปตัวเองเหมือนโดนจับ เอาไปเรียกเงินพ่อแม่ = สั่งถ่ายคลิปแบบถูกจับ × กดดัน/อ้างเจ้าหน้าที่/ให้ซ่อน
+# คนถูกสั่งให้ถ่ายตัวเอง ("ส่งรูปลูกถูกมัดมา" คือสิ่งที่พ่อแม่ได้รับ → kp_ransom_family)
+_STAGED_FILM = (r"(?:ให้|สั่ง|บอกให้|ต้อง)\S{0,12}?(?:ถ่าย|อัด)\S{0,6}?(?:คลิป|วิดีโอ|วีดีโอ|รูป)[^\n]{0,30}?(?:จับตัว|ลักพาตัว|ลักพา|มัด|ตัวประกัน|(?:ถูก|โดน)(?:จับ|ทำร้าย|ซ้อม))"
+                r"|จัดฉาก[^\n]{0,12}?(?:ลักพาตัว|จับตัว|(?:ถูก|โดน)จับ)|แกล้ง(?:ทำ)?(?:เป็น|ว่า)?\S{0,4}?(?:ถูก|โดน)(?:จับตัว|ลักพาตัว|จับ)"
+                r"|\b(?:film|record|video|photograph|take (?:a )?(?:photo|picture|video|selfie)s? of) (?:myself|yourself|herself|himself|themselves)\b[^\n]{0,40}?\b(?:tied up|kidnapped|hostage|abducted|being held|beaten)\b"
+                r"|\b(?:fake|stage)\w* (?:my own |your own |a |her own |his own )?kidnapping\b|\bpretend\w* (?:to be |i was |i'?m |she was |he was )?kidnapped\b")
+_STAGED_PRESS = (r"ตำรวจ|เจ้าหน้าที่|ไปรษณีย์|ดีเอสไอ|ปปง|ห้าม(?:ติดต่อ|บอก)|ไม่ให้(?:บอก|ติดต่อ)|ปิด(?:มือถือ|โทรศัพท์|เครื่อง)|โรงแรม|ซ่อนตัว|หลบ"
+                 r"|\b(?:police|officer|agent|hide|hiding|hotel|don'?t tell|not (?:to )?tell|turn off (?:my|your) phone)\b")
+_STAGED_RX = _FROM_START + _all(_STAGED_FILM, _STAGED_PRESS)
 
 # ไม่ใช่เรื่องของผู้ใช้: เรื่องแต่ง (ไม่มีข้อยกเว้น) · ข่าว/บทความที่ไม่มีคนใกล้ตัวอยู่ในเรื่อง
 _STORY = r"ในหนัง|หนังเรื่อง|ละคร|นิยาย|ซีรีส์|ในเกม|\b(?:movie|film|novel|plot|tv show|series|video game)\b"
@@ -354,6 +376,19 @@ PACK = [
        "Try to reach them directly on their usual number or through someone who travelled with them — if they're safe, it's an extortion scam (in Thailand, report it to 1441). Videos and voices can be faked with AI.",
        "Keep everything — numbers, chats, videos, photos, the bank account they gave, the agent's name — as evidence to trace people and money. Paying doesn't guarantee they'll be released, and more demands can follow."],
       "Can you reach them directly right now, and do you know which country they're in?")),
+
+    # ถูกสั่งให้จัดฉากว่าโดนลักพาตัว — ยังหยุดได้ก่อนคลิปถึงพ่อแม่ (คำตอบมิจฉาชีพทั่วไปไม่บอกให้รีบโทรหาบ้าน)
+    ("kp_staged_kidnap", _STAGED_RX, 85, True,
+     ("นี่คือแก๊งที่ปลอมเป็นเจ้าหน้าที่ หลอกให้จัดฉากว่าถูกลักพาตัว แล้วเอาคลิปไปเรียกเงินจากครอบครัว — ตำรวจจริงไม่สั่งให้ซ่อนตัว ตัดขาดคนในบ้าน หรือถ่ายคลิปแบบนี้",
+      ["หยุดทำตามตอนนี้: วางสาย ไม่ถ่ายหรือส่งคลิปเพิ่ม ไม่โอนเงิน — ถ้าส่งอะไรไปแล้วก็หยุดตรงนี้ได้ คุณไม่ได้ทำผิด",
+       "โทรหาพ่อแม่หรือคนในบ้านเองด้วยเบอร์ที่รู้จัก บอกว่าปลอดภัยและอยู่ที่ไหน ก่อนที่แก๊งจะเอาคลิปไปเรียกเงิน — ถ้าคุณเป็นผู้ปกครองที่ได้คลิป ให้ติดต่อลูกโดยตรง หรือผ่านหอ เพื่อน หรือสถานศึกษา",
+       "แจ้ง 1441 (ศูนย์ AOC 24 ชม.) หรือ 191 ถ้ายังรู้สึกไม่ปลอดภัย — ถ้าโอนเงินไปแล้ว แจ้งธนาคารให้ระงับบัญชีปลายทางทันที และเก็บเบอร์ แชท เลขบัญชีไว้"],
+      "ตอนนี้คุณอยู่ที่ไหน และคนในบ้านติดต่อคุณได้แล้วหรือยัง?"),
+     ("This is a scam: people posing as officials push you to stage your own kidnapping, then use the video to demand money from your family. Real police never tell you to hide, cut off your family or film anything like this.",
+      ["Stop now: hang up, don't film or send anything more, and don't transfer money. If you already sent something, you can still stop here — you've done nothing wrong.",
+       "Call your parents or someone at home yourself, on a number you know, and tell them you're safe and where you are, before the scammers send them the video. If you're the parent who got a video, reach your child directly or through their dorm, friends or school.",
+       "Report it to the police (in Thailand 1441, 24h, or 191 if you feel unsafe). If money was already sent, ask your bank to freeze the receiving account now, and keep the numbers, chats and account details."],
+      "Where are you right now, and has anyone at home been able to reach you?")),
 
     ("kp_summons",
      r"ไปให้ปากคำ|เรียก(?:ตัว)?ไป(?:ให้)?(?:ปากคำ|สอบสวน)"
@@ -1040,6 +1075,8 @@ NEG = {
     # เรื่องแต่ง/ข่าว · ถูกกักตัวอยู่แล้ว (คำตอบ trafficking เดิมเหมาะกว่า "ยังไม่ไปตามนัด") · ประกันตัวกับไถ่ถอนของเป็นเรื่องปกติ
     "kp_job_lure": _NOT_MINE_KP + r"|[\s\S]*?(?:ถูกขัง|โดนขัง|ขังไว้|ขังอยู่|กักตัว|หนีไม่ได้|หนีออกมา|ค่าไถ่|ไถ่ตัว|เรือสำราญ|ดูงาน|ประชุม|สัมมนา"
                    r"|\b(?:locked (?:in|up)|being held|trapped|escaped|cruise|conference)\b)",
+    # "film myself tied up" ไม่ใช่ภาพยนตร์: ใช้ข้อยกเว้นเรื่องแต่งที่ไม่มีคำว่า film
+    "kp_staged_kidnap": _NOT_MINE_KP.replace("|film|", "|"),
     "kp_ransom_family": _NOT_MINE_KP + r"|[\s\S]*?(?:ไถ่ถอน|โรงรับจำนำ|ขายฝาก|จำนอง|ประกันตัว|เงินประกัน|ค่าประกัน|ศาล|อู่|ค่าซ่อม"
                         r"|\b(?:bail|court|mechanic|garage|ransomware)\b)"
                         # คนที่ถูกขังพิมพ์มาเอง → คำตอบ trafficking เดิม · แต่ข้อความที่ขึ้นต้นว่า "แม่ช่วยด้วย หนูถูกขัง" คือสิ่งที่ญาติได้รับ
