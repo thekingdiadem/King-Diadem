@@ -49,6 +49,8 @@ Options ที่ลด long-term choices → rejected ก่อน output
 
 ### Output Structure (3–4 options เสมอ)
 
+> ในแชทจริงจำกัดไว้ไม่เกิน 3 ทาง (มาตรา 11) และเรื่องที่ขอให้ช่วยตัดสินใจต้องเหลืออย่างน้อย 2 ทาง (`core/human_protocol.py`)
+
 ```
 Option 1 [lowest risk]:   xxxxxxx  →  consequence
 Option 2 [medium]:        xxxxxxx  →  consequence

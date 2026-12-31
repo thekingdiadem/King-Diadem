@@ -195,7 +195,7 @@ body.kdn-on .bar { top: 52px; }   /* เลื่อนแล้วแถบข�
     <div class="traits">
       <article class="trait kd-rim"><p class="k">Layered monolith</p><h3>ทุกอย่างอยู่ในโปรแกรมเดียว</h3>
         <p><code>app.py</code> รับทุกคำขอ แล้วเรียกชั้นตรรกะ (<code>core/</code> <code>ENGINE/</code> <code>AI/</code> <code>AI_KERNEL/</code>) เป็นฟังก์ชันในตัว ไม่มี microservice
-          รันบน Render ด้วย gunicorn 1 worker · เก็บข้อมูลใน SQLite บนดิสก์ถาวร — ไล่เหตุผลได้ทุกบรรทัด</p></article>
+          รันบน Render ด้วย gunicorn 1 worker · เก็บข้อมูลใน SQLite หรือ Turso บนคลาวด์ — ไล่เหตุผลได้ทุกบรรทัด</p></article>
       <article class="trait kd-rim"><p class="k">Kernel sandwich</p><h3>ตรรกะประกบ AI ไว้</h3>
         <p>ก่อนถึง AI: อ่านสัญญาณ ความเสี่ยง เส้นทาง และใส่ตัวเลขจริง · หลัง AI: ตัดทางเลือกให้ไม่เกิน 3 แล้วผ่านประตู Cosmic Latte Canon
           ถ้าคำตอบบีบจนเหลือทางเดียวหรือบังคับตัวตน จะถูกหยุดและใช้คำตอบจากสมการแทน</p></article>

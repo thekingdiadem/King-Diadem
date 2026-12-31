@@ -1,16 +1,17 @@
 # KING DIADEM — Compliance Mapping (ISO/IEC 42001 · EU AI Act · ร่าง พ.ร.บ. AI ไทย)
 
-อัปเดต 7 พ.ย. 2026 จากฉบับ 18 ต.ค. 2026 ใน Google Drive · สถานะทุกข้อตรวจกับ repo วันที่ 7 พ.ย. 2026
+ตรวจทั้งตารางกับ repo เมื่อ 7 พ.ย. 2026 (จากฉบับ 18 ต.ค. 2026 ใน Google Drive) · อัปเดตข้อ 8, 9, 10 และ gap เมื่อ 31 ธ.ค. 2026
 
 ## สรุปสิ่งที่เปลี่ยน
 
-- เทสต์อัตโนมัติ: จาก 972 เป็น **5,300+ ข้อ** ผ่านทั้งหมด
-- Gap ที่ปิดแล้วหลังฉบับเดิม: แจ้งผู้ใช้ว่าเป็น AI (Art. 50), Audit log แบบ hash chain เก็บ 6 เดือน, เอกสาร AI Policy · Risk Register · Incident Runbook · Vendor Risk, เทสต์ prompt injection, การหมุน API key
-- Gap ที่ยังเปิด: **เพดานการเรียก LLM / ค่าใช้จ่ายต่อวัน (spend limit)** — ตอนนี้มีแค่เพดานเวลาต่อครั้ง
+- เทสต์อัตโนมัติ: จาก 972 (ต.ค.) เป็น 5,300+ (พ.ย.) และ **21,000+ ข้อ** (31 ธ.ค. 2026) CI ต้องเขียวก่อนรวมงานทุกครั้ง
+- Gap ที่ปิดแล้วหลังฉบับเดิม: แจ้งผู้ใช้ว่าเป็น AI (Art. 50), Audit log แบบ hash chain, เอกสาร AI Policy · Risk Register · Incident Runbook · Vendor Risk, เทสต์ prompt injection, การหมุน API key
+- เพดานการเรียก AI ต่อวัน (spend limit): ทำแล้วและตั้งบน Render แล้ว 12 ธ.ค. 2026 เหลือ budget alert ที่ Google Cloud
+- Gap ที่เพิ่งเห็นชัด (31 ธ.ค. 2026): **audit log เขียนลงไฟล์บนเซิร์ฟเวอร์ แต่ Render แผนฟรีไม่มีดิสก์ถาวร** ไฟล์จึงเริ่มใหม่ทุกครั้งที่ deploy หรือรีสตาร์ต ยังเก็บครบ 6 เดือนไม่ได้จริง ข้อ 8 จึงลดจาก "มีแล้ว" เป็น "บางส่วน"
 
 ## ตาราง mapping
 
-| # | Control ใน KING DIADEM | หน้าที่ (ศัพท์มาตรฐาน) | ISO/IEC 42001 | EU AI Act | ต.ค. | พ.ย. | หลักฐานใน repo |
+| # | Control ใน KING DIADEM | หน้าที่ (ศัพท์มาตรฐาน) | ISO/IEC 42001 | EU AI Act | ต.ค. | ล่าสุด | หลักฐานใน repo |
 |---|---|---|---|---|---|---|---|
 | 1 | FATE™ 6 axioms · Pure Axis | AI policy | 5.2 · A.2 | Art. 9 | บางส่วน | **มีแล้ว** | `docs/governance/AI_POLICY.md` |
 | 2 | DriftZero Waterline | Performance monitoring | 9.1 · A.6.2.6 | Art. 15 · 72 | มีแล้ว | มีแล้ว | drift monitor |
@@ -19,8 +20,8 @@
 | 5 | GALAXY Decision Trace · คำเตือนท้ายหน้า | Transparency | A.8 | Art. 13 · **50(1)** | บางส่วน | **มีแล้ว** | ท้ายหน้าแชต "LYLA และ VEGA เป็นระบบ AI ไม่ใช่คน" แปลครบ 7 ภาษา |
 | 6 | risk_engine · collapse_predictor | Risk assessment | 6.1.2 · A.5 | Art. 9 | มีแล้ว | มีแล้ว | + `RISK_REGISTER.md` |
 | 7 | bodhipakkhiya_engine · canon_gate | Pre-execution gate · output validation | 8.1 · A.6 | Art. 15 | มีแล้ว | มีแล้ว | ไม่ส่งเครื่องมือ (tools) ให้โมเดลเลย |
-| 8 | `core/audit_log.py` | Audit trail | A.6.2.8 | Art. 12 · 26(6) | บางส่วน | **มีแล้ว** | append-only + hash chain · `RETENTION_MONTHS = 6` |
-| 9 | Determinism · เทสต์ | Verification & validation | A.6.2.4 | Art. 15 | มีแล้ว (972) | มีแล้ว (5,300+) | `tests/` · ชุดทดสอบปิดตา · ทะเบียนข้อเท็จจริง |
+| 8 | `core/audit_log.py` | Audit trail | A.6.2.8 | Art. 12 · 26(6) | บางส่วน | **บางส่วน** | append-only + hash chain · ตั้งใจเก็บ 6 เดือน (`RETENTION_MONTHS = 6`) แต่ไฟล์หายเมื่อ deploy เพราะไม่มีดิสก์ถาวร |
+| 9 | Determinism · เทสต์ | Verification & validation | A.6.2.4 | Art. 15 | มีแล้ว (972) | มีแล้ว (21,000+) | `tests/` · ชุดทดสอบปิดตา · ทะเบียนข้อเท็จจริง |
 | 10 | Agent security | Prompt injection · key mgmt · spend limit | A.6 · 8.1 | Art. 15(5) | ยังไม่มี | **บางส่วน** | `tests/test_prompt_injection.py` · หมุน API key · เพดานต่อวัน `LLM_DAILY_CAP` / `IMAGE_DAILY_CAP` นับทั้งระบบ (`tests/test_llm_count_store.py`) · ตั้งบน Render แล้ว 12 ธ.ค. 2026 (แชต 2,000 · รูป 50 ต่อวัน) · **ยังขาด budget alert ที่ Google Cloud** |
 | 11 | Incident reporting | Incident reporting | A.8.4 · 10.2 | Art. 73 | ยังไม่มี | **มีแล้ว** | `INCIDENT_RUNBOOK.md` · `INCIDENT_LOG.md` · ซ้อมทุก 6 เดือน |
 | 12 | Gemini API (vendor) | Supplier management | A.10 | Art. 25 | ยังไม่มี | **มีแล้ว** | `VENDOR_RISK.md` · ตอบจากสมการได้เมื่อ Gemini ล่ม |
@@ -31,12 +32,13 @@
 
 - **Verified Fact Registry** — ทุกเบอร์โทรและตัวเลขกฎหมาย/การแพทย์ในคำตอบมีแหล่งอ้างอิงและสถานะการตรวจ (`core/hotlines.py` · `core/knowledge_pack_facts.py`) เทสต์ล้มทันทีถ้ามีตัวเลขใหม่ที่ไม่ได้ลงทะเบียน → ISO A.6.2.4 / EU Art. 15 (accuracy)
 - **Life-first Response Precedence** — ถ้ามีคนไม่หายใจ ขั้นตอน CPR มาก่อนทุกคำตอบ หัวข้อเฉพาะตอบก่อนหัวข้อกว้าง → Art. 9 (risk mitigation)
-- **Deterministic Crisis Response Path** — เรื่องวิกฤตตอบจากสมการ ไม่ผ่าน LLM → ลดความเสี่ยงจาก vendor และ hallucination
+- **Deterministic Crisis Response Path** — เรื่องวิกฤต อันตราย หรือคะแนนเสี่ยง ≥ 85 ตอบจากสมการทันที ไม่ผ่าน LLM · เรื่องด่วนที่เบากว่านั้น AI ช่วยเรียบเรียงได้ แต่ต้องผ่านด่านเติมเบอร์ก่อนถึงผู้ใช้ → ลดความเสี่ยงจาก vendor และ hallucination
 
 ## Gap ที่ต้องปิดต่อ (เรียงตามผลกระทบ)
 
 - [x] Spend limit ในโค้ด: `LLM_DAILY_CAP` (ข้อความ + วิเคราะห์ภาพ) และ `IMAGE_DAILY_CAP` (สร้างภาพ) นับลงฐานข้อมูล ไม่รีเซ็ตเมื่อเซิร์ฟเวอร์หลับ (#10)
 - [x] ตั้งค่าเพดานทั้งสองบน Render (12 ธ.ค. 2026) (#10)
+- [ ] ให้ audit log อยู่รอดข้าม deploy: ย้ายลงฐานข้อมูล Turso หรือใช้แผนที่มีดิสก์ (#8)
 - [ ] ตั้ง budget alert ที่ Google Cloud แล้วเก็บภาพหน้าจอ `/health` ลงหลักฐานเดือนแรก (#10)
 - [ ] ซ้อมรับมือเหตุครั้งแรกแล้วบันทึกลง `INCIDENT_LOG.md` (#11)
 - [ ] เริ่มหลักฐานรายเดือนจาก `evidence/TEMPLATE.md` (ทุกข้อ)

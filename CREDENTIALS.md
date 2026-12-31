@@ -179,8 +179,8 @@ else:
 ## Project Status
 
 - Repository: King-Diadem (GitHub)
-- Stack: Python · Flask · AI Kernel · Multi-domain Engine
-- โมดูลหลัก: ENGINE · AI · KERNEL · DOMAINS · SIMULATIONS · WORLD\_MODEL
+- Stack: Python · FastAPI · AI Kernel · Multi-domain Engine
+- โมดูลหลัก: core · ENGINE · AI · KERNEL · DOMAINS · SIMULATIONS · WORLD\_MODEL
 - สถานะ: Active development — สร้างคนเดียว จากศูนย์
 
 ---
