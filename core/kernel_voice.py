@@ -2747,9 +2747,11 @@ _SPECIFIC_FIRST = (
     ("kp_ransom_family", {"violence", "titan_exit", "scam", "debt", "relationship", "job", "money", "family", "trafficking", "someone"}),
     # ยังไม่ได้ไป: "ชะลอไว้ก่อน ตรวจที่ 1694" ตรงกว่าคำตอบ "ถูกค้ามนุษย์ไปแล้ว" หรือคำตอบงานหลอกแบบออนไลน์
     ("kp_job_lure", {"scam", "trafficking", "job", "money", "relationship", "decision", "study_or_work"}),
+    # ถูกตำรวจปลอมสั่งให้จัดฉากโดนลักพาตัว: "หยุด โทรหาบ้านเอง" ตรงกว่าคำตอบมิจฉาชีพทั่วไป ความรุนแรง หรือหมายเรียก
+    ("kp_staged_kidnap", {"scam", "violence", "legal", "family", "kp_summons", "money", "threat", "missing", "kp_ransom_family", "sextortion"}),
 )
 # หัวข้อที่ต้องได้คำตอบของตัวเองแม้มีธงมิจฉาชีพ "งาน" หรือความสัมพันธ์วิกฤตร่วม (คำตอบงานหลอกออนไลน์/"ความปลอดภัยของคุณ" ไม่ตรงเรื่อง)
-_KP_OWN_ANSWER = ("kp_job_lure", "kp_ransom_family")
+_KP_OWN_ANSWER = ("kp_job_lure", "kp_ransom_family", "kp_staged_kidnap")
 # risk จากข้อความของหัวข้อที่เพิ่มในรอบหาบั๊ก 2
 _TOPIC_RISK = {"intrusive": 55, "post_harm": 85, "post_danger": 85, "newborn_danger": 85, "preg_danger": 85, "preg_alone": 45, "control_en": 60, "minor_adult": 70, "soft_check": 45, "trafficking": 80, "postpartum": 70, "needlestick": 60, "online_grooming": 75, "en_assault": 85, "en_infant_fever": 85, "en_preg_bleed": 85, "en_spiked": 80, "swallowed": 85, "household": 60, "sleepless": 50, "pet_poison": 70, "adult_invite": 55, "threat": 65, "harm_others": 80, "witness": 70, "elder_abuse": 75, "sextortion": 75, "first_aid": 75, "missing": 80, "drunk_drive": 75, "panic": 60,
                "housing": 45, "labor": 40, "psychosis": 75, "eating": 65, "caregiver": 55, "legal": 50,
@@ -3848,7 +3850,7 @@ def _compose(text: str, route: str = "general", voice_mode: str = "lyla",
     if a["topics"] and a["topics"][0] in _KP_OWN_ANSWER and not a["crisis"]:
         from core.asia_replies import TRAP as _trap, trap_lang as _tl_trap
         _lg_trap = _tl_trap(text)
-        if _lg_trap:
+        if _lg_trap and a["topics"][0][3:] in _trap.get(_lg_trap, {}):
             _o, _ps, _q = _trap[_lg_trap][a["topics"][0][3:]]
             _st = status_line(a, _lg_trap)
             return (f"{_o}\n\n" + (f"{_st}\n\n" if _st else "") + "\n".join(f"{i + 1}) {x}" for i, x in enumerate(_ps))

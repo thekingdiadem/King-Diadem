@@ -500,9 +500,16 @@ SCAM_TH_EXTRA = re.compile(
     re.I)
 
 
+# "ช่วยสรุปข่าวคนถูกหลอกไปทำงานมาเลเซีย…" "เขียนบทความเรื่องแรงงานถูกหลอก…" เคยได้ "เสียใจด้วยที่เจอแบบนี้" (ธง lost)
+_WRITE_ABOUT = re.compile(r"\W*(?:ช่วย|ขอ|อยากให้)?\s*(?:สรุป|เขียน|แปล|เรียบเรียง)\s*(?:ข่าว|บทความ|รายงาน|โพสต์|สคริปต์)(?![^\n]{0,40}?(?:ฉัน|ผม|หนู|ของเรา|ลูกเรา|แม่ผม|แม่หนู))"
+                          r"|\W*(?:please\s+)?(?:summari[sz]e|write|translate)\s+(?:an?\s+|the\s+|this\s+)?(?:news|article|post|essay|report)\b", re.I)
+
+
 def scam_flags(text) -> list:
     """โครงสร้างของมิจฉาชีพ: แอบอ้าง + ติดต่อมา + ขอให้โอน/กดลิงก์/ให้ข้อมูล หรือเรื่องหลอก + ขอสิ่งเดียวกัน"""
     t = str(text or "")
+    if _WRITE_ABOUT.match(t):          # ขอให้สรุปข่าว/เขียนบทความเรื่องคนถูกหลอก ไม่ใช่คนที่กำลังถูกหลอก
+        return []
     flags = []
     asks = bool(SCAM_ASK.search(t))
     if asks and SCAM_IMPERSONATE.search(t) and (SCAM_CONTACT.search(t) or "บอกว่า" in t):
