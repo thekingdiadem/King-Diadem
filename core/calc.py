@@ -10,7 +10,7 @@ import math
 import operator
 import re
 
-from core.amounts import PER_YEAR, has_range, rate_period, ready
+from core.amounts import PER_YEAR, changes_midway, has_range, rate_period, ready
 
 _I = re.I
 _ASK = re.compile(r"เท่า(?:ไร|ไหร่|ไหร|ใด)|ได้กี่|คิดเลข|คำนวณ|=\s*\??\s*$|\?\s*$|how much|what(?:'s| is)|calculate|convert", _I)
@@ -257,11 +257,11 @@ def interest(text: str):
     r = re.search(r"(\d+(?:\.\d+)?)\s*(?:%|เปอร์เซ็นต์)", t)
     p = (re.search(r"(?:เงินต้น|ฝาก|กู้|ยืม|principal|loan|deposit)\D{0,14}?(\d+(?:\.\d+)?)(?![\d.]*\s*(?:%|เปอร์))", t, _I)
          or re.search(r"(?:มี(?:เงิน)?)\s?(\d+(?:\.\d+)?)(?![\d.]*\s*(?:%|เปอร์))(?=\D{0,6}ฝาก)", t))
-    if has_range(t) or len(set(re.findall(r"\d+(?:\.\d+)?(?=\s*%)", t))) > 1:
+    n = re.search(r"(\d+(?:\.\d+)?)\s*(ปี|เดือน|years?|months?)", t, _I)
+    if has_range(t) or changes_midway(t) or (n and float(n.group(1)) > 600) or len(set(re.findall(r"\d+(?:\.\d+)?(?=\s*%)", t))) > 1:
         return None                                     # มีสองอัตรา หรือบอกเป็นช่วง ไม่รู้ว่าเลขไหน
     if len({m for m in re.findall(r"(\d+(?:\.\d+)?)\s*(?:เดือน|ปี|อาทิต|สัปดาห์|วัน)", t)}) > 1:
         return None                                     # "กู้ 3 เดือน จ่ายดอกแล้ว 1 เดือน"
-    n = re.search(r"(\d+(?:\.\d+)?)\s*(ปี|เดือน|years?|months?)", t, _I)
     if not (r and p and n):
         return None
     per = rate_period(t[r.end():])
@@ -310,9 +310,9 @@ def loan(text: str):
     t = str(text or "").replace(",", "")
     if not re.search(r"กู้|ผ่อน|หนี้|งวด|เช่าซื้อ|สินเชื่อ|loan|install?ment|mortgage", t, _I):
         return None
-    if has_range(t) or re.search(r"กู้(?:ได้|ให้)?\s*\d+(?:\.\d+)?\s*%|(?:จ่าย|ผ่อน|คืน)(?:ดอก)?(?:ไป)?แล้ว", t):
+    if has_range(t) or changes_midway(t) or re.search(r"กู้(?:ได้|ให้)?\s*\d+(?:\.\d+)?\s*%|(?:จ่าย|ผ่อน|คืน)(?:ดอก)?(?:ไป)?แล้ว", t):
         return None                                 # กู้ได้ 90% ของราคา หรือจ่ายไปบางส่วนแล้ว ยอดไม่ใช่เลขที่เห็น
-    if re.search(r"ไม่ทบ|นอกระบบ|จ่ายแต่ดอก|รายวัน", t) and not re.search(r"ผ่อน|งวด|ลดต้น", t):
+    if re.search(r"ทบต้น|ไม่ทบ|นอกระบบ|จ่ายแต่ดอก|รายวัน", t) and not re.search(r"ผ่อน|งวด|ลดต้น", t):
         return None                                 # กู้แบบเก็บแต่ดอก ไม่ใช่ผ่อนลดต้นลดดอก — ให้ interest() คิด
     pay = _money(t, r"(?:ผ่อน|จ่าย|ส่ง)(?:เดือนละ|งวดละ)|(?:เดือนละ|งวดละ)|pay(?:ing)?\s*(?:per month|monthly)?")
     P = _money(t, r"(?:กู้|ยืม|เงินต้น|ยอดหนี้|ยอดกู้|ยอดจัด|หนี้|ราคา|loan|borrow(?:ed)?|principal)")
