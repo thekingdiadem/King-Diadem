@@ -3649,7 +3649,18 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
     shape_note = ""
     if not g_urgent and route not in ("crisis", "collapse", "survival"):
         if _as_hint and vm != "council":
-            shape_note = _as_hint(user_input)
+            # คิดเลขให้เสร็จก่อน แล้วค่อยให้ AI ตอบ (core/sums_first.py)
+            _worked = []
+            try:
+                from core.sums_first import llm_note as _sf_note, work as _sf_work
+                _worked = _sf_work(user_input)
+                if _worked:
+                    _progress.note("numbers", "คิดเลขจากเรื่องของคุณแล้ว")
+            except Exception as e:
+                print(f"⚠ sums_first: {type(e).__name__}")
+            shape_note = _as_hint(user_input, bool(_worked))
+            if _worked:
+                shape_note = (_sf_note(_worked) + "\n\n" + shape_note).strip()
         try:
             from core.story_check import check as _st_check, llm_hint as _st_hint
             _sth = _st_hint(_st_check(user_input))
@@ -4054,6 +4065,8 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
     # ตัวเลขที่ขัดกับโจทย์เอง: ใส่เลขของอีกทาง หรือเทียบมากน้อยกลับด้าน (core/answer_shape.py)
     try:
         from core.answer_shape import true_numbers
+        from core.sums_first import settle                  # กันซ้ำ: ก้อนทด <calc> ต้องไม่ถึงคนอ่าน ไม่ว่าคำตอบมาจากทางไหน
+        result["ai_response"] = settle(result.get("ai_response"), user_input)
         result["ai_response"] = true_numbers(user_input, result.get("ai_response"))
     except Exception as e:
         print(f"⚠ true numbers: {type(e).__name__}")

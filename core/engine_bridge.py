@@ -121,6 +121,10 @@ def _implied_rate(seg: str, balance: float):
             "annual_rate": pct * 365 / days if days else pct}
 
 
+# "เพื่อนยืมตัง2000รอบที่3" "เพื่อนจะยืมเงิน" = คนอื่นมายืมเรา ("พี่/น้อง" อาจเป็นคำเรียกตัวเอง จึงไม่นับ)
+_THEY_BORROW = re.compile(r"(?:เพื่อน|แฟน|ญาติ|คนรู้จัก|ลูกน้อง|เพื่อนร่วมงาน)(?:สนิท|เก่า|ที่ทำงาน|ผม|เรา|หนู|มัน|เขา|เค้า|จะ|มา|ขอ|เคย|ก็|\s)*ยืม(?:เงิน|ตัง)")
+
+
 def parse_debts(text: str) -> list:
     text = _PCT_TH.sub(r"\1%", str(text or ""))          # "ดอกร้อยละ 20" = "ดอก 20%" (เดิมอ่านไม่ออก)
     debts = []
@@ -132,7 +136,7 @@ def parse_debts(text: str) -> list:
             continue
         if not kind or not _DEBT_CTX.search(seg):
             continue
-        if kind[0] == "ยืม" and LENT_OUT.search(text):
+        if kind[0] == "ยืม" and (LENT_OUT.search(text) or _THEY_BORROW.search(text)):
             continue                    # ผู้ใช้เป็นคนให้ยืม — ไม่ใช่หนี้ของเขา
         # เงินกู้ที่ยังไม่ได้กู้ ("อยากเรียนต่อ แต่ต้องกู้ 300,000") ยังไม่ใช่หนี้ — เดิมคิดดอก 18% ให้
         if re.search(r"(?:อยาก|จะ|ต้อง|ถ้า|กำลังจะ|คิดจะ|ควร)\s*กู้", text) and kind[0] in ("กู้", "หนี้") and not re.search(r"หนี้|ค้าง|เหลือ|ยอด|ผ่อนอยู่|กู้มาแล้ว|กู้ไปแล้ว", seg):
@@ -285,6 +289,8 @@ def _runway(text: str) -> dict | None:
     # เงินที่ "เหลือ" จริง — ไม่ใช่ "มีเงินเดือน 15,000" / "มีเงินเก็บ" และไม่ใช่ "เหลือแค่ 2 มื้อ" "เหลืออยู่ 3 วัน"
     money = _after(text, r"เหลือเงิน|เงินเหลือ|เงินติดตัว|มีเงิน(?:อยู่)?(?:แค่|เหลือ)|เหลือ(?:แค่|อยู่)?(?=\s*\d[\d,]*\s*บาท)")
     meals_m = re.search(r"(?<![\d.])(\d+)\s*(?:มื้อ|ซอง|ห่อ|กล่อง)", text)
+    if meals_m and "มื้อ" not in meals_m[0] and re.search(r"ขาย|ต้นทุน|ทุน|กำไร", text):
+        meals_m = None                  # ของที่ขายหรือต้นทุน ("ไข่5 กล่องกับช้อน3") — เคยบอก AI ว่ามีอาหาร 5 มื้อ
     water_m = re.search(r"น้ำ\D{0,8}?(\d+(?:\.\d+)?)\s*(?:ลิตร|ขวด)", text)
     no_shelter = bool(re.search(r"ไม่มีที่อยู่|ไม่มีที่นอน|นอนข้างถนน|ถูกไล่ออกจากบ้าน|ไม่มีที่พัก", text))
     if money is None and not meals_m and not water_m:
