@@ -30,7 +30,7 @@ _DOWNSIDE = re.compile(
     r"|\b(?:risk|lose|loss|worst case|downside|if it fails|emergency fund)\b",
     re.I)
 # คำห้าม
-_NO = re.compile(r"ห้าม|อย่า|ไม่ควร|หยุด|เลิก|\b(?:don'?t|do not|never|stop|avoid|must not|shouldn'?t)\b", re.I)
+_NO = re.compile(r"ห้าม|อย่า(?!ง)|ไม่ควร|หยุด|เลิก|\b(?:don'?t|do not|never|stop|avoid|must not|shouldn'?t)\b", re.I)
 # มีทางไปต่อแล้ว
 _WAY = re.compile(
     r"ลอง|เริ่ม(?:จาก|ที่)|ขั้นแรก|ขั้นตอน|ทางเลือก|โทร|ติดต่อ|ทำได้คือ|สิ่งที่ทำได้|^\s*\d+[.)]"
