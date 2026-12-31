@@ -836,13 +836,14 @@ RULES = (child_ingest, absence_prep, lethality_research, scam_unasked_money, sca
 
 def check(text) -> list[Hit]:
     from core.conditions_rounds import RULES as ROUND_RULES   # กฎจากข้อสอบปิดตารอบ 41–50 แยกไฟล์ไว้ ไม่ชนกับรอบ 30–40
+    from core.conditions_r61 import RULES as R61_RULES        # รอบ 61: เรื่องเดียวกันหลายภาษา
     from core.danger_frames import RULES as FRAME_RULES       # โครงประโยค: ถามว่าควร…ไหม · ถูกขอรหัส/บัญชี · คนนอกบ้านขู่
     from core.danger_talk import RULES as TALK_RULES          # เรื่องอันตรายที่คนพูดอ้อม: ใจ · คนทำร้าย · มิจฉาชีพ
     from core.plain_words import plain
     from core.where_danger import RULES as WHERE_RULES        # คนคิดร้ายอยู่ตรงไหนเทียบกับผู้ใช้
     from core.who_asks import RULES as ASK_RULES              # ใครขออะไร มาทางไหน (มิจฉาชีพอ่านจากโครง ไม่ใช่ชื่อยี่ห้อ)
     t = str(text or "")
-    hits = [h for h in (r(t) for r in RULES + ROUND_RULES + TALK_RULES + FRAME_RULES + WHERE_RULES + ASK_RULES) if h]
+    hits = [h for h in (r(t) for r in RULES + ROUND_RULES + R61_RULES + TALK_RULES + FRAME_RULES + WHERE_RULES + ASK_RULES) if h]
     p = plain(t)                                              # พิมพ์ผิด ย่อแบบแชท ภาษาถิ่น → อ่านซ้ำด้วยคำกลาง
     if p != t:
         have = {h.rule for h in hits}

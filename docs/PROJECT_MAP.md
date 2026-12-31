@@ -61,6 +61,7 @@
 | หมายเหตุเรื่องความปลอดภัยที่ส่งให้ AI (สำนวน · ตำแหน่งคนร้าย · โครงกลโกง · อิโมจิ) | `core/danger_notes.py` → `notes` ← `app.py` | เรื่องที่เคยพลาดจริงทั้งหมด `tests/test_known_misses.py` |
 | โพสต์ รีวิว ข่าว เรื่องที่ผ่านแล้ว ที่แค่มีคำน่ากลัว — ลดระดับเมื่อไม่มีใครอันตรายตอนนี้ | `core/public_talk.py` → `calm` | ด่านสุดท้ายของ `assess` · `present_danger` กันไม่ให้ลดเหตุจริง |
 | กฎแบบเงื่อนไขจากข้อสอบปิดตารอบ 41–60 (แยกจากรอบ 30–40) | `core/conditions_rounds.py` | เรียกจาก `check` ใน `core/conditions.py` · กันถอยหลังที่ `tests/corpus/rounds_41_50.tsv` (เทสต์ `tests/test_blind_rounds_41_50.py`) และ `tests/corpus/rounds_51_60.tsv` (เทสต์ `tests/test_blind_rounds_51_60.py`) |
+| เรื่องอันตราย 13 แบบหลายภาษา จากข้อสอบปิดตารอบ 61 (หลอดเลือดสมอง · กลืนถ่าน · ครัวไฟไหม้ · น้ำท่วมออกไม่ได้ · ลูกหาย · ถูกขัง · ขู่ฆ่า · ขู่ปล่อยรูป · ยึดพาสปอร์ต ฯลฯ) + คำตอบเป็นภาษาของคนถาม | `core/conditions_r61.py` | `tests/test_blind_round_61.py` · `tests/corpus/rounds_61.tsv` |
 | ความเสี่ยงชั้นแรกแบบเก่า | `ENGINE/risk_engine.py` | `app.py` import เป็น `assess_risk` |
 | กลโกงไซเบอร์ | `core/cyber_scam.py` | |
 | คำชวนไปทำงานต่างประเทศแบบกับดัก (ยังไม่ได้ไป) · ญาติถูกเรียกค่าไถ่ (เคสกระบี่ ธ.ค. 2569) · ถูกตำรวจปลอมสั่งให้จัดฉากโดนลักพาตัว (เรียกค่าไถ่เสมือน) · ถูกขังแล้ว = หัวข้อ `trafficking` เดิม | `core/knowledge_pack.py` → `kp_job_lure` · `kp_ransom_family` · `kp_staged_kidnap` · คำตอบพม่า เบงกาลี ลาว เขมร `_TRAP` ใน `core/asia_replies.py` | `tests/test_job_lure_ransom.py` · ลำดับคำตอบที่ `_SPECIFIC_FIRST` และ `_KP_OWN_ANSWER` ใน `core/kernel_voice.py` |
@@ -157,7 +158,7 @@
 | แผนรับมือและกู้คืน (โดนรุม · กุญแจหลุด · ข้อมูลหาย · บัญชีโดน) | `docs/KEEP_GOING.md` · ดึงสำเนาฐานข้อมูลบนคลาวด์ `DATABASE/backup.py` · แม่แบบสำรองทุกคืนใน repo ส่วนตัว `docs/private_backup.yml` (เทสต์ `tests/test_private_backup.py`) |
 | 2FA (TOTP) | `core/totp.py` + route `/api/2fa*` ใน `app.py` |
 | สิทธิ์แอดมิน | `core/admin_access.py` + `static/admin_security.html` |
-| บันทึกการตัดสินใจแบบร้อย hash | `core/audit_log.py` |
+| บันทึกการตัดสินใจแบบร้อย hash (ตาราง `decision_audit` ในฐานข้อมูล · ต่อไม่ได้ค่อยพักลงไฟล์) | `core/audit_log.py` · สถานะ `/api/audit/status` · ตรวจทั้งโซ่ `python -m core.audit_log` |
 | ผู้ใช้รายงานคำตอบ (ปุ่มธง) | `core/answer_reports.py` |
 | 👍/👎 ใต้คำตอบ | `core/feedback_loop.py` |
 | ระบบดูแลตัวเอง / เก็บกวาดรอบดึก | `core/self_heal.py`, `core/housekeeping.py` |

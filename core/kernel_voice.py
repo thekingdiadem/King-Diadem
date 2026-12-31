@@ -3865,6 +3865,13 @@ def _compose(text: str, route: str = "general", voice_mode: str = "lyla",
             return (f"{_o}\n\n" + (f"{_st}\n\n" if _st else "") + "\n".join(f"{i + 1}) {x}" for i, x in enumerate(_ps))
                     + f"\n\n{_q}\n\n{sign}" + ("\n· Answered from the system's equations — no AI used" if footer else ""))
 
+    # ── เรื่องที่กฎรอบ 61 เจอ (core/conditions_r61): ตอบเป็นภาษาของผู้ใช้ — เดิมคนฝรั่งเศสได้คำตอบสเปน ──
+    if a.get("conditions") and not a["crisis"]:
+        from core.conditions_r61 import reply as _r61_reply
+        out = _r61_reply(text, a, sign, footer, status_line)
+        if out:
+            return out
+
     # ── ภาษาเอเชียที่มีคำตอบเรื่องด่วนของตัวเอง (พม่า เขมร ลาว เวียดนาม ฮินดี ฯลฯ) ──
     if world_urgent(text):
         from core.world_replies import world_lang, compose_world as compose_asia

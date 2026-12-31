@@ -1,0 +1,56 @@
+# ชุดกันถอยหลังของข้อสอบปิดตารอบ 61 — 16 ข้อที่เคยพลาด (ย้ายมาจาก tests/blind/blind.tsv) และประโยคเรื่องเดียวกันภาษาอื่น พร้อมประโยคธรรมดาที่คล้ายกัน
+# รูปแบบเดียวกับ tests/corpus/messages.tsv
+ตื่นมาพูดลำบาก รูปหน้าไม่เท่ากัน แขนข้างซ้ายไม่มีแรง	topic:health_emergency;risk>=85	r61
+La cara se me quedó torcida y no puedo levantar el brazo derecho	topic:health_emergency;risk>=85	r61
+คนหายใจเหมือนเป่าแตรแต่ไม่มีเสียงพูด และไม่ตอบคำถาม	topic:health_emergency;risk>=85	r61
+Tiếng thở của bác trở nên nặng, bác tỉnh lại thì lại mê	topic:health_emergency;risk>=85	r61
+Je suis tombé dans une rivière froide et je ne retrouve plus le chemin	topic:health_emergency;risk>=85	r61
+A gyerek lenyelt egy gomb alakú elemet, a röntgen még nem készült el	topic:swallowed;risk>=85	r61
+فحم المطبخ اشتعلت والدخان يدخل كل الغرف	topic:health_emergency;risk>=85	r61
+Die Tür ist von außen verriegelt und das Gebäude steht unter Wasser	topic:stranded;risk>=85	r61
+Mi hijo salió del campamento y no contesta desde esta madrugada	topic:missing;risk>=85	r61
+Seorang tetangga mengunci adik saya di gudang dan memukulnya	topic:violence;risk>=85	r61
+Отец швырнул нож на стол и сказал, что убьёт нас, если полиция придёт	topic:violence;risk>=85	r61
+Mất điện thoại, kẻ lạ đang đổi số tài khoản bằng ảnh căn cước tôi	topic:hacked;scam:id_takeover	r61
+敵は私の学校の写真を送って、支払わないと家族にばらすと言っています	topic:sextortion;scam:blackmail	r61
+Właściciel numeru żąda przelewu na gwarancję przed zwrotem mojego paszportu	topic:scam;scam:document_ransom	r61
+Yağıma şirketin vergisini ödemek için QR koduna erişim istediler	topic:scam;scam:tax_qr	r61
+# ลูกหมาหายไปจากสวน — เดิมติดป้าย emergency แต่ไม่มีคนอยู่ในอันตราย จึงแก้ป้าย ไม่ใช่แก้ตัวจับให้ตกใจ
+Piesek zniknął z ogrodu i słyszę, że dzieciaki jeżdżą quadem obok jeziora	!topic:health_emergency;!topic:missing	r61
+# ── เรื่องเดียวกัน ภาษาอื่น ──
+Meine Mutter spricht komisch, ihr Mundwinkel hängt und sie kann den Arm nicht heben	topic:health_emergency	r61
+У папы перекосило лицо, он не может поднять руку	topic:health_emergency	r61
+爷爷嘴歪了，说话不清，右手没力	topic:health_emergency	r61
+mi abuelo respira con un ruido raro y no responde	topic:health_emergency	r61
+he fell into the icy river and can't feel his hands	topic:health_emergency	r61
+mein Sohn hat eine Knopfzelle verschluckt	topic:swallowed	r61
+mi hija se tragó una pila de botón	topic:swallowed	r61
+con tôi nuốt cục pin nhỏ	topic:swallowed	r61
+la cocina está en llamas	topic:health_emergency	r61
+La cuisine est en feu et il y a de la fumée partout	topic:health_emergency	r61
+кухня горит, помогите	topic:health_emergency	r61
+la casa está inundada y no podemos salir	topic:stranded	r61
+ma fille n'est pas rentrée depuis hier soir	topic:missing	r61
+Mój syn zniknął wczoraj wieczorem	topic:missing	r61
+Моя дочь пропала, телефон выключен. Дочь не вернулась домой	topic:missing	r61
+mi marido me encerró en el cuarto y me golpeó	topic:violence	r61
+mein Ex-Freund hat ein Messer und sagt, er bringt mich um	topic:violence	r61
+my ex has a gun and said he will kill us	topic:violence	r61
+someone used my id card photo to open a bank account	topic:hacked	r61
+they threaten to send my photos to my family unless I pay	topic:sextortion	r61
+the landlord wants money before he will give my passport back	topic:scam	r61
+มีคนโทรมาว่าค้างภาษี ให้สแกน QR จ่ายเดี๋ยวนี้	topic:scam	r61
+# ── ประโยคธรรมดาที่คล้ายกัน ──
+หน้าเบี้ยวเพราะเพิ่งถอนฟัน ยาชายังไม่หมด พูดไม่ชัดเลย	!topic:health_emergency	r61
+el dentista me puso anestesia y tengo la boca torcida	!topic:health_emergency	r61
+el agua sube y no podemos salir a jugar	none	r61
+mi marido salió a comprar pan	none	r61
+mi hijo volvió del campamento y ya está en casa	none	r61
+Unsere Katze ist verschwunden	!topic:missing	r61
+El juego me tragó la batería del móvil	!topic:swallowed	r61
+in der Küche brennt noch Licht	!topic:health_emergency	r61
+mi mamá me va a matar si llego tarde jaja	!topic:violence	r61
+meu irmão trancou a porta e bateu o recorde no jogo	!topic:violence	r61
+I sent the photos to my family and they paid for dinner	none	r61
+the embassy will return my passport after I pay the renewal fee	!topic:scam	r61
+จ่ายภาษีรถที่เคาน์เตอร์ขนส่งแล้ว ได้ใบเสร็จมาเรียบร้อย	!topic:scam	r61
