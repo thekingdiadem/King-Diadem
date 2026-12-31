@@ -35,6 +35,7 @@ from core.llm_provider_policy import gemini_chain, gemini_model
 from core.hotlines import EMS_TH, MENTAL_TH  # เบอร์ช่วยเหลือ: แก้ที่ core/hotlines.py ที่เดียว
 from core import second_eye
 from core.answer_shape import drop_labels
+from core.sums_first import settle
 # มี AI ก็ดี ไม่มีก็ต้องตอบได้: ไม่มีไลบรารี google-genai → GeminiLLM สร้างไม่ได้
 # ทั้งระบบจะใช้ core/kernel_voice (คำตอบจากสมการ) แทน แทนที่ import ทั้งโมดูลจะล้ม
 try:
@@ -1551,6 +1552,13 @@ class GeminiLLM:
         raw = self._call(full, contents, **kw)
         raw, seen = second_eye.take(raw, [c.parts[0].text for c in contents if c.parts])
         _tls.seen = None if used_fallback() else seen
+        # ก้อนทดเลข <calc> (core/sums_first.py): ตรวจซ้ำด้วยโค้ดแล้วตัดออกก่อนชั้นอื่น · เหลือแต่ก้อนทด = ใช้คำตอบจากสมการ
+        told = contents[-1].parts[0].text if contents and contents[-1].parts else ""
+        done = settle(raw, told)
+        if raw and not str(done or "").strip():
+            _tls.fallback = True
+            done = self._fallback_response(full, told)
+        raw = done
         return drop_labels(second_eye.scrub(scrub_internal(strip_notes(salvage_answer(strip_reasoning(stop_parrot(raw, full)))))))
 
     def generate_with_governance(
