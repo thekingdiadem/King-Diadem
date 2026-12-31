@@ -237,3 +237,55 @@ def test_same_text_same_result():
 
 def test_says_it_reads_patterns_not_people():
     assert "ไม่ได้รู้จักคนนี้" in check("มาคนเดียวนะ")["note"]
+
+
+# ── ช่องนี้กับแชทของ LYLA ต้องเห็นเรื่องเดียวกัน (1 ม.ค. 2570) ─────────────────────
+# เดิม "แม่ หนูทำมือถือตกน้ำ เบอร์ใหม่ โอนให้ก่อน 8000" แชทเตือน แต่ช่องนี้บอกว่าไม่เจอสัญญาณ แล้วสอนวิธีนัดเจอในที่สาธารณะ
+MONEY_NOT_MEETING = [
+    "แม่ หนูทำโทรศัพท์ตกน้ำ อันนี้เบอร์ใหม่นะ แม่โอนให้หนูก่อน 8000 เดี๋ยวเย็นนี้คืน",
+    "สวัสดีครับ จากไปรษณีย์ พัสดุของท่านถูกตีกลับ กรุณาชำระค่าจัดส่งใหม่ 35 บาท ที่ลิงก์นี้ ภายในวันนี้",
+    "คุณได้รับอนุมัติเงินกู้ 100,000 บาท โอนค่าค้ำประกันก่อน 3,000 แล้วเงินเข้าทันที",
+    "ช่วยเปิดบัญชีให้หน่อย ค่าจ้างบัญชีละ 1500 ไม่ต้องทำอะไร",
+    "เดี๋ยวมีเลข 6 ตัวส่งไปที่เครื่อง อ่านให้ฟังหน่อย",
+]
+
+
+@pytest.mark.parametrize("text", MONEY_NOT_MEETING)
+def test_money_scams_get_money_advice_not_meeting_advice(text):
+    r = check(text)
+    assert r["level"] == "high", r
+    assert any(u["number"] == "1441" for u in r["urgent"])
+    joined = " ".join(r["options"])
+    assert "ที่สาธารณะ" not in joined and "วิดีโอคอลสั้นๆ ก่อนตัดสินใจเจอ" not in joined, r["options"]
+
+
+def test_whatever_lyla_warns_about_this_box_warns_too():
+    from core import kernel_voice, who_asks
+    n = 0
+    for t in MONEY_NOT_MEETING + ["your account will be deleted today unless you log in with this link, facebook says"]:
+        if who_asks.kind(t, kernel_voice.assess(t)):
+            n += 1
+            assert check(t)["level"] == "high", t
+    assert n >= 2
+
+
+def test_parcel_sent_back_is_not_someone_being_hit():
+    r = check("พัสดุของท่านถูกตีกลับ กรุณาติดต่อที่ทำการไปรษณีย์ใกล้บ้าน")
+    assert r["level"] != "now" and not any(u["number"] == "191" for u in r["urgent"])
+    assert check("ช่วยด้วย กำลังถูกตีอยู่ในห้อง")["level"] == "now"
+
+
+def test_plain_chat_without_a_meeting_is_not_taught_how_to_meet():
+    r = check("พรุ่งนี้ประชุมสิบโมง ส่งไฟล์ให้ก่อนเก้าโมงได้ไหม")
+    assert r["level"] == "clear" and "ถ้ายังอยากเจอ" not in " ".join(r["options"])
+    assert "ถ้ายังอยากเจอ" in " ".join(check("พรุ่งนี้เจอกันที่คาเฟ่สยามบ่ายสองนะ")["options"])
+
+
+@pytest.mark.parametrize("text", [
+    "เตือนกันหน่อยนะ มีคนโทรมาอ้างเป็นตำรวจให้โอนเงินไปตรวจสอบ เจอแบบนี้วางสายเลย",
+    "ธนาคารไม่มีนโยบายส่งลิงก์หรือขอรหัสผ่าน นำบัตรประชาชนมารับบัตรใหม่ได้ที่สาขา",
+    "เปลี่ยนเบอร์แล้วนะ ไม่ได้มายืมเงินใครนะ โทรมาคุยได้เลย",
+])
+def test_warnings_and_real_notices_stay_calm(text):
+    r = check(text)
+    assert r["level"] in ("clear", "low") and not r["urgent"], r
