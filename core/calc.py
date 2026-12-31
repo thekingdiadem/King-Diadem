@@ -196,7 +196,7 @@ def interest(text: str):
     if not (r and p and n):
         return None
     rate, P, N = float(r.group(1)) / 100, float(p.group(1)), float(n.group(1))
-    years = N / 12 if n.group(2).startswith(("เดือน", "month")) else N
+    years = N / 12 if n.group(2).casefold().startswith(("เดือน", "month")) else N
     simple = P * rate * years
     comp = P * (1 + rate) ** years - P
     return (f"ดอกเบี้ยแบบธรรมดา {_num(round(simple, 2))} บาท · ทบต้นรายปี {_num(round(comp, 2))} บาท",
@@ -233,7 +233,7 @@ def loan(text: str):
     rate_m = float(rm.group(1)) / 100 if rm.group(2) else float(rm.group(1)) / 100 / 12
     n = None
     if term:
-        n = int(term.group(1)) * (12 if term.group(2).startswith(("ปี", "year")) else 1)
+        n = int(term.group(1)) * (12 if term.group(2).casefold().startswith(("ปี", "year")) else 1)
         if not (1 <= n <= 600):
             return None
     flat = bool(re.search(r"คงที่|flat|ผ่อนรถ|เช่าซื้อ|ไฟแนนซ์รถ|มอเตอร์ไซค์|มอไซค์|รถยนต์", t, _I))

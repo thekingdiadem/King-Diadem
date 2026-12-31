@@ -39,3 +39,9 @@ def test_crisis_comes_before_math():
 
 def test_huge_power_is_refused_not_hung():
     assert calc.solve("9^999999 เท่าไร") is None
+
+
+def test_english_interest_period_is_case_insensitive():
+    lower = calc.interest("interest principal 10000 5% 1 month")
+    upper = calc.interest("interest principal 10000 5% 1 Month")
+    assert upper == lower
