@@ -182,27 +182,43 @@ def _conn():
 
 
 def _ensure(conn) -> None:
+    global _ready
+    if _ready:
+        return
     conn.execute("CREATE TABLE IF NOT EXISTS decision_audit (id INTEGER PRIMARY KEY AUTOINCREMENT, t INTEGER NOT NULL, "
-                 "body TEXT NOT NULL, prev TEXT NOT NULL, h TEXT NOT NULL)")
+                 "body TEXT NOT NULL, prev TEXT NOT NULL UNIQUE, h TEXT NOT NULL)")
     conn.commit()
+    _ready = True
+
+
+_ready = False
 
 
 def _write_db(batch: list) -> None:
+    """ต่อท้ายโซ่ด้วย INSERT คำสั่งเดียว — ไม่เปิด transaction ค้างข้ามเน็ต ซึ่งจะล็อกการเขียนของผู้ใช้คนอื่น (เครดิต แชท) ไปด้วย
+    prev ห้ามซ้ำ: ตอน deploy เซิร์ฟเวอร์เก่ากับใหม่เขียนพร้อมกันได้ ถ้าอ่านแถวท้ายเดียวกัน ตัวที่ช้ากว่าจะเขียนไม่ผ่านแล้วอ่านใหม่ โซ่จึงไม่แตกกิ่ง"""
+    global _ready
     with _chain_lock:
         conn = _conn()
         try:
             _ensure(conn)
-            # ล็อกการเขียนก่อนอ่านแถวท้าย: ตอน deploy มีเซิร์ฟเวอร์เก่ากับใหม่พร้อมกันครู่หนึ่ง ถ้าอ่านแถวท้ายเดียวกัน โซ่จะแตกเป็นสองกิ่ง
-            conn.execute("BEGIN IMMEDIATE")
-            row = conn.execute("SELECT h FROM decision_audit ORDER BY id DESC LIMIT 1").fetchone()
-            prev = row[0] if row else GENESIS
-            for body in batch:
-                h = _digest(prev, body)
-                conn.execute("INSERT INTO decision_audit (t, body, prev, h) VALUES (?, ?, ?, ?)",
-                             (body["t"], json.dumps(body, ensure_ascii=False, sort_keys=True), prev, h))
-                prev = h
-            conn.commit()
+            for i in range(50):
+                row = conn.execute("SELECT h FROM decision_audit ORDER BY id DESC LIMIT 1").fetchone()
+                prev, args = row[0] if row else GENESIS, []
+                for body in batch:
+                    h = _digest(prev, body)
+                    args += [body["t"], json.dumps(body, ensure_ascii=False, sort_keys=True), prev, h]
+                    prev = h
+                try:
+                    conn.execute("INSERT INTO decision_audit (t, body, prev, h) VALUES " + ", ".join(["(?, ?, ?, ?)"] * len(batch)), args)
+                    conn.commit()
+                    return
+                except sqlite3.IntegrityError:
+                    conn.rollback()
+                    time.sleep(0.01 * (i % 5 + 1))
+            raise sqlite3.OperationalError("audit chain busy")
         except Exception:
+            _ready = False
             conn.rollback()
             raise
         finally:

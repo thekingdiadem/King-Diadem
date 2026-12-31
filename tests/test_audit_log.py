@@ -116,6 +116,23 @@ def test_database_chain_detects_an_edit_and_a_deleted_row():
     _clear()
 
 
+def _write_until_done(body):
+    import sqlite3
+    import time
+    for _ in range(200):                           # ฐานข้อมูลไม่ว่าง = ลองใหม่ เหมือนที่ _save ทำ
+        try:
+            return audit_log._write_db([body])
+        except sqlite3.OperationalError:
+            time.sleep(0.02)
+    raise AssertionError("เขียนไม่สำเร็จ")
+
+
+def test_writing_the_log_never_holds_a_lock_other_writers_wait_for():
+    """เดิมใช้ BEGIN IMMEDIATE ข้ามเน็ต: ระหว่างนั้นคำขอของผู้ใช้เขียนฐานข้อมูลไม่ได้ และได้คำตอบสำรองแทนคำตอบจริง"""
+    import inspect
+    assert "BEGIN" not in inspect.getsource(audit_log._write_db)
+
+
 def test_two_servers_writing_together_keep_one_chain():
     """ตอน deploy เซิร์ฟเวอร์เก่ากับใหม่ทำงานซ้อนกันครู่หนึ่ง — โซ่ต้องไม่แตกเป็นสองกิ่ง"""
     import threading
@@ -127,7 +144,7 @@ def test_two_servers_writing_together_keep_one_chain():
 
     keep, audit_log._chain_lock = audit_log._chain_lock, _NoLock()     # คนละโปรเซสไม่ได้ใช้ล็อกตัวเดียวกัน
     try:
-        ts = [threading.Thread(target=lambda n=n: [audit_log._write_db([{"kind": "decision", "risk": n, "t": 1}]) for _ in range(8)]) for n in range(3)]
+        ts = [threading.Thread(target=lambda n=n: [_write_until_done({"kind": "decision", "risk": n, "t": 1}) for _ in range(8)]) for n in range(3)]
         [t.start() for t in ts]
         [t.join() for t in ts]
     finally:
