@@ -10,6 +10,8 @@ import math
 import operator
 import re
 
+from core.amounts import PER_YEAR, has_range, rate_period, ready
+
 _I = re.I
 _ASK = re.compile(r"เท่า(?:ไร|ไหร่|ไหร|ใด)|ได้กี่|คิดเลข|คำนวณ|=\s*\??\s*$|\?\s*$|how much|what(?:'s| is)|calculate|convert", _I)
 
@@ -43,6 +45,8 @@ def _num(v: float) -> str:
         v = int(v)
     if isinstance(v, int):
         return f"{v:,}"
+    if v and abs(v) < 1e-3:                      # "1 มิลลิเมตร = 0 กิโลเมตร" "1 ÷ 3,000,000 = 0" — เลขเล็กมากไม่ใช่ศูนย์
+        return f"{v:.{3 - math.floor(math.log10(abs(v)))}f}".rstrip("0")
     s = f"{v:,.6f}".rstrip("0").rstrip(".")
     return s
 
@@ -82,7 +86,7 @@ def arithmetic(text: str):
     t = _DATE_TIME.sub(" ; ", str(text or ""))
     if not _ASK.search(t) and not re.fullmatch(r"[\d\s.,+\-*/()%^x×÷=?]+", t.strip()):
         return None
-    s = re.sub(r"(?<=\d),(?=\d{3}\b)", "", t)
+    s = re.sub(r"(?<=\d),(?=\d{3}(?!\d))", "", t)       # เดิมใช้ \b: "1,200บาท" ตัวไทยติดเลข ลูกน้ำไม่ถูกตัด กลายเป็น 1 กับ 200
     for rx, op in _WORD_OPS:
         s = re.sub(rf"(?<=[\d)\s]){rx}(?=[\s\d(.-])" if op == "*" else rx, f" {op} ", s, flags=_I)
     best = None
@@ -98,6 +102,12 @@ def arithmetic(text: str):
     if rg and float(rg[1]) < float(rg[2]) and ("(" in best or "." in best) \
             and not re.fullmatch(r"[\d\s.,+\-*/()%^x×÷=?]+", t.strip()):
         return None
+    pure = re.fullmatch(r"[\d\s.,+\-*/()%^x×÷=?]+", t.strip())
+    if not pure and re.search(r"%\s*\d", best):
+        return None                                      # "ผ่อน 0% 10 เดือน" ไม่ใช่เศษของการหาร
+    rg = re.fullmatch(r"(\d+(?:\.\d+)?)\s?%?\s?-\s?(\d+(?:\.\d+)?)\s?%?", best)
+    if not pure and rg and float(rg[1]) < float(rg[2]):
+        return None                                      # "ราคา 15,000-18,000" "ดอก 1.5%-2.2%" คือช่วง
     expr = _percent_steps(best)
     shown = re.sub(r"\s*(\*\*|[+\-*/%])\s*", r" \1 ", best)
     shown = re.sub(r"\s+", " ", shown).replace("( ", "(").replace(" )", ")").strip()
@@ -124,6 +134,17 @@ def percent(text: str):
     m = re.search(r"(\d+(?:\.\d+)?)\s*(?:บาท)?\s*(ลด|เพิ่ม|ขึ้น|off|discount)\s*(\d+(?:\.\d+)?)\s*(?:%|เปอร์เซ็นต์)", t, _I)
     if m:
         base, how, p = float(m.group(1)), m.group(2), float(m.group(3))
+        # "ลด 20% แล้วลดอีก 10%" ลดทีละขั้นจากยอดที่เหลือ — เดิมหยุดที่ขั้นแรก บอก 1,200 ทั้งที่จริง 1,080
+        more = re.findall(r"(ลด|เพิ่ม|ขึ้น|บวก)[^\d%]{0,14}?(\d+(?:\.\d+)?)\s*(?:%|เปอร์เซ็นต์)", t[m.end():])
+        if more:
+            v, steps = base, []
+            for h, q in [(how, p)] + [(h, float(q)) for h, q in more]:
+                k = 100 - q if h in ("ลด", "off", "discount") else 100 + q
+                steps.append(f"{_num(round(v, 2))} × ({k:g} ÷ 100) = {_num(round(v * k / 100, 2))}")
+                v = v * k / 100
+            return f"{_num(base)} คิดทีละขั้นแล้ว = {_num(round(v, 2))}", steps
+        if re.search(r"(?:แล้ว|และ|บวก|ลบ|ลด|หัก|เพิ่ม|\+)[^\d]{0,14}\d", t[m.end():]):
+            return None                             # ยังมีส่วนลดหรือค่าส่งเป็นบาทต่ออีก บอกแค่ขั้นแรกจะเป็นเลขผิด
         down = how in ("ลด", "off", "discount")
         v = base * (1 - p / 100) if down else base * (1 + p / 100)
         return (f"{_num(base)} {'ลด' if down else 'เพิ่ม'} {_num(p)}% = {_num(round(v, 2))}",
@@ -179,10 +200,11 @@ def convert(text: str):
     v, ua, ub = float(m.group(1)), _unit(m.group(2)), _unit(m.group(3))
     if not ua or not ub or ua[0] != ub[0]:
         return None
-    r = v * ua[1] / ub[1]
-    r = round(r, 4) if abs(r) < 1000 else round(r, 2)
-    return (f"{_num(v)} {m.group(2).strip()} = {_num(r)} {m.group(3).strip()}",
-            [f"1 {m.group(2).strip()} = {_num(round(ua[1] / ub[1], 6))} {m.group(3).strip()}"])
+    def fit(x):
+        return x if 0 < abs(x) < 1e-3 else round(x, 4) if abs(x) < 1000 else round(x, 2)
+    one = ua[1] / ub[1]
+    return (f"{_num(v)} {m.group(2).strip()} = {_num(fit(v * one))} {m.group(3).strip()}",
+            [f"1 {m.group(2).strip()} = {_num(one if abs(one) < 1e-3 else round(one, 6))} {m.group(3).strip()}"])
 
 
 # ── 4) BMI (เกณฑ์คนเอเชีย) ──────────────────────────────────
@@ -198,7 +220,7 @@ def bmi(text: str):
     hm = hv / 100 if hv > 3 else hv
     if not (1.0 <= hm <= 2.4 and 20 <= wv <= 300):
         return None
-    b = wv / hm ** 2
+    b = round(wv / hm ** 2 + 1e-9, 1)            # ตัดเกณฑ์จากเลขที่แสดง — เดิม 22.99 แสดงเป็น 23.0 แต่บอกว่าปกติ
     if b < 18.5:
         lv = "น้อยกว่าเกณฑ์"
     elif b < 23:
@@ -230,17 +252,39 @@ def _plain_amounts(t: str) -> str:
 
 def interest(text: str):
     t = _plain_amounts(str(text or "").replace(",", ""))
-    if not re.search(r"ดอกเบี้ย|interest", t, _I):
+    if not re.search(r"ดอกเบี้ย|ดอก\s*\d|interest", t, _I):
         return None
     r = re.search(r"(\d+(?:\.\d+)?)\s*(?:%|เปอร์เซ็นต์)", t)
-    p = re.search(r"(?:เงินต้น|ฝาก|กู้|ยืม|principal|loan|deposit)\D{0,6}(\d+(?:\.\d+)?)", t, _I)
+    p = (re.search(r"(?:เงินต้น|ฝาก|กู้|ยืม|principal|loan|deposit)\D{0,14}?(\d+(?:\.\d+)?)(?![\d.]*\s*(?:%|เปอร์))", t, _I)
+         or re.search(r"(?:มี(?:เงิน)?)\s?(\d+(?:\.\d+)?)(?![\d.]*\s*(?:%|เปอร์))(?=\D{0,6}ฝาก)", t))
+    if has_range(t) or len(set(re.findall(r"\d+(?:\.\d+)?(?=\s*%)", t))) > 1:
+        return None                                     # มีสองอัตรา หรือบอกเป็นช่วง ไม่รู้ว่าเลขไหน
+    if len({m for m in re.findall(r"(\d+(?:\.\d+)?)\s*(?:เดือน|ปี|อาทิต|สัปดาห์|วัน)", t)}) > 1:
+        return None                                     # "กู้ 3 เดือน จ่ายดอกแล้ว 1 เดือน"
     n = re.search(r"(\d+(?:\.\d+)?)\s*(ปี|เดือน|years?|months?)", t, _I)
     if not (r and p and n):
         return None
+    per = rate_period(t[r.end():])
+    if per != "ปี":                              # "5% ต่อเดือน 3 เดือน" เคยถูกนับเป็น 5% ต่อปี: บอกดอก 125 ทั้งที่จริง 1,500
+        months = float(n.group(1)) * (1 if n.group(2).casefold().startswith(("เดือน", "month")) else 12)
+        k = {"วัน": 30, "สัปดาห์": 52 / 12, "เดือน": 1}[per] * months
+        P, q = float(p.group(1)), float(r.group(1)) / 100
+        simple, comp = P * q * k, P * (1 + q) ** k - P
+        out = [f"แบบธรรมดา: {_num(P)} × {r.group(1)}% × {_num(round(k, 4))} {per}",
+               f"แบบทบต้น: {_num(P)} × (1 + {q:g})^{_num(round(k, 4))} − {_num(P)}",
+               f"รวมเงินต้นแล้ว: ธรรมดา {_num(round(P + simple, 2))} · ทบต้น {_num(round(P + comp, 2))}",
+               f"เทียบเป็นดอกเบี้ยราว {q * PER_YEAR[per] * 100:,.4g}% ต่อปี"]
+        if q * PER_YEAR[per] > 0.15 and re.search(r"กู้|ยืม|loan|borrow", t, _I):
+            out.append("กฎหมายให้คนทั่วไปคิดดอกเบี้ยเงินกู้ได้ไม่เกิน 15% ต่อปี ปรึกษาศูนย์ดำรงธรรม 1567 ได้ฟรี")
+        return f"ดอกเบี้ยแบบธรรมดา {_num(round(simple, 2))} บาท · ทบต้นทุก{per} {_num(round(comp, 2))} บาท", out
     rate, P, N = float(r.group(1)) / 100, float(p.group(1)), float(n.group(1))
     years = N / 12 if n.group(2).casefold().startswith(("เดือน", "month")) else N
     simple = P * rate * years
     comp = P * (1 + rate) ** years - P
+    if re.search(r"ทบ(?:ต้น)?(?:ทุก|ราย)เดือน|compounded monthly", t, _I):
+        c12 = P * (1 + rate / 12) ** (12 * years) - P
+        return (f"ดอกเบี้ยทบต้นทุกเดือน {_num(round(c12, 2))} บาท · รวมเงินต้น {_num(round(P + c12, 2))} บาท",
+                [f"{_num(P)} × (1 + {r.group(1)}% ÷ 12)^{_num(round(12 * years, 4))} − {_num(P)}"])
     return (f"ดอกเบี้ยแบบธรรมดา {_num(round(simple, 2))} บาท · ทบต้นรายปี {_num(round(comp, 2))} บาท",
             [f"แบบธรรมดา: {_num(P)} × {r.group(1)}% × {_num(round(years, 4))} ปี",
              f"แบบทบต้น: {_num(P)} × (1 + {rate:g})^{_num(round(years, 4))} − {_num(P)}",
@@ -252,7 +296,7 @@ _THAI_MULT = {"ล้าน": 1_000_000, "แสน": 100_000, "หมื่น"
 
 
 def _money(t: str, rx: str):
-    m = re.search(r"(?:" + rx + r")\D{0,12}?(\d+(?:\.\d+)?)\s*(ล้าน|แสน|หมื่น|พัน)?", t, _I)
+    m = re.search(r"(?:" + rx + r")\D{0,12}?(\d+(?:\.\d+)?)(?![\d.])(?!\s*(?:%|เปอร์))\s*(ล้าน|แสน|หมื่น|พัน)?", t, _I)
     if not m:
         return None
     return float(m.group(1)) * _THAI_MULT.get(m.group(2) or "", 1)
@@ -266,12 +310,33 @@ def loan(text: str):
     t = str(text or "").replace(",", "")
     if not re.search(r"กู้|ผ่อน|หนี้|งวด|เช่าซื้อ|สินเชื่อ|loan|install?ment|mortgage", t, _I):
         return None
+    if has_range(t) or re.search(r"กู้(?:ได้|ให้)?\s*\d+(?:\.\d+)?\s*%|(?:จ่าย|ผ่อน|คืน)(?:ดอก)?(?:ไป)?แล้ว", t):
+        return None                                 # กู้ได้ 90% ของราคา หรือจ่ายไปบางส่วนแล้ว ยอดไม่ใช่เลขที่เห็น
+    if re.search(r"ไม่ทบ|นอกระบบ|จ่ายแต่ดอก|รายวัน", t) and not re.search(r"ผ่อน|งวด|ลดต้น", t):
+        return None                                 # กู้แบบเก็บแต่ดอก ไม่ใช่ผ่อนลดต้นลดดอก — ให้ interest() คิด
     pay = _money(t, r"(?:ผ่อน|จ่าย|ส่ง)(?:เดือนละ|งวดละ)|(?:เดือนละ|งวดละ)|pay(?:ing)?\s*(?:per month|monthly)?")
     P = _money(t, r"(?:กู้|ยืม|เงินต้น|ยอดหนี้|ยอดกู้|ยอดจัด|หนี้|ราคา|loan|borrow(?:ed)?|principal)")
     rm = re.search(r"(\d+(?:\.\d+)?)\s*(?:%|เปอร์เซ็นต์)\s*(ต่อเดือน|/\s*เดือน|a month|per month|monthly)?", t, _I)
     term = re.search(r"(\d+)\s*(งวด|เดือน|ปี|months?|years?)(?!\s*ละ)", re.sub(r"(?:เดือนละ|งวดละ)\s*\d+(?:\.\d+)?", "", t), _I)
+    if len({(a, b[:2]) for a, b in re.findall(r"(\d+)\s*(งวด|เดือน|ปี)(?!\s*(?:แรก|ละ|แล้ว))", re.sub(r"(?:เดือนละ|งวดละ)\s*\d+(?:\.\d+)?", "", t))}) > 1:
+        return None                                 # บอกระยะเวลามาสองค่า ไม่รู้ว่าเลขไหนเป็นของเขา
     if P is None or rm is None or (term is None and pay is None) or P <= 0:
         return None
+    # เงินดาวน์ไม่ได้กู้ — "ราคา 800,000 ดาวน์ 200,000" เคยคิดดอกจาก 800,000 เต็ม
+    down_pct = re.search(r"(?:ดาวน์|down(?: payment)?)\D{0,8}?(\d+(?:\.\d+)?)\s*(?:%|เปอร์เซ็นต์)", t, _I)
+    down = P * float(down_pct.group(1)) / 100 if down_pct else _money(t, r"ดาวน์|down(?: payment)?")
+    if down_pct:                                    # "ดาวน์ 20% ดอก 3%" — เปอร์เซ็นต์แรกเป็นเงินดาวน์ ไม่ใช่ดอกเบี้ย
+        rm = re.search(r"(\d+(?:\.\d+)?)\s*(?:%|เปอร์เซ็นต์)\s*(ต่อเดือน|/\s*เดือน|a month|per month|monthly)?", t[:down_pct.start()] + " " * (down_pct.end() - down_pct.start()) + t[down_pct.end():], _I)
+        if rm is None:
+            return None
+    if down and re.search(r"ยอดจัด|ยอดกู้|กู้\s*\d", t):
+        down = 0                                    # บอกยอดกู้มาเองแล้ว หักดาวน์อีกจะซ้ำ
+    if down:
+        if down >= P:
+            return None
+        P -= down
+    if rate_period(t[rm.start() + len(rm.group(1)):].lstrip(" %").removeprefix("เปอร์เซ็นต์")) in ("วัน", "สัปดาห์"):
+        return None                                 # ดอกรายวันหรือรายสัปดาห์ สูตรผ่อนรายเดือนใช้ไม่ได้
     rate_m = float(rm.group(1)) / 100 if rm.group(2) else float(rm.group(1)) / 100 / 12
     n = None
     if term:
@@ -281,6 +346,8 @@ def loan(text: str):
     flat = bool(re.search(r"คงที่|flat|ผ่อนรถ|เช่าซื้อ|ไฟแนนซ์รถ|มอเตอร์ไซค์|มอไซค์|รถยนต์", t, _I))
     rate_lbl = f"{rm.group(1)}% {'ต่อเดือน' if rm.group(2) else 'ต่อปี'}"
     r = _loan_core(P, rate_m, n, pay, flat, rate_lbl, rm)
+    if r and down:
+        r[1].insert(0, f"ยอดที่กู้จริง = {_num(round(P + down, 2))} − ดาวน์ {_num(round(down, 2))} = {_num(round(P, 2))}")
     if r and rate_m * 12 > 0.25:
         r[1].append(f"ดอกเบี้ยราว {rate_m * 1200:.0f}% ต่อปี สูงกว่าเพดานสินเชื่อส่วนบุคคลในระบบ (25% ต่อปี) — "
                     "ถ้าเป็นเงินกู้นอกระบบ กฎหมายให้คิดได้ไม่เกิน 15% ต่อปี ปรึกษาศูนย์ดำรงธรรม 1567 ได้ฟรี")
@@ -291,6 +358,9 @@ def _loan_core(P, rate_m, n, pay, flat, rate_lbl, rm):
     if flat and n:
         total_int = P * rate_m * n
         a = (P + total_int) / n
+        if rate_m == 0:                              # ผ่อน 0% — เดิมหารด้วยศูนย์แล้วเงียบไป
+            return (f"ผ่อน 0%: งวดละ {_baht(a)} × {n} งวด · ไม่มีดอกเบี้ย",
+                    [f"ค่างวด = {_num(P)} ÷ {n}", "ดูค่าธรรมเนียมหรือประกันที่พ่วงมา และเงื่อนไขถ้าจ่ายช้า ดอกเบี้ยอาจกลับมาคิดเต็ม"])
         # ดอกเบี้ยแท้จริงแบบลดต้นลดดอกที่ให้ค่างวดเท่ากัน (หาแบบแบ่งครึ่งช่วง)
         lo, hi = 0.0, 1.0
         for _ in range(100):
@@ -303,7 +373,8 @@ def _loan_core(P, rate_m, n, pay, flat, rate_lbl, rm):
         return (f"ดอกเบี้ยคงที่: ผ่อนงวดละ {_baht(a)} × {n} งวด · ดอกเบี้ยรวม {_baht(total_int)}",
                 [f"ดอกเบี้ยรวม = {_num(P)} × {rate_lbl} × {_num(round(n / 12, 4))} ปี (คิดจากเงินต้นเต็มก้อนตลอดสัญญา)",
                  f"ค่างวด = ({_num(P)} + {_num(round(total_int, 2))}) ÷ {n}",
-                 f"เทียบเป็นแบบลดต้นลดดอกแล้ว ดอกเบี้ยจริงประมาณ {eff:.1f}% ต่อปี — สูงกว่าตัวเลขในสัญญาเกือบเท่าตัว",
+                 f"เทียบเป็นแบบลดต้นลดดอกแล้ว ดอกเบี้ยจริงประมาณ {eff:.1f}% ต่อปี — ราว {eff / (rate_m * 1200):.1f} เท่าของตัวเลขในสัญญา",
+                 "ค่างวดเช่าซื้อรถจริงมักบวก VAT 7% อีก ตัวเลขนี้ยังไม่รวม",
                  "ปิดก่อนกำหนด: ตามกฎหมายเช่าซื้อรถ ต้องได้ส่วนลดดอกเบี้ยที่ยังไม่ถึงกำหนด — ถามไฟแนนซ์ให้คำนวณเป็นลายลักษณ์อักษร"])
     if n and pay is None:
         a = P / n if rate_m == 0 else P * rate_m / (1 - (1 + rate_m) ** -n)
@@ -343,7 +414,11 @@ def solve(text: str):
     # โจทย์จริงสั้น · เลขยาวเกิน 30 หลักหรือข้อความยาวมาก = ไม่ใช่โจทย์ (และกัน regex ทำงานแบบกำลังสอง)
     if len(t) > 400 or re.search(r"\d{31}", t):
         return None
+    ranged = re.search(r"(?<![\d.,])\d{1,3}(?:\.\d+)?\s*[-–]\s*\d+(?:\.\d+)?\s*(?:หมื่น|พัน|แสน|ล้าน)", t)
+    text = ready(t)                                  # "2 ล้าน 5 แสน" "ดอกเดือนละ 5%" → ตัวเลขเดียวกันทุกสูตร (core/amounts.py)
     for f in _ORDER:
+        if ranged and f is arithmetic:
+            continue                                 # "2-3 หมื่น" คือช่วง ไม่ใช่โจทย์ลบ
         try:
             r = f(text)
         except Exception:

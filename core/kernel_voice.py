@@ -36,6 +36,8 @@ from core.thai_signals import (INDIRECT_SELF, INDIRECT_ADMIN, INDIRECT_HARM, SAF
                                CHILD_HOUSEHOLD, SLEEPLESS, NOT_BREATHING as _NOT_BREATHING, CARBON_MONOXIDE, URGENT_BODY, TRAFFICKING)
 from core.lang_signals import SELF_HARM_INTL, compose_intl, compose_urgent_intl, detect_lang, script_lang, urgent_intl, world_urgent
 from core import intent as _intent  # noqa: E402  เจตนาของข้อความที่ไม่เข้าหัวข้อ (core/intent.py)
+from core.amounts import digits as _digits
+from ENGINE.resource_estimator import DAILY_FIXED_COST, DAILY_FOOD_COST
 from core.engine_bridge import analyze as bridge_analyze, rank_options, _after as _amount_after, budget_en, debt_en
 from core import pregnancy_guide as _PG  # คู่มือคุณแม่ตั้งครรภ์ · สัญญาณอันตราย · อยู่คนเดียว
 from core.titan_core import EXIT_BLOCKED as _TITAN_EXIT, POWER_OVER as _TITAN_POWER  # TITAN S3 exit · S5 conservation
@@ -1589,6 +1591,9 @@ def _money(text: str):
             continue                         # ตัวเลขเฉยๆ (อายุ, เดือน) ไม่ใช่เงิน
         try:
             v = float(num.replace(",", "")) * _UNITS.get(unit, 1)
+            if unit:                         # "2 ล้าน 5 แสน" อ่านทั้งสาย ไม่ใช่แค่ 2 ล้าน
+                whole = re.match(r"\d[\d,]*(?:\.\d+)?", _digits(text[m.start():m.start() + 60]))
+                v = max(v, float(whole.group(0).replace(",", ""))) if whole else v
         except ValueError:
             continue
         if 0 < v < 1e12:
@@ -4296,7 +4301,7 @@ def _compose(text: str, route: str = "general", voice_mode: str = "lyla",
     cash = _cash_on_hand(text)
     if cash and not a["offer_flags"] and not _SPENT.search(t) and "runway" not in bridge["data"] and "debt" not in bridge["data"] and "business" not in bridge["data"] and "business" not in a["topics"]:
         monthly = _monthly_expense(text)
-        per_day = round(monthly / 30) if monthly else 150
+        per_day = round(monthly / 30) if monthly else round(DAILY_FOOD_COST + DAILY_FIXED_COST)      # เลขเดียวกับ _runway — เดิมที่นี่ใช้ 150 อีกที่ใช้ 170
         money_line = (f"\n\nเวลาที่มีจริง = เงิน ÷ รายจ่ายจำเป็นต่อวัน → {cash:,.0f} ÷ {per_day:,} ≈ {cash / per_day:,.0f} วัน"
                       + (f" (≈ {cash / monthly:,.1f} เดือน จากรายจ่ายที่คุณบอก)" if monthly
                          else f" (ตัวอย่างที่วันละ {per_day} บาท — ใส่ตัวเลขจริงของคุณแทนได้)"))

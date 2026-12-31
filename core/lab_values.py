@@ -92,6 +92,8 @@ _SKIP_BEFORE = {
 _UNIT = re.compile(r"(?:\s*(?:HH|LL|[HL])\b|\s*\*+)?\s*(mg\s*/\s*mmol|[µμu]mol\s*/\s*l|mmol\s*/\s*l|mmol\s*/\s*mol|pmol\s*/\s*l|[mµμu]?iu\s*/\s*m?l|ng\s*/\s*dl|pg\s*/\s*ml|mmol|meq\s*/\s*l|meq|mmhg|mg\s*/\s*g|mg\s*/\s*dl|mg\s*/\s*l|g\s*/\s*dl|g\s*/\s*l|mg\s*%|[µμu]kat\s*/\s*l|ng\s*/\s*ml|mmol\s*/\s*mol|i?u\s*/\s*l|%|mg\b(?!\s*/)|มก\.?(?!\s*/|ต่อ))", re.I)
 # แปลงหน่วยให้เทียบเกณฑ์เดียวกัน: (ค่า, หน่วยที่เจอ) → ค่าในหน่วยมาตรฐาน หรือ None = ไม่อ่าน
 _CONVERT = {
+    # µmol/L ÷ 88.4 = mg/dL (มวลโมเลกุล 113.12) — เดิมไม่แปลง: "Cr 100 umol/L" ซึ่งปกติ ถูกบอกว่าสูง และไม่คิด eGFR ให้
+    "cr": lambda v, u: v / 88.4 if (u and u[0] in "µμu") or (not u and v > 25) else v,
     "bun": lambda v, u: v * 2.801 if u.startswith("mmol") else v,
     "urea": lambda v, u: v * 2.801 if u.startswith("mmol") else v / 2.14,   # ยูเรียเฉยๆ ≈ 2.14 เท่าของ BUN
     "phos": lambda v, u: v * 3.097 if u.startswith("mmol") else v,
@@ -397,11 +399,11 @@ def read(text: str):
                 sus.append(_suspect(k, v, round(guess, 2), unit))
                 used.append((m.start(), m.end()))
                 break                          # "Cr 145 mg/dL" ไม่มีในร่างกาย — อาจจุดหาย ไม่เอาไปคิดต่อ
-            if k in _CONVERT:
+            if k in _CONVERT and not (k == "cr" and not unit and m.group(0).startswith("ค่าไต")):
                 v = _CONVERT[k](v, unit)
                 if v is None:
                     continue
-                v = round(v, 2 if k in ("ica", "ft4", "ft3", "tsh") else 1)
+                v = round(v, 2 if k in ("cr", "ica", "ft4", "ft3", "tsh") else 1)
             if k in ("glucose", "glucose_pp") and v < 30:   # ไม่มีหน่วยบอก ไม่ใช่ค่าเลือด mg/dL — ไม่เดา
                 continue
             kk = "bun" if k == "urea" else k
@@ -472,6 +474,8 @@ def _trend(t: str, out: list) -> None:
                 new, old = float(m.group(1)), float(m.group(2))
         if old is None or old <= 0 or old == new:
             continue
+        if k == "cr" and new > 25:                  # µmol/L ทั้งคู่ → mg/dL (เกณฑ์ขึ้น 0.3 เป็นหน่วย mg/dL)
+            old, new = round(old / 88.4, 2) if old > 25 else old, round(new / 88.4, 2)
         g = _grade(k, new)
         if not g:
             continue
@@ -821,8 +825,8 @@ def _more(t: str, out: list, refs: dict) -> None:
     gk = "glucose" if _val(out, "glucose") is not None else "glucose_pp"
     na, hco3 = _val(out, "na"), _val(out, "hco3")
     if glu is not None and na is not None and R.is_hhs(glu, na):
-        _note(out, gk, f"น้ำตาลเกิน 600 และความเข้มข้นเลือด ≈ {R.effective_osm(na, glu):.0f} (เกิน 320) — เข้าได้กับภาวะน้ำตาลสูงขาดน้ำรุนแรง (HHS) ไปห้องฉุกเฉินทันที โทร {EMS_TH}",
-              f"sugar over 600 with effective osmolality ≈ {R.effective_osm(na, glu):.0f} (over 320) — fits HHS; go to the ER now, call {EMS_TH}", "urgent")
+        _note(out, gk, f"น้ำตาล 600 ขึ้นไป และความเข้มข้นเลือด ≈ {R.effective_osm(na, glu):.0f} (เกิน 300) — เข้าได้กับภาวะน้ำตาลสูงขาดน้ำรุนแรง (HHS) ไปห้องฉุกเฉินทันที โทร {EMS_TH}",
+              f"sugar 600 or more with effective osmolality ≈ {R.effective_osm(na, glu):.0f} (over 300) — fits HHS; go to the ER now, call {EMS_TH}", "urgent")
     if hco3 is not None and hco3 < R.c("DKA_HCO3_BELOW") and (glu is None or glu < 200) and _SGLT2.search(t):
         _note(out, "hco3", "กินยากลุ่ม SGLT2 (เช่น Jardiance, Forxiga) แล้วไบคาร์บอเนตต่ำ — เกิดเลือดเป็นกรดจากคีโตนได้แม้น้ำตาลไม่สูง ถ้าคลื่นไส้ อาเจียน หอบ ไปห้องฉุกเฉิน และอย่าหยุดอินซูลินเอง",
               "on an SGLT2 drug with low bicarbonate — ketoacidosis can happen even with normal sugar; with nausea, vomiting or fast breathing go to the ER, and don't stop insulin yourself", "urgent")
@@ -927,6 +931,17 @@ _U_NA = re.compile(r"(?:(?:urine|ปัสสาวะ)\s*(?:sodium|na\+?|โซ
 _DIURETIC = re.compile(r"furosemide|lasix|ยาขับปัสสาวะ|hydrochlorothiazide|\bhctz\b|diuretic", re.I)
 
 
+def _urine_cr(t: str, m):
+    """ครีเอตินินในปัสสาวะ → mg/dL · แล็บที่ใช้หน่วย SI รายงานเป็น mmol/L (1 mmol/L = 11.312 mg/dL จากมวลโมเลกุล 113.12)
+    เดิมอ่าน "8 mmol/L" เป็น 8 mg/dL ทำให้ไข่ขาวในปัสสาวะดูสูงกว่าจริงราว 11 เท่า"""
+    v = float(m.group(1))
+    u = re.match(r"\s*([mµμu]mol\s*/\s*l|g\s*/\s*l|mg\s*/\s*l)\b", t[m.end():], re.I)
+    if not u:
+        return v
+    k = re.sub(r"\s", "", u.group(1)).lower()
+    return v * {"mmol/l": 11.312, "g/l": 100, "mg/l": 0.1}.get(k, 0.011312)
+
+
 def _fena(t: str, out: list) -> None:
     """FENa = (โซเดียมปัสสาวะ × ครีเอตินินเลือด) ÷ (โซเดียมเลือด × ครีเอตินินปัสสาวะ) × 100 — Espinel 1976"""
     if any(x[0] == "fena" for x in out):
@@ -936,7 +951,7 @@ def _fena(t: str, out: list) -> None:
     cr = next((x[1] for x in out if x[0] == "cr"), None)
     if not (un and uc and na and cr) or float(uc.group(1)) <= 0:
         return
-    v = round(float(un.group(1)) * cr / (na * float(uc.group(1))) * 100, 2)
+    v = round(float(un.group(1)) * cr / (na * _urine_cr(t, uc)) * 100, 2)
     g = _grade("fena", v)
     th, en = g[1] + " (คำนวณจากโซเดียมและครีเอตินินในเลือดกับปัสสาวะ)", g[2] + " (calculated from blood and urine sodium and creatinine)"
     if _DIURETIC.search(t):
@@ -952,7 +967,7 @@ def _derived(t: str, out: list) -> None:
         if a and c and float(c.group(1)) > 0:
             ua = _UNIT.match(t, a.end())
             mult = 1000 if ua and re.sub(r"\s", "", ua.group(1)).lower() == "mg/dl" else 100   # mg/L ×100 · mg/dL ×1000
-            v = round(float(a.group(1)) * mult / float(c.group(1)), 1)
+            v = round(float(a.group(1)) * mult / _urine_cr(t, c), 1)
             g = _grade("uacr", v)
             out.append(("uacr", v, g[0], g[1] + " (คำนวณจากไมโครอัลบูมินและครีเอตินินในปัสสาวะ)",
                         g[2] + " (calculated from urine microalbumin and creatinine)"))

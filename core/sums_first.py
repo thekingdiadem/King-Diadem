@@ -37,7 +37,8 @@ _APP = r"แอ[พป]|เดลิเวอรี่|เดลิเวอร�
 
 def _plain(text: str) -> str:
     """เลขไทย ลูกน้ำ และคำบอกจำนวน → ตัวเลขล้วน · "1.6 ล้าน" → 1600000 · "วันละพัน" → วันละ 1000"""
-    t = str(text or "").translate(str.maketrans("๐๑๒๓๔๕๖๗๘๙", "0123456789"))
+    from core.amounts import digits as _digits
+    t = _digits(text)                                  # สายยาวแบบ "แสนสองหมื่นห้า" อ่านที่เดียวกันทั้งระบบ
     t = re.sub(r"(?<=\d),(?=\d{3}(?!\d))", "", t)
     num = lambda v: f"{v:.2f}".rstrip("0").rstrip(".")
 

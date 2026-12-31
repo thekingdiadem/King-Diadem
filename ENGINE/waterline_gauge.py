@@ -76,7 +76,8 @@ def _burn_per_day(text: str):
 
 
 def gauge(text: str) -> dict:
-    t = str(text or "")
+    from core.amounts import digits
+    t = digits(text)                                # "1 แสน 5 หมื่น" เคยถูกอ่านเป็น 1 แสน
     floor, current, spend = _find(_FLOOR, t), _find(_CURRENT, t), _find(_SPEND, t)
     # คำตอบที่มีป้ายกำกับ ("cash on hand: …" · "floor: …") มาจากคำถามข้อนั้นตรงๆ — เชื่อป้ายก่อน
     # เดิม "ต้องเหลืออย่างน้อย 2 แสน" ถูกอ่านเป็นเงินที่มีด้วย แล้วบรรทัด "มีเงินสด 6 แสน" ที่ตอบทีหลังไม่ถูกใช้เลย
