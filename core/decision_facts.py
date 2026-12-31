@@ -26,7 +26,8 @@ _U = {"ร้อย": 100, "พัน": 1_000, "หมื่น": 10_000, "แ�
 _DIG = "|".join(_D)
 _WORD = re.compile(rf"(?:(?P<a>{_DIG})|(?P<n>\d+(?:\.\d+)?))?\s?(?P<u>ร้อย|พัน|หมื่น|แสน|ล้าน)(?:(?P<b>{_DIG})(?P<v>ร้อย|พัน|หมื่น|แสน)?)?(?!ธุ์)")
 _K = re.compile(r"(?<![\w.])\$?(\d+(?:\.\d+)?)\s?(k|m)\b", _I)
-_N = r"[$฿£€]?\s?(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)"
+# (?![,.]?\d): ห้ามหยิบเลขครึ่งตัว — "วันละ 50 แก้ว" เคยถูกอ่านเป็น "วันละ 5"
+_N = r"[$฿£€]?\s?(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)(?![,.]?\d)"
 
 
 def _plain(t: str) -> str:
@@ -52,7 +53,7 @@ def _c(n: float) -> str:
     return f"{n:,.0f}"
 
 
-_HAVE = re.compile(r"(?:เงินเก็บ|มีเก็บ|เก็บ(?:เงิน)?(?:ได้|ไว้)|มีเงิน|มีอยู่)[^\d\n]{0,12}" + _N + r"|\b(?:i have|savings? (?:of|is|are)?|saved(?: up)?|got)\s+" + _N + r"(?!\s*(?:kids?|child|years?|months?|days?|weeks?|cats?|dogs?|%|hours?))", _I)
+_HAVE = re.compile(r"(?:เหลือ(?:เงิน|ตัง(?:ค์)?)|เงินเก็บ|มีเก็บ|เก็บ(?:เงิน)?(?:ได้|ไว้)|มีเงิน|มีอยู่)[^\d\n]{0,12}" + _N + r"|\b(?:i have|savings? (?:of|is|are)?|saved(?: up)?|got)\s+" + _N + r"(?!\s*(?:kids?|child|years?|months?|days?|weeks?|cats?|dogs?|%|hours?))", _I)
 _PUT = re.compile(r"(?:ลงทุน|ลง(?:คนละ|เงิน)?|จ่าย|ราคา|ดาวน์|ซื้อ[^\d\n]{0,14}|ใส่ซอง|ค่า[^\d\n]{1,12})\s?" + _N + r"(?!\s*(?:เดือน|ปี|วัน|คน|ตัว|ชิ้น|ครั้ง|%))|\b(?:invest|put in|costs?|price is|pay|spend)\s+" + _N + r"(?!\s*(?:%|years?|months?|weeks?|days?|people))", _I)
 _MONTH = re.compile(r"(?:เดือนละ|ต่อเดือน|รายเดือน)[^\d\n]{0,8}" + _N + r"|" + _N + r"\s?(?:บาท)?\s?(?:ต่อ|/)\s?เดือน|" + _N + r"\s?(?:dollars|baht|bucks|euros|pounds)?\s?(?:a|per|every|each|/)\s?(?:month|mo)\b", _I)
 _DAY = re.compile(r"วันละ\s?" + _N + r"(?!\s*(?:ชั่วโมง|ชม|นาที|ครั้ง|แก้ว|มวน|เม็ด|มื้อ|ตัว|หน้า|กิโล|กม|ลิตร|คน|รอบ|ชิ้น|ก้าว))|" + _N + r"\s?(?:dollars|baht|bucks)?\s?(?:a|per)\s?day\b", _I)
@@ -111,7 +112,21 @@ def said(text: str, subject: str = "", money_done: bool = False) -> list[str]:
     return out[:2]
 
 
+def _many_amounts(t: str) -> bool:
+    """มียอดเงินตั้งแต่ 5 ยอดขึ้นไป: หยิบมาคิดคู่เดียวให้ตัวเลขที่ไม่ใช่ภาพจริง
+    (ห้อง 6,000 มัดจำ 2 เดือน ค่าขนของ 2,500 มี 15,000 → เคยบอก AI ว่า "ใช้ 2,500 เหลือ 12,500" ทั้งที่ต้องใช้ 20,500)"""
+    return len({_f(x) for x in _BIG.findall(t)}) >= 5
+
+
+_LIST_NO = re.compile(r"(?:^|(?<=[\s(]))\d\s?[).](?=\s?\D)")         # "ขอ 1) ข้อความทวง" เลขข้อ ไม่ใช่เงิน 1 บาท
+_NOT_PAY_VS_PAY = re.compile(r"ค้าง|หนี้|ยืม|ทุน|กำไร|มัดจำ|เงินเก็บ|มีเงิน|เหลือ(?:เงิน|ตัง)|ออม")      # สองยอดนี้คนละเรื่อง ไม่ใช่เงินเดือนหรือค่าเช่าสองที่
+_DAYS_SAID = re.compile(r"(?:เดือนละ|ทำงาน|ทำ)\s?(\d{1,2})\s?วัน|(\d{1,2})\s?วัน(?:ต่อ|/)\s?เดือน|\b(\d{1,2}) days (?:a|per) month\b", _I)
+
+
 def _money_facts(t: str, th: bool) -> list[str]:
+    t = _LIST_NO.sub(" ", t)
+    if _many_amounts(t):
+        return []
     have, put = _HAVE.search(t), _PUT.search(t)
     if have and put:
         h, p = _g(have), _g(put)
@@ -137,7 +152,7 @@ def _money_facts(t: str, th: bool) -> list[str]:
     big = [_f(x) for x in _BIG.findall(t)]
     if len(big) == 2 and big[0] != big[1] and not th and _JOB.search(t) and max(big) <= 2 * min(big) and re.search(r"\b(?:or|vs)\b", t):
         return [f"The pay differs by {_c(abs(big[0] - big[1]))}"]
-    if len(big) == 2 and big[0] != big[1] and max(big) <= 4 * min(big) and (_JOB.search(t) or _RENT.search(t)) and not _MONTH.search(t.replace("เงินเดือน", "")) and max(big) < 400_000:
+    if len(big) == 2 and big[0] != big[1] and max(big) <= 4 * min(big) and not _NOT_PAY_VS_PAY.search(t) and (_JOB.search(t) or _RENT.search(t)) and not _MONTH.search(t.replace("เงินเดือน", "")) and max(big) < 400_000:
         d = abs(big[0] - big[1])
         return [f"ต่างกันเดือนละ {_c(d)} หรือปีละ {_c(d * 12)}"] if th else []      # ภาษาอังกฤษมักบอกเงินเดือนเป็นรายปี จึงไม่เดา
     if _LOTTO.search(t) and _DRAW.search(t):
@@ -147,11 +162,15 @@ def _money_facts(t: str, th: bool) -> list[str]:
     if m and _g(m) >= 1000:
         return [f"เทอมละ {_c(_g(m))} คือปีละ {_c(_g(m) * 2)} ถ้ามีสองเทอม"]
     m = _MONTH.search(t.replace("เงินเดือน", "เงินด"))
-    if m and _g(m) >= 50:
+    if m and _g(m) >= 50 and len(_MONTH.findall(t.replace("เงินเดือน", "เงินด"))) == 1:   # มีสองยอดต่อเดือน: คูณให้ด้านเดียวคือเทียบเอียง
         return [f"เดือนละ {_c(_g(m))} คือปีละ {_c(_g(m) * 12)}" if th else f"{_c(_g(m))} a month is {_c(_g(m) * 12)} a year"]
     m = _DAY.search(t)
     if m and _g(m) >= 5:
         n = _g(m)
+        said_days = _DAYS_SAID.search(t)
+        if said_days and 1 <= _g(said_days) <= 31:          # เขาบอกจำนวนวันเองแล้ว ห้ามแทนด้วย 22
+            d = _g(said_days)
+            return [f"วันละ {_c(n)} ทำ {_c(d)} วัน คือเดือนละ {_c(n * d)}" if th else f"{_c(n)} a day over {_c(d)} days is {_c(n * d)} a month"]
         if _JOB.search(t) or "กะ" in t:
             return [f"วันละ {_c(n)} ถ้าทำ 22 วัน คือเดือนละ {_c(n * 22)}" if th else f"{_c(n)} a day over 22 working days is {_c(n * 22)} a month"]
         return [f"วันละ {_c(n)} คือเดือนละราว {_c(n * 30)}" if th else f"{_c(n)} a day is about {_c(n * 30)} a month"]

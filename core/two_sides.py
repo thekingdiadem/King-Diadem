@@ -23,6 +23,7 @@ from __future__ import annotations
 import re
 
 from core import decision_facts as df, decision_shape as ds
+from core.answer_shape import limit
 from core.hotlines import EMS_TH, MENTAL_TH
 from core.two_sides_cards import CARDS, SHAPES
 
@@ -524,6 +525,8 @@ def guard(text: str, answer: str, a: dict | None = None, urgent=()) -> tuple[str
         return out, "missing"
     card, sure = _for_patch(text, cheer or gag)
     if not card:
+        return out, "missing"
+    if limit(text) and sure != "always":      # เขาสั่ง "ประโยคเดียว": เติมอีกสี่บรรทัดคือไม่ฟังเขา (พนัน/ผิดกฎหมายยังเติม)
         return out, "missing"
     if not sure:                      # คำถามมีเรื่องอื่นปน หรือไม่มีข้อมูลเฉพาะเรื่อง: ไม่ชี้ขาดแทน AI
         gaps = [p for p in gaps if p != "verdict"]
