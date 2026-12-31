@@ -107,7 +107,7 @@ def _selling(t: str) -> list:
         return []
     cost, how = got
     margin = price - cost
-    L = [f"ต่อ{unit}: ขาย {_b(price)} − ต้นทุน {how}{_b(cost)} = เหลือ {_b(margin)} บาท"]
+    L = [f"ต่อ{unit}: ขาย {_b(price)} − ต้นทุน {how}{_b(cost)} = เหลือ {_b(margin)} บาท" + (f" (กำไร {_b(margin / cost * 100)}% ของต้นทุน)" if re.search(r"กำไร\s?\d+(?:\.\d+)?\s?%", t) else "")]
 
     # ลดราคา/โปร
     promo = _one(rf"(?:ลดราคา|โปรลด|ลด){_G}{{0,8}}?{_N}\s?(?:%|เปอร์เซ็น)", t)
@@ -213,6 +213,8 @@ def _cash_or_pay(t: str) -> list:
             return []                                  # พูดถึงดาวน์แต่ไม่รู้ยอด
     if not (100 <= pay and 2 <= n <= 600):
         return []
+    if not cash and re.search(r"ค้าง|ไม่ไหว|ทวง|ยึด", t):
+        return []                                      # เรื่องค้างงวด ไม่ใช่เทียบสดกับผ่อน
     total = down + pay * n
     L = [f"ผ่อนรวม: " + (f"ดาวน์ {_b(down)} + " if down else "") + f"{_b(pay)} × {_b(n)} งวด ({_b(pay * n)}) = {_b(total)} บาท"]
     if cash and cash > down:
@@ -472,38 +474,38 @@ def _land(t: str) -> list:
 
 
 _ALL = (_selling, _cash_or_pay, _jobs, _raise_tax, _till_payday, _moving, _two_jobs, _living, _payback, _land)
-# ยอดของกลุ่มนี้ผิดทันทีถ้ามีเลขที่ยังไม่ได้นับ ("ค่าถ่านอีก50" "ต้องคืนเพื่อน 800") → เหลือเลขแม้ตัวเดียว = เงียบ
-_ALL_COUNTED = {_selling, _till_payday, _payback}
-_NOT_MONEY = re.compile(r"\s?(?:%|เปอร์|วัน|เดือน|ปี|ขวบ|คน|ชม|ชั่วโมง|นาที|โมง|น\.|กม|กิโล|ครั้ง|รอบ|\)|ข้อ)")
+# คำที่ทำให้ยอดเปลี่ยนโดยไม่มีตัวเลขบอก: หารกัน งวดแรกฟรี เงินคืน ค้างงวด ขายแค่บางส่วน หน่วยแปลก → ปล่อยให้ชั้นที่ 2 คิด
+# (โจทย์หลอก 60 ข้อที่คนอื่นเขียนไว้ดักชั้นนี้ 1 ม.ค. 2570: ก่อนมีด่านนี้ ให้ยอดที่พาไปผิด 14 ข้อ)
+_TWIST = re.compile(r"คนละ|หาร(?!ด้วย)|หุ้น|แบ่ง|ครึ่ง|ฟรี(?!ดาวน์)|เงินคืน|คืนเข้า|แคชแบ็ก|cash\s?back|เฉพาะ|ยกเว้น|บางส่วน|ในนั้น|ในจำนวน|รวมอยู่|จ่ายไปแล้ว|ผ่อนไปแล้ว|ส่งไปแล้ว|ปิดยอด|โปะ|"
+                    r"บอลลูน|งวดสุดท้าย|งวดแรก|โหล|ต่อขีด|กรัม|สองแบบ|2\s?แบบ|สองอย่าง|2\s?อย่าง|สองเมนู|2\s?เมนู|(?:เสีย|ทิ้ง|เหลือทิ้ง|แตก)วันละ|แค่\s?\d+\s?(?:"
+                    + _UNIT + r"|ออเดอร์)|(?:ปีที่แล้ว|เมื่อก่อน)(?:ราคา|ทุน)|ไม่แน่|แล้วแต่|\d\s?(?:-|–|ถึง)\s?\d", _I)
+_NOT_MONEY = re.compile(r"\s?(?:เปอร์|วัน|เดือน|ปี|ขวบ|คน|ชม|ชั่วโมง|นาที|โมง|น\.|กม|กิโล|ครั้ง|รอบ|\)|ข้อ)")
 
 
-def _left_out(t: str, lines: list) -> list:
-    """เลขของผู้ใช้ที่ดูเป็นเงินและไม่ได้อยู่ในบรรทัดที่คิดให้ พร้อมคำที่อยู่ข้างหน้า"""
+def _left_out(t: str, lines: list) -> bool:
+    """ยังมีเลขของผู้ใช้ที่ดูเป็นเงินหรือเปอร์เซ็นต์ และไม่ได้อยู่ในบรรทัดที่คิดให้ ("ค่าถ่านอีก50" "ต้องคืนเพื่อน 800")"""
     used = {float(x.replace(",", "")) for x in re.findall(r"\d[\d,]*(?:\.\d+)?", " ".join(lines))}
-    out = []
-    for m in re.finditer(r"\d+(?:\.\d+)?", t):
-        if float(m[0]) >= 5 and float(m[0]) not in used and not _NOT_MONEY.match(t, m.end()):
-            out.append(re.split(r"\s", t[max(0, m.start() - 24):m.start()].rstrip())[-1][-18:] + " " + _b(float(m[0])))
-    return out
+    return any(float(m[0]) >= 1 and float(m[0]) not in used and not _NOT_MONEY.match(t, m.end())
+               and not re.search(r"เงินเดือน(?:ตอนนี้|ประจำ)?\s?$", t[:m.start()])
+               for m in re.finditer(r"\d+(?:\.\d+)?", t))
 
 
 def work(text: str) -> list:
     """บรรทัดผลเลขจากตัวเลขของผู้ใช้ · [] = ไม่มีอะไรให้คิด หรืออ่านไม่ชัดพอ"""
     t = _plain(text)
-    if len(t) > 4000 or len(re.findall(r"\d+(?:\.\d+)?", t)) < 2:
+    if len(t) > 4000 or len(re.findall(r"\d+(?:\.\d+)?", t)) < 2 or _TWIST.search(t):
         return []
     out = []
     for fn in _ALL:
         try:
             got = fn(t)
-            if got and fn in _ALL_COUNTED and _left_out(t, got):
-                continue
-            out += got
         except Exception as e:                         # ห้ามทำให้คำตอบล้ม
             print(f"⚠ sums_first.{fn.__name__}: {type(e).__name__}")
-    more = _left_out(t, out) if out else []
-    if more:
-        out = out[:10] + [f"เลขของเขาที่ยังไม่ได้อยู่ในยอดข้างบน: {' · '.join(more[:4])} — ถ้าเกี่ยวกับคำตอบ นับเพิ่มก่อนสรุป"]
+            continue
+        out += got
+    # ภาษีคิดจากเงินได้สุทธิกับยอดที่ขึ้นเท่านั้น เลขขั้นภาษีที่เขาเอ่ยถึง ("เกิน 300,000 โดน 10%") ไม่ต้องนับ
+    if out and _left_out(t, out) and out != _raise_tax(t):
+        return []
     return out[:11]
 
 
