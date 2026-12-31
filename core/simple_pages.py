@@ -1,7 +1,7 @@
 """
 core/simple_pages.py — หน้าเว็บที่แค่ส่งไฟล์ HTML ใน static/ ให้ที่ URL สั้น (ไม่ต้องรู้จักบัญชี โควตา หรือ AI)
 
-/learn · /safe · /filmed · /lost · /sky · /equations · /saturn · /universe · /proof · /power
+/learn · /safe · /filmed · /lost · /sky · /equations · /saturn · /universe · /proof · /power · /lock
 แยกออกจาก app.py ให้ไฟล์หลักเล็กลง · app.py include router นี้ ณ ตำแหน่งเดิม — URL และเนื้อหาเหมือนเดิมทุกอย่าง
 """
 from fastapi import APIRouter
@@ -69,9 +69,16 @@ async def universe_page():
 
 @router.get("/power")
 async def power_page():
-    """อำนาจไหลไปหาใคร (static/power.html · static/power.js): วางสัญญาหรือคำขอสิทธิ์ · ลองให้อำนาจ AI ทีละอย่าง
-    · บัญชีอำนาจของเว็บเอง — กฎทั้งหมดอยู่ที่ core/regent/"""
+    """ตรวจสัญญาก่อนเซ็น (static/power.html · static/power.js) ชื่อเดิม "อำนาจไหลไปหาใคร": วางสัญญาหรือคำขอสิทธิ์
+    แล้วชี้ทีละข้อ — กฎทั้งหมดอยู่ที่ core/regent/"""
     return FileResponse("static/power.html")
+
+
+@router.get("/lock")
+async def lock_page():
+    """สำหรับธุรกิจ (static/lock.html · static/lock.js): ลองให้อำนาจ AI ทีละอย่าง · ร้านสมมติกับตัวล็อกจริง
+    · บัญชีอำนาจของเว็บเอง — เดิมอยู่ท้ายหน้า /power"""
+    return FileResponse("static/lock.html")
 
 
 @router.get("/proof")

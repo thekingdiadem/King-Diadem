@@ -252,5 +252,17 @@
 "ระบบช่วยตัดสินใจที่ทุกคำตอบต้องเหลือทางเลือก": "Her yanıtın bir çıkış yolu bıraktığı karar sistemi",
 "ระบบตัดสินใจที่ตรวจสอบได้ ทำงานด้วยสมการ ไม่ใช่การเดา": "Tahmin yerine denklemlerle çalışan, doğrulanabilir bir karar çekirdeği",
 "DriftZero ตรวจแผนก่อนลงมือ": "DriftZero planı harekete geçmeden önce kontrol eder",
-"LYLA ฟังและตอบด้วยใจ": "LYLA dinler ve özenle, Türkçe yanıt verir"
+"LYLA ฟังและตอบด้วยใจ": "LYLA dinler ve özenle, Türkçe yanıt verir",
+"เรื่องของฉัน": "Kararlarım",
+"เบื้องหลัง": "Nasıl çalışır",
+"◎ ตรวจแผน": "◎ Plan kontrolü",
+"ตรวจสัญญาก่อนเซ็น": "İmzalamadan önce sözleşmeyi kontrol et",
+"เช็กแชทว่าโดนหลอกไหม": "Bu sohbet dolandırıcılık mı?",
+"สัตว์เลี้ยงหาย": "Kayıp evcil hayvan",
+"ไม่ปลอดภัยตอนนี้": "Şu an güvende değilim",
+"สงสัยว่าโดนแอบถ่าย": "Gizlice mi çekildin?",
+"ทางออกและเบอร์ที่โทรได้ทันที": "Çıkış yolları ve hemen aranacak numaralar",
+"เก็บหลักฐาน แจ้งใคร และให้ลบภาพ": "Kanıt sakla, kime söyle, kaldırılmasını iste",
+"แผนตามหาและใบประกาศ": "Arama planı ve ilan",
+"ใช้ทำอะไรได้บ้าง": "Burada neler yapabilirsin"
 };

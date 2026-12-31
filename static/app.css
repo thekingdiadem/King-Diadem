@@ -1663,6 +1663,11 @@ html.kd-calm .st-row.swap .st-chip{animation:none}
 @media (prefers-reduced-motion:reduce){ html[data-theme="y2k"] :is(.btn.primary,#send),.st-row.swap .st-chip{animation:none} }
 /* ── ใต้ตัวอย่างคำถามเหลือปุ่มสุ่มเรื่องอย่างเดียว (ชุดสีอยู่ที่ปุ่มโหมดสีมุมขวาบนที่เดียว) ── */
 .st-foot{display:flex;justify-content:center;align-items:center;margin-top:8px}
+/* ── ใช้ทำอะไรได้บ้าง: 3 ทางลัดเหนือตัวอย่างคำถาม · สีเดียวกับไทล์ในแท็บเครื่องมือ ไม่มีเงาหรือความวาว ── */
+.st-do{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 8px}
+.st-do a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:58px;padding:8px 6px;border:1px solid var(--line-2);border-radius:var(--r-tile);color:var(--ink);font-size:12.5px;font-weight:600;line-height:1.3;text-align:center;text-decoration:none;text-wrap:balance}
+.st-do a .kd-i{color:var(--focus);flex:none}
+.st-do a:hover,.st-do a:focus-visible{border-color:var(--focus)}
 .st-foot .st-more{margin-top:0}
 /* ── ฟองข้อความ: เด้งเข้าเบาๆ แบบแอปแชท (ของเดิมเลื่อนขึ้นอย่างเดียว) · ลดการเคลื่อนไหวแล้วไม่เด้ง ── */
 .m.u.enter .bubble{animation:kd-pop .42s cubic-bezier(.34,1.56,.64,1) both;transform-origin:100% 100%}

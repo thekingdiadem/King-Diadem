@@ -252,5 +252,17 @@
 "ระบบช่วยตัดสินใจที่ทุกคำตอบต้องเหลือทางเลือก": "Un sistem de decizie în care fiecare răspuns lasă o ieșire",
 "ระบบตัดสินใจที่ตรวจสอบได้ ทำงานด้วยสมการ ไม่ใช่การเดา": "Un nucleu de decizie verificabil, care lucrează cu o ecuație, nu cu presupuneri",
 "DriftZero ตรวจแผนก่อนลงมือ": "DriftZero verifică planul înainte de acțiune",
-"LYLA ฟังและตอบด้วยใจ": "LYLA ascultă și răspunde atent în română"
+"LYLA ฟังและตอบด้วยใจ": "LYLA ascultă și răspunde atent în română",
+"เรื่องของฉัน": "Deciziile mele",
+"เบื้องหลัง": "Cum funcționează",
+"◎ ตรวจแผน": "◎ Verifică un plan",
+"ตรวจสัญญาก่อนเซ็น": "Verifică un contract înainte să semnezi",
+"เช็กแชทว่าโดนหลอกไหม": "Este acest chat o înșelătorie?",
+"สัตว์เลี้ยงหาย": "Animal pierdut",
+"ไม่ปลอดภัยตอนนี้": "Nu sunt în siguranță acum",
+"สงสัยว่าโดนแอบถ่าย": "Te-au filmat pe ascuns?",
+"ทางออกและเบอร์ที่โทรได้ทันที": "Ieșiri și numere de sunat acum",
+"เก็บหลักฐาน แจ้งใคร และให้ลบภาพ": "Păstrează dovezi, cui spui, cere ștergerea",
+"แผนตามหาและใบประกาศ": "Plan de căutare și afiș",
+"ใช้ทำอะไรได้บ้าง": "Ce poți face aici"
 };

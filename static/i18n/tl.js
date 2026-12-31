@@ -252,5 +252,17 @@
 "ระบบช่วยตัดสินใจที่ทุกคำตอบต้องเหลือทางเลือก": "Sistema ng desisyon kung saan bawat sagot ay nag-iiwan ng daan palabas",
 "ระบบตัดสินใจที่ตรวจสอบได้ ทำงานด้วยสมการ ไม่ใช่การเดา": "Isang decision core na masusuri, gumagana sa mga equation at hindi sa hula",
 "DriftZero ตรวจแผนก่อนลงมือ": "Sinusuri ng DriftZero ang plano bago kumilos",
-"LYLA ฟังและตอบด้วยใจ": "Nakikinig si LYLA at sumasagot nang may malasakit, sa Filipino"
+"LYLA ฟังและตอบด้วยใจ": "Nakikinig si LYLA at sumasagot nang may malasakit, sa Filipino",
+"เรื่องของฉัน": "Mga desisyon ko",
+"เบื้องหลัง": "Paano ito gumagana",
+"◎ ตรวจแผน": "◎ Suriin ang plano",
+"ตรวจสัญญาก่อนเซ็น": "Suriin ang kontrata bago pumirma",
+"เช็กแชทว่าโดนหลอกไหม": "Scam ba ang chat na ito?",
+"สัตว์เลี้ยงหาย": "Nawawalang alaga",
+"ไม่ปลอดภัยตอนนี้": "Hindi ligtas ngayon",
+"สงสัยว่าโดนแอบถ่าย": "Palihim kang kinunan?",
+"ทางออกและเบอร์ที่โทรได้ทันที": "Mga paraan para makaalis at numerong matatawagan ngayon",
+"เก็บหลักฐาน แจ้งใคร และให้ลบภาพ": "Itago ang ebidensya, kanino magsasabi, ipatanggal",
+"แผนตามหาและใบประกาศ": "Plano sa paghahanap at flyer",
+"ใช้ทำอะไรได้บ้าง": "Ano ang magagawa mo rito"
 };

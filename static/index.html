@@ -98,9 +98,9 @@ window.KD_themeVars = function(t, c){
     <button type="button" class="btn ghost block" id="wipe-chats" title="ลบทุกแชทในเครื่องนี้และในบัญชีทันที">⌫ ลบแชททั้งหมดตอนนี้</button>
     <nav class="nav">
       <button type="button" data-view="chat"><i><svg class="moon" aria-hidden="true"><use href="#moon-enso"/></svg></i>ปรึกษา<span class="k">/run</span></button>
-      <button type="button" data-view="universe"><i>✦</i>จักรวาล<span class="k" id="nav-stars">0</span></button>
+      <button type="button" data-view="universe"><i>✦</i>เรื่องของฉัน<span class="k" id="nav-stars">0</span></button>
       <button type="button" data-view="tools"><i>☁</i>เครื่องมือ<span class="k">sim</span></button>
-      <button type="button" data-view="system"><i>☼</i>ระบบ<span class="k" id="nav-files">272</span></button>
+      <button type="button" data-view="system"><i>☼</i>เบื้องหลัง<span class="k" id="nav-files">272</span></button>
     </nav>
     <button type="button" class="up-card hide" id="up-card" data-buy aria-label="Premium — คุยได้ไม่จำกัด"><span class="uc-t">Premium</span><span class="uc-s">คุยได้ไม่จำกัด</span><span class="uc-p" id="uc-price"></span></button>
     <div class="account">
@@ -165,6 +165,12 @@ window.KD_themeVars = function(t, c){
           <!-- หน้าแรก: บอกว่าที่นี่ช่วยอะไร + ตัวอย่างคำถาม แตะแล้วเติมลงช่องพิมพ์ให้แก้ต่อได้ -->
           <div class="starters" id="starters">
             <p class="st-hi">เล่าเรื่องที่ค้างใจได้เลย · ช่วยหาทางเลือกที่ยังเหลืออยู่ <span>ฟรี ไม่ต้องสมัคร</span></p>
+            <!-- ของที่คนมาใหม่ไม่รู้ว่ามี: แตะแล้วไปถึงเลย (1 ม.ค. 2570) · ตัวอย่างคำถามยังอยู่ข้างล่าง -->
+            <nav class="st-do" aria-label="ใช้ทำอะไรได้บ้าง">
+              <a href="/power"><svg class="kd-i" width="1.35em" height="1.35em" aria-hidden="true"><use href="/static/icons/kd.svg#scales"/></svg><span>ตรวจสัญญาก่อนเซ็น</span></a>
+              <a href="/?tab=tools#card-meet"><svg class="kd-i" width="1.35em" height="1.35em" aria-hidden="true"><use href="/static/icons/kd.svg#chat"/></svg><span>เช็กแชทว่าโดนหลอกไหม</span></a>
+              <a href="/lost"><svg class="kd-i" width="1.35em" height="1.35em" aria-hidden="true"><use href="/static/icons/kd.svg#together"/></svg><span>สัตว์เลี้ยงหาย</span></a>
+            </nav>
             <div class="st-row" role="group" aria-label="ตัวอย่างคำถาม">
               <button type="button" class="st-chip" data-q="นอนไม่หลับมาหลายวันแล้ว ทำยังไงดี"><svg class="kd-i" width="1.15em" height="1.15em" aria-hidden="true"><use href="/static/icons/kd.svg#moon"/></svg> นอนไม่หลับมาหลายวัน</button>
               <button type="button" class="st-chip" data-q="หนี้บัตรเครดิต 50000 บาท ผ่อนไม่ไหวแล้ว"><svg class="kd-i" width="1.15em" height="1.15em" aria-hidden="true"><use href="/static/icons/kd.svg#card"/></svg> หนี้บัตรผ่อนไม่ไหว</button>
@@ -195,7 +201,7 @@ window.KD_themeVars = function(t, c){
             <div class="comp-bar">
               <div class="seg mode-seg" id="mode-seg" role="group" aria-label="โหมดการใช้งาน">
                 <button type="button" data-m="talk" class="on"><svg class="kd-i" width="1.15em" height="1.15em" aria-hidden="true"><use href="/static/icons/kd.svg#chat"/></svg> ปรึกษา</button>
-                <button type="button" data-m="dz" title="ตรวจการตัดสินใจขององค์กร/โครงการตามเฟรมเวิร์ค DriftZero">◎ DriftZero</button>
+                <button type="button" data-m="dz" title="ตรวจการตัดสินใจขององค์กร/โครงการตามเฟรมเวิร์ค DriftZero">◎ ตรวจแผน</button>
                 <button type="button" data-m="img"><svg class="kd-i" width="1.15em" height="1.15em" aria-hidden="true"><use href="/static/icons/kd.svg#brush"/></svg> สร้างภาพ</button>
                 <button type="button" data-m="code" id="mode-code" class="hide" title="เขียน แก้ และอธิบายโค้ด"><span aria-hidden="true">&lt;/&gt;</span> เขียนโค้ด</button>
               </div>
@@ -255,14 +261,26 @@ window.KD_themeVars = function(t, c){
         <div class="card glass" id="card-guides">
           <div class="card-h"><h2>เครื่องมือและคู่มือ</h2><p class="mono">คู่มือ · ข้อมูลรอบตัว · ฝึกตัดสินใจ</p></div>
           <nav class="card-b tool-grid" aria-label="เครื่องมือและคู่มือ">
+            <a class="tool-tile" href="/safe"><svg class="kd-i" width="22" height="22" aria-hidden="true"><use href="/static/icons/kd.svg#lifebuoy"/></svg><b>ไม่ปลอดภัยตอนนี้</b><span>ทางออกและเบอร์ที่โทรได้ทันที</span></a>
+            <a class="tool-tile" href="/filmed"><svg class="kd-i" width="22" height="22" aria-hidden="true"><use href="/static/icons/kd.svg#flag"/></svg><b>สงสัยว่าโดนแอบถ่าย</b><span>เก็บหลักฐาน แจ้งใคร และให้ลบภาพ</span></a>
+            <a class="tool-tile" href="/lost"><svg class="kd-i" width="22" height="22" aria-hidden="true"><use href="/static/icons/kd.svg#together"/></svg><b>สัตว์เลี้ยงหาย</b><span>แผนตามหาและใบประกาศ</span></a>
+            <a class="tool-tile" href="/power"><svg class="kd-i" width="22" height="22" aria-hidden="true"><use href="/static/icons/kd.svg#scales"/></svg><b>ตรวจสัญญาก่อนเซ็น</b><span>ตรวจสัญญาและสิทธิ์แอปก่อนกดตกลง</span></a>
             <a class="tool-tile" href="/nearby"><svg class="kd-i" width="22" height="22" aria-hidden="true"><use href="/static/icons/kd.svg#pin"/></svg><b>ภัยใกล้ตัว</b><span>เช็กภัยตรงจุดที่คุณอยู่ หรือกำลังจะไป</span></a>
-            <a class="tool-tile" href="/power"><svg class="kd-i" width="22" height="22" aria-hidden="true"><use href="/static/icons/kd.svg#scales"/></svg><b>อำนาจไหลไปหาใคร</b><span>ตรวจสัญญาและสิทธิ์แอปก่อนกดตกลง</span></a>
             <!-- ราคาอาหาร (/food) ซ่อนไว้ก่อนตามที่เจ้าของโปรเจกต์เลือก 18 ธ.ค. 2569: ยังไม่มีเครื่องในไทยส่งราคามาให้ หน้าเลยว่าง · วิธีเอากลับอยู่ใน docs/FOOD_PRICES.md -->
             <a class="tool-tile" href="/survival"><svg class="kd-i" width="22" height="22" aria-hidden="true"><use href="/static/icons/kd.svg#lifebuoy"/></svg><b>คู่มือเอาชีวิตรอด</b><span>ทำอะไรก่อน ระหว่าง และหลังเกิดภัย</span></a>
             <a class="tool-tile" href="/kidney"><svg class="kd-i" width="22" height="22" aria-hidden="true"><use href="/static/icons/kd.svg#drop"/></svg><b>ดูแลไต เบาหวาน ความดัน</b><span>อ่านค่าเลือดจากใบแล็บ ไม่ต้องสมัคร</span></a>
             <a class="tool-tile" href="/pregnancy"><svg class="kd-i" width="22" height="22" aria-hidden="true"><use href="/static/icons/kd.svg#heart"/></svg><b>คู่มือคุณแม่ตั้งครรภ์</b><span>สัญญาณที่ต้องไปโรงพยาบาลทันที</span></a>
             <a class="tool-tile" href="/learn"><svg class="kd-i" width="22" height="22" aria-hidden="true"><use href="/static/icons/kd.svg#cap"/></svg><b>เรียนรู้ระบบ</b><span>บทเรียน แล้วฝึกตัดสินใจในวิกฤตจำลอง</span></a>
           </nav>
+        </div>
+        <div class="card glass" id="card-meet">
+          <div class="card-h"><h2>เช็กแชทว่าโดนหลอกไหม</h2><p class="mono">ล่อซื้อ · หลอกให้รัก · หลอกโอน</p></div>
+          <div class="card-b">
+            <label class="field"><span>แชทที่ได้รับ</span><textarea class="inp" id="meet-input" rows="4" maxlength="8000" placeholder="วางแชทกับคนที่จะนัดเจอ หรือคนที่ขอให้โอนเงินหรือลงทุน"></textarea></label>
+            <p class="muted meet-note">ไม่ส่งให้ AI และไม่เก็บข้อความ · ถ้ากำลังมีอันตรายตอนนี้ โทร 191</p>
+            <button type="button" class="btn primary" id="meet-run">ตรวจแชทนี้</button>
+            <div class="out empty" id="meet-out" aria-live="polite" data-i18n-skip>—</div>
+          </div>
         </div>
         <div class="card glass" id="card-sim">
           <div class="card-h"><h2>จำลองทางเลือก</h2><p class="mono">Downside First · 30 / 90 วัน</p></div>
@@ -273,15 +291,6 @@ window.KD_themeVars = function(t, c){
             <button type="button" class="btn primary" id="sim-run">จำลอง</button>
             <div class="future hide" id="sim-future"></div>
             <div class="out empty" id="sim-out">—</div>
-          </div>
-        </div>
-        <div class="card glass" id="card-meet">
-          <div class="card-h"><h2>เช็กก่อนนัดเจอ</h2><p class="mono">ล่อซื้อ · หลอกให้รัก · หลอกโอน</p></div>
-          <div class="card-b">
-            <label class="field"><span>แชทที่ได้รับ</span><textarea class="inp" id="meet-input" rows="4" maxlength="8000" placeholder="วางแชทกับคนที่จะนัดเจอ หรือคนที่ขอให้โอนเงินหรือลงทุน"></textarea></label>
-            <p class="muted meet-note">ไม่ส่งให้ AI และไม่เก็บข้อความ · ถ้ากำลังมีอันตรายตอนนี้ โทร 191</p>
-            <button type="button" class="btn primary" id="meet-run">ตรวจแชทนี้</button>
-            <div class="out empty" id="meet-out" aria-live="polite" data-i18n-skip>—</div>
           </div>
         </div>
         <div class="card glass" id="card-img">
@@ -381,9 +390,9 @@ window.KD_themeVars = function(t, c){
 <div id="hz-pop" class="hz-pop hide" role="status" aria-live="polite"></div>
 <nav id="tabbar" aria-label="แท็บ">
   <button type="button" data-view="chat"><span class="i"><svg class="moon" aria-hidden="true"><use href="#moon-enso"/></svg></span>ปรึกษา</button>
-  <button type="button" data-view="universe"><span class="i">✦</span>จักรวาล</button>
+  <button type="button" data-view="universe"><span class="i">✦</span>เรื่องของฉัน</button>
   <button type="button" data-view="tools"><span class="i">☁</span>เครื่องมือ</button>
-  <button type="button" data-view="system"><span class="i">☼</span>ระบบ</button>
+  <button type="button" data-view="system"><span class="i">☼</span>เบื้องหลัง</button>
 </nav>
 
 <!-- ── STATE DIALOG ──────────────────────────────────────── -->

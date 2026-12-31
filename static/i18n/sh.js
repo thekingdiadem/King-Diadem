@@ -252,5 +252,17 @@
 "ระบบช่วยตัดสินใจที่ทุกคำตอบต้องเหลือทางเลือก": "Sustav odlučivanja u kojem svaki odgovor ostavlja izlaz",
 "ระบบตัดสินใจที่ตรวจสอบได้ ทำงานด้วยสมการ ไม่ใช่การเดา": "Provjerljiva jezgra odlučivanja koja radi s jednadžbom, a ne nagađanjem",
 "DriftZero ตรวจแผนก่อนลงมือ": "DriftZero provjerava plan prije djelovanja",
-"LYLA ฟังและตอบด้วยใจ": "LYLA sluša i pažljivo odgovara na hrvatskom, bosanskom i srpskom"
+"LYLA ฟังและตอบด้วยใจ": "LYLA sluša i pažljivo odgovara na hrvatskom, bosanskom i srpskom",
+"เรื่องของฉัน": "Moje odluke",
+"เบื้องหลัง": "Kako radi",
+"◎ ตรวจแผน": "◎ Provjeri plan",
+"ตรวจสัญญาก่อนเซ็น": "Provjeri ugovor prije potpisa",
+"เช็กแชทว่าโดนหลอกไหม": "Je li ovaj chat prevara?",
+"สัตว์เลี้ยงหาย": "Izgubljen ljubimac",
+"ไม่ปลอดภัยตอนนี้": "Nisam sada na sigurnom",
+"สงสัยว่าโดนแอบถ่าย": "Snimali su te potajno?",
+"ทางออกและเบอร์ที่โทรได้ทันที": "Izlazi i brojevi za poziv odmah",
+"เก็บหลักฐาน แจ้งใคร และให้ลบภาพ": "Sačuvaj dokaze, kome reći, traži uklanjanje",
+"แผนตามหาและใบประกาศ": "Plan potrage i letak",
+"ใช้ทำอะไรได้บ้าง": "Šta možeš uraditi ovdje"
 };

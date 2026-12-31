@@ -1222,7 +1222,7 @@ def get_power_try(ask: str = "", lang: str = "th"):
 
 @app.get("/api/power-house")
 def get_power_house():
-    """บัญชีอำนาจของเว็บเอง (core/regent/house.py) — โชว์ในหน้า /power"""
+    """บัญชีอำนาจของเว็บเอง (core/regent/house.py) — โชว์ในหน้า /lock"""
     from core.regent.house import public
     return JSONResponse(public(), headers={"Cache-Control": "public, max-age=3600"})
 

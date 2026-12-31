@@ -26,7 +26,7 @@ def _public_url(path: str) -> str:
 # /food ซ่อนไว้ก่อน 18 ธ.ค. 2569 (ยังไม่มีราคา) · วิธีเอากลับอยู่ใน docs/FOOD_PRICES.md
 SITEMAP_PAGES = [("/", "1.0", "daily"), ("/safe", "0.9", "monthly"), ("/filmed", "0.8", "monthly"), ("/lost", "0.8", "monthly"), ("/guide", "0.8", "weekly"), ("/learn", "0.8", "weekly"), ("/survival", "0.9", "weekly"), ("/nearby", "0.8", "daily"), ("/ask", "0.7", "weekly"), ("/kidney", "0.9", "monthly"),
                  ("/sky", "0.9", "daily"), ("/pregnancy", "0.8", "monthly"), ("/universe", "0.8", "weekly"), ("/equations", "0.8", "monthly"),
-                 ("/proof", "0.8", "weekly"), ("/power", "0.8", "weekly"), ("/architecture", "0.6", "weekly"), ("/circuit", "0.6", "weekly"), ("/saturn", "0.5", "monthly"), ("/static/planets.html", "0.6", "monthly"), ("/give", "0.5", "monthly"), ("/letter", "0.6", "monthly"), ("/ideas", "0.7", "monthly"), ("/support", "0.5", "monthly"),
+                 ("/proof", "0.8", "weekly"), ("/power", "0.9", "weekly"), ("/lock", "0.6", "monthly"), ("/architecture", "0.6", "weekly"), ("/circuit", "0.6", "weekly"), ("/saturn", "0.5", "monthly"), ("/static/planets.html", "0.6", "monthly"), ("/give", "0.5", "monthly"), ("/letter", "0.6", "monthly"), ("/ideas", "0.7", "monthly"), ("/support", "0.5", "monthly"),
                  ("/privacy", "0.3", "yearly"), ("/terms", "0.3", "yearly"), ("/refund", "0.3", "yearly")]
 # หน้าที่มีฉบับแปลจริงจากเซิร์ฟเวอร์: [(รหัสภาษา, ลิงก์)] · หน้าแรกอยู่ใน core/seo_langs.py
 _MULTI = {p: [("th", p), ("en", f"{p}?lang=en"), ("x-default", f"{p}?lang=en")] for p in ("/survival", "/architecture", "/equations")}

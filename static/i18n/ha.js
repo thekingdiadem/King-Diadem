@@ -252,5 +252,17 @@
 "ระบบช่วยตัดสินใจที่ทุกคำตอบต้องเหลือทางเลือก": "Tsarin yanke shawara inda kowace amsa ke barin hanyar fita",
 "ระบบตัดสินใจที่ตรวจสอบได้ ทำงานด้วยสมการ ไม่ใช่การเดา": "Ginshiƙin yanke shawara da za a iya dubawa, mai aiki da lissafi ba zato ba",
 "DriftZero ตรวจแผนก่อนลงมือ": "DriftZero yana duba shirin kafin aiki",
-"LYLA ฟังและตอบด้วยใจ": "LYLA tana saurare kuma tana amsawa a hankali da Hausa"
+"LYLA ฟังและตอบด้วยใจ": "LYLA tana saurare kuma tana amsawa a hankali da Hausa",
+"เรื่องของฉัน": "Shawarwarina",
+"เบื้องหลัง": "Yadda yake aiki",
+"◎ ตรวจแผน": "◎ Duba tsari",
+"ตรวจสัญญาก่อนเซ็น": "Duba kwangila kafin ka sa hannu",
+"เช็กแชทว่าโดนหลอกไหม": "Shin wannan hira zamba ce?",
+"สัตว์เลี้ยงหาย": "Dabbar gida ta ɓace",
+"ไม่ปลอดภัยตอนนี้": "Ba na cikin aminci yanzu",
+"สงสัยว่าโดนแอบถ่าย": "An ɗauke ka a bidiyo a ɓoye?",
+"ทางออกและเบอร์ที่โทรได้ทันที": "Hanyoyin fita da lambobin kira yanzu",
+"เก็บหลักฐาน แจ้งใคร และให้ลบภาพ": "Ajiye shaida, wa za ka faɗa wa, a cire",
+"แผนตามหาและใบประกาศ": "Tsarin nema da takardar sanarwa",
+"ใช้ทำอะไรได้บ้าง": "Abin da za ka iya yi a nan"
 };

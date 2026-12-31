@@ -4105,7 +4105,7 @@ $('#to-sys-universe').addEventListener('click', function(e){ e.preventDefault();
 /* ════════════════════════════════════════════════════════════════
    NAV
    ════════════════════════════════════════════════════════════════ */
-var VIEW_TITLE = { chat:'ปรึกษา', universe:'จักรวาล', tools:'เครื่องมือ', system:'ระบบ' };
+var VIEW_TITLE = { chat:'ปรึกษา', universe:'เรื่องของฉัน', tools:'เครื่องมือ', system:'เบื้องหลัง' };
 var curView = 'chat';
 /* ม่านบนจักรวาล: 0 = เห็นเต็ม · 1 = จางลงให้อ่านแชทได้ · 2 = มืดสำหรับหน้าข้อมูล */
 function updateVeil(){
@@ -4154,6 +4154,8 @@ addEventListener('keydown', function(e){ if(e.key === 'Escape') closeDrawer(); }
   renderAll();
   var qs = new URLSearchParams(location.search), tab = qs.get('tab');
   setView(VIEW_TITLE[tab] ? tab : 'chat');
+  // ปุ่ม "เช็กแชทว่าโดนหลอกไหม" บนหน้าแรก: มาถึงช่องวางแชทเลย ไม่ต้องหาเอง
+  if(tab === 'tools' && location.hash === '#card-meet'){ var meet = $('#card-meet'); if(meet) setTimeout(function(){ meet.scrollIntoView({ block:'start' }); }, 60); }
   // ?tab=universe&view=sky — เปิดมุมมองดาวตรงจากลิงก์ (เมนูกลาง · ลิงก์ที่แชร์)
   if(tab === 'universe' && /^(saturn|sky|planets)$/.test(qs.get('view') || '')) UView.open(qs.get('view'));
   if(qs.get('payment') === 'success') toast('ชำระเงินสำเร็จ — เครดิตจะเข้าหลัง Stripe ยืนยันรายการ', false, 7000);

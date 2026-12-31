@@ -252,5 +252,17 @@
 "ระบบช่วยตัดสินใจที่ทุกคำตอบต้องเหลือทางเลือก": "System decyzyjny, w którym każda odpowiedź zostawia wyjście",
 "ระบบตัดสินใจที่ตรวจสอบได้ ทำงานด้วยสมการ ไม่ใช่การเดา": "Sprawdzalny rdzeń decyzyjny działający na równaniach, nie na domysłach",
 "DriftZero ตรวจแผนก่อนลงมือ": "DriftZero sprawdza plan przed działaniem",
-"LYLA ฟังและตอบด้วยใจ": "LYLA słucha i odpowiada z troską, po polsku"
+"LYLA ฟังและตอบด้วยใจ": "LYLA słucha i odpowiada z troską, po polsku",
+"เรื่องของฉัน": "Moje decyzje",
+"เบื้องหลัง": "Jak to działa",
+"◎ ตรวจแผน": "◎ Sprawdź plan",
+"ตรวจสัญญาก่อนเซ็น": "Sprawdź umowę przed podpisaniem",
+"เช็กแชทว่าโดนหลอกไหม": "Czy ten czat to oszustwo?",
+"สัตว์เลี้ยงหาย": "Zaginiony zwierzak",
+"ไม่ปลอดภัยตอนนี้": "Nie jestem teraz bezpieczny",
+"สงสัยว่าโดนแอบถ่าย": "Nagrano cię z ukrycia?",
+"ทางออกและเบอร์ที่โทรได้ทันที": "Wyjścia i numery, pod które można dzwonić od razu",
+"เก็บหลักฐาน แจ้งใคร และให้ลบภาพ": "Zachowaj dowody, komu zgłosić, poproś o usunięcie",
+"แผนตามหาและใบประกาศ": "Plan poszukiwań i ogłoszenie",
+"ใช้ทำอะไรได้บ้าง": "Co możesz tu zrobić"
 };

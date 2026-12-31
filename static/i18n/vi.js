@@ -1001,5 +1001,16 @@
 "ฝนไทยมักน้อยลง":"mưa ở Thái Lan thường ít hơn",
 "ฝนไทยมักมากขึ้น":"mưa ở Thái Lan thường nhiều hơn",
 "ข้อมูลดาว: Hipparcos/HYG ·":"Dữ liệu sao: Hipparcos/HYG ·",
-"ดูดาวเต็มฟ้า ↗":"Xem toàn bộ bầu trời sao ↗"
+"ดูดาวเต็มฟ้า ↗":"Xem toàn bộ bầu trời sao ↗",
+"เรื่องของฉัน": "Quyết định của tôi",
+"เบื้องหลัง": "Cách hoạt động",
+"◎ ตรวจแผน": "◎ Kiểm tra kế hoạch",
+"ตรวจสัญญาก่อนเซ็น": "Kiểm tra hợp đồng trước khi ký",
+"เช็กแชทว่าโดนหลอกไหม": "Tin nhắn này có lừa đảo không?",
+"ไม่ปลอดภัยตอนนี้": "Đang không an toàn",
+"สงสัยว่าโดนแอบถ่าย": "Nghi bị quay lén",
+"ทางออกและเบอร์ที่โทรได้ทันที": "Lối thoát và số gọi được ngay",
+"เก็บหลักฐาน แจ้งใคร และให้ลบภาพ": "Giữ bằng chứng, báo cho ai, yêu cầu gỡ bỏ",
+"แผนตามหาและใบประกาศ": "Kế hoạch tìm kiếm và tờ rơi",
+"ใช้ทำอะไรได้บ้าง": "Bạn làm được gì ở đây"
 };

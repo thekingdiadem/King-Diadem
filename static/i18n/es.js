@@ -1001,5 +1001,16 @@
 "ฝนไทยมักน้อยลง":"las lluvias en Tailandia suelen ser menores",
 "ฝนไทยมักมากขึ้น":"las lluvias en Tailandia suelen ser mayores",
 "ข้อมูลดาว: Hipparcos/HYG ·":"Datos estelares: Hipparcos/HYG ·",
-"ดูดาวเต็มฟ้า ↗":"Ver todo el cielo estrellado ↗"
+"ดูดาวเต็มฟ้า ↗":"Ver todo el cielo estrellado ↗",
+"เรื่องของฉัน": "Mis decisiones",
+"เบื้องหลัง": "Cómo funciona",
+"◎ ตรวจแผน": "◎ Revisar un plan",
+"ตรวจสัญญาก่อนเซ็น": "Revisa un contrato antes de firmar",
+"เช็กแชทว่าโดนหลอกไหม": "¿Es una estafa este chat?",
+"ไม่ปลอดภัยตอนนี้": "No estoy a salvo ahora",
+"สงสัยว่าโดนแอบถ่าย": "¿Te grabaron a escondidas?",
+"ทางออกและเบอร์ที่โทรได้ทันที": "Salidas y números para llamar ya",
+"เก็บหลักฐาน แจ้งใคร และให้ลบภาพ": "Guardar pruebas, a quién avisar y pedir que lo borren",
+"แผนตามหาและใบประกาศ": "Plan de búsqueda y cartel",
+"ใช้ทำอะไรได้บ้าง": "Qué puedes hacer aquí"
 };

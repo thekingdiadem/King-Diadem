@@ -21,9 +21,9 @@ def test_pages_share_the_cinema_layer():
 
 def test_guide_describes_the_app_as_it_is_today():
     """คู่มือเดิมเป็นภาษาอังกฤษและพูดถึง BRAIN กับ "ดาวเคราะห์แต่ละดวงคือเส้นทาง" ซึ่งไม่มีในแอปแล้ว
-    ตอนนี้ตรงกับแท็บจริง: ปรึกษา · จักรวาล · เครื่องมือ · Wallet · ระบบจริง"""
+    ตอนนี้ตรงกับแท็บจริง: ปรึกษา · เรื่องของฉัน · เครื่องมือ · Wallet · เบื้องหลัง"""
     assert "BRAIN" not in GUIDE and "planet" not in GUIDE.lower()
-    for th in ("ปรึกษา", "จักรวาล", "เครื่องมือ", "กระเป๋าเครดิต", "ระบบจริง"):
+    for th in ("ปรึกษา", "เรื่องของฉัน", "เครื่องมือ", "กระเป๋าเครดิต", "เบื้องหลัง"):
         assert f'<span class="module-th">{th}</span>' in GUIDE
     assert "ฟรีวันละ 20 ข้อความ" in GUIDE and "PromptPay" in GUIDE
     assert "จักรวาลไม่ได้หมุนรอบใคร แต่ทุกคนร่วมกันเป็นส่วนหนึ่งของทั้งจักรวาล" in GUIDE
