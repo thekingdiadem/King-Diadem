@@ -3352,7 +3352,11 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
     if "basic" in k_topics and "ก่อนหน้านี้ในแชทนี้" not in rel_ctx:
         sig_ctx.append("[ผู้ใช้ขาดอาหาร/เงิน/ที่พัก: ให้สิ่งที่ทำได้ทันทีก่อน ไม่ถามว่าอยู่จังหวัดไหน — 1300 (พม. 24 ชม.) ขออาหาร/ที่พักฉุกเฉิน · "
                        "วัด มัสยิด โบสถ์ มูลนิธิ โรงทานใกล้ตัว · ตกงานและเคยจ่ายประกันสังคม ขึ้นทะเบียนว่างงาน 1506 · ถามว่าคืนนี้มีที่นอนปลอดภัยไหม]")
-    if "stop_meds" in k_topics:
+    from core.teacher_claims import llm_note as _teacher_note      # ครูห้ามหาหมอ/บอกว่าเด็กเป็นโรค/ด่าเด็ก (core/teacher_claims.py)
+    teacher_note = "" if k_assess.get("crisis") else _teacher_note(k_topics, user_input)
+    if teacher_note:
+        sig_ctx.append(teacher_note)
+    if "stop_meds" in k_topics and not teacher_note:                                  # ครูสั่งให้หยุดยา ≠ ผู้ใช้อยากหยุดเอง
         sig_ctx.append("[ผู้ใช้อยากหยุดยาที่แพทย์สั่ง: ไม่ตำหนิ ถามเหตุผลอย่างอ่อนโยน บอกว่าอย่าหยุดเองทันที (อาจมีอาการถอนยาหรืออาการกลับมา) "
                        f"ให้คุยกับแพทย์เพื่อปรับหรือค่อยๆ ลด · ถ้ารู้สึกแย่ลงหรือคิดทำร้ายตัวเอง {MENTAL_TH}]")
     _HOT = {"addiction": f"เลิกเหล้า 1413 · ยาเสพติด 1165 · เลิกบุหรี่ 1600 · พนัน/เกมที่หยุดไม่ได้ {MENTAL_TH}",

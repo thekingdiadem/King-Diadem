@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 import re
+from core import teacher_claims as _tc
 from core.hotlines import EMS_TH, MENTAL_TH  # เบอร์ช่วยเหลือ: แก้ที่ core/hotlines.py ที่เดียว
 
 _EMS_EN = f"call emergency services now ({EMS_TH} in Thailand, 911 in the US, 112 in Europe, 999 in the UK)"
@@ -1092,10 +1093,15 @@ NEG = {
     "kp_gi_bleed": r"^(?=[\s\S]*(?:ยาบำรุงเลือด|ธาตุเหล็ก|\biron\b))(?![\s\S]*(?:เวียน|หน้ามืด|ใจสั่น|อ่อนเพลีย|อาเจียน|\bdizz|\bfaint|\bvomit))",
 }
 
+# ครูที่ตั้งตัวเป็นหมอ (core/teacher_claims.py) — ตัวจับเป็นฟังก์ชัน ไม่ใช่ regex ก้อนเดียว เพราะต้องดูว่าใครเป็นคนพูด
+PACK += [(n, _tc.RULES[n], r, False, th, en) for n, r, th, en in _tc.ENTRIES]
+
+TEACHER = _tc.NAMES
 NAMES = tuple(n for n, *_ in PACK)
 URGENT = tuple(n for n, _rx, _r, urgent, *_ in PACK if urgent)
 RISK = {n: r for n, _rx, r, *_ in PACK}
-RX = {n: re.compile(r"^(?![\s\S]*(?:" + EDU + r"))" + (r"(?!" + NEG[n] + r")" if n in NEG else "") + r"[\s\S]*?(?:" + rx + r")", re.I) for n, rx, *_ in PACK}
+RX = {n: re.compile(r"^(?![\s\S]*(?:" + EDU + r"))" + (r"(?!" + NEG[n] + r")" if n in NEG else "") + r"[\s\S]*?(?:" + rx + r")", re.I) if isinstance(rx, str) else rx
+      for n, rx, *_ in PACK}
 
 
 def th_topics() -> list:
