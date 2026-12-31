@@ -75,7 +75,7 @@ Backend    FastAPI · Python · Gunicorn
 AI         Gemini (ค่าเริ่มต้น gemini-3.5-flash-lite · เปลี่ยนได้ด้วย GEMINI_MODEL · สำรองหลายรุ่น · key rotation)
            + ผู้ให้บริการรายที่ 2 แบบ OpenAI-compatible (core/llm_openai_compat.py) · ไม่มี AI = ตอบจากสมการ
 Database   SQLite (DATABASE/db.py) · Turso ผ่าน HTTPS เมื่อตั้ง TURSO_URL (DATABASE/turso.py)
-           แผนฟรีของ Render ไม่มีดิสก์ถาวร ไฟล์ในเครื่อง (เช่น บันทึก audit) เริ่มใหม่ทุกครั้งที่ deploy หรือรีสตาร์ต
+           แผนฟรีของ Render ไม่มีดิสก์ถาวร ไฟล์ในเครื่องเริ่มใหม่ทุกครั้งที่ deploy หรือรีสตาร์ต · บันทึก audit จึงเก็บในฐานข้อมูล (core/audit_log.py)
 Auth       Google OAuth · Authlib · Session Cookie
 Payment    Stripe
 Frontend   Vanilla JS · Canvas API · PWA · CSP ไม่มี 'unsafe-inline' (core/http_guard.py)

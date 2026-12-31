@@ -63,3 +63,102 @@ def test_governance_documents_exist():
     root = os.path.join(os.path.dirname(__file__), "..", "docs", "governance")
     for name in ("AI_POLICY.md", "RISK_REGISTER.md", "INCIDENT_RUNBOOK.md", "VENDOR_RISK.md"):
         assert os.path.getsize(os.path.join(root, name)) > 500
+
+
+# ── เก็บในฐานข้อมูล (Turso) ──
+# เดิมเป็นไฟล์ในเครื่อง ซึ่งแผนฟรีของ Render ล้างทุกครั้งที่ deploy — บันทึกจึงเก็บครบ 6 เดือนไม่ได้
+def _conn():
+    from DATABASE.db import get_conn
+    return get_conn()
+
+
+def _clear():
+    audit_log.flush()
+    c = _conn()
+    audit_log._ensure(c)
+    c.execute("DELETE FROM decision_audit")
+    c.commit()
+    c.close()
+
+
+def test_records_go_to_the_database_and_survive_a_new_server():
+    _clear()
+    for r in (10, 85, 40):
+        audit_log.record({"kind": "decision", "route": "talk", "risk": r, "topics": ["money"], "text": "ห้ามเก็บ"})
+    v = audit_log.verify_db()                      # เปิด connection ใหม่ทุกครั้ง = เหมือนเซิร์ฟเวอร์ตัวใหม่มาอ่าน
+    assert v["ok"] and v["rows"] == v["checked"] == 3
+    c = _conn()
+    raw = " ".join(r[0] for r in c.execute("SELECT body FROM decision_audit").fetchall())
+    c.close()
+    assert "ห้ามเก็บ" not in raw and "text" not in raw
+
+
+def test_database_chain_detects_an_edit_and_a_deleted_row():
+    _clear()
+    for r in range(6):
+        audit_log.record({"kind": "decision", "risk": r})
+    audit_log.flush()
+    c = _conn()
+    ids = [r[0] for r in c.execute("SELECT id FROM decision_audit ORDER BY id").fetchall()]
+    old = c.execute("SELECT body FROM decision_audit WHERE id = ?", (ids[2],)).fetchone()[0]
+    c.execute("UPDATE decision_audit SET body = ? WHERE id = ?", (old.replace('"risk": 2', '"risk": 99'), ids[2]))
+    c.commit()
+    assert audit_log.verify_db(page=2)["broken_at"] == ids[2]
+    assert audit_log.verify_db(last=2)["ok"]       # ตรวจแค่ท้ายไม่เห็นแถวเก่า จึงบอกจำนวนที่ตรวจไว้ด้วย
+    assert audit_log.verify_db(last=2)["checked"] == 2
+    c.execute("UPDATE decision_audit SET body = ? WHERE id = ?", (old, ids[2]))
+    c.commit()
+    assert audit_log.verify_db(page=2)["ok"]
+    c.execute("DELETE FROM decision_audit WHERE id = ?", (ids[3],))
+    c.commit()
+    c.close()
+    assert audit_log.verify_db()["broken_at"] == ids[4]
+    _clear()
+
+
+def test_two_servers_writing_together_keep_one_chain():
+    """ตอน deploy เซิร์ฟเวอร์เก่ากับใหม่ทำงานซ้อนกันครู่หนึ่ง — โซ่ต้องไม่แตกเป็นสองกิ่ง"""
+    import threading
+    _clear()
+
+    class _NoLock:
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+
+    keep, audit_log._chain_lock = audit_log._chain_lock, _NoLock()     # คนละโปรเซสไม่ได้ใช้ล็อกตัวเดียวกัน
+    try:
+        ts = [threading.Thread(target=lambda n=n: [audit_log._write_db([{"kind": "decision", "risk": n, "t": 1}]) for _ in range(8)]) for n in range(3)]
+        [t.start() for t in ts]
+        [t.join() for t in ts]
+    finally:
+        audit_log._chain_lock = keep
+    v = audit_log.verify_db()
+    assert v["ok"] and v["rows"] == 24
+    _clear()
+
+
+def test_database_down_keeps_the_record_in_a_file(tmp_path, monkeypatch):
+    _clear()
+    monkeypatch.setattr(audit_log, "data_dir", lambda: str(tmp_path))
+    monkeypatch.setattr(audit_log, "_write_db", lambda batch: (_ for _ in ()).throw(OSError("down")))
+    audit_log._last.clear()
+    audit_log.record({"kind": "decision", "risk": 77})
+    audit_log.flush()
+    path = next(tmp_path.glob("audit-*.jsonl"))
+    assert _rows(path)[0]["risk"] == 77 and audit_log.verify(str(path))["ok"]
+
+
+def test_status_says_so_when_it_cannot_check(monkeypatch):
+    audit_log._cache.update(at=0.0, value=None)
+    monkeypatch.setattr(audit_log, "verify_db", lambda **k: (_ for _ in ()).throw(OSError("down")))
+    st = audit_log.status()
+    assert st["ok"] is False and st["database"]["error"] == "OSError"
+    monkeypatch.undo()
+    st = audit_log.status()
+    assert st["database"]["ok"] and "checked" in st["database"]
+
+
+def test_server_flushes_the_log_before_it_stops():
+    src = open(os.path.join(os.path.dirname(__file__), "..", "app.py"), encoding="utf-8").read()
+    body = src.split("async def _lifespan", 1)[1].split("\ndef ", 1)[0]
+    assert "_audit.flush" in body.split("yield", 1)[1]
