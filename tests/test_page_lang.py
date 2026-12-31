@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from core.page_lang import BASE, _HEAD, english, wants_english
+from core.page_lang import BASE, ENGLISH_PAGES, _HEAD, english, wants_english
 
 ROOT = Path(__file__).resolve().parent.parent
 PAGES = list(_HEAD)
@@ -60,6 +60,20 @@ def test_translation_keeps_the_structure(name):
     assert en.count("<span") == en.count("</span>")
     assert re.findall(r"<code>[^<]*</code>", th) == re.findall(r"<code>[^<]*</code>", en)
     assert re.findall(r'data-f="([^"]+)"', th) == re.findall(r'data-f="([^"]+)"', en)
+
+
+def test_scripts_in_the_english_page_are_allowed_to_run():
+    """CSP อนุญาตสคริปต์ตาม hash · สคริปต์ฉบับอังกฤษมีข้อความต่างจากไฟล์ไทย ถ้าไม่บวก hash ไว้ แผนที่ไฟล์กับคะแนนจะไม่ขึ้น (31 ธ.ค. 2569)"""
+    import base64
+    import hashlib
+    from core.http_guard import _CSP_SCRIPT, _INLINE_SCRIPT
+    n = 0
+    for name in ENGLISH_PAGES:
+        for m in _INLINE_SCRIPT.finditer(english(name)):
+            if "ld+json" not in m.group(1):
+                assert base64.b64encode(hashlib.sha256(m.group(2).encode()).digest()) in _CSP_SCRIPT, name
+                n += 1
+    assert n == 1
 
 
 def test_language_code_decides_the_version():

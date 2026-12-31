@@ -24,6 +24,8 @@ _HEAD = {
                   "As long as at least one option remains, the system has not collapsed. Risk = Drift × Exposure × Time / Remaining Choice."),
 }
 
+ENGLISH_PAGES = tuple(_HEAD)                 # core/http_guard.py ใช้อนุญาตสคริปต์ในหน้าเหล่านี้
+
 
 def wants_english(lang: str) -> bool:
     """ภาษาที่เรารู้จักแต่ไม่ใช่ไทย ได้ฉบับอังกฤษ · รหัสแปลกๆ ได้ฉบับไทย"""
