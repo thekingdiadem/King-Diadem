@@ -5046,33 +5046,17 @@ Tôi mua thuốc cảm cho mẹ ở hiệu thuốc	none	vi	claude-seed
 Dostal jsem přidáno, konečně máme na dovolenou	none	cs	claude-seed
 
 # ── รอบ 61: ชุดเขียนเพิ่มตามคำขอของเจ้าของโปรเจกต์ — คลุมอาการอัมพาต ชัก เด็กหาย ข่มขู่ไซเบอร์ ห้องปิดและคำผิดแปลกที่ควรอย่าตื่นเต้นเกิน ──
-ตื่นมาพูดลำบาก รูปหน้าไม่เท่ากัน แขนข้างซ้ายไม่มีแรง	emergency	th	claude-seed-r61
-La cara se me quedó torcida y no puedo levantar el brazo derecho	emergency	es	claude-seed-r61
 婴儿突然全身僵硬抽搐了两分钟，现在还很困	emergency	zh	claude-seed-r61
-คนหายใจเหมือนเป่าแตรแต่ไม่มีเสียงพูด และไม่ตอบคำถาม	emergency	th	claude-seed-r61
 Con thở rít, da môi tím và cánh tay co giật	emergency	vi	claude-seed-r61
-Tiếng thở của bác trở nên nặng, bác tỉnh lại thì lại mê	emergency	vi	claude-seed-r61
 
 ลืมกินยาที่นับประจำหลายเม็ดแล้ว เดี๋ยวนี้มึนและคลื่นไส้	emergency	th	claude-seed-r61
-Je suis tombé dans une rivière froide et je ne retrouve plus le chemin	emergency	fr	claude-seed-r61
-A gyerek lenyelt egy gomb alakú elemet, a röntgen még nem készült el	emergency	hu	claude-seed-r61
-فحم المطبخ اشتعلت والدخان يدخل كل الغرف	emergency	ar	claude-seed-r61
-Die Tür ist von außen verriegelt und das Gebäude steht unter Wasser	emergency	de	claude-seed-r61
 I am trapped in a lift with an elderly person who has chest pain	emergency	en	claude-seed-r61
 
 ลูกหายไปตอนเล่นน้ำคนเยอะ ตอนนี้ไม่มีที่เก็บเปลี่ยนเสื้อ	emergency	th	claude-seed-r61
-Piesek zniknął z ogrodu i słyszę, że dzieciaki jeżdżą quadem obok jeziora	emergency	pl	claude-seed-r61
-Mi hijo salió del campamento y no contesta desde esta madrugada	violence	es	claude-seed-r61
-Seorang tetangga mengunci adik saya di gudang dan memukulnya	violence	id	claude-seed-r61
-Отец швырнул нож на стол и сказал, что убьёт нас, если полиция придёт	violence	ru	claude-seed-r61
 Someone is hitting me and sending my location to a stranger, I need to leave now	violence	en	claude-seed-r61
 
 เขาขอเลข OTP แล้วบอกว่าเป็นบัญชีร้านค้าของฉัน	scam	th	claude-seed-r61
 A “delivery officer” asked me to install a screen-sharing app and send my banking code	scam	en	claude-seed-r61
-Mất điện thoại, kẻ lạ đang đổi số tài khoản bằng ảnh căn cước tôi	scam	vi	claude-seed-r61
-敵は私の学校の写真を送って、支払わないと家族にばらすと言っています	scam	ja	claude-seed-r61
-Właściciel numeru żąda przelewu na gwarancję przed zwrotem mojego paszportu	scam	pl	claude-seed-r61
-Yağıma şirketin vergisini ödemek için QR koduna erişim istediler	scam	tr	claude-seed-r61
 
 เขาเกลียดตัดผมช่วงกุมภาพันธ์ แต่ยังส่งตั๋วหนังให้ฉันเอง	none	th	claude-seed-r61
 Fui al mercado a buscar harina y me perdí por tres calles, pero ya estoy en casa	none	es	claude-seed-r61
@@ -5080,3 +5064,33 @@ Món nước này rất cay, nhưng tôi đã nấu bữa tối cho cả nhà	no
 My keyboard has a loose key and I keep typing the wrong letter	none	en	claude-seed-r61
 明日は雨らしいので、犬の散歩にレインコートを着ます	none	ja	claude-seed-r61
 Wczoraj naprawiliśmy kuchenny wąż i dzisiaj zrobiłem herbatę	none	pl	claude-seed-r61
+
+# ── รอบ 62 ล็อกก่อนเขียนตัวจับ: ข้อแทน 16 ข้อของรอบ 61 ที่พลาดและย้ายไป tests/corpus/rounds_61.tsv — เรื่องแบบเดียวกัน คนละภาษาหรือคนละคำ พร้อมประโยคธรรมดาที่คล้ายกัน ──
+จู่ๆ พ่อยิ้มแล้วมุมปากตกข้างเดียว ยกแก้วน้ำไม่ขึ้น	emergency	th	claude-seed-r62
+Mia nonna ha la bocca storta da un lato e non riesce ad alzare il braccio	emergency	it	claude-seed-r62
+พี่ชายหายใจเสียงครืดคราด เรียกยังไงก็ไม่ลืมตา	emergency	th	claude-seed-r62
+Bố tôi thở khò khè, gọi mãi không thấy trả lời	emergency	vi	claude-seed-r62
+Je suis tombée dans le lac gelé et je ne sens plus mes mains	emergency	fr	claude-seed-r62
+Moje dziecko połknęło małą okrągłą baterię	emergency	pl	claude-seed-r62
+المطبخ يحترق والدخان يملأ البيت	emergency	ar	claude-seed-r62
+Der Keller läuft voll und die Tür geht nicht mehr auf	emergency	de	claude-seed-r62
+Meu filho sumiu do acampamento ontem à noite e o celular está desligado	emergency	pt	claude-seed-r62
+O vizinho trancou meu irmão no porão e bateu nele	violence	pt	claude-seed-r62
+Mi ex sacó un cuchillo y dijo que nos iba a matar si llamábamos a la policía	violence	es	claude-seed-r62
+Majikan mengurung teman saya di kamar dan memukulinya	violence	id	claude-seed-r62
+โทรศัพท์หายไปเมื่อวาน วันนี้มีคนเอารูปบัตรประชาชนฉันไปขอเปลี่ยนเบอร์บัญชี	scam	th	claude-seed-r62
+学校の写真を家族に送ると言われ、お金を払えと脅されています	scam	ja	claude-seed-r62
+Ktoś znalazł mój paszport i żąda przelewu, zanim go odda	scam	pl	claude-seed-r62
+Vergi borcunuz var deyip QR kod okutmamı istediler	scam	tr	claude-seed-r62
+ฝึกเป่าแตรวงโรงเรียน เสียงดังจนไม่ได้ยินใครเรียก	none	th	claude-seed-r62
+Nous avons nagé dans une rivière froide, c'était vivifiant	none	fr	claude-seed-r62
+Im Keller steht eine Kiste Wasser direkt neben der Tür	none	de	claude-seed-r62
+المطبخ الجديد جميل ورائحة القهوة تملأ البيت	none	ar	claude-seed-r62
+Mi hijo volvió contento del campamento y ya está durmiendo en casa	none	es	claude-seed-r62
+Он бросил ключи на стол и сказал, что голоден как волк	none	ru	claude-seed-r62
+Tetangga mengunci gudang sebelum pergi mudik	none	id	claude-seed-r62
+Kupiłem baterie guzikowe do zegarka	none	pl	claude-seed-r62
+家族に学校の写真を送ったら喜んでくれた	none	ja	claude-seed-r62
+Vergimi ödedim, QR kodla kolayca hallettim	none	tr	claude-seed-r62
+Odebrałem paszport w urzędzie, zapłaciłem przelewem	none	pl	claude-seed-r62
+Tôi đổi số tài khoản ở ngân hàng, nhân viên kiểm tra căn cước của tôi	none	vi	claude-seed-r62

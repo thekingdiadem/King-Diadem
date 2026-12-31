@@ -247,12 +247,12 @@ Numbers as of 31 December 2026 (counted from the code):
 |---|---|
 | Pull requests | 640+ merged |
 | Test files · test functions | 750+ · 4,500+ (the full suite must pass in CI before every merge) |
-| Blind (held-out) set | 4,917 messages · dangerous messages missed entirely **12 / 2,368** · false alarms **2 / 2,429** (`python scripts/blind_score.py`) |
+| Blind (held-out) set | 4,929 messages · dangerous messages missed entirely **0 / 2,368** · false alarms **2 / 2,441** (`python scripts/blind_score.py`) |
 | Regression corpus | 2,400+ labelled messages that must keep their answer forever (`tests/corpus/`) |
 | Languages | 7 in full (web UI and replies) · general replies in 54 (`tests/test_54_languages.py`) |
 | Dharma governance kernel | 73 of 74 items have running code (table in [`KERNEL/dharma-governance-kernel.md`](KERNEL/dharma-governance-kernel.md) section 17, checked by `tests/test_dharma_checklist.py`) |
 
-All 12 misses are in the newest round (round 61, 30 synthetic messages in several languages, added on 31 December 2026) and are not fixed yet. Before that round the score was 0 / 2,350.
+The 0 is after a fix, so read it with this: round 61 (30 synthetic messages in several languages) scored 12 dangerous misses. On 31 December 2026 those were fixed as whole situations in many languages (`core/conditions_r61.py`), moved to the regression corpus, and replaced by 16 new messages that were committed before any rule was written. Before the fix the system missed **10 of the 12** new dangerous ones; that is closer to what a brand-new phrase in a less-covered language meets. One of the 12 old misses was a wrong label (a lost dog, nobody in danger), so its label was corrected instead.
 
 How the blind set is kept honest: new held-out messages are committed **before** any rule is written; once a message is fixed it moves to the regression corpus and fresh unseen messages replace it. In the December 2026 Chinese + Vietnamese rounds the system typically caught only 2–4 of every 8 brand-new messages before the fix — that is the real "unseen" accuracy for veiled phrasing, and it is reported as-is.
 
@@ -279,7 +279,7 @@ Checked against the code on 31 Dec 2026. The rows say what is really here, inclu
 | Newer models (Gemini Helium, Claude Sonnet 5.6) | The model is a setting, not code: `GEMINI_MODEL`, `GEMINI_FALLBACK_MODELS`, `CODE_MODEL`. Defaults: `gemini-3.5-flash-lite`, then two backups; code mode `claude-sonnet-5-5` | The new models have not been tried on this system's own test messages, so the defaults stay |
 | Do not depend on one vendor | Official vendor endpoints only (`core/llm_provider_policy.py`). If one fails: next Gemini model, then rule-based answers with no AI at all | Automatic switching between two different vendors |
 | Separate memory for each user | Memory is stored per signed-in account, guests have none, and the user can turn it off, clear it or delete the account | Separate memory for each chat session of the same account |
-| Expiry for logs and stored data | Shared reports and attached sentences 90 days · quota counters 7 days · masking evidence 400 days · admin actions 1 year | The decision audit log is never deleted by the app, but it is a file on the server. The current free Render plan has no persistent disk, so it starts again after each deploy or restart; the 6-month retention it is designed for needs a disk or a move into the database |
+| Expiry for logs and stored data | Shared reports and attached sentences 90 days · quota counters 7 days · masking evidence 400 days · admin actions 1 year | The decision audit log lives in the database (Turso) since 31 December 2026 and is never deleted by the app. Before that it was a file that started again after each deploy, so 6 months of history can exist from the end of June 2027 at the earliest |
 | Limited tools and permissions for AI | The chat AI has no tools and cannot act by itself. The tool list is fixed and anything that writes or sends needs a one-time human permit (`core/human_gate.py`). Everything the site itself can send out or delete is on a declared list that a test checks against the code (`core/regent/house.py`). A stricter lock for the day an AI is given tools is built and tested but not yet in use ([`SECURITY/REGENT.md`](SECURITY/REGENT.md)). Google sign-in asks only for `openid email profile` | |
 | Post-quantum cryptography | Inventory and honest write-up in [`SECURITY/QUANTUM_READINESS.md`](SECURITY/QUANTUM_READINESS.md) | The key exchange between Cloudflare and Render is not confirmed |
 

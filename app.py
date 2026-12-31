@@ -260,7 +260,7 @@ except Exception as e:
 
 from core import fair_share as _fair   # คนเดียวหรือฝูงเดียวใช้แรงเซิร์ฟเวอร์เกินส่วนไม่ได้
 
-# ── DECISION AUDIT TRAIL: เขียนต่อท้าย + ร้อยด้วย hash (core/audit_log.py) ──
+# ── DECISION AUDIT TRAIL: เขียนต่อท้ายในฐานข้อมูล + ร้อยด้วย hash (core/audit_log.py) ──
 from core import audit_log as _audit
 
 # ── BELIEF CORE — v4.8 ────────────────────────────────────────────
@@ -330,6 +330,8 @@ async def _lifespan(_app):
     _th.Thread(target=_prewarm_live_map, name="prewarm-map", daemon=True).start()
     _th.Thread(target=_prewarm_rules, name="prewarm-rules", daemon=True).start()
     yield
+    # Render ปิดเซิร์ฟเวอร์เก่าทุกครั้งที่ deploy — บันทึกตรวจสอบที่ยังอยู่ในคิวต้องลงฐานข้อมูลก่อน
+    await anyio.to_thread.run_sync(_audit.flush)
 
 
 def _prewarm_live_map():

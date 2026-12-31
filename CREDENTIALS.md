@@ -41,6 +41,12 @@
 | AI Agents with Model Context Protocol | Mar 6, 2026 |
 | ChatGPT: Master Free AI Tools to Supercharge Productivity | Mar 7, 2026 |
 
+**Anthropic (Claude Academy)**
+
+| Badge | วันที่ |
+|---|---|
+| Model Context Protocol: Advanced Topics | Nov 23, 2026 |
+
 ---
 
 ## What This Is
