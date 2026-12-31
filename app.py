@@ -1027,7 +1027,10 @@ async def guide_page():
     return FileResponse("static/guide.html")
 
 @app.get("/architecture")
-async def architecture_page():
+async def architecture_page(lang: str = "th"):
+    from core.page_lang import english, wants_english       # ฉบับอังกฤษ
+    if wants_english(lang):
+        return HTMLResponse(english("architecture"))
     return FileResponse("static/architecture.html")
 
 @app.get("/circuit")

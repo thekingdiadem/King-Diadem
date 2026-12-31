@@ -174,12 +174,12 @@ The application includes pages and APIs with concrete functions:
 | `/sky` | live night sky |
 | `/universe` | interactive sky and decision constellation |
 | `/learn` | how the system thinks (equations explained) |
-| `/equations` | the system's equations |
+| `/equations` | the system's equations (English: `/equations?lang=en`) |
 | `/circuit` · `/saturn` | system diagrams |
 | `/give` | send a real sentence for LYLA to learn from |
 | `/letter` | narrative / founder letter |
-| `/ideas` | ideas to read on their own, in Thai and English: burnout, understanding people, prompts to copy |
-| `/architecture` | architecture and repo map |
+| `/ideas` | ideas to read on their own, in Thai, English, Japanese and Chinese: burnout, understanding people, prompts to copy |
+| `/architecture` | architecture and repo map (English: `/architecture?lang=en`) |
 | `/proof` | evidence page: what is tested and how |
 | `/pricing` | plans and prices |
 | `/privacy` · `/terms` · `/refund` · `/support` | legal and contact pages |

@@ -42,7 +42,7 @@ def test_sitemap_lists_every_language_with_hreflang(client):
     for lg in ("en", "ja", "zh", "ko", "es", "vi"):
         assert f"/?lang={lg}</loc>" in x
     from core.seo_langs import LANGS
-    assert x.count('hreflang="x-default"') == len(LANGS) + 2 + 2   # หน้าแรกทุกภาษา + คู่มือเอาชีวิตรอด 2 ภาษา + หลักคิด (/ideas) 2 ภาษา
+    assert x.count('hreflang="x-default"') == len(LANGS) + 3 * 2 + 5   # หน้าแรกทุกภาษา + คู่มือเอาชีวิตรอด สถาปัตยกรรม สมการ อย่างละ 2 ภาษา + หลักคิด (/ideas) 5 ภาษา
 
 
 def test_frontend_opens_in_the_language_from_the_link():
