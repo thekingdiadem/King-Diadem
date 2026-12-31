@@ -88,6 +88,11 @@ def test_fix_leaves_the_readers_own_numbers_and_rounding_alone():
     assert S.settle("<calc>\nก: 10**9**9 = 5\nข: 1/0 = 12\n</calc>\nได้ 12 บาท", "") == "ได้ 12 บาท"
 
 
+def test_half_read_equation_is_not_judged():
+    for line in ("รวม: 30 วัน + 200 - 50 = 5950", "เวลา: 8:00 - 9:00 = 60", "เหลือ: 45 - 13.5 = 31.5 - 18 = 13.5", "รวม: 1,000 + 500 ค่าน้ำ = 1,700"):
+        assert S.settle(f"<calc>\n{line}\n</calc>\nยอด 5,950 กับ 60 และ 13.5 หรือ 1,700", "") == "ยอด 5,950 กับ 60 และ 13.5 หรือ 1,700", line
+
+
 def test_prompt_carries_the_sums_and_asks_for_working():
     from core.answer_shape import llm_hint
     assert "<calc>" in llm_hint(APP, True) and "<calc>" not in llm_hint("แมวไม่กินข้าว ทำไงดีคะ")

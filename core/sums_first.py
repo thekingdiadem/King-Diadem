@@ -541,7 +541,8 @@ def _solve(expr: str):
     from core.calc import _ev
     e = expr.replace(",", "").translate(str.maketrans({"×": "*", "x": "*", "÷": "/", "−": "-", "–": "-"}))
     e = re.sub(r"(\d+(?:\.\d+)?)\s*%", r"(\1/100)", e).strip()
-    if not re.search(r"\d\s*\)*\s*[+\-*/]", e):
+    # ขึ้นต้นด้วยเครื่องหมาย = มีคำคั่นกลางสมการ ("30 วัน + 200 - 50") อ่านได้ไม่ครบ ไม่ตัดสิน
+    if e[:1] in "+-*/" or not re.search(r"\d\s*\)*\s*[+\-*/]", e):
         return None
     try:
         v = float(_ev(ast.parse(e, mode="eval")))
