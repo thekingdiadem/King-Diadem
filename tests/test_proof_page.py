@@ -73,3 +73,14 @@ def test_ai_written_questions_are_never_counted_as_people():
     if not people:
         assert "only 58" not in (ROOT / "README.md").read_text(encoding="utf-8")
         assert "ยังไม่มีข้อสอบจากคนนอกเลย" in HTML
+
+
+def test_new_kinds_of_danger_are_shown_beside_the_big_zero():
+    """เลขใหญ่ 0 คือหลังแก้แล้ว · คนอ่านต้องเห็นด้วยว่าเรื่องแบบใหม่เคยพลาดไปเท่าไร (1 ม.ค. 2570)"""
+    u = json.loads((ROOT / "static" / "unseen_score.json").read_text(encoding="utf-8"))
+    road = (ROOT / "ROADMAP.md").read_text(encoding="utf-8")
+    assert f'ข้อใหม่ที่อันตราย {u["danger_new"]} ข้อพลาด **{u["missed_before_fix"]} ข้อ**' in road
+    assert "/static/unseen_score.json" in HTML and "นับหลังแก้แล้ว" in HTML
+    assert HTML.index("s.danger_missed.n + '/'") < HTML.index("u.missed_before_fix + '/'") < HTML.index("s.false_alarm.n + '/'")
+    body = HTML[HTML.index("<body>"):]
+    assert f'{u["missed_before_fix"]}/{u["danger_new"]}' not in body      # เลขมาจากไฟล์ ไม่พิมพ์ลงในหน้า
