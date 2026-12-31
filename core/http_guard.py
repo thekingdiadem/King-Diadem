@@ -10,6 +10,8 @@ import re
 
 from starlette.exceptions import HTTPException as _StarletteHTTPException
 
+from core.page_lang import ENGLISH_PAGES, english
+
 _ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # รากของ repo (ที่เดียวกับ app.py)
 
 
@@ -31,12 +33,13 @@ _JS_TYPES = ("", "text/javascript", "application/javascript", "module")
 
 def _inline_script_hashes(root: str = _ROOT) -> list:
     import base64, glob, hashlib
-    out = set()
+    out, pages = set(), [english(name) for name in ENGLISH_PAGES]      # ฉบับอังกฤษสร้างตอนเสิร์ฟ ข้อความในสคริปต์ต่างจากไฟล์ hash จึงคนละตัว
     for path in sorted(set(glob.glob(os.path.join(root, "*.html")) + glob.glob(os.path.join(root, "static", "**", "*.html"), recursive=True))):
         try:
-            text = open(path, encoding="utf-8").read()
+            pages.append(open(path, encoding="utf-8").read())
         except OSError:
             continue
+    for text in pages:
         for m in _INLINE_SCRIPT.finditer(text):
             t = re.search(r"\btype\s*=\s*[\"']?([^\"'\s>]+)", m.group(1), re.I)
             if (t.group(1).lower() if t else "") not in _JS_TYPES:
