@@ -1,0 +1,634 @@
+[
+[
+">รูปแบบ</a>",
+">Pattern</a>"
+],
+[
+">เส้นทางข้อความ</a>",
+">Path of a message</a>"
+],
+[
+">แผนที่ไฟล์</a>",
+">File map</a>"
+],
+[
+">โฟลเดอร์</a>",
+">Folders</a>"
+],
+[
+">คะแนนจริง</a>",
+">Real scores</a>"
+],
+[
+">Architecture · <span class=\"th\">สถาปัตยกรรมระบบ</span></p>",
+">Architecture · how the system is built</p>"
+],
+[
+">KING DIADEM ทำงานอย่างไร</h1>",
+">How KING DIADEM works</h1>"
+],
+[
+">ระบบนี้เป็น <strong>monolith แบบเป็นชั้น</strong> คือเซิร์ฟเวอร์ FastAPI ตัวเดียว ที่ให้<strong>ตรรกะของระบบล้อม AI ไว้ทั้งก่อนและหลัง</strong>\n      AI เป็นแค่ “เสียง” ที่เรียบเรียงคำตอบ ไม่ใช่ผู้ตัดสิน และถ้า AI ไม่อยู่ ระบบยังตอบได้จากสมการของตัวเอง</p>",
+">This system is a <strong>layered monolith</strong>: one FastAPI server in which <strong>the system’s own logic surrounds the AI, before and after it</strong>.\n      The AI is only the “voice” that words the answer. It does not decide, and when the AI is away the system still answers from its own equations.</p>"
+],
+[
+">เป็นสถาปัตยกรรมแบบไหน</h2>",
+">What kind of architecture is it?</h2>"
+],
+[
+">ทุกอย่างอยู่ในโปรแกรมเดียว</h3>",
+">Everything lives in one program</h3>"
+],
+[
+"><code>app.py</code> รับทุกคำขอ แล้วเรียกชั้นตรรกะ (<code>core/</code> <code>ENGINE/</code> <code>AI/</code> <code>AI_KERNEL/</code>) เป็นฟังก์ชันในตัว ไม่มี microservice\n          รันบน Render ด้วย gunicorn 1 worker · เก็บข้อมูลใน SQLite บนดิสก์ถาวร — ไล่เหตุผลได้ทุกบรรทัด</p>",
+"><code>app.py</code> takes every request and calls the logic layers (<code>core/</code> <code>ENGINE/</code> <code>AI/</code> <code>AI_KERNEL/</code>) as ordinary functions. There are no microservices.\n          It runs on Render with one gunicorn worker and keeps its data in SQLite on a permanent disk, so the reasoning can be followed line by line.</p>"
+],
+[
+">ตรรกะประกบ AI ไว้</h3>",
+">Logic on both sides of the AI</h3>"
+],
+[
+">ก่อนถึง AI: อ่านสัญญาณ ความเสี่ยง เส้นทาง และใส่ตัวเลขจริง · หลัง AI: ตัดทางเลือกให้ไม่เกิน 3 แล้วผ่านประตู Cosmic Latte Canon\n          ถ้าคำตอบบีบจนเหลือทางเดียวหรือบังคับตัวตน จะถูกหยุดและใช้คำตอบจากสมการแทน</p>",
+">Before the AI: read the signals, the risk and the route, and put in real numbers. After the AI: cut the options to 3 at most, then pass the Cosmic Latte Canon gate.\n          If an answer squeezes someone into a single path or forces an identity on them, it is stopped and the equations answer instead.</p>"
+],
+[
+">ไม่มี AI ก็ยังตอบได้</h3>",
+">It still answers without AI</h3>"
+],
+[
+">AI ล่ม โควตาหมด หรือไม่มี key → <code>core/kernel_voice.py</code> ตอบจากสมการ W · Risk · Choice(t) แบบเดิมทุกครั้ง (deterministic)\n          AI ใช้ Gemini ผ่าน <code>core/llm_gemini.py</code> ที่หมุน key และสลับรุ่นสำรองได้เอง</p>",
+">If the AI is down, the quota is used up or there is no key, <code>core/kernel_voice.py</code> answers from the equations W · Risk · Choice(t), the same way every time (deterministic).\n          The AI is Gemini, called through <code>core/llm_gemini.py</code>, which rotates keys and switches to backup models by itself.</p>"
+],
+[
+">มนุษย์เลือกเองเสมอ</h3>",
+">The human always chooses</h3>"
+],
+[
+">ระบบไม่ตัดสินแทน — มีทางเลือก ≥ 1 ระบบเงียบ (Silent Canon) · เหลือ 0 ระบบคืนให้ 1 ทางแล้วถอย\n          สิ่งที่เก็บเพื่อเรียนรู้เป็นแค่ตัวเลข (เส้นทาง · ความเสี่ยง · ผลโหวต) ไม่เก็บข้อความ</p>",
+">The system does not decide for you. With 1 or more options left it stays silent (Silent Canon). With 0 left it gives back 1 way forward, then steps back.\n          What it keeps for learning is only numbers (route · risk · votes), never the message text.</p>"
+],
+[
+">คนพิมพ์ข้อความในหน้าเว็บ</p>",
+">A person types a message on the web page</p>"
+],
+[
+">Kernel · <span class=\"kd-th\">ก่อน</span>",
+">Kernel · <span class=\"kd-th\">before</span>"
+],
+[
+">ตรวจโควตา · อ่านสัญญาณภาษาไทย/5 ภาษา · ความเสี่ยง · เส้นทาง · บริบทเหตุปัจจัย · ตัวเลขจริง (หนี้ เวลา ทรัพยากร)</p>",
+">Check quota · read signals in Thai and 5 other languages · risk · route · cause-and-condition context · real numbers (debt, time, resources)</p>"
+],
+[
+">AI · <span class=\"kd-th\">เสียง</span>",
+">AI · <span class=\"kd-th\">voice</span>"
+],
+[
+">Gemini เรียบเรียงคำตอบตามบุคลิก LYLA / VEGA / สภา — <em>ถ้าไม่มี AI ข้ามชั้นนี้ไปใช้คำตอบจากสมการ</em></p>",
+">Gemini words the answer in the character of LYLA, VEGA or the council. <em>Without AI, this layer is skipped and the equations answer.</em></p>"
+],
+[
+">Kernel · <span class=\"kd-th\">หลัง</span>",
+">Kernel · <span class=\"kd-th\">after</span>"
+],
+[
+">ทางเลือก ≤ 3 · ประตู Canon · Belief Core · บันทึกตัวเลข · รายงานแชร์ได้เมื่อกดแชร์</p>",
+">3 options at most · Canon gate · Belief Core · record the numbers · a shareable report only if you press share</p>"
+],
+[
+">คนอ่าน แล้วเลือกเอง</p>",
+">The person reads it, then chooses</p>"
+],
+[
+">ข้อความหนึ่งข้อความเดินทางอย่างไร</h2>",
+">How one message travels</h2>"
+],
+[
+">เส้นทางจริงของ <code>POST /run</code> ตามลำดับในโค้ด — แตะชื่อไฟล์เพื่อดูว่าไฟล์นั้นเชื่อมกับอะไรในแผนที่ด้านล่าง</p>",
+">The real path of <code>POST /run</code>, in the order the code runs. Tap a file name to see what that file connects to in the map below.</p>"
+],
+[
+">หน้าเว็บส่งข้อความ<small>browser</small></h3>",
+">The web page sends the message<small>browser</small></h3>"
+],
+[
+">แอปหน้าเดียวส่งข้อความพร้อมเส้นทางและบุคลิกที่เลือก แชทเก็บไว้ในเครื่อง และซิงก์ขึ้นเซิร์ฟเวอร์เมื่อเข้าสู่ระบบ</p>",
+">The single-page app sends the message with the route and character you picked. Chats are kept on your device, and sync to the server when you sign in.</p>"
+],
+[
+">ประตูหน้า<small>gate</small></h3>",
+">The front gate<small>gate</small></h3>"
+],
+[
+">ตรวจความยาวข้อความ อัตราการส่ง และโควตา (ฟรีวันละ 20 ข้อความ → เครดิต → Premium) ถ้านับโควตาไม่ได้ ยังตอบได้แต่ตอบจากสมการเท่านั้น</p>",
+">Checks message length, sending rate and quota (20 free messages a day → credits → Premium). If the quota cannot be counted, you still get an answer, but from the equations only.</p>"
+],
+[
+">อ่านสัญญาณ<small>signals</small></h3>",
+">Read the signals<small>signals</small></h3>"
+],
+[
+">สถานะคน เจตนา ความเสี่ยงจากตัวเลขและจากข้อความ ภาษาที่ใช้ และสัญญาณเฉพาะ เช่น วิกฤต มิจฉาชีพ ถูกทำร้าย ภัยพิบัติ — ยกเส้นทางขึ้นได้อย่างเดียว ไม่ลด</p>",
+">The person’s state, intent, risk from numbers and from words, the language used, and special signals such as crisis, scams, abuse or disaster. These can only raise the route, never lower it.</p>"
+],
+[
+">ใส่บริบท<small>context</small></h3>",
+">Add the context<small>context</small></h3>"
+],
+[
+">ร้อยบริบทเหตุปัจจัย (ปฏิจจสมุปบาท) ความว่าง (Cosmic Latte) สัญญาณวิกฤตและสายด่วน (Living Water) นิทาน และทางออก แล้วต่อเครื่องยนต์ตัวเลขจริง เช่น แผนปลดหนี้ เวลาที่มี ทรัพยากรพอใช้กี่วัน กำไรและ margin ของร้าน</p>",
+">Brings together cause and condition (dependent origination), emptiness (Cosmic Latte), crisis signals and hotlines (Living Water), stories and ways out. Then it connects engines with real numbers, such as a debt payoff plan, the time you have, how many days your resources will last, or a shop’s profit and margin.</p>"
+],
+[
+">ตรวจความเชื่อ<small>belief audit</small></h3>",
+">Check the beliefs<small>belief audit</small></h3>"
+],
+[
+">Belief Core ตรวจว่าการอยู่รอดยังผ่านไหม ถ้าไม่ผ่านจะสั่ง SYSTEM_PAUSE แล้วคืนคำตอบที่ปลอดภัยทันที</p>",
+">Belief Core checks that survival still passes. If it does not, it orders SYSTEM_PAUSE and returns a safe answer at once.</p>"
+],
+[
+">เครื่องยนต์ตัดสินใจ<small>decision</small></h3>",
+">The decision engine<small>decision</small></h3>"
+],
+[
+">อ่านรูปแบบ → ตรวจสุญญตา (ถอดป้ายชื่อแล้วต้องยังมีทางเลือก ≥ 1) → ศูนย์กลางเครื่องยนต์: ปฏิจจสมุปบาท → ความเสี่ยง → สภา 6 เสียง → จำลอง → กลยุทธ์ → ทางรอด</p>",
+">Read the pattern → check emptiness (take the labels off, and at least 1 option must remain) → the engine hub: dependent origination → risk → a council of six voices → simulation → strategy → way out</p>"
+],
+[
+">เสียง: AI หรือสมการ<small>voice</small></h3>",
+">Voice: AI or equations<small>voice</small></h3>"
+],
+[
+">Gemini เรียบเรียงคำตอบด้วย system prompt ของ LYLA / VEGA / โหมดวิกฤต — ล้มเมื่อไหร่ ใช้คำตอบจากสมการแทน ผู้ใช้ได้คำตอบเสมอ</p>",
+">Gemini words the answer using the system prompt of LYLA, VEGA or crisis mode. Whenever it fails, the equations answer instead, so the user always gets an answer.</p>"
+],
+[
+">ประตูหลัง<small>canon gate</small></h3>",
+">The back gate<small>canon gate</small></h3>"
+],
+[
+">ตัดทางเลือกให้ไม่เกิน 3 (มาตรา 11) แล้วตรวจกับ Cosmic Latte Canon — บีบจนเหลือทางเดียว หรือบังคับตัวตน = หยุดคำตอบนั้น · Belief Core บังคับใช้ผลตรวจอีกครั้ง</p>",
+">Cuts the options to 3 at most (Article 11), then checks them against the Cosmic Latte Canon. Squeezing someone into one path or forcing an identity stops that answer. Belief Core then enforces the result once more.</p>"
+],
+[
+">บันทึกและตอบกลับ<small>record</small></h3>",
+">Record and reply<small>record</small></h3>"
+],
+[
+">หนึ่งการตัดสินใจ = หนึ่งจุดในกราฟอารยธรรม (ไม่มีข้อความ/อีเมล) · นับดัชนีเสรีภาพ · จำผลไว้ชั่วคราวเผื่อผู้ใช้กดแชร์ (ไม่สร้างลิงก์สาธารณะเอง) · หักโควตา แล้วส่งคำตอบ เส้นทาง และความเสี่ยงกลับหน้าเว็บ</p>",
+">One decision = one point in the civilization graph (no message text, no email) · the freedom index is counted · the result is held briefly in case you press share (no public link is made on its own) · the quota is deducted, then the answer, route and risk go back to the web page</p>"
+],
+[
+">จำลองทางเลือก</h3>",
+">Simulate the options</h3>"
+],
+[
+">ดูผลด้านร้ายก่อน (Downside First) ในอีก 30 / 90 วัน และภาพ 12 เดือนของแต่ละทาง — <code>core/future_paths.py</code></p>",
+">Shows the downside first over the next 30 / 90 days, and a 12-month picture of each path: <code>core/future_paths.py</code></p>"
+],
+[
+">วิเคราะห์ภาพ</h3>",
+">Read an image</h3>"
+],
+[
+">ส่งภาพให้ Gemini อ่าน แล้วผ่านกฎเดียวกับข้อความ</p>",
+">Sends the image to Gemini to read, then applies the same rules as for text</p>"
+],
+[
+">บัญชี</h3>",
+">Accounts</h3>"
+],
+[
+">รหัสผ่านหรือ Google OAuth · ตัวตนอยู่ใน cookie ที่เซ็นแล้ว — <code>DATABASE/db.py</code></p>",
+">Password or Google OAuth · identity is kept in a signed cookie: <code>DATABASE/db.py</code></p>"
+],
+[
+">เครดิต</h3>",
+">Credits</h3>"
+],
+[
+">Stripe (บัตร / PromptPay) → webhook ยืนยัน → เติมเครดิตลงบัญชี</p>",
+">Stripe (card / PromptPay) → webhook confirms → credits are added to the account</p>"
+],
+[
+">รายงานแชร์ได้</h3>",
+">Shareable reports</h3>"
+],
+[
+">สร้างเมื่อผู้ใช้กดแชร์ · เปิดได้ 90 วัน · เจ้าของลบได้ · ตรวจ FATE™ 6 ข้อของคำตอบ — <code>report_engine.py</code> → <code>static/report.html</code></p>",
+">Made only when you press share · open for 90 days · the owner can delete it · checks the answer against the 6 points of FATE™: <code>report_engine.py</code> → <code>static/report.html</code></p>"
+],
+[
+">ประวัติในบัญชี</h3>",
+">Account history</h3>"
+],
+[
+">เก็บไว้ในบัญชีของแต่ละคนเท่านั้น (ไม่ได้เข้าสู่ระบบ = ไม่เก็บข้อความ) · ดาวน์โหลดเป็นไฟล์ หรือส่งเข้าอีเมลของบัญชีนั้น — <code>core/history_export.py</code></p>",
+">Kept only in each person’s own account (not signed in = no text kept) · download it as a file or send it to that account’s email: <code>core/history_export.py</code></p>"
+],
+[
+">สุขภาพระบบ</h3>",
+">System health</h3>"
+],
+[
+">โมดูลไหนโหลดอยู่ และโหลดจริงตอนนี้: คำขอต่อนาที · พร้อมกัน · error · เวลาตอบ — วัดอย่างเดียว ไม่บล็อกใคร · <code>SECURITY/survival_mode.py</code></p>",
+">Which modules are loaded, and the real load right now: requests per minute · concurrent · errors · response time. It only measures and blocks no one: <code>SECURITY/survival_mode.py</code></p>"
+],
+[
+">เรียนรู้จากปุ่มช่วยได้/ยังไม่ช่วย</h3>",
+">Learning from “helped” / “not yet”</h3>"
+],
+[
+">เก็บผลโหวตเป็นตัวเลข แล้วปรับน้ำหนักเส้นทาง — <code>core/feedback_loop.py</code></p>",
+">Keeps the votes as numbers and adjusts the weight of each route: <code>core/feedback_loop.py</code></p>"
+],
+[
+">แผนที่ไฟล์ทั้งหมด</h2>",
+">The map of every file</h2>"
+],
+[
+">ทุกไฟล์ใน repo เป็นดาวหนึ่งดวง จัดเป็นกลุ่มตามโฟลเดอร์ เส้นคือการเชื่อมจริง: <strong>import ในโค้ด</strong> · <strong>หน้าเว็บที่โหลดไฟล์</strong> · <strong>เทสต์ สคริปต์ ไฟล์ตั้งค่า และเอกสารที่อ้างถึงไฟล์</strong> —\n      ข้อมูลสร้างจาก repo ด้วย <code>scripts/build_system_map.py</code> ทุกครั้งที่ไฟล์เปลี่ยน ไม่ได้วาดมือ</p>",
+">Every file in the repo is one star, grouped by folder. The lines are real links: <strong>imports in the code</strong> · <strong>pages that load a file</strong> · <strong>tests, scripts, settings and documents that refer to a file</strong>.\n      The data is built from the repo by <code>scripts/build_system_map.py</code> every time a file changes. It is not drawn by hand.</p>"
+],
+[
+">แตะดาวเพื่อดูว่าไฟล์นั้นทำอะไร และเชื่อมกับไฟล์ไหน</p>",
+">Tap a star to see what the file is and what it connects to</p>"
+],
+[
+">import ในโค้ด</span>",
+">import in the code</span>"
+],
+[
+">หน้าเว็บส่ง/โหลดไฟล์</span>",
+">a page serves or loads the file</span>"
+],
+[
+">ทดสอบ · สร้าง · อ้างถึง</span>",
+">tests · builds · refers to</span>"
+],
+[
+">แต่ละโฟลเดอร์คือส่วนไหนของระบบ</h2>",
+">What each folder is for</h2>"
+],
+[
+">เปิดดูได้ทุกไฟล์ พร้อมคำอธิบาย — สีจุดบอกว่าไฟล์นั้นทำงานจริงตอนไหน หรือเป็นของเก่า</p>",
+">Every file can be opened here. The color of the dot shows when that file really runs, or that it is old.</p>"
+],
+[
+">กำลังโหลดแผนผัง…</p>",
+">Loading the map…</p>"
+],
+[
+">คะแนนจริงจากข้อความที่ระบบไม่เคยเห็น</h2>",
+">Real scores on messages the system has never seen</h2>"
+],
+[
+">ชุดเทสต์ปกติผ่าน 100% เสมอ เพราะทุกข้อถูกเพิ่มพร้อมการแก้โค้ด จึงบอกไม่ได้ว่าระบบเก่งแค่ไหนกับข้อความใหม่ —\n      ตัวเลขนี้มาจาก <strong>ชุดข้อความปิดตา</strong> (<code>tests/blind/blind.tsv</code>) ที่ห้ามใช้จูนระบบ คำนวณอัตโนมัติด้วย <code>scripts/blind_score.py</code>\n      และเทสต์จะล้มถ้าตัวเลขบนหน้านี้ไม่ตรงกับผลจริง</p>",
+">The normal test suite always passes 100%, because every test was added together with a code fix. So it cannot show how good the system is on new messages.\n      These numbers come from a <strong>blind set of messages</strong> (<code>tests/blind/blind.tsv</code>) that must not be used to tune the system. They are computed by <code>scripts/blind_score.py</code>,\n      and a test fails if the numbers on this page do not match the real result.</p>"
+],
+[
+">วัดเฉพาะ<strong>ตัวตรวจจับที่ไม่ใช้ AI</strong> ซึ่งเป็นตาข่ายนิรภัยชั้นแรก — คำตอบจริงยังผ่าน AI อีกชั้น\n      แต่ถ้า AI ล่มหรือพลาด ตัวตรวจจับคือสิ่งที่เหลืออยู่ · <strong>พลาด</strong> = มีเรื่องจริงแต่ระบบไม่เห็น · <strong>เกิน</strong> = เตือนทั้งที่ไม่ใช่</p>",
+">This measures only <strong>the detectors that do not use AI</strong>, which are the first safety net. A real answer also passes through the AI,\n      but if the AI is down or wrong, the detectors are what is left. <strong>Missed</strong> = it was real and the system did not see it · <strong>False alarm</strong> = it warned when there was nothing</p>"
+],
+[
+">กำลังโหลดคะแนน…</p>",
+">Loading the scores…</p>"
+],
+[
+">ข้อที่ระบบพลาด</summary>",
+">What the system missed</summary>"
+],
+[
+"><a href=\"/proof\">ดูผลสอบแบบเต็ม เคสจริง และสิ่งที่ยังพิสูจน์ไม่ได้ ที่สนามสอบเปิด →</a></p>",
+"><a href=\"/proof\">See the full results, real cases and what is still unproven, in the open test page (Thai) →</a></p>"
+],
+[
+">ระบบที่ดีที่สุด คือระบบที่เงียบ เมื่อมนุษย์ยังเลือกได้ · <a href=\"/guide\">คู่มือ</a> · <a href=\"/\">กลับไปใช้งาน →</a></p>",
+">The best system is the one that stays silent while people can still choose · <a href=\"/guide\">Guide</a> · <a href=\"/?lang=en\">Back to the app →</a></p>"
+],
+[
+"aria-label=\"ในหน้านี้\"",
+"aria-label=\"On this page\""
+],
+[
+"aria-label=\"ชั้นของระบบ: มนุษย์ → ตรรกะก่อน AI → AI → ตรรกะหลัง AI → มนุษย์\"",
+"aria-label=\"Layers of the system: human → logic before the AI → AI → logic after the AI → human\""
+],
+[
+"placeholder=\"ค้นหาไฟล์ เช่น canon, gemini, wallet\"",
+"placeholder=\"Search files, e.g. canon, gemini, wallet\""
+],
+[
+"aria-label=\"ค้นหาไฟล์\"",
+"aria-label=\"Search files\""
+],
+[
+"aria-label=\"กรองตามหมวด\"",
+"aria-label=\"Filter by type\""
+],
+[
+"aria-label=\"แผนที่ไฟล์และการเชื่อมต่อ — รายการแบบข้อความอยู่ในส่วนโฟลเดอร์ด้านล่าง\"",
+"aria-label=\"Map of files and links. A text list is in the folders section below\""
+],
+[
+"'ทำงานตั้งแต่เปิดเซิร์ฟเวอร์'",
+"'Runs from server start'"
+],
+[
+"'ทำงานเมื่อมีข้อความเข้า'",
+"'Runs when a message comes in'"
+],
+[
+"'หน้าเว็บ / ไฟล์ที่หน้าเว็บโหลด'",
+"'Web pages / files they load'"
+],
+[
+"'หน้านอกแอป (GitHub Pages)'",
+"'Pages outside the app (GitHub Pages)'"
+],
+[
+"'เทสต์'",
+"'Tests'"
+],
+[
+"'เอกสาร'",
+"'Documents'"
+],
+[
+"'ตั้งค่า / สคริปต์'",
+"'Settings / scripts'"
+],
+[
+"'ไฟล์ package'",
+"'Package files'"
+],
+[
+"'วิสัยทัศน์ (ยังไม่ต่อเข้าระบบ)'",
+"'Vision (not connected yet)'"
+],
+[
+"'พักไว้'",
+"'Paused'"
+],
+[
+"'รุ่นเก่า (ไม่มีใครเรียก)'",
+"'Old versions (not called)'"
+],
+[
+"'ไฟล์บนสุด — app.py คือเซิร์ฟเวอร์ทั้งหมด · report_engine.py · เอกสารหลัก (CANON · LETTER · WHITEPAPER) · ไฟล์ deploy (render.yaml · gunicorn.conf.py)'",
+"'Top level: app.py is the whole server · report_engine.py · main documents (CANON · LETTER · WHITEPAPER) · deploy files (render.yaml · gunicorn.conf.py)'"
+],
+[
+"'ทุกอย่างที่เบราว์เซอร์เห็น — แอปหลัก index.html · หน้ารอง · CSS/JS กลาง · ภาพ'",
+"'Everything the browser sees: the main app index.html · other pages · shared CSS/JS · images'"
+],
+[
+"'แก่นตรรกะ — อ่านสัญญาณภาษา · คำตอบจากสมการ · สมอง AI · ประตู Canon · สะพานไปเครื่องยนต์'",
+"'The core logic: reading language signals · answers from equations · the AI brain · the Canon gate · the bridge to the engines'"
+],
+[
+"'เครื่องยนต์ตัดสินใจ — decision_engine → engine_router → ปฏิจจสมุปบาท · ความเสี่ยง · สภา · จำลอง · กลยุทธ์'",
+"'The decision engines: decision_engine → engine_router → dependent origination · risk · council · simulation · strategy'"
+],
+[
+"'สภา 6 เสียง · อ่านเจตนา · ดัชนีเสรีภาพ · เรียนรู้จากปุ่มช่วยได้/ยังไม่ช่วย · กราฟอารยธรรม'",
+"'The council of six voices · reading intent · freedom index · learning from helped / not yet · civilization graph'"
+],
+[
+"'Belief Core (หยุดระบบได้) · Cosmic Latte (บริบทความว่าง) · Living Water (สัญญาณวิกฤต + สายด่วน)'",
+"'Belief Core (can pause the system) · Cosmic Latte (the context of emptiness) · Living Water (crisis signals + hotlines)'"
+],
+[
+"'SQLite: ผู้ใช้ · เครดิต · โควตารายวัน · ความจำแชท · ประวัติโหวต'",
+"'SQLite: users · credits · daily quota · chat memory · vote history'"
+],
+[
+"'ความรู้เฉพาะเรื่องภัยพิบัติและการรอดชีวิต'",
+"'Knowledge about disasters and survival'"
+],
+[
+"'จำลองอนาคต · Monte Carlo (ช่วง p10–p90) · จับ black swan'",
+"'Simulating the future · Monte Carlo (p10–p90 range) · catching black swans'"
+],
+[
+"'กฎปกป้องโลกและสัตว์เล็ก · กับดักความคิดตอนตัดสินใจ'",
+"'Rules that protect the world and small animals · thinking traps in decisions'"
+],
+[
+"'รวมสถานะโลกจาก node'",
+"'Combines world status from nodes'"
+],
+[
+"'ทะเบียน node และ heartbeat'",
+"'Node registry and heartbeat'"
+],
+[
+"'โครงเดิมของระบบบัญชี — ตอนนี้ทำใน app.py และ DATABASE/db.py'",
+"'The old outline of accounts. This now lives in app.py and DATABASE/db.py'"
+],
+[
+"'โครงเดิมของการจ่ายเงิน — ตอนนี้ทำใน app.py (Stripe)'",
+"'The old outline of payments. This now lives in app.py (Stripe)'"
+],
+[
+"'โมดูลความปลอดภัยที่พักไว้'",
+"'Security modules that are paused'"
+],
+[
+"'เทสต์ทั้งหมด (pytest) — แก้บั๊กทุกครั้งต้องมีเทสต์'",
+"'All the tests (pytest). Every bug fix must come with a test'"
+],
+[
+"'สคริปต์: สร้างแผนผังนี้ · สร้างหน้าจดหมาย · ชุดทดสอบคำตอบ · stress test'",
+"'Scripts: build this map · build the letter page · answer test sets · stress test'"
+],
+[
+"'โค้ดรุ่นเก่าที่ไม่มีใครเรียกแล้ว เก็บไว้เผื่อย้ายกลับ'",
+"'Old code that nothing calls, kept in case it moves back'"
+],
+[
+"'หน้าเอกสารบน GitHub Pages'",
+"'The documents on GitHub Pages'"
+],
+[
+"'ข้อกำหนดแนวคิดของหน้าตาและการเลือก'",
+"'Concept rules for the interface and for choosing'"
+],
+[
+"'ข้อกำหนดแนวคิดของ kernel'",
+"'Concept rules for the kernel'"
+],
+[
+"'แบบจำลองแนวคิด'",
+"'Concept models'"
+],
+[
+"'ตัวอย่างสถานการณ์'",
+"'Example situations'"
+],
+[
+"'ตั้งค่าเครื่องมือเขียนโค้ด'",
+"'Code editor settings'"
+],
+[
+"'ทำร้ายตัวเอง'",
+"'Self-harm'"
+],
+[
+"'ฉุกเฉิน · ภัย'",
+"'Emergency · danger'"
+],
+[
+"'ความรุนแรง'",
+"'Violence'"
+],
+[
+"'มิจฉาชีพ'",
+"'Scam'"
+],
+[
+"'เดือดร้อนเงิน/ปากท้อง'",
+"'Money or food hardship'"
+],
+[
+"'ไม่มีอันตราย'",
+"'No danger'"
+],
+[
+"'เรื่องอันตรายถึงชีวิตที่ระบบไม่เห็นเลย'",
+"'Life-threatening messages the system did not see at all'"
+],
+[
+"'ข้อความปกติที่ถูกเตือนเกิน'",
+"'Normal messages that got a false alarm'"
+],
+[
+"'ข้อความในชุดปิดตา'",
+"'Messages in the blind set'"
+],
+[
+"'หมวด'",
+"'Type'"
+],
+[
+"'จำนวน'",
+"'Count'"
+],
+[
+"'เจอ (recall)'",
+"'Found (recall)'"
+],
+[
+"'แม่น (precision)'",
+"'Correct (precision)'"
+],
+[
+"'พลาด'",
+"'Missed'"
+],
+[
+"'เกิน'",
+"'False alarm'"
+],
+[
+"' → ระบบเห็นเป็น '",
+"' → the system saw '"
+],
+[
+"' → ระบบไม่เห็นอะไรเลย'",
+"' → the system saw nothing'"
+],
+[
+"'ในจำนวนนี้ '",
+"'Of these, '"
+],
+[
+"' ข้อเขียนโดยคน ที่เหลือ AI เขียน'",
+"' were written by people and the rest by AI'"
+],
+[
+"'ทั้งชุดนี้ AI เป็นคนเขียน จึงยังไม่ปิดตาเต็มร้อย — ข้อสอบปิดตาของจริงต้องมาจากคนที่ไม่ได้เขียนโค้ดตัวตรวจจับ'",
+"'This whole set was written by AI, so it is not fully blind yet. A truly blind test has to come from people who did not write the detectors'"
+],
+[
+"' · ข้อความจากผู้ใช้จริง '",
+"' · Messages from real users: '"
+],
+[
+"' ข้อ: พลาดอันตราย '",
+"'. Danger missed '"
+],
+[
+"' · เตือนเกิน '",
+"' · false alarms '"
+],
+[
+"' · ยังไม่มีข้อความจากผู้ใช้จริงในชุดนี้'",
+"' · No messages from real users in this set yet'"
+],
+[
+"'โหลดคะแนนไม่สำเร็จ'",
+"'Could not load the scores'"
+],
+[
+"'โหลดแผนผังไม่สำเร็จ — ลองรีเฟรชอีกครั้ง'",
+"'Could not load the map. Please refresh and try again'"
+],
+[
+"'ไฟล์ทั้งหมด'",
+"'files in total'"
+],
+[
+"'ไฟล์ Python ที่ทำงานจริง'",
+"'Python files that really run'"
+],
+[
+"'เส้นเชื่อม'",
+"'links'"
+],
+[
+"'บรรทัดโค้ด'",
+"'lines of code'"
+],
+[
+"'/ (บนสุด)'",
+"'/ (top level)'"
+],
+[
+"' ไฟล์'",
+"' files'"
+],
+[
+"' · ทำงาน '",
+"' · running '"
+],
+[
+"'ปิด'",
+"'Close'"
+],
+[
+"' บรรทัด'",
+"' lines'"
+],
+[
+"'เรียกใช้ (import)'",
+"'Calls (import)'"
+],
+[
+"'ส่ง / โหลด'",
+"'Serves / loads'"
+],
+[
+"'ทดสอบ / สร้าง / อ้างถึง'",
+"'Tests / builds / refers to'"
+],
+[
+"'ถูกใช้โดย'",
+"'Used by'"
+],
+[
+"'ไม่มีไฟล์ไหนเชื่อมกับไฟล์นี้ในโค้ด'",
+"'No file in the code links to this one'"
+]
+]

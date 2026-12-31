@@ -30,8 +30,8 @@ _IDEAS_HTML: dict = {}
 async def ideas_page(lang: str = "th"):
     """หลักคิดของเจ้าของโปรเจกต์ที่อ่านแยกได้ (core/ideas_page.py) — เนื้อหาอ่านจาก KERNEL/ กับ PROMPTS/"""
     from fastapi.responses import HTMLResponse
-    from core.ideas_page import render
-    lang = "en" if lang == "en" else "th"
+    from core.ideas_page import pick, render
+    lang = pick(lang)
     if lang not in _IDEAS_HTML:
         _IDEAS_HTML[lang] = render(lang)
     return HTMLResponse(_IDEAS_HTML[lang], headers={"Cache-Control": "public, max-age=3600"})

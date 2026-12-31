@@ -1,0 +1,86 @@
+[
+[
+">สมการของ KING DIADEM</h1>",
+">The equations of KING DIADEM</h1>"
+],
+[
+">สองบรรทัดที่ระบบใช้คิดทุกครั้งที่มีคนเล่าเรื่องยากๆ ให้ LYLA ฟัง · The two equations behind KING DIADEM</p>",
+">Two lines the system thinks with every time someone tells LYLA about something hard</p>"
+],
+[
+">พิมพ์แบบธรรมดา: Choice(t) &gt;= 1 -&gt; collapse = False</p>",
+">In plain characters: Choice(t) &gt;= 1 -&gt; collapse = False</p>"
+],
+[
+">ณ เวลา t ถ้ายังมีทางเลือกอย่างน้อย 1 ทาง ระบบจะยังไม่ถือว่า \"พัง\" — ชีวิตคนก็เหมือนกัน\nจะพังจริงก็ต่อเมื่อ Choice(t) = 0 คือไม่เหลือทางไปเลย</p>",
+">At time t, as long as at least 1 option remains, the system does not count as “collapsed”. A person’s life is the same.\nIt only collapses when Choice(t) = 0, when there is no way left at all.</p>"
+],
+[
+">ใน KING DIADEM สมการนี้เป็นกฎในโค้ด: คำตอบเรื่องด่วนทุกคำตอบต้องเหลือทางไปต่ออย่างน้อยหนึ่งทางเสมอ\nและคำตอบที่มีแต่ \"ห้าม อย่า ไม่ควร\" จะถูกเติมทางที่ทำได้จริงก่อนส่งถึงผู้ใช้</p>",
+">In KING DIADEM this equation is a rule in the code. Every answer to an urgent message must leave at least one way forward,\nand an answer made only of “never”, “don’t” and “you shouldn’t” is given something the person can really do before it is sent.</p>"
+],
+[
+">ย่อ: R = (D × E × T) / C · พิมพ์แบบธรรมดา: Risk = Drift * Exposure * Time / Remaining Choice</p>",
+">Short form: R = (D × E × T) / C · In plain characters: Risk = Drift * Exposure * Time / Remaining Choice</p>"
+],
+[
+">สถานการณ์เบี่ยงออกจากปกติไปแค่ไหน</td>",
+">How far the situation has moved away from normal</td>"
+],
+[
+">ถ้าพลาด เสียหายได้มากแค่ไหน (เงิน สุขภาพ ความปลอดภัย)</td>",
+">How much could be lost if it goes wrong (money, health, safety)</td>"
+],
+[
+">เป็นแบบนี้มานานหรือเร่งด่วนแค่ไหน</td>",
+">How long it has been like this, or how urgent it is</td>"
+],
+[
+">ทางเลือกที่ยังเหลือ — ยิ่งเหลือน้อย ความเสี่ยงยิ่งพุ่ง</td>",
+">The options that are left. The fewer there are, the faster the risk climbs</td>"
+],
+[
+">สมการนี้บอกว่าวิธีลดความเสี่ยงที่ได้ผลที่สุดอย่างหนึ่ง ไม่ใช่การห้าม แต่คือการ <b>เพิ่มทางเลือก</b> ให้คนที่กำลังลำบาก</p>",
+">This equation says that one of the most effective ways to lower risk is not to forbid, but to <b>add options</b> for the person in trouble.</p>"
+],
+[
+">3. เลือกทางหนึ่ง ไม่ได้แปลว่าพัง</h2>",
+">3. Choosing one path is not collapse</h2>"
+],
+[
+">พิมพ์แบบธรรมดา: Choice(t+1) == 0 -&gt; collapse = True</p>",
+">In plain characters: Choice(t+1) == 0 -&gt; collapse = True</p>"
+],
+[
+"><b>เลือกแล้ว ทางอื่นหายไป</b></td>",
+"><b>You choose, and the other paths close</b></td>"
+],
+[
+">เรื่องปกติ ไม่เลือกเลยก็ไม่มีอะไรเกิดขึ้น</td>",
+">This is normal. Without choosing, nothing would happen</td>"
+],
+[
+"><b>พังจริง</b></td>",
+"><b>A real collapse</b></td>"
+],
+[
+">เมื่อทางที่เลือก ไม่เหลือทางไปต่อหรือแก้ได้เลยในวันถัดไป</td>",
+">When the path you chose leaves no way to go on or put things right the next day</td>"
+],
+[
+">ผลแรกไม่ดี แต่ยังมีทางแก้ = ยังไม่พัง แค่เดินต่อ</p>",
+">A bad first result that can still be fixed = not a collapse. You just keep walking.</p>"
+],
+[
+"><b>ในโค้ดตอนนี้:</b> ระบบมีตัวเลขสองตัว\nตัวแรกคือทางที่ระบบเปิดให้เสมอ ไม่ต่ำกว่า 1 (<code>max(1, ⌊(100 − Risk) / 20⌋)</code> — สายด่วน คนช่วย)\nตัวที่สองคือทางที่วัดจากข้อความจริง (<code>choice_measured</code>) เป็น 0 ได้ เมื่อคนเล่าว่าตั้งใจทำร้ายตัวเองหรือกินยาเกินขนาด\nระบบจึงแยกได้แล้วว่า \"คนนี้ไม่เหลือทาง\" กับ \"ระบบยังเปิดทางให้\" — แต่ยังวัดจากคำที่พิมพ์เท่านั้น และยังไม่มีแพทย์ตรวจเกณฑ์</p>",
+"><b>In the code today:</b> the system keeps two numbers.\nThe first is what the system always offers, never below 1 (<code>max(1, ⌊(100 − Risk) / 20⌋)</code>: hotlines, people who can help).\nThe second is what the person’s own words show (<code>choice_measured</code>). It can be 0, when someone says they mean to hurt themselves or have taken an overdose.\nSo the system can already tell “this person has no way left” from “the system still offers a way”. It reads typed words only, and no clinician has reviewed the thresholds yet.</p>"
+],
+[
+">ลองดูสมการทำงานจริง</h2>",
+">See the equations at work</h2>"
+],
+[
+"><a href=\"/\">คุยกับ LYLA</a> · <a href=\"/saturn\">Black Saturn — วงแหวนยุบเมื่อทางเลือกหมด</a> · <a href=\"/learn\">เรียนรู้เพิ่ม</a></p>",
+"><a href=\"/?lang=en\">Talk with LYLA</a> · <a href=\"/saturn\">Black Saturn: the ring collapses when choices run out</a> · <a href=\"/learn\">Learn more</a></p>"
+]
+]

@@ -10,6 +10,8 @@ import os
 from fastapi import APIRouter
 from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, Response
 
+from core.ideas_page import HREFLANG as _IDEAS_HREFLANG, path as _ideas_path
+
 router = APIRouter()
 
 _PUBLIC_BASE_URL = os.getenv("PUBLIC_BASE_URL", "https://king-diadem.onrender.com").rstrip("/")
@@ -26,6 +28,9 @@ SITEMAP_PAGES = [("/", "1.0", "daily"), ("/safe", "0.9", "monthly"), ("/filmed",
                  ("/sky", "0.9", "daily"), ("/pregnancy", "0.8", "monthly"), ("/universe", "0.8", "weekly"), ("/equations", "0.8", "monthly"),
                  ("/proof", "0.8", "weekly"), ("/power", "0.8", "weekly"), ("/architecture", "0.6", "weekly"), ("/circuit", "0.6", "weekly"), ("/saturn", "0.5", "monthly"), ("/static/planets.html", "0.6", "monthly"), ("/give", "0.5", "monthly"), ("/letter", "0.6", "monthly"), ("/ideas", "0.7", "monthly"), ("/support", "0.5", "monthly"),
                  ("/privacy", "0.3", "yearly"), ("/terms", "0.3", "yearly"), ("/refund", "0.3", "yearly")]
+# หน้าที่มีฉบับแปลจริงจากเซิร์ฟเวอร์: [(รหัสภาษา, ลิงก์)] · หน้าแรกอยู่ใน core/seo_langs.py
+_MULTI = {p: [("th", p), ("en", f"{p}?lang=en"), ("x-default", f"{p}?lang=en")] for p in ("/survival", "/architecture", "/equations")}
+_MULTI["/ideas"] = [(h, _ideas_path(v)) for h, v in _IDEAS_HREFLANG]
 _ROBOTS_BLOCK = ["/api/", "/report/", "/auth/", "/login", "/me", "/dashboard", "/wallet", "/credits", "/static/login.html",
                  "/static/register.html", "/static/report.html"]
 
@@ -40,17 +45,12 @@ def sitemap_xml():
     from core import seo_langs as _seo
     urls = _seo.sitemap_home(_public_url("").rstrip("/"))      # หน้าแรกทุกภาษา + hreflang
     urls += "".join(f"<url><loc>{_public_url(p)}</loc><changefreq>{f}</changefreq><priority>{pr}</priority></url>"
-                    for p, pr, f in SITEMAP_PAGES if p not in ("/", "/survival", "/ideas"))
-    # คู่มือเอาชีวิตรอดมีฉบับไทยและอังกฤษจริง (core/survival_page.py) — บอกทั้งสองภาษา
-    surv = "".join(f'<xhtml:link rel="alternate" hreflang="{lg}" href="{_public_url(u)}"/>'
-                   for lg, u in (("th", "/survival"), ("en", "/survival?lang=en"), ("x-default", "/survival?lang=en")))
-    urls += "".join(f"<url><loc>{_public_url(u)}</loc>{surv}<changefreq>weekly</changefreq><priority>0.9</priority></url>"
-                    for u in ("/survival", "/survival?lang=en"))
-    # หลักคิดที่อ่านแยกได้ มีสองภาษาจริงเหมือนกัน (core/ideas_page.py)
-    idea = "".join(f'<xhtml:link rel="alternate" hreflang="{lg}" href="{_public_url(u)}"/>'
-                   for lg, u in (("th", "/ideas"), ("en", "/ideas?lang=en"), ("x-default", "/ideas?lang=en")))
-    urls += "".join(f"<url><loc>{_public_url(u)}</loc>{idea}<changefreq>monthly</changefreq><priority>0.7</priority></url>"
-                    for u in ("/ideas", "/ideas?lang=en"))
+                    for p, pr, f in SITEMAP_PAGES if p not in ("/", *_MULTI))
+    for p, pr, f in SITEMAP_PAGES:                             # หน้าที่มีหลายภาษาจริง: ทุกฉบับมีลิงก์ของตัวเอง และบอกว่าเป็นหน้าเดียวกัน
+        if p in _MULTI:
+            alts = "".join(f'<xhtml:link rel="alternate" hreflang="{h}" href="{_public_url(u)}"/>' for h, u in _MULTI[p])
+            urls += "".join(f"<url><loc>{_public_url(u)}</loc>{alts}<changefreq>{f}</changefreq><priority>{pr}</priority></url>"
+                            for u in dict.fromkeys(u for _, u in _MULTI[p]))
     xml = ('<?xml version="1.0" encoding="UTF-8"?>'
            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">'
            f'{urls}</urlset>')

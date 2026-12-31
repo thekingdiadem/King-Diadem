@@ -5,7 +5,9 @@ core/simple_pages.py — หน้าเว็บที่แค่ส่งไ�
 แยกออกจาก app.py ให้ไฟล์หลักเล็กลง · app.py include router นี้ ณ ตำแหน่งเดิม — URL และเนื้อหาเหมือนเดิมทุกอย่าง
 """
 from fastapi import APIRouter
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, HTMLResponse
+
+from core.page_lang import english, wants_english
 
 router = APIRouter()
 
@@ -45,8 +47,11 @@ async def sky_page():
 
 
 @router.get("/equations")
-async def equations_page():
-    """สองสมการหลักเป็น HTML ล้วน — ให้ Google ค้น "Choice(t) >= 1" หรือ "Risk = Drift × Exposure" แล้วเจอเว็บเรา"""
+async def equations_page(lang: str = "th"):
+    """สองสมการหลักเป็น HTML ล้วน — ให้ Google ค้น "Choice(t) >= 1" หรือ "Risk = Drift × Exposure" แล้วเจอเว็บเรา
+    ?lang=en = ฉบับอังกฤษ (core/page_lang.py)"""
+    if wants_english(lang):
+        return HTMLResponse(english("equations"))
     return FileResponse("static/equations.html")
 
 
