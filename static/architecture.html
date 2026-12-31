@@ -6,6 +6,10 @@
 <meta name="theme-color" content="#06070c">
 <title>สถาปัตยกรรมระบบ · KING DIADEM</title>
 <link rel="canonical" href="https://king-diadem.onrender.com/architecture">
+<link rel="alternate" hreflang="th" href="https://king-diadem.onrender.com/architecture">
+<link rel="alternate" hreflang="en" href="https://king-diadem.onrender.com/architecture?lang=en">
+<link rel="alternate" hreflang="x-default" href="https://king-diadem.onrender.com/architecture?lang=en">
+<script src="/static/page_lang.js"></script>
 <link rel="icon" href="/static/icons/favicon-48.png" sizes="48x48" type="image/png">
 <meta property="og:title" content="สถาปัตยกรรมระบบ · KING DIADEM">
 <meta property="og:type" content="website">
@@ -54,6 +58,9 @@ h3 { font: 600 16px/1.5 var(--f-body); color: var(--tx-hi); }
 .sub { margin-top: 10px; color: var(--tx-mid); max-width: 52em; }
 code, .mono { font-family: var(--f-mono); font-size: .88em; }
 .hero { padding-top: 9vh; }
+.lang { text-align: right; }
+.lang a { display: inline-flex; align-items: center; min-height: 44px; }
+.lang + .hero { margin-top: 0; padding-top: 5vh; }
 .stats { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
 .stat { padding: 10px 16px; border-radius: 14px; }
 .stat b { display: block; font: 500 22px/1.2 var(--f-mono); color: var(--latte); }
@@ -173,6 +180,7 @@ body.kdn-on .bar { top: 52px; }   /* เลื่อนแล้วแถบข�
 </header>
 
 <main>
+  <p class="lang"><a class="kd-lang" href="/architecture?lang=en" hreflang="en" lang="en">English</a></p>
   <section class="hero" aria-labelledby="h-top">
     <p class="eyebrow">Architecture · <span class="th">สถาปัตยกรรมระบบ</span></p>
     <h1 id="h-top">KING DIADEM ทำงานอย่างไร</h1>
@@ -353,6 +361,8 @@ body.kdn-on .bar { top: 52px; }   /* เลื่อนแล้วแถบข�
   function el(tag, cls, txt){ var e = document.createElement(tag); if(cls) e.className = cls; if(txt != null) e.textContent = txt; return e; }
   function topOf(p){ return p.indexOf('/') > 0 ? p.split('/')[0] : '(root)'; }
 
+  // คำอธิบายรายไฟล์ในแผนผังเขียนเป็นไทย — ฉบับภาษาอื่นบอกหมวดของไฟล์แทน ไม่ปนภาษา
+  var THAI = document.documentElement.lang === 'th';
   var F = [], E = [], OUT = [], IN = [], byPath = {}, groups = [], on = {}, sel = -1, query = '';
   var cv = document.getElementById('map'), cx = cv.getContext('2d'), W = 0, H = 0, S = 1, OX = 0, OY = 0, dpr = 1;
 
@@ -397,7 +407,7 @@ body.kdn-on .bar { top: 52px; }   /* เลื่อนแล้วแถบข�
   });
 
   function init(d){
-    F = d.files.map(function(r, i){ return { i: i, p: r[0], n: r[1], c: r[2], d: r[3] || '', g: topOf(r[0]) }; });
+    F = d.files.map(function(r, i){ return { i: i, p: r[0], n: r[1], c: r[2], d: THAI || !/[\u0E01-\u0E59]/.test(r[3] || '') ? r[3] || '' : '', g: topOf(r[0]) }; });
     E = d.edges.map(function(e){ return { a: e[0], b: e[1], k: e[2] }; });
     F.forEach(function(f){ byPath[f.p] = f.i; OUT[f.i] = []; IN[f.i] = []; });
     E.forEach(function(e){ OUT[e.a].push(e.b); IN[e.b].push(e.a); });
@@ -570,7 +580,7 @@ body.kdn-on .bar { top: 52px; }   /* เลื่อนแล้วแถบข�
     try{ history.replaceState(null, '', '#f=' + encodeURIComponent(f.p)); }catch(_){}
     draw();
   }
-  function close(){ sel = -1; document.getElementById('info').classList.remove('on'); try{ history.replaceState(null, '', location.pathname); }catch(_){} draw(); }
+  function close(){ sel = -1; document.getElementById('info').classList.remove('on'); try{ history.replaceState(null, '', location.pathname + location.search); }catch(_){} draw(); }
   addEventListener('keydown', function(e){ if(e.key === 'Escape' && sel >= 0) close(); });
 })();
 </script>

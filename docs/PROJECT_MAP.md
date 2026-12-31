@@ -22,7 +22,7 @@
 | สคริปต์ | `scripts/` | สร้างข้อมูลแผนที่ดาว/โลก, วัดผล, stress test |
 | เอกสารแนวคิด | `*.md` ที่ root, `KERNEL/`, `INTERFACE/`, `docs/` | ปรัชญา, whitepaper, roadmap |
 | ธรรมะที่รันได้ | `KERNEL/dhamma-that-runs.md` | หลักธรรมสมัยพุทธกาล (พระสูตรอ้างอิง) ↔ โค้ดที่ใช้จริง และเหตุที่รันได้ |
-| หลักคิดที่อ่านแยกได้ | `KERNEL/human-entropy-buffer.md` · `KERNEL/identity-and-human-complexity.md` · `PROMPTS/keeper-of-logic.md` | Layer 4 กันชนความเหนื่อยของคนสร้าง · เข้าใจคนโดยไม่ต้องบอกว่าเขาทำถูก · พรอมพ์ตรวจเหตุผล (LYLA ไม่ได้ใช้) · หน้าเว็บ `/ideas` = `core/ideas_page.py` อ่านจากไฟล์เหล่านี้ตรงๆ + `static/ideas.js` · `tests/test_idea_documents.py` · `tests/test_ideas_page.py` |
+| หลักคิดที่อ่านแยกได้ | `KERNEL/human-entropy-buffer.md` · `KERNEL/identity-and-human-complexity.md` · `PROMPTS/keeper-of-logic.md` | Layer 4 กันชนความเหนื่อยของคนสร้าง · เข้าใจคนโดยไม่ต้องบอกว่าเขาทำถูก · พรอมพ์ตรวจเหตุผล (LYLA ไม่ได้ใช้) · หน้าเว็บ `/ideas` = `core/ideas_page.py` อ่านจากไฟล์เหล่านี้ตรงๆ + `static/ideas.js` + `core/ideas_langs.py` (ญี่ปุ่น จีนตัวย่อ จีนตัวเต็ม) · `tests/test_idea_documents.py` · `tests/test_ideas_page.py` |
 | Deploy | `render.yaml`, `gunicorn.conf.py`, `requirements.txt` | Render.com, ดิสก์ `/var/data` |
 
 ---
@@ -216,6 +216,7 @@ POST /run → run_kernel
 | หน้าแอดมิน | `static/admin_label.html`, `static/admin_medical.html`, `static/admin_security.html` | |
 | สนามสอบเปิด: ผลสอบจริงของด่านตรวจอันตราย + 7 เคสจริง + สิ่งที่ยังพิสูจน์ไม่ได้ (ตัวเลขโหลดจาก `static/blind_score.json`) | `static/proof.html` · route `/proof` ใน `core/simple_pages.py` | `tests/test_proof_page.py` |
 | คู่มือ / สถาปัตยกรรม / จดหมาย | `static/guide.html`, `static/architecture.html`, `static/circuit.html`, `static/letter.html` | |
+| หน้าระบบฉบับอังกฤษ | `core/page_lang.py` · `core/page_en/architecture.json` · `core/page_en/equations.json` · `static/page_lang.js` | `/architecture?lang=en` · `/equations?lang=en` สร้างจากหน้าไทยโดยแทนข้อความตามคู่คำแปล · แก้ข้อความไทยแล้วต้องแก้คู่คำแปล (`tests/test_page_lang.py`) · page_lang.js พาคนที่เลือกภาษาไว้ไปฉบับของเขา ใช้กับ `/ideas` ด้วย |
 | เข้าสู่ระบบ / สมัคร | `static/login.html`, `static/register.html` | |
 | รายงาน | `static/report.html` + route `/report/*` · ลบได้จากเครื่องที่แชร์ (กุญแจลบ) หรือบัญชีเจ้าของ: `report_engine.py` → `delete_report` | `tests/test_report_share.py` |
 | แบรนด์ (โลโก้ ตรา ภาพปก) | `static/brand/` | รายละเอียดใน `static/brand/README.md` · ที่มาฟ้าจริงโอไรออนใน `static/brand/ORION_SKY.md` |

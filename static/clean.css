@@ -12,6 +12,10 @@
   --c-tint:#384b76;  /* ย้อมภาพฉาก: สีนี้ให้เฉดกับความสด ภาพให้ความสว่าง · พื้นมืดของภาพออกมาเป็นน้ำเงินเข้มใกล้ --c-bg */
   --c-orb:#4a6296; --c-orb-mid:#3a5287; --c-orb-soft:#6a84bb; --c-orb-edge:#a9bbe2;  /* วงหลังตัว K (โหมดสว่าง): แกน → กลาง → ขอบอ่อน → ขอบจางเข้าหาพื้นหน้า */
   --c-sky-1:#23325f; --c-sky-2:#16224a; --c-sky-3:#0f1834; --c-sky-4:#0b1328;   /* ฉากหลังน้ำเงินเข้มมีมิติ */
+  --c-dawn-violet:#7a63c447; --c-dawn-blue:#4469bd40; --c-dawn-rose:#b8738f24;   /* แสงรุ่งสางจางๆ หลังแชท (ม่วง ฟ้า ชมพูหม่น) */
+  --c-me-1:#8f9fe23d; --c-me-2:#a58fd629; --c-me-edge:#c8b6f033;                 /* กล่องข้อความของเรา: ฟ้าอมม่วง ขอบม่วงบาง */
+  --c-card-top:#1d2a4a; --c-card-bot:#141b31;                                    /* การ์ดไล่จากน้ำเงินสว่างนิดลงเข้ม */
+  --c-tint-rose:#e79aa82e; --c-tint-gold:#d9bf8a2e; --c-tint-peach:#e3a8862e; --c-tint-sky:#8ec2e82e; --c-tint-pink:#e8a3c62e; --c-tint-violet:#b4a2ec2e;   /* ขอบการ์ดเครื่องมือ ตามสีไอคอน */
   --c-bg:#0f1729; --c-surface:#151e33; --c-surface-2:#1b2641; --c-veil:#0f1729f2;
   --c-ink:#eef2fa; --c-ink-2:#c9d1e1; --c-ink-3:#a9b3c8;
   --c-line:#b4c6eb1c; --c-line-2:#b4c6eb33;
@@ -209,3 +213,19 @@ html.kd-calm #view-system .crest-186>img{visibility:visible}
 #sim-orbit .st.on circle{filter:none!important}                            /* แสงเรืองรอบลูกแก้ว A B C (พี่คิงเลือก 24 ธ.ค.) */
 /* หน้าเครื่องมือเหลือ K ตัวเดียว (พี่คิง 27 ธ.ค.: "K ตัวเดียว") · ชื่อ KING DIADEM อยู่หน้าระบบหน้าเดียว ตอนฟ้ารุ่ง · ทุกธีม */
 #view-tools .crest .crest-word{display:none}
+
+
+/* ── 31 ธ.ค. พี่คิง "สีแอปเฉยมะ" → "ทำเลย": ใส่มิติด้วยแสงรุ่งสางจางๆ ไม่วาว ไม่แสบตา ตราไม่แตะ ── */
+html:is(:not([data-theme]),[data-theme="night"]) body[data-view="chat"] main{background:
+  radial-gradient(80% 42% at 100% 58%,var(--c-dawn-violet) 0%,transparent 70%),
+  radial-gradient(65% 40% at 0% 14%,var(--c-dawn-blue) 0%,transparent 72%),
+  radial-gradient(60% 30% at 0% 74%,var(--c-dawn-rose) 0%,transparent 70%)!important}
+html:is(:not([data-theme]),[data-theme="night"]) .m.u .bubble{background:linear-gradient(135deg,var(--c-me-1),var(--c-me-2))!important;box-shadow:inset 0 0 0 1px var(--c-me-edge),0 14px 30px -18px var(--c-shadow)!important}
+html:is(:not([data-theme]),[data-theme="night"]) body:not([data-view="universe"]) :is(.card,.glass){background:linear-gradient(180deg,var(--c-card-top),var(--c-card-bot))!important}
+html:is(:not([data-theme]),[data-theme="night"]) .tool-grid .tool-tile{background:linear-gradient(160deg,var(--c-tint,transparent),transparent 62%);border-color:var(--c-tint,var(--c-line-2))}
+.tool-grid .tool-tile:nth-child(6n+1){--c-tint:var(--c-tint-rose)}
+.tool-grid .tool-tile:nth-child(6n+2){--c-tint:var(--c-tint-gold)}
+.tool-grid .tool-tile:nth-child(6n+3){--c-tint:var(--c-tint-peach)}
+.tool-grid .tool-tile:nth-child(6n+4){--c-tint:var(--c-tint-sky)}
+.tool-grid .tool-tile:nth-child(6n+5){--c-tint:var(--c-tint-pink)}
+.tool-grid .tool-tile:nth-child(6n+6){--c-tint:var(--c-tint-violet)}

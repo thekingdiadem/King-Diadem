@@ -1,4 +1,4 @@
-"""หน้า /ideas — หลักคิดของเจ้าของโปรเจกต์ที่อ่านแยกได้ รวมไว้หน้าเดียว ไทยและอังกฤษ
+"""หน้า /ideas — หลักคิดของเจ้าของโปรเจกต์ที่อ่านแยกได้ รวมไว้หน้าเดียว ไทย อังกฤษ ญี่ปุ่น จีน (คำแปลญี่ปุ่นกับจีนอยู่ใน core/ideas_langs.py)
 
 ต้นฉบับอยู่ที่ KERNEL/ กับ PROMPTS/ ที่เดียว หน้านี้อ่านจากไฟล์นั้นตรงๆ แก้ที่ไฟล์แล้วหน้าเว็บเปลี่ยนตาม ถ้อยคำจึงไม่เพี้ยนไปคนละทาง
 ส่วนที่เขียนไว้ในไฟล์นี้คือบทนำ คำแปล และหัวข้อ · สร้าง HTML ฝั่งเซิร์ฟเวอร์ทั้งหน้า ให้เครื่องมือค้นหาเห็นเนื้อหาตรงกับภาษาของชื่อเรื่อง
@@ -10,6 +10,8 @@ import json
 import re
 from html import escape as e
 from pathlib import Path
+
+from core.ideas_langs import JA, ZH, ZH_TW
 
 _ROOT = Path(__file__).resolve().parent.parent
 _URL = "https://king-diadem.onrender.com/ideas"
@@ -24,7 +26,7 @@ _T = {
         "title": "หลักคิดที่เอาไปใช้ได้: หมดไฟ เข้าใจคน และพรอมพ์ตรวจเหตุผล",
         "desc": "ระบบที่ดีต้องไม่ขอให้คนสร้างพังตัวเอง วิธีเข้าใจคนโดยไม่ต้องบอกว่าเขาทำถูก และพรอมพ์สั้นให้ AI ช่วยตรวจเหตุผล อ่านได้ทั้งไทยและอังกฤษ",
         "h1": "หลักคิดที่เอาไปใช้ได้", "lead": "สามเรื่องที่คนสร้าง KING DIADEM เขียนไว้ หยิบไปใช้ทีละเรื่องได้เลย",
-        "other": "English", "full": "อ่านต้นฉบับเต็ม", "git": "เปิดบน GitHub", "copy": "ก๊อปพรอมพ์", "done": "ก๊อปแล้ว", "fail": "ก๊อปไม่ได้ แตะค้างที่ข้อความแทน",
+        "lang": "ภาษา: ไทย", "full": "อ่านต้นฉบับเต็ม", "git": "เปิดบน GitHub", "copy": "ก๊อปพรอมพ์", "done": "ก๊อปแล้ว", "fail": "ก๊อปไม่ได้ แตะค้างที่ข้อความแทน",
         "e_h": "ระบบที่ดีต้องไม่ขอให้คนสร้างพังตัวเอง", "e_for": "สำหรับคนที่สร้างหรือแบกอะไรไว้คนเดียว",
         "e_quote": "ไม่ใช่ทุกระบบที่พังเพราะความทุจริต บางระบบพังเพราะปล่อยให้คนสร้างมันอดอยาก",
         "e_p": ["ระบบไหนไม่นับความเหนื่อยของคนที่แบกมันไว้ วันหนึ่งระบบนั้นจะหยุดไปเองโดยไม่ได้ตั้งใจ",
@@ -54,7 +56,7 @@ _T = {
         "title": "Ideas you can use: burnout, understanding people, and a prompt that checks logic",
         "desc": "A good system must not need its makers to destroy themselves. How to understand a person without excusing harm. And a short prompt that makes an AI test an argument.",
         "h1": "Ideas you can use", "lead": "Three pieces written by the maker of KING DIADEM. Each one stands on its own.",
-        "other": "ภาษาไทย", "full": "Read the original (Thai and English)", "git": "Open on GitHub", "copy": "Copy the prompt", "done": "Copied", "fail": "Could not copy. Press and hold the text instead",
+        "lang": "Language: English", "full": "Read the original (Thai and English)", "git": "Open on GitHub", "copy": "Copy the prompt", "done": "Copied", "fail": "Could not copy. Press and hold the text instead",
         "e_h": "A system must not starve its creators", "e_for": "For anyone who builds or carries something alone",
         "e_quote": "Not all systems fail by corruption. Some fail by starving their creators.",
         "e_p": ["Any system that ignores the entropy of its carriers will terminate its own continuity unintentionally.",
@@ -76,14 +78,23 @@ _T = {
         "k_2": "Asks the AI not to rush, flatter or distort the truth, and to care for the person before the analysis. Written in Thai.",
         "k_note": "A prompt is a request, not a lock. Some AIs may not follow it, and these two have not been through a scored test.",
     },
+    "ja": JA, "zh": ZH, "zh-TW": ZH_TW,
 }
+_NAME = {"th": "ไทย", "en": "English", "ja": "日本語", "zh": "简体中文", "zh-TW": "繁體中文"}
+_LOCALE = {"th": "th_TH", "en": "en_US", "ja": "ja_JP", "zh": "zh_CN", "zh-TW": "zh_TW"}
+# รหัสที่บอกเครื่องมือค้นหา → ฉบับที่เปิด · ฮ่องกงอ่านตัวเต็มฉบับเดียวกับไต้หวัน · ภาษาอื่นได้อังกฤษ
+HREFLANG = [("th", "th"), ("en", "en"), ("ja", "ja"), ("zh", "zh"), ("zh-TW", "zh-TW"), ("zh-HK", "zh-TW"), ("x-default", "en")]
+LANGS = tuple(_T)
 
 _CSS = """
 *{box-sizing:border-box}
 body{margin:0;font-size:17px;line-height:1.75}
 main{max-width:640px;margin:0 auto;padding:18px 20px max(72px,env(safe-area-inset-bottom))}
 .top{display:flex;justify-content:flex-end}
-.top a{display:inline-flex;align-items:center;min-height:44px}
+.langs{position:relative;margin:0;border:0}
+.langs summary{min-height:44px;padding:0 2px;font-weight:400;color:var(--ink-2)}
+.langs div{position:absolute;right:0;z-index:5;min-width:180px;padding:6px;border:1px solid var(--line);border-radius:var(--r-l);background:var(--pane)}
+.langs a{display:flex;align-items:center;min-height:46px;padding:0 14px;color:var(--ink);text-decoration:none}
 h1{font-size:clamp(28px,7.6vw,38px);margin:10px 0 8px}
 .lead{color:var(--ink-2);margin:0 0 20px}
 .toc{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
@@ -205,18 +216,36 @@ def _card(t: dict, key: str, name: str, about: str, path: str) -> str:
             f'<button class="copy" type="button" data-copy="{key}" data-done="{e(t["done"])}" data-fail="{e(t["fail"])}">{e(t["copy"])}</button></div>')
 
 
+def pick(lang: str) -> str:
+    """รหัสจากลิงก์ → ฉบับที่มี: ฮ่องกง → ตัวเต็ม · ภาษาที่เว็บรู้จักแต่หน้านี้ยังไม่มี → อังกฤษ · รหัสแปลกๆ → ไทย"""
+    from core.seo_langs import lang_of
+    code = lang_of(lang)
+    return {"zh-HK": "zh-TW"}.get(code, code if code in _T else "en")
+
+
+def path(lang: str) -> str:
+    return "/ideas" + ("" if lang == "th" else f"?lang={lang}")
+
+
+def _menu(lang: str, t: dict) -> str:
+    """ปุ่มภาษาปุ่มเดียว กดแล้วเห็นภาษาอื่น — เป็นลิงก์จริง เครื่องมือค้นหาเดินตามได้"""
+    links = "".join(f'<a href="/ideas?lang={k}" hreflang="{k}" lang="{k}">{n}</a>' for k, n in _NAME.items() if k != lang)
+    return f'<details class="langs"><summary>{e(t["lang"])}</summary><div>{links}</div></details>'
+
+
 def render(lang: str = "th") -> str:
-    lang = "en" if lang == "en" else "th"
-    t, other = _T[lang], ("en" if lang == "th" else "th")
-    url = _URL + ("?lang=en" if lang == "en" else "")
+    lang = pick(lang)
+    t = _T[lang]
+    url = _URL + path(lang)[len("/ideas"):]
+    alts = "\n".join(f'<link rel="alternate" hreflang="{h}" href="{_URL}{path(v)[len("/ideas"):]}">' for h, v in HREFLANG)
     head = f'{e(t["title"])} · KING DIADEM'
     quote = "" if lang == "en" else f'<small lang="en">{e(_T["en"]["e_quote"])}</small>'
     wear = "".join(f"<div><dt>{e(a)}</dt><dd>{e(b)}</dd></div>" for a, b in t["e_vars"])
     eq = "".join(f'<li><b lang="en">{e(a)}</b>{f"<span>{e(b)}</span>" if b else ""}</li>' for a, b in t["p_eq"])
     axioms = _axioms()
-    ax = "".join(f'<li>{e(th)}<small lang="en">{e(en)}</small></li>' for th, en in zip(t["p_axs"], axioms)) if t["p_axs"] \
+    ax = "".join(f'<li>{e(own)}<small lang="en">{e(en)}</small></li>' for own, en in zip(t["p_axs"], axioms)) if t["p_axs"] \
         else "".join(f"<li>{e(a)}</li>" for a in axioms)
-    safe = "/safe" + ("?lang=en" if lang == "en" else "")
+    safe = "/safe" + ("" if lang == "th" else "?lang=en")
     return f"""<!DOCTYPE html>
 <html lang="{lang}">
 <head>
@@ -225,9 +254,8 @@ def render(lang: str = "th") -> str:
 <meta name="theme-color" content="#0f1729">
 <title>{head}</title>
 <link rel="canonical" href="{url}">
-<link rel="alternate" hreflang="th" href="{_URL}">
-<link rel="alternate" hreflang="en" href="{_URL}?lang=en">
-<link rel="alternate" hreflang="x-default" href="{_URL}?lang=en">
+{alts}
+<script src="/static/page_lang.js"></script>
 <link rel="icon" href="/static/icons/favicon-48.png" sizes="48x48" type="image/png">
 <meta name="description" content="{e(t["desc"])}">
 <meta property="og:type" content="website">
@@ -236,7 +264,7 @@ def render(lang: str = "th") -> str:
 <meta property="og:description" content="{e(t["desc"])}">
 <meta property="og:url" content="{url}">
 <meta property="og:image" content="https://king-diadem.onrender.com/static/og.jpg">
-<meta property="og:locale" content="{"en_US" if lang == "en" else "th_TH"}">
+<meta property="og:locale" content="{_LOCALE[lang]}">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{_ld(lang, t, url)}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -246,7 +274,7 @@ def render(lang: str = "th") -> str:
 </head>
 <body>
 <main>
-<div class="top"><a href="/ideas?lang={other}" hreflang="{other}" lang="{other}">{e(t["other"])}</a></div>
+<div class="top">{_menu(lang, t)}</div>
 <h1>{e(t["h1"])}</h1>
 <p class="lead">{e(t["lead"])}</p>
 <ol class="toc">
