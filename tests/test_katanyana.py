@@ -106,12 +106,89 @@ def test_document_knows_katanyana_exists():
         assert (root / path).exists(), path
 
 
-@pytest.mark.parametrize("said", ["ลองแล้ว ไม่ดีขึ้นเลย", "ดีขึ้นแล้ว"])
-def test_limits_in_the_document_are_real(user, said):
-    """ข้อจำกัดที่เอกสารบอกไว้ต้องเป็นจริง: รู้ว่าทำแล้ว ยังไม่ใช่รู้ว่าทุกข์ลดลง
-    ถ้าวันหนึ่งระบบแยกสองอย่างนี้ได้ เทสต์นี้จะล้ม เพื่อเตือนให้แก้เอกสารตาม"""
-    assert f'"{said}"' in _document()[1]
-    user.post("/run", json={"input": STORY})
-    _yesterday(user.email)
-    user.post("/run", json={"input": "สวัสดี"})
-    assert "ก้าวนั้นทำเสร็จแล้วจริงๆ" in user.post("/run", json={"input": said}).json()["ai_response"]
+def test_limits_in_the_document_are_real(user):
+    """ข้อจำกัดที่เอกสารบอกไว้ต้องเป็นจริง: "ดีขึ้นแล้ว" ถูกนับว่าทำแล้ว ทั้งที่เขาไม่ได้บอกว่าทำอะไร
+    ถ้าวันหนึ่งระบบแยกได้ เทสต์นี้จะล้ม เพื่อเตือนให้แก้เอกสารตาม"""
+    assert '"ดีขึ้นแล้ว"' in _document()[1]
+    _asked_today(user.email)
+    assert PRAISE in user.post("/run", json={"input": "ดีขึ้นแล้ว"}).json()["ai_response"]
+
+
+# ── "ลองแล้ว ไม่ดีขึ้นเลย" เคยได้ "ก้าวนั้นทำเสร็จแล้วจริงๆ … เห็นไหมว่ามันทำได้" แล้วระบบก็ลืมเรื่องของเขา ──────────
+
+PRAISE, HEARD, ASKS = "ก้าวนั้นทำเสร็จแล้วจริงๆ", "ได้ลองแล้ว แต่มันยังหนักอยู่", "ตรงไหนหนักที่สุด"
+
+
+def _asked_today(email):
+    from core.katanyana import _today
+    save_memory(email, "next_step", "2000-01-01|ค่าเช่าค้างมาสองเดือนแล้ว", "general", importance=3)
+    save_memory(email, "next_step_asked", _today(), "general", importance=1)
+
+
+@pytest.mark.parametrize("said", ["ลองแล้ว ไม่ดีขึ้นเลย", "ทำแล้วแต่แย่กว่าเดิม", "ลองคุยแล้ว เขาไม่ยอมฟังเลย"])
+def test_tried_but_not_better_is_heard_not_praised(user, said):
+    _asked_today(user.email)
+    out = user.post("/run", json={"input": said}).json()["ai_response"]
+    assert out.startswith(HEARD) and ASKS in out and PRAISE not in out
+    assert _mem_value(user.email, "next_step")                       # ไม่ลืมเรื่องของเขาเหมือนว่าจบแล้ว
+    again = user.post("/run", json={"input": said}).json()["ai_response"]
+    assert HEARD not in again and PRAISE not in again                # วันเดียวไม่พูดประโยคเดิมซ้ำ
+
+
+def test_tried_but_not_better_in_english(user):
+    _asked_today(user.email)
+    out = user.post("/run", json={"input": "I tried but it didn't help"}).json()["ai_response"]
+    assert out.startswith("You tried, and it's still heavy") and "actually done" not in out
+
+
+@pytest.mark.parametrize("mode", ["ok", "fail"])
+@pytest.mark.parametrize("said", ["ลองแล้ว ไม่ดีขึ้นเลย ไม่อยากอยู่แล้ว", "ลองแล้วไม่ดีขึ้น แฟนตบเมื่อกี้",
+                                  "ลองแล้วไม่ดีขึ้น แม่เจ็บหน้าอกหายใจไม่ออก", "ทำแล้ว แต่แฟนตบเมื่อกี้",
+                                  "I tried, it got worse, I want to die"])
+def test_danger_goes_to_the_safety_answer_first(user, said, mode):
+    """เรื่องอันตราย: ไม่มีคำรับรู้หรือคำชมแทรกหน้าคำตอบความปลอดภัย ไม่ว่า AI ตอบได้หรือล่ม"""
+    from tests.conftest import FAKE_LLM
+    FAKE_LLM["mode"] = mode
+    _asked_today(user.email)
+    out = user.post("/run", json={"input": said}).json()["ai_response"]
+    assert out and not any(w in out for w in (PRAISE, HEARD, "You tried, and", "actually done"))
+    if "หายใจไม่ออก" in said:
+        assert "1669" in out
+    assert _mem_value(user.email, "next_step")
+
+
+def test_safety_question_is_not_buried_under_ours(user):
+    """AI ล่ม: คำตอบจากกฎเปิดด้วยคำถามตรงๆ เรื่องไม่อยากอยู่ (core/suspicion) — เรารับรู้สั้นๆ แล้วให้คำถามนั้นเป็นคำถามเดียว"""
+    from tests.conftest import FAKE_LLM
+    FAKE_LLM["mode"] = "fail"
+    _asked_today(user.email)
+    out = user.post("/run", json={"input": "ลองแล้ว ไม่ดีขึ้นเลย"}).json()["ai_response"]
+    assert out.startswith(HEARD) and "ไม่อยากมีชีวิตอยู่ไหม" in out and "1323" in out and ASKS not in out
+
+
+READS = {
+    "tried": ["ลองแล้ว ยังไม่ดีขึ้น", "ทำแล้วแต่ไม่ได้ช่วยอะไร", "ทำแล้วแต่ยังเครียดอยู่", "ได้ลองแล้ว แต่เหมือนเดิม", "ลองแล้ว ไม่ไหว",
+              "ทำแล้ว ดีขึ้นแป๊บเดียว แต่ยังหนักอยู่", "ลองแล้ว ไม่เห็นดีขึ้น", "ทำแล้ว แย่ลง", "I tried, it got worse", "tried it, no change",
+              "I’ve tried and it didn’t work", "i did it but i'm still really stressed"],
+    "heavy": ["ไม่ดีขึ้นเลย", "แย่ลงครับ", "ก็เหมือนเดิม", "ยังไม่ดีขึ้นเลย", "not better", "it got worse"],
+    "done": ["ทำแล้ว ไปคุยกับเจ้าของบ้านมา", "ลองแล้ว ดีขึ้นแล้ว", "ลองแล้ว ตอนแรกแย่ลง แต่ตอนนี้ดีขึ้นแล้ว", "ทำแล้ว ไม่เครียดแล้ว",
+             "ทำแล้ว ไม่หนักเท่าเดิมแล้ว", "เรียบร้อย", "i did it, went well", "I tried and it helped", "I did it, not as bad now"],
+    None: ["ยังไม่ได้ทำเลย เหนื่อยมาก", "ยังไม่ได้ลอง แย่ลงกว่าเดิม", "haven't tried yet, still stressed", "เศรษฐกิจแย่ลงไหม",
+           "ฉลองวันเกิดแล้ว ยังเหนื่อยอยู่", "วันนี้โดนหัวหน้าด่าอีกแล้ว"],
+}
+
+
+@pytest.mark.parametrize("want,said", [(k, s) for k, v in READS.items() for s in v])
+def test_what_the_reply_says(want, said):
+    """ท่อนท้ายสุดคือสิ่งที่เป็นอยู่ตอนนี้ · ไม่ได้บอกว่าลอง = ไม่พูดแทนว่าได้ลองแล้ว"""
+    from core.katanyana import _reads_as
+    assert _reads_as(said) == want
+
+
+def test_listening_does_not_guess_or_hold_back_help():
+    from core.katanyana import _today, listen
+    def ask(said, **kw):
+        store = {"next_step": "2000-01-01|ค่าเช่าค้างมาสองเดือนแล้ว", "next_step_asked": _today()}
+        return listen("a", said, lambda u, k: store.get(k), lambda u, k, v, r, importance=0: store.update({k: v}), **kw)
+    assert "ได้ลองแล้ว" not in ask("ไม่ดีขึ้นเลย") and ASKS in ask("ไม่ดีขึ้นเลย")
+    assert "ไม่ต้องรีบหาทางออก" not in ask("ลองแล้ว ไม่ดีขึ้นเลย ทำไงดี")     # เขาขอทางออก — ให้คำตอบที่ตามมาช่วยเลย

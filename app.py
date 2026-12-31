@@ -4234,27 +4234,36 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
             print(f"⚠ time_windows: {type(_tw).__name__}")
 
     # ── กตญาณ (core/katanyana): วันถัดไปที่ผู้ใช้แค่ทักทาย ถามครั้งเดียวว่าก้าวที่ตั้งใจไว้เป็นอย่างไร ·
-    # ถ้าเขาบอกว่าทำแล้ว รับรู้ว่าก้าวนั้นเสร็จแล้วจริงๆ — เฉพาะคนที่เปิดความจำ ไม่ใช่วิกฤต
+    # ถ้าเขาบอกว่าทำแล้ว รับรู้ว่าก้าวนั้นเสร็จแล้วจริงๆ · ลองแล้วไม่ดีขึ้น รับรู้แล้วฟังต่อ — เฉพาะคนที่เปิดความจำ ไม่ใช่วิกฤต
     if email and email != "anonymous" and isinstance(result.get("ai_response"), str) and result.get("ai_response") \
             and result.get("route") not in ("crisis", "collapse"):
         try:
             from DATABASE.db import _mem_value, save_memory, memory_enabled
-            from core.katanyana import checkin as _kt_checkin, acknowledge as _kt_ack
+            from core.katanyana import checkin as _kt_checkin, acknowledge as _kt_ack, listen as _kt_listen
+            from core.kernel_voice import safety_kind as _kt_kind
             from core.intent import is_bare_greeting as _kt_bare
-            _on = memory_enabled(email)
+            # เรื่องอันตรายไม่ได้มีแค่ route วิกฤต ("ลองแล้วไม่ดีขึ้น แฟนตบเมื่อกี้") — คำตอบความปลอดภัยต้องขึ้นก่อน ไม่มีอะไรแทรกหน้า
+            _ka = k_assess or {}
+            _danger = bool(_ka.get("crisis") or prior_kind or _kt_kind(_ka) in ("crisis", "danger")
+                           or float(_ka.get("text_risk") or 0) >= 80)
+            _on = memory_enabled(email) and not _danger
             _asked_before = _on and (_mem_value(email, "next_step_asked") or "") == _today()
-            _ack = _kt_ack(email, user_input, _mem_value, save_memory) if _on else None
-            _ask = None if _ack else _kt_checkin(email, user_input, _mem_value, save_memory, _on, _kt_bare(user_input))
+            _heavy = _kt_listen(email, user_input, _mem_value, save_memory,
+                                bool(_ka.get("suspect")) and result.get("answer_source") == "kernel") if _on else None
+            _ack = _kt_ack(email, user_input, _mem_value, save_memory) if _on and not _heavy else None
+            _ask = None if _ack or _heavy else _kt_checkin(email, user_input, _mem_value, save_memory, _on, _kt_bare(user_input))
             # หลักฐานว่าคนรู้สึกอย่างไรกับคำถามนี้ — ตัวเลขรวมรายวันเท่านั้น ไม่มีอีเมล/ข้อความ (/api/admin/metrics)
-            #   asked = ถามไปกี่ครั้ง · done = ตอบว่าทำแล้ว · replied = ถามแล้วยังคุยต่อ (นับคนไม่ซ้ำ)
+            #   asked = ถามไปกี่ครั้ง · done = ตอบว่าทำแล้ว · still_heavy = ลองแล้วยังหนัก · replied = ถามแล้วยังคุยต่อ (นับคนไม่ซ้ำ)
             #   memory_off_after_ask (ที่ /api/memory) = ถามแล้วผู้ใช้ปิดความจำวันเดียวกัน — สัญญาณว่าอึดอัด
             if _ack:
                 _metric("katanyana:done")
+            elif _heavy:
+                _metric("katanyana:still_heavy")
             elif _ask:
                 _metric("katanyana:asked")
             elif _asked_before:
                 _metric("katanyana:replied", key=email)
-            _kt = _ack or _ask
+            _kt = _heavy or _ack or _ask
             if _kt:
                 result["ai_response"] = _kt + "\n\n" + result["ai_response"]
         except Exception as _kte:
