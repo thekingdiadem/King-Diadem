@@ -846,7 +846,7 @@ def get_recent_decisions(user_email: str, limit: int = 3) -> list:
 # ── ความจำข้ามแชท: ผู้ใช้ควบคุมเองได้ (ดู · ปิด · ล้าง) ──────────────────────────
 # แถวเหล่านี้เป็นค่าตั้ง/ข้อมูลภายใน ไม่ใช่ "สิ่งที่รู้เกี่ยวกับผู้ใช้" — ไม่ส่งเข้า prompt และไม่แสดง
 _MEM_INTERNAL = ("engine_last_turns", "last_route", "memory_reset", "memory_off",
-                 "next_step", "next_step_asked")          # กตญาณ (core/katanyana) — ไม่ส่งเข้า prompt ไม่ให้ AI เปิดเรื่องเอง
+                 "next_step", "next_step_asked", "next_step_heard")   # กตญาณ (core/katanyana) — ไม่ส่งเข้า prompt ไม่ให้ AI เปิดเรื่องเอง
 
 
 def _mem_value(user_email: str, key: str):
