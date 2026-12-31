@@ -1,4 +1,8 @@
 """กตญาณ (core/katanyana): จำก้าวที่ตั้งใจไว้หนึ่งอย่าง ถามครั้งเดียวในวันถัดไป รับรู้เมื่อทำแล้ว"""
+import re
+
+import pytest
+
 from DATABASE.db import _mem_value, save_memory
 
 STORY = "ค่าเช่าค้างมาสองเดือนแล้ว กลัวว่าเจ้าของบ้านจะไล่ออกพรุ่งนี้ อยากมีงานที่มั่นคง"
@@ -86,3 +90,28 @@ def test_not_yet_done_is_not_praised_as_done(user):
     out = user.post("/run", json={"input": "ยังไม่ได้ทำเลย เหนื่อยมาก"}).json()["ai_response"]
     assert "ก้าวนั้นทำเสร็จแล้วจริงๆ" not in out
     assert _mem_value(user.email, "next_step")          # ยังไม่ลืม — แต่ก็ไม่ถามซ้ำ
+
+
+def _document():
+    from pathlib import Path
+    root = Path(__file__).resolve().parent.parent
+    return root, (root / "KERNEL/dhamma-that-runs.md").read_text(encoding="utf-8")
+
+
+def test_document_knows_katanyana_exists():
+    """KERNEL/dhamma-that-runs.md เคยเขียนว่ากตญาณ "ยังไม่มี" ทั้งที่ระบบตามถามแล้ว · ไฟล์ที่เอกสารอ้างต้องมีจริงด้วย"""
+    root, doc = _document()
+    assert "`core/katanyana.py`" in doc and "ระบบยังไม่ได้ตามถาม" not in doc
+    for path in set(re.findall(r"`([\w./-]+/[\w.-]+\.(?:py|md))`", doc)):
+        assert (root / path).exists(), path
+
+
+@pytest.mark.parametrize("said", ["ลองแล้ว ไม่ดีขึ้นเลย", "ดีขึ้นแล้ว"])
+def test_limits_in_the_document_are_real(user, said):
+    """ข้อจำกัดที่เอกสารบอกไว้ต้องเป็นจริง: รู้ว่าทำแล้ว ยังไม่ใช่รู้ว่าทุกข์ลดลง
+    ถ้าวันหนึ่งระบบแยกสองอย่างนี้ได้ เทสต์นี้จะล้ม เพื่อเตือนให้แก้เอกสารตาม"""
+    assert f'"{said}"' in _document()[1]
+    user.post("/run", json={"input": STORY})
+    _yesterday(user.email)
+    user.post("/run", json={"input": "สวัสดี"})
+    assert "ก้าวนั้นทำเสร็จแล้วจริงๆ" in user.post("/run", json={"input": said}).json()["ai_response"]
