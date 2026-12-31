@@ -52,8 +52,10 @@ def test_dka_edges(glu, hco3, want):
 
 def test_hhs_edges():
     assert R.is_hhs(900, 145)               # 290 + 50 = 340
-    assert not R.is_hhs(600, 160)           # ต้องเกิน 600
-    assert not R.is_hhs(700, 140)           # 280 + 38.9 = 318.9
+    assert R.is_hhs(600, 160)               # consensus 2024: ตั้งแต่ 600
+    assert R.is_hhs(700, 140)               # 280 + 38.9 = 318.9 เกิน 300 (320 เป็นเกณฑ์ของ total osmolality)
+    assert not R.is_hhs(599, 160)
+    assert not R.is_hhs(620, 130)           # 260 + 34.4 = 294.4
 
 
 @pytest.mark.parametrize("g, help_, want", [(70, False, 0), (69.9, False, 1), (54, False, 1), (53.9, False, 2), (120, True, 3)])

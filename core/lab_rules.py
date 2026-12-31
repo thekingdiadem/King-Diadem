@@ -31,8 +31,9 @@ CONSTANTS = {
     "FRIEDEWALD_LDL_CONFIRM": (50, "guideline", "RCPT CPG 2024: LDL คำนวณ < 50 ควรยืนยันด้วย direct LDL"),
     "DKA_HCO3_BELOW": (18, "guideline", "ADA/EASD/JBDS/AACE/DTS DKA consensus 2024: HCO3 < 18"),
     "DKA_GLUCOSE_MIN": (200, "guideline", "DKA consensus 2024: glucose ≥ 200 (หรือมีเบาหวานเดิม)"),
-    "HHS_GLUCOSE_ABOVE": (600, "guideline", "ADA hyperglycemic crises: glucose > 600 + effective osm > 320"),
-    "HHS_OSM_ABOVE": (320, "guideline", "ADA hyperglycemic crises"),
+    "HHS_GLUCOSE_MIN": (600, "guideline", "ADA/EASD/JBDS/AACE/DTS consensus 2024 (Umpierrez, Diabetes Care 47:1257): glucose ≥ 600"),
+    "HHS_OSM_ABOVE": (300, "guideline", "consensus 2024: effective osmolality (2×Na + glucose/18) > 300 · เลข 320 เป็นเกณฑ์ของ total osmolality (รวม BUN) "
+                                        "ไม่ใช่ effective — สรุปที่ Cleveland Clinic J Med 2025;92(3):152"),
     "LDL_TARGET_VERY_HIGH": (55, "guideline", "ESC/EAS 2019: เสี่ยงสูงมาก < 55 mg/dL (1.4 mmol/L)"),
     "LDL_TARGET_HIGH": (70, "guideline", "ESC/EAS 2019: เสี่ยงสูง < 70 mg/dL (1.8 mmol/L)"),
     "CK_STATIN_STOP_X_ULN": (10, "guideline", "ESC/EAS 2019 dyslipidaemia: CK > 10×ULN หยุดสแตติน"),
@@ -149,7 +150,7 @@ def is_dka(glucose: float, hco3: float) -> bool:
 
 
 def is_hhs(glucose: float, na: float) -> bool:
-    return glucose > c("HHS_GLUCOSE_ABOVE") and effective_osm(na, glucose) > c("HHS_OSM_ABOVE")
+    return glucose >= c("HHS_GLUCOSE_MIN") and effective_osm(na, glucose) > c("HHS_OSM_ABOVE")
 
 
 # ── น้ำตาลต่ำ ADA 3 ระดับ ──

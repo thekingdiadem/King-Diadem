@@ -119,7 +119,8 @@ def _b(v: float) -> str:
 
 def _break_even(text: str):
     """ต้นทุนก้อนเดียวที่ผู้ใช้บอกมา ("ต้นทุนทำ 20000 บาท") → จุดคืนทุนแบบคิดตรงๆ ไม่เดาราคาแทนเขา"""
-    m = _COST.search(text)
+    from core.amounts import digits
+    m = _COST.search(digits(text))
     if not m:
         return ""
     try:

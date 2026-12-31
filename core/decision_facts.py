@@ -40,6 +40,8 @@ def _plain(t: str) -> str:
         if m["b"]:
             n += _D[m["b"]] * (_U[m["v"]] if m["v"] else u / 10)
         return f"{n:.0f}"
+    from core.amounts import ready
+    t = ready(t)                                                               # "1 แสน 2 หมื่น" เคยถูกอ่านแค่ 1 แสน
     t = re.sub(r"(?<=ละ)\s?(ร้อย|พัน|หมื่น|แสน|ล้าน)(?!ธุ์)", r"1\1", t)      # "งวดละพัน"
     t = _WORD.sub(word, t)
     return _K.sub(lambda m: f"{float(m[1]) * (1_000 if m[2].lower() == 'k' else 1_000_000):.0f}", t)
@@ -144,7 +146,11 @@ def _money_facts(t: str, th: bool) -> list[str]:
         return [f"ขึ้น {m[2]}% คือเพิ่มเดือนละ {_c(up)} หรือปีละ {_c(up * 12)}" if th else f"{m[2]}% more is {_c(up)} a month, or {_c(up * 12)} a year"]
     m = _AT.search(t)
     if m and 0 < float(m[2]) <= 40 and _f(m[1]) >= 500:
-        i = _f(m[1]) * float(m[2]) / 100
+        from core.amounts import PER_YEAR, rate_period
+        per = rate_period(t[m.end():])                  # "1.5% ต่อเดือน" เคยบอกว่าดอกปีละ 1.5%
+        i = _f(m[1]) * float(m[2]) / 100 * PER_YEAR[per]
+        if per != "ปี" and th:
+            return [f"ยอด {_c(_f(m[1]))} ดอก {m[2]}% ต่อ{per} คือดอกราวปีละ {_c(i)} ถ้ายังไม่คืนต้น"]
         return [f"ยอด {_c(_f(m[1]))} ดอก {m[2]}% คือดอกราวปีละ {_c(i)}" if th else f"{_c(_f(m[1]))} at {m[2]}% costs about {_c(i)} a year in interest"]
     m = _RAISE.search(t)
     if m and _JOB.search(t) and _g(m) >= 100:

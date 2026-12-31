@@ -48,7 +48,8 @@ def _amount(m: re.Match) -> float:
 
 
 def extract(text: str) -> dict:
-    t = str(text or "")
+    from core.amounts import digits
+    t = digits(text)
     nums = {}
     for k, rx in _LABEL_RX.items():
         m = rx.search(t)

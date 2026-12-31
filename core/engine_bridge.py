@@ -19,9 +19,13 @@ from __future__ import annotations
 import math
 import re
 
+from core.amounts import PER_YEAR, digits, has_range, rate_period, ready
+
 _UNITS = {"พัน": 1e3, "หมื่น": 1e4, "แสน": 1e5, "ล้าน": 1e6, "k": 1e3}
 # (?![\d,.]?\d) กันไม่ให้ถอยไปจับตัวเลขที่ถูกตัดสั้น — "ค่าเช่า 800 วัน" เคยกลายเป็น 80 บาท
-_AMOUNT = re.compile(r"(\d[\d,]*(?:\.\d+)?)(?![\d,.]?\d)\s*(พัน|หมื่น|แสน|ล้าน|k|K)?(?!\s*(?:%|เปอร์|ปี|เดือน|วัน|ครั้ง|งวด|มื้อ|ลิตร|ขวด|คน|ชม|ชั่วโมง))")
+_AMOUNT = re.compile(r"(\d[\d,]*(?:\.\d+)?)(?![\d,.]?\d)\s*(พัน|หมื่น|แสน|ล้าน|k|K)?(?!\s*(?:%|เปอร์|ปี|เดือน(?!นึง|หนึ่ง|เดียว)|วัน|ครั้ง|งวด|มื้อ|ลิตร|ขวด|คน|ชม|ชั่วโมง))")
+# ตัวเลขที่ตามด้วยลักษณนาม = จำนวนของ ไม่ใช่เงิน — "ขายได้200ไม้ ทุนไม้ละ 6.5" เคยได้กำไร 194 บาท (จริง 700)
+_THINGS = r"แก้ว|จาน|ชิ้น|ไม้|ตัว|อัน|ชุด|ถุง|ใบ|คู่|โล|กิโล|ออเดอร์|บิล|ลูก|เล่ม|ผืน"
 
 
 def _amounts(seg: str, minimum: float = 100) -> list:
@@ -38,8 +42,9 @@ def _amounts(seg: str, minimum: float = 100) -> list:
 
 def _after(text: str, words: str):
     """จำนวนเงินตัวแรกหลังคำ เช่น "เงินเดือน 18,000" """
+    text = digits(text)                 # ทุกที่ที่เรียกตัวนี้ (รวม kernel_voice, future_paths) อ่าน "1 แสน 2 หมื่น" ได้เหมือนกัน
     m = re.search(rf"(?:{words})\D{{0,14}}?(\d[\d,]*(?:\.\d+)?)(?![\d,.]?\d)\s*(พัน|หมื่น|แสน|ล้าน|k|K)?"
-                  r"(?!\s*(?:%|มื้อ|วัน|เดือน|ปี|ชม|ชั่วโมง|ครั้ง|คน|ลิตร|ขวด|ซอง|ห่อ|กล่อง))", text)
+                  rf"(?!\s*(?:%|มื้อ|วัน|เดือน|ปี|ชม|ชั่วโมง|ครั้ง|คน|ลิตร|ขวด|ซอง|ห่อ|กล่อง|{_THINGS}))", text)
     if not m:
         return None
     try:
@@ -65,7 +70,7 @@ _BUY_INTENT = re.compile(r"(?:อยาก|จะ|กำลังจะ|คิ�
 
 
 def _strip_installments(seg: str) -> str:
-    return _INSTALLMENT.sub(" ", seg)
+    return _INSTALLMENT.sub(" ", _DOK_CASH.sub(" ", seg))
 
 
 _DEBT_KW = re.compile("|".join(k for k, _ in _DEBT_KIND))
@@ -99,6 +104,7 @@ from core.thai_signals import LENT_OUT  # noqa: E402
 from core.hotlines import EMS_TH  # เบอร์ช่วยเหลือ: แก้ที่ core/hotlines.py ที่เดียว
 
 
+_DOK_CASH = re.compile(rf"ดอก(?:เบี้ย)?\s*(วัน|อาทิตย์|สัปดาห์|เดือน|ปี)ละ\s*({_NUM})(?!\s*(?:%|เปอร์))")
 _REPAY = re.compile(rf"คืน\D{{0,8}}?({_NUM})")
 _PERIOD = re.compile(r"(\d+)\s*(วัน|อาทิตย์|สัปดาห์|เดือน|ปี)")
 _PERIOD_DAYS = {"วัน": 1, "อาทิตย์": 7, "สัปดาห์": 7, "เดือน": 30, "ปี": 365}
@@ -114,6 +120,8 @@ def _implied_rate(seg: str, balance: float):
         return None
     extra = vals[0] - balance
     pct = extra / balance * 100
+    seg = re.sub(r"(เดือน|อาทิตย์|สัปดาห์)(?:นึง|หนึ่ง|เดียว)", r"1 \1 ", seg)
+    m = _REPAY.search(seg)
     p = _PERIOD.search(seg[m.end():]) or _PERIOD.search(seg)
     days = int(p.group(1)) * _PERIOD_DAYS[p.group(2)] if p and int(p.group(1)) > 0 else None
     return {"repay": vals[0], "extra": extra, "pct": pct,
@@ -126,7 +134,7 @@ _THEY_BORROW = re.compile(r"(?:เพื่อน|แฟน|ญาติ|คน�
 
 
 def parse_debts(text: str) -> list:
-    text = _PCT_TH.sub(r"\1%", str(text or ""))          # "ดอกร้อยละ 20" = "ดอก 20%" (เดิมอ่านไม่ออก)
+    text = ready(text)                                  # "ดอกร้อยละ 20" = "ดอก 20%" (เดิมอ่านไม่ออก)
     debts = []
     pending = None                       # ประเภทหนี้จากช่วงที่มีแต่ค่างวด เช่น "ผ่อนบ้านเดือนละ 12,000 เหลือหนี้ 1.2 ล้าน"
     for seg in _debt_segments(text):
@@ -153,14 +161,18 @@ def parse_debts(text: str) -> list:
             continue
         if kind[0] in ("หนี้", "กู้") and pending:
             kind, pending = pending, None
+        paid = re.search(rf"(?:คืน|จ่าย|ใช้)(?:ไป)?แล้ว\s*({_NUM})(?!\s*(?:งวด|เดือน|ครั้ง|%))", seg)
+        if paid and kind[0] == "ยืม" and (back := _amounts(paid.group(1))) and back[0] < amts[0]:
+            amts[0] -= back[0]                              # "ยืม 36,000 คืนไปแล้ว 9,000" เหลือ 27,000
+            seg = seg[:paid.start()] + seg[paid.end():]
         rate_m = re.search(r"(?<![\d.])(\d+(?:\.\d+)?)\s*(?:%|เปอร์เซ็นต์)", seg)
         rate, assumed, implied = None, False, None
         if rate_m:
-            rate = float(rate_m.group(1))
-            if re.search(r"(?:%|เปอร์เซ็นต์)\s*(?:ต่อเดือน|/เดือน|เดือนละ)", seg):
-                rate *= 12                                  # ดอกรายเดือน (มักเป็นหนี้นอกระบบ) → ต่อปี
-            elif re.search(r"(?:%|เปอร์เซ็นต์)\s*(?:ต่อวัน|/วัน|วันละ)", seg):
-                rate *= 365                                 # ดอกรายวัน (เงินกู้รายวัน) — เดิมนับเป็นต่อปี
+            # ดอกรายเดือน รายสัปดาห์ รายวัน (มักเป็นหนี้นอกระบบ) → ต่อปี — เดิมรายสัปดาห์ถูกนับเป็นต่อปี
+            rate = float(rate_m.group(1)) * PER_YEAR[rate_period(seg[rate_m.end():])]
+        elif (cash := _DOK_CASH.search(seg)) and (b := _amounts(cash.group(2), 1)) and amts[0] > 0:
+            # "ยืม 1,000 ดอกวันละ 20 บาท" — เดิมบอกว่าดอก 0%
+            rate = b[0] / amts[0] * 100 * PER_YEAR[{"อาทิตย์": "สัปดาห์"}.get(cash.group(1), cash.group(1))]
         elif (implied := _implied_rate(seg, amts[0])) is not None:
             rate = implied["annual_rate"]                   # "ยืม 1,000 คืน 1,500" — เดิมบอกว่าดอก 0%
         elif kind[1] is not None:
@@ -231,7 +243,7 @@ def _debt(text: str) -> dict | None:
         lines = []
         if m:
             per = m.group(2) or ""
-            annual = float(m.group(1)) * (365 if "วัน" in per else 12 if "เดือน" in per else 1)
+            annual = float(m.group(1)) * PER_YEAR[rate_period(t[m.end(1):].lstrip().removeprefix("%").removeprefix("เปอร์เซ็นต์"))]
             lines.append(f"ดอกที่เล่ามาคิดเป็นประมาณ {annual:,.0f}% ต่อปี" + (" — เกินที่กฎหมายกำหนดหลายเท่า" if annual > 15 else ""))
         lines.append(_INFORMAL_LAW)
         lines.append("บอกยอดหนี้ รายได้ และรายจ่ายต่อเดือนมาด้วย ระบบจะคำนวณให้ว่าปลดหนี้ได้ในกี่เดือน")
@@ -299,8 +311,13 @@ def _runway(text: str) -> dict | None:
         from ENGINE.resource_estimator import estimate_resources
     except Exception:  # pragma: no cover
         return None
+    # เขาบอกเองว่าใช้วันละเท่าไหร่ → ใช้เลขนั้น · เดิม "เหลือ 3,000 ใช้วันละ 300" ถูกหารด้วย 170 แล้วบอกว่าอยู่ได้ 17 วัน (จริง 10)
+    daily = _after(text, r"(?:ใช้|กิน|จ่าย|ค่ากิน|ค่าข้าว|หมด|ตก)[^\d\n]{0,8}วันละ|รายจ่ายวันละ")
+    monthly = None if daily else _after(text, r"(?:ใช้|ใช้จ่าย|รายจ่าย|ค่าใช้จ่าย)[^\d\n]{0,4}เดือนละ")
+    own = daily or (monthly / 30 if monthly else None)
     # สิ่งที่ผู้ใช้ไม่ได้บอก → ไม่ให้เป็นตัวจำกัด (ไม่เดาว่าไม่มี)
     r = estimate_resources(
+        **({"daily_expense": own} if own else {}),
         food=float(meals_m.group(1)) if meals_m else 9999,
         money=money if money is not None else 1e9,
         water_liters=float(water_m.group(1)) * (1.5 if water_m and "ขวด" in water_m.group(0) else 1) if water_m else 9999,
@@ -309,7 +326,8 @@ def _runway(text: str) -> dict | None:
     known = {"money": money is not None, "food": bool(meals_m), "water": bool(water_m)}
     parts = []
     if known["money"]:
-        parts.append(f"เงิน {money:,.0f} บาท ÷ {r['daily_expense']:,.0f} บาท/วัน ≈ {r['money_days']:g} วัน")
+        parts.append(f"เงิน {money:,.0f} บาท ÷ {r['daily_expense']:,.0f} บาท/วัน ≈ {r['money_days']:.1f} วัน".replace(".0 วัน", " วัน")
+                     + ("" if own else " (สมมติค่ากินกับเดินทางแบบประหยัด บอกที่ใช้จริงมาจะแม่นกว่า)"))
     if known["food"]:
         parts.append(f"อาหาร {r['food']:g} มื้อ ≈ {r['food_days']:g} วัน")
     if known["water"]:
@@ -1111,6 +1129,8 @@ def _pct(x: float) -> str:
 def _business(text: str) -> dict | None:
     if not _BIZ_CTX.search(text):
         return None
+    if len({p for p, rx in _PERIODS if rx.search(text)}) > 1:
+        return None                     # ขายวันละ 3,000 ค่าเช่าเดือนละ 8,000 เคยถูกเอามาลบกันตรงๆ แล้วบอกว่าขาดทุน — คนละช่วงเวลา ให้ sums_first คิด
     rev = _after(text, _BIZ_REV)
     unit = bool(_BIZ_UNIT.search(text))
     cost = _after(text, _BIZ_COST_TOTAL) if not unit else None
@@ -1142,10 +1162,14 @@ def _business(text: str) -> dict | None:
     return {"lines": lines, "data": b | {"per": per, "unit": unit, "cost_items": items}}
 
 
+_PERIODS = (("d", re.compile(r"วันละ|ต่อวัน|/วัน|รายวัน")), ("m", re.compile(r"เดือนละ|ต่อเดือน|/เดือน|รายเดือน")),
+            ("y", re.compile(r"ปีละ|ต่อปี|/ปี|รายปี")))
+
+
 def _costs_listed(text: str) -> list:
     """ต้นทุนทุกรายการที่บอกมา (รายการละหนึ่งตัวเลข · คำซ้ำนับครั้งเดียว)"""
     out, seen = [], set()
-    for m in re.finditer(rf"({_BIZ_COST_ITEM})\D{{0,14}}?(\d[\d,]*(?:\.\d+)?)\s*(พัน|หมื่น|แสน|ล้าน|k|K)?"
+    for m in re.finditer(rf"({_BIZ_COST_ITEM})\D{{0,14}}?(\d[\d,]*(?:\.\d+)?)(?![\d,.]?\d)\s*(พัน|หมื่น|แสน|ล้าน|k|K)?"
                          r"(?!\s*(?:%|มื้อ|วัน|ปี|ชม|ชั่วโมง|ครั้ง|คน|ลิตร|ขวด))", text):
         key = re.sub(r"\s", "", m.group(1))
         if key in seen:
@@ -1164,15 +1188,15 @@ def _costs_listed(text: str) -> list:
 # ไม่มีการลบให้เลย ทั้งที่ผู้ใช้ให้ตัวเลขครบ
 _INCOME = r"เงินเดือน(?!พนักงาน|ลูกน้อง)|รายได้(?:ต่อเดือน|เดือนละ)?|ได้(?:เงิน)?เดือนละ"
 _SPEND_TOTAL = r"รายจ่ายรวม|รายจ่ายทั้งหมด|ค่าใช้จ่ายรวม|ค่าใช้จ่ายทั้งหมด|(?<!ค่า)ใช้จ่าย(?:เดือนละ)?|ใช้เดือนละ|จ่ายเดือนละ"
-_SPEND_ITEM = (r"ค่า(?!แรง|จ้าง|คอม|ตอบแทน|ขนม(?:ลูก)?ที่ได้)[ก-๙]{1,14}|ผ่อน[ก-๙]{0,10}|ส่งเงิน(?:ให้)?[ก-๙]{0,8}|"
-               r"ให้(?:พ่อ|แม่|พ่อแม่|ที่บ้าน)|จ่ายหนี้|ใช้หนี้|ดอกเบี้ย|รายจ่าย(?!รวม|ทั้งหมด)|ค่าใช้จ่าย(?!รวม|ทั้งหมด)")
+_SPEND_ITEM = (r"ค่า(?!แรง|จ้าง|คอม|ตอบแทน|ขนม(?:ลูก)?ที่ได้)[ก-๙]{1,14}|ผ่อน[ก-๙]{0,10}|ส่งเงิน(?:ให้)?[ก-๙]{0,8}|ส่ง(?:ให้)?(?:พ่อแม่|แม่|พ่อ|ที่บ้าน|ทางบ้าน|น้อง|ลูก)(?!ค้า)[ก-๙]{0,8}|"
+               r"ให้(?:พ่อ|แม่|พ่อแม่|ที่บ้าน)|หัก(?:ค่า)?[ก-๙]{0,12}|ประกันสังคม|จ่ายหนี้|ใช้หนี้|ดอกเบี้ย|รายจ่าย(?!รวม|ทั้งหมด)|ค่าใช้จ่าย(?!รวม|ทั้งหมด)")
 _NOT_MONEY = r"(?!\s*(?:%|เปอร์|มื้อ|วัน|ปี|ชม|ชั่วโมง|ครั้ง|คน|ลิตร|ขวด|งวด))"
 
 
 def _spend_items(text: str) -> list:
     out, seen = [], set()
     # "ส่งเงินให้แม่ที่ขอนแก่นทุกเดือนเดือนละ 6000" — ระหว่างคำกับตัวเลขยาวกว่า 10 ตัว เดิมหลุด ทำให้ "เหลือ 8,500" ทั้งที่จริงเหลือ 2,500
-    for m in re.finditer(rf"(?:({_SPEND_ITEM})\D{{0,10}}?|((?:ส่งเงิน|ให้(?:พ่อ|แม่|พ่อแม่|ที่บ้าน))[^\d\n]{{0,30}}?(?:เดือนละ|ทุกเดือน)\s?))(\d[\d,]*(?:\.\d+)?)\s*(พัน|หมื่น|แสน|ล้าน|k|K)?{_NOT_MONEY}", text):
+    for m in re.finditer(rf"(?:({_SPEND_ITEM})\D{{0,10}}?|((?:ส่งเงิน|ให้(?:พ่อ|แม่|พ่อแม่|ที่บ้าน))[^\d\n]{{0,30}}?(?:เดือนละ|ทุกเดือน)\s?))(\d[\d,]*(?:\.\d+)?)(?![\d,.]?\d)\s*(พัน|หมื่น|แสน|ล้าน|k|K)?{_NOT_MONEY}", text):
         key = re.sub(r"(?:เดือนละ|ต่อเดือน|ประมาณ|ราวๆ|อีก)$", "", re.sub(r"\s", "", m.group(1) or m.group(2)[:12]))
         if key in seen:
             continue
@@ -1187,7 +1211,8 @@ def _spend_items(text: str) -> list:
 
 
 def _budget(text: str) -> dict | None:
-    if _BIZ_CTX.search(text) or re.search(r"วันละ|ต่อวัน|ปีละ|ต่อปี", text):
+    text = digits(text)
+    if _BIZ_CTX.search(text) or re.search(r"วันละ|ต่อวัน|ปีละ|ต่อปี|(?:อาทิตย์|อาทิต|สัปดาห์)ละ|ต่อ(?:อาทิต|สัปดาห์)|ค่า[ก-๙]{1,10}\s?\d+(?:\.\d+)?\s?(?:%|เปอร์)", text) or has_range(text):
         return None                                     # ร้านใช้ _business · รายได้รายวัน/รายปียังไม่คิดเป็นเดือน
     income = _after(text, _INCOME)
     if not income or income < 1000:
@@ -1212,6 +1237,11 @@ def _budget(text: str) -> dict | None:
         lines = [f"{per} = ขาด {abs(left):,.0f} บาทต่อเดือน — รายจ่ายเกินรายรับ ต้องลดหรือเลื่อนรายจ่ายก่อน"]
     else:
         lines = [f"{per} = พอดี 0 บาท — ไม่มีเงินเหลือสำรองเลย"]
+    # เลขเงินที่เล่ามาแต่ระบบอ่านไม่ออกว่าคืออะไร ต้องบอก ไม่ใช่ตัดทิ้งเงียบๆ แล้วบอกว่าเหลือเยอะ
+    seen = [income, total or 0] + _spend_items(text)
+    skipped = [v for v in dict.fromkeys(_amounts(text)) if v not in seen and v < income]
+    if skipped and not re.search(r"เก็บ|ออม|อยากได้|ราคา|ซื้อ|หนี้|โบนัส", text):
+        lines.append("ยังไม่ได้นับ " + " กับ ".join(f"{v:,.0f}" for v in skipped[:3]) + " ที่เล่ามา ถ้าเป็นรายจ่ายต้องหักออกอีก")
     if 0 < left < income * 0.1:
         lines.append("เหลือไม่ถึง 10% ของรายรับ — ถ้ามีเหตุไม่คาดคิด (ป่วย ซ่อมรถ) จะไม่มีกันชน")
     return {"lines": lines, "data": {"income": income, "spend": spend, "left": left, "items": len(items) or 1}}
@@ -1344,6 +1374,7 @@ def debt_en(text: str) -> dict | None:
 
 def analyze(text: str) -> dict:
     text = str(text or "")
+    money = ready(text)         # "1 แสน 5 หมื่น" "ดอกเดือนละ 5%" ให้ทุกตัวคิดเงินเห็นเลขเดียวกัน (core/amounts.py)
     out = {"lines": [], "llm_ctx": "", "data": {}}
     for name, fn in (("disaster", _disaster), ("relationship", _relationship), ("debt", _debt),
                      ("runway", _runway), ("business", _business), ("budget", _budget), ("calc", _calc), ("bias", _bias),
@@ -1351,7 +1382,7 @@ def analyze(text: str) -> dict:
         if name == "budget" and "debt" in out["data"]:
             continue                # แผนปลดหนี้คิดรายรับ−รายจ่ายของมันเองแล้ว — ไม่คิดซ้ำจนตัวเลขขัดกัน
         try:
-            r = fn(text)
+            r = fn(money if name in ("debt", "runway", "business", "budget", "calc") else text)
         except Exception as e:  # ห้ามทำให้คำตอบล้ม
             print(f"⚠ engine_bridge.{name}: {type(e).__name__}")
             r = None
