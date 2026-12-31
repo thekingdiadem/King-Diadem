@@ -20,6 +20,7 @@
     python -m DATABASE.backup --cloud เก็บไว้.db       # อ่านอย่างเดียว ไม่แตะข้อมูลบนคลาวด์
 ไฟล์นี้มีข้อมูลส่วนตัวของผู้ใช้ เก็บในที่ส่วนตัวเท่านั้น ห้ามใส่ใน repo นี้หรือ Actions ของ repo นี้ (เปิดสาธารณะ) · แบบอัตโนมัติทุกคืน: docs/private_backup.yml · ขั้นกู้คืน: docs/KEEP_GOING.md
 """
+import fcntl
 import os
 import sqlite3
 import threading
@@ -54,7 +55,7 @@ def last_backup_age(db_path=None, now=None):
     b = list_backups(db_path)
     if not b:
         return None
-    return max(0.0, (now or time.time()) - os.path.getmtime(b[-1]))
+    return max(0.0, (time.time() if now is None else now) - os.path.getmtime(b[-1]))
 
 
 def backup_now(db_path=None, now=None):
@@ -64,25 +65,43 @@ def backup_now(db_path=None, now=None):
         return None
     d = backup_dir(src_path)
     os.makedirs(d, exist_ok=True)
-    stamp = datetime.fromtimestamp(now or time.time(), tz=timezone.utc).strftime("%Y%m%d-%H%M%S")
-    final = os.path.join(d, f"{PREFIX}{stamp}{SUFFIX}")
-    tmp = final + ".tmp"
-    src = sqlite3.connect(src_path, timeout=15)
+    stamp_ts = time.time() if now is None else now
+    while True:
+        stamp = datetime.fromtimestamp(stamp_ts, tz=timezone.utc).strftime("%Y%m%d-%H%M%S")
+        final = os.path.join(d, f"{PREFIX}{stamp}{SUFFIX}")
+        tmp = final + ".tmp"
+        if not os.path.exists(final):
+            try:
+                fd = os.open(tmp, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+            except FileExistsError:
+                pass
+            else:
+                try:
+                    fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                except BaseException:
+                    os.close(fd)
+                    raise
+                break
+        stamp_ts += 1
     try:
-        dst = sqlite3.connect(tmp)
+        src = sqlite3.connect(src_path, timeout=15)
         try:
-            src.backup(dst)
-            ok = dst.execute("PRAGMA integrity_check").fetchone()[0]
+            dst = sqlite3.connect(tmp)
+            try:
+                src.backup(dst)
+                ok = dst.execute("PRAGMA integrity_check").fetchone()[0]
+            finally:
+                dst.close()
         finally:
-            dst.close()
+            src.close()
+        if ok != "ok":
+            os.remove(tmp)
+            raise RuntimeError(f"backup integrity_check failed: {ok}")
+        os.replace(tmp, final)
+        if now is not None:
+            os.utime(final, (now, now))
     finally:
-        src.close()
-    if ok != "ok":
-        os.remove(tmp)
-        raise RuntimeError(f"backup integrity_check failed: {ok}")
-    os.replace(tmp, final)
-    if now:
-        os.utime(final, (now, now))
+        os.close(fd)
     prune(src_path)
     return final
 
@@ -107,7 +126,22 @@ def prune(db_path=None):
     d = backup_dir(db_path)
     for n in os.listdir(d):
         if n.endswith(".tmp"):
-            os.remove(os.path.join(d, n))
+            path = os.path.join(d, n)
+            try:
+                fd = os.open(path, os.O_RDONLY)
+            except FileNotFoundError:
+                continue
+            try:
+                try:
+                    fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                except BlockingIOError:
+                    continue
+                try:
+                    os.remove(path)
+                except FileNotFoundError:
+                    pass
+            finally:
+                os.close(fd)
 
 
 def backup_if_due(db_path=None, now=None):

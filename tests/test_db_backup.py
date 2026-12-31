@@ -53,6 +53,45 @@ def test_once_a_day_not_every_restart(tmp_path):
     assert B.backup_if_due(db, now=t + 21 * 3600)                 # ครบวันแล้วสำรองใหม่
 
 
+def test_explicit_epoch_time_and_same_second_backups_keep_both_snapshots(tmp_path):
+    db = _db(tmp_path)
+    first = B.backup_now(db, now=0)
+    conn = sqlite3.connect(db)
+    conn.execute("UPDATE users SET credits = 99")
+    conn.commit()
+    conn.close()
+
+    second = B.backup_now(db, now=0)
+
+    assert first != second
+    assert os.path.basename(first) == "kd-19700101-000000.db"
+    assert os.path.getmtime(first) == os.path.getmtime(second) == 0
+    assert sqlite3.connect(first).execute("SELECT credits FROM users").fetchone()[0] == 42
+    assert sqlite3.connect(second).execute("SELECT credits FROM users").fetchone()[0] == 99
+    assert B.last_backup_age(db, now=0) == 0
+
+
+def test_prune_preserves_an_in_progress_temporary_snapshot(tmp_path):
+    import fcntl
+
+    db = _db(tmp_path)
+    d = B.backup_dir(db)
+    os.makedirs(d)
+    path = os.path.join(d, "kd-in-progress.db.tmp")
+    with open(path, "wb") as f:
+        f.write(b"snapshot in progress")
+    fd = os.open(path, os.O_RDONLY)
+    fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    try:
+        B.prune(db)
+        assert os.path.exists(path)
+    finally:
+        fcntl.flock(fd, fcntl.LOCK_UN)
+        os.close(fd)
+    B.prune(db)
+    assert not os.path.exists(path)
+
+
 def test_keeps_a_week_of_dailies_and_a_month_of_weeklies(tmp_path):
     db = _db(tmp_path)
     day = 86400
