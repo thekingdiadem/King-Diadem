@@ -1010,7 +1010,7 @@ _IRREVERSIBLE = re.compile(r"ลาออก|ขายบ้าน|ขายร�
 
 # "ไม่ลาออก" "ยังไม่ขายบ้าน" "don't quit" = ไม่ทำสิ่งที่ย้อนกลับยาก — เดิมนับเป็นย้อนกลับยาก (มีคำว่าลาออก)
 # แล้วจำลองทางเลือกแนะนำ "ลาออก" ว่าคะแนนรอดสูงสุด
-_NEGATED = re.compile(r"^\s*(?:ไม่|ยังไม่|อย่า|not\b|don'?t\b|do not\b|no\b|never\b)", re.I)
+_NEGATED = re.compile(r"^\s*(?:ไม่|ยังไม่|อย่า(?!ง)|not\b|don'?t\b|do not\b|no\b|never\b)", re.I)
 
 
 def irreversible(option: str) -> bool:

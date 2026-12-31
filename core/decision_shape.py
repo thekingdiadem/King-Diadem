@@ -348,7 +348,7 @@ def kind(text: str, r: dict | None = None) -> str | None:
 
 
 # คำตอบที่เปิดด้วย "ยังไม่ควร" อยู่แล้ว ใช้ได้ต่อแม้เรื่องนั้นเกี่ยวกับบัตรหรือรหัส
-_NO_FIRST = re.compile(r"^(?:ยังไม่|ไม่ควร|ไม่คุ้ม|อย่า|No\b|Not\b|Don'?t\b|Never\b)")
+_NO_FIRST = re.compile(r"^(?:ยังไม่|ไม่ควร|ไม่คุ้ม|อย่า(?!ง)|No\b|Not\b|Don'?t\b|Never\b)")
 
 
 def _hold(text: str, r: dict | None) -> str | None:

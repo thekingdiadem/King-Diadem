@@ -4046,6 +4046,12 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
         result["ai_response"] = own_voice(result.get("ai_response"), vm)
     except Exception as e:
         print(f"⚠ own voice: {type(e).__name__}")
+    # ตัวเลขที่ขัดกับโจทย์เอง: ใส่เลขของอีกทาง หรือเทียบมากน้อยกลับด้าน (core/answer_shape.py)
+    try:
+        from core.answer_shape import true_numbers
+        result["ai_response"] = true_numbers(user_input, result.get("ai_response"))
+    except Exception as e:
+        print(f"⚠ true numbers: {type(e).__name__}")
 
     # สัญญาณการพึ่งพา (core/companion.py): คุยเรื่องหนักใจเรื่องเดิมถี่ผิดปกติ → ชวนให้มีคนจริงข้างๆ วันละครั้ง
     if not k_assess.get("crisis"):
