@@ -55,7 +55,8 @@ HOUSE: tuple[Power, ...] = (
     Power("app.py:account_delete", "user", "delete send_out", "ยกเลิกแพ็กเกจแล้วลบบัญชี", "Stripe", "พิมพ์อีเมลตัวเองยืนยัน และรหัสสองชั้นถ้าเปิดไว้"),
     Power("app.py:pricing", "user", "read", "ถามราคาปัจจุบันจาก Stripe", "Stripe"),
     Power("app.py:_handle_stripe_event", "bank", "see_private write", "เติมเครดิตหรือเปิดแพ็กเกจเมื่อ Stripe บอกว่าจ่ายแล้ว", "Stripe", "ตรวจลายเซ็นของ Stripe และนับครั้งเดียวต่อใบ"),
-    Power("app.py:_purchase_ref_for_charge", "bank", "read", "หาใบซื้อของยอดที่ถูกคืนเงิน", "Stripe"),
+    Power("app.py:_purchase_of_charge", "bank", "read", "หาใบซื้อของยอดที่ถูกคืนเงิน", "Stripe"),
+    Power("app.py:_end_refunded_premium", "bank", "read write", "ปิด Premium ของงวดที่คืนเงินเต็มจำนวนแล้ว", "Stripe", "ตรวจลายเซ็นของ Stripe และเฉพาะงวดปัจจุบันที่คืนเต็ม ไม่ยกเลิกแพ็กเกจใน Stripe ให้"),
     Power("DATABASE/db.py:release_stripe_event", "bank", "write", "ปล่อยใบแจ้งที่ทำไม่สำเร็จให้ Stripe ส่งใหม่", "", "ตัวนับกันเติมซ้ำยังอยู่", True),
 
     # ── ส่งถึงคน

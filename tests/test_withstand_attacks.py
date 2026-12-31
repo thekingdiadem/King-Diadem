@@ -249,7 +249,7 @@ def test_a_busy_database_says_try_again_instead_of_crashing(user, monkeypatch):
 
 
 def test_account_is_not_deleted_when_the_subscription_cannot_be_checked(user, app_module, monkeypatch):
-    monkeypatch.setattr(app_module, "_subscription_of", _db_down)
+    monkeypatch.setattr(app_module, "_subscriptions_of", _db_down)
     r = user.post("/api/account/delete", json={"confirm": user.email})
     assert r.status_code == 503
     monkeypatch.undo()

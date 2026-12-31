@@ -28,7 +28,7 @@ _SUBS = {
     "naproxen": ("นาพรอกเซน (NSAID)", r"นาพรอกเซน|naproxen|naprosyn", {"nsaid"}),
     "mefenamic": ("กรดเมเฟนามิก (NSAID)", r"เมเฟนามิก|mefenamic|ponstan|พอนสแตน", {"nsaid"}),
     "celecoxib": ("เซเลคอกซิบ (NSAID)", r"เซเลคอกซิบ|celecoxib|celebrex|etoricoxib|arcoxia", {"nsaid"}),
-    "paracetamol": ("พาราเซตามอล", r"พาราเซตามอล|พาราเซตตามอล|ยาพารา|พารา(?!กอน|ไดซ์|ชู้ต|ชูต|มิเตอร์)|paracetamol|acetaminophen|tylenol|ไทลินอล|sara\b|ซาร่า|panadol|พานาดอล", {"para"}),
+    "paracetamol": ("พาราเซตามอล", r"พาราเซตามอล|พาราเซตตามอล|ยาพารา|พารา(?!กอน|ไดซ์|ชู้ต|ชูต|มิเตอร์|ณสี|ลิมปิก|โบลา)|paracetamol|acetaminophen|tylenol|ไทลินอล|sara\b|ซาร่า|panadol|พานาดอล", {"para"}),
     "para_combo": ("ยาแก้หวัดสูตรผสม (มีพาราเซตามอลอยู่แล้ว)", r"ทิฟฟี่|tiffy|ดีคอลเจน|decolgen|นูต้า|nuta|tylenol cold|panadol cold", {"para"}),
     "nitrate": ("ยาขยายหลอดเลือดหัวใจกลุ่มไนเตรต", r"ไอโซซอร์ไบด์|isosorbide|isordil|ยาอมใต้ลิ้น|nitroglycerin|ไนโตรกลีเซอรีน|\bntg\b", {"nitrate"}),
     "pde5": ("ยาเสริมสมรรถภาพทางเพศ (กลุ่ม PDE5)", r"ไวอากร้า|viagra|sildenafil|ซิลเดนาฟิล|tadalafil|cialis|ทาดาลาฟิล|vardenafil|levitra", {"pde5"}),
@@ -37,7 +37,7 @@ _SUBS = {
     "macrolide": ("ยาปฏิชีวนะคลาริโทรมัยซิน/อีริโทรมัยซิน", r"คลาริโทรมัยซิน|clarithromycin|klacid|อีริโทรมัยซิน|erythromycin", {"cyp3a_inhib"}),
     "grapefruit": ("เกรปฟรุต", r"เกรปฟรุต|grapefruit", {"cyp3a_inhib"}),
     "acei": ("ยาความดันกลุ่ม ACEI (ชื่อลงท้าย -pril)", r"enalapril|อีนาลาพริล|renitec|lisinopril|ramipril|captopril|perindopril|coversyl", {"raas", "acei"}),
-    "arb": ("ยาความดันกลุ่ม ARB (ชื่อลงท้าย -sartan)", r"losartan|โลซาร์แทน|cozaar|hyzaar|valsartan|diovan|exforge|irbesartan|aprovel|telmisartan|micardis|twynsta|candesartan|blopress", {"raas", "arb"}),
+    "arb": ("ยาความดันกลุ่ม ARB (ชื่อลงท้าย -sartan)", r"losartan|โลซาร์แทน|cozaar|hyzaar|valsartan|diovan|codiovan|exforge|irbesartan|aprovel|telmisartan|micardis|twynsta|candesartan|blopress", {"raas", "arb"}),
     "amlodipine": ("แอมโลดิปีน (ยาความดัน)", r"amlodipine|แอมโลดิปีน|norvasc|exforge|twynsta", {"ccb_cyp"}),
     "fibrate_gem": ("เจมไฟโบรซิล (ยาลดไตรกลีเซอไรด์)", r"gemfibrozil|เจมไฟโบรซิล|lopid|hidil", {"gemfibrozil"}),
     "fibrate_feno": ("ฟีโนไฟเบรต (ยาลดไตรกลีเซอไรด์)", r"fenofibrate|ฟีโนไฟเบรต|lipanthyl|lipidil", {"fibrate"}),
@@ -45,7 +45,7 @@ _SUBS = {
     "potassium": ("โพแทสเซียมเสริม/เกลือโพแทสเซียม", r"โพแทสเซียม(?:เสริม|คลอไรด์)|potassium chloride|kcl\b|เกลือโลโซเดียม|เกลือลดโซเดียม", {"k_raise"}),
     "diuretic": ("ยาขับปัสสาวะ", r"furosemide|ฟูโรเซไมด์|lasix|hydrochlorothiazide|hctz|ไฮโดรคลอโรไทอะไซด์|hyzaar|co-?diovan", {"diuretic"}),
     "benzo": ("ยานอนหลับ/ยาคลายกังวลกลุ่มเบนโซ", r"alprazolam|อัลปราโซแลม|xanax|diazepam|ไดอะซีแพม|valium|lorazepam|ลอราซีแพม|ativan|clonazepam|rivotril|zolpidem|stilnox", {"sedative"}),
-    "opioid": ("ยาแก้ปวดกลุ่มโอปิออยด์", r"tramadol|ทรามาดอล|tramol|codeine|โคเดอีน|morphine|มอร์ฟีน|oxycodone", {"sedative", "opioid"}),
+    "opioid": ("ยาแก้ปวดกลุ่มโอปิออยด์", r"tramadol|ทรามาดอล|tramol|codeine|dihydrocodeine|โคเดอีน|morphine|มอร์ฟีน|oxycodone", {"sedative", "opioid"}),
     "tramadol": ("ทรามาดอล", r"tramadol|ทรามาดอล|tramol", {"serotonergic"}),
     "ssri": ("ยาต้านเศร้ากลุ่ม SSRI", r"fluoxetine|ฟลูออกซิทีน|prozac|sertraline|เซอร์ทราลีน|zoloft|escitalopram|lexapro|citalopram|paroxetine|fluvoxamine", {"serotonergic"}),
     "alcohol": ("แอลกอฮอล์", r"เหล้า|เบียร์|ไวน์|แอลกอฮอล์|alcohol|beer|wine", {"alcohol", "sedative"}),
@@ -56,9 +56,23 @@ _SUBS = {
     "binder": ("แคลเซียม/ธาตุเหล็ก/ยาลดกรด", r"แคลเซียม|calcium|ธาตุเหล็ก|เฟอรัส|ferrous|iron|ยาลดกรด|antacid|alum milk|อะลัมมิลค์|ยาธาตุน้ำขาว|แมกนีเซียม", {"binder"}),
     "quinolone_tetra": ("ยาปฏิชีวนะกลุ่มควิโนโลน/เตตราไซคลิน", r"ciprofloxacin|ไซโปรฟลอกซาซิน|levofloxacin|norfloxacin|ofloxacin|doxycycline|ด็อกซีไซคลิน|tetracycline", {"chelatable"}),
     "methotrexate": ("เมโทเทรกเซต", r"methotrexate|เมโทเทรกเซต", {"mtx"}),
-    "herb_bleed": ("สมุนไพร/อาหารเสริมที่เพิ่มการเลือดออก", r"แปะก๊วย|ginkgo|น้ำมันปลา|fish oil|โอเมก้า\s?3|omega\s?3|ขมิ้นชัน|turmeric|กระเทียมเม็ด|โสม|ginseng", {"bleed_herb"}),
+    "herb_bleed": ("สมุนไพร/อาหารเสริมที่เพิ่มการเลือดออก", r"แปะก๊วย|ginkgo|น้ำมันปลา|fish oil|โอเมก้า\s?3|omega\s?3|ขมิ้นชัน|turmeric|กระเทียมเม็ด|(?<!โม)โสม(?!นัส)|ginseng", {"bleed_herb"}),
 }
-_RX = {k: re.compile(v[1], _I) for k, v in _SUBS.items()}
+# ชื่ออังกฤษต้องขึ้นต้นคำ — เดิม "clopidogrel" ติด lopid (เจมไฟโบรซิล) "specialist" ติด cialis "spironolactone" ติด iron
+# จึงเตือนว่ายาตีกันทั้งที่คนถามไม่ได้พูดถึงยานั้น · ท้ายคำปล่อยไว้ เพราะภาษาอื่นเติมท้าย (ibuprofeno, insulina)
+# ยกเว้นคำสั้นที่เป็นคำธรรมดาได้ (irony, winery) ต้องจบคำด้วย
+_WHOLE = {"iron", "wine", "beer"}
+
+
+def _word_rx(rx: str) -> str:
+    def one(m):
+        w = m.group(0)
+        return r"(?<![a-z])" + w + (r"(?:s)?(?![a-z])" if w.lower() in _WHOLE else "")
+    # คำละตินที่เริ่มทางเลือกใหม่ (ต้น regex หรือหลัง |) เท่านั้น — ไม่แตะ \b \s หรือกลางวลี
+    return re.sub(r"(?:(?<=\|)|^)[a-z][a-z]*", one, rx, flags=_I)
+
+
+_RX = {k: re.compile(_word_rx(v[1]), _I) for k, v in _SUBS.items()}
 _EN_NAME = {"warfarin": "warfarin (blood thinner)", "doac": "newer anticoagulant", "aspirin": "aspirin", "clopidogrel": "clopidogrel (antiplatelet)",
             "ibuprofen": "ibuprofen (NSAID)", "diclofenac": "diclofenac (NSAID)", "naproxen": "naproxen (NSAID)", "mefenamic": "mefenamic acid (NSAID)",
             "celecoxib": "celecoxib (NSAID)", "paracetamol": "paracetamol", "para_combo": "combination cold remedy (already contains paracetamol)",
