@@ -2532,6 +2532,13 @@ def post_chat_state(request: Request, data: dict):
 # ══════════════════════════════════════════════════════════════════
 # HELPERS
 # ══════════════════════════════════════════════════════════════════
+def _latest(text: str, n: int = 300) -> str:
+    """ข้อความล่าสุดแบบย่อสำหรับชี้ให้ AI เห็นว่าต้องตอบอะไร · เดิมตัดเหลือ 300 ตัวแรก
+    คนเล่ายาวแล้วถามท้ายข้อความ คำถามจึงหายไปจากจุดที่บอกว่า "ต้องตอบข้อนี้" """
+    t = str(text or "").strip()
+    return t if len(t) <= n else t[:n // 3].rstrip() + " … " + t[-(n - n // 3):].lstrip()
+
+
 def _route_bias(route: str, text: str) -> str:
     tags = {
         "risk":     "[โหมด: ประเมินความเสี่ยง/ผลกระทบ]",
@@ -3627,7 +3634,17 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
         if vega_gates:
             effective += "\n\n" + vega_llm_hint(vega_gates)
     # อ่านคน (core/person_reading.py): บอก AI ว่าข้อความนี้ต้องการคำตอบแบบไหน — ไม่ใช่ไทป์ของผู้ใช้ · ไม่ใช้กับเรื่องด่วน/วิกฤต
+    # ผู้ใช้สั่งความยาวเอง ("ประโยคเดียว" "3 บรรทัด"): คำใบ้เรื่องรูปแบบข้ออื่นหลีกให้ (core/answer_shape.py)
+    try:
+        from core.answer_shape import limit as _as_limit, llm_hint as _as_hint
+        _own_shape = bool(_as_limit(user_input))
+    except Exception as e:
+        print(f"⚠ answer_shape: {type(e).__name__}")
+        _as_hint, _own_shape = None, False
+    shape_note = ""
     if not g_urgent and route not in ("crisis", "collapse", "survival"):
+        if _as_hint and vm != "council":
+            shape_note = _as_hint(user_input)
         try:
             from core.story_check import check as _st_check, llm_hint as _st_hint
             _sth = _st_hint(_st_check(user_input))
@@ -3642,7 +3659,7 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
             _ph = _p_hint(_p_read(user_input))
             if _ph:
                 _progress.note("people", "อ่านท่าทีคนในเรื่องแล้ว")
-            if _ph:
+            if _ph and not _own_shape:
                 effective += "\n\n" + _ph
         except Exception:
             pass
@@ -3665,7 +3682,7 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
                 _progress.mark("health", "ตรวจ" + " · ".join(_hn))
             from core.human_needs import llm_hint as _n_hint
             _nh = _n_hint(user_input)
-            if _nh:
+            if _nh and not _own_shape:
                 effective += "\n\n" + _nh
         except Exception:
             pass
@@ -3676,7 +3693,7 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
             from core.user_rhythm import llm_hint as _ur_hint
             from core.glance import llm_hint as _gl_hint      # มองปราดเดียว ชั่ง เก็บเฉพาะที่ควรเก็บ (วิธีคิดของเจ้าของโปรเจกต์)
             # เดิมไม่มีจุดไหนบอก AI ว่าวันนี้วันอะไร กี่โมง (core/now.py)
-            for _h in (_now.llm_note(), _gl_hint(user_input), _ts_hint(user_input, k_assess, _sides_off_topics()), _ur_hint(user_input, history)):
+            for _h in (_now.llm_note(), _gl_hint(user_input), "" if _own_shape else _ts_hint(user_input, k_assess, _sides_off_topics()), "" if _own_shape else _ur_hint(user_input, history)):
                 if _h:
                     effective += "\n\n" + _h
         except Exception as e:
@@ -3689,8 +3706,11 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
     # มีประวัติแชท → บอกให้ชัดว่าข้อความไหนต้องตอบตอนนี้ (ข้อความล่าสุดถูกบริบทยาวๆ ล้อมไว้
     # เคยเล่า "พ่อตีหัว" แล้ว LYLA หันไปตอบข้อความก่อนหน้า "ไม่มีแล้ว")
     if isinstance(history, list) and any(isinstance(t, dict) and t.get("role") == "user" for t in history):
-        effective += (f"\n\n[ข้อความล่าสุดที่ต้องตอบ: «{user_input[:300]}» "
+        effective += (f"\n\n[ข้อความล่าสุดที่ต้องตอบ: «{_latest(user_input)}» "
                       "— ข้อความก่อนหน้าในแชทเป็นแค่บริบท]")
+    # ท้ายสุดเสมอ: รูปคำตอบที่คำถามนี้ต้องการ ชนะคำใบ้อื่นเรื่องความยาวและจำนวนทางเลือก
+    if shape_note:
+        effective += "\n\n" + shape_note
 
     # v5.0: ส่ง context แยกเป็น field ชัดๆ ด้วย ไม่ใช่ฝังใน "input" text อย่างเดียว
     # เผื่อ full_run_decision / DecisionEngine รองรับ field เหล่านี้โดยตรง
@@ -4020,6 +4040,12 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
         vm = "vega"
     result["persona"]    = _PERSONA.get(vm, "LYLA")
     result["voice_mode"] = vm
+    # LYLA พูดของ LYLA: เคยลงท้าย "ครับ" (core/answer_shape.py) · เว้นข้อความตัวอย่างในเครื่องหมายคำพูด
+    try:
+        from core.answer_shape import own_voice
+        result["ai_response"] = own_voice(result.get("ai_response"), vm)
+    except Exception as e:
+        print(f"⚠ own voice: {type(e).__name__}")
 
     # สัญญาณการพึ่งพา (core/companion.py): คุยเรื่องหนักใจเรื่องเดิมถี่ผิดปกติ → ชวนให้มีคนจริงข้างๆ วันละครั้ง
     if not k_assess.get("crisis"):
