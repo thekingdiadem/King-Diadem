@@ -255,7 +255,7 @@ def interest(text: str):
     if not re.search(r"ดอกเบี้ย|ดอก\s*\d|interest", t, _I):
         return None
     r = re.search(r"(\d+(?:\.\d+)?)\s*(?:%|เปอร์เซ็นต์)", t)
-    p = (re.search(r"(?:เงินต้น|ฝาก|กู้|ยืม|principal|loan|deposit)\D{0,14}?(\d+(?:\.\d+)?)(?![\d.]*\s*(?:%|เปอร์))", t, _I)
+    p = (re.search(r"(?:เงินต้น|ฝาก|กู้|ยืม|principal|loan|deposit)[^%\n]{0,24}?(?<![\d.])(\d+(?:\.\d+)?)(?![\d.]*\s*(?:%|เปอร์|เดือน|ปี|วัน|งวด|คน))", t, _I)
          or re.search(r"(?:มี(?:เงิน)?)\s?(\d+(?:\.\d+)?)(?![\d.]*\s*(?:%|เปอร์))(?=\D{0,6}ฝาก)", t))
     n = re.search(r"(\d+(?:\.\d+)?)\s*(ปี|เดือน|years?|months?)", t, _I)
     if has_range(t) or changes_midway(t) or (n and float(n.group(1)) > 600) or len(set(re.findall(r"\d+(?:\.\d+)?(?=\s*%)", t))) > 1:
