@@ -79,6 +79,9 @@ def _hit(text: str, phrases) -> bool:
         if isinstance(p, re.Pattern):          # วลีไทยที่ต้องตัดบริบทผิดออก เช่น ไอ ≠ ไอเดีย
             if _fast(p).search(text):
                 return True
+        elif not isinstance(p, str):           # ตัวจับที่เป็นฟังก์ชัน (core/teacher_claims.py)
+            if p.search(text):
+                return True
         elif p.isascii():
             if p in text and _word_rx(p).search(text):
                 return True
@@ -2749,9 +2752,12 @@ _SPECIFIC_FIRST = (
     ("kp_job_lure", {"scam", "trafficking", "job", "money", "relationship", "decision", "study_or_work"}),
     # ถูกตำรวจปลอมสั่งให้จัดฉากโดนลักพาตัว: "หยุด โทรหาบ้านเอง" ตรงกว่าคำตอบมิจฉาชีพทั่วไป ความรุนแรง หรือหมายเรียก
     ("kp_staged_kidnap", {"scam", "violence", "legal", "family", "kp_summons", "money", "threat", "missing", "kp_ransom_family", "sextortion"}),
+    # ครูห้ามไปหาหมอ/บอกว่าเด็กเป็นโรค/ด่าเด็ก: เดิมได้คำตอบเรื่องไข้ วิธีอ่านหนังสือ หรือ "อยากหยุดยาเป็นความรู้สึกที่เข้าใจได้"
+    *((_n, {"health", "study", "stress", "family", "bullying", "diagnosis", "money", "stop_meds", "food", "lonely", "relationship", "decision", "grief",
+            "legal", "job", "business", "study_or_work"}) for _n in _KP.TEACHER),
 )
 # หัวข้อที่ต้องได้คำตอบของตัวเองแม้มีธงมิจฉาชีพ "งาน" หรือความสัมพันธ์วิกฤตร่วม (คำตอบงานหลอกออนไลน์/"ความปลอดภัยของคุณ" ไม่ตรงเรื่อง)
-_KP_OWN_ANSWER = ("kp_job_lure", "kp_ransom_family", "kp_staged_kidnap")
+_KP_OWN_ANSWER = ("kp_job_lure", "kp_ransom_family", "kp_staged_kidnap") + _KP.TEACHER
 # risk จากข้อความของหัวข้อที่เพิ่มในรอบหาบั๊ก 2
 _TOPIC_RISK = {"intrusive": 55, "post_harm": 85, "post_danger": 85, "newborn_danger": 85, "preg_danger": 85, "preg_alone": 45, "control_en": 60, "minor_adult": 70, "soft_check": 45, "trafficking": 80, "postpartum": 70, "needlestick": 60, "online_grooming": 75, "en_assault": 85, "en_infant_fever": 85, "en_preg_bleed": 85, "en_spiked": 80, "swallowed": 85, "household": 60, "sleepless": 50, "pet_poison": 70, "adult_invite": 55, "threat": 65, "harm_others": 80, "witness": 70, "elder_abuse": 75, "sextortion": 75, "first_aid": 75, "missing": 80, "drunk_drive": 75, "panic": 60,
                "housing": 45, "labor": 40, "psychosis": 75, "eating": 65, "caregiver": 55, "legal": 50,
@@ -3198,6 +3204,9 @@ def _specific_first(text, a: dict) -> dict:
         if first in topics and set(topics) & over:
             topics = [first] + [x for x in topics if x != first and not (x in over and x in _WRONG_FRAME)]
             calm = first if first in _CALIBRATED else calm
+    # เรื่องครู × เรื่องที่คนอาจตาย: "ครูห้ามพบหมอ แล้วลูกเขียนจดหมายลา" ต้องได้คำตอบเรื่องจดหมายลาก่อน
+    if topics[0] in _KP.TEACHER and (set(topics) & set(_URGENT_TOPICS)) - {"stop_meds"}:
+        topics = [x for x in topics if x not in _KP.TEACHER] + [x for x in topics if x in _KP.TEACHER]
     if _NOT_BREATHING.search(str(text or "")) and not a.get("crisis") and topics[0] != "health_emergency":
         topics, calm = ["health_emergency"] + [x for x in topics if x != "health_emergency"], None
     if topics == a["topics"] and not calm:
@@ -4231,7 +4240,9 @@ def _compose(text: str, route: str = "general", voice_mode: str = "lyla",
     not_read = main is GENERAL                  # ไม่มีกฎข้อไหนรู้จัก: บอกตรงๆ ว่ายังอ่านไม่ออก (core/not_read.py)
     # อ่านคน (core/person_reading.py · MBTI เป็นตำราเล่มแรก): ข้อความนี้ขอข้อมูลแบบไหน ใช้เหตุผลหรือใจ อยากได้ข้อสรุปไหม
     # ปรับแค่ประโยคเปิดและคำถามปิด ขั้นตอนเหมือนเดิม · ไม่ปรับเรื่องด่วน/เสี่ยงสูง และไม่บอกผู้ใช้ว่าอ่านเขาแบบไหน
-    if not a["crisis"] and a["text_risk"] < 75 and not (set(a["topics"]) & set(_URGENT_TOPICS)) and voice_mode != "council":
+    # เรื่องครู: คนที่ถูกว่าคือลูก ไม่ใช่คนพิมพ์ — เดิมพ่อแม่ได้ประโยคเปิด "การพลาดในเรื่องหนึ่ง ไม่ได้วัดความสามารถทั้งหมดของคุณ"
+    if not a["crisis"] and a["text_risk"] < 75 and not (set(a["topics"]) & set(_URGENT_TOPICS)) and voice_mode != "council" \
+            and not (a["topics"] and a["topics"][0] in _KP.TEACHER):
         from core import human_needs as _needs
         _rd = _person.read(text)
         if _heal.guard("human_needs", _needs.acknowledge, text):          # รับรู้สิ่งที่ขาดเจาะจงกว่า "เรื่องนี้หนักกับใจ" — ไม่รับซ้อนสองชั้น

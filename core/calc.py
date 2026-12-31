@@ -47,8 +47,39 @@ def _num(v: float) -> str:
     return s
 
 
+# วันที่และเวลา ไม่ใช่โจทย์เลข — เดิม "วันที่ 12/5/2569" ถูกหารเป็น 0.000934 และ "09:30-12:00" ได้ 30 - 12 = 18
+_DATE_TIME = re.compile(
+    r"(?<![\d/.-])(?:0?[1-9]|[12]\d|3[01])([/-])(?:0?[1-9]|1[0-2])\1(?:19|20|21|24|25|26)\d\d(?![\d/.-])"   # 12/5/2569
+    r"|(?<![\d/.-])(?:19|20|21|24|25|26)\d\d([/-])(?:0?[1-9]|1[0-2])\2(?:0?[1-9]|[12]\d|3[01])(?![\d/.-])"  # 2026-12-31
+    r"|(?:วันที่|\bdate\b)\s*\d{1,2}[/-]\d{1,2}(?:[/-]\d{2,4})?(?![\d/])"                                  # วันที่ 12/5
+    r"|(?<![\d:])(?:[01]?\d|2[0-4]):[0-5]\d(?::[0-5]\d)?(?![\d:])", _I)                                     # 09:30
+
+
+def _percent_steps(expr: str) -> str:
+    """"200 + 10%" ในชีวิตจริงคือบวกเพิ่ม 10% ของ 200 (= 220) ไม่ใช่ 200 + 0.1 — คิดจากยอดที่อยู่ก่อนหน้า
+    ถ้ายอดก่อนหน้าเป็นเปอร์เซ็นต์เอง (5% + 3%) หรือเปอร์เซ็นต์ถูกคูณ/หารต่อ คงความหมายเดิม (÷ 100)"""
+    pos = 0
+    while True:
+        m = re.compile(r"([+-])\s*(\d+(?:\.\d+)?)\s*%(?!\s*[\d(*/])").search(expr, pos)
+        if not m:
+            break
+        depth, start = 0, 0
+        for i in range(m.start() - 1, -1, -1):              # ย้อนหาวงเล็บเปิดที่ครอบอยู่
+            depth += (expr[i] == ")") - (expr[i] == "(")
+            if depth < 0:
+                start = i + 1
+                break
+        left = expr[start:m.start()].strip()
+        if not re.search(r"[\d)]$", left) or "%" in left:
+            pos = m.end()
+            continue
+        head = f"{expr[:start]}(({left}) * (1 {m.group(1)} {m.group(2)}/100))"
+        expr, pos = head + expr[m.end():], len(head)
+    return re.sub(r"(\d+(?:\.\d+)?)\s*%(?!\s*\d)", r"(\1/100)", expr)     # 7% → 0.07 (แต่ 10 % 3 ยังเป็นเศษ)
+
+
 def arithmetic(text: str):
-    t = str(text or "")
+    t = _DATE_TIME.sub(" ; ", str(text or ""))
     if not _ASK.search(t) and not re.fullmatch(r"[\d\s.,+\-*/()%^x×÷=?]+", t.strip()):
         return None
     s = re.sub(r"(?<=\d),(?=\d{3}\b)", "", t)
@@ -67,7 +98,7 @@ def arithmetic(text: str):
     if rg and float(rg[1]) < float(rg[2]) and ("(" in best or "." in best) \
             and not re.fullmatch(r"[\d\s.,+\-*/()%^x×÷=?]+", t.strip()):
         return None
-    expr = re.sub(r"(\d+(?:\.\d+)?)\s*%(?!\s*\d)", r"(\1/100)", best)     # 7% → 0.07 (แต่ 10 % 3 ยังเป็นเศษ)
+    expr = _percent_steps(best)
     shown = re.sub(r"\s*(\*\*|[+\-*/%])\s*", r" \1 ", best)
     shown = re.sub(r"\s+", " ", shown).replace("( ", "(").replace(" )", ")").strip()
     shown = re.sub(r"(^|\() ?- ", r"\1-", shown)
@@ -186,8 +217,19 @@ def bmi(text: str):
 
 
 # ── 5) ดอกเบี้ย ────────────────────────────────────────────
+_THAI_AMOUNT = re.compile(r"\d+(?:\.\d+)?\s*(?:ล้าน|แสน|หมื่น|พัน)(?!ธ)(?:\s*\d+(?:\.\d+)?\s*(?:ล้าน|แสน|หมื่น|พัน)(?!ธ))*")
+
+
+def _plain_amounts(t: str) -> str:
+    """"1 แสน" → "100000" · "1 ล้าน 5 แสน" → "1500000" — เดิมอ่านแค่เลขหน้า ฝาก 1 แสน 2% 3 ปี ได้ดอกเบี้ย 0.06 บาท"""
+    def one(m):
+        v = sum(float(n) * _THAI_MULT[u] for n, u in re.findall(r"(\d+(?:\.\d+)?)\s*(ล้าน|แสน|หมื่น|พัน)", m.group(0)))
+        return f"{round(v, 2):.2f}".rstrip("0").rstrip(".") + " "
+    return _THAI_AMOUNT.sub(one, t)
+
+
 def interest(text: str):
-    t = str(text or "").replace(",", "")
+    t = _plain_amounts(str(text or "").replace(",", ""))
     if not re.search(r"ดอกเบี้ย|interest", t, _I):
         return None
     r = re.search(r"(\d+(?:\.\d+)?)\s*(?:%|เปอร์เซ็นต์)", t)

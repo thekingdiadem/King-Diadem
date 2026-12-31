@@ -120,17 +120,19 @@ def simulate_payoff(debts: list, monthly_budget: float,
                                  "interest": round(interest, 2),
                                  "balance": round(d["balance"], 2)})
 
-        # โปะหนี้เป้าหมาย (ก้อนแรกในลิสต์ที่ยังมียอด)
+        # โปะหนี้ตามลำดับ — ก้อนแรกปิดแล้วยังเหลืองบ ไหลไปก้อนถัดไปในเดือนเดียวกัน
+        # (เดิมหยุดที่ก้อนเดียว งบที่เหลือหายไป: หนี้ 1,000 สองก้อน งบ 2,000 ถูกบอกว่าต้องใช้ 2 เดือน)
         # จับคู่ด้วยลำดับ ไม่ใช่ชื่อ — หนี้บัตรเครดิตสองใบชื่อซ้ำกันเคยได้ยอดโปะทั้งคู่
         for i, d in enumerate(active):
-            if d["balance"] > 0 and budget_left > 0:
+            if budget_left <= 0:
+                break
+            if d["balance"] > 0:
                 extra = min(budget_left, d["balance"])
                 d["balance"]   = max(0.0, d["balance"] - extra)
                 budget_left   -= extra
                 r = row["debts"][i]
                 r["payment"] = round(r["payment"] + extra, 2)
                 r["balance"] = round(d["balance"], 2)
-                break
 
         # เช็คหนี้ที่ปิดได้เดือนนี้
         for d in active:
