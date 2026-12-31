@@ -97,3 +97,14 @@ def test_app_puts_the_note_last_and_keeps_the_question_of_a_long_message():
     assert ns["_latest"](long).endswith("ควรคุยกับแม่ก่อนไหม") and len(ns["_latest"](long)) <= 303
     assert ns["_latest"]("สั้นๆ") == "สั้นๆ"
     assert re.search(r"if _ph and not _own_shape", src) and re.search(r"if _nh and not _own_shape", src)
+
+
+def test_lyla_keeps_her_own_voice():
+    assert S.own_voice("ยังไม่ต้องปิดร้านที่บ้านครับ", "lyla") == "ยังไม่ต้องปิดร้านที่บ้านค่ะ"
+    assert S.own_voice("ลองคุยกับลูกก่อนไหมครับ", "lyla") == "ลองคุยกับลูกก่อนไหมคะ"
+    msg = 'ส่งว่า "สวัสดีครับพี่ ขอยอดเก่าก่อนนะครับ" แล้วรอถึงเย็นค่ะ'
+    assert S.own_voice(msg, "lyla") == msg                                   # ข้อความที่ผู้ใช้จะส่งเอง ไม่แตะ
+    assert S.own_voice("ไม่ทันครับ", "vega") == "ไม่ทันครับ"
+    assert S.own_voice(None, "lyla") is None
+    src = open("app.py", encoding="utf-8").read()
+    assert src.index("own_voice(result.get(") > src.index('result["voice_mode"] = vm')      # ตัดสินเสียงให้จบก่อน ไม่งั้นคำตอบ VEGA โดนแก้

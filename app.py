@@ -4040,6 +4040,12 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
         vm = "vega"
     result["persona"]    = _PERSONA.get(vm, "LYLA")
     result["voice_mode"] = vm
+    # LYLA พูดของ LYLA: เคยลงท้าย "ครับ" (core/answer_shape.py) · เว้นข้อความตัวอย่างในเครื่องหมายคำพูด
+    try:
+        from core.answer_shape import own_voice
+        result["ai_response"] = own_voice(result.get("ai_response"), vm)
+    except Exception as e:
+        print(f"⚠ own voice: {type(e).__name__}")
 
     # สัญญาณการพึ่งพา (core/companion.py): คุยเรื่องหนักใจเรื่องเดิมถี่ผิดปกติ → ชวนให้มีคนจริงข้างๆ วันละครั้ง
     if not k_assess.get("crisis"):
