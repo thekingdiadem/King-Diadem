@@ -4,7 +4,7 @@ core/secret_audit.py — บันทึกหลักฐานทุกคร�
 ใช้ออกรายงานให้ลูกค้า/ผู้ตรวจว่า "ระบบไม่เคยส่งข้อมูลลับของผู้ใช้ไปให้ผู้ให้บริการ AI" พร้อมหลักฐานที่ตรวจย้อนได้
 
 เก็บ (ต่อการส่งหนึ่งข้อความที่มีการซ่อน):
-  เวลา · ผู้ให้บริการ + โดเมนปลายทาง · ชนิดและจำนวนที่ซ่อน (email / password / long_number)
+  เวลา · ผู้ให้บริการ + โดเมนปลายทาง · ชนิดและจำนวนที่ซ่อน (email / password / credential / long_number)
   sha256 ของข้อความ "หลังซ่อนแล้ว" (ตรงกับสิ่งที่ส่งออกไปจริง — ใช้ยืนยันกับ log ของผู้ให้บริการได้)
   โซ่ hash: แต่ละแถวมี prev = h ของแถวก่อน และ h = sha256(prev + เนื้อแถว) — แก้/ลบแถวกลางทางจะเห็นทันที
 
@@ -22,7 +22,7 @@ import threading
 import time
 
 GENESIS = "0" * 64
-KINDS = ("email", "password", "long_number")
+KINDS = ("email", "password", "credential", "long_number")
 KEEP_DAYS = 400                                    # เกิน 1 ปีเล็กน้อย — พอสำหรับรอบตรวจประจำปี
 _q: "queue.Queue[dict]" = queue.Queue(maxsize=10000)
 _writer_lock = threading.Lock()
@@ -218,11 +218,11 @@ def export_csv(days: int = 30) -> str:
     since = time.time() - max(1, min(int(days or 30), KEEP_DAYS)) * 86400
     buf = io.StringIO()
     w = csv.writer(buf)
-    w.writerow(["id", "time_utc", "provider", "host", "email", "password", "long_number", "text_sha256", "prev_hash", "hash"])
+    w.writerow(["id", "time_utc", "provider", "host", "email", "password", "credential", "long_number", "text_sha256", "prev_hash", "hash"])
     for r in _rows(since):
         k = json.loads(r[4])
         w.writerow([r[0], time.strftime("%Y-%m-%d %H:%M:%S", time.gmtime(r[1])), r[2], r[3],
-                    k.get("email", 0), k.get("password", 0), k.get("long_number", 0), r[5], r[6], r[7]])
+                    k.get("email", 0), k.get("password", 0), k.get("credential", 0), k.get("long_number", 0), r[5], r[6], r[7]])
     return "﻿" + buf.getvalue()
 
 

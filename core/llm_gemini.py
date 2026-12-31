@@ -1206,12 +1206,18 @@ _SECRET_RX = [
     (re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+"), lambda m: "[อีเมล]"),
     (re.compile(r"(?i)(รหัสผ่าน|พาสเวิร์ด|password|passcode|pin|otp|รหัส\s*otp|รหัส\s*pin)(\s*(?:คือ|is|:|=)?\s*)(\S{3,})"),
      lambda m: m.group(1) + m.group(2) + "[ซ่อนไว้]"),
+    (re.compile(r"(?i)\b((?:[A-Z0-9]+[_-])*(?:api[ _-]?key|access[ _-]?token|refresh[ _-]?token|client[ _-]?secret|secret[ _-]?access[ _-]?key|secret[ _-]?key|private[ _-]?key|token))(\s*[\"']?\s*(?:is|:|=)\s*[\"']?)([^\s,;\"']{8,})"),
+     lambda m: m.group(1) + m.group(2) + "[ซ่อนไว้]"),
+    (re.compile(r"(?i)(\b(?:authorization\s*(?:is|:|=)\s*)?Bearer\s+)([^\s,;\"']{8,})"),
+     lambda m: m.group(1) + "[ซ่อนไว้]"),
+    (re.compile(r"\b(?:AIza[0-9A-Za-z_-]{30,}|sk-[A-Za-z0-9_-]{20,}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})\b"),
+     lambda m: "[API key]"),
     (re.compile(r"(?<![\d.,])(\d[\d\s-]{8,}\d)(?![\d.,])"),
      lambda m: (lambda d: f"[เลขยาว ••{d[-4:]}]" if len(d) >= 9 else m.group(0))(re.sub(r"\D", "", m.group(1)))),
 ]
 
 
-_SECRET_KIND = ("email", "password", "long_number")
+_SECRET_KIND = ("email", "password", "credential", "credential", "credential", "long_number")
 
 
 def scrub_counts(text: str) -> tuple[str, dict]:
@@ -1224,7 +1230,7 @@ def scrub_counts(text: str) -> tuple[str, dict]:
         if kind == "long_number":                           # subn นับทุกเลขที่ match แม้เลขสั้นที่คืนค่าเดิม
             n = text.count("[เลขยาว ••")
         if n:
-            counts[kind] = n
+            counts[kind] = counts.get(kind, 0) + n
     return text, counts
 
 

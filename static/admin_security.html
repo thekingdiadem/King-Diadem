@@ -97,7 +97,7 @@ a{color:var(--gold)}
                          document.getElementById('summary').textContent = ''; });
 })();
 (function(){
-  var K = { email: 'อีเมล', password: 'รหัสผ่าน/OTP', long_number: 'เลขยาว (บัญชี บัตร เบอร์)' };
+  var K = { email: 'อีเมล', password: 'รหัสผ่าน/OTP', credential: 'API key / token', long_number: 'เลขยาว (บัญชี บัตร เบอร์)' };
   fetch('/api/admin/secret-audit?days=30', { credentials: 'same-origin' }).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
     var el = document.getElementById('sa'); if(!j){ el.textContent = ''; return; }
     var parts = Object.keys(K).map(function(k){ return K[k] + ' ' + (j.masked[k] || 0); });
