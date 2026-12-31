@@ -120,6 +120,8 @@ def backup_if_due(db_path=None, now=None):
 def dump_cloud(out: str, page: int = 500) -> dict:
     """ดึงทุกตารางจากฐานข้อมูลที่แอปใช้อยู่ (get_conn) ลงไฟล์ SQLite ใหม่หนึ่งไฟล์ → {ตาราง: จำนวนแถว}
     จำนวนแถวไม่ตรงหรือไฟล์ไม่สมบูรณ์ = ยกข้อผิดพลาดและไม่ทิ้งไฟล์ครึ่งๆ ไว้ · ไม่เขียนทับไฟล์เดิม"""
+    if isinstance(page, bool) or not isinstance(page, int) or page <= 0:
+        raise ValueError("page must be a positive integer")
     from DATABASE.db import get_conn
     if os.path.exists(out):
         raise FileExistsError(f"มีไฟล์ {out} อยู่แล้ว — ตั้งชื่อใหม่ก่อน")
