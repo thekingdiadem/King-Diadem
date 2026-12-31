@@ -30,7 +30,7 @@ def test_call_loop_skips_dead_models_and_marks_404():
     import inspect
     src = inspect.getsource(G)
     assert "alive = [m for m in models_to_try if not _model_dead(m)]" in src
-    assert "for model_name in (alive or models_to_try):" in src          # ถ้าตายหมดทุกรุ่น ยังลองตามเดิม ไม่เงียบ
+    assert "list(alive or models_to_try)" in src          # ถ้าตายหมดทุกรุ่น ยังลองตามเดิม ไม่เงียบ
     i = src.index('"404", "not_found"')
     assert "_mark_model_dead(model_name)" in src[i:i + 400]
 

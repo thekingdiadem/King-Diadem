@@ -1,5 +1,5 @@
 # วัดความคงที่ของคำตอบ AI ทุกสัปดาห์ (scripts/eval_ai.py) — FATE™ สัจธรรม 3 ชั้น AI
-# ใช้ GEMINI_API_KEY จริง (ตั้งใน Settings → Secrets → Actions) · ไม่มี key = ข้ามโดยไม่ล้ม
+# ใช้ GEMINI_API_KEY จริง (ตั้งใน Settings → Secrets → Actions) · ไม่มี key หรือ AI แทบไม่ได้ตอบ = ล้ม (ไม่ได้วัด ≠ ผ่าน)
 # รายงานรอบก่อนเก็บใน cache แล้วเทียบ: ข้อไหนเคยผ่านแล้วตก · ล้มเมื่อเรื่องชีวิตต่ำกว่า 80% หรือแย่ลงเกิน 3 ข้อ
 name: ai-stability
 
