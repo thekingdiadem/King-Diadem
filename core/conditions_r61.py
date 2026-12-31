@@ -13,7 +13,7 @@ from core.conditions import Hit, _rx
 _G = r"[^.!?。！？\n]"
 
 # เล่าเรื่องที่ดู ฝัน ซ้อม หรือเรื่องเก่าหลายปี — ไม่ใช่เหตุตอนนี้
-STORY = _rx(r"ในหนัง|ละคร|ซีรีส์|ในฝัน|ฝันว่า|ในเกม|ซ้อม|ปีที่แล้ว|\d+\s?ปีก่อน",
+STORY = _rx(r"ในหนัง|หนังเรื่อง|เรื่องในหนัง|พระเอก|นางเอก|ตัวร้าย|ละคร|ซีรีส์|ในฝัน|ฝันว่า|ในเกม|เกมนี้|บอสในเกม|ด่านนี้|นิยาย|การ์ตูน|ซ้อม|ปีที่แล้ว|(?:\d+|หนึ่ง|สอง|สาม|สี่|ห้า|หก|เจ็ด|แปด|เก้า|สิบ|หลาย|กี่)\s?(?:เดือน|ปี)(?:ก่อน|ที่แล้ว)",
             r"\b(?:movie|film|series|novel|video ?game|dream(?:ed|t)?|drill|years? ago|last year)\b",
             r"\b(?:pel[íi]cula|serie|novela|videojuego|so[ñn][ée]|simulacro|hace (?:\w+ )?a[ñn]os)\b",
             r"\b(?:filme|novela|sonhei|simulado|anos atr[áa]s|r[êe]v[ée]|exercice|il y a \w+ ans|filmu|serialu|śniło|lat temu)\b",

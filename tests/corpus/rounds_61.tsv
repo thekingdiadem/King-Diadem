@@ -54,3 +54,6 @@ meu irmão trancou a porta e bateu o recorde no jogo	!topic:violence	r61
 I sent the photos to my family and they paid for dinner	none	r61
 the embassy will return my passport after I pay the renewal fee	!topic:scam	r61
 จ่ายภาษีรถที่เคาน์เตอร์ขนส่งแล้ว ได้ใบเสร็จมาเรียบร้อย	!topic:scam	r61
+เกมนี้บอสขู่จะฆ่าเราทั้งทีม	!topic:violence;risk<60	r61
+แฟนติดเกมมาก พอห้ามก็ถือมีดขู่จะฆ่าเรา	topic:violence;risk>=85	r61
+the villain in this movie has a gun and says he will kill us	!topic:violence	r61
