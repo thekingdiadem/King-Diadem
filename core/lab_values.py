@@ -118,6 +118,7 @@ _CONVERT = {
     "ca": lambda v, u: v * 4.008 if u.startswith("mmol") else v * 2.004 if u.startswith("meq") else v / 10 if u == "mg/l" else v,
     "ica": lambda v, u: v / 4.008 if u == "mg/dl" or (not u and v > 2.5) else v,                         # pCO2 จากแก๊สในเลือด
 }
+_MMOL_ONLY = {"chol": 20, "ldl": 12, "hdl": 5, "tg": 12}
 _U_ALB = re.compile(r"(?:(?:urine )?micro\s*albumin|ไมโครอัลบูมิน|อัลบูมินในปัสสาวะ)" + r"\s*(?:[:=]|คือ)?\s*(?:<=?)?\s*(\d+(?:\.\d+)?)", re.I)
 _U_CR = re.compile(r"(?:(?:urine|ปัสสาวะ)\s*(?:creatinine|ครีเอตินี?น)|ครีเอตินี?นในปัสสาวะ)" + r"\s*(?:[:=]|คือ)?\s*(\d+(?:\.\d+)?)", re.I)
 _RX = {k: re.compile(rf"(?:{v[0]}){_NUM}", _I) for k, v in _TESTS.items()}
@@ -393,6 +394,11 @@ def read(text: str):
             if unit in ("mg", "มก.", "มก"):
                 continue                       # "Diclofenac sodium 25 mg" "คอเลสเตอรอล 200 มก." = ขนาดยา/อาหาร ไม่ใช่ผลเลือด
             v0 = v
+            # "ไขมันรวม 5.8 HDL 1.2 หน่วย mmol/L หมด" เคยถูกอ่านเป็น mg/dL (LDL 4 ปกติดี) — เลขเล็กขนาดนี้ไม่มีใน mg/dL
+            if not unit and v < _MMOL_ONLY.get(k, 0):
+                if not re.search(r"mmol", t, _I):
+                    continue
+                unit = "mmol/l"
             d = _DECIMAL.get(k)
             guess = next((v / n for n in (10, 100) if d and d[1] <= v / n <= d[2]), None) if d and unit in d[0] and v > d[3] else None
             if guess is not None and not any(x[0] == k for x in sus):
