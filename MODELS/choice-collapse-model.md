@@ -70,7 +70,7 @@ if Choice(t+Δ) < Safe_Threshold:
     → Generate Intervention options
 ```
 
-`Safe_Threshold` = จำนวน options ขั้นต่ำที่ระบบต้องมีเพื่อ recover ได้
+`Safe_Threshold` = จำนวน options ขั้นต่ำที่ระบบต้องมีเพื่อ recover ได้ · ในโค้ดไม่มีตัวแปรชื่อนี้ ใช้เกณฑ์ `Choice(t+Δ) ≤ 1` แทน (`core/choice_dynamics.py`)
 
 ---
 

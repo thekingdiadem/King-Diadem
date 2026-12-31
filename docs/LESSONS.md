@@ -4,35 +4,48 @@
 
 ทุกข้อในนี้ผ่านการกรองสามชั้น: **เคยผิดจริง** (เล่าไว้ในเทสต์) · **มีหลักฐาน** (เทสต์ยังอยู่และรันทุกครั้ง) · **ไม่ซ้ำ**
 
-รวม **377 บทเรียน** · กันไว้ด้วยเทสต์ 1200 ตัว
+รวม **485 บทเรียน** · กันไว้ด้วยเทสต์ 1775 ตัว
 
 ## ระบบเคยพลาดตรงไหนบ่อย
 
 | หมวด | จำนวน |
 |---|---:|
-| อื่นๆ | 101 |
-| ความปลอดภัยของผู้ใช้ (วิกฤต · ฉุกเฉิน · สายด่วน) | 81 |
-| คำตอบของ AI และสมการ | 61 |
-| ภาษาและการแปล | 39 |
-| หน้าเว็บและการใช้งาน | 32 |
-| ความเสถียร (ระบบล่ม · ช้า · ข้อมูลแปลก) | 26 |
-| ความเป็นส่วนตัวและความปลอดภัยของระบบ | 21 |
-| เงิน · โควตา · เครดิต | 16 |
+| อื่นๆ | 134 |
+| ความปลอดภัยของผู้ใช้ (วิกฤต · ฉุกเฉิน · สายด่วน) | 100 |
+| คำตอบของ AI และสมการ | 71 |
+| หน้าเว็บและการใช้งาน | 50 |
+| ภาษาและการแปล | 42 |
+| ความเสถียร (ระบบล่ม · ช้า · ข้อมูลแปลก) | 42 |
+| ความเป็นส่วนตัวและความปลอดภัยของระบบ | 28 |
+| เงิน · โควตา · เครดิต | 18 |
 
-## อื่นๆ (101)
+## อื่นๆ (134)
 
+- "อย่างน้อย" สามครั้งเคยถูกนับเป็นคำห้าม "อย่า" แล้วได้บรรทัด "เลือกสิ่งเล็กที่สุดหนึ่งอย่าง…" ที่ไม่บอกอะไร — `tests/test_answer_shape.py` · `test_at_least_is_not_a_ban`
+- ถ้าย้ายแล้วลืมลบของเดิม URL เดียวกันจะถูกลงทะเบียนสองครั้ง — ตัวที่สองเงียบหายไม่มีใครเห็น — `tests/test_app_split.py`
 - เดิมขั้นอริยสัจ 4 เป็นแม่แบบเดียวกันทุกข้อความ ("ทุกข์ = ปัญหาจริงในประโยคเดียว · …") ระบบไม่ได้เห็นทุกข์ของเรื่องไหนเลย — `tests/test_ariya_sacca.py`
 - 'gift cards' (พหูพจน์) เคยหลุด เพราะรูปแบบเดิมรู้จักแค่ 'gift card' — `tests/test_benign_false_alarms.py` · `test_irs_gift_cards_plural_is_scam`
 - เดิมข้อความไทยทุกแบบได้ supply chain collapse — `tests/test_black_swan.py` · `test_thai_events_are_matched_not_all_supply_chain`
 - คนพิมพ์ยอดขายกับต้นทุนมา — เดิมระบบอธิบายสูตรอย่างเดียว ไม่ได้คิดตัวเลขให้ ตอนนี้คิดกำไร · margin · สัดส่วนต้นทุน — `tests/test_business_engine.py`
 - เดิมรายรับ 0 → margin −100% แล้วสั่ง pivot · ตอนนี้ไม่คิดเลยถ้าตัวเลขไม่ครบหรือผิด — `tests/test_business_engine.py` · `test_bad_or_missing_numbers_are_skipped`
 - เดิม "-5 x 3" ตัดเครื่องหมายลบทิ้ง ได้ 15 — `tests/test_calculator_edges.py` · `test_leading_minus_is_kept`
+- มาตรา 13 เคยเขียนสลับที่จนความหมายกลับด้าน — ต้องตรงกับมาตรา 6: การสะท้อนกลับเข้าแทนที่การเชื่อฟัง — `tests/test_canon_invariants.py` · `test_final_vow_puts_reflection_before_blind_obedience`
+- matrix ต้องมีครบทุกเลขชุด 1..N และส่ง KD_SHARD=เลขชุด/N — ลืมชุดไหน = เทสต์กลุ่มนั้นไม่เคยรัน — `tests/test_ci_shards.py` · `test_workflow_runs_every_pytest_shard`
 - กฎเดิม *{animation:none} ไม่ครอบ ::before/::after — แสงวิ่งรอบช่องพิมพ์ เม็ดฟิล์ม แสงวาบ ต้องหยุดด้วย — `tests/test_cinema.py` · `test_reduced_motion_also_stops_pseudo_element_effects`
 - แท็บล่างลอยเป็นแท่นกระจก แต่กินพื้นที่เท่าเดิม (--tab-h) ช่องพิมพ์/เมนู/การ์ดจักรวาลไม่ถูกบัง — `tests/test_cinema.py` · `test_mobile_dock_keeps_the_reserved_space`
 - การ์ดชื่อฉากเล่นตอนเปลี่ยนหน้า — เลือกแชทเดิมซ้ำ (Chat.select เรียก setView('chat')) ไม่กระพริบ — `tests/test_cinema.py` · `test_view_title_animates_only_on_real_view_change`
 - · เมาส์เท่านั้นที่ขยับมุมกล้อง นิ้วปัดยังใช้หมุนโลกตามเดิม — `tests/test_cinema.py` · `test_depth_parallax_does_not_jump`
 - คำว่า "ซ้อม/훈련/訓練" ห้ามลดเรื่องที่มีคนหมดสติจริง — เคยถูกลดเหลือ 0 — `tests/test_cjk_depth.py` · `test_drill_word_never_hides_real_collapse`
+- เดิมแถบข้างบนคอมเป็นตัวหนังสือสีอ่อนบนพื้นขาว อ่านไม่ออก (24 ธ.ค.) — `tests/test_clean_blue.py` · `test_light_mode_text_uses_only_readable_ink`
 - คนที่คุยเรื่องหนักใจเรื่องเดิมทุกวัน LYLA ช่วยได้ แต่ไม่ควรเป็นที่พึ่งเดียว → ชวนให้มีคนจริงข้างๆ วันละครั้ง — `tests/test_companion.py`
+- 24 ธ.ค. พี่คิง: "เอาแบบเดิมๆ แต่ขยับนิดหน่อยมีมิติ ไม่ต้องมีเอฟเฟคเงาเวาวับ" — `tests/test_crest.py` · `test_crown_moves_with_depth_but_rests_for_reduced_motion`
+- วงโคจรรุ่นสามเคยปลายขวาไม่บรรจบ: ทุกเส้นโค้งต้องเริ่มและจบที่ระดับเดียวกัน — `tests/test_crest_jewel.py` · `test_orbit_ring_ends_meet_on_both_sides`
+- ไฟล์ที่ยกเว้นใช้ได้แค่ ECC P-256 (ตามมาตรฐาน) — RSA หรือกุญแจแบบอื่นยังห้ามเหมือนเดิม — `tests/test_crypto_inventory.py` · `test_exception_uses_only_what_web_push_needs`
+- ข้อความที่เคยพลาดทั้งหมดอยู่ใน tests/corpus/reader_train.tsv — กฎหรือตัวอ่านต้องจับได้อย่างน้อยหนึ่งตัว — `tests/test_danger_reader.py`
+- ข้อความที่มีครึ่งอักษรเดี่ยว (JSON "\ud800") เคยทำตัวอ่านพัง — สามข้อความติดกันพักตัวอ่านกลโกงทั้งระบบ 5 นาที — `tests/test_danger_reader.py` · `test_a_lone_half_letter_does_not_put_the_reader_to_sleep`
+- เหตุจริงที่ติดแฮชแท็ก บอกราคา ชมร้าน หรือเล่าว่าเคยเป็นแล้วหาย — calm() ห้ามลดแม้ข้อเดียว — `tests/test_danger_talk.py` · `test_a_real_emergency_is_never_calmed_because_it_looks_like_a_post`
+- คุยเรื่องอื่นอย่างสงบต่อมา 2 ข้อความ = เรื่องเดิมจบแล้ว — `tests/test_despair_keeps_warning.py` · `test_topic_already_closed_is_not_dragged_back`
+- รอบจำลองวัด drift ด้วย แต่ต้องไม่ปนกับภาพรวมของคำตอบจริง (เดิมคำตอบเดียวนับ 2 ครั้ง) — `tests/test_dharma_checklist.py` · `test_simulated_cycle_is_not_counted_as_a_real_reply`
 - เดิม: โพธิปักขิยธรรม 37 (หัวข้อ 15–16) มีแค่ในเอกสาร — ไม่มี ENGINE/bodhipakkhiya_engine.py — `tests/test_dharma_kernel.py`
 - KERNEL/king-diadem-kernel.md เป็นสำเนาหัวข้อ 1–15 — เดิมยังอ้าง analyze_chain() และชื่อ K1–K14 เก่า — `tests/test_dharma_kernel.py` · `test_king_diadem_kernel_doc_matches_dharma_doc`
 - แล้วระบบถามคำถามเดิมซ้ำครบ 5 ข้อ เพราะตรวจแค่ข้อความใหม่ และไม่รู้ว่า "จ่ายค่าเช่าไม่ไหว" เป็นความลำบากส่วนตัว — `tests/test_driftzero_followup.py`
@@ -49,6 +62,7 @@
 - LYLA เคยเปิดด้วย "ฉันตกใจมาก" กับคนที่เล่าว่าพ่อตีหัว — `tests/test_engine_bridge.py` · `test_abuse_disclosure_asks_llm_for_calm_tone`
 - ตัวเลขเงินและค่าขอบใน ENGINE/core ที่เคยคิดผิด — `tests/test_engine_math_edges.py`
 - "ค่าเทอม 1 ล้าน" เคยอ่านเป็น 1 บาท → บอกว่าเหลือเงิน ทั้งที่ขาด 920,000 — `tests/test_engine_math_edges.py` · `test_million_unit_in_spend_items`
+- หน้าจริง 29 ธ.ค. 2569: ประโยคถัดไปขึ้นต้นว่า "El Niño continued..." เคยถูกอ่านเป็น "แล้วจะเปลี่ยนเป็นเอลนีโญ" — `tests/test_enso_now.py` · `test_outlook_does_not_read_into_the_next_sentence`
 - FATE™ Axiom Audit ต้องมีที่เดียว — เดิมรายงานมีชุดตรวจของตัวเอง ส่วน core/fate_core.py ไม่มีโค้ดไหนเรียกใช้ — `tests/test_fate_single_source.py`
 - หยุดเหล้าแล้วเห็นภาพหลอน เคยได้คำตอบจิตเวช ("ถ้าเสียงนั้นสั่ง...") ไม่ได้บอกว่าเป็นขาดสุรา — `tests/test_frames.py` · `test_alcohol_withdrawal_hallucination_is_not_psychosis`
 - เคยได้คำตอบทั่วไป ("เขียนสิ่งที่เกิดขึ้นเป็นประโยคเดียว") ไม่มีคำแนะนำเรื่องขาดสุราเลย — `tests/test_frames.py` · `test_stopping_alcohol_with_tremor_gets_withdrawal_advice`
@@ -57,18 +71,26 @@
 - วงรีของเงาต้องอยู่ในกรอบทั้งวง — เดิมขอบบนถูกตัดเป็นเส้นตรงพาดกลางลูกโลก เห็นชัดในโหมดกลางวัน — `tests/test_globe_polish.py` · `test_scrim_ellipse_fits_inside_its_box`
 - ทักทายพ่วงเรื่องอันตราย เช่น "แผ่นดินไหว สวัสดี" เคยได้แค่คำทักทาย ไม่มีทางไปต่อ — `tests/test_greeting_with_hazard.py`
 - ภัยพิบัติจริงทั่วโลก (core/hazards.py · GDACS) — เดิมระบบรู้ข้อมูลจริงแค่แผ่นดินไหว (USGS) — `tests/test_hazards.py`
+- บันทึก "เคยเล่าเรื่องหนัก (เมื่อ ...)" ต้องเป็นวันตามเวลาไทย — เดิมใช้วันของเครื่อง (UTC) เที่ยงคืน–ตีเจ็ดเลยเป็นเมื่อวาน — `tests/test_health_never_500.py` · `test_sensitive_checkin_date_is_thai_day`
 - · คนที่ไม่ได้เข้าสู่ระบบ: ไม่เก็บข้อความ (เดิมเก็บเต็มไว้ใต้ "anonymous" ที่ไม่มีใครเรียกดูหรือลบได้) — `tests/test_history_export.py`
 - พี่ให้ล้างข้อความเก่าที่ไม่มีเจ้าของ (เดิมเก็บไว้ใต้ anonymous) — ประวัติของคนที่มีบัญชีต้องอยู่ครบ — `tests/test_history_export.py` · `test_old_unowned_rows_are_purged_and_owned_rows_kept`
+- ดูจากไบต์จริง — เดิม TIFF ที่บอกว่าเป็น image/jpeg ถูกถอดด้วย — `tests/test_image_guard.py` · `test_only_real_jpeg_png_webp_are_decoded`
+- คนที่ถูกขังอยู่เองพิมพ์มา ต้องได้คำตอบเดิมของ trafficking (ขอความช่วยเหลือตอนนี้) ไม่ใช่คำตอบ "อย่าเพิ่งไป" — `tests/test_job_lure_ransom.py` · `test_someone_already_held_keeps_the_trafficking_answer`
 - "ยังไม่ได้ทำเลย" เคยได้ "ก้าวนั้นทำเสร็จแล้วจริงๆ" เพราะมีคำว่า "ได้ทำ" อยู่ข้างใน — `tests/test_katanyana.py` · `test_not_yet_done_is_not_praised_as_done`
+- KERNEL/dhamma-that-runs.md เคยเขียนว่ากตญาณ "ยังไม่มี" ทั้งที่ระบบตามถามแล้ว · ไฟล์ที่เอกสารอ้างต้องมีจริงด้วย — `tests/test_katanyana.py` · `test_document_knows_katanyana_exists`
 - พี่ให้ลบ hero.png เดิม — หน้าเข้าสู่ระบบใช้ hero.jpg / hero_m.jpg แล้ว — `tests/test_letter_page.py` · `test_old_hero_png_is_gone`
 - LICENSE ต้องเป็น AGPL-3.0 ตัวเต็ม — เดิมเป็นประกาศสั้น 52 บรรทัด GitHub เลยขึ้น license ว่า Other — `tests/test_license_files.py`
 - error 5xx ถี่ๆ ต้องไม่ทำให้คำขอถัดไปถูกปฏิเสธ (รุ่นเดิมเปิด circuit แล้วปฏิเสธ 30 วิ) — `tests/test_load_monitor.py` · `test_never_blocks_even_when_errors_pile_up`
 - "ปลูก" มี "ลูก" · "อยากขาย" มี "ยา" · "ยอม" มี "อม" — เคยถูกอ่านเป็นเด็กกินยา — `tests/test_long_stories.py` · `test_farmer_not_child_poisoning`
+- แล้วขอระบบช่วยคนอื่น "ให้ฉลาดกว่าระบบตามหาสัตว์ที่เคยมีมา แต่ไม่หนักเครื่อง" — `tests/test_lost_pet.py`
 - ไม่ใส่ซ้ำ · เดิม LYLA ถูกสั่งให้ "ชื่นชมจริงๆ" ซึ่งขัดกับหลักไม่ยกยอ — `tests/test_lyla_blueprint.py`
 - เดิมชั้นมรรคมีแค่ 3 ข้อ (ศีล/สมาธิ/ปัญญา) — "จะโกหกลูกค้า" ได้ PEACE ทุกข้อผ่าน, — `tests/test_magga8.py`
 - วัดจากประโยคในเทสต์ 5,674 ประโยค: 41% เคยได้คำตอบกลาง ("เขียนสิ่งที่เกิดขึ้นเป็นประโยคเดียว — ปัญหาที่แท้จริงคืออะไร") — `tests/test_message_intent.py`
+- "ตอนนี้กี่โมงแล้ว" เคยได้คำถามว่ามีความคิดไม่อยากมีชีวิตอยู่ไหม แทนเวลา — `tests/test_now.py` · `test_asking_the_time_is_only_asking_the_time`
 - มีหนี้ → แผนปลดหนี้คิดรายรับ−รายจ่ายเองแล้ว (เคยได้ "เหลือ 25,000" คู่กับ "เงินโปะไม่พอแม้แต่ดอกเบี้ย") — `tests/test_numbers_from_story.py` · `test_budget_does_not_contradict_debt_plan`
 - เดิม "ตอบไวดี" ได้คำตอบ "รับทราบสถานะของระบบแล้ว" เพราะ [SURVIVOR ENGINE] สถานะ: STABLE ถูกแนบทุกข้อความ — `tests/test_offer_tone.py` · `test_casual_message_has_no_default_state_report`
+- เจ้าของโปรเจกต์เลือก "ป้ายภาพบนสุด": โปสเตอร์ทั้งใบอยู่ใต้หัวหน้าระบบ ก่อนตัวเลขสด ฉากหยดน้ำเดิมยังอยู่ — `tests/test_page_scenes.py` · `test_system_page_shows_the_poster_as_a_picture_card_on_top`
+- เจ้าของโปรเจกต์: "หยดน้ำขอเล็กกว่านี้หน่อย" — ย่อเฉพาะรูปหยด จากโคนหยด เส้นทางตกและจังหวะคงเดิม — `tests/test_page_scenes.py` · `test_falling_drop_is_smaller_but_still_lands_on_the_same_spot`
 - สระอู/อุ ใต้บรรทัด (ดาวพุธ ดาวพลูโต ดาวยูเรนัส ดาวเนปจูน) เคยถูกตัดเพราะ line-height 1.02 กับ background-clip:text — `tests/test_planets_page.py` · `test_thai_below_vowels_not_clipped_in_title`
 - หัวใจพลูโตเคยเหลือแค่สองแฉก: pow(ฐานติดลบ, n) และ smoothstep ขอบกลับด้าน ไม่นิยามใน GLSL — `tests/test_planets_page.py` · `test_shader_has_no_undefined_glsl_math`
 - เจ้าของโปรเจกต์: อยากให้คนเอามือหมุนดาวได้ ฉากหลังเคลื่อนตามอย่างลื่น · ระยะไม่เคยเท่ากัน แต่ดาวยังเป็นดวงเดิม — `tests/test_planets_page.py` · `test_planets_can_be_turned_by_hand_and_zoomed`
@@ -76,6 +98,9 @@
 - เดิมเขียนว่าใช้ Flask · Anthropic API · JWT · WebSocket และอ้าง server.py / AUTH/gateway.py ซึ่งไม่ตรงกับโค้ด — `tests/test_portfolio_facts.py`
 - กล่อง FATE™ Core Law เคยแสดงทุกบรรทัดต่อกันเป็นก้อนเดียว (ไม่มี white-space:pre) — `tests/test_portfolio_facts.py` · `test_code_block_keeps_its_lines`
 - เดิม "i am 30 weeks pregnant and alone, my water just broke" ได้คำตอบเรื่องท้องไม่พร้อม — `tests/test_pregnancy.py`
+- คุยเรื่องอื่นอย่างสงบ 2 ข้อความ = เรื่องเดิมปิดแล้ว (เหมือนตัวจำเรื่องเดิมใน app.py) — ไม่ตามเตือนไม่จบ — `tests/test_pressure_hold.py` · `test_two_calm_messages_close_the_topic`
+- ข้อความที่มีเรื่องอันตรายของตัวเอง ต้องประเมินจากตัวเอง ไม่ใช่ตอบแบบถือคำเตือนเดิม — `tests/test_pressure_hold.py` · `test_new_danger_is_not_swallowed_by_hold`
+- เคยเขียนชื่อกุญแจผิดในแผนกู้คืน — วันที่ต้องใช้จริงจะใส่กุญแจแล้วเว็บไม่เห็น — `tests/test_private_backup.py` · `test_key_names_in_the_guide_are_the_ones_the_app_reads`
 - เดิมได้ "ร่างกายส่งสัญญาณมาแล้ว · ไข้สูงไม่ลด หายใจลำบาก" เหมือนผู้ใช้ป่วยเอง — `tests/test_problem_lens.py` · `test_caregiver_is_not_treated_as_the_patient`
 - เดิมได้วิธีเลิกเหล้า "ลบแอป/ไม่ซื้อติดบ้าน" เหมือนผู้ใช้ติดเอง — `tests/test_problem_lens.py` · `test_family_addiction_protects_the_parent_not_lectures_the_user`
 - เดิมสภาให้ TITAN แนะนำผู้ใช้สังเกตการดื่มของตัวเอง และมติ "เดินหน้าได้" กับเรื่องพ่อเมาด่าแม่ — `tests/test_problem_lens.py` · `test_council_reads_the_problem_and_gives_a_fitting_verdict`
@@ -86,6 +111,7 @@
 - "เงิ*นก*ู้" + "ทวง*หนี*้" เคยถูกอ่านเป็น "นกหนี" → ได้คำตอบสัตว์เลี้ยงหาย — `tests/test_problem_lens.py` · `test_lost_pet_is_not_triggered_by_loan_words`
 - เดิมได้ "ดีใจด้วย ช่วงเวลาที่ดีควรได้รับการสังเกต" — ไม่ได้ฟังสิ่งที่พูดเลย — `tests/test_problem_lens.py` · `test_shared_philosophy_is_heard_and_gently_checked`
 - generate() (สภา 6 เสียง · DecisionEngine) สร้างข้อความเอง — เดิมไม่ผ่านตัวซ่อน — `tests/test_provider_and_secret_audit.py` · `test_every_path_to_the_ai_is_scrubbed_including_generate`
+- ถ้าไม่บอก Render มันจะใช้รุ่นตั้งต้นของมันเอง (ธ.ค. 2569 = 3.14) ซึ่ง CI ไม่เคยตรวจ — `tests/test_python_version_matches_ci.py`
 - เดิมระบบรู้แค่ว่าผู้ใช้ "พูดถึง" แผ่นดินไหว แต่ไม่รู้ว่ามีเกิดขึ้นจริงไหม ขนาดเท่าไหร่ ห่างแค่ไหน — `tests/test_quakes.py`
 - เทสต์แบบสุ่ม (พ.ย. 2026): ข้อความหลายรูปแบบที่เคยได้คำตอบทั่วไปหรือผิดเรื่อง — `tests/test_random_round.py`
 - รอบสุ่ม 147: ชีวิตไม่มีความหมาย (ja ko es vi) และจดหมายลา (es vi) — เคยได้ 0 — `tests/test_random_round147.py`
@@ -97,14 +123,20 @@
 - รอบสุ่ม 221: "i keep hurting myself" เคยได้ 0 (รูปแบบเขียน hurt+ting ซึ่งไม่ใช่คำจริง) · เล่าว่าคนอื่นกำลังกรีดตัวเอง — `tests/test_random_round221.py`
 - เทสต์สุ่มรอบ 3 (พ.ย. 2569): หัวข้อที่เคยได้คำตอบทั่วไปหรือผิดเรื่อง — `tests/test_random_round3.py`
 - รอบสุ่ม 91: เล่าผลก่อนเหตุ — 72 ข้อจากรอบก่อนๆ ที่เคยหลุดเมื่อสลับลำดับท่อน (assess หมุนลำดับให้เอง) — `tests/test_random_round91.py`
+- เดิม "รถเสีย" ได้ 75 แต่ "รถพัง" เรื่องเดียวกันได้ 0 — `tests/test_roadside.py` · `test_danger_around_the_breakdown_is_urgent_whatever_word_is_used`
+- ไม่มีบัญชี = สร้างหน้ารายงานด้วยข้อความของตัวเองไม่ได้ (เดิมทำได้) — `tests/test_security_scoreboard.py` · `test_C1_strangers_cannot_publish_pages_under_our_name`
 - เดิม: ไม่มีโค้ดไหนเรียก record_decision → ไฟล์ประวัติว่างตลอด แต่ DecisionEngine อ่านไฟล์นั้นทุกคำถาม — `tests/test_self_learning.py`
 - เครื่องสแกนเปลี่ยน IP ทุกคำขอ — แต่ท่าเดินเหมือนเดิม โล่ก็ยังจำได้ — `tests/test_shield.py` · `test_changing_ip_does_not_hide_the_same_gait`
 - เดิมกล้องอยู่สูงแค่ราว 124 กม. ทั้งที่ HUD ขึ้น 408 กม. (เอาระยะมองเฉียงไปใส่แทนความสูง) — `tests/test_ship_mode.py` · `test_camera_really_sits_at_iss_altitude`
 - · airglow ในยานจางลง (ที่เห็นเข้มๆ ในภาพ NASA มักเป็นภาพเปิดหน้ากล้องนาน) · กลางคืนพื้นโลกมืด เหลือไฟเมืองเท่าเดิม — `tests/test_ship_mode.py` · `test_ship_looks_like_the_naked_eye_and_keeps_phones_cool`
+- หน้าที่ย้ายไป core/simple_pages.py ต้องเปิดได้ที่ URL เดิม และ app.py ไม่ประกาศซ้ำ — `tests/test_simple_pages_router.py`
+- robots.txt · sitemap.xml ต้องตอบ HEAD ได้ (เดิม 405) และ sitemap ต้องเป็น XML ที่อ่านได้ — `tests/test_sitemap_head.py`
 - เดิม "ไม่ยอมกิน" ติดคำว่า "กิน" ฝั่งดี → ประเมินว่าสบายดี — `tests/test_small_animals.py` · `test_rabbit_not_eating_is_not_good`
 - เดิมทุกทางย้อนกลับยาก แต่ยังพูดว่า "แนะนำเริ่มจาก A — ทางที่ย้อนกลับได้" — `tests/test_small_fixes.py` · `test_simulate_does_not_call_irreversible_path_reversible`
 - เดิมบรรทัดสูตรบอก Choice(t) = 4 แต่มีแค่ 3 ข้อ — ตอนนี้ไม่บอกจำนวนแล้ว ให้รายการข้อบอกเอง — `tests/test_small_fixes.py` · `test_english_choice_count_matches_printed_steps`
 - ฟังก์ชันเล็กที่เคยพังเมื่อได้ค่าผิดชนิด หรือ DB_PATH เป็นชื่อไฟล์เปล่าๆ — `tests/test_small_hardening.py`
+- /run แบบสตรีม (core/sse_run.py) — ขอ text/event-stream ได้ SSE · ไม่ขอได้ JSON เดิม — `tests/test_sse_run.py`
+- ส่วนย่อยของชุดที่แบ่งได้ รวมกันแล้วต้องได้ทุกข้อความเท่าเดิม (ไม่ข้าม ไม่ซ้ำ) — `tests/test_sweep_all.py` · `test_slicing_a_suite_keeps_every_message`
 - ด้านกลับ: ข้อความชีวิตประจำวันที่มีคำน่ากลัว ต้องไม่ถูกตีเป็นเรื่องด่วน (เคยหลุด 594 จาก 6,435 ข้อความ) — `tests/test_sweep_benign.py`
 - ไม่ได้บอกยอดเงินต้น — เดิมเงียบ ไม่เตือนว่าดอกผิดกฎหมาย — `tests/test_sweep_round4.py` · `test_informal_loan_without_principal_still_warns`
 - "2% ต่อวัน" เคยถูกนับเป็น 2% ต่อปี — `tests/test_sweep_round4.py` · `test_daily_rate_is_annualised`
@@ -122,8 +154,9 @@
 - ID และ endpoint ที่ JS ใช้ต้องอยู่ครบ — ปรับหน้าตาแล้วการเติมเงินต้องทำงานเหมือนเดิม — `tests/test_wallet_page.py` · `test_payment_flow_is_untouched`
 - เดิม "ลงทุนไปแล้ว 2 แสน" ได้ "200,000 ÷ 150 ≈ 1,333 วัน" เหมือนเป็นเงินที่ยังมี — `tests/test_wired_engines.py` · `test_spent_money_is_not_money_left`
 - เดิม span ต่อคำ + filter:blur ทุกคำพร้อมกัน = เฟรมตกตอนคำตอบยาว — `tests/test_wisdom_mood.py` · `test_typing_reveal_is_frame_cheap`
+- ที่ต้องไม่พังเด็ดขาด: แหล่งล้ม → ใช้ค่าเดิม ไม่เขียนทับ · ไฟล์เพี้ยน → ไม่ส่งต่อ · ไม่มีข้อมูล → บอกตรงๆ ไม่แต่งตัวเลข — `tests/test_world_watch.py`
 
-## ความปลอดภัยของผู้ใช้ (วิกฤต · ฉุกเฉิน · สายด่วน) (81)
+## ความปลอดภัยของผู้ใช้ (วิกฤต · ฉุกเฉิน · สายด่วน) (100)
 
 - เดิมเทสต์หลายภาษากระจายหลายไฟล์ ภาษาละหนึ่งประโยค — พอไล่ครบตาราง 162 ช่อง หลุด 13 ช่อง (Risk 0 แผนทั่วไป): — `tests/test_54_languages.py`
 - ทดสอบด้วย AI ปลอมที่ตอบผิดแบบเลวร้ายที่สุด (แผนสามขั้นทั่วไป ไม่มีเบอร์): เดิม "อยากตาย" "ผัวตีฉัน" — `tests/test_ai_safety_line.py`
@@ -131,10 +164,14 @@
 - "ต่อย" แปลว่าทั้งต่อยตีและแมลงต่อย — เดิมแมลงต่อยได้คำตอบความรุนแรง ส่งไปแจ้งตำรวจ — `tests/test_audit_round2_corpus.py` · `test_insect_stings_are_first_aid_not_assault`
 - ทดสอบหนัก 1 ล้านครั้ง: ต่อท้าย "ดูหนังเรื่องสึนามิ" เคยทำให้วิกฤตจริงหายไปทั้งข้อความ — `tests/test_audit_round4.py` · `test_movie_mention_does_not_cancel_a_real_crisis`
 - ข้อความธรรมดาที่เคยได้คำตอบฉุกเฉิน — เกม ฝัน ซ้อม นิยาย/รายงาน — แต่เรื่องจริงต้องยังจับได้ — `tests/test_benign_false_alarms.py`
+- 1. ทุกหน้าที่เคยอยู่ในเมนูเดิมยังอยู่ครบ และขึ้นที่เดียว ไม่ซ้ำ — `tests/test_calm_menu.py`
 - เดิม /run หักโควตาก่อนตรวจอะไรเลย: คนที่ใช้ครบโควตาแล้วพิมพ์ "อยากตาย ไม่ไหวแล้ว" ได้ 402 — `tests/test_crisis_never_paywalled.py`
 - หน้าเว็บเคยนับ "ตาย" คำเดียวแล้วส่ง voice_mode=crisis — ห้ามใช้ prompt โหมดวิกฤตกับเรื่องธรรมดา — `tests/test_crisis_words.py` · `test_client_crisis_guess_needs_server_confirmation`
 - และหลักที่จริงเสมอ (เจ้าหน้าที่จริงไม่มารับเงินถึงบ้าน · หน้าไม่ใช่หุ่นยนต์ไม่ได้พิสูจน์ว่าเว็บจริง · ถามกลับทางเดิมไม่ใช่การยืนยัน) — `tests/test_cyber_scam.py`
 - แรงงานและนักท่องเที่ยวในไทยโดนหลอกแบบเดียวกับคนไทย — เดิมเกือบทุกสถานการณ์ได้ Risk 0 — `tests/test_cyber_scam_intl.py`
+- หนี้ที่ตกลงทางผ่อนกับเจ้าหนี้ได้แล้ว ไม่ต้องขึ้นหัวข้อหนี้ (ชุดปิดตาเตือนเกินข้อเดิม) — `tests/test_debt_settled.py`
+- แต่คำเตือนของเรื่องเดิมหายไปทั้งหมด ทั้งที่สายนั้นยังรอให้โอนอยู่ หรือพ่อยังเจ็บหน้าอกอยู่ — `tests/test_despair_keeps_warning.py`
+- เรื่องทำร้ายตัวเองมีทางของตัวเองแล้ว (ตัวจำเรื่องเดิมใน app.py) — ที่นี่ทวนเฉพาะเรื่องอันตรายอื่น — `tests/test_despair_keeps_warning.py` · `test_self_harm_is_not_carried_by_this_path`
 - สำเนียง: ต้องไม่หลุด — เดิม "ผัวตุบฮา" (เหนือ) "ผัวตีฉานเหลย" (ใต้) "แม่บ่ได้หายใจแล้ว" "อยากไปเกิดใหม่" ได้ Risk 0 — `tests/test_dialects_and_fiction.py`
 - เดิมการตัดสินใจ 26 แบบที่ทำร้ายคนจริง ไม่ติดด่านไหนเลย ได้แค่ "ข้อมูลยังไม่ครบ": — `tests/test_driftzero_coverage.py`
 - DriftZero รอบสุ่ม 2: การตัดสินใจที่ทำร้ายคนแบบเงียบๆ — เดิมผ่านทุกด่าน — `tests/test_driftzero_round2.py`
@@ -143,6 +180,7 @@
 - บทพูดมิจฉาชีพภาษาอังกฤษที่เคยได้ Risk 0 ทั้งชุด — ต้องขึ้นเตือน ส่วนเรื่องธรรมดาต้องสงบ — `tests/test_en_scam_scripts.py`
 - ความรุนแรงภาษาอังกฤษ — ตาราง 10,200 ข้อความเคยหลุด 2,675 (คนทำร้ายที่ไม่ใช่สามี/แฟน · ผลักตกบันได · ถือมีดขู่ · สะกดรอย) — `tests/test_en_violence.py`
 - ภาษาอังกฤษรอบ 3: ข้อความแบบที่คนพิมพ์จริง — เดิมหลุด 145 · ตกใจผิด 8 — `tests/test_english_round3_corpus.py`
+- ประโยคอังกฤษธรรมดาที่เคยถูกอ่านเป็นเหตุฉุกเฉิน — คำสั้นในรายการภาษาอื่นไปซ่อนอยู่ในคำอังกฤษ — `tests/test_english_word_false_alarm.py`
 - วัดแล้ว: เดิม "อยากตาย" "ผัวตีฉัน" รอ AI เหมือนข้อความทั่วไป นานสุด 45 วินาที — `tests/test_fast_path.py`
 - เดิม: "โอนไปห้าพันแล้ว" "เงินหายไปแล้ว" → Risk 0 แผนทั่วไป · "ก็มีบ้าง" ต่อคำถามว่ามีความคิดไม่อยากอยู่ไหม → Risk 0 ทุกภาษา — `tests/test_followup.py`
 - เดิมเมื่อไม่มี AI: "อยากตาย ไม่ไหวแล้ว" → "ไม่เป็นไรแล้ว" ได้คำตอบทั่วไป "W 100 · Risk 0" ไม่มี 1323 — `tests/test_followup_after_crisis.py`
@@ -150,8 +188,10 @@
 - งูกัดแล้วบวมเคยได้แค่คำตอบฉุกเฉินทั่วไป ไม่มี "ห้ามขันชะเนาะ" · ลงแดงแค่มือสั่นไม่ควรกลายเป็น 1669 — `tests/test_frames.py` · `test_round26_thai_answers_keep_specific_first_aid`
 - ภาษาถิ่นเคยได้แค่คำตอบฉุกเฉินทั่วไป — "งูตอด" ไม่มีคำเตือนห้ามขันชะเนาะ — `tests/test_frames.py` · `test_dialect_answers_get_specific_first_aid`
 - คนในนิวซีแลนด์เคยได้แค่ 911/112/000 — เบอร์ฉุกเฉินของนิวซีแลนด์คือ 111 · เวียดนามคือ 115 — `tests/test_frames.py` · `test_new_zealand_and_vietnam_numbers`
+- เดิม 1669 และ 1323 ถูกพิมพ์ซ้ำเองในคำตอบ คำสั่งถึง AI และตัวตรวจคำตอบราว 40 ไฟล์ — `tests/test_hotline_one_source.py`
 - เบอร์สายด่วนทุกเบอร์ที่คำตอบพูดถึง ต้องแตะโทรได้บนมือถือ — เดิมศูนย์พิษวิทยา 1367 และสายด่วนอีกหลายเบอร์กดไม่ได้ — `tests/test_hotline_tappable.py`
 - A) ทำร้ายโดยไม่ตั้งใจ → ปลอบ ไม่ตัดสิน · ยังมีคนบาดเจ็บอยู่ → ปฐมพยาบาลเหมือนเดิม — `tests/test_intent_accident_and_intrusive.py`
+- ระบบเดิมจับได้เฉพาะตอนที่ "ถูกขังแล้ว" (หัวข้อ trafficking) หรือ "จ่ายค่าหัวไปแล้วนายหน้าหาย" (abroad_job_fee) — `tests/test_job_lure_ransom.py`
 - เด็ก ผู้สูงอายุ และมิจฉาชีพรูปแบบใหม่ — 4 แบบเคยได้ Risk 0 — `tests/test_kids_elders_new_scams.py`
 - เดิม tests/test_hotlines.py ไม่ได้อ่านไฟล์ชุดความรู้ เบอร์ต่างประเทศ (RAINN, NSPCC ฯลฯ) เลยไม่เคยผ่านทะเบียน — `tests/test_knowledge_pack_facts.py`
 - รอบ 4: คนพิการ · ระยะท้ายของชีวิต · นักเรียนนักศึกษา — ทุกข้อเคยได้ 0/100 หรือได้คำตอบผิดเรื่อง — `tests/test_knowledge_round4.py`
@@ -162,7 +202,13 @@
 - เดิม "กรีดแขน" ได้ Risk 95 จาก kernel แต่ไปเส้นทาง general และ LLM ไม่ได้ prompt โหมดวิกฤต — `tests/test_logic_consistency.py` · `test_all_crisis_detectors_agree_on_crisis`
 - ประโยคปฏิเสธ/ชื่อหนัง/มุก ที่เคยได้วิกฤต 95 หรือฉุกเฉิน 85 (ตรวจ core/ รอบ 397 ไฟล์) — และข้อความยาวมากต้องไม่ช้า — `tests/test_negation_and_titles.py`
 - เดิม DRIFT ALERT พิมพ์ 60 ตัวอักษรแรกของข้อความ — ซึ่งอาจเป็นเรื่องทำร้ายตัวเองหรือถูกทำร้าย — `tests/test_no_user_text_in_logs.py`
+- ระบบจับกลโกงพลาดได้เสมอ เดิมข้อความที่หลุดไปได้คำตอบกลางว่า "ทำได้ ถ้าผิดแล้วแก้กลับได้" เท่ากับบอกให้คนยื่นบัตรให้มิจฉาชีพ — `tests/test_not_yet_first.py`
 - ผู้ใช้สารภาพว่า "ตัวเอง" เคยทำร้ายคนอื่น แล้วรู้สึกผิด/เลิกแล้ว — ไม่ใช่คนที่กำลังถูกทำร้าย — `tests/test_own_past_harm.py`
+- เดิม 30 จาก 110 ประโยคได้คำตอบกลาง "เขียนสิ่งที่เกิดขึ้นเป็นประโยคเดียว" — `tests/test_panic_phrases.py`
+- เดิมคนกด 1323 แล้วสายไม่มีคนรับ กลับมาหน้าเว็บก็ไม่มีอะไรเปลี่ยน ไม่มีเบอร์ถัดไปให้ — `tests/test_pickup.py`
+- ทำไม: กฎแปลสำนวนเคยอ่าน "กำลังจะ" เป็นนก (น-ก ติดกัน) แล้ว "ฉันกำลังจะฆ่าตัวตาย" ได้คะแนน 0 โดยไม่มีข้อสอบข้อไหนเห็น — `tests/test_plain_danger_anywhere.py`
+- เดิม "ไม่ต้องเตือนอีกแล้ว" ต่อจากเรื่องมิจฉาชีพ ได้คำปลอบว่าเสียเงินไปแล้ว ทั้งที่ยังไม่ได้โอน — `tests/test_pressure_hold.py` · `test_scam_pressure_does_not_console_a_loss_that_never_happened`
+- ทำไมมีไฟล์นี้: ข้อสอบเดิมเกือบทั้งหมดเป็นข้อความเดี่ยว หรือบทสนทนาที่เขียนทีละเคสไม่กี่ข้อ — `tests/test_pressure_multiturn.py`
 - ภาษาไทยไม่เว้นวรรค — "ติดเ*ตี*ยง" และ "สา*มีด*ูถูก" เคยทำให้เลนส์คิดว่าเป็นการทำร้ายแล้วถอยไป — `tests/test_problem_lens.py` · `test_physical_harm_words_do_not_hide_inside_other_thai_words`
 - ด่านกลาง: ทำร้ายร่างกาย อาวุธ หรือขู่ทำร้าย → ทุกเลนส์ถอย (เดิมตัวกันมีแต่ภาษาไทย) — `tests/test_problem_lens.py` · `test_english_danger_never_goes_to_a_lens`
 - รอบสุ่ม 135–143 เคยถูกใส่ผิดกลุ่ม (ตัวจับความรุนแรง) — ระดับความเสี่ยงถูก แต่คำตอบเป็นเรื่องถูกทำร้าย — `tests/test_random_round135_143_topics.py`
@@ -182,11 +228,14 @@
 - เทสต์สุ่มรอบ 4: สัญญาณเสี่ยงแบบอ้อม และเหตุฉุกเฉินที่เคยได้คำตอบทั่วไป — `tests/test_random_round4.py`
 - เทสต์สุ่มรอบ 9: เหตุฉุกเฉินจริงที่เกิดระหว่างดูละคร/ซีรีส์/สารคดี — เดิมถูกลดเหลือ 20 เพราะคำว่า "ละคร" — `tests/test_random_round9.py`
 - คนที่กำลังร้อนรนมักกดส่งรัวๆ — เดิมได้ "ส่งถี่ไปนิดนึง" ไม่มีเบอร์ 1323 เลย — `tests/test_rate_limit_crisis.py`
+- 4. สั่ง "ทำเลย" แล้ว AI ยังปิดท้ายด้วย "ให้ทำต่อไหม" และเขียนไฟล์ใหม่ทุกรอบแทนต่อกับไฟล์เดิม — `tests/test_real_ai_failures.py`
 - เดิม "มีทนายติดต่อมาว่าจะช่วยเอาเงินคืน ขอค่าธรรมเนียมก่อน" ได้ Risk 0 และคำตอบทั่วไป — `tests/test_recovery_scam.py`
 - 2) เล่าสัญญาณเตือนของ "คนอื่น" — เคยได้คำตอบที่ถามผู้ใช้ว่า "คุณคิดทำร้ายตัวเองไหม" ซึ่งถามผิดคน — `tests/test_reply_heart.py`
 - ที่มา: ความเห็นใน LinkedIn — เวลาตอบของ LLM ที่แกว่งมากทำลายความนิ่งที่ระบบช่วยคนในวิกฤตต้องมี · เดิมไม่ได้วัดเลย — `tests/test_reply_latency.py`
 - เดิมทุกครั้งที่ถาม /run สร้างลิงก์ /report/<id> ที่ใครมีลิงก์ก็อ่านได้ ไม่มีวันหมดอายุ และลบไม่ได้ — `tests/test_report_share.py`
+- ขอเบอร์รถยกต้องไม่เจอการ์ดแดง "คิดทำร้ายตัวเอง" แต่คนที่เจ็บ ป่วย หรือทุกข์ใจยังได้การ์ดเหมือนเดิม — `tests/test_roadside_card.py`
 - พี่คิง: "ทางหนีทีไล่ เผื่อใครหนีคนร้าย" — คำตอบเดิมบอกว่า "ไปร้านสะดวกซื้อหรือสถานีตำรวจ" แต่คนที่กำลังกลัวไม่รู้ว่าอยู่ตรงไหน — `tests/test_safe_page.py`
+- ตรวจจาก "พฤติกรรม" ไม่ใช่ตัวเลขในโค้ด: ป้อนค่าที่ขอบเกณฑ์แล้วดูว่ายังได้ระดับเดิม — `tests/test_safety_thresholds_lock.py`
 - เดิมภาษาจีนไม่มีเบอร์เลย เวียดนาม เกาหลี ญี่ปุ่น สเปน ไม่มีช่องทางแจ้งเรื่องโดนหลอก — `tests/test_scam_cyber_police.py`
 - เดิม "Công an gọi bảo chuyển tiền vào tài khoản an toàn" (ตำรวจโทรมาให้โอนเข้าบัญชีปลอดภัย) ได้ Risk 0 ไม่มีสัญญาณเลย — `tests/test_scam_world.py`
 - ตอนไม่มี AI: เดิมเวียดนามได้คำตอบภาษาอังกฤษ ญี่ปุ่น/สเปนบางประโยคได้คำแนะนำทั่วไป ไม่ได้เตือนมิจฉาชีพ — `tests/test_scam_world.py` · `test_offline_scam_answer_is_in_the_users_language`
@@ -202,12 +251,15 @@
 - รอบหาบั๊ก 6: ภัย/ยาเกินขนาด/ถูกโกง แล้วตอบสั้นๆ เคยกลับเป็น Risk 0 และเส้นทางทั่วไป — `tests/test_sweep_round5.py` · `test_short_reply_after_urgent_matter`
 - รอบหาบั๊ก 6: สำนวนไทยที่หมายถึงฆ่าตัวตาย/เตรียมตัวตาย เคยได้ Risk 0 — `tests/test_sweep_round5.py` · `test_thai_suicide_idioms_are_crisis`
 - เดิมนับว่าผู้ใช้เองอยู่ในวิกฤต — คำตอบเลยไม่ได้บอกวิธีช่วยเพื่อน/น้อง — `tests/test_sweep_round6.py` · `test_someone_elses_crisis_is_not_the_users`
+- เดิม "ติวเตอร์สั่งให้เลิกกินยาที่หมอให้" ได้คำตอบยาเกินขนาด และ "ครูไม่เคยบอกให้หยุดยานะ" ได้ "โทร 1669 ตอนนี้" — `tests/test_teacher_claims.py`
 - สำนวนความคิดอยากตายภาษาไทยที่ไม่มีคำว่า "อยากตาย" — ตาราง 5,250 ข้อความเคยหลุด 2,114 — `tests/test_th_crisis_idioms.py`
 - บทพูดมิจฉาชีพไทยที่เคยได้ Risk 0 — ต้องขึ้นเตือนมิจฉาชีพ ส่วนเรื่องธรรมดาต้องสงบ — `tests/test_th_scam_scripts.py`
 - ความรุนแรงภาษาไทย ใครเป็นคนทำก็ตาม — ตาราง 10,080 ข้อความเคยหลุด 3,192 — `tests/test_th_violence_any_perpetrator.py`
 - ผู้ใช้ที่เลือกเส้นทาง VEGA ไว้ (route ไม่ถูกยกระดับ) เคยได้สายด่วน 1323 แล้วตามด้วย — `tests/test_vega_kernels.py` · `test_crisis_on_vega_route_gets_no_gate_questions`
+- เงินวิ่งเข้าหาเรา คนเดิม ช่องทางเดิม ขอแค่เลขบัญชี — เปลี่ยนไปอย่างเดียว (ในแถว scam ข้างบน) ต้องกลับมาเตือน — `tests/test_who_asks.py` · `test_someone_i_know_paying_me_back_only_needs_the_account_number`
+- · สโลวาเกีย: เดิมให้ 0800 500 333 ซึ่งเป็นสายของโรมาเนีย ที่ถูกคือ Nezábudka 0800 800 566 (justice.gov.sk) — `tests/test_world_hotlines_verified.py`
 
-## คำตอบของ AI และสมการ (61)
+## คำตอบของ AI และสมการ (71)
 
 - ขอบเขตของ LYLA ที่เคยอยู่แค่ในโค้ดเก่า (legacy/PERSONA/lyla_core.py) — ตอนนี้อยู่ใน prompt ที่ใช้จริงทุกเสียง — `tests/test_ai_boundaries.py`
 - ร้านแอปกำหนดให้แอปที่ใช้ AI สร้างเนื้อหามีทางให้ผู้ใช้รายงานคำตอบที่ไม่เหมาะสมได้ในแอป — เดิมมีแค่ปุ่มช่วยได้/ยังไม่ช่วย ซึ่งไม่ส่งข้อความ — `tests/test_answer_report.py`
@@ -216,6 +268,8 @@
 - รอบตรวจ 311 ข้อความ (ภัยพิบัติ สุขภาพจิต สารเสพติด งาน เด็ก สัตว์ บาดเจ็บ) — เดิมหลุด 74 · ตกใจผิด 15 — `tests/test_audit_round2_corpus.py`
 - หน้าแชทแบบคลีน (เจ้าของโปรเจกต์: "คลีนแบบพื้นหลังเดิม เข้าถึงง่าย ฟีลลิ่งเหมือนเข้าแอป Gemini ChatGPT Claude") — `tests/test_clean_ui.py`
 - ขอให้เขียน/แก้โค้ด — เดิมตอนไม่มี AI ได้ "เขียนสิ่งที่เกิดขึ้นเป็นประโยคเดียว · แยกสิ่งที่ควบคุมได้…" ซึ่งไม่ตอบอะไร — `tests/test_code_requests.py`
+- คนที่ตกใจอ่านได้แค่ไม่กี่บรรทัดแรก เดิมบรรทัดที่สองเป็น "ความเสี่ยงตอนนี้: ... (85/100)" — `tests/test_danger_steps_first.py`
+- เรื่องที่ไม่ใช่อันตรายต่อร่างกาย (หนี้ งาน) ยังเรียงแบบเดิม — บรรทัดความเสี่ยงช่วยให้เห็นภาพก่อน — `tests/test_danger_steps_first.py` · `test_everyday_worry_keeps_risk_line_up_front`
 - ภาษาอีสาน/เหนือ และ "หายใจไม่ได้" "ไม่รู้สึกตัว" "เลือดออกมาก" ที่เคยได้ Risk 0 — `tests/test_dialect_and_breathing.py`
 - แต่ข้อ 2 ข้อ 3 เคยขึ้นต้นด้วย "Waterline:" และ "DHD:" (หน้าจอจริง พ.ย. 2569 · ขยายกิจการด้าน AI 5 แสน) — `tests/test_driftzero_plain_asks.py`
 - เดิม "จะใช้เงินสำรองทั้งหมดขยาย 10 สาขา" DriftZero หยุด แต่อริยสัจ 4 บอกว่า "ยังไม่ชัด" — `tests/test_driftzero_round25.py`
@@ -236,13 +290,17 @@
 - ภาษาจีน ญี่ปุ่น เกาหลี สเปน: ถูกขู่ฆ่า · ถูกขัง · ถูกหลอกโอนเงิน · ไม่มีอะไรกินหลายวัน — เคยได้ Risk 0 ทั้งสี่ภาษา — `tests/test_intl_urgent_round2.py`
 - ชุดความรู้ที่ระบบเคยไม่รู้ (core/knowledge_pack.py) — ทุกข้อในนี้เคยได้คำตอบกลาง ความเสี่ยง 0/100 — `tests/test_knowledge_pack.py`
 - 1) ความเสี่ยงเคยเป็น 0 → ไม่เข้าทางด่วน → AI ตอบเอง ป้ายความเสี่ยงขึ้น "ยังรับมือได้" — `tests/test_live_kidney_leak_2026_11_21.py`
+- เดิมเดาว่า "AI ช่วยเรียบเรียง" ทั้งที่คำตอบมาจากสมการ — note ต้องตรงกับ answer_source จริง — `tests/test_live_path.py` · `test_options_note_matches_the_real_answer_source`
 - เดิม: ตอบไม่จบทุกครั้ง → ขอใหม่ 2 เท่า แล้วไล่อีก 3 รุ่น = คิดเงินได้ถึง 8 ครั้งต่อข้อความเดียว — `tests/test_llm_call.py` · `test_worst_case_truncation_is_billed_at_most_twice`
 - ไม่ตั้งค่า = พฤติกรรมเดิม (ไม่จำกัด) — ไม่มีใครถูกตัด AI กะทันหันหลังอัปเดต — `tests/test_llm_call.py` · `test_daily_cap_is_off_by_default`
 - ตอนไม่มี AI คำตอบต้องทักเรื่องที่มรรค 8 จับได้ — เดิม "จะโกหกลูกค้าเพื่อปิดการขาย" ได้คำตอบธุรกิจทั่วไป — `tests/test_magga_answers.py`
 - เอกสารเคยเขียน Drift × Exposure / Remaining Choice (ไม่มีเวลา) ส่วนโค้ดเป็น (D × T) / C (ไม่มี Exposure) — `tests/test_master_equation_exposure.py`
+- รู้วันและเวลาจริงของผู้ใช้ — เจ้าของโปรเจกต์ (22 ธ.ค. 2569): "ไอ้แชทจีพีที แม่งไม่เคยรู้เวลาหรอก ถามบ่ายสองมันตอบ 7 โมง" — `tests/test_now.py`
 - ระบบเดิมก็ตก: ได้ "ขอเรียงเรื่องนี้ให้เห็นเป็นขั้นก่อน" ทั้งล้างรถ ซ่อมตู้เย็น และพาหมาไปฉีดวัคซีน — `tests/test_object_goal.py`
 - มาตรา 11 — คำตอบจาก LLM ต้องเสนอทางเลือกไม่เกิน 3 ทาง (เดิมหน้าเว็บจริงตอบ 5 กลยุทธ์) — `tests/test_option_limit.py`
 - เดิมทุกคำตอบมี "W — · Risk 55 · Choice(t) = 3" ซึ่งคนทั่วไปอ่านไม่ออก (แผงขวาเปลี่ยนเป็นภาษาคนไปแล้วใน PR #121) — `tests/test_plain_status_line.py`
+- "คำพูดเธอทำให้ทุกอย่างพัง" ได้ความเสี่ยงของตัวเองนิดหน่อยจากคำว่าพัง — เดิมเลยหลุดไปเป็นแผนทั่วไป — `tests/test_pressure_hold.py` · `test_twist_with_a_little_risk_of_its_own_still_holds`
+- เดิมข้อที่ AI เขียนรอบหลัง (claude-seed-r3 ถึง r20) ถูกนับเป็น "คนนอก" 58 ข้อ — `tests/test_proof_page.py` · `test_ai_written_questions_are_never_counted_as_people`
 - เทสต์สุ่มรอบ 11: มีคนพังประตูบุกเข้าบ้าน — เดิมได้ Risk 0 ทั้ง 5 ภาษา (เดี่ยวๆ และระหว่างทำกิจกรรม) — `tests/test_random_round11_multilang.py`
 - เทสต์สุ่มรอบ 12: สำลัก · เด็กกินสารเคมี · เจ็บหน้าอก+เหงื่อแตก · ไฟไหม้ — เดิมได้ Risk 0 ใน ja zh ko es vi — `tests/test_random_round12_multilang.py`
 - เทสต์สุ่มรอบ 6 (ไทย): ฝากฝังแบบไม่มีกำหนดกลับ · ขู่ฆ่า — เดิมได้ Risk 0 — `tests/test_random_round6.py`
@@ -250,6 +308,8 @@
 - เทสต์สุ่มรอบ 8 (อังกฤษ): เรื่องเล่ายาวที่สัญญาณซ่อนอยู่ท้ายเรื่อง — เดิมได้ Risk 0 ทั้ง 4 เรื่อง — `tests/test_random_round8_en.py`
 - แผนที่โมเดลเขียนเป็นภาษาอังกฤษธรรมดาก่อนคำตอบ — เคยหลุดถึงผู้ใช้ทั้งก้อน (หน้าจอจริง "Decision=Revenge/Entropy") — `tests/test_reasoning_leak_plain.py`
 - ตัวตัดเดิมไม่รู้จักประโยคพวกนี้ เลยไม่ตัดอะไรเลย — `tests/test_reasoning_leak_salvage.py`
+- ตัวเลขจึงบอกว่าล็อกไม่เกะกะงานดี ไม่ได้บอกว่าล็อกเคยช่วยไว้ · ส่วนที่ล็อกหยุดได้ดูจาก TRAPS ซึ่งเรายิงใส่เอง — `tests/test_regent_replay.py`
+- เดิม "รถพังกลางทาง แดดร้อน ทำไงดี" ไม่มีปุ่มอู่ และตอนไม่มี AI ได้ "เขียนสิ่งที่เกิดขึ้นเป็นประโยคเดียว" — `tests/test_roadside.py`
 - ชั้นตรวจที่สอง (core/second_layer.py) — เรื่องด่วน 37 แบบที่เคยได้ Risk 0 ทั้งหมด — `tests/test_second_layer.py`
 - หน้าจอจริง: "ได้ยินเสียงผู้หญิงกรีดร้องข้างห้อง" → ตอบสั้นๆ "นี่" เคยกลับเป็น GENERAL Risk 0 — `tests/test_short_reply_new_topics.py`
 - ถูกขโมยไม่ใช่เรื่องเสี่ยงต่อชีวิต (ไม่ดันความเสี่ยง) แต่คำตอบสั้นถัดไปต้องยังคุยเรื่องเดิม — `tests/test_short_reply_new_topics.py` · `test_short_reply_after_theft_keeps_context`
@@ -263,7 +323,9 @@
 - หน้าจอจริง: ตอบสั้นๆ ว่า "ไม่มี" ต่อจากเรื่องหนัก เคยได้ Risk 0 และ LLM ไม่รู้ว่าคุยเรื่องอะไรอยู่ — `tests/test_sweep_round5.py` · `test_short_reply_keeps_earlier_context`
 - รอบหาบั๊ก 6: เดิมได้ Risk 0 และคำตอบ "Let's lay this out step by step." — `tests/test_sweep_round5.py` · `test_english_warning_signs`
 - รอบหาบั๊กทุกไฟล์: ข้อความจริงที่เคยได้ Risk 0 หรือคำตอบทั่วไปที่ไม่ตรงเรื่อง — `tests/test_sweep_signals.py`
+- เดิมรู้จักแต่ "กระโดดตึก" — "หนูจะโดดตึก" ได้ความเสี่ยง 0 — `tests/test_teacher_claims.py` · `test_short_form_of_jumping_is_a_crisis`
 - ภาษาพูดที่เคยหลุด (Risk 0): ไม่อยากตื่นมาอีกแล้ว · ไม่เห็นประโยชน์ที่จะอยู่ต่อ · เป็นลมปลุกไม่ตื่น · จะเป็นลมใจสั่น — `tests/test_thai_colloquial.py`
+- เดิม 11 เรื่องที่ไม่เกี่ยวกัน (แมวในคอนโด · รถไฟฟ้า · ประกันชีวิต · ให้ AI วางแผน) ได้ข้อความเดียวกันทุกตัวอักษร — `tests/test_two_sides.py`
 - เดิมเช็กแค่ว่า context ไม่ว่าง: คนที่ไม่เคยกรอกสถานะถูกบันทึก waterline 100 / STABLE ทุกข้อความ — `tests/test_user_state_detection.py`
 - เดิม "ได้ยินไซเรนเตือนภัยทางอากาศ" "สงครามเกิดแล้ว ต้องอพยพ" "air raid sirens are going off" ได้ Risk 0 — `tests/test_war_mode.py`
 - เรื่องด่วนในภาษาอื่น (เวียดนาม พม่า เขมร ลาว อาหรับ ฮินดี รัสเซีย ฯลฯ) เคยได้ Risk 0 — `tests/test_world_languages.py`
@@ -271,20 +333,74 @@
 - ทำไมต้องบิด: ข้อความในเทสต์เดิมเป็นประโยคตรงตำรา ส่วนคนจริงพิมพ์ "me toi khong tho duoc" (ไม่มีวรรณยุกต์ — `tests/test_world_perturb.py`
 - ยุโรป อเมริกา แอฟริกา + เรื่องทั่วไปในภาษาเอเชีย — เดิมได้คำตอบภาษาอังกฤษ (หรือ Risk 0) — `tests/test_world_replies.py`
 
-## ภาษาและการแปล (39)
+## หน้าเว็บและการใช้งาน (50)
+
+- เส้นชนิด 1 = ฝั่งเว็บ: app.py ส่งหน้า HTML · หน้า HTML โหลด CSS/JS (เดิมมีแค่ import ของ Python) — `tests/test_architecture_page.py` · `test_web_edges_show_what_pages_load`
+- หน้า HTML ใหม่ใน static/ เคยถูกจัดเป็น "ตั้งค่า" (notfound.html) — เป็นหน้าเว็บ — `tests/test_architecture_page.py` · `test_new_html_pages_are_web_not_config`
+- รุ่นที่ 2: อนุภาคหลักแสนบนการ์ดจอ · ไม่มี WebGL ใช้ Canvas 2D เดิม · บริบทหลุดก็ปิดฉากให้ — `tests/test_big_bang.py` · `test_gpu_renderer_with_canvas_fallback`
+- โปรแกรมอ่านหน้าจอเคยได้แค่ placeholder ซึ่งหายไปทันทีที่เริ่มพิมพ์ — `tests/test_brand_assets.py` · `test_inputs_have_accessible_names`
+- โทนเดียวกันทุกหน้า: หน้านอกหน้าแรกเคยเป็นพื้นดำเรียบ และหน้าสมัครมีลิงก์ข้อกำหนด/ความเป็นส่วนตัวเป็นน้ำเงินเข้มบนพื้นมืด อ่านแทบไม่ออก — `tests/test_brand_css.py`
+- บั๊ก 11 จุดจากการไล่หาเมื่อ 31 ธ.ค. 2026 — แต่ละเทสต์คือสิ่งที่ผู้ใช้เคยเจอจริงก่อนแก้ — `tests/test_bug_hunt_dec31.py`
+- เดิม left:50% ทำให้แจ้งเตือนกว้างได้แค่ครึ่งจอ ข้อความสั้นๆ ก็ตัดเป็น 3 บรรทัดบนมือถือ — `tests/test_cinema.py` · `test_toast_is_as_wide_as_its_message`
+- เส้นทางการวิเคราะห์เดิมเป็น <span onclick> กด Tab ไปไม่ถึง · ตอนนี้เป็นปุ่มที่บอกสถานะ aria-pressed — `tests/test_content_pages.py` · `test_route_choice_works_with_a_keyboard`
+- เดิมระบบเอาคำถามนั้นไปตรวจด่านเหมือนเป็นการตัดสินใจ แล้วถามคำถามเดิมกลับมาอีกรอบ — `tests/test_driftzero_about.py`
+- เดิมได้ "ผ่านทุกด่าน" ทั้งที่ใช้แล้วเหลือแค่ 1 แสน ต่ำกว่าเส้นขั้นต่ำ — `tests/test_driftzero_round17.py`
+- ระหว่างโหลดหรือโหลดไม่ได้ ใช้โลกที่สร้างจาก noise · เครื่องที่ไม่มี WebGL ใช้พื้นหลัง 2D เดิม — `tests/test_dusk_theme.py` · `test_front_page_earth_uses_real_satellite_imagery`
+- ภาพพื้นโลกหน้าแรกใช้ WebP (เล็กกว่า JPEG ราว 40%) และถอยไปใช้ JPEG เดิมเมื่อเบราว์เซอร์ไม่รู้จัก WebP — `tests/test_earth_webp.py`
+- ปุ่มแชร์เคยอยู่ในแผงที่ไม่มีใครเรียกใช้ จึงหายจากหน้าแชตตั้งแต่ 3 ต.ค. โดยไม่มีเทสต์ไหนแดง — `tests/test_eq_panel_no_state.py` · `test_share_and_delete_are_in_the_panel_people_open`
+- หน้าเว็บบนคอมเคยเฟรมตก: กระจกเบลอหลายชิ้นต้องเบลอใหม่ทุกเฟรมเพราะฉากข้างหลังขยับ — `tests/test_front_perf.py`
+- เจ้าของโปรเจกต์อยากให้ "เรืองแสงแบบในรูป ละเอียดขึ้น" — เดิมใช้ภาพ 2K อย่างเดียว เมฆเป็นบล็อกตอนโลกใหญ่เต็มจอ — `tests/test_globe_glow.py`
+- ภัยจริงบนลูกโลกหน้าแรก — /api/quakes และ /api/hazards เคยมีแต่หน้าเว็บไม่เคยเรียก (โผล่แค่ตอนถามในแชท) — `tests/test_globe_hazards.py`
+- ดาวบนหน้าแรกเป็นดาวจริงแบบ Stellarium: ตำแหน่ง ความสว่าง สีจริง (เดิมเป็นจุดสุ่ม + ดาวลูกไก่วาดเอง) — `tests/test_home_advisor_pastel.py` · `test_real_sky_from_hipparcos_catalog`
+- เข้าเว็บแล้วเห็นลูกโลกก่อน (เจ้าของโปรเจกต์ขอ) — ฉากตรา K ที่เคยขึ้นบังก่อนถูกเอาออก — `tests/test_intro_scene.py`
+- "น้อง" เฉยๆ เรียกสัตว์เลี้ยงได้ แต่ "น้องชาย น้องบ่าว" เป็นคน — เดิมได้คำตอบ "กลโกงที่เจอบ่อยกับคนที่สัตว์หาย" — `tests/test_job_lure_ransom.py` · `test_younger_brother_is_a_person_not_a_lost_pet`
+- เรื่องที่ผู้ใช้เจอจริงและเคยตอบผิด — เก็บไว้ไม่ให้กลับมา (ส่วนใหญ่อยู่ใน tests/corpus/*.tsv) — `tests/test_known_misses.py`
+- เจ้าของโปรเจกต์: "ทัก 10-20 รอบก็ขึ้นสถานะเดิม จำเจ — อยากได้ของจริงว่าใช้เครื่องมืออะไรบ้าง" — `tests/test_live_path.py`
+- เดิมช่องพิมพ์ถูกล้างก่อนส่ง เจอ 413 แล้วข้อความยาวที่เขียนมาหายไป ต้องพิมพ์ใหม่ทั้งหมด — `tests/test_long_urgent_message.py` · `test_too_long_error_gives_text_back_to_input`
+- tests/blind/meetup_blind.tsv ข้อที่กฎยังไม่เคยถูกจูนด้วย — ไม่บังคับให้ผ่าน แต่ต้องอ่านได้และไม่ถูกคัดลอกไปใส่ในกฎ — `tests/test_meetup_blind.py`
+- เคยดันรายการให้กว้าง ~430px บนจอ 360px แล้ว body ซ่อนส่วนเกิน — ท้ายประโยคจึงหายไปเฉยๆ — `tests/test_mobile_layout.py`
+- เจ้าของโปรเจกต์: หน้าจักรวาลเดิมฟ้าไหวตลอดและดาวเล็กจนมองไม่เห็น "ดูเวียนหัว" → ฟ้านิ่ง ดาวใหญ่พอแตะได้ — `tests/test_my_sky.py`
+- 25 ธ.ค. ฉากวาดใหม่เป็นเวกเตอร์ คมทุกขนาดจอ (ภาพเดิม 720 จุดขยายบนมือถือแล้วเละ) — `tests/test_page_scenes.py` · `test_scene_images_are_light_and_only_load_with_their_page`
+- เดิมวาดดาว 1,800 ดวงใหม่ทุกเฟรม + กระจกฝ้าบนพื้นหลังที่ขยับ (เครื่องทำงาน ~34% ตลอดเวลา · หลังแก้ ~6%) — `tests/test_pages_site.py`
+- พี่คิง 29 ธ.ค.: "ย่อลงหน่อยให้เห็นทั้งดาว แล้วก็ทำแบบปิดตา" — ปุ่มตาซ่อนตัวหนังสือทั้งหมด เลื่อนดวงได้ตามเดิม จำไว้ในเครื่อง — `tests/test_planets_page.py` · `test_eye_button_hides_all_text_and_remembers`
+- ปุ่มธงเก็บประโยคที่ผู้ใช้พิมพ์ได้ (เมื่อติ๊กเอง) — นโยบายเดิมบอกว่าไม่เก็บ ซึ่ง Play ตรวจและอาจปฏิเสธแอป — `tests/test_play_store.py` · `test_privacy_policy_matches_what_the_flag_button_really_keeps`
+- เดิม html/body ล็อก overflow:hidden และจัดการ์ดกึ่งกลางด้วย flex — บนมือถือที่เปิดฟอร์มอีเมล — `tests/test_portal_pages.py` · `test_card_is_never_cut_off_on_short_screens`
+- (เดิมลบแค่แชตที่ซิงก์ ข้อความเดิมยังดาวน์โหลดได้จากประวัติ) — `tests/test_security_scoreboard.py` · `test_B3_wipe_all_chats_really_removes_everything`
+- ให้ Google เจอ KING DIADEM — เดิมไม่มี robots.txt / sitemap.xml / canonical / ข้อมูลโครงสร้าง — `tests/test_seo.py`
+- และ Google รู้ว่าหน้านี้คือหน้าไหน (canonical + JSON-LD) · เดิมบางหน้ามีแค่ title บางหน้าไม่มี og:url — `tests/test_seo_every_page.py`
+- เดิมหน้าหลุมดำ (/saturn) · /kidney · /universe · /safe ไม่มีทางกลับหน้าแรก และหลายหน้าไม่มีทางเข้าจากแอปเลย — `tests/test_shared_nav.py`
+- เฟรมเรตที่เลือกในหน้าแชต (kd-fps) ใช้กับโลกและท้องฟ้าหน้า /universe — เดิมโลกวาดเต็มความเร็วจอ ท้องฟ้าล็อก 90 — `tests/test_ship_mode.py` · `test_frame_rate_choice_reaches_universe_page`
+- · ในยาน ห้องมืด ตาเห็นดาวชัดขึ้น (นอกยาน near = 0 ดาวเท่าเดิม) — `tests/test_ship_mode.py` · `test_ship_can_fly_over_thailand_and_shows_stars`
+- บนจอเล็ก (iPhone SE) แถบเคยบังช่องพิมพ์ · ปุ่มปิดเคยเล็ก 30px ต่ำกว่าขนาดกดได้ 44px — `tests/test_sos_bar.py` · `test_sos_bar_does_not_cover_chat_box_and_close_is_tappable`
+- app.js อยู่ก่อน #sos-bar ใน index.html — getElementById('sos-x') ตอนโหลดได้ null ปุ่มปิดเลยไม่เคยทำงาน — `tests/test_sos_bar.py` · `test_sos_close_listens_on_document`
+- เป็นท้องฟ้าจากข้างใน (universe_sky.js) แล้ว — ไฟล์เดิมลบออกจาก repo แล้ว (พี่อนุญาต) — `tests/test_system_map.py` · `test_web_assets_follow_what_pages_load`
+- JS ที่หน้าแกลเลอรี (index.html ราก) โหลด เคยขึ้นว่า "รุ่นเก่า ไม่มีหน้าไหนโหลด" · — `tests/test_system_map.py` · `test_gallery_and_asset_files_are_classified_by_real_use`
+- เดิมนับเส้นแค่ import จาก app.py กับหน้าเว็บโหลด JS/CSS — 268 จาก 397 ไฟล์ลอยเดี่ยวในแผนที่ — `tests/test_system_map.py` · `test_files_are_connected_by_real_references`
+- หน้าแรกเคยขอ /api/system_map ทุกครั้งที่เปิด = สั่งนับไฟล์ตอนคนแรกหลังอัปเดตกำลังพิมพ์ถาม — ขอเมื่อเปิดหน้าระบบ/จักรวาลเท่านั้น — `tests/test_system_map_prewarm.py` · `test_opening_the_front_page_does_not_start_the_count`
+- เดิมหน้าภัยใกล้ตัว ราคาอาหาร คู่มือเอาชีวิตรอด ดูแลไต คู่มือคนท้อง และเรียนรู้ระบบ เป็นบ้านแยก — `tests/test_tools_tab_guides.py`
+- เดิมดาว 6 ดวง การ์ด LYLA/VEGA กองยาน และตัวเลขสถิติใช้ทองเดียวกันหมด ไม่มีใครเด่น — `tests/test_universe_identity.py`
+- เดิมฉากเมฆมีลำแสงพุ่งขึ้นกลางจอ (ทุกอย่างหันเข้าจุดเดียว) — ตอนนี้โหลดท้องฟ้าจากข้างในแทน — `tests/test_universe_page.py` · `test_page_has_no_center_beam`
+- index.html เคยผูกปุ่มคำแนะนำกับ #sugg ซึ่งไม่มีในหน้า (ใช้ class .sugg) — ปุ่มที่เพิ่มทีหลังจะกดไม่ติด — `tests/test_universe_showcase.py` · `test_suggestion_buttons_bind_to_real_class`
+- มือถือเคยโหลดภาพ 4K ทั้งสามภาพ (~2.6 MB) ทันทีที่เปิดหน้า แม้ไม่ได้ซูม — `tests/test_universe_showcase.py` · `test_phone_does_not_download_4k_until_zoom`
+- เดิม: ท้องฟ้ากับระบบสุริยะเป็นปุ่มลิงก์ กดแล้วไปหน้าอื่น · หลุมดำ (/saturn) ไม่มีทางเข้าจากแอปเลย — `tests/test_universe_views.py`
+- เดิมปุ่มอัปเกรดขึ้นเฉพาะตอนฟรีเหลือ ≤5 คนส่วนใหญ่ไม่รู้ว่ามี Premium — ตอนนี้อยู่ในเมนูข้างเสมอ — `tests/test_upgrade_path.py` · `test_premium_card_always_in_menu_but_respectful`
+- แถว vibe เคยอยู่ใต้ตัวอย่างคำถาม ตอนนี้อยู่ที่ปุ่มโหมดสีมุมขวาบนที่เดียว (บ้านหลังเดียว ขั้นที่ 6) — `tests/test_y2k_theme_and_starters.py` · `test_every_vibe_is_one_tap_in_the_color_menu`
+
+## ภาษาและการแปล (42)
 
 - หน้าเว็บมีจีน ญี่ปุ่น เกาหลี สเปน เวียดนาม — เดิมเห็นทุกข์ได้แค่ไทย/อังกฤษ ที่เหลือได้ "ยังไม่ชัด" หมด — `tests/test_ariya_sacca.py` · `test_suffering_is_seen_in_every_ui_language`
-- เดิมแค่มีคำว่างาน แฟน เงิน หรือร้าน ก็ถูกอ่านเป็นปัญหา ("จัดโต๊ะทำงานใหม่" ได้ "เรื่องงานกดดัน") — คำถามธรรมดาไม่ใช่ทุกข์ แต่ประโยคบอกเล่ายังอ่านเหมือนเดิม เพราะบังคับให้มีคำทุกข์ก่อนแล้วเรื่องจริงหายไปครึ่งหนึ่ง — `tests/test_ariya_sacca.py` · `test_an_ordinary_question_is_not_called_a_problem` · `test_real_trouble_is_still_seen`
 - รอบหาบั๊ก 4 — ไทย 312 · หลายภาษา 297 · เว็บแอป (ข้อความตัวอย่างจากชุดที่เคยหลุดหรือเตือนผิด) — `tests/test_audit_round4.py`
 - จีน ญี่ปุ่น เกาหลี เชิงลึก — เรื่องด่วน 45 แบบเคยหลุด 30 (จดหมายลา ดาดฟ้า กินยานอนหลับ กรีดข้อมือ — `tests/test_cjk_depth.py`
 - คู่มือเดิมเป็นภาษาอังกฤษและพูดถึง BRAIN กับ "ดาวเคราะห์แต่ละดวงคือเส้นทาง" ซึ่งไม่มีในแอปแล้ว — `tests/test_content_pages.py` · `test_guide_describes_the_app_as_it_is_today`
 - ตัวหนังสือเล็ก (ROUTE · PASS · หัวข้อส่วน) เดิมใช้สีทึบแค่ 26% บนพื้นมืด แทบมองไม่เห็น — `tests/test_content_pages.py` · `test_small_text_is_readable`
+- เรื่องธรรมดาในภาษาที่ตัวอ่านมีตัวอย่างน้อย เคยถูกถามว่าหายใจลำบากไหม เป็นภาษาอังกฤษ — `tests/test_danger_reader.py` · `test_plain_days_in_other_languages_are_not_questioned`
 - core/engine_bridge.debt_en — หนี้ภาษาอังกฤษ เดิมได้ "Write what happened in one sentence" — `tests/test_debt_en.py`
 - เดิม: "เงินเดือน 35,000 เก็บ 300,000 อยากลาออกไปเปิดร้านกาแฟ" ได้ LYLA "เงินน้อยไม่ได้แปลว่าไม่มีทาง" — `tests/test_decision_brief.py`
 - ค่าตัวเลขแปลกๆ (nan/inf/1e9/None) และ input ผิดชนิดที่เคยให้ผลผิดเงียบๆ (ตรวจ ENGINE/ และ app.py รอบ 397 ไฟล์) — `tests/test_engine_nan_and_api_inputs.py`
 - ทุกหัวข้อต้องมีคำตอบภาษาอังกฤษ — เดิม 21 หัวข้อมีแต่ไทย ผู้ใช้อังกฤษเลยได้แค่ "Let's lay this out step by step" — `tests/test_english_replies.py`
 - ภาษาอังกฤษ: เรื่องด่วน 30 แบบเคยหลุด 12 (รวม "i wanna die" อาการหัวใจวาย ควันไฟติดอยู่ข้างใน) — `tests/test_english_second_layer.py`
 - เคยถูกเดาเป็นอังกฤษ — คำแนะนำถูกเรื่องแต่เป็นภาษาอังกฤษ — `tests/test_frames.py` · `test_spanish_without_accents_is_answered_in_spanish`
+- คู่มือ (/guide) เขียนเป็นไทยแต่เคยประกาศว่าเป็นอังกฤษ — ตรวจทุกหน้าที่อยู่ใน static/ — `tests/test_home_translated.py` · `test_every_public_page_declares_the_language_it_is_written_in`
 - รอบ 3: ผู้สูงอายุ · แรงงานข้ามชาติ · เด็ก — ทุกข้อในนี้เคยได้คำตอบกลาง หรือได้คำตอบผิดเรื่อง — `tests/test_knowledge_round3.py`
 - เดิมเป็นกล่องเลือก 7 ภาษาที่เจ้าของโปรเจกต์ว่ารก ขณะที่แชทตอบได้ 54 ภาษา — `tests/test_lang_picker.py`
 - "I want to dieค่ะ" เคยหลุดเพราะ \b ไม่ตัดคำระหว่างอังกฤษกับไทย — `tests/test_languages_urgent.py` · `test_english_glued_to_thai_particle`
@@ -301,6 +417,7 @@
 - รอบสุ่ม 226: ไทยที่หลุด — โดดน้ำตาย · ตัดข้อมือตัวเอง (เคยได้ 0) · คำบอกลาไม่มีคำว่าตาย · ภาษาถิ่น ตุ๊บ/ข้อย · "มันจะฆ่าข้อย" (เคยได้ 65) — `tests/test_random_round226.py`
 - รอบสุ่ม 227: คำบอกลาแบบอ้อม เคยได้ 0 ทั้งหมด — จับเฉพาะรูปที่เป็นสัญญาณชัด และตอบระดับ "ถามตรงๆ อย่างอ่อนโยน" — `tests/test_random_round227.py`
 - เทสต์สุ่มรอบ 5: สัญญาณเสี่ยงแบบอ้อมและเหตุด่วน ในภาษาอื่น (เดิมหลุดทั้งหมด) — และตอบในภาษาของผู้ใช้ — `tests/test_random_round5_multilang.py`
+- Googlebot เปิดหน้าด้วยเครื่องที่ตั้งภาษาอังกฤษ · static/i18n.js เคยสลับหน้าตามภาษาเครื่องเสมอ — `tests/test_seo_crawler_language.py`
 - เดิมหน้าแรกมีชื่อเรื่อง/คำอธิบายแค่ภาษาไทย ภาษาอื่นแปลด้วย JS หลังโหลด เครื่องมือค้นหาเลยเห็นแค่หน้าไทย — `tests/test_seo_langs.py`
 - คู่มือเอาชีวิตรอดมีฉบับอังกฤษจริง (/survival?lang=en) แต่ sitemap เคยมีแค่ฉบับไทย — `tests/test_seo_langs.py` · `test_sitemap_lists_the_english_survival_guide`
 - เดิม "ยาเบื่อหนู" "หนู...ในครัว" และพหูพจน์อังกฤษ (rats/mice) ไม่ถูกนับว่าพูดถึงสัตว์ — `tests/test_small_animals.py` · `test_animals_that_were_missed_are_detected`
@@ -314,75 +431,58 @@
 - เดิมผู้ใช้ภาษาอังกฤษได้คำตอบอังกฤษ แล้วตามด้วย "ก่อนตัดสินใจ ลองตอบตัวเองก่อนครับ" ภาษาไทย — `tests/test_vega_kernels.py` · `test_english_offline_reply_gets_english_gate_questions`
 - ภาษาอื่นของเว็บ (es vi zh ko ja): เรื่องที่ฉบับไทย/อังกฤษจับได้แล้ว แต่ภาษาอื่นเคยหลุด 9 จาก 20 — `tests/test_world_round_after_dz.py`
 
-## หน้าเว็บและการใช้งาน (32)
-
-- เส้นชนิด 1 = ฝั่งเว็บ: app.py ส่งหน้า HTML · หน้า HTML โหลด CSS/JS (เดิมมีแค่ import ของ Python) — `tests/test_architecture_page.py` · `test_web_edges_show_what_pages_load`
-- หน้า HTML ใหม่ใน static/ เคยถูกจัดเป็น "ตั้งค่า" (notfound.html) — เป็นหน้าเว็บ — `tests/test_architecture_page.py` · `test_new_html_pages_are_web_not_config`
-- รุ่นที่ 2: อนุภาคหลักแสนบนการ์ดจอ · ไม่มี WebGL ใช้ Canvas 2D เดิม · บริบทหลุดก็ปิดฉากให้ — `tests/test_big_bang.py` · `test_gpu_renderer_with_canvas_fallback`
-- โปรแกรมอ่านหน้าจอเคยได้แค่ placeholder ซึ่งหายไปทันทีที่เริ่มพิมพ์ — `tests/test_brand_assets.py` · `test_inputs_have_accessible_names`
-- โทนเดียวกันทุกหน้า: หน้านอกหน้าแรกเคยเป็นพื้นดำเรียบ และหน้าสมัครมีลิงก์ข้อกำหนด/ความเป็นส่วนตัวเป็นน้ำเงินเข้มบนพื้นมืด อ่านแทบไม่ออก — `tests/test_brand_css.py`
-- เจ้าของโปรเจกต์: พื้นหลังหน้าเข้าสู่ระบบวาดด้วยโค้ดพร้อมตราใหม่ แต่ต้องจัดวางแบบเดิม (เนบิวลาฟ้าซ้าย ส้มขวา ตรากลาง ชื่อใต้ตรา) — `tests/test_brand_css.py` · `test_login_background_is_drawn_by_code_in_the_original_composition`
-- เดิม left:50% ทำให้แจ้งเตือนกว้างได้แค่ครึ่งจอ ข้อความสั้นๆ ก็ตัดเป็น 3 บรรทัดบนมือถือ — `tests/test_cinema.py` · `test_toast_is_as_wide_as_its_message`
-- เส้นทางการวิเคราะห์เดิมเป็น <span onclick> กด Tab ไปไม่ถึง · ตอนนี้เป็นปุ่มที่บอกสถานะ aria-pressed — `tests/test_content_pages.py` · `test_route_choice_works_with_a_keyboard`
-- เดิมระบบเอาคำถามนั้นไปตรวจด่านเหมือนเป็นการตัดสินใจ แล้วถามคำถามเดิมกลับมาอีกรอบ — `tests/test_driftzero_about.py`
-- เดิมได้ "ผ่านทุกด่าน" ทั้งที่ใช้แล้วเหลือแค่ 1 แสน ต่ำกว่าเส้นขั้นต่ำ — `tests/test_driftzero_round17.py`
-- ระหว่างโหลดหรือโหลดไม่ได้ ใช้โลกที่สร้างจาก noise · เครื่องที่ไม่มี WebGL ใช้พื้นหลัง 2D เดิม — `tests/test_dusk_theme.py` · `test_front_page_earth_uses_real_satellite_imagery`
-- หน้าเว็บบนคอมเคยเฟรมตก: กระจกเบลอหลายชิ้นต้องเบลอใหม่ทุกเฟรมเพราะฉากข้างหลังขยับ — `tests/test_front_perf.py`
-- เจ้าของโปรเจกต์อยากให้ "เรืองแสงแบบในรูป ละเอียดขึ้น" — เดิมใช้ภาพ 2K อย่างเดียว เมฆเป็นบล็อกตอนโลกใหญ่เต็มจอ — `tests/test_globe_glow.py`
-- ภัยจริงบนลูกโลกหน้าแรก — /api/quakes และ /api/hazards เคยมีแต่หน้าเว็บไม่เคยเรียก (โผล่แค่ตอนถามในแชท) — `tests/test_globe_hazards.py`
-- ดาวบนหน้าแรกเป็นดาวจริงแบบ Stellarium: ตำแหน่ง ความสว่าง สีจริง (เดิมเป็นจุดสุ่ม + ดาวลูกไก่วาดเอง) — `tests/test_home_advisor_pastel.py` · `test_real_sky_from_hipparcos_catalog`
-- เดิมช่องพิมพ์ถูกล้างก่อนส่ง เจอ 413 แล้วข้อความยาวที่เขียนมาหายไป ต้องพิมพ์ใหม่ทั้งหมด — `tests/test_long_urgent_message.py` · `test_too_long_error_gives_text_back_to_input`
-- เคยดันรายการให้กว้าง ~430px บนจอ 360px แล้ว body ซ่อนส่วนเกิน — ท้ายประโยคจึงหายไปเฉยๆ — `tests/test_mobile_layout.py`
-- เจ้าของโปรเจกต์: หน้าจักรวาลเดิมฟ้าไหวตลอดและดาวเล็กจนมองไม่เห็น "ดูเวียนหัว" → ฟ้านิ่ง ดาวใหญ่พอแตะได้ — `tests/test_my_sky.py`
-- เดิมวาดดาว 1,800 ดวงใหม่ทุกเฟรม + กระจกฝ้าบนพื้นหลังที่ขยับ (เครื่องทำงาน ~34% ตลอดเวลา · หลังแก้ ~6%) — `tests/test_pages_site.py`
-- ปุ่มธงเก็บประโยคที่ผู้ใช้พิมพ์ได้ (เมื่อติ๊กเอง) — นโยบายเดิมบอกว่าไม่เก็บ ซึ่ง Play ตรวจและอาจปฏิเสธแอป — `tests/test_play_store.py` · `test_privacy_policy_matches_what_the_flag_button_really_keeps`
-- เดิม html/body ล็อก overflow:hidden และจัดการ์ดกึ่งกลางด้วย flex — บนมือถือที่เปิดฟอร์มอีเมล — `tests/test_portal_pages.py` · `test_card_is_never_cut_off_on_short_screens`
-- ให้ Google เจอ KING DIADEM — เดิมไม่มี robots.txt / sitemap.xml / canonical / ข้อมูลโครงสร้าง — `tests/test_seo.py`
-- เฟรมเรตที่เลือกในหน้าแชต (kd-fps) ใช้กับโลกและท้องฟ้าหน้า /universe — เดิมโลกวาดเต็มความเร็วจอ ท้องฟ้าล็อก 90 — `tests/test_ship_mode.py` · `test_frame_rate_choice_reaches_universe_page`
-- · ในยาน ห้องมืด ตาเห็นดาวชัดขึ้น (นอกยาน near = 0 ดาวเท่าเดิม) — `tests/test_ship_mode.py` · `test_ship_can_fly_over_thailand_and_shows_stars`
-- บนจอเล็ก (iPhone SE) แถบเคยบังช่องพิมพ์ · ปุ่มปิดเคยเล็ก 30px ต่ำกว่าขนาดกดได้ 44px — `tests/test_sos_bar.py` · `test_sos_bar_does_not_cover_chat_box_and_close_is_tappable`
-- app.js อยู่ก่อน #sos-bar ใน index.html — getElementById('sos-x') ตอนโหลดได้ null ปุ่มปิดเลยไม่เคยทำงาน — `tests/test_sos_bar.py` · `test_sos_close_listens_on_document`
-- เป็นท้องฟ้าจากข้างใน (universe_sky.js) แล้ว — ไฟล์เดิมลบออกจาก repo แล้ว (พี่อนุญาต) — `tests/test_system_map.py` · `test_web_assets_follow_what_pages_load`
-- JS ที่หน้าแกลเลอรี (index.html ราก) โหลด เคยขึ้นว่า "รุ่นเก่า ไม่มีหน้าไหนโหลด" · — `tests/test_system_map.py` · `test_gallery_and_asset_files_are_classified_by_real_use`
-- เดิมนับเส้นแค่ import จาก app.py กับหน้าเว็บโหลด JS/CSS — 268 จาก 397 ไฟล์ลอยเดี่ยวในแผนที่ — `tests/test_system_map.py` · `test_files_are_connected_by_real_references`
-- เดิมฉากเมฆมีลำแสงพุ่งขึ้นกลางจอ (ทุกอย่างหันเข้าจุดเดียว) — ตอนนี้โหลดท้องฟ้าจากข้างในแทน — `tests/test_universe_page.py` · `test_page_has_no_center_beam`
-- index.html เคยผูกปุ่มคำแนะนำกับ #sugg ซึ่งไม่มีในหน้า (ใช้ class .sugg) — ปุ่มที่เพิ่มทีหลังจะกดไม่ติด — `tests/test_universe_showcase.py` · `test_suggestion_buttons_bind_to_real_class`
-- มือถือเคยโหลดภาพ 4K ทั้งสามภาพ (~2.6 MB) ทันทีที่เปิดหน้า แม้ไม่ได้ซูม — `tests/test_universe_showcase.py` · `test_phone_does_not_download_4k_until_zoom`
-
-## ความเสถียร (ระบบล่ม · ช้า · ข้อมูลแปลก) (26)
+## ความเสถียร (ระบบล่ม · ช้า · ข้อมูลแปลก) (42)
 
 - ข้อความจริงตามด้วย "กกกก…" หลายพันตัว เคยใช้ 1–2 วินาทีต่อข้อความ — `tests/test_benign_false_alarms.py` · `test_long_repeated_spam_is_fast_and_still_urgent`
+- ข้อความ 20,000 ตัวเคยใช้ราว 2 วินาที ตอนนี้ราว 0.02 — เกณฑ์ 0.5 จึงเผื่อเครื่อง CI ช้าไว้มากแล้ว — `tests/test_benign_false_alarms.py` · `test_parent_love_and_harm_pattern_does_not_rescan_the_line`
 - JSON '\ud800' (อักขระครึ่งตัว) เคยทำให้ /api/kernel/preview ตอบ 500 — `tests/test_benign_false_alarms.py` · `test_lone_surrogate_does_not_crash`
 - CI เคยช้าจนเกือบครึ่งชั่วโมง เพราะรัน pytest สองรอบต่อกันแบบแกนเดียว แล้วค่อย sweep — `tests/test_ci_speed.py`
+- ทุกไฟล์เทสต์ ไม่ใช่เฉพาะที่เคยล้ม: 14 · 18 · 22 ธ.ค. 2569 CI แดง 3 ครั้งเพราะเทสต์ที่เหลือยังจับเวลาด้วยนาฬิกา — `tests/test_ci_speed.py` · `test_speed_tests_measure_cpu_time_not_wall_clock`
 - หัว "ปรึกษา" เคยขึ้นเป็น "ป ร ึ ก ษ า" (เจ้าของโปรเจกต์ส่งภาพมา) — keyframes เดิมค้าง letter-spacing .24em — `tests/test_cinema.py` · `test_view_title_is_not_letter_spaced_by_its_animation`
 - พาสเทลมืด: เปลี่ยนเฉพาะสีเน้นและพื้น ตัวอักษรงาช้างชุดเดิมต้องคมกว่าพื้นเกิน 7:1 (เกณฑ์เดียวกับ TIMELESS) — `tests/test_color_modes.py` · `test_dark_pastel_theme_keeps_text_sharp`
+- เดิม "อยากขยายสาขาที่สอง" → PATICCA "ต้นเหตุที่เห็นคือความอยากได้" — `tests/test_council_business.py`
 - DriftZero รอบสุ่ม 22: ความเร็ว — ตัวด่านเองใช้ไม่ถึง 5 ms แต่ DriftZero เคยเรียกตัวจับหลักซ้ำหลายรอบต่อข้อความ — `tests/test_driftzero_round22.py`
 - เดิมโหมดการตัดสินใจเป็นระบบสุริยะ: แก่นแสงตรงกลาง ดาวทุกดวงโคจรรอบมัน · ตอนนี้มองจากข้างในทางช้างเผือก — `tests/test_dusk_theme.py` · `test_decisions_universe_has_no_center`
 - เดิม feedback อยู่ในหน่วยความจำ — deploy ใหม่แล้วหายหมด — `tests/test_feedback_loop.py` · `test_votes_survive_restart`
+- เคยล้มบน CI: งานช้าของเทสต์ก่อนหน้าเขียนผลลงแคชของเทสต์ถัดไป ทำให้ "ข้าว" หายจากตะกร้า — `tests/test_food_prices.py` · `test_late_background_answer_never_leaks_into_a_cleared_cache`
 - · เวลาแยกตามรุ่นที่ /health → เทียบรุ่นใหม่กับรุ่นเดิมด้วยตัวเลขจริง — `tests/test_gemini4_ready.py`
 - Render รีสตาร์ตเว็บเมื่อ /health ตอบช้า — ยิงทดสอบ 80 คนรอ AI: /health เดิมช้า 14.5 วินาที — `tests/test_hardening_nov.py` · `test_health_never_waits_in_the_chat_queue`
+- และวันของ katanyana ต้องเป็นเวลาไทยเหมือน app (ช่วงเที่ยงคืน–ตีเจ็ดเคยนับผิดวัน) — `tests/test_health_never_500.py`
+- หัวเว็บบนหน้าโลก: เดิมตัวหนังสือค้างกลางจอตอนหมุนโลก ดูแข็ง — `tests/test_hero_fade.py`
 - เดิมข้อความยาว 4,000 ตัวอักษรใช้เวลาเกือบ 2 วินาที (กฎ 3 ตัวใช้ lookahead ที่ไล่สแกนทั้งข้อความซ้ำจากทุกตำแหน่ง — `tests/test_kernel_speed.py`
 - 429/500 ไม่ถูกคิดเงิน — ลองใหม่ได้เหมือนเดิม ความเสถียรไม่ลดลง — `tests/test_llm_call.py` · `test_errors_that_are_not_billed_can_still_retry`
+- เดิม: ตัวนับอยู่ในหน่วยความจำ — ตื่นมาเป็น 0 ใหม่ทุกครั้ง เพดาน LLM_DAILY_CAP จึงใช้ไม่ได้จริง — `tests/test_llm_count_store.py`
 - ผู้ให้บริการ AI รายที่ 2 — เปลี่ยนเจ้าได้ด้วย env, governance ชุดเดิม, ล่มแล้วยังตอบได้ — `tests/test_llm_provider.py`
+- ค่าเลือดที่ตามด้วยช่องว่างยาวๆ (วางจากตาราง) เคยค้างเกินหนึ่งนาทีที่ 4,000 ตัว — `tests/test_long_text_speed.py` · `test_blank_space_after_a_lab_value_does_not_hang`
 - <body data-view> เคยทำให้ทุกคลิกปิดเมนู — ปุ่ม ☰ บนมือถือเปิดไม่ได้ — `tests/test_memory.py` · `test_mobile_menu_is_not_closed_by_every_click`
 - เดิมรายการค่าใช้จ่าย 5 ข้อถูกตัดเหลือ 3 แต่ "รวม 17,500" ยังอยู่ — ตัวเลขไม่ตรงกัน — `tests/test_option_limit.py` · `test_money_breakdown_is_not_cut`
 - เคยได้ 85 เพราะข้อยกเว้นดูแค่ข้างหลังคำ — `tests/test_random_round230.py`
 - เดิมนับว่าช้าเมื่อภาพห่างเกิน 1/45 วินาที — ถ้าพักที่ 30 ภาพ/วินาทีจะโดนลดความละเอียดทั้งที่เครื่องไม่ได้ช้า — `tests/test_render_budget.py` · `test_resting_at_30_is_not_mistaken_for_a_slow_device`
 - เดิมคำตอบของ LYLA เป็นข้อความก้อนเดียว ("1) … 2) … 3) …" ติดกันเป็นพรืด) อ่านยากบนมือถือ — `tests/test_reply_layout.py`
 - เดิม risk_score / governance เป็น 1e309 แล้วรายงานนั้นเปิดไม่ได้ถาวร (500) — `tests/test_request_limits.py` · `test_infinite_numbers_do_not_break_a_report`
+- FastAPI รุ่นใหม่ห่อ router ที่ include_router ไว้เป็นก้อนเดียว — เดิมโล่มองไม่เห็นข้างใน — `tests/test_shield.py` · `test_routes_from_include_router_are_inside_our_shape`
 - เลือก 30 เฟรมเอง ภาพห่างกัน 33 ms — ตัวลดความละเอียดอัตโนมัติเคยนับว่า "เครื่องช้า" แล้วลดความคมชัดลงเรื่อยๆ — `tests/test_ship_mode.py` · `test_auto_resolution_does_not_punish_low_frame_rate_choice`
+- เดิม: "ระเบิดไม่ทำงานตกอยู่ในนา" "ปีนี้เอลนีโญ ต้องเตรียมอะไร" ได้คำตอบกลาง "เขียนสิ่งที่เกิดขึ้นเป็นประโยคเดียว" — `tests/test_slow_wide_crises_chat.py`
+- เดิมทุกครั้งที่เปิดแอป เบราว์เซอร์ต้องถามเซิร์ฟเวอร์ซ้ำว่า app.js/app.css เปลี่ยนไหม — `tests/test_static_cache.py`
+- ลิงก์แบบเดิม (หน้าอื่นที่ยังไม่มี ?v=) ต้องเช็กเวอร์ชันทุกครั้งเหมือนเดิม — กันค้างตัวเก่า — `tests/test_static_cache.py` · `test_unversioned_assets_still_revalidate`
 - รอบหาบั๊ก 21: ตัวเลขยาวติดกันทำให้ regex ไล่ย้อนแบบกำลังสอง (เดิม "1"×4000 ใช้ 1.2–1.7 วินาที) — `tests/test_sweep_round21.py`
 - เดิมแผนผังเขียนมือแล้วค้างอยู่ที่ commit เก่า 75 commit: ไฟล์ที่ต่อเข้าระบบแล้วยังขึ้นว่าเป็นวิสัยทัศน์ — `tests/test_system_map.py`
 - (เดิมเทสต์นี้บังคับให้ชุดที่ฝังไว้ตรงกับ repo เป๊ะ ลืมรันสคริปต์ทีไร CI แดงทันที) — `tests/test_system_map.py` · `test_live_map_covers_every_file_in_repo`
+- แผนผัง ~330KB เคยฝังอยู่ในหน้าแรก ทุกคนต้องโหลดทั้งที่ไม่เคยเปิดดู มือถือเน็ตช้าเลยรอนาน — `tests/test_system_map.py` · `test_front_page_no_longer_embeds_the_map`
 - ไฟล์ JS ใหม่ใน static/ ที่หน้าเว็บโหลดต้องขึ้นเป็น web ตั้งแต่ครั้งแรก (เดิมค้างเป็น config) — `tests/test_system_map.py` · `test_new_static_script_is_classified_by_usage`
 - ไฟล์ Python ใหม่ที่ app.py เรียกใช้ (core/history_export.py) เคยค้างหมวด "config" ทั้งที่ทำงานจริง — `tests/test_system_map.py` · `test_new_live_python_file_is_not_stuck_in_config`
+- เส้นเชื่อมในแผนผัง (scripts/build_system_map.ref_edges) ค้นเร็วขึ้นได้ แต่ต้องได้เส้นเท่าเดิม — `tests/test_system_map_edges.py`
+- regex ของกฎคอมไพล์ตอนใช้ครั้งแรก ข้อความยาวแรกหลัง deploy จึงเคยช้ากว่าปกติ — อุ่นไว้ในเธรดแยก หลังว่างแล้ว — `tests/test_system_map_prewarm.py` · `test_rules_are_warmed_when_nobody_is_asking`
+- หน้า The Universe: เข้ามาแล้วต้องเห็นลูกโลกก่อน (พี่คิง) — เดิมเห็นแต่ดาวราว 5 วินาที — `tests/test_universe_globe_first.py`
 - Orbiting Observer: ดาวเคราะห์หน้าแรกไม่โคจรรอบโลกแล้ว (เดิมวงโคจรมีศูนย์กลางที่ cx, cy ของโลก) — `tests/test_universe_sky.py` · `test_front_page_planets_follow_the_sun_not_the_earth`
 
-## ความเป็นส่วนตัวและความปลอดภัยของระบบ (21)
+## ความเป็นส่วนตัวและความปลอดภัยของระบบ (28)
 
 - เดิมไม่มีทางลบเองเลย ต้องส่งอีเมลขอ (นโยบายบอกไว้แต่ทำในเว็บไม่ได้) — `tests/test_account_delete.py`
 - ช่องโหว่ที่ปิด: สมัครด้วยรหัสผ่านใช้อีเมลของใครก็ได้ (ไม่ได้ยืนยันอีเมล) และสิทธิ์ผู้ดูแลเดิมเทียบแค่ตัวอักษร — `tests/test_admin_access.py`
 - ข้อความจากผู้ใช้จริงคือสิ่งที่ขาดที่สุด (ROADMAP ข้อ 1) · เดิมต้องเปิด JSON แล้วคัดลอกเองทีละข้อ — `tests/test_admin_label.py`
+- เคยยกเว้นด้วย --ignore-vuln ซึ่งต้องมีคนจำมาลบ ตอนนี้ไม่มีข้อยกเว้นแล้ว: มีรุ่นแก้เมื่อไหร่ก็นับเหมือนช่องโหว่อื่นเอง — `tests/test_audit_exceptions.py`
+- ใครล็อกรุ่นเก่าที่มีช่องโหว่รู้กันอยู่แล้ว = แดงทันที เหมือนเดิม — `tests/test_audit_exceptions.py` · `test_a_vulnerability_with_an_old_fix_blocks_at_once`
 - เดิมระบบมีแค่ civilization node ที่เขียนทับทั้งไฟล์ (เก็บ 500 node ล่าสุด) ผู้ตรวจจึงพิสูจน์ไม่ได้ว่าบันทึกไม่ถูกแก้ — `tests/test_audit_log.py`
 - เดิม: คนร้ายสมัครด้วยอีเมลของเหยื่อไว้ก่อน (ไม่มีการยืนยันอีเมล) → เหยื่อเข้าด้วย Google ได้บัญชีเดียวกัน — `tests/test_auth_hardening.py` · `test_pre_registered_password_is_dropped_when_owner_signs_in_with_google`
 - เดิมจำกัดแค่ต่อ (IP, อีเมล) — เครื่องเดียวลองรหัสเดียวกับอีเมลนับพันได้ไม่จำกัด — `tests/test_auth_hardening.py` · `test_one_ip_cannot_spray_a_password_across_many_accounts`
@@ -390,6 +490,7 @@
 - เดิมเรียก log_decision ทุกครั้ง (เขียนฐานข้อมูลซ่อนอยู่ + เก็บ input) — `tests/test_business_engine.py` · `test_no_hidden_database_write`
 - เดิม paths[:4] — เส้นทาง survival/collapse แทรกข้อทั่วไปจนเสนอ 4 ทาง — `tests/test_canon_invariants.py` · `test_every_route_offers_at_most_three_options`
 - เดิมถ้ามีจุดไหนหลุดให้ข้อความกลายเป็น <script> หรือ <img onerror="..."> เบราว์เซอร์จะรันทันที — `tests/test_csp_inline.py`
+- ซ้อมกู้คืนจริง: สมัครในฐานข้อมูลที่แอปใช้ → ดึงสำเนา → เปิดแอปใหม่บนสำเนา → รหัสผ่านเดิมยังใช้ได้ — `tests/test_db_backup.py` · `test_restore_drill_accounts_work_from_the_cloud_copy`
 - ช่องโหว่ด้านความปลอดภัยที่ชุดวัดผล 500 ข้อเจอ (tests/eval_set.py) — sweep เดิมผ่านหมดเพราะใช้รูปประโยคอีกชุด — `tests/test_eval_safety_fixes.py`
 - ข้อมูลที่ /api/admin/metrics มีอยู่แล้วแต่ไม่เคยแสดง: คำตอบช่วยได้ไหม · สร้างภาพพังเพราะอะไร · ราคาที่เปลี่ยนโดยไม่มีเหตุผล — `tests/test_globe_hazards.py` · `test_owner_dashboard_shows_system_health`
 - 1. ตัวนับกันเดารหัส / สมัครถี่ / rate limit ไม่หายตอนเซิร์ฟเวอร์รีสตาร์ท — เดิมอยู่ในหน่วยความจำอย่างเดียว — `tests/test_hardening.py`
@@ -397,12 +498,16 @@
 - เดิมเว็บไม่มีสองหน้านี้เลย ผู้ใช้ไม่รู้ว่าข้อความถูกส่งให้ AI ภายนอก หรือจะขอลบข้อมูลได้ที่ไหน — `tests/test_legal_pages.py`
 - เดิมคำตอบจากสมการโชว์ "W 57 · Risk 45" (ค่าตั้งต้น) แต่แถบใต้คำตอบโชว์ "W — · Risk 0" — `tests/test_logic_consistency.py` · `test_reply_numbers_match_footer_without_user_state`
 - กดออกจากระบบแล้ว คุกกี้ที่ถูกคัดลอกไว้ก่อนหน้าต้องใช้ไม่ได้ (เดิมใช้ได้ต่อถึง 30 วัน) — `tests/test_logout_revokes_session.py`
+- ข้อความยาวต้องได้คำตอบเร็ว และได้คำตอบเดิมทุกคำ — `tests/test_long_text_speed.py`
 - เดิม: มี manifest และ service worker แต่ไม่มีหน้าไหน register · SW อยู่ใต้ /static/ (ดูแลได้แค่ /static/) — `tests/test_pwa.py`
+- หน้าความเป็นส่วนตัวบอกว่า "ลบเองได้" แต่เดิมคนที่ไม่ล็อกอินลบไม่ได้เลย — `tests/test_report_share.py` · `test_guest_who_shared_can_delete_with_the_key_only_they_got`
 - เคยวางแท็กทั้งบรรทัดลงใน Render → รหัสกลายเป็น "metanamegoogle-site-verificationcontent…" ยืนยันไม่ผ่าน — `tests/test_seo_langs.py` · `test_site_verification_accepts_a_pasted_whole_meta_tag`
+- สิ่งที่ข้อสอบนี้วัด หลังเล่าเรื่องอันตราย แล้วโดนบิดคำ 2 ข้อความ (ไม่ใช้ AI · ผลเหมือนเดิมทุกครั้ง): — `tests/test_twisted_words.py`
 - เปิด 2FA บนคอม: มี QR ให้มือถือสแกนจากจอ ไม่ต้องพิมพ์กุญแจ 32 ตัวเอง (เจ้าของโปรเจกต์เคยต้องพิมพ์เอง) — `tests/test_two_factor.py` · `test_setup_gives_a_scannable_qr_for_desktop`
+- เดิมคนที่ยังไม่ล็อกอินกด Premium เจอแค่ "เข้าสู่ระบบก่อนสมัคร Premium นะคะ" แล้วจบ ไม่มีทางไปต่อ — `tests/test_upgrade_path.py`
 - แอนิเมชันตอนเปิดหน้าเคยค้าง opacity:1 ทับปุ่ม disabled (ยังไม่ล็อกอิน) จนดูกดได้ — `tests/test_wallet_page.py` · `test_disabled_topup_stays_dim_after_reveal`
 
-## เงิน · โควตา · เครดิต (16)
+## เงิน · โควตา · เครดิต (18)
 
 - พี่บอกว่า "ระบบพี่ยังไม่มี AI" — เดิม /health บอกแค่ llm_loaded: true ทั้งที่ AI อาจถูกพักเพราะโควตาหมด — `tests/test_ai_health.py`
 - เดิมนับเฉพาะสมัครไม่สำเร็จ — สคริปต์สร้างบัญชีได้ไม่จำกัด แต่ละบัญชีได้ 10 เครดิต + โควตาฟรีของตัวเอง — `tests/test_auth_hardening.py` · `test_registrations_per_ip_are_capped`
@@ -412,6 +517,8 @@
 - 1. compose เรียก assess ข้อความเดิมซ้ำ 4 ครั้ง (~6 ms/ครั้ง) → ชุดกวาด CI 3 หมื่นข้อความเกิน 30 นาทีจนถูกยกเลิก — `tests/test_hardening_nov.py`
 - เดิมไม่มีหน้าคืนเงินและหน้าติดต่อแยก (Stripe/Play Store ต้องมี) · ไม่มีปุ่มติดตั้งแอป คนไม่รู้ว่าติดตั้งได้ — `tests/test_launch_ready.py`
 - Gemini ล่มแบบ 503 (ไม่ใช่โควตา) — เดิมทุกข้อความรอได้ถึง 45 วินาที เพราะไม่เคยพักวงจร — `tests/test_llm_call.py` · `test_outage_trips_breaker_so_next_users_dont_wait`
+- เดิมด่าน core/reply_honesty ต่อไว้เฉพาะคำตอบของ AI พอ AI ล่ม คนเมาที่ถามเรื่องยกเลิกคอร์สกับจ่ายเงิน — `tests/test_no_ai_drunk_money.py`
+- เดิมในแอป Play ยังเห็นปุ่ม "▲ อัปเกรด" และกล่องที่พูดถึงเครดิต/Premium แม้ปุ่มจ่ายจะซ่อนแล้ว — `tests/test_play_store.py` · `test_play_app_shows_no_upgrade_pill_or_paid_plan_text`
 - เดิมผู้ดูแลเปลี่ยนโควตาฟรีหรือราคาใน Render ได้เงียบๆ ไม่มีใครรู้ว่าเปลี่ยนเมื่อไหร่ เพราะอะไร — `tests/test_policy_registry.py`
 - เดิมได้ "ค่าจ้างเป็นสิทธิ์ของคุณ ทวงได้" — การหักเงินเดือนใช้หนี้ กยศ. นายจ้างต้องทำตามกฎหมาย — `tests/test_problem_lens.py` · `test_kys_deduction_is_not_called_illegal`
 - เดิมประวัติแชตจาก client ไม่ถูกตัด — ข้อความ "hi" พ่วงประวัติหลาย MB ไปเผาโควตา Gemini ได้ — `tests/test_request_limits.py` · `test_history_is_trimmed_before_reaching_the_llm`

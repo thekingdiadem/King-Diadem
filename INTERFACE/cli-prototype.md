@@ -1,6 +1,9 @@
 # CLI PROTOTYPE
 **KING DIADEM — Command Line Interface**
-Author: Nithikorn Bunsrang | Bound to: `king_diadem_core.py` v2.0
+Author: Nithikorn Bunsrang | Bound to: `core/king_diadem_core.py` v2.1
+
+> **สถานะ (31 ธ.ค. 2026):** ยังเป็นแบบร่าง ไม่มีไฟล์ `ENGINE/cli.py` คำสั่งในหัวข้อ Run จึงยังรันไม่ได้
+> ส่วนฟังก์ชันในหัวข้อ Engine Calls มีจริงและเรียกจาก Python ได้เลย
 
 ---
 
@@ -11,7 +14,7 @@ Interface บรรทัดคำสั่งสำหรับทดสอบ 
 
 ---
 
-## Run
+## Run (ยังไม่ได้สร้าง)
 
 ```bash
 python -m ENGINE.cli --input "สถานการณ์ของฉัน" --route survival
@@ -63,7 +66,7 @@ Choice preserved: 3 / Canon aligned: ✓
 ## Engine Calls (ลำดับจริง)
 
 ```python
-from king_diadem_core import quick_assess, king_diadem_decision
+from core.king_diadem_core import quick_assess, king_diadem_decision
 
 # 1. quick assess
 result = quick_assess(user_input, pattern)
@@ -72,8 +75,7 @@ result = quick_assess(user_input, pattern)
 decision = king_diadem_decision(
     location=location,
     lat=lat, lng=lng,
-    food=food, money=money, risk=risk,
-    context=user_input
+    food=food, money=money, risk=risk
 )
 ```
 

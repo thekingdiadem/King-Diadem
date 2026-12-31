@@ -16,7 +16,7 @@
    - คีย์รั่ว → ยกเลิกคีย์ที่ Google AI Studio ใส่คีย์ใหม่ใน Render แล้ว redeploy
    - ข้อมูลรั่ว → ปิด endpoint ที่เกี่ยวข้อง แล้วสำรองหลักฐานไว้
 2. **เก็บหลักฐาน**
-   - รัน `python -c "from core import audit_log; print(audit_log.status())"` เพื่อยืนยันว่าโซ่บันทึกไม่ถูกแก้
+   - รัน `python -c "from core import audit_log; print(audit_log.status())"` เพื่อยืนยันว่าโซ่บันทึกไม่ถูกแก้ · ทำก่อน redeploy เพราะไฟล์บันทึกเริ่มใหม่เมื่อ deploy (แผนฟรีไม่มีดิสก์ถาวร)
    - เก็บ commit ที่รันอยู่ (`/health` หรือ `RENDER_GIT_COMMIT`)
 3. **แก้และกันซ้ำ**
    - ใส่ข้อความที่เป็นต้นเหตุลง `tests/corpus/messages.tsv` พร้อมเทสต์ แล้วเติมแถวใหม่ในชุดปิดตา

@@ -80,7 +80,7 @@ FATE™ Debt Freedom เป็นส่วนหนึ่งของ ระบ�
 ระบบตัดสินใจที่สร้างขึ้นจากวันที่ไม่มีอะไรเหลือ
 เพื่อให้คนที่อยู่ในวันแบบนั้นมีทางออกอย่างน้อย 1 ทางเสมอ
 
-https://fastwork.co/user/thekingdiadem?source=web_marketplace_top-navbar_profile
+https://fastwork.co/byob/CtqOnVfzC7
 
 ---
 

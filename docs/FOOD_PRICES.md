@@ -17,7 +17,8 @@
 
 ## ลำดับที่เซิร์ฟเวอร์ใช้ (`core/food_prices.basket`)
 1. snapshot ล่าสุด — มาจาก `POST /api/food/sync` หรือดึงจาก `MOC_SNAPSHOT_URL` (แคช 30 นาที · ดึงไม่ได้พัก 10 นาที)
-   เก็บทั้งในหน่วยความจำและไฟล์ `food_prices_snapshot.json` ในดิสก์ถาวร (`core/paths.py` → `/var/data` บน Render) · เริ่ม process ใหม่แล้วอ่านไฟล์กลับครั้งเดียว · ไฟล์เพี้ยน = ไม่ใช้
+   เก็บทั้งในหน่วยความจำและไฟล์ `food_prices_snapshot.json` บนเซิร์ฟเวอร์ (`core/paths.py`) · เริ่ม process ใหม่แล้วอ่านไฟล์กลับครั้งเดียว · ไฟล์เพี้ยน = ไม่ใช้
+   Render แผนฟรีไม่มีดิสก์ถาวร ไฟล์นี้จึงหายเมื่อ deploy หรือเครื่องรีสตาร์ต ถ้าอยากให้อยู่ต่อใช้ `MOC_SNAPSHOT_URL`
 2. ยิงตรงกรมฯ — เฉพาะเมื่อ `MOC_DIRECT_ENABLED=true` และ snapshot เก่ากว่า 3 วัน (ล้มแล้วพัก 60 นาที)
 3. ไม่มีอะไรเลย → `unavailable` บอกผู้ใช้ตรงๆ และเขียนเหตุผลลง log ชั่วโมงละครั้ง (`⚠ food_prices unavailable: ...` ไม่มีค่าลับ)
 
@@ -38,7 +39,7 @@ python scripts/sync_moc_prices.py --push https://king-diadem.onrender.com/api/fo
 - ออก 0 = สำเร็จ · 1 = ดึงไม่ได้/ข้อมูลไม่ผ่าน (ไฟล์เดิมไม่ถูกแตะ ไม่ส่ง) · 2 = ส่งเข้าเซิร์ฟเวอร์ไม่สำเร็จ
 - ได้น้อยกว่าครึ่งตะกร้า = ไม่บันทึกรอบนั้น
 - ใบรับรอง SSL ของเว็บรัฐไม่ครบ: ใส่ `--ca-bundle <ไฟล์ครบสาย>` — สคริปต์ไม่ปิดการตรวจ SSL
-- Render deploy / รีสตาร์ต / gunicorn เปลี่ยน worker: ระบบอ่าน snapshot ล่าสุดจากดิสก์ `/var/data` กลับมาเอง ไม่ต้องรอตัวดึงรอบถัดไป
+- gunicorn เปลี่ยน worker: ระบบอ่าน snapshot ล่าสุดจากไฟล์กลับมาเอง · deploy หรือรีสตาร์ตบน Render แผนฟรี: ไฟล์หาย ต้องรอตัวดึงรอบถัดไป หรือดึงจาก `MOC_SNAPSHOT_URL`
 
 ## เก็บไฟล์ใน branch แยก (ทางเลือก)
 commit `food_prices_snapshot.json` ขึ้น branch `data-snapshots` (ไม่ใช่ branch ที่ Render deploy จะได้ไม่ build ใหม่ทุกวัน)

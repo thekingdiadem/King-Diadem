@@ -1,6 +1,10 @@
 # CHOICE ENGINE
 **KING DIADEM — Human Situation Input & Path Generation**
-Author: Nithikorn Bunsrang | Bound to: `king_diadem_core.py` v2.0
+Author: Nithikorn Bunsrang | Bound to: `core/king_diadem_core.py` v2.1
+
+> **สถานะ (31 ธ.ค. 2026):** เอกสารออกแบบ · เครื่องยนต์ในแผนผังมีครบและทำงานจริง แต่ยังไม่มี API ที่รับ input แบบ JSON
+> ข้างล่างหรือคืน `paths` ตามรูปนี้ตรงๆ ของจริงคือแชท (`POST /run`) ซึ่งให้ทางเลือกไม่เกิน 3 ทางตามมาตรา 11
+> และฟังก์ชัน `king_diadem_decision()` ซึ่งคืน `zone` · `survival_score` · `north_direction` · `alternatives`
 
 ---
 
@@ -39,8 +43,8 @@ Input
   ↓
 king_diadem_core.quick_assess(context, pattern)
   ↓
-(bodhipakkhiya channel — ใน quick_assess เอง: structure = ((100−E)+R+S)/300;
- ไฟล์ ENGINE/bodhipakkhiya_engine.py ยังไม่มีใน repo)
+(bodhipakkhiya channel — quick_assess เรียก ENGINE/bodhipakkhiya_engine.guardian_check()
+ และคิดสุขภาพโครงสร้างเอง: structure = ((100−E)+R+S)/300)
   ↓
 ENGINE/yonisomanasikara_engine.wise_attention() ← คิดอย่างถูกวิธี
   ↓

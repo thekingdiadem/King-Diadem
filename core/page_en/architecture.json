@@ -40,8 +40,8 @@
 ">Everything lives in one program</h3>"
 ],
 [
-"><code>app.py</code> รับทุกคำขอ แล้วเรียกชั้นตรรกะ (<code>core/</code> <code>ENGINE/</code> <code>AI/</code> <code>AI_KERNEL/</code>) เป็นฟังก์ชันในตัว ไม่มี microservice\n          รันบน Render ด้วย gunicorn 1 worker · เก็บข้อมูลใน SQLite บนดิสก์ถาวร — ไล่เหตุผลได้ทุกบรรทัด</p>",
-"><code>app.py</code> takes every request and calls the logic layers (<code>core/</code> <code>ENGINE/</code> <code>AI/</code> <code>AI_KERNEL/</code>) as ordinary functions. There are no microservices.\n          It runs on Render with one gunicorn worker and keeps its data in SQLite on a permanent disk, so the reasoning can be followed line by line.</p>"
+"><code>app.py</code> รับทุกคำขอ แล้วเรียกชั้นตรรกะ (<code>core/</code> <code>ENGINE/</code> <code>AI/</code> <code>AI_KERNEL/</code>) เป็นฟังก์ชันในตัว ไม่มี microservice\n          รันบน Render ด้วย gunicorn 1 worker · เก็บข้อมูลใน SQLite หรือ Turso บนคลาวด์ — ไล่เหตุผลได้ทุกบรรทัด</p>",
+"><code>app.py</code> takes every request and calls the logic layers (<code>core/</code> <code>ENGINE/</code> <code>AI/</code> <code>AI_KERNEL/</code>) as ordinary functions. There are no microservices.\n          It runs on Render with one gunicorn worker and keeps its data in SQLite or in Turso in the cloud, so the reasoning can be followed line by line.</p>"
 ],
 [
 ">ตรรกะประกบ AI ไว้</h3>",

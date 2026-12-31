@@ -7,7 +7,7 @@
 > แผนผังแบบโต้ตอบได้ (ทุกไฟล์ + การเชื่อมต่อจริง) อยู่ที่หน้าเว็บ **`/architecture`** (`static/architecture.html`)
 > ข้อมูลไฟล์และเส้นเชื่อมสร้างจาก repo ด้วย `scripts/build_system_map.py` → `static/system_map.json`
 
-**รูปแบบ:** layered monolith — FastAPI ตัวเดียว (`app.py`, gunicorn 1 worker บน Render, SQLite บนดิสก์ถาวร)
+**รูปแบบ:** layered monolith — FastAPI ตัวเดียว (`app.py`, gunicorn 1 worker บน Render แผนฟรี · ฐานข้อมูลเป็น SQLite ในเครื่อง หรือ Turso บนคลาวด์เมื่อตั้ง `TURSO_URL`)
 ตรรกะของระบบประกบ AI ไว้ทั้งก่อนและหลัง (kernel sandwich) · AI เป็นทางเลือก — ไม่มี AI ก็ตอบจากสมการได้
 
 ```
@@ -34,7 +34,7 @@ Human Input — static/index.html (แอปหน้าเดียว)
                       → ENGINE/engine_router.py (ปฏิจจสมุปบาท → ความเสี่ยง → สภา 6 เสียง → จำลอง → กลยุทธ์ → ทางรอด)
     │
     ▼
-เสียง — core/llm_gemini.py (Gemini) ── ล้ม/ไม่มี key ──► core/kernel_voice.py (คำตอบจากสมการ)
+เสียง — core/llm_gemini.py (Gemini) ── ล้ม/ไม่มี key/เรื่องวิกฤต ──► core/kernel_voice.py (คำตอบจากสมการ)
     │
     ▼
 ประตูหลัง — core/kernel_voice.py (ensure_safety_line: เติมเบอร์ช่วยเหลือถ้า AI ลืม)
@@ -75,11 +75,13 @@ Backend    FastAPI · Python · Gunicorn
 AI         Gemini (ค่าเริ่มต้น gemini-3.5-flash-lite · เปลี่ยนได้ด้วย GEMINI_MODEL · สำรองหลายรุ่น · key rotation)
            + ผู้ให้บริการรายที่ 2 แบบ OpenAI-compatible (core/llm_openai_compat.py) · ไม่มี AI = ตอบจากสมการ
 Database   SQLite (DATABASE/db.py) · Turso ผ่าน HTTPS เมื่อตั้ง TURSO_URL (DATABASE/turso.py)
+           แผนฟรีของ Render ไม่มีดิสก์ถาวร ไฟล์ในเครื่อง (เช่น บันทึก audit) เริ่มใหม่ทุกครั้งที่ deploy หรือรีสตาร์ต
 Auth       Google OAuth · Authlib · Session Cookie
 Payment    Stripe
 Frontend   Vanilla JS · Canvas API · PWA · CSP ไม่มี 'unsafe-inline' (core/http_guard.py)
-SEO        robots.txt · sitemap.xml (core/site_pages.py) · หน้าแรก 54 ภาษา + hreflang (core/seo_langs.py)
+SEO        robots.txt · sitemap.xml (core/site_pages.py) · หน้าแรก 57 ภาษาและภาษาถิ่น + hreflang (core/seo_langs.py)
            · canonical / Open Graph / JSON-LD ทุกหน้าสาธารณะ (tests/test_seo_every_page.py)
+           · /architecture กับ /equations มีฉบับอังกฤษ (core/page_lang.py) · /ideas มีไทย อังกฤษ ญี่ปุ่น จีน
 Deploy     Render.com (free tier)
 ```
 

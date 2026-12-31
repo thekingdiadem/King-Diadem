@@ -10,10 +10,10 @@ Live demo: https://king-diadem.onrender.com
 
 | | |
 |---|---|
-| Application code | ~69,000 lines of Python (FastAPI) in `app.py`, `core/`, `ENGINE/`, `AI_KERNEL/` · ~12,000 lines of JavaScript in `static/` |
-| Automated tests | 730+ test files, 4,300+ test functions (~43,000 lines) — the full suite must pass in CI before every merge |
+| Application code | ~73,000 lines of Python (FastAPI) in `app.py`, `core/`, `ENGINE/`, `AI_KERNEL/` · ~12,600 lines of JavaScript in `static/` (translation files not counted) |
+| Automated tests | 750+ test files, 4,500+ test functions (~47,000 lines) — the full suite must pass in CI before every merge |
 | Safety core | deterministic: it still answers when the external AI is down, and crisis replies are never behind a quota |
-| Streaming | `/run` supports Server-Sent Events; unreviewed AI text is never streamed to the user. While the AI is thinking, a rule-based answer is shown first only when the rules understood the message |
+| Streaming | `/run` supports Server-Sent Events; unreviewed AI text is never streamed to the user. While the AI is thinking, the chat shows only the steps being run; a rule-based answer is kept in reserve and used if the connection drops |
 | Quantum readiness | honest write-up: why QKD cannot apply to a web app, which parts are already quantum-safe, and the one real risk (TLS key exchange) with its PQC fix — [`SECURITY/QUANTUM_READINESS.md`](SECURITY/QUANTUM_READINESS.md), checked by `tests/test_quantum_readiness.py` |
 | Where to start reading | [`docs/PROJECT_MAP.md`](docs/PROJECT_MAP.md) (which topic lives in which file) · [`KERNEL/dhamma-that-runs.md`](KERNEL/dhamma-that-runs.md) (design principles ↔ code) |
 | A prompt you can take with you | [DIADEM REGENT](PROMPTS/README.md): keeps an AI inside the power its owner gave it, with every exam score, including where it fails · [The Keeper of Logic](PROMPTS/keeper-of-logic.md): a short prompt that tests an argument for contradictions and leaves the decision to you |
@@ -34,7 +34,7 @@ Live demo: https://king-diadem.onrender.com
 - หน้าเว็บ 7 ภาษา: ไทย · English · 日本語 · 中文 · 한국어 · Español · Tiếng Việt
 - ดูแลไต เบาหวาน ความดัน ไขมัน จากค่าเลือดของตัวเอง ที่ `/kidney` หรือพิมพ์ค่าในแชทได้เลย
 - เตือนภัยตรงจุดที่อยู่ ที่ `/nearby` (ความร้อน ฝุ่น ฝน ลม แผ่นดินไหว พายุ น้ำท่วม) · ตำแหน่งปัดหยาบและไม่บันทึก
-- ราคาอาหารที่ `/food` พร้อมการ์ดเอลนีโญและดัชนีราคาอาหารโลก (FAO) ที่ระบบดึงเองวันละครั้ง
+- เอลนีโญและดัชนีราคาอาหารโลก (FAO) ที่ `/food` ระบบดึงเองวันละครั้ง · ราคาของกินในไทยยังไม่มี เพราะข้อมูลของกระทรวงพาณิชย์ไม่ตอบเครื่องที่อยู่นอกไทย หน้านี้จึงยังไม่อยู่ในเมนู
 - เรื่องหนักใจตอบ 2 ระดับ: เศร้า/ท้อ → คุยด้วยก่อน พร้อมปุ่ม "คุยกับคนจริง" ข้างจอ (มีเบอร์ 1323 · 1300 · 1669) · มีสัญญาณอันตรายเฉพาะหน้า → ให้เบอร์ทันที (ไทยและอังกฤษ)
 - ที่มาของหลักคิดในโค้ด (พระสูตรอ้างอิง และเหตุที่รันได้จริง): [`KERNEL/dhamma-that-runs.md`](KERNEL/dhamma-that-runs.md)
 - หลักคิดที่อ่านแยกได้: [ระบบที่ดีต้องไม่ทำให้คนสร้างพัง](KERNEL/human-entropy-buffer.md) (หมดไฟ พักไม่ได้ พึ่งคนคนเดียว) · [เข้าใจคนโดยไม่ต้องบอกว่าเขาทำถูก](KERNEL/identity-and-human-complexity.md) · [พรอมพ์ให้ AI ช่วยตรวจเหตุผล](PROMPTS/keeper-of-logic.md)
@@ -92,7 +92,7 @@ This repository is not a blank prototype. It contains a working decision-support
 - chronic-care plans for kidney disease, diabetes, blood pressure and cholesterol (`core/chronic_care.py`)
 - HUMAN PROTOCOL after every AI answer (`core/human_protocol.py`): when the user asked for help deciding, the answer must still offer at least 2 real options and must not decide for them; crisis replies are exempt because safety steps come first
 - location-based alerts at `/nearby` (Open-Meteo weather and air, USGS/JMA earthquakes, GDACS disasters; location is rounded to 0.1° and not saved or logged) — `core/geo_risk.py`, `core/local_weather.py`
-- food prices at `/food` (`core/food_prices.py`) and a daily world watch — El Niño status and the FAO Food Price Index, fetched by `scripts/world_sync.py` and read by `core/world_watch.py` (`/api/world-watch`)
+- a daily world watch — El Niño status and the FAO Food Price Index, fetched by `scripts/world_sync.py` and read by `core/world_watch.py` (`/api/world-watch`), shown at `/food`. Thai retail prices are built (`core/food_prices.py`) but have no data yet: the ministry's API does not answer servers outside Thailand, so the page is kept out of the menu ([`docs/FOOD_PRICES.md`](docs/FOOD_PRICES.md))
 - lab-value reading, drug-interaction checks, cyber-scam detection
 - voice input and read-aloud
 - Google OAuth login and session management
@@ -130,7 +130,7 @@ core/                   # core decision logic, language signals, route logic, ke
 ENGINE/                 # decision engine, risk engine, collapse predictor, survivor logic, bridge logic
 AI/                     # AI intent and advisory behavior (HUMAN PROTOCOL itself lives in core/human_protocol.py)
 AI_KERNEL/              # governance / enforcement / belief checks
-DATABASE/               # SQLite persistence, user accounts, memory, transactions
+DATABASE/               # SQLite file or Turso: user accounts, memory, transactions
 DOMAINS/                # domain-specific reasoning and context engines
 WORLD_MODEL/            # broader world-state simulations and modeling
 SIMULATIONS/            # scenario simulation modules
@@ -169,8 +169,11 @@ The application includes pages and APIs with concrete functions:
 | `/pregnancy` | pregnancy guide and danger signs |
 | `/survival` | survival guide for disasters (Thai and English) |
 | `/nearby` | alerts for where you are now (weather, air, quakes, disasters) |
-| `/food` | food prices, El Niño and world food price card |
+| `/food` | El Niño and world food price card (Thai retail prices have no data yet, so the page is not in the menu) |
 | `/safe` | "not safe right now": quick call and share your location with someone you trust |
+| `/filmed` | secretly filmed or threatened with images: what to do, step by step |
+| `/lost` | lost pet: a plan by hours missing and a poster maker |
+| `/power` | paste a contract, app permissions or an offer: see who gains power and what is hard to take back |
 | `/sky` | live night sky |
 | `/universe` | interactive sky and decision constellation |
 | `/learn` | how the system thinks (equations explained) |
@@ -181,7 +184,7 @@ The application includes pages and APIs with concrete functions:
 | `/ideas` | ideas to read on their own, in Thai, English, Japanese and Chinese: burnout, understanding people, prompts to copy |
 | `/architecture` | architecture and repo map (English: `/architecture?lang=en`) |
 | `/proof` | evidence page: what is tested and how |
-| `/pricing` | plans and prices |
+| `/pricing` | current Premium price from Stripe (JSON, used by the app) |
 | `/privacy` · `/terms` · `/refund` · `/support` | legal and contact pages |
 | `/wallet` | credit, premium, account payment state |
 | `/report/<id>` | shareable generated reports |
@@ -201,6 +204,8 @@ It also includes API routes for:
 - `/api/chronic-care`
 - `/api/report/share`
 - `/api/food-prices`
+- `/api/meetup-check`
+- `/api/power-check`
 - `/api/world-watch`
 
 ---
@@ -236,16 +241,18 @@ The codebase explicitly includes:
 
 This repository is in a mature working state for a research-to-product decision-governance project.
 
-Numbers as of December 2026 (counted from the code):
+Numbers as of 31 December 2026 (counted from the code):
 
 | | |
 |---|---|
-| Pull requests | 590+ merged (25 Dec 2026) |
-| Test files · test functions | 730+ · 4,300+ (the full suite must pass in CI before every merge) |
-| Blind (held-out) set | 4,887 messages · dangerous messages missed entirely **0 / 2,350** · false alarms **2 / 2,423** (`python scripts/blind_score.py`) |
+| Pull requests | 640+ merged |
+| Test files · test functions | 750+ · 4,500+ (the full suite must pass in CI before every merge) |
+| Blind (held-out) set | 4,917 messages · dangerous messages missed entirely **12 / 2,368** · false alarms **2 / 2,429** (`python scripts/blind_score.py`) |
 | Regression corpus | 2,400+ labelled messages that must keep their answer forever (`tests/corpus/`) |
 | Languages | 7 in full (web UI and replies) · general replies in 54 (`tests/test_54_languages.py`) |
 | Dharma governance kernel | 73 of 74 items have running code (table in [`KERNEL/dharma-governance-kernel.md`](KERNEL/dharma-governance-kernel.md) section 17, checked by `tests/test_dharma_checklist.py`) |
+
+All 12 misses are in the newest round (round 61, 30 synthetic messages in several languages, added on 31 December 2026) and are not fixed yet. Before that round the score was 0 / 2,350.
 
 How the blind set is kept honest: new held-out messages are committed **before** any rule is written; once a message is fixed it moves to the regression corpus and fresh unseen messages replace it. In the December 2026 Chinese + Vietnamese rounds the system typically caught only 2–4 of every 8 brand-new messages before the fix — that is the real "unseen" accuracy for veiled phrasing, and it is reported as-is.
 
@@ -265,14 +272,14 @@ The project is not “just a concept repo” anymore. It is a functioning decisi
 
 ### How this compares with December 2026 AI news and guidance
 
-Checked against the code on 25 Dec 2026. The rows say what is really here, including what is missing.
+Checked against the code on 31 Dec 2026. The rows say what is really here, including what is missing.
 
 | Topic in the news | What this system has | What it does not have |
 |---|---|---|
 | Newer models (Gemini Helium, Claude Sonnet 5.6) | The model is a setting, not code: `GEMINI_MODEL`, `GEMINI_FALLBACK_MODELS`, `CODE_MODEL`. Defaults: `gemini-3.5-flash-lite`, then two backups; code mode `claude-sonnet-5-5` | The new models have not been tried on this system's own test messages, so the defaults stay |
 | Do not depend on one vendor | Official vendor endpoints only (`core/llm_provider_policy.py`). If one fails: next Gemini model, then rule-based answers with no AI at all | Automatic switching between two different vendors |
 | Separate memory for each user | Memory is stored per signed-in account, guests have none, and the user can turn it off, clear it or delete the account | Separate memory for each chat session of the same account |
-| Expiry for logs and stored data | Shared reports and attached sentences 90 days · quota counters 7 days · masking evidence 400 days · admin actions 1 year | The decision audit log is kept at least 6 months and is not deleted automatically |
+| Expiry for logs and stored data | Shared reports and attached sentences 90 days · quota counters 7 days · masking evidence 400 days · admin actions 1 year | The decision audit log is never deleted by the app, but it is a file on the server. The current free Render plan has no persistent disk, so it starts again after each deploy or restart; the 6-month retention it is designed for needs a disk or a move into the database |
 | Limited tools and permissions for AI | The chat AI has no tools and cannot act by itself. The tool list is fixed and anything that writes or sends needs a one-time human permit (`core/human_gate.py`). Everything the site itself can send out or delete is on a declared list that a test checks against the code (`core/regent/house.py`). A stricter lock for the day an AI is given tools is built and tested but not yet in use ([`SECURITY/REGENT.md`](SECURITY/REGENT.md)). Google sign-in asks only for `openid email profile` | |
 | Post-quantum cryptography | Inventory and honest write-up in [`SECURITY/QUANTUM_READINESS.md`](SECURITY/QUANTUM_READINESS.md) | The key exchange between Cloudflare and Render is not confirmed |
 
@@ -334,7 +341,7 @@ AI provider safety:
   Each masking is logged with kinds, counts and a hash of the masked text in a tamper-evident hash chain — never the secret values.
   Admins get a report and CSV export at `/admin/security`.
 - Only official vendor endpoints (or a self-hosted model on a private network) are allowed. Routers/resellers are refused unless
-  `KD_ALLOW_UNVERIFIED_LLM=1` is set explicitly. Fallback: configured provider → official Gemini (4 models) → rule-based answers.
+  `KD_ALLOW_UNVERIFIED_LLM=1` is set explicitly. Fallback: configured provider → official Gemini (3 models) → rule-based answers.
 
 Run locally:
 
@@ -387,7 +394,7 @@ Since the June 2026 roadmap, Phase 4 (crisis simulation) is complete, Phase 6 (w
 Phase 7 exceeded its language goal (7 languages instead of 3), and three areas that were not on the original roadmap were built:
 an emergency detector across 7 languages, chronic-care health tools, and voice.
 
-Food prices (`/food`) and location-based alerts (`/nearby`) are now built too.
+Location-based alerts (`/nearby`) are now built too. The food page (`/food`) shows El Niño and the world food price index, but Thai retail prices are still missing because the source does not answer servers outside Thailand.
 
 Remaining: real-user evaluation data (labeling tool ready at `/admin/label`), medical review of health text (paused until a doctor
 or pharmacist is available), Play Store release, and supply-chain feeds. See [ROADMAP.md](ROADMAP.md).

@@ -14,16 +14,16 @@
 
 | ส่วน | ที่อยู่ | หน้าที่ |
 |---|---|---|
-| เซิร์ฟเวอร์ | `app.py` ⚠️ (~4,600 บรรทัด) | FastAPI ทุก route, ลำดับการตอบแชท `/run`, ระบบบัญชี, Stripe |
+| เซิร์ฟเวอร์ | `app.py` ⚠️ (~5,300 บรรทัด) | FastAPI ทุก route, ลำดับการตอบแชท `/run`, ระบบบัญชี, Stripe |
 | สมองแบบไม่ใช้ AI | `core/` | ตัวจับภัย, คำตอบสำรอง, ความรู้, ความปลอดภัย (ส่วนใหญ่เป็นกฎ ผลเหมือนเดิมทุกครั้ง) |
 | เครื่องยนต์เก่า | `ENGINE/`, `AI_KERNEL/` | ประเมินความเสี่ยงชั้นแรก, หนี้, ความสัมพันธ์, DriftZero, สภา AI |
 | หน้าเว็บ | `static/` | หน้าแรก, หน้าโลก/จักรวาล, หน้าแอดมิน, หน้าคู่มือ |
-| เทสต์ | `tests/` (730+ ไฟล์) | รัน `python -m pytest -n auto` |
+| เทสต์ | `tests/` (750+ ไฟล์) | รัน `python -m pytest -n auto` |
 | สคริปต์ | `scripts/` | สร้างข้อมูลแผนที่ดาว/โลก, วัดผล, stress test |
 | เอกสารแนวคิด | `*.md` ที่ root, `KERNEL/`, `INTERFACE/`, `docs/` | ปรัชญา, whitepaper, roadmap |
 | ธรรมะที่รันได้ | `KERNEL/dhamma-that-runs.md` | หลักธรรมสมัยพุทธกาล (พระสูตรอ้างอิง) ↔ โค้ดที่ใช้จริง และเหตุที่รันได้ |
 | หลักคิดที่อ่านแยกได้ | `KERNEL/human-entropy-buffer.md` · `KERNEL/identity-and-human-complexity.md` · `PROMPTS/keeper-of-logic.md` | Layer 4 กันชนความเหนื่อยของคนสร้าง · เข้าใจคนโดยไม่ต้องบอกว่าเขาทำถูก · พรอมพ์ตรวจเหตุผล (LYLA ไม่ได้ใช้) · หน้าเว็บ `/ideas` = `core/ideas_page.py` อ่านจากไฟล์เหล่านี้ตรงๆ + `static/ideas.js` + `core/ideas_langs.py` (ญี่ปุ่น จีนตัวย่อ จีนตัวเต็ม) · `tests/test_idea_documents.py` · `tests/test_ideas_page.py` |
-| Deploy | `render.yaml`, `gunicorn.conf.py`, `requirements.txt` | Render.com, ดิสก์ `/var/data` |
+| Deploy | `render.yaml`, `gunicorn.conf.py`, `requirements.txt` | Render.com แผนฟรี ไม่มีดิสก์ถาวร · ข้อมูลที่ต้องอยู่ต่อใช้ Turso (`DATABASE/turso.py`) · ค่าดิสก์ `/var/data` ใน `render.yaml` ใช้ได้เมื่อเป็นแผนเสียเงิน |
 
 ---
 
@@ -35,11 +35,11 @@
 |---|---|---|
 | เพิ่ม/แก้กฎจับเหตุฉุกเฉินแบบประกอบชิ้น (ไต, หัวใจ, ภัยพิบัติ ฯลฯ) | `core/frames.py` + `core/frames_lexicon.tsv` ⚠️ | กฎอยู่ใน `.py` คำศัพท์ 7 ภาษาอยู่ใน `.tsv` แบ่งเป็น "รอบ" (รอบ 8–25 เน้นไต) |
 | ข้อความยาวตอบช้า / อยากเขียนกฎ "มี A และ B แต่ไม่มี C" ใน regex เดียวโดยไม่ช้า | `core/rx_logic.py` | แยก regex เป็นเงื่อนไขย่อย ผลเท่าเดิม ใช้เฉพาะจุดที่ถามว่าเจอไหม (ไม่ใช้ `.group`/`.span`) — ตรวจใน `tests/test_long_text_speed.py` |
-| ประเมินความเสี่ยงของข้อความ (ตัวหลักที่ `/run` เรียก) | `core/kernel_voice.py` → `def assess` | ⚠️ 4,600 บรรทัด ใช้ `grep -n "^def assess"` (ราวบรรทัด 2693) |
+| ประเมินความเสี่ยงของข้อความ (ตัวหลักที่ `/run` เรียก) | `core/kernel_voice.py` → `def assess` | ⚠️ 5,200 บรรทัด ใช้ `grep -n "^def assess"` (ราวบรรทัด 2915) |
 | ชั้นตรวจที่สอง (จับที่หลุด + ลดที่ตกใจเกิน) | `core/second_layer.py`, `core/second_layer_en.py` | |
 | แยกระดับเรื่องทำร้ายตัวเอง: ระบาย (distress) · อันตรายตอนนี้ (imminent) | `core/crisis_level.py` → เรียกใน `assess` ของ `core/kernel_voice.py` | `tests/test_crisis_level.py` |
 | คำตอบระดับ 1 (คุยแบบคนข้างๆ ไม่มีเบอร์) · ระดับ 2 · เมนู "คุยกับคนจริง" | `core/crisis_reply.py` → `compose` · หน้าเว็บ `#realtalk` ใน `static/index.html` + `loudCrisis` ใน `static/app.js` | `tests/test_crisis_level.py` |
-| /run แบบสตรีม SSE (ขอ `Accept: text/event-stream`) · ไม่ขอ = JSON เดิม · รอ AI นาน → ส่งคำตอบจากสมการ (draft) ให้อ่านก่อน (`core/progress.py` · บรรทัดผลตรวจใต้ฟองรอ `risk_note`) | `core/sse_run.py` ← `run_kernel` ใน `app.py` · หน้าเว็บ `streamRun` ใน `static/app.js` | `tests/test_sse_run.py` |
+| /run แบบสตรีม SSE (ขอ `Accept: text/event-stream`) · ไม่ขอ = JSON เดิม · ระหว่างรอ AI ส่งคำตอบจากสมการ (draft) มาเก็บไว้ใช้ตอนสายหลุด หน้าแชทไม่โชว์ร่าง (`tests/test_chat_shows_only_the_final_answer.py`) (`core/progress.py` · บรรทัดผลตรวจใต้ฟองรอ `risk_note`) | `core/sse_run.py` ← `run_kernel` ใน `app.py` · หน้าเว็บ `streamRun` ใน `static/app.js` | `tests/test_sse_run.py` |
 | วลีไทยที่ต้องดูบริบท | `core/thai_signals.py` ⚠️ | ใช้ร่วมกันทุก engine |
 | คำพิมพ์ผิดตอนตกใจ (กดปุ่มข้างกัน/สลับตัวอักษร) | `core/thai_typo.py` | สร้างจากผังแป้นเกษมณี เพิ่มวลีใน `DANGER_PHRASES` · คำผิดที่เขียนมือยังอยู่ใน `_PANIC_TYPO` ของ `core/thai_signals.py` |
 | คนเลี่ยงคำ: k1ll · เว้นวรรคทุกตัว · ตัวอักษรรัสเซียหน้าตาเหมือน · ตัวเต็มความกว้าง · 💊 🔪 | `core/evasion.py` | เรียกจาก `canon_text` ใน `core/thai_signals.py` · ห้าม NFKC ทั้งข้อความ (ทำให้ ำ ของไทยแตก) |
@@ -87,7 +87,7 @@
 | แผ่นดินไหว / ภัยพิบัติจริง | `core/quakes.py` (USGS), `core/hazards.py` (GDACS) | |
 | เตือนภัยตามตำแหน่ง (หน้า /nearby) | `core/geo_risk.py` (เกณฑ์ ระดับ ทางเลือก เทียบสองจุด) ← `core/local_weather.py` (Open-Meteo: อากาศ ฝุ่น ค้นชื่อเมือง) · หน้าเว็บ `static/nearby.html` `.js` `.css` (13 ภาษาในไฟล์ .js · อาหรับขวาไปซ้าย) | `tests/test_nearby.py` · ข้อมูลจริงตัวอย่าง `tests/fixtures/open_meteo_*.json` |
 | AI ทักผู้ใช้เองเมื่อแผ่นดินไหว/ภัยใหญ่ใกล้ตัว + พยากรณ์ฝุ่นแดง/ร้อนอันตราย/ฝนหนักมาก (Web Push ฟรี ไม่ต้องสมัครบริการ) | `core/push_alerts.py` (เข้ารหัส RFC 8291 · VAPID · เก็บแค่ช่อง 0.1° · กันส่งซ้ำ · ฝุ่น/ร้อน/ฝน (ฝนสะสม 24 ชม. เกิน 90 มม. หรือชั่วโมงเดียว 30 มม.): `refresh_weather` ช่องละไม่เกินทุก 3 ชม. กลางวันเท่านั้น วันละครั้ง ← `core/local_weather.py`) ← `POST /api/push/subscribe` `/api/push/unsubscribe` `/api/push/tick` ใน `app.py` · ตัวปลุกทุก 5 นาที `.github/workflows/alerts-tick.yml` · ปุ่มเปิด/ปิดในหน้า `static/nearby.js` · แสดงผลใน `static/service-worker.js` · ข้อความแจ้งเตือน 13 ภาษา | `tests/test_push_alerts.py` |
-| ราคาอาหาร (หน้า /food + การ์ดในแชท) | `core/food_prices.py` (ชั้นข้อมูล: snapshot จากตัวดึงฝั่งไทย เก็บลงดิสก์ถาวรด้วย → ยิงตรงเมื่อเปิด MOC_DIRECT_ENABLED · อายุข้อมูล live/stale/old) · ตัวดึงฝั่งไทย `scripts/sync_moc_prices.py` → `POST /api/food/sync` · วิธีตั้งค่า `docs/FOOD_PRICES.md` · หน้าเว็บ `static/food.html` `.js` `.css` (13 ภาษาในไฟล์ .js · อาหรับขวาไปซ้าย) | `tests/test_food_prices.py` · ตัวอย่างตามเอกสาร `tests/fixtures/moc_*_sample.json` |
+| ราคาอาหาร (หน้า /food + การ์ดในแชท) · ยังไม่มีราคาจริง หน้านี้จึงซ่อนจากเมนู | `core/food_prices.py` (ชั้นข้อมูล: snapshot จากตัวดึงฝั่งไทย เก็บลงไฟล์ในเครื่องด้วย → ยิงตรงเมื่อเปิด MOC_DIRECT_ENABLED · อายุข้อมูล live/stale/old) · ตัวดึงฝั่งไทย `scripts/sync_moc_prices.py` → `POST /api/food/sync` · วิธีตั้งค่า `docs/FOOD_PRICES.md` · หน้าเว็บ `static/food.html` `.js` `.css` (13 ภาษาในไฟล์ .js · อาหรับขวาไปซ้าย) | `tests/test_food_prices.py` · ตัวอย่างตามเอกสาร `tests/fixtures/moc_*_sample.json` |
 | วงจรเรียนรู้ของระบบ: ทายแล้วตรวจตัวเอง · จดเรื่องที่ตอบไม่ได้ (ชื่อหัวข้อ + จำนวน ไม่เก็บข้อความ) · เสนอแหล่งข้อมูลให้ผู้สร้างอนุมัติ · สรุปรายสัปดาห์ | สมุดคำทาย `update_ledger` ใน `scripts/world_sync.py` → คะแนน `_forecasts` ใน `core/world_watch.py` (บอก LYLA) · `core/learning_loop.py` (`record_gap` ← `app.py` `_learn_gap` · `gap_of_question` → `gap_note` · `SOURCES` · `weekly`) → `GET /api/admin/learning` (เฉพาะผู้ดูแล) · กติกา "ทุกปัญหามีทางเลือก" ใน `LYLA_SYSTEM` · บรรทัดใน `static/privacy.html` | `tests/test_learning_loop.py` |
 | ข้อมูลโลกรายวัน (เอลนีโญ · ราคาอาหารโลก FAO · ข่าวโรคระบาด WHO) อัปเดตเองไม่ต้องมีคนป้อน | ตัวดึง `scripts/world_sync.py` ← `.github/workflows/world-sync.yml` (วันละครั้ง commit ลง branch data-snapshots) → ตัวอ่าน `core/world_watch.py` (WORLD_SNAPSHOT_URL แคช 30 นาที · เก่าเกิน 3 วัน = old) → `GET /api/world-watch` → การ์ดเอลนีโญในหน้า `static/food.js` · แชทถามเรื่องเอลนีโญ ภัยแล้ง ราคาอาหารโลก (`wants_world` → บริบทแบ่งส่วนให้ LYLA + การ์ด `worldCard` ใน `static/app.js`) · เอลนีโญตอนนี้: วัดด้วย RONI ดัชนีทางการของ NOAA (ไม่มีใช้ ONI) + แนวโน้ม 12 ฤดู + อันดับเทียบทุกครั้งตั้งแต่ 1950 + คาดการณ์ NOAA เป็นรหัส (`parse_roni` · `parse_enso_outlook`) · ผลกับไทยและสิ่งที่ทำได้เลือกตามช่วงของปีไทยจากวันที่ (`th_season`) · มหาสมุทรอินเดีย IOD รายเดือนจาก CPC (`parse_iod` → `_iod_part`; การ์ดขึ้นเฉพาะ มิ.ย.–พ.ย.) · น้ำในเขื่อนของกรมชลประทานยังดึงไม่ได้ (ไม่ตอบเครื่องนอกไทย) · แชทถามเรื่องโรคระบาด 13 ภาษา (`wants_outbreak` → `outbreak_note` หัวข้อข่าว WHO ล่าสุด ผ่าน injection_guard ไม่แจ้งเตือน เพราะเป็นข่าวระดับประเทศ) | `tests/test_world_watch.py` · `tests/test_enso_now.py` |
 
@@ -188,7 +188,7 @@ POST /run → run_kernel
        7. quick_assess           core/king_diadem_core.py
        8. คิดจากตัวเลข            core/engine_bridge.py
        9. VEGA gates             core/vega_kernels.py
-      10. เรียก AI               core/llm_gemini.py (ถ้า AI ล่ม → kernel_voice.compose)
+      10. เรียก AI               core/llm_gemini.py (AI ล่ม หรือเรื่องวิกฤต/เสี่ยง ≥ 85 → kernel_voice.compose ไม่รอ AI)
       11. หลัง AI ตอบ:
             ensure_safety_line   เติมเบอร์ช่วยเหลือ
             middle_path.balance  เติมด้านที่ขาด
@@ -204,9 +204,9 @@ POST /run → run_kernel
 
 | หน้า | ไฟล์ | หมายเหตุ |
 |---|---|---|
-| หน้าแรก / แชท | `static/index.html` (โครง) + `static/app.css` (หน้าตา, ชุดสี TIMELESS ท้ายไฟล์) + `static/app.js` ⚠️ (สคริปต์ ~3,800 บรรทัด) | เทสต์อ่านผ่าน `tests/_front.py` |
+| หน้าแรก / แชท | `static/index.html` (โครง) + `static/app.css` (หน้าตา, ชุดสี TIMELESS ท้ายไฟล์) + `static/app.js` ⚠️ (สคริปต์ ~4,400 บรรทัด) | เทสต์อ่านผ่าน `tests/_front.py` |
 | แถบบนกับเมนูกลาง (ทุกหน้า รวมหน้าเข้าสู่ระบบ สมัคร แอดมิน · ยกเว้นหน้าแรกที่มีแถบของแอป หน้าออฟไลน์ และคู่มือ /survival · /pregnancy ที่ตั้งใจไม่มีสคริปต์) · รายชื่อหน้าทั้งหมดอยู่ที่ `GROUPS` ที่เดียว · เปิดเมนูเห็นปุ่มฉุกเฉิน + 5 หน้าใน `FIRST` ก่อน ที่เหลืออยู่ในหมวดที่แตะกาง · สัญลักษณ์ลายเส้นคมกับรอยดาบพื้นหลังวาดจาก `scripts/build_menu_icons.py` (แก้ที่นั่นแล้วรัน) · หน้าเต็มจอใช้ปุ่มลอย `data-mode="float"` · หน้าไม่มีลิงก์กลับบ้านหรือแถวโลโก้ของตัวเองซ้ำใต้แถบ | `static/kd_nav.js` | `tests/test_calm_menu.py` · `tests/test_shared_nav.py` เพิ่มหน้าใหม่ต้องเพิ่มในเมนูด้วย · `tests/test_one_bar.py` |
-| การ์ดเครื่องมือและคู่มือในแท็บเครื่องมือ (ภัยใกล้ตัว ราคาอาหาร เอาชีวิตรอด ดูแลไต คนท้อง เรียนรู้ระบบ) · รายชื่อต้องตรงกับกลุ่มเครื่องมือใน `GROUPS` | `static/index.html` `#card-guides` · `static/app.css` `.tool-grid` | `tests/test_tools_tab_guides.py` |
+| การ์ดเครื่องมือและคู่มือในแท็บเครื่องมือ (ภัยใกล้ตัว เอาชีวิตรอด ดูแลไต คนท้อง เรียนรู้ระบบ ฯลฯ · ราคาอาหารซ่อนไว้ก่อน) · รายชื่อต้องตรงกับกลุ่มเครื่องมือใน `GROUPS` | `static/index.html` `#card-guides` · `static/app.css` `.tool-grid` | `tests/test_tools_tab_guides.py` |
 | มุมมองดาวในแท็บจักรวาล (หลุมดำทางเลือก · ท้องฟ้าคืนนี้ · ระบบสุริยะ) เปิดในกรอบในแอป ลายดาวหมุนวาดด้วยโค้ด · `?tab=universe&view=sky` เปิดตรง · เซิร์ฟเวอร์ยอมให้ฝังเฉพาะ 3 หน้านี้ในเว็บเราเอง (`_EMBEDDABLE`) · หน้าในกรอบไม่วาดแถบเมนูซ้ำ (`kdn-embed`) · ปุ่มไปหน้าเต็ม (The Universe · วงจรระบบ) อยู่แถวเดียวกับดวงกลม และชื่อแท็บอยู่ที่แถบบนที่เดียว | `static/index.html` `#u-dock` `#u-view` · `static/app.js` `UView` · `core/http_guard.py` `_EMBEDDABLE` · `static/kd_nav.js` | `tests/test_universe_views.py` · `tests/test_main_tabs.py` |
 | ไม่ซ้ำสองที่บนจอเดียว: ท้ายแถบข้างไม่ทำลิงก์ภัยใกล้ตัว/ราคาอาหารซ้ำ (อยู่ในแท็บเครื่องมือกับเมนูหน้าทั้งหมดแล้ว) · แท็บระบบโชว์ commit ที่ป้ายจุดสีที่เดียว · หน้าปัด 5 วงบนมือถือเรียง 3 + 2 เต็มแถว | `static/index.html` `#sidebar .legal-links` `.sys-hero` · `static/app.js` `sysStats` · `static/app.css` `.stats.gauges` | `tests/test_no_duplicates.py` |
 | ส่วนล่างของแชทโล่งขึ้น: ใต้ตัวอย่างคำถามเหลือปุ่มสุ่มเรื่องอื่นปุ่มเดียว · ชุดสี (กลางคืน 90s Y2K ยุคนี้) อยู่ที่ปุ่มโหมดสีมุมขวาบนที่เดียว เรียงติดกันบนสุดของเมนู | `static/index.html` `#starters .st-foot` `#theme-menu` · `static/app.css` `.st-foot` | `tests/test_calm_composer.py` |
@@ -219,6 +219,7 @@ POST /run → run_kernel
 | สนามสอบเปิด: ผลสอบจริงของด่านตรวจอันตราย + 7 เคสจริง + สิ่งที่ยังพิสูจน์ไม่ได้ (ตัวเลขโหลดจาก `static/blind_score.json`) | `static/proof.html` · route `/proof` ใน `core/simple_pages.py` | `tests/test_proof_page.py` |
 | คู่มือ / สถาปัตยกรรม / จดหมาย | `static/guide.html`, `static/architecture.html`, `static/circuit.html`, `static/letter.html` | |
 | หน้าระบบฉบับอังกฤษ | `core/page_lang.py` · `core/page_en/architecture.json` · `core/page_en/equations.json` · `static/page_lang.js` | `/architecture?lang=en` · `/equations?lang=en` สร้างจากหน้าไทยโดยแทนข้อความตามคู่คำแปล · แก้ข้อความไทยแล้วต้องแก้คู่คำแปล (`tests/test_page_lang.py`) · page_lang.js พาคนที่เลือกภาษาไว้ไปฉบับของเขา ใช้กับ `/ideas` ด้วย |
+| ระบบออกแบบกลาง KD KIT (token ระยะ ตัวอักษร มุม การเคลื่อนไหว · ปุ่ม การ์ด ชิป "อ่านว่า" แผ่นล่าง) | ท้าย `static/app.css` (บล็อก KD KIT) · ห้องตัวอย่าง `static/kit.html` | `tests/test_kd_kit.py` ห้ามสีดิบในชิ้นใหม่ |
 | เข้าสู่ระบบ / สมัคร | `static/login.html`, `static/register.html` | |
 | รายงาน | `static/report.html` + route `/report/*` · ลบได้จากเครื่องที่แชร์ (กุญแจลบ) หรือบัญชีเจ้าของ: `report_engine.py` → `delete_report` | `tests/test_report_share.py` |
 | แบรนด์ (โลโก้ ตรา ภาพปก) | `static/brand/` | รายละเอียดใน `static/brand/README.md` · ที่มาฟ้าจริงโอไรออนใน `static/brand/ORION_SKY.md` |
@@ -280,12 +281,11 @@ POST /run → run_kernel
 | `docs/BANG_YAI_UTURN.md` | เรื่องยูเทิร์นบางใหญ่ตอนอายุ 17 + หลักคลายทางตัน 6 ขั้น · การถนอมแรงคือปัญญา |
 | `docs/stick-figure/README.md` · `docs/stick-figure/th.md` | วิธีการ์ตูนก้างปลา: บทความร่างแบบ Medium (อังกฤษ · ไทย) · พรอมพ์ AI `docs/stick-figure/PROMPT.md` · แนวทางต่อ `docs/stick-figure/NEXT.md` |
 | `ROADMAP.md` | แผนงาน |
-| `docs/LESSONS.md` | บทเรียนจากความผิดพลาด |
+| `docs/LESSONS.md` | บทเรียนจากความผิดพลาด (สร้างจาก `scripts/lessons_report.py` อย่าแก้ด้วยมือ) |
 | `การสงสัยของพี่คิง/` | คำถามที่พี่คิงสงสัย ตอบด้วยงานวิจัยต้นฉบับพร้อมแหล่งอ้างอิง (เริ่มที่ README ในโฟลเดอร์) |
-| `docs/SESSION_HANDOFF.md` | ส่งต่องานระหว่างเซสชัน |
+| `docs/SESSION_HANDOFF.md` · `docs/SESSION_SUMMARY_2026-11.md` | บันทึกส่งต่องานของเดือน พ.ย. 2026 ไม่ใช่สถานะปัจจุบัน |
 | `docs/REAL_USER_HOLDOUT.md` | วิธีล็อก holdout ข้อความจริงก่อนแก้กฎ แยก LLM/kernel ให้คะแนนแบบไม่เผยข้อความ และข้อจำกัดของความยินยอม/provenance |
 | `docs/UXUI_BLUEPRINT.md` | โครง UX/UI 7 ชั้น + ลำดับเฟส · ไอเดียหน้าตาใหม่ต้องเข้าช่องในไฟล์นี้ก่อนทำ |
-| ระบบออกแบบกลาง KD KIT (token ระยะ ตัวอักษร มุม การเคลื่อนไหว · ปุ่ม การ์ด ชิป "อ่านว่า" แผ่นล่าง) | ท้าย `static/app.css` (บล็อก KD KIT) · ห้องตัวอย่าง `static/kit.html` | `tests/test_kd_kit.py` ห้ามสีดิบในชิ้นใหม่ |
 
 ---
 

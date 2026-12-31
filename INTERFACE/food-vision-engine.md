@@ -1,6 +1,10 @@
 # FOOD VISION ENGINE
 **KING DIADEM — AI Food Balance System**
-Author: Nithikorn Bunsrang | Bound to: `app.py` `/analyze-image` + `king_diadem_core.py`
+Author: Nithikorn Bunsrang | Bound to: `app.py` `/analyze-image`
+
+> **สถานะ (31 ธ.ค. 2026):** เอกสารออกแบบ ยังไม่ได้สร้างตามนี้ ตอนนี้ `/analyze-image` รับรูป JPEG · PNG · WebP ไม่เกิน 10 MB
+> แล้วคืนข้อความวิเคราะห์ความเสี่ยงและทางเลือกจาก AI (`analysis` · `filename` · `quota`) ยังไม่ประเมินแคลอรี่
+> ไม่คืน `balance_options` และไม่ได้เรียก `quick_assess` หรือ `evaluate_task` ต่อจากภาพ
 
 ---
 

@@ -78,7 +78,7 @@ Three primary variables active in `/run`:
 When Decision_Window → 0:  
 → route forced to "survival" or "collapse"  
 → LLM prompt prepends survivor_ctx  
-→ response signed LYLA ◈ or HALT ⬡
+→ response signed LYLA ◈ or VEGA (ระบบหยุดได้ด้วย SYSTEM_PAUSE)
 
 ---
 
@@ -128,6 +128,7 @@ Human systems must never reach `Choice = 0`.
 
 Priority stack in `/run`:
 ```
+0. เรื่องวิกฤต หรือคะแนนเสี่ยง ≥ 85  ← ตอบจากสมการทันที ไม่รอ LLM
 1. survivor_ctx     ← survival floor check (highest priority)
 2. paticca_ctx      ← dependent origination analysis
 3. risk_ctx         ← risk level assessment
@@ -323,7 +324,7 @@ LLM generation      → response with ≥1 real option
 | สังวรปธาน | ยับยั้งบาปที่ยังไม่เกิด | ป้องกัน drift ก่อน collapse — DHD monitoring |
 | ปหานปธาน | ละบาปที่เกิดแล้ว | Stop-the-Line: halt harmful route ทันที |
 | ภาวนาปธาน | สร้างกุศลที่ยังไม่มี | เพิ่ม viable options ในทุก response |
-| อนุรักขนาปธาน | รักษากุศลที่มีแล้ว | Preserve choice — log_decision + report_url |
+| อนุรักขนาปธาน | รักษากุศลที่มีแล้ว | Preserve choice — log_decision + ลิงก์รายงานเมื่อผู้ใช้กดแชร์ |
 
 ### อิทธิบาท 4 → Development Engine
 
@@ -350,7 +351,7 @@ LLM generation      → response with ≥1 real option
 สติ         → ระบบรู้ว่า user input คืออะไร (intent engine)
 ธัมมวิจยะ  → แยกกุศล/อกุศล route: survival vs general vs collapse
 วิริยะ      → ทุก engine พยายาม resolve ก่อน fallback
-ปีติ        → report_url returned — human มี artifact ไว้
+ปีติ        → share_token returned — กดแชร์แล้วได้ลิงก์รายงานเก็บไว้
 ปัสสัทธิ   → _friendly_error() — ไม่โชว์ chaos ให้ user
 สมาธิ       → ข้อความและสถานะเดิม ได้ผลตรวจเดิมทุกครั้ง (ดีเทอร์มินิสติก)
 อุเบกขา    → Ego OFF — ระบบไม่เลือกข้าง ไม่ตัดสิน
