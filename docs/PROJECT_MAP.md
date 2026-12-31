@@ -130,6 +130,7 @@
 | ผู้ให้บริการรายที่ 2 (OpenAI-compatible) | `core/llm_openai_compat.py` |
 | อนุญาตเฉพาะปลายทางทางการ · รายชื่อรุ่น Gemini ที่ใช้ (`GEMINI_MODELS` แก้ที่เดียว) | `core/llm_provider_policy.py` · เทสต์ `tests/test_gemini_models.py` |
 | บันทึกทุกครั้งที่ซ่อนข้อมูลลับ | `core/secret_audit.py` |
+| เพดานเวลาของการเรียก Gemini แต่ละครั้ง (แชท · วิเคราะห์ภาพ · สร้างภาพ) | `core/llm_deadline.py` · เทสต์ `tests/test_llm_deadline.py` |
 | สร้างภาพ | `core/image_gen.py` |
 | เปิดรูปที่ผู้ใช้ส่งมา (เฉพาะ JPEG/PNG/WebP) และปิดส่วนที่มีช่องโหว่ของ Pillow | `core/image_guard.py` · เทสต์ `tests/test_image_guard.py` |
 | โหมดเขียนโค้ด (Vibe Code · Claude) — ปิดอยู่จนกว่าจะใส่ `ANTHROPIC_API_KEY` | `core/llm_anthropic.py` · endpoint `/api/code/generate` ใน `app.py` · กล่องโค้ด `codeFmt` ใน `static/app.js` · เทสต์ `tests/test_vibe_code.py` |

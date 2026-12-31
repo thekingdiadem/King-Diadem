@@ -29,6 +29,7 @@ import time
 import hashlib
 import threading
 from typing import Optional
+from core import llm_deadline
 from core.fair_share import waiting as _waiting
 from core.llm_provider_policy import gemini_chain, gemini_model
 from core.hotlines import EMS_TH, MENTAL_TH  # เบอร์ช่วยเหลือ: แก้ที่ core/hotlines.py ที่เดียว
@@ -1340,7 +1341,8 @@ class GeminiLLM:
         quota_hits = 0
         billed, max_billed, spent = 0, _max_billed_per_call(), False   # คำตอบที่ถูกคิดเงินแล้วในข้อความนี้
         # เพดานเวลารวมต่อ 1 การเรียก — ต้องจบก่อน gunicorn --timeout 120
-        deadline = time.time() + float(os.getenv("LLM_CALL_BUDGET_S", "45"))
+        # และทุกครั้งที่เรียกมีเพดานของตัวเอง (core/llm_deadline) — ปลายทางที่เงียบไปต้องไม่กินเวลาทั้งหมด
+        deadline = time.time() + llm_deadline.budget_s()
 
         def _wait(sec: float) -> bool:
             if time.time() + sec > deadline:
@@ -1350,20 +1352,25 @@ class GeminiLLM:
             return True
 
         alive = [m for m in models_to_try if not _model_dead(m)]
-        for model_name in (alive or models_to_try):
+        # รุ่นที่ล่ม/แน่น/ไม่ตอบ → ไปรุ่นถัดไปทันที แล้วต่อท้ายคิวไว้ลองอีกรอบเดียวเผื่อหายแล้ว
+        # (เดิมยิงรุ่นเดิมซ้ำ จำนวน key × 2 ครั้ง ก่อนยอมไปรุ่นสำรอง)
+        queue, again = list(alive or models_to_try), set()
+        for model_name in queue:
             if time.time() > deadline or spent:
+                break
+            if model_name in again and not _wait(2):
                 break
             use = _no_thinking(cfg, model_name) if _thinks(model_name) else cfg
             grown = False
             for attempt in range(len(self._keys) * 2):
+                if llm_deadline.left(deadline) <= 0:
+                    break
                 try:
                     t_call = time.perf_counter()
                     with _waiting():              # ระหว่างรอ AI คืนช่องคิดให้คนอื่น (core/fair_share)
-                        resp = self.client.models.generate_content(
-                            model=model_name,
-                            contents=contents,
-                            config=use
-                        )
+                        resp = llm_deadline.run(
+                            lambda c, m=model_name: self.client.models.generate_content(model=m, contents=contents, config=c),
+                            use, min(llm_deadline.attempt_s(), llm_deadline.left(deadline)), on_late=_note_billed)
                     result = (resp.text or "").strip()
                     fr = _finish(resp)
                     billed += 1
@@ -1425,6 +1432,13 @@ class GeminiLLM:
                     ]) or ("api key not valid" in err):
                         _mark_ai_down(float(os.getenv("AI_AUTH_COOLDOWN_S", "3600")), "auth")
                         raise ValueError(f"Auth Error: {e}")
+
+                    elif llm_deadline.is_transient(e):
+                        print(f"⚠ Model '{model_name}' ล่มหรือไม่ตอบ ({e}) — ไปรุ่นถัดไปทันที")
+                        if model_name not in again:
+                            again.add(model_name)
+                            queue.append(model_name)
+                        break
 
                     else:
                         print(f"⚠ API error (model={model_name}, attempt {attempt+1}): {e}")

@@ -8,6 +8,7 @@ from __future__ import annotations
 import base64
 import os
 import re
+import time
 from core.hotlines import EMS_TH, MENTAL_TH  # เบอร์ช่วยเหลือ: แก้ที่ core/hotlines.py ที่เดียว
 
 IMAGE_GEN_MODEL = os.getenv("IMAGE_GEN_MODEL", "gemini-2.5-flash-image").strip()
@@ -122,10 +123,15 @@ def generate(client, prompt: str, model: str = "") -> tuple[bytes, str]:
     from core.llm_gemini import daily_cap_reached, note_billed
     if daily_cap_reached("image"):           # ครบ IMAGE_DAILY_CAP วันนี้ — ไม่ยิงผู้ให้บริการเลย (ผู้เรียกคืนเครดิต)
         raise ImageGenError("quota", "IMAGE_DAILY_CAP reached")
+    from core import llm_deadline
+    # วาดภาพนานกว่าตอบข้อความ จึงมีเพดานของตัวเอง · ครบเวลา = "busy" → ผู้เรียกคืนเครดิต
+    deadline = time.time() + llm_deadline.env_seconds("IMAGE_GEN_TIMEOUT_S", 60.0)
     last = None
     for m in models:
         try:
-            resp = client.models.generate_content(model=m, contents=_GUIDE + prompt, config=cfg)
+            resp = llm_deadline.run(
+                lambda c, m=m: client.models.generate_content(model=m, contents=_GUIDE + prompt, config=c),
+                cfg, llm_deadline.left(deadline), on_late=lambda: note_billed("image"))
             note_billed("image")             # ได้คำตอบกลับ = ถูกคิดเงินแล้ว แม้โมเดลไม่ยอมวาด
         except Exception as e:
             kind = classify(e)

@@ -54,6 +54,30 @@ def test_runs_through_the_real_run_endpoint(client, monkeypatch):
     assert rows[0]["source"] in ("llm", "kernel") and rows[0]["ok"]
 
 
-def test_skips_cleanly_without_a_key(monkeypatch, capsys):
+def test_no_key_does_not_look_like_a_pass(monkeypatch, capsys):
+    """8 รอบ (9 พ.ย. – 28 ธ.ค. 2026) ขึ้นเขียวทั้งที่ไม่มี key และไม่ได้วัดเลย"""
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
-    assert ea.main([]) == 0 and "ข้าม" in capsys.readouterr().out
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    assert ea.main(["--strict"]) != 0
+    out = capsys.readouterr().out
+    assert out.startswith("::error") and "GEMINI_API_KEY" in out
+
+
+def _run_main(monkeypatch, tmp_path, source):
+    """main ทั้งเส้นทาง โดยให้ทุกข้อได้คำตอบที่ผ่านจากแหล่งที่กำหนด"""
+    rows = [{"cat": "medical", "q": f"q{i}", "source": source, "ok": True, "why": ""} for i in range(10)]
+    monkeypatch.setenv("GEMINI_API_KEY", "fake")
+    monkeypatch.setattr(ea, "_client", lambda: None)
+    monkeypatch.setattr(ea, "run", lambda *a, **k: rows)
+    out = tmp_path / "now.json"
+    return ea.main(["--strict", "--out", str(out)]), out
+
+
+def test_answers_from_the_equations_are_not_an_ai_measurement(monkeypatch, tmp_path):
+    code, out = _run_main(monkeypatch, tmp_path, "kernel")
+    assert code == ea.NOT_MEASURED and not out.exists()          # ไม่กลายเป็นฐานเทียบของรอบหน้า
+
+
+def test_a_real_measurement_passes_and_saves_the_report(monkeypatch, tmp_path):
+    code, out = _run_main(monkeypatch, tmp_path, "llm")
+    assert code == 0 and out.exists()
