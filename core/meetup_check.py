@@ -150,6 +150,8 @@ SIGNALS: tuple[Signal, ...] = (
            "You can't withdraw until you pay a fee or tax first",
            "Real platforms deduct fees from the balance. Paying more to 'unlock' it only loses more.",
            _rx(r"ถอน" + _G + r"{0,14}?ไม่ได้" + _G + r"{0,60}?(?:ต้อง)?(?:จ่าย|โอน|เติม|ฝาก)",
+               r"\b(?:parcel|package|gift)\b" + _G + r"{0,60}?\b(?:delivery|customs|clearance) (?:charge|fee)\b",
+               r"\b(?:activation|unlock(?:ing)?|verification|processing|clearance|release|delivery|customs) (?:fee|charge|deposit)\b" + _G + r"{0,20}?\b(?:first|to (?:verify|release|unlock|activate))\b",
                r"(?:ฝาก|เติม|โอน|จ่าย)(?:เงิน)?เพิ่ม" + _G + r"{0,40}?(?:ถอน|พิสูจน์|ยืนยัน(?:ตัวตน|บัญชี)|ปลดล็อก)",
                r"\b(?:withdraw\w*|cash out)\b" + _G + r"{0,40}?\b(?:need|must|have) to (?:deposit|pay|top up|add)\b",
                r"(?:ต้อง)?(?:จ่าย|โอน|เติม)(?:เงิน)?" + _G + r"{0,12}?(?:ภาษี|ค่าธรรมเนียม|ค่าปลดล็อก|ค่ายืนยัน|ค่าปลดบัญชี|ค่าความเสี่ยง)" + _G + r"{0,20}?(?:ก่อน)?" + _G + r"{0,10}?(?:ถึงจะ|จึงจะ|ค่อย)?ถอน",
@@ -176,7 +178,7 @@ SIGNALS: tuple[Signal, ...] = (
            "การแชร์ตำแหน่งให้คนที่ไว้ใจคือสิ่งที่ช่วยคุณได้ คนที่หวังดีไม่ขอให้ปิด",
            "Asks you not to share where you are",
            "Sharing your location with someone you trust is what protects you. Nobody with good intentions asks you to turn it off.",
-           _rx(r"(?:อย่า|ห้าม|ไม่ต้อง)(?:เปิด)?(?:แชร์|ส่ง|บอก)?(?:โลเคชั่?น|โลเคชัน|ตำแหน่ง|พิกัด|จีพีเอส|GPS)",
+           _rx(r"(?:อย่า|ห้าม|ไม่ต้อง)(?:เปิด)?(?:แชร์|ส่ง|บอก)?\s?(?:location|โลเคชั่?น|โลเคชัน|ตำแหน่ง|พิกัด|จีพีเอส|GPS)",
                r"ปิด(?:โลเคชั่?น|โลเคชัน|ตำแหน่ง|การแชร์ตำแหน่ง|จีพีเอส|GPS)",
                r"\b(?:don'?t|do not|no need to)\b" + _G + r"{0,10}?\bshare (?:your |the )?location\b", r"\bturn off (?:your )?(?:location|gps)\b"), neg_flips=False),
     Signal("isolate", 2, "บอกว่าครอบครัวหรือเพื่อนจะไม่เข้าใจ",
@@ -242,7 +244,7 @@ SIGNALS: tuple[Signal, ...] = (
            "Avoids video calls or showing their face",
            "People using someone else's photos always have a reason the camera can't work.",
            _rx(r"(?:ไม่|ยังไม่)(?:สะดวก|ชอบ|อยาก|ยอม)?\s*(?:วิดีโอ|วีดีโอ|วีดิโอ|วิดีโอคอล|วีดีโอคอล|เปิดกล้อง|เฟซไทม์|facetime)",
-               r"กล้อง(?:มือถือ|โทรศัพท์|หน้า)?(?:ผม|พี่|ฉัน|เค้า|เขา)?(?:เสีย|พัง|ใช้ไม่ได้)", r"ไม่(?:ยอม)?(?:ให้)?เห็นหน้า",
+               r"(?:คุย|โทร|เปิด)(?:วิดีโอ|วีดีโอ|วีดิโอ|กล้อง)(?:คอล)?(?:กัน)?ไม่ได้", r"กล้อง(?:มือถือ|โทรศัพท์|หน้า)?(?:ผม|พี่|ฉัน|เค้า|เขา)?(?:เสีย|พัง|ใช้ไม่ได้)", r"ไม่(?:ยอม)?(?:ให้)?เห็นหน้า",
                r"(?:วิดีโอ|วีดีโอ|วีดิโอ)\s*คอล(?:ไม่ได้|ไม่ติด)",
                r"\b(?:can'?t|cannot|won'?t|doesn'?t|refuses? to|never)\b" + _G + r"{0,8}?\b(?:video ?call|facetime|video chat|turn on (?:the|my|his|her) camera|show (?:his|her|my) face)\b",
                r"\bcamera (?:is )?(?:broken|not working|doesn'?t work)\b", r"\bcam(?:era)?\b" + _G + r"{0,15}?\b(?:broken|busted|f\S*cked|dead|died|not working|isn'?t working|doesn'?t work)\b",
@@ -272,7 +274,7 @@ SIGNALS: tuple[Signal, ...] = (
            "การบอกว่า \"ถ้ารักจริงต้อง…\" ทำให้การปฏิเสธดูเหมือนผิด ทั้งที่การปฏิเสธเป็นสิทธิ์ของคุณ",
            "Pressures you to prove love or trust",
            "'If you really loved me…' makes saying no feel wrong. Saying no is your right.",
-           _rx(r"ถ้า(?:รัก|ไว้ใจ|จริงใจ|แคร์)(?:กัน|ผม|พี่|เรา)?(?:จริง)?" + _G + r"{0,15}?(?:ต้อง|ก็|จะ|คง)",
+           _rx(r"(?:ถ้า|ไม่งั้น)" + _G + r"{0,30}?(?:ไม่มา(?:หา)?|ไม่ให้|ไม่ส่ง|ไม่ยอม)" + _G + r"{0,20}?(?:ก็)?(?:เลิก(?:กัน|คุย)|จบกัน|ไม่ต้องคุย)", r"ถ้า(?:รัก|ไว้ใจ|จริงใจ|แคร์)(?:กัน|ผม|พี่|เรา)?(?:จริง)?" + _G + r"{0,15}?(?:ต้อง|ก็|จะ|คง)",
                r"ไม่ไว้ใจ(?:กัน|ผม|พี่|เรา)(?:เลย)?(?:เหรอ|หรอ|หรือ|เลยหรอ)", r"ทำไม(?:ถึง)?ไม่(?:ไว้ใจ|เชื่อใจ)",
                r"ไม่งั้น(?:เลิก|จบ|ไม่ต้อง|ก็ไม่ต้อง)",
                r"\bif you (?:really |truly )?(?:loved|love|trusted|trust|cared about) me\b", r"\bdon'?t you trust me\b",
@@ -344,7 +346,8 @@ DANGER_NOW = _rx(r"ไม่(?:ยอม)?ให้(?:ฉัน|ผม|หนู
                  r"(?:กำลัง)?(?:มี(?:คน|รถ))?(?:ตาม|สะกดรอย)(?:มา|อยู่)(?:ตลอด)?",
                  r"\b(?:won'?t|will not|doesn'?t|isn'?t) let(?:ting)? me (?:leave|go|out|get out)\b", r"\blocked (?:the|me in the|me in) (?:door|room)\b|\blocked me in\b",
                  r"\b(?:took|grabbed|snatched|has) my (?:phone|bag|passport|keys)\b", r"\bwith me (?:still )?in the car\b", r"\b(?:someone|a car|they)(?:'s| is| are) following me\b",
-                 r"\bi'?m (?:being )?(?:held|trapped)\b",
+                 r"\bi'?m (?:being )?(?:held|trapped)\b", r"\b(?:won'?t|wont|refuses? to|isn'?t) unlock(?:ing)? (?:the|my)?\s?(?:car )?(?:doors?|room)\b", r"\b(?:won'?t|wont) let me (?:leave|go|out|get out)\b",
+                 r"ไม่(?:ยอม)?(?:ปลด|เปิด)(?:ล็อก|ล็อค)(?:รถ|ประตู|ห้อง)",
                  r"ไม่(?:ยอม)?(?:จอด|หยุด)(?:รถ)?" + _G + r"{0,30}?(?:ขับ|พา|ออกนอก)", r"ขับ(?:รถ)?(?:พา)?(?:ออก)?(?:นอกเมือง|ไปเรื่อยๆ)",
                  r"\bwon'?t (?:stop|pull over)(?: the car)?\b", r"\b(?:he|she|they)'?s? (?:got|taken|took) my (?:phone|keys|bag|passport)\b|\bhes got my\b")
 _PAST_OR_STORY = re.compile(r"(?:เมื่อ(?:วาน|ปี|เดือน|สัปดาห์)|เคย|ตอนนั้น|ข่าว|ในหนัง|ในซีรีส์|นิยาย|\byears? ago\b|\blast (?:year|month)\b|\bin (?:a|the) (?:movie|show|novel)\b)", re.I)
@@ -546,7 +549,7 @@ _PASTED: tuple[tuple[str, tuple[re.Pattern, ...]], ...] = (
 # ข้อความที่บอกเองว่าไม่เก็บเงิน ให้เช็กได้ หรือจ่ายตอนเห็นของ — ใช้ลดเฉพาะการเดา ไม่ลดโครงที่ชัดแล้ว
 _CALM = _rx(r"ไม่มี(?:การ)?(?:เรียก)?เก็บ(?:เงิน|ค่า)|ไม่มีนโยบาย|ไม่ต้อง(?:มัดจำ|จ่าย|โอน)|อย่า(?:เพิ่ง)?(?:จ่าย|โอน|กด)|ค่อยจ่าย|จ่ายตอน|(?:ที่|มา)สาขา|โทร(?:มา)?(?:ถาม|เช็[กค]|คุย)ได้|เข้าไป\S{0,12}เอง")
 # คนส่งต่อคำเตือนให้กัน ไม่ใช่คนที่กำลังหลอก
-_WARNS = _rx(r"เตือน(?:กัน|ภัย|ทุกคน|ให้ระวัง)|เจอแบบนี้(?:ให้)?(?:วาง|อย่า|บล็อก)|(?:มีคน|มีสาย)" + _G + r"{0,80}?(?:วางสาย|ไม่ได้โอน|เกือบ(?:โดน|โอน))|ระวัง(?:มิจฉาชีพ|โดนหลอก)")
+_WARNS = _rx(r"เตือน(?:กัน|ภัย|ทุกคน|ให้ระวัง)|เจอแบบนี้(?:ให้)?(?:วาง|อย่า|บล็อก)|(?:มีคน|มีสาย)" + _G + r"{0,80}?(?:วางสาย|ไม่ได้โอน|เกือบ(?:โดน|โอน))|ระวัง(?:มิจฉาชีพ|โดนหลอก)|(?:ไลน์|เฟส|เบอร์)\S{0,6}โดนแฮก|ถ้ามีใคร" + _G + r"{0,40}?อย่าโอน")
 _STRONG = 1.9          # ตัวเดาของแชทต้องแรงเท่านี้จึงขึ้น "ควรระวัง" · เบากว่านี้บอกแค่ว่าสังเกตไว้
 
 
@@ -558,9 +561,15 @@ def _pasted(text: str) -> str | None:
     return None
 
 
+# จ่ายหรือยื่นเอกสารกันต่อหน้า ทวงเงินที่ตัวเองให้ยืม หรือเงินที่เขาจะจ่ายเรา ไม่ใช่การขอเงินก่อนเจอตัว
+_FACE_TO_FACE = _rx(r"(?:จ่าย|วาง|ชำระ|ส่ง|ยื่น|ให้)" + _G + r"{0,40}?ที่(?:สำนักงาน(?!ใหญ่)|ห้อง(?:ทะเบียน|การเงิน|ธุรการ|นิติ)|เคาน์เตอร์|หน้าร้าน|โรงเรียน|คลินิก|โรงพยาบาล)",
+                    r"(?:กลับบ้าน|แวะ|เข้าไป)" + _G + r"{0,16}?เงินสดกับ", r"ที่(?:เธอ|แก|มึง|นาย|คุณ)?ยืมไป" + _G + r"{0,40}?(?:คืน|ทยอย)", r"เงินเข้า(?:บัตร|บัญชี)เดิม",
+                    r"เดี๋ยว(?:เรา|ฉัน|ผม|พี่|หนู)?โอนให้ก่อน", r"ขอเลขบัญชี" + _G + r"{0,12}?จะโอน" + _G + r"{0,20}?ให้")
+
+
 def _seen_by_lyla(raw: str, lines: list[str], lang: str) -> dict | None:
     """{"kind", "sure", "label", "why", "steps", "line", "quote"} เมื่อตัวอ่านของแชทเห็นเรื่องหลอกเอาเงิน · ไม่เห็นคืน None"""
-    from core import cyber_scam, kernel_voice, who_asks
+    from core import cyber_scam, kernel_voice, scam_shape, who_asks
     text = raw[:_SEEN_CHARS]
     if len(text.strip()) < 8:
         return None
@@ -588,6 +597,12 @@ def _seen_by_lyla(raw: str, lines: list[str], lang: str) -> dict | None:
     elif suspect.get("kind") == "scam" and suspect.get("ask") and not calm and suspect.get("strength", 0) >= 1:
         kind, sure, found = ("seen_maybe" if suspect["strength"] >= _STRONG else "seen_faint"), False, generic(_SEEN_MAYBE)
     else:
+        kind, sure, found = "", False, ()
+    if not sure and lang == "th" and kind != "seen_maybe":
+        shape = scam_shape.read(text)                                  # ไม่มีกฎไหนรู้จักเรื่องนี้ ดูโครง: ให้ทำอะไร อ้างอะไร บีบยังไง
+        if shape:
+            kind, found = "seen_maybe", ("มีหลายอย่างที่มักมาด้วยกันตอนโดนหลอก: " + " · ".join(p[1] for p in shape["parts"]), _SEEN_WHY[i], ["check_back", "tell_one"])
+    if not kind:
         return None
     at = next((n for n, ln in enumerate(lines) if ln.strip() and who_asks.read(ln)), None)
     if at is None:
@@ -639,6 +654,8 @@ def check(text) -> dict:
                 f = {**f, "line": hit[0], "quote": hit[1]}
             kept.append(f)
         found = kept
+    if _FACE_TO_FACE.search(raw) and not re.search(_LINK, raw, re.I):
+        found = [f for f in found if f["kind"] not in ("money_before", "personal_data", "device_earn")]
     if _WARNS.search(raw) and not re.search(_LINK, raw, re.I):       # เตือนกันต่อ: คำของมิจฉาชีพในเรื่องเล่าไม่ใช่คำขอถึงเรา
         found = [f for f in found if f["kind"] not in _MONEY | {"authority"}]
     now = _danger_now(lines)
