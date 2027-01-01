@@ -265,5 +265,6 @@
 "ทางออกและเบอร์ที่โทรได้ทันที": "Meelaha laga baxo iyo lambarrada hadda la waco",
 "เก็บหลักฐาน แจ้งใคร และให้ลบภาพ": "Kaydi caddaynta, cidda aad u sheegto, ha la tirtiro",
 "แผนตามหาและใบประกาศ": "Qorshe raadin iyo ogeysiis",
+"ถ้าใจไม่ไหว": "Haddii ay kugu cuslaato",
 "ใช้ทำอะไรได้บ้าง": "Waxa aad halkan ka qaban karto"
 };

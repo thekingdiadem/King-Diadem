@@ -265,5 +265,6 @@
 "ทางออกและเบอร์ที่โทรได้ทันที": "Ieșiri și numere de sunat acum",
 "เก็บหลักฐาน แจ้งใคร และให้ลบภาพ": "Păstrează dovezi, cui spui, cere ștergerea",
 "แผนตามหาและใบประกาศ": "Plan de căutare și afiș",
+"ถ้าใจไม่ไหว": "Dacă nu mai poți",
 "ใช้ทำอะไรได้บ้าง": "Ce poți face aici"
 };

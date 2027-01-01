@@ -265,5 +265,6 @@
 "ทางออกและเบอร์ที่โทรได้ทันที": "Hanyoyin fita da lambobin kira yanzu",
 "เก็บหลักฐาน แจ้งใคร และให้ลบภาพ": "Ajiye shaida, wa za ka faɗa wa, a cire",
 "แผนตามหาและใบประกาศ": "Tsarin nema da takardar sanarwa",
+"ถ้าใจไม่ไหว": "Idan abin ya fi ƙarfinka",
 "ใช้ทำอะไรได้บ้าง": "Abin da za ka iya yi a nan"
 };

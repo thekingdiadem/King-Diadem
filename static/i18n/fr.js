@@ -265,5 +265,6 @@
 "ทางออกและเบอร์ที่โทรได้ทันที": "Issues et numéros à appeler tout de suite",
 "เก็บหลักฐาน แจ้งใคร และให้ลบภาพ": "Garder les preuves, qui prévenir, faire retirer",
 "แผนตามหาและใบประกาศ": "Plan de recherche et affiche",
+"ถ้าใจไม่ไหว": "Si c'est trop lourd",
 "ใช้ทำอะไรได้บ้าง": "Ce que vous pouvez faire ici"
 };

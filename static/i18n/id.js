@@ -265,5 +265,6 @@
 "ทางออกและเบอร์ที่โทรได้ทันที": "Jalan keluar dan nomor untuk ditelepon sekarang",
 "เก็บหลักฐาน แจ้งใคร และให้ลบภาพ": "Simpan bukti, lapor ke siapa, minta dihapus",
 "แผนตามหาและใบประกาศ": "Rencana pencarian dan selebaran",
+"ถ้าใจไม่ไหว": "Kalau sudah terlalu berat",
 "ใช้ทำอะไรได้บ้าง": "Yang bisa kamu lakukan di sini"
 };

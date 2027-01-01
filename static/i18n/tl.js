@@ -265,5 +265,6 @@
 "ทางออกและเบอร์ที่โทรได้ทันที": "Mga paraan para makaalis at numerong matatawagan ngayon",
 "เก็บหลักฐาน แจ้งใคร และให้ลบภาพ": "Itago ang ebidensya, kanino magsasabi, ipatanggal",
 "แผนตามหาและใบประกาศ": "Plano sa paghahanap at flyer",
+"ถ้าใจไม่ไหว": "Kung hindi mo na kaya",
 "ใช้ทำอะไรได้บ้าง": "Ano ang magagawa mo rito"
 };

@@ -1013,5 +1013,6 @@
 "ทางออกและเบอร์ที่โทรได้ทันที": "Salidas y números para llamar ya",
 "เก็บหลักฐาน แจ้งใคร และให้ลบภาพ": "Guardar pruebas, a quién avisar y pedir que lo borren",
 "แผนตามหาและใบประกาศ": "Plan de búsqueda y cartel",
+"ถ้าใจไม่ไหว": "Si ya no puedes más",
 "ใช้ทำอะไรได้บ้าง": "Qué puedes hacer aquí"
 };

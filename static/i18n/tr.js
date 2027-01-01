@@ -265,5 +265,6 @@
 "ทางออกและเบอร์ที่โทรได้ทันที": "Çıkış yolları ve hemen aranacak numaralar",
 "เก็บหลักฐาน แจ้งใคร และให้ลบภาพ": "Kanıt sakla, kime söyle, kaldırılmasını iste",
 "แผนตามหาและใบประกาศ": "Arama planı ve ilan",
+"ถ้าใจไม่ไหว": "Dayanamıyorsan",
 "ใช้ทำอะไรได้บ้าง": "Burada neler yapabilirsin"
 };

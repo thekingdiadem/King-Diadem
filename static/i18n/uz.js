@@ -265,5 +265,6 @@
 "ทางออกและเบอร์ที่โทรได้ทันที": "Chiqish yo‘llari va hozir qo‘ng‘iroq qilinadigan raqamlar",
 "เก็บหลักฐาน แจ้งใคร และให้ลบภาพ": "Dalilni saqlang, kimga aytish, o‘chirtirish",
 "แผนตามหาและใบประกาศ": "Qidiruv rejasi va e’lon",
+"ถ้าใจไม่ไหว": "Agar juda og‘ir bo‘lsa",
 "ใช้ทำอะไรได้บ้าง": "Bu yerda nima qila olasiz"
 };
