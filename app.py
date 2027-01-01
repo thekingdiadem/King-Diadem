@@ -3681,8 +3681,9 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
             print(f"⚠ story_check: {type(e).__name__}")
         try:
             _progress.mark("people")
-            from core.person_reading import read as _p_read, llm_hint as _p_hint
-            _ph = _p_hint(_p_read(user_input))
+            from core.person_reading import read as _p_read, llm_hint as _p_hint, emphasis as _p_emph
+            _said_before = [h.get("content") or "" for h in (history or []) if isinstance(h, dict) and h.get("role") == "user"]
+            _ph = _p_hint(dict(_p_read(user_input), emphasis=_p_emph(user_input, _said_before)))
             if _ph:
                 _progress.note("people", "อ่านท่าทีคนในเรื่องแล้ว")
             if _ph and not _own_shape:
