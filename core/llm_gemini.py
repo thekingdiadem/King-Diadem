@@ -35,6 +35,7 @@ from core.llm_provider_policy import gemini_chain, gemini_model
 from core.hotlines import EMS_TH, MENTAL_TH  # เบอร์ช่วยเหลือ: แก้ที่ core/hotlines.py ที่เดียว
 from core import second_eye
 from core.answer_shape import drop_labels
+from core.answer_truth import hangs, whole
 from core.sums_first import settle
 # มี AI ก็ดี ไม่มีก็ต้องตอบได้: ไม่มีไลบรารี google-genai → GeminiLLM สร้างไม่ได้
 # ทั้งระบบจะใช้ core/kernel_voice (คำตอบจากสมการ) แทน แทนที่ import ทั้งโมดูลจะล้ม
@@ -1398,6 +1399,8 @@ class GeminiLLM:
                             use = use.model_copy(update={"max_output_tokens": (use.max_output_tokens or 1024) * 2})
                             continue
                         break                                        # ลองรุ่นถัดไป
+                    if hangs(result):                                # บอกว่าจบ แต่ค้างกลางประโยค (ตัดท่อนที่ค้างใน _gcall ไม่เรียกซ้ำ)
+                        print(f"⚠ คำตอบค้างท้ายประโยค (model={model_name}, finish={fr or '-'}, {len(result)} ตัวอักษร)")
                     try:                                             # เวลาของแต่ละรุ่น → /health (เทียบรุ่นด้วยตัวเลขจริง)
                         from core.latency import record_model
                         record_model(model_name, (time.perf_counter() - t_call) * 1000)
@@ -1562,7 +1565,7 @@ class GeminiLLM:
             _tls.fallback = True
             done = self._fallback_response(full, told)
         raw = done
-        return drop_labels(second_eye.scrub(scrub_internal(strip_notes(salvage_answer(strip_reasoning(stop_parrot(raw, full)))))))
+        return whole(drop_labels(second_eye.scrub(scrub_internal(strip_notes(salvage_answer(strip_reasoning(stop_parrot(raw, full))))))))
 
     def generate_with_governance(
         self,

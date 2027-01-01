@@ -4121,6 +4121,8 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
         from core.sums_first import settle                  # กันซ้ำ: ก้อนทด <calc> ต้องไม่ถึงคนอ่าน ไม่ว่าคำตอบมาจากทางไหน
         result["ai_response"] = settle(result.get("ai_response"), user_input)
         result["ai_response"] = true_numbers(user_input, result.get("ai_response"))
+        from core.answer_truth import check as _truth       # คนค้ำไม่ใช่ลูกหนี้ร่วม · ไม่พูดเรื่องที่เขาไม่ได้บอกเหมือนรู้
+        result["ai_response"] = _truth(user_input, result.get("ai_response"))
     except Exception as e:
         print(f"⚠ true numbers: {type(e).__name__}")
 
