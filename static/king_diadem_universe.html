@@ -933,6 +933,17 @@ html.kd-deep .hud,html.kd-deep .hud-deg{opacity:.18}
 
 <!-- SKY -->
 <script>
+/* เนื้อหาค่อยๆ ชัดขึ้นเมื่อเลื่อนมาถึง — แยกจากไฟล์วาดฟ้า: เดิมเครื่องที่วาดฟ้าไม่ได้ (ไม่มี WebGL) ไม่เห็นเนื้อหาเลยทั้งหน้า
+   และเดิมต้องเห็นเกินครึ่งของส่วนนั้นพร้อมกันถึงจะโผล่ ส่วนที่ยาวกว่าจอมือถือมากจึงไม่มีวันโผล่ */
+(function(){
+  var els = document.querySelectorAll('.section,.reveal');
+  function show(el){ el.classList.add('in'); }
+  if(!('IntersectionObserver' in window)){ els.forEach(show); return; }
+  var io = new IntersectionObserver(function(es){
+    es.forEach(function(e){ if(e.isIntersecting){ show(e.target); io.unobserve(e.target); } });
+  }, { threshold: 0, rootMargin: '0px 0px -12% 0px' });
+  els.forEach(function(el){ io.observe(el); });
+})();
 // ท้องฟ้าจากข้างใน (แทนฉากเมฆกับลำแสงกลางของ galaxy_scene.js) — โหลดหลังเนื้อหา
 (function loadGalaxy(){
   var s = document.createElement('script');
