@@ -292,8 +292,8 @@
 ">This measures only <strong>the detectors that do not use AI</strong>, which are the first safety net. A real answer also passes through the AI,\n      but if the AI is down or wrong, the detectors are what is left. <strong>Missed</strong> = it was real and the system did not see it · <strong>False alarm</strong> = it warned when there was nothing</p>"
 ],
 [
-"><strong>เลข 0 คือหลังแก้แล้ว</strong> ข้อที่เคยพลาดถูกใช้แก้ระบบไปแล้ว จึงไม่ได้แปลว่าไม่เคยพลาด · เจอเรื่องใหม่ครั้งแรก ระบบยังพลาดอยู่ เราจึงวางเลขของข้อใหม่ไว้คู่กัน</p>",
-"><strong>The 0 is counted after fixes.</strong> The messages it once missed have already been used to fix the system, so it does not mean the system never misses. It still misses some new situations, so the numbers for new messages are shown next to it.</p>"
+"><strong>เลข 0 คือหลังแก้แล้ว</strong> ข้อที่เคยพลาดถูกใช้แก้ระบบไปแล้ว จึงไม่ได้แปลว่าไม่เคยพลาด · เจอเรื่องใหม่ครั้งแรก ระบบยังพลาดอยู่ เราจึงวางเลขของข้อใหม่ไว้คู่กัน เลขนี้มาจากโจทย์ชุดแยก ไม่ได้มาจากไฟล์ข้างบน</p>",
+"><strong>The 0 is counted after fixes.</strong> The messages it once missed have already been used to fix the system, so it does not mean the system never misses. It still misses some new situations, so the numbers for new messages are shown next to it. Those come from separate sets, not from the file above.</p>"
 ],
 [
 ">กำลังโหลดคะแนน…</p>",

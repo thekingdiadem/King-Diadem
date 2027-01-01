@@ -132,3 +132,12 @@ def test_zero_misses_is_never_shown_alone():
     en = english("architecture")
     assert "The 0 is counted after fixes." in en and "never seen</h2>" not in en
     assert f"ชุดใหม่ {new} ข้อ" in (ROOT / "ROADMAP.md").read_text(encoding="utf-8") and f"ไม่ได้เตือนทันที **{urg} ข้อ**" in (ROOT / "ROADMAP.md").read_text(encoding="utf-8")
+
+
+def test_pages_say_the_new_scores_cannot_be_rerun_from_the_code():
+    """หน้าสนามสอบบอกว่าใครรันซ้ำก็ได้ผลเดียวกัน แต่เลขของข้อใหม่มาจากโจทย์ชุดแยก ต้องบอกข้อยกเว้นนี้ด้วย (1 ม.ค. 2570)"""
+    proof = (ROOT / "static" / "proof.html").read_text(encoding="utf-8")
+    assert "ยกเว้นเลขของข้อใหม่สองช่อง" in proof and "เก็บไว้สอบซ้ำ" in proof
+    assert "เลขนี้มาจากโจทย์ชุดแยก" in (ROOT / "static" / "architecture.html").read_text(encoding="utf-8")
+    from core.page_lang import english
+    assert "Those come from separate sets" in english("architecture")
