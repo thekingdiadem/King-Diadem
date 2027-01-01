@@ -265,5 +265,6 @@
 "ทางออกและเบอร์ที่โทรได้ทันที": "Izlazi i brojevi za poziv odmah",
 "เก็บหลักฐาน แจ้งใคร และให้ลบภาพ": "Sačuvaj dokaze, kome reći, traži uklanjanje",
 "แผนตามหาและใบประกาศ": "Plan potrage i letak",
+"ถ้าใจไม่ไหว": "Ako ti je previše",
 "ใช้ทำอะไรได้บ้าง": "Šta možeš uraditi ovdje"
 };

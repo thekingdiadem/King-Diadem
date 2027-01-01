@@ -99,7 +99,7 @@ def test_medical_pages_are_only_on_the_web_not_in_the_play_app():
     hrefs = {a["href"] for a in app["steps"][0]["links"]}
     assert not {"/kidney", "/pregnancy"} & hrefs
     assert {"/kidney", "/pregnancy"} <= {a["href"] for a in web["steps"][0]["links"]}
-    assert {"/safe", "/survival", "/nearby", "/filmed"} <= hrefs                                    # ทางออกตอนอันตรายต้องอยู่ครบในแอป
+    assert {"/safe", "/care", "/survival", "/nearby", "/filmed"} <= hrefs                                    # ทางออกตอนอันตรายต้องอยู่ครบในแอป
     for p in ("/kidney", "/pregnancy", "/wallet"):
         assert f'a[href^="{p}"]' in app["css"] and f'a[href^="{p}"]' not in web["css"]
     assert not any("ดูแลไต" in g["name"] for g in app["steps"][0]["groups"])

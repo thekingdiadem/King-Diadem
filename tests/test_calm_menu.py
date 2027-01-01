@@ -23,7 +23,7 @@ BEFORE = {
     "/safe", "/", "/ask", "/filmed", "/lost",
     "/?tab=universe", "/universe", "/saturn", "/sky", "/static/planets.html",
     "/?tab=tools", "/nearby", "/survival", "/kidney", "/pregnancy", "/learn",
-    "/?tab=system", "/circuit", "/proof", "/architecture", "/equations", "/guide", "/letter", "/give",
+    "/?tab=system", "/care", "/circuit", "/proof", "/architecture", "/equations", "/guide", "/letter", "/give",
     "/support", "/wallet", "/privacy", "/terms", "/refund",
 }
 

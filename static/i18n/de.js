@@ -265,5 +265,6 @@
 "ทางออกและเบอร์ที่โทรได้ทันที": "Auswege und Nummern für sofort",
 "เก็บหลักฐาน แจ้งใคร และให้ลบภาพ": "Beweise sichern, wem melden, löschen lassen",
 "แผนตามหาและใบประกาศ": "Suchplan und Aushang",
+"ถ้าใจไม่ไหว": "Wenn es zu viel wird",
 "ใช้ทำอะไรได้บ้าง": "Was du hier tun kannst"
 };

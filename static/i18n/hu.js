@@ -265,5 +265,6 @@
 "ทางออกและเบอร์ที่โทรได้ทันที": "Kiutak és azonnal hívható számok",
 "เก็บหลักฐาน แจ้งใคร และให้ลบภาพ": "Bizonyíték mentése, kinek szólj, töröltesd",
 "แผนตามหาและใบประกาศ": "Keresési terv és plakát",
+"ถ้าใจไม่ไหว": "Ha már túl sok",
 "ใช้ทำอะไรได้บ้าง": "Mit tehetsz itt"
 };

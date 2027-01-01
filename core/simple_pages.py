@@ -1,7 +1,7 @@
 """
 core/simple_pages.py — หน้าเว็บที่แค่ส่งไฟล์ HTML ใน static/ ให้ที่ URL สั้น (ไม่ต้องรู้จักบัญชี โควตา หรือ AI)
 
-/learn · /safe · /filmed · /lost · /sky · /equations · /saturn · /universe · /proof · /power · /lock
+/learn · /safe · /care · /filmed · /lost · /sky · /equations · /saturn · /universe · /proof · /power · /lock
 แยกออกจาก app.py ให้ไฟล์หลักเล็กลง · app.py include router นี้ ณ ตำแหน่งเดิม — URL และเนื้อหาเหมือนเดิมทุกอย่าง
 """
 from fastapi import APIRouter
@@ -22,6 +22,13 @@ async def safe_page():
     """หน้าฉุกเฉินแตะเดียว (static/safe.html): โทร 191/1669/1300 · ส่งตำแหน่งให้คนที่ไว้ใจ · ที่ที่มีคนใกล้ตัว
     ตำแหน่งอยู่ในเครื่องผู้ใช้ ไปถึงแค่แอปแผนที่หรือคนที่ผู้ใช้เลือกส่ง — เซิร์ฟเวอร์ไม่รู้"""
     return FileResponse("static/safe.html")
+
+
+@router.get("/care")
+async def care_page():
+    """ระบบทำอะไรเวลามีคนอยากทำร้ายตัวเอง (static/care.html): เบอร์อยู่บนสุด · ทำอะไร · ทำอะไรไม่ได้ · เก็บอะไรไว้
+    ทุกข้อต้องตรงกับโค้ดจริง (tests/test_care_page.py) · หน้าขอความช่วยเหลือตอนถูกคุกคามคือ /safe"""
+    return FileResponse("static/care.html")
 
 
 @router.get("/filmed")

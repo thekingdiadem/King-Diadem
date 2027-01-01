@@ -265,5 +265,6 @@
 "ทางออกและเบอร์ที่โทรได้ทันที": "Veje ud og numre, du kan ringe til nu",
 "เก็บหลักฐาน แจ้งใคร และให้ลบภาพ": "Gem beviser, hvem du siger det til, få det fjernet",
 "แผนตามหาและใบประกาศ": "Søgeplan og opslag",
+"ถ้าใจไม่ไหว": "Hvis det bliver for meget",
 "ใช้ทำอะไรได้บ้าง": "Det kan du gøre her"
 };

@@ -265,5 +265,6 @@
 "ทางออกและเบอร์ที่โทรได้ทันที": "Uitweë en nommers om nou te bel",
 "เก็บหลักฐาน แจ้งใคร และให้ลบภาพ": "Bewaar bewyse, wie om te vertel, laat dit verwyder",
 "แผนตามหาและใบประกาศ": "Soekplan en pamflet",
+"ถ้าใจไม่ไหว": "As dit te veel raak",
 "ใช้ทำอะไรได้บ้าง": "Wat jy hier kan doen"
 };
