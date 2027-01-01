@@ -218,6 +218,25 @@ def test_blank_space_after_a_lab_value_does_not_hang():
     assert long < 8 * short + 0.05, (round(short, 3), round(long, 3))
 
 
+def test_trend_pattern_matches_the_same_text():
+    """เปลี่ยนเป็นไม่ย้อนช่องว่างแล้ว ต้องอ่านค่าสองครั้งได้เท่าเดิมทุกแบบ"""
+    import re
+    n = lab_values._N
+    arrow = (rf"(?:จาก|เดิม|ก่อนหน้า|ครั้งก่อน|ปีที่แล้ว|ปีก่อน|เดือนก่อน|เมื่อก่อน)?\s*(?:ได้|อยู่ที่)?\s*{n}\s*(?:mg/dl|มก\.?)?\s*"
+             rf"(?:→|->|=>|เป็น|ขึ้นเป็น|ลดเป็น|ลดลงเหลือ|เหลือ|ตอนนี้|ปีนี้|ล่าสุด|ครั้งนี้)\s*(?:ได้|เป็น|เหลือ)?\s*{n}")
+    paren = rf"{n}\s*(?:mg/dl)?\s*\(\s*(?:เดิม|เดือนก่อน|ปีที่แล้ว|ครั้งก่อน|ก่อนหน้า|last|previous)\s*{n}\s*\)"
+    old = [re.compile(rf"(?:{lab_values._TREND_NAME['cr']})\D{{0,12}}?{x}", re.I) for x in (arrow, paren)]
+    parts = (" ", "  ", "จาก", "ได้", "1.0", "1.8", "2", "1.0 เป็น", "1.8(เดิม", "mg/dl", "มก.", "เป็น", "เหลือ", "->", "(", ")", "ปีนี้", "x")
+    r, hits = random.Random(7), 0
+    for _ in range(40000):
+        t = "Cr" + "".join(r.choice(parts) for _ in range(r.randint(3, 9)))
+        for a, b in zip(old, lab_values._TREND["cr"]):
+            x, y = a.search(t), b.search(t)
+            hits += bool(x)
+            assert (x and (x.span(), x.groups())) == (y and (y.span(), y.groups())), t
+    assert hits > 500
+
+
 def test_kept_regexes_have_a_ceiling(monkeypatch):
     monkeypatch.setattr(rx_logic, "_FAST", {})
     monkeypatch.setattr(rx_logic, "_FAST_MAX", 3)
