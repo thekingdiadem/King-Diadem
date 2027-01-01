@@ -137,6 +137,14 @@ def init_db():
             stripe_subscription TEXT,
             updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
         );
+        CREATE TABLE IF NOT EXISTS premium_usage (
+            user_email TEXT PRIMARY KEY,
+            sub TEXT,
+            until REAL NOT NULL DEFAULT 0,
+            started REAL NOT NULL DEFAULT 0,
+            msgs INTEGER NOT NULL DEFAULT 0,
+            images INTEGER NOT NULL DEFAULT 0
+        );
         CREATE TABLE IF NOT EXISTS stripe_subs (
             subscription TEXT PRIMARY KEY,
             user_email TEXT NOT NULL,
@@ -467,7 +475,7 @@ def twofa_disable(email: str):
 # และ session_versions (ถ้าลบ เลขรุ่นกลับเป็น 0 → cookie เก่าที่ถูกเพิกถอนแล้วจะกลับมาใช้ได้)
 _ACCOUNT_TABLES = (("users", "email"), ("credits", "user_email"), ("decision_log", "user_email"),
                    ("user_chat_state", "user_email"), ("chat_memory", "user_email"), ("waterline_log", "user_email"),
-                   ("pending_charges", "email"), ("premium", "user_email"), ("stripe_subs", "user_email"),
+                   ("pending_charges", "email"), ("premium", "user_email"), ("premium_usage", "user_email"), ("stripe_subs", "user_email"),
                    ("user_passwords", "user_email"), ("verified_emails", "email"), ("user_2fa", "email"),
                    ("decision_reports", "user_email"))
 
@@ -1289,6 +1297,71 @@ def free_runs_used(identity: str, day: str) -> int:
         return int(row["n"]) if row else 0
     finally:
         conn.close()
+
+# ── เพดาน Premium ต่อรอบบิล ─────────────────────────────────────
+# นับตามรอบที่จ่าย ไม่ใช่เดือนปฏิทิน: สมัครวันที่ 25 แล้วตัวนับล้างวันที่ 1 = จ่ายรอบเดียวได้สองเท่า
+# รอบใหม่เมื่อ (1) วันหมดอายุขยับไปเกิน 15 วัน = ต่ออายุ · webhook ตอนสมัครกับใบแจ้งหนี้ใบแรกให้วันหมดต่างกันไม่กี่วัน ไม่นับ
+# (2) เป็นสมาชิกตัวใหม่ (ยกเลิกแล้วสมัครใหม่ = จ่ายใหม่) (3) ครบ 31 วัน เผื่อแพ็กเกจที่จ่ายยาวกว่าหนึ่งเดือน
+_PREMIUM_JUMP_S = 15 * 86400
+_PREMIUM_MONTH_S = 31 * 86400
+_PREMIUM_COL = {"msgs": "msgs", "images": "images"}
+
+
+def _premium_row(conn, user_email: str, now: float) -> tuple:
+    """(วันหมดอายุ, subscription, แถวตัวนับของรอบนี้ หรือ None ถ้าขึ้นรอบใหม่แล้ว)"""
+    p = conn.execute("SELECT premium_until, stripe_subscription FROM premium WHERE user_email = ?", (user_email,)).fetchone()
+    until, sub = (float(p[0] or 0), p[1]) if p else (0.0, None)
+    u = conn.execute("SELECT sub, until, started, msgs, images FROM premium_usage WHERE user_email = ?", (user_email,)).fetchone()
+    if u and (until - float(u[1]) > _PREMIUM_JUMP_S or (sub and u[0] and sub != u[0]) or now - float(u[2]) >= _PREMIUM_MONTH_S):
+        u = None
+    return until, sub, u
+
+
+def take_premium_use(user_email: str, kind: str, limit: int, now: float = None) -> str:
+    """ใช้สิทธิ์ Premium หนึ่งครั้ง (kind = msgs | images) → เวลาเริ่มรอบ (ใช้ตอนคืน) หรือ "" ถ้าครบเพดานแล้ว"""
+    col, now = _PREMIUM_COL[kind], time.time() if now is None else now
+    conn = get_conn()
+    try:
+        conn.execute("BEGIN IMMEDIATE")
+        until, sub, u = _premium_row(conn, user_email, now)
+        started = float(u[2]) if u else float(now)
+        if u is None:
+            conn.execute("INSERT INTO premium_usage (user_email, sub, until, started, msgs, images) VALUES (?, ?, ?, ?, 0, 0) "
+                         "ON CONFLICT(user_email) DO UPDATE SET sub = excluded.sub, until = excluded.until, "
+                         "started = excluded.started, msgs = 0, images = 0", (user_email, sub, until, started))
+        cur = conn.execute(f"UPDATE premium_usage SET {col} = {col} + 1, sub = COALESCE(?, sub) "   # nosec B608 — ชื่อจากค่าคงที่ข้างบน
+                           f"WHERE user_email = ? AND {col} < ?", (sub, user_email, int(limit)))
+        ok = cur.rowcount == 1
+        conn.commit()
+        return repr(started) if ok else ""
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
+
+
+def give_back_premium_use(user_email: str, kind: str, started: str):
+    """คืนหนึ่งครั้ง เฉพาะเมื่อยังเป็นรอบเดียวกับตอนใช้"""
+    col = _PREMIUM_COL[kind]
+    conn = get_conn()
+    try:
+        conn.execute(f"UPDATE premium_usage SET {col} = {col} - 1 WHERE user_email = ? AND started = ? AND {col} > 0",   # nosec B608
+                     (user_email, float(started or 0)))
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def premium_used(user_email: str, now: float = None) -> dict:
+    """ใช้ไปเท่าไรในรอบบิลนี้ → {"msgs": n, "images": n}"""
+    conn = get_conn()
+    try:
+        u = _premium_row(conn, user_email, time.time() if now is None else now)[2]
+        return {"msgs": int(u[3]), "images": int(u[4])} if u else {"msgs": 0, "images": 0}
+    finally:
+        conn.close()
+
 
 def deduct_credits(user_email: str, amount: int) -> bool:
     """ชื่อเดิม — เดิม SELECT แล้ว UPDATE (หักซ้ำ/ติดลบได้เมื่อพร้อมกัน) และไม่ลง ledger"""

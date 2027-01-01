@@ -20,6 +20,8 @@ WATCHED = {
     "IMAGE_COST":              ("เครดิตต่อภาพ", "Credits per image", True),
     "IMAGE_FREE_DAILY":        ("ภาพฟรีต่อวัน", "Free images per day", True),
     "IMAGE_PREMIUM_DAILY":     ("ภาพต่อวันของ Premium", "Premium images per day", True),
+    "PREMIUM_MONTHLY_RUNS":    ("ข้อความต่อรอบบิลของ Premium", "Premium messages per billing cycle", True),
+    "PREMIUM_MONTHLY_IMAGES":  ("ภาพต่อรอบบิลของ Premium", "Premium images per billing cycle", True),
     "CODE_COST":               ("เครดิตต่อการเขียนโค้ด", "Credits per code request", True),
     "CODE_FREE_DAILY":         ("เขียนโค้ดฟรีต่อวัน", "Free code requests per day", True),
     "CODE_PREMIUM_DAILY":      ("เขียนโค้ดต่อวันของ Premium", "Premium code requests per day", True),

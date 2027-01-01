@@ -25,7 +25,7 @@ def test_subscribe_then_cancel_is_reflected_in_me(user, monkeypatch):
         "client_reference_id": user.email, "customer": cus, "subscription": sub}}}
     assert _signed_post(user, paid).status_code == 200
     me = user.get("/me").json()
-    assert me["premium"] is True                            # จ่ายแล้ว: การ์ดซ่อน ปุ่มเครดิตเป็น ∞
+    assert me["premium"] is True                            # จ่ายแล้ว: การ์ดซ่อน ปุ่มเครดิตบอกข้อความที่เหลือ
     credits = me["credits"]
 
     r = _signed_post(user, paid)                            # Stripe ส่ง event เดิมซ้ำ
