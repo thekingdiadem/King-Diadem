@@ -206,6 +206,7 @@
 "แรง": "Xoog leh",
 "ราคาอาหาร": "Qiimaha cuntada",
 "ใช้ฟรีได้วันละ 20 ข้อความ — พรุ่งนี้คุยต่อได้อีกค่ะ ถ้ากำลังอันตราย โทร 1669 หรือ 1323 ได้ตลอด": "20 fariimood maalintii waa bilaash — berri waad sii wadan kartaa. Haddii aad hadda khatar ku jirto, wac 1669 ama 1323 waqti kasta.",
+"สมัคร Premium ได้ที่เว็บไซต์ KING DIADEM ใช้บัญชีเดียวกัน แล้วกลับมาคุยต่อในแอปได้เลย": "Iska qor Premium bogga KING DIADEM. Isticmaal isla akoonka, kadibna ku sii wad sheekada abka.",
 "พูดแทนพิมพ์": "Hadal halkii aad qori lahayd",
 "อ่านคำตอบออกเสียง": "Kor u akhri jawaabaha",
 "คุยต่อได้ไม่ต้องรอพรุ่งนี้": "Sii wad wada sheekaysiga — uma baahnid inaad sugto ilaa berri",

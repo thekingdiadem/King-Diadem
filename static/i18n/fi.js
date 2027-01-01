@@ -206,6 +206,7 @@
 "แรง": "Vahva",
 "ราคาอาหาร": "Ruoan hinnat",
 "ใช้ฟรีได้วันละ 20 ข้อความ — พรุ่งนี้คุยต่อได้อีกค่ะ ถ้ากำลังอันตราย โทร 1669 หรือ 1323 ได้ตลอด": "20 viestiä päivässä on maksutonta — voit jatkaa huomenna. Jos olet vaarassa juuri nyt, soita milloin tahansa 1669 tai 1323.",
+"สมัคร Premium ได้ที่เว็บไซต์ KING DIADEM ใช้บัญชีเดียวกัน แล้วกลับมาคุยต่อในแอปได้เลย": "Tilaa Premium KING DIADEMin verkkosivustolla. Käytä samaa tiliä ja jatka sitten keskustelua sovelluksessa.",
 "พูดแทนพิมพ์": "Puhu kirjoittamisen sijaan",
 "อ่านคำตอบออกเสียง": "Lue vastaukset ääneen",
 "คุยต่อได้ไม่ต้องรอพรุ่งนี้": "Jatka keskustelua — sinun ei tarvitse odottaa huomiseen",

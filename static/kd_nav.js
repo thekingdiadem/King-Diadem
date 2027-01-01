@@ -82,6 +82,23 @@
       ['/give', 'ส่งประโยคให้ LYLA เรียนรู้', 'Teach LYLA a sentence']
     ], ['ทำงานยังไง ผลสอบจริง สำหรับธุรกิจ', 'The live system, real scores, for business']]
   ];
+  // เปิดจากแอป Android บน Google Play (กติกาเดียวกับ static/app.js): Google ให้แอปการแพทย์ใช้บัญชีแบบองค์กรเท่านั้น
+  // แอปรุ่นแรกใช้บัญชีส่วนตัว จึงไม่มีหน้าในรายชื่อนี้ · บนเว็บยังอยู่ครบ · ไม่แตะปุ่มฉุกเฉินและคู่มือเอาชีวิตรอด
+  var WEB_ONLY = ['/kidney', '/pregnancy'], IN_APP = false;
+  try {
+    if (/[?&]src=twa\b/.test(location.search) || /^android-app:\/\//.test(document.referrer || '')) sessionStorage.setItem('kd-in-app', '1');
+    IN_APP = sessionStorage.getItem('kd-in-app') === '1';
+  } catch (e) {}
+  if (IN_APP) {
+    if (WEB_ONLY.indexOf(location.pathname.replace(/\/+$/, '')) >= 0) { location.replace('/?tab=tools'); return; }
+    for (var n = 0; n < GROUPS.length; n++) {
+      GROUPS[n][2] = GROUPS[n][2].filter(function (it) { return WEB_ONLY.indexOf(it[0]) < 0; });
+      if (GROUPS[n][1] === 'Tools') GROUPS[n][3] = ['ตรวจสัญญา เช็กก่อนนัดเจอ ภัยใกล้ตัว', 'Contract check, meet-up check, hazards'];
+    }
+    var off = document.createElement('style');                // ลิงก์ในเนื้อหน้าและท้ายเมนู · กระเป๋าเครดิตขายของ จึงซ่อนในแอปด้วย
+    off.textContent = WEB_ONLY.concat('/wallet', '/static/wallet.html').map(function (p) { return 'a[href^="' + p + '"]'; }).join(',') + '{display:none!important}';
+    document.head.appendChild(off);
+  }
   // หน้าที่ขึ้นมาก่อน: เรื่องที่คนต้องใช้ตอนมีเรื่องจริง (docs/CREATOR.md: คนที่ชีวิตกำลังอันตรายมาก่อน) · ไม่เกิน 5 จะได้มองแวบเดียวจบ
   var FIRST = ['/', '/nearby', '/survival', '/filmed', '/lost'];
   // สัญลักษณ์ลายเส้นคม: คนจำรูปทรงได้ก่อนอ่าน (22 ธ.ค. 2569) · [สี, รูปหลัก, รอยเฉือน, หมึก]

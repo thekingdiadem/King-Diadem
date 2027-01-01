@@ -206,6 +206,7 @@
 "แรง": "Sterkt",
 "ราคาอาหาร": "Matpriser",
 "ใช้ฟรีได้วันละ 20 ข้อความ — พรุ่งนี้คุยต่อได้อีกค่ะ ถ้ากำลังอันตราย โทร 1669 หรือ 1323 ได้ตลอด": "20 meldinger om dagen er gratis — du kan fortsette i morgen. Hvis du er i fare nå, ring 1669 eller 1323 når som helst.",
+"สมัคร Premium ได้ที่เว็บไซต์ KING DIADEM ใช้บัญชีเดียวกัน แล้วกลับมาคุยต่อในแอปได้เลย": "Abonner på Premium på nettstedet til KING DIADEM. Bruk samme konto, og fortsett samtalen i appen.",
 "พูดแทนพิมพ์": "Snakk i stedet for å skrive",
 "อ่านคำตอบออกเสียง": "Les svarene høyt",
 "คุยต่อได้ไม่ต้องรอพรุ่งนี้": "Fortsett samtalen — du trenger ikke vente til i morgen",

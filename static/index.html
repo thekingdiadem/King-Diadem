@@ -314,6 +314,11 @@ window.KD_themeVars = function(t, c){
             <button type="button" class="btn primary" id="pay-run">ไปหน้าชำระเงิน</button>
           </div>
         </div>
+        <!-- ในแอป Android แทนการ์ดแพ็กเกจ: ข้อความล้วน ไม่มีลิงก์และไม่มีปุ่มจ่าย (กฎการชำระเงินของ Google Play) -->
+        <div class="card glass" id="card-app-premium" data-app-only>
+          <div class="card-h"><h2>Premium</h2></div>
+          <div class="card-b"><p class="app-note">สมัคร Premium ได้ที่เว็บไซต์ KING DIADEM ใช้บัญชีเดียวกัน แล้วกลับมาคุยต่อในแอปได้เลย</p></div>
+        </div>
         <div class="card glass hide" id="card-2fa">
           <div class="card-h"><h2>การยืนยันสองชั้น</h2><p class="mono">2FA · Authenticator</p></div>
           <div class="card-b" id="tfa-body" aria-live="polite"></div>
@@ -473,6 +478,7 @@ window.KD_themeVars = function(t, c){
   </div>
   <div class="dlg-f" data-buy><a class="btn ghost" href="/static/wallet.html">เติมเครดิต</a><button type="button" class="btn primary" id="up-go">Premium ฿279</button></div>
   <p class="dlg-f app-note" data-app-only>ใช้ฟรีได้วันละ 20 ข้อความ — พรุ่งนี้คุยต่อได้อีกค่ะ ถ้ากำลังอันตราย โทร 1669 หรือ 1323 ได้ตลอด</p>
+  <p class="dlg-f app-note" data-app-only>สมัคร Premium ได้ที่เว็บไซต์ KING DIADEM ใช้บัญชีเดียวกัน แล้วกลับมาคุยต่อในแอปได้เลย</p>
 </dialog>
 
 <dialog id="dlg-axis" class="axis" aria-label="THE PURE AXIS">

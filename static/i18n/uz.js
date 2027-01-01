@@ -206,6 +206,7 @@
 "แรง": "Kuchli",
 "ราคาอาหาร": "Oziq-ovqat narxlari",
 "ใช้ฟรีได้วันละ 20 ข้อความ — พรุ่งนี้คุยต่อได้อีกค่ะ ถ้ากำลังอันตราย โทร 1669 หรือ 1323 ได้ตลอด": "Kuniga 20 ta xabar bepul — ertaga yana gaplashishingiz mumkin. Hozir xavfda bo‘lsangiz, istalgan vaqtda 1669 yoki 1323 raqamiga qo‘ng‘iroq qiling.",
+"สมัคร Premium ได้ที่เว็บไซต์ KING DIADEM ใช้บัญชีเดียวกัน แล้วกลับมาคุยต่อในแอปได้เลย": "Premium obunasini KING DIADEM veb-saytida rasmiylashtiring. O‘sha hisobdan foydalaning va suhbatni ilovada davom ettiring.",
 "พูดแทนพิมพ์": "Yozish o‘rniga gapiring",
 "อ่านคำตอบออกเสียง": "Javoblarni ovoz chiqarib o‘qish",
 "คุยต่อได้ไม่ต้องรอพรุ่งนี้": "Suhbatni davom ettiring — ertaga kutish shart emas",
