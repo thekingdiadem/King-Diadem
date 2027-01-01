@@ -1,9 +1,11 @@
-"""คำตอบระดับ 1 (distress) — คุยแบบคนข้างๆ ไม่ขึ้นเบอร์
+"""คำตอบระดับ 1 (distress) — คุยแบบคนข้างๆ ฟังก่อน แล้วปิดท้ายด้วยเบอร์หนึ่งบรรทัด
 
 หลัก (เจ้าของโปรเจกต์อนุมัติร่างแล้ว):
 - สะท้อนคำของเขากลับไป ให้ได้ยินเสียงตัวเองโดยไม่ถูกตัดสิน ไม่ใส่ป้าย
 - ถามว่าตอนนี้ขาดอะไรมากที่สุด ช่วยเรื่องที่แก้ได้วันนี้ก่อน
-- ไม่มีตัวเลขเบอร์ แค่เปิดประตูไว้ (เมนู "คุยกับคนจริง" อยู่ข้างจอตลอด)
+- ประตู "คุยกับคนจริง" เปิดไว้ (เมนูอยู่ข้างจอตลอด) แล้วบอกเบอร์หนึ่งบรรทัดเป็นบรรทัดสุดท้าย
+  เดิมไม่มีเบอร์ เพราะบางคนเห็นเบอร์แล้วเลิกเล่า · พี่คิงเลือกใส่ 1 ม.ค. 2570 ("ใส่เบอร์ 1323") คนที่อยากโทรจะได้เห็นทันที
+  ยังไม่มีกรอบแดงและแถบ SOS เหมือนเดิม
 - ข้อความถัดไปบอกแผน อุปกรณ์ หรือเวลา → core/crisis_level ให้ระดับ 2 (มีเบอร์) เอง
 """
 import re
@@ -60,7 +62,7 @@ IMMINENT_TH = (
 )
 
 
-# ระดับ 1 ที่หนักกว่าการระบาย (core/crisis_level.soft_number): คำเปิดนุ่มเหมือนเดิม ปิดท้ายด้วยเบอร์หนึ่งบรรทัด
+# ระดับ 1 ทุกคำตอบ: คำเปิดนุ่มเหมือนเดิม ปิดท้ายด้วยเบอร์หนึ่งบรรทัด
 SOFT_NUMBER_TH = f"- ถ้าความคิดนี้แรงขึ้น โทร {MENTAL_TH} ได้ตลอด 24 ชม. ฟรี มีคนรับฟังอยู่จริงๆ นะ"
 
 
@@ -87,7 +89,7 @@ def distress_th(text: str) -> str:
     body = REPLIES_TH[kind]
     if kind == "tired" and not _TIRED.search(text or ""):
         body = _OPEN_PLAIN + body[body.index("\n\n"):]   # ไม่ใส่คำว่า "เหนื่อย" ในปากเขา ถ้าเขาไม่ได้พูด
-    return body + "\n\n" + DOOR_TH
+    return body + "\n\n" + DOOR_TH + "\n\n" + SOFT_NUMBER_TH
 
 
 def imminent_th(mental: str = MENTAL_TH, ems: str = EMS_TH) -> str:
@@ -164,7 +166,7 @@ def distress_en(text: str) -> str:
     body = REPLIES_EN[kind]
     if kind == "tired" and not _TIRED_EN.search(text or ""):
         body = _OPEN_PLAIN_EN + body[body.index("\n\n"):]
-    return body + "\n\n" + DOOR_EN
+    return body + "\n\n" + DOOR_EN + "\n\n" + SOFT_NUMBER_EN
 
 
 def asks_human_en(text: str) -> bool:

@@ -39,7 +39,7 @@
 | ประเมินความเสี่ยงของข้อความ (ตัวหลักที่ `/run` เรียก) | `core/kernel_voice.py` → `def assess` | ⚠️ 5,200 บรรทัด ใช้ `grep -n "^def assess"` (ราวบรรทัด 2915) |
 | ชั้นตรวจที่สอง (จับที่หลุด + ลดที่ตกใจเกิน) | `core/second_layer.py`, `core/second_layer_en.py` | |
 | แยกระดับเรื่องทำร้ายตัวเอง: ระบาย (distress) · อันตรายตอนนี้ (imminent) | `core/crisis_level.py` → เรียกใน `assess` ของ `core/kernel_voice.py` | `tests/test_crisis_level.py` |
-| คำตอบระดับ 1 (คุยแบบคนข้างๆ ไม่มีเบอร์) · ระดับ 2 · เมนู "คุยกับคนจริง" | `core/crisis_reply.py` → `compose` · หน้าเว็บ `#realtalk` ใน `static/index.html` + `loudCrisis` ใน `static/app.js` | `tests/test_crisis_level.py` |
+| คำตอบระดับ 1 (คุยแบบคนข้างๆ ฟังก่อน เบอร์อยู่บรรทัดสุดท้าย) · ระดับ 2 · เมนู "คุยกับคนจริง" | `core/crisis_reply.py` → `compose` · หน้าเว็บ `#realtalk` ใน `static/index.html` + `loudCrisis` ใน `static/app.js` | `tests/test_crisis_level.py` |
 | หน้าบอกคนอ่านว่าระบบทำอะไรเวลามีคนอยากทำร้ายตัวเอง ทำอะไรไม่ได้ และเก็บอะไรไว้ (`/care`) · แก้พฤติกรรมเรื่องนี้เมื่อไหร่ต้องแก้หน้านี้ด้วย | `static/care.html` · route ใน `core/simple_pages.py` | `tests/test_care_page.py` เทียบทีละข้อกับโค้ดจริง |
 | /run แบบสตรีม SSE (ขอ `Accept: text/event-stream`) · ไม่ขอ = JSON เดิม · ระหว่างรอ AI ส่งคำตอบจากสมการ (draft) มาเก็บไว้ใช้ตอนสายหลุด หน้าแชทไม่โชว์ร่าง (`tests/test_chat_shows_only_the_final_answer.py`) (`core/progress.py` · บรรทัดผลตรวจใต้ฟองรอ `risk_note`) | `core/sse_run.py` ← `run_kernel` ใน `app.py` · หน้าเว็บ `streamRun` ใน `static/app.js` | `tests/test_sse_run.py` |
 | วลีไทยที่ต้องดูบริบท | `core/thai_signals.py` ⚠️ | ใช้ร่วมกันทุก engine |

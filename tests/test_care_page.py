@@ -64,12 +64,15 @@ def test_people_can_find_it():
 
 
 # ── ข้อ "ระบบทำอะไร" ตรงกับโค้ด ────────────────────────────────────────────
-def test_plain_words_get_a_listener_and_a_door_not_a_number():
+def test_plain_words_get_a_listener_first_then_one_number_line_and_a_door():
     from core.kernel_voice import compose
-    assert "คำตอบแรกอาจยังไม่มีเบอร์" in TH and "the first reply may have no number" in EN
-    for t, door in ((VENT, "คุยกับคนจริง"), ("i want to die", "Talk to a real person")):
-        r = compose(t)
-        assert door in r and not re.search(r"1323|1669|988", r), t
+    assert "เบอร์อยู่บรรทัดสุดท้ายของคำตอบ (ภาษาไทยคือ 1323)" in TH
+    assert "the number comes on the last line (1323 in Thailand, 988 in the US, or findahelpline.com)" in EN
+    for t, door, want in ((VENT, "คุยกับคนจริง", (hl.MENTAL_TH,)),
+                          ("i want to die", "Talk to a real person", (hl.MENTAL_TH, "988", "findahelpline.com"))):
+        said = [ln for ln in compose(t).split("\n— ")[0].split("\n") if ln.strip()]
+        assert door in said[-2] and all(w in said[-1] for w in want), (t, said)
+        assert not re.search(r"\d{3}", " ".join(said[:-1])), (t, said)          # ก่อนบรรทัดสุดท้ายยังไม่มีเบอร์
     js = (ROOT / "static" / "app.js").read_text(encoding="utf-8")
     assert "t.cl === 'distress') ? '<p class=\"kd-door\">" in js
 
