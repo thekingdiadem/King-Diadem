@@ -265,5 +265,6 @@
 "ทางออกและเบอร์ที่โทรได้ทันที": "Cesty von a čísla, kam hneď volať",
 "เก็บหลักฐาน แจ้งใคร และให้ลบภาพ": "Uložiť dôkazy, komu to povedať, dať odstrániť",
 "แผนตามหาและใบประกาศ": "Plán hľadania a leták",
+"ถ้าใจไม่ไหว": "Keď je toho na vás priveľa",
 "ใช้ทำอะไรได้บ้าง": "Čo tu môžete robiť"
 };

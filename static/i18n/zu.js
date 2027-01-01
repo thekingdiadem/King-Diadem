@@ -265,5 +265,6 @@
 "ทางออกและเบอร์ที่โทรได้ทันที": "Izindlela zokuphuma nezinombolo zokushayela manje",
 "เก็บหลักฐาน แจ้งใคร และให้ลบภาพ": "Gcina ubufakazi, utshele bani, kususwe",
 "แผนตามหาและใบประกาศ": "Uhlelo lokusesha nesaziso",
+"ถ้าใจไม่ไหว": "Uma sekukusinda",
 "ใช้ทำอะไรได้บ้าง": "Ongakwenza lapha"
 };

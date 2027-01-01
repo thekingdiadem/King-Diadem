@@ -70,6 +70,7 @@
     ], ['ตรวจสัญญา เช็กแชทหลอก ดูแลไต', 'Contract check, scam chat check, kidney care']],
     ['เบื้องหลัง', 'How it works', [
       ['/?tab=system', 'ระบบจริง', 'The live system'],
+      ['/care', 'ถ้าใจไม่ไหว ระบบทำอะไรบ้าง', 'If it’s too much: what the system does'],
       ['/lock', 'สำหรับธุรกิจ · ให้ AI ทำงานแทนแบบไม่ยกอำนาจให้หมด', 'For business · let AI work without giving it everything'],
       ['/circuit', 'วงจรระบบ', 'System circuit'],
       ['/proof', 'สนามสอบเปิด · ผลสอบจริง', 'Open test · real scores'],

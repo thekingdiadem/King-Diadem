@@ -265,5 +265,6 @@
 "ทางออกและเบอร์ที่โทรได้ทันที": "Poispääsyt ja numerot, joihin voi soittaa heti",
 "เก็บหลักฐาน แจ้งใคร และให้ลบภาพ": "Tallenna todisteet, kenelle kertoa, pyydä poistoa",
 "แผนตามหาและใบประกาศ": "Etsintäsuunnitelma ja ilmoitus",
+"ถ้าใจไม่ไหว": "Jos et enää jaksa",
 "ใช้ทำอะไรได้บ้าง": "Mitä täällä voi tehdä"
 };

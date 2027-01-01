@@ -15,7 +15,7 @@ from tests._front import i18n_source
 ROOT = Path(__file__).resolve().parent.parent
 JS = (ROOT / "static/pickup.js").read_text(encoding="utf-8")
 CODE = re.sub(r"/\*[\s\S]*?\*/|(?<!:)//[^\n]*", "", JS)          # ตัดคอมเมนต์
-PAGES = ["index.html", "safe.html", "filmed.html", "ask.html"]
+PAGES = ["index.html", "safe.html", "filmed.html", "ask.html", "care.html"]
 SAM = "021136789"
 
 

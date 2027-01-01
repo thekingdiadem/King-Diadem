@@ -265,5 +265,6 @@
 "ทางออกและเบอร์ที่โทรได้ทันที": "Njia za kutoka na namba za kupiga sasa",
 "เก็บหลักฐาน แจ้งใคร และให้ลบภาพ": "Hifadhi ushahidi, umwambie nani, iondolewe",
 "แผนตามหาและใบประกาศ": "Mpango wa kutafuta na tangazo",
+"ถ้าใจไม่ไหว": "Ikiwa umezidiwa",
 "ใช้ทำอะไรได้บ้าง": "Unachoweza kufanya hapa"
 };

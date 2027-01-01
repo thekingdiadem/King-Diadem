@@ -10,7 +10,7 @@ import pytest
 STATIC = Path(__file__).resolve().parent.parent / "static"
 BASE = "https://king-diadem.onrender.com"
 
-PUBLIC = ["architecture", "ask", "black_saturn", "circuit", "equations", "food", "give", "guide", "index", "kidney",
+PUBLIC = ["architecture", "ask", "black_saturn", "care", "circuit", "equations", "food", "give", "guide", "index", "kidney",
           "king_diadem_universe", "learn", "letter", "nearby", "planets", "power", "privacy", "proof", "refund", "safe", "sky", "support", "terms"]
 LOCALE = {"th": "th_TH", "en": "en_US"}
 # ราคาอาหารยังไม่มีราคา เจ้าของโปรเจกต์ให้ซ่อนไว้ก่อน (18 ธ.ค. 2569) · ป้ายแชร์ยังต้องครบ แต่ไม่อยู่ใน sitemap

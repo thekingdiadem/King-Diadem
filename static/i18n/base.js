@@ -12,6 +12,7 @@ window.KD_I18N_BASE = {
     'ทางออกและเบอร์ที่โทรได้ทันที': ['Ways out and numbers to call now', '逃げ方と今すぐかけられる番号'],
     'เก็บหลักฐาน แจ้งใคร และให้ลบภาพ': ['Save evidence, who to tell, get it removed', '証拠の保存、相談先、削除の依頼'],
     'แผนตามหาและใบประกาศ': ['Search plan and flyer', '捜索の計画とチラシ'],
+    'ถ้าใจไม่ไหว': ['If it’s too much', 'つらくてたまらないとき'],
     'ใช้ทำอะไรได้บ้าง': ['What you can do here', 'ここでできること'],
     'เมนู': ['Menu', 'メニュー'], 'แชทใหม่': ['New chat', '新しいチャット'], '✧ แชทใหม่': ['✧ New chat', '✧ 新しいチャット'], 'ค้นหาแชท': ['Search chats', 'チャットを検索'],
     'หัวขโมยทิ้งมันไว้เบื้องหลัง: ดวงจันทร์ที่หน้าต่าง': ['The thief left it behind: the moon at my window', '盗人に 取り残されし 窓の月'],
