@@ -122,15 +122,6 @@
   /* แตะท้องฟ้า (ที่ไม่ใช่ปุ่ม/ช่องกรอก) = แสงเดียวกันแผ่ไปถึงทุกดวง */
   addEventListener('click', function (e) { if (e.target.closest('a,button,input,textarea,label,.sim-box')) return; ripple(e.clientX, e.clientY); });
 
-  if ('IntersectionObserver' in window) {
-    var io = new IntersectionObserver(function (es) {
-      es.forEach(function (e) {
-        if (e.isIntersecting) e.target.classList.add('in');               // ค่อยๆ ชัดขึ้นเมื่อเลื่อนมาถึง
-      });
-    }, { threshold: .55 });
-    document.querySelectorAll('.section,.reveal').forEach(function (el) { io.observe(el); });
-  } else document.querySelectorAll('.section,.reveal').forEach(function (el) { el.classList.add('in'); });
-
   /* เส้นขอบฟ้าส่วนตัว (HUD): เข็มทิศบางๆ ด้านบนเลื่อนตามมุมที่หัน */
   var hud = document.getElementById('hud-track'), hudDeg = document.getElementById('hud-deg');
   if (hud) {

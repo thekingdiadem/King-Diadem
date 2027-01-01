@@ -118,6 +118,7 @@ input[type="number"], input[type="email"] {
   transition:border-color .25s, box-shadow .35s var(--ease), background .25s;
 }
 input[type="email"] { padding-left:16px; }
+html:root body #wallet-amount { padding-left:38px; }   /* เว้นที่ให้ ฿ — หน้าตาชุดกลาง (kd-look.css) เคยลบช่องว่างนี้ ตัวเลขเลยทับ ฿ */
 input:focus { border-color:rgba(216,184,120,.45); background:rgba(6,8,20,.7); box-shadow:0 0 0 4px rgba(216,184,120,.07), 0 0 32px -8px rgba(216,184,120,.35); }
 input::placeholder { color:var(--tx-lo); }
 input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-outer-spin-button { -webkit-appearance:none; margin:0; }
