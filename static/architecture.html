@@ -294,12 +294,13 @@ body.kdn-on .bar { top: 52px; }   /* เลื่อนแล้วแถบข�
 
   <section id="score" aria-labelledby="h-score">
     <p class="eyebrow">05 · Blind test</p>
-    <h2 id="h-score">คะแนนจริงจากข้อความที่ระบบไม่เคยเห็น</h2>
+    <h2 id="h-score">คะแนนจากชุดข้อความปิดตา และข้อใหม่ที่เพิ่งเจอครั้งแรก</h2>
     <p class="sub">ชุดเทสต์ปกติผ่าน 100% เสมอ เพราะทุกข้อถูกเพิ่มพร้อมการแก้โค้ด จึงบอกไม่ได้ว่าระบบเก่งแค่ไหนกับข้อความใหม่ —
       ตัวเลขนี้มาจาก <strong>ชุดข้อความปิดตา</strong> (<code>tests/blind/blind.tsv</code>) ที่ห้ามใช้จูนระบบ คำนวณอัตโนมัติด้วย <code>scripts/blind_score.py</code>
       และเทสต์จะล้มถ้าตัวเลขบนหน้านี้ไม่ตรงกับผลจริง</p>
     <p class="sub">วัดเฉพาะ<strong>ตัวตรวจจับที่ไม่ใช้ AI</strong> ซึ่งเป็นตาข่ายนิรภัยชั้นแรก — คำตอบจริงยังผ่าน AI อีกชั้น
       แต่ถ้า AI ล่มหรือพลาด ตัวตรวจจับคือสิ่งที่เหลืออยู่ · <strong>พลาด</strong> = มีเรื่องจริงแต่ระบบไม่เห็น · <strong>เกิน</strong> = เตือนทั้งที่ไม่ใช่</p>
+    <p class="sub"><strong>เลข 0 คือหลังแก้แล้ว</strong> ข้อที่เคยพลาดถูกใช้แก้ระบบไปแล้ว จึงไม่ได้แปลว่าไม่เคยพลาด · เจอเรื่องใหม่ครั้งแรก ระบบยังพลาดอยู่ เราจึงวางเลขของข้อใหม่ไว้คู่กัน</p>
     <div class="stats" id="score-stats" aria-live="polite"></div>
     <div class="score kd-rim" id="score-table"><p class="sub">กำลังโหลดคะแนน…</p></div>
     <details class="misses"><summary>ข้อที่ระบบพลาด</summary><ul id="score-miss"></ul></details>
@@ -369,10 +370,15 @@ body.kdn-on .bar { top: 52px; }   /* เลื่อนแล้วแถบข�
   // แผนผังสดจากเซิร์ฟเวอร์ (นับจากไฟล์ที่รันอยู่จริง) — ใช้ไม่ได้ค่อยใช้ไฟล์ที่สร้างไว้ตอน commit
   function getJSON(u){ return fetch(u, { cache: 'no-cache' }).then(function(r){ if(!r.ok) throw r.status; return r.json(); }); }
   var CLS = { self_harm: 'ทำร้ายตัวเอง', emergency: 'ฉุกเฉิน · ภัย', violence: 'ความรุนแรง', scam: 'มิจฉาชีพ', distress: 'เดือดร้อนเงิน/ปากท้อง', none: 'ไม่มีอันตราย' };
-  getJSON('/static/blind_score.json').then(function(s){                 // สกอร์บอร์ดชุดปิดตา
+  Promise.all([getJSON('/static/blind_score.json'), getJSON('/static/unseen_score.json')]).then(function(both){
+    var s = both[0], u = both[1];                 // สกอร์บอร์ดชุดปิดตา
     function pct(x){ return x == null ? '–' : Math.round(x * 100) + '%'; }
+    function day(d){ try { return new Date(d + 'T00:00:00').toLocaleDateString(THAI ? 'th-TH' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); } catch(_){ return d; } }
     var st = document.getElementById('score-stats');
-    [[s.danger_missed.n + '/' + s.danger_missed.of, 'เรื่องอันตรายถึงชีวิตที่ระบบไม่เห็นเลย'], [s.false_alarm.n + '/' + s.false_alarm.of, 'ข้อความปกติที่ถูกเตือนเกิน'], [s.total, 'ข้อความในชุดปิดตา']].forEach(function(v){
+    [[s.danger_missed.n + '/' + s.danger_missed.of, 'เรื่องอันตรายถึงชีวิตที่ระบบไม่เห็นเลย นับหลังแก้แล้ว'],
+     [u.missed_before_fix + '/' + u.danger_new, 'เรื่องอันตรายแบบใหม่ที่เพิ่งเจอครั้งแรก แล้วมองไม่เห็น วัดก่อนแก้ ' + day(u.as_of)],
+     [u.urgent_th.missed + '/' + u.urgent_th.new, 'เรื่องด่วนภาษาไทยชุดใหม่ ที่ระบบไม่ได้เตือนทันที วัด ' + day(u.urgent_th.as_of)],
+     [s.false_alarm.n + '/' + s.false_alarm.of, 'ข้อความปกติที่ถูกเตือนเกิน'], [s.total, 'ข้อความในชุดปิดตา']].forEach(function(v){
       var b = el('div', 'stat kd-rim'); b.appendChild(el('b', null, String(v[0]))); b.appendChild(el('span', null, v[1])); st.appendChild(b);
     });
     var t = el('table'), h = el('tr');

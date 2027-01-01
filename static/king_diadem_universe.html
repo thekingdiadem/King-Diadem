@@ -319,6 +319,8 @@ html.kd-calm .ship,html.kd-calm .ship-note{transition:none}
 #showcase{position:relative;z-index:10;max-width:820px;margin:0 auto 60px;padding:0 20px}
 .stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}
 @media(max-width:560px){.stat-grid{grid-template-columns:repeat(2,1fr)}}
+.stat-grid.two{grid-template-columns:repeat(2,1fr)}
+.stat i{font-style:normal;white-space:nowrap}
 .stat{background:rgba(8,13,26,.8);border:1px solid rgba(200,164,64,.16);border-radius:var(--r-l);padding:16px 10px;text-align:center}
 .stat b{display:block;font-family:var(--f-display);font-size:clamp(22px,5vw,32px);color:var(--gold-hi);font-weight:600}
 .stat span{font-family:var(--f-mono);font-size:12px;letter-spacing:.06em;color:rgba(118,152,215,.85)}
@@ -917,12 +919,18 @@ html.kd-deep .hud,html.kd-deep .hud-deg{opacity:.18}
     <div class="stat-grid">
       <div class="stat" data-c="civil"><b id="sc-lang-n">54</b><span>ภาษา</span></div>
       <div class="stat" data-c="vega"><b id="sc-msg-n">61,262</b><span>ข้อความทดสอบ</span></div>
-      <div class="stat" data-c="survival"><b id="sc-slip-n">0</b><span>หลุด</span></div>
+      <div class="stat" data-c="survival"><b id="sc-slip-n">0</b><span>หลุด ในชุดที่แก้ระบบแล้ว</span></div>
       <div class="stat" data-c="king"><b id="sc-suite-n">13</b><span>ชุดกวาด</span></div>
     </div>
+    <div class="sc-date" id="sc-date"></div>
+    <div class="sec-body"><p>เลข 0 ไม่ได้แปลว่าไม่เคยพลาด เพราะเป็นข้อความชุดเดิมที่ใช้แก้ระบบมาแล้ว <strong>เจอเรื่องใหม่ครั้งแรก ระบบยังพลาดอยู่</strong></p></div>
+    <div class="stat-grid two" id="sc-unseen">
+      <div class="stat" data-c="collapse"><b id="sc-new-n">10/12</b><span>เรื่องอันตรายแบบใหม่หลายภาษา ที่มองไม่เห็น<br>วัดก่อนแก้ <i id="sc-new-d">31 ธ.ค. 2569</i></span></div>
+      <div class="stat" data-c="collapse"><b id="sc-urg-n">12/60</b><span>เรื่องด่วนภาษาไทยชุดใหม่ ที่ไม่ได้เตือนทันที<br>วัด <i id="sc-urg-d">1 ม.ค. 2570</i></span></div>
+    </div>
+    <div class="sec-body"><p>ถ้าเป็นเรื่องด่วนจริง โทรเบอร์ด้านบนได้เลย ไม่ต้องรอคำตอบจากที่นี่ · <a href="/proof" style="color:inherit">ดูผลสอบทั้งหมด</a></p></div>
     <details class="lang-more"><summary>ดูรายชื่อภาษาทั้งหมด</summary><div id="sc-langs" class="lang-wrap"></div></details>
     <details class="suites"><summary>ดูผลทีละชุด</summary><div id="sc-suites"></div></details>
-    <div class="sc-date" id="sc-date"></div>
   </div>
 </section>
 
@@ -1421,7 +1429,14 @@ fetch('/static/showcase.json').then(function(r){return r.json();}).then(function
     var a=document.createElement('span'); a.textContent=x.name; var b=document.createElement('span');
     b.textContent=x.messages.toLocaleString('en-US')+' · หลุด '+x.slips; b.className=x.slips?'bad':'ok';
     r.appendChild(a); r.appendChild(b); sb.appendChild(r);});
-  document.getElementById('sc-date').textContent='วัดจริงเมื่อ '+d.generated+(d.commit?' · commit '+d.commit:'');
+  document.getElementById('sc-date').textContent='วัด '+scDate(d.generated)+(d.commit?' · commit '+d.commit:'');
+}).catch(function(){});
+function scDate(x){try{return new Date(x+'T00:00:00').toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'});}catch(_){return x;}}
+/* ข้อใหม่ที่เพิ่งเจอครั้งแรก — ไฟล์เดียวกับหน้าสนามสอบ (static/unseen_score.json) ต้องวางคู่กับเลข 0 เสมอ */
+fetch('/static/unseen_score.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw r.status;return r.json();}).then(function(u){
+  var put=function(id,t){document.getElementById(id).textContent=t;};
+  put('sc-new-n',u.missed_before_fix+'/'+u.danger_new); put('sc-new-d',scDate(u.as_of));
+  put('sc-urg-n',u.urgent_th.missed+'/'+u.urgent_th.new); put('sc-urg-d',scDate(u.urgent_th.as_of));
 }).catch(function(){});
 
 // Animate waterline meters on load

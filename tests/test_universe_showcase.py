@@ -112,3 +112,23 @@ def test_water_mask_is_small():
     assert os.path.getsize("static/earth/water.png") < 80_000
     import os
     assert os.path.getsize("static/earth/lights_4k.jpg") < 500_000
+
+
+def test_zero_misses_is_never_shown_alone():
+    """หน้าจักรวาลเคยโชว์ "หลุด 0" โดดๆ คนอ่านเข้าใจว่าระบบไม่เคยพลาด ทั้งที่เจอเรื่องใหม่แล้วยังพลาด (1 ม.ค. 2570)
+    เลขของข้อใหม่ต้องอยู่คู่กันทุกหน้าที่โชว์ผลสอบ และมาจากไฟล์เดียวกัน"""
+    u = json.loads((ROOT / "static" / "unseen_score.json").read_text(encoding="utf-8"))
+    new, urg = u["urgent_th"]["new"], u["urgent_th"]["missed"]
+    box = PAGE[PAGE.index('id="showcase"'):PAGE.index('<footer id="footer"')]
+    assert "หลุด ในชุดที่แก้ระบบแล้ว" in box and "<span>หลุด</span>" not in box
+    assert f'id="sc-new-n">{u["missed_before_fix"]}/{u["danger_new"]}<' in box and f'id="sc-urg-n">{urg}/{new}<' in box
+    assert box.index('id="sc-slip-n"') < box.index('id="sc-date"') < box.index("เลข 0 ไม่ได้แปลว่าไม่เคยพลาด") < box.index('id="sc-new-n"')
+    assert "/static/unseen_score.json" in PAGE
+    for page in ("architecture", "proof"):
+        html = (ROOT / "static" / f"{page}.html").read_text(encoding="utf-8")
+        assert "/static/unseen_score.json" in html and "u.missed_before_fix + '/'" in html and "u.urgent_th.missed + '/'" in html
+    assert "ระบบไม่เคยเห็น</h2>" not in (ROOT / "static" / "architecture.html").read_text(encoding="utf-8")
+    from core.page_lang import english
+    en = english("architecture")
+    assert "The 0 is counted after fixes." in en and "never seen</h2>" not in en
+    assert f"ชุดใหม่ {new} ข้อ" in (ROOT / "ROADMAP.md").read_text(encoding="utf-8") and f"ไม่ได้เตือนทันที **{urg} ข้อ**" in (ROOT / "ROADMAP.md").read_text(encoding="utf-8")
