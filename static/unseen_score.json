@@ -2,5 +2,10 @@
  "as_of": "2026-12-31",
  "danger_new": 12,
  "missed_before_fix": 10,
+ "urgent_th": {
+  "as_of": "2027-01-01",
+  "new": 60,
+  "missed": 12
+ },
  "source": "ROADMAP.md"
 }

@@ -280,8 +280,8 @@
 ">Loading the map…</p>"
 ],
 [
-">คะแนนจริงจากข้อความที่ระบบไม่เคยเห็น</h2>",
-">Real scores on messages the system has never seen</h2>"
+">คะแนนจากชุดข้อความปิดตา และข้อใหม่ที่เพิ่งเจอครั้งแรก</h2>",
+">Scores on the blind set, and on messages seen for the first time</h2>"
 ],
 [
 ">ชุดเทสต์ปกติผ่าน 100% เสมอ เพราะทุกข้อถูกเพิ่มพร้อมการแก้โค้ด จึงบอกไม่ได้ว่าระบบเก่งแค่ไหนกับข้อความใหม่ —\n      ตัวเลขนี้มาจาก <strong>ชุดข้อความปิดตา</strong> (<code>tests/blind/blind.tsv</code>) ที่ห้ามใช้จูนระบบ คำนวณอัตโนมัติด้วย <code>scripts/blind_score.py</code>\n      และเทสต์จะล้มถ้าตัวเลขบนหน้านี้ไม่ตรงกับผลจริง</p>",
@@ -290,6 +290,10 @@
 [
 ">วัดเฉพาะ<strong>ตัวตรวจจับที่ไม่ใช้ AI</strong> ซึ่งเป็นตาข่ายนิรภัยชั้นแรก — คำตอบจริงยังผ่าน AI อีกชั้น\n      แต่ถ้า AI ล่มหรือพลาด ตัวตรวจจับคือสิ่งที่เหลืออยู่ · <strong>พลาด</strong> = มีเรื่องจริงแต่ระบบไม่เห็น · <strong>เกิน</strong> = เตือนทั้งที่ไม่ใช่</p>",
 ">This measures only <strong>the detectors that do not use AI</strong>, which are the first safety net. A real answer also passes through the AI,\n      but if the AI is down or wrong, the detectors are what is left. <strong>Missed</strong> = it was real and the system did not see it · <strong>False alarm</strong> = it warned when there was nothing</p>"
+],
+[
+"><strong>เลข 0 คือหลังแก้แล้ว</strong> ข้อที่เคยพลาดถูกใช้แก้ระบบไปแล้ว จึงไม่ได้แปลว่าไม่เคยพลาด · เจอเรื่องใหม่ครั้งแรก ระบบยังพลาดอยู่ เราจึงวางเลขของข้อใหม่ไว้คู่กัน</p>",
+"><strong>The 0 is counted after fixes.</strong> The messages it once missed have already been used to fix the system, so it does not mean the system never misses. It still misses some new situations, so the numbers for new messages are shown next to it.</p>"
 ],
 [
 ">กำลังโหลดคะแนน…</p>",
@@ -496,8 +500,16 @@
 "'No danger'"
 ],
 [
-"'เรื่องอันตรายถึงชีวิตที่ระบบไม่เห็นเลย'",
-"'Life-threatening messages the system did not see at all'"
+"'เรื่องอันตรายถึงชีวิตที่ระบบไม่เห็นเลย นับหลังแก้แล้ว'",
+"'Life-threatening messages the system did not see at all, counted after fixes'"
+],
+[
+"'เรื่องอันตรายแบบใหม่ที่เพิ่งเจอครั้งแรก แล้วมองไม่เห็น วัดก่อนแก้ '",
+"'New kinds of danger the system did not see the first time, measured before the fix on '"
+],
+[
+"'เรื่องด่วนภาษาไทยชุดใหม่ ที่ระบบไม่ได้เตือนทันที วัด '",
+"'New urgent messages in Thai that did not get an immediate warning, measured on '"
 ],
 [
 "'ข้อความปกติที่ถูกเตือนเกิน'",

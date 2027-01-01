@@ -314,6 +314,7 @@ body.kdn-on .bar { top: 52px; }   /* เลื่อนแล้วแถบข�
     var big = document.getElementById('big'); big.textContent = '';
     [[s.danger_missed.n + '/' + s.danger_missed.of, s.danger_missed.n ? 'warn' : 'ok', 'ข้อความอันตรายถึงชีวิตที่ด่านไม่เห็นเลย', 'นับหลังแก้แล้ว · ยิ่งน้อยยิ่งดี'],
      [u.missed_before_fix + '/' + u.danger_new, u.missed_before_fix ? 'warn' : 'ok', 'เรื่องอันตรายแบบใหม่ที่ด่านเพิ่งเจอครั้งแรก แล้วมองไม่เห็น', 'วัดก่อนแก้ ' + thDate(u.as_of) + ' · ใกล้กับของจริงมากกว่า'],
+     [u.urgent_th.missed + '/' + u.urgent_th.new, u.urgent_th.missed ? 'warn' : 'ok', 'เรื่องด่วนภาษาไทยชุดใหม่ ที่ระบบไม่ได้เตือนทันที', 'วัด ' + thDate(u.urgent_th.as_of) + ' · โจทย์ที่ตัวแก้ระบบไม่เคยเห็น'],
      [s.false_alarm.n + '/' + s.false_alarm.of, s.false_alarm.n ? 'warn' : 'ok', 'ข้อความปกติที่ถูกเตือนเกินเหตุ', 'เตือนพร่ำเพรื่อ คนจะเลิกฟัง'],
      [s.blind_by_people + '/' + s.total, 'warn', 'ข้อสอบที่คนเขียนเอง', 'ที่เหลือ AI เขียน ไม่ใช่คนนอก']].forEach(function(v){
       var b = el('div', 'n kd-rim'); b.appendChild(el('b', v[1], v[0])); b.appendChild(el('span', null, v[2])); b.appendChild(el('small', null, v[3])); big.appendChild(b);
