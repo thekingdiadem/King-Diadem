@@ -2799,10 +2799,20 @@ def run_kernel(request: Request, data: dict):
     return _run_kernel_safe(request, data)
 
 
+def _in_own_voice(res, data):
+    """ทางออกสุดท้ายของทุกคำตอบ (AI · สมการ · คำเตือนที่ต่อหน้าทีหลัง): LYLA ฉัน/ค่ะ · VEGA ผม/ครับ"""
+    voice = str((res or {}).get("persona") or "").lower() if isinstance(res, dict) else ""
+    if voice in ("lyla", "vega") and isinstance(res.get("ai_response"), str):
+        from core.own_voice import speak
+        said = (data or {}).get("input") or (data or {}).get("text") or (data or {}).get("message") or "" if isinstance(data, dict) else ""
+        res["ai_response"] = speak(res["ai_response"], voice, said)
+    return res
+
+
 def _run_kernel_safe(request: Request, data: dict):
     try:
         from core.second_eye import clean_result
-        return clean_result(_run_kernel(request, data))      # ป้ายภายในของ AI ต้องไม่ถึงคน แม้หลุดมาจากทางไหน
+        return _in_own_voice(clean_result(_run_kernel(request, data)), data)      # ป้ายภายในของ AI ต้องไม่ถึงคน แม้หลุดมาจากทางไหน
     except Exception as e:
         # ชั้นสุดท้าย (core/last_resort.py): Microsoft ล่มทั่วโลกจากการตั้งค่าหลังอัปเดต — เหตุแบบเดียวกันเคยทำให้
         # คนที่พิมพ์ "อยากตาย" ได้ error 500 ไม่มีเบอร์เลย ตอนนี้พังด้วยเหตุใดก็ยังได้เบอร์ฉุกเฉินในภาษาของตัวเอง
@@ -3768,7 +3778,8 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
             from core.not_read import show_while_waiting as _early_ok
             _early = _sober_first(user_input, kernel_compose(user_input, route=route, voice_mode=vm), k_assess)
             if _early_ok(_early):          # "ยังอ่านไม่ออก" ไม่ใช่คำตอบ — รอ AI ดีกว่าโผล่มาแล้วหายไป
-                _progress.set_draft(_early)
+                from core.own_voice import speak as _speak
+                _progress.set_draft(_speak(_early, vm, user_input))
         except Exception as e:
             print(f"⚠ draft: {type(e).__name__}")
     if fast_path:
@@ -4059,7 +4070,7 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
     # LYLA พูดของ LYLA: เคยลงท้าย "ครับ" (core/answer_shape.py) · เว้นข้อความตัวอย่างในเครื่องหมายคำพูด
     try:
         from core.answer_shape import own_voice
-        result["ai_response"] = own_voice(result.get("ai_response"), vm)
+        result["ai_response"] = own_voice(result.get("ai_response"), vm, user_input)
     except Exception as e:
         print(f"⚠ own voice: {type(e).__name__}")
     # ตัวเลขที่ขัดกับโจทย์เอง: ใส่เลขของอีกทาง หรือเทียบมากน้อยกลับด้าน (core/answer_shape.py)

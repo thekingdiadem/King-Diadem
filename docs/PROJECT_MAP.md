@@ -61,6 +61,10 @@
 | หมายเหตุเรื่องความปลอดภัยที่ส่งให้ AI (สำนวน · ตำแหน่งคนร้าย · โครงกลโกง · อิโมจิ) | `core/danger_notes.py` → `notes` ← `app.py` | เรื่องที่เคยพลาดจริงทั้งหมด `tests/test_known_misses.py` |
 | โพสต์ รีวิว ข่าว เรื่องที่ผ่านแล้ว ที่แค่มีคำน่ากลัว — ลดระดับเมื่อไม่มีใครอันตรายตอนนี้ | `core/public_talk.py` → `calm` | ด่านสุดท้ายของ `assess` · `present_danger` กันไม่ให้ลดเหตุจริง |
 | กฎแบบเงื่อนไขจากข้อสอบปิดตารอบ 41–60 (แยกจากรอบ 30–40) | `core/conditions_rounds.py` | เรียกจาก `check` ใน `core/conditions.py` · กันถอยหลังที่ `tests/corpus/rounds_41_50.tsv` (เทสต์ `tests/test_blind_rounds_41_50.py`) และ `tests/corpus/rounds_51_60.tsv` (เทสต์ `tests/test_blind_rounds_51_60.py`) |
+| เรื่องด่วนที่คนเล่าแบบไม่ตกใจ (หลายสัญญาณต้องเจอพร้อมกัน) | `core/conditions_calm.py` | ต่อท้าย `RULES` ใน `core/conditions.py` · กันถอยหลัง `tests/test_calm_urgent.py` + `tests/corpus/calm_urgent.tsv` |
+| คำตอบเรื่องในบ้านที่รอช้าไม่ได้ (อินซูลินเกิน ของติดคอ ถ่านกระดุม น้ำยาผสมกัน ฯลฯ) | `core/knowledge_pack_daily.py` | ต่อท้าย `PACK` ใน `core/knowledge_pack.py` · ตัวเลขลงทะเบียนใน `core/knowledge_pack_facts.py` |
+| โครงของข้อความหลอก: ให้ทำอะไร × อ้างอะไร × บีบยังไง | `core/scam_shape.py` | ใช้เมื่อไม่มีกฎไหนรู้จักเรื่องนั้น เรียกจาก `_seen_by_lyla` ใน `core/meetup_check.py` · กันถอยหลัง `tests/test_chat_daily.py` + `tests/corpus/chat_daily.tsv` |
+| LYLA ฉัน/ค่ะ · VEGA ผม/ครับ ทุกคำตอบ และไม่อ้างว่าเคยใช้ชีวิตแบบคน | `core/own_voice.py` | เรียกที่ทางออกเดียวของทุกคำตอบ `_in_own_voice` ใน `app.py` · กันถอยหลัง `tests/test_own_voice.py` + `tests/corpus/own_voice.tsv` |
 | เรื่องอันตราย 13 แบบหลายภาษา จากข้อสอบปิดตารอบ 61 (หลอดเลือดสมอง · กลืนถ่าน · ครัวไฟไหม้ · น้ำท่วมออกไม่ได้ · ลูกหาย · ถูกขัง · ขู่ฆ่า · ขู่ปล่อยรูป · ยึดพาสปอร์ต ฯลฯ) + คำตอบเป็นภาษาของคนถาม | `core/conditions_r61.py` | `tests/test_blind_round_61.py` · `tests/corpus/rounds_61.tsv` |
 | ความเสี่ยงชั้นแรกแบบเก่า | `ENGINE/risk_engine.py` | `app.py` import เป็น `assess_risk` |
 | กลโกงไซเบอร์ | `core/cyber_scam.py` | |

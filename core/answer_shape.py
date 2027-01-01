@@ -141,16 +141,10 @@ def drop_labels(answer):
 
 # ── เสียงของตัวเอง: LYLA ลงท้าย "ครับ" (เจอจริง 2 ครั้ง) · ข้อความตัวอย่างในเครื่องหมายคำพูดเป็นคำของผู้ใช้ ไม่แตะ ────
 _QUOTED = re.compile(r"(\"[^\"\n]*\"|“[^”]*”|«[^»]*»|「[^」]*」|'[^'\n]*')")
-_KRUB = re.compile(r"(นะ|ไหม|มั้ย|หรือยัง|หรือเปล่า|ไหน|ไร|ยังไง|เท่าไหร่)?(\s?)ครับ(?!ผม|ครัน|\s?ๆ|[ก-๙])")
-
-
-def own_voice(answer, voice: str):
-    """คำตอบภาษาไทยของ LYLA ใช้ ค่ะ/คะ · เสียงอื่นไม่แตะ"""
-    if voice != "lyla" or not isinstance(answer, str) or "ครับ" not in answer:
-        return answer
-    def one(m):
-        return (m[1] or "") + m[2] + ("คะ" if m[1] else "ค่ะ")
-    return "".join(p if i % 2 else _KRUB.sub(one, p) for i, p in enumerate(_QUOTED.split(answer)))
+def own_voice(answer, voice: str, asked=""):
+    """LYLA พูด ฉัน/ค่ะ · VEGA พูด ผม/ครับ และไม่อ้างว่าเคยใช้ชีวิตแบบคน (core/own_voice.py)"""
+    from core.own_voice import speak
+    return speak(answer, voice, asked)
 
 
 # ── ตัวเลขที่ AI พูดขัดกับโจทย์เอง (เจอจริงหลังขึ้นเว็บ 31 ธ.ค. 2569) ─────────────────────────────
