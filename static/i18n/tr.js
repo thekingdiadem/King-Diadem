@@ -206,6 +206,7 @@
 "แรง": "Güçlü",
 "ราคาอาหาร": "Gıda fiyatları",
 "ใช้ฟรีได้วันละ 20 ข้อความ — พรุ่งนี้คุยต่อได้อีกค่ะ ถ้ากำลังอันตราย โทร 1669 หรือ 1323 ได้ตลอด": "Günde 20 mesaj ücretsiz — yarın sohbete devam edebilirsiniz. Şu anda tehlikedeyseniz, istediğiniz zaman 1669 veya 1323'ü arayın.",
+"สมัคร Premium ได้ที่เว็บไซต์ KING DIADEM ใช้บัญชีเดียวกัน แล้วกลับมาคุยต่อในแอปได้เลย": "Premium’a KING DIADEM web sitesinden abone olabilirsin. Aynı hesabı kullan, sonra uygulamada konuşmaya devam et.",
 "พูดแทนพิมพ์": "Yazmak yerine konuşun",
 "อ่านคำตอบออกเสียง": "Yanıtları sesli oku",
 "คุยต่อได้ไม่ต้องรอพรุ่งนี้": "Sohbete devam edin — yarını beklemenize gerek yok",

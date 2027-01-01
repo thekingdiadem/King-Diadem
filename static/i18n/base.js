@@ -747,6 +747,7 @@ window.KD_I18N_BASE = {
     'ราคาย้อนหลัง (เก่ากว่า 10 วัน) — ยังไม่มีข้อมูลล่าสุด': ['Past prices (over 10 days old) — no recent data yet', '過去の価格（10日以上前）— 最新データはまだありません'],
     'เช็กความปลอดภัยก่อนส่ง': ['Safety check before sending', '送る前に安全確認'],
     'ใช้ฟรีได้วันละ 20 ข้อความ — พรุ่งนี้คุยต่อได้อีกค่ะ ถ้ากำลังอันตราย โทร 1669 หรือ 1323 ได้ตลอด': ['Free for 20 messages a day — you can keep talking tomorrow. If you are in danger now, call 1669 or 1323 any time.', '1日20メッセージまで無料です。明日また話せます。今危険な場合は1669または1323にいつでも電話してください。'],
+    'สมัคร Premium ได้ที่เว็บไซต์ KING DIADEM ใช้บัญชีเดียวกัน แล้วกลับมาคุยต่อในแอปได้เลย': ['Subscribe to Premium on the KING DIADEM website. Use the same account, then carry on talking in the app.', 'PremiumはKING DIADEMのウェブサイトで登録できます。同じアカウントを使えば、アプリで続きを話せます。'],
     'อ่านแบบทำนองสรภัญญะ (กาพย์ยานี ๑๑)': ['Reading in Thai chant rhythm (Sarabhanya)', 'タイの詠唱リズムで読み上げ（サラパンヤ）'],
     'อ่านแบบเรียบ': ['Reading plainly', '普通に読み上げ'],
     'พูดแทนพิมพ์': ['Speak instead of typing', '話して入力'],

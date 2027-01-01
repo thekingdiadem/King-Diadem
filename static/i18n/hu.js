@@ -206,6 +206,7 @@
 "แรง": "Erős",
 "ราคาอาหาร": "Élelmiszerárak",
 "ใช้ฟรีได้วันละ 20 ข้อความ — พรุ่งนี้คุยต่อได้อีกค่ะ ถ้ากำลังอันตราย โทร 1669 หรือ 1323 ได้ตลอด": "Napi 20 üzenet ingyenes — holnap folytathatod. Ha most veszélyben vagy, bármikor hívd az 1669-et vagy az 1323-at.",
+"สมัคร Premium ได้ที่เว็บไซต์ KING DIADEM ใช้บัญชีเดียวกัน แล้วกลับมาคุยต่อในแอปได้เลย": "A Premiumra a KING DIADEM weboldalán fizethetsz elő. Használd ugyanazt a fiókot, majd folytasd a beszélgetést az alkalmazásban.",
 "พูดแทนพิมพ์": "Beszélj írás helyett",
 "อ่านคำตอบออกเสียง": "Válaszok felolvasása",
 "คุยต่อได้ไม่ต้องรอพรุ่งนี้": "Folytasd a beszélgetést — nem kell holnapig várnod",

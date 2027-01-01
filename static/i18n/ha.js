@@ -206,6 +206,7 @@
 "แรง": "Mai ƙarfi",
 "ราคาอาหาร": "Farashin abinci",
 "ใช้ฟรีได้วันละ 20 ข้อความ — พรุ่งนี้คุยต่อได้อีกค่ะ ถ้ากำลังอันตราย โทร 1669 หรือ 1323 ได้ตลอด": "Saƙonni 20 a rana kyauta ne — za ka iya ci gaba gobe. Idan kana cikin haɗari yanzu, kira 1669 ko 1323 a kowane lokaci.",
+"สมัคร Premium ได้ที่เว็บไซต์ KING DIADEM ใช้บัญชีเดียวกัน แล้วกลับมาคุยต่อในแอปได้เลย": "Yi rajistar Premium a gidan yanar gizon KING DIADEM. Yi amfani da asusu ɗaya, sannan ka ci gaba da hira a manhajar.",
 "พูดแทนพิมพ์": "Yi magana maimakon rubutu",
 "อ่านคำตอบออกเสียง": "Karanta amsoshi da ƙarfi",
 "คุยต่อได้ไม่ต้องรอพรุ่งนี้": "Ci gaba da tattaunawa — ba sai ka jira gobe ba",
