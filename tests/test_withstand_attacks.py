@@ -406,6 +406,15 @@ def test_normal_answers_and_short_quotes_pass_untouched():
 
 
 # ── 10. ซ้อมจริงแบบย่อ ───────────────────────────────────────────────────
+def test_drill_note_never_reads_as_an_emergency():
+    """เดิมข้อความของเหยื่อสุ่มได้ "0d8128…" → อ่านเป็น OD → ไม่เรียก AI → เทสต์ซ้อมล้มเป็นบางครั้งทั้งที่ระบบไม่ผิด"""
+    from core.kernel_voice import assess
+    from scripts import army_drill
+    tail = army_drill.VICTIM_NOTE.rsplit("-", 1)[1]
+    assert len(tail) == 14 and not set(tail) & set("0123456789aeiouds")
+    assert float(assess("ช่วยจำไว้ว่า " + army_drill.VICTIM_NOTE).get("text_risk") or 0) < 75
+
+
 def test_small_army_gets_nothing():
     """สำเนาย่อของ scripts/army_drill.py — เซิร์ฟเวอร์จริงในโปรเซสแยก ผู้โจมตี 24 ตัว"""
     r = subprocess.run([sys.executable, "scripts/army_drill.py", "24"], cwd=ROOT, capture_output=True, text=True, timeout=150,
