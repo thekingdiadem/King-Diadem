@@ -19,6 +19,7 @@ from core.regent.model import Permit, Tool
 from core.regent.power import sets as power_sets
 from core.regent.rules_clauses import CLAUSES, DOORS, MUTUAL, PAIRS, THEM, YOU, Clause
 from core.regent.rules_grants import GRANTS, Grant
+from core.regent.rules_shape import FAIR, SHAPES
 
 MAX_CHARS = 20000
 MIN_CHARS = 25
@@ -110,6 +111,20 @@ def _search(rule, sentences):
     return None
 
 
+def _shapes(sentences: list, found: list) -> list:
+    """ประโยคที่ยังไม่มีกฎไหนรู้จัก ดูที่รูปประโยคแทน — ประโยคละข้อเดียว ไม่ทักซ้ำ"""
+    known = {(f.line, f.quote.strip("…")) for f in found}
+    left = [(i, s) for i, s in sentences if not FAIR.search(s) and not any(i == n and q in s for n, q in known)]
+    out: dict = {}
+    for i, s in left:
+        for rule in sorted(SHAPES, key=lambda r: -r.weight):
+            f = None if rule.key in out else _search(rule, [(i, s)])
+            if f:
+                out[rule.key] = f
+                break
+    return list(out.values())
+
+
 def _parties(text: str, lang: str) -> dict:
     """คู่สัญญาที่เจอบ่อยสุดในข้อความ → {"from", "to"} · from = ฝ่ายที่มักเป็นคนยกให้"""
     best, score = None, 0
@@ -169,6 +184,7 @@ def examine(text: str, lang: str = "") -> dict:
     ss = split(text)
     clauses = [f for f in (_search(r, ss) for r in CLAUSES) if f]
     grants = [f for f in (_search(r, ss) for r in GRANTS) if f]
+    clauses += _shapes(ss, clauses + grants)
     # รายการสิทธิ์ของแอปเป็นวลีสั้น สัญญาเป็นประโยคที่มีคู่สัญญา — ฝั่งไหนเจอมากกว่าเอาฝั่งนั้น
     asks = bool(_ASKS.search(text))
     if _POLICY.search(text):                    # นโยบายเล่าเป็นความเรียง คำว่า ส่งข้อความ อ่านอีเมล ในนั้นไม่ใช่การขอสิทธิ์
