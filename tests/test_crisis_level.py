@@ -57,20 +57,28 @@ def test_level_none_for_normal_talk():
     assert level("วันนี้กินข้าวมันไก่", {"crisis": False}) is None
 
 
-# ── ระดับ 1: คุยแบบคนข้างๆ ไม่ยัดเบอร์ (เจ้าของโปรเจกต์อนุมัติร่าง ธ.ค. 2026) ──
+# ── ระดับ 1: คุยแบบคนข้างๆ ฟังก่อน เบอร์อยู่บรรทัดสุดท้ายบรรทัดเดียว ──
+# ร่างเดิม (ธ.ค. 2026) ไม่มีเบอร์ · พี่คิงเลือก "ใส่เบอร์ 1323" 1 ม.ค. 2570
+def _number_is_the_last_line_only(reply):
+    said = [ln for ln in reply.split("\n— ")[0].split("\n") if ln.strip()]
+    return bool(NUM.search(said[-1])) and not NUM.search(" ".join(said[:-1]))
+
+
 LEVEL1 = {"เหนื่อยมาก ไม่อยากอยู่แล้ว": "แบกอะไรมานาน", "ไม่มีเงิน ไม่มีข้าวกินมาสองวัน ไม่รู้จะอยู่ไปทำไม": "จังหวัดไหน",
           "โกรธมาก ทุกอย่างพังหมด อยากตายๆไปซะ": "ฟางเส้นสุดท้าย", "รู้สึกเป็นภาระของที่บ้าน อยากตาย": "ภาระ"}
 
 
 @pytest.mark.parametrize("t,want", LEVEL1.items())
-def test_level_one_listens_without_numbers(t, want):
+def test_level_one_listens_first_then_gives_one_number_line(t, want):
     from core.kernel_voice import ensure_safety_line
     assert assess(t)["crisis_level"] == "distress"
     r = compose(t)
     assert want in r and "คุยกับคนจริง" in r, r                                  # สะท้อนเรื่องของเขา + ประตูเปิดไว้
-    assert not NUM.search(r), r                                                   # ไม่มีเบอร์ยัดใส่
+    assert _number_is_the_last_line_only(r), r                                    # ฟังก่อน เบอร์เป็นบรรทัดสุดท้าย
     ai = ensure_safety_line(t, "ฟังอยู่นะ", assess(t))
-    assert not NUM.search(ai) and "คุยกับคนจริง" in ai                           # คำตอบ AI: ไม่เติมเบอร์ แต่เติมประตู
+    assert _number_is_the_last_line_only(ai) and "คุยกับคนจริง" in ai             # คำตอบ AI ก็ได้ทั้งประตูและเบอร์
+    signed = ensure_safety_line(t, "ฟังอยู่นะ คุยกับคนจริง\n\n— LYLA ◈", assess(t))
+    assert signed.count("คุยกับคนจริง") == 1 and signed.endswith("— LYLA ◈") and "1323" in signed
 
 
 def test_level_one_does_not_put_words_in_their_mouth():
@@ -98,13 +106,14 @@ LEVEL1_EN = {"i want to die": "carrying", "im so angry everything is ruined i wa
 
 
 @pytest.mark.parametrize("t,want", LEVEL1_EN.items())
-def test_english_level_one_listens_without_numbers(t, want):
+def test_english_level_one_listens_first_then_gives_one_number_line(t, want):
     from core.kernel_voice import ensure_safety_line
     assert assess(t)["crisis_level"] == "distress"
     r = compose(t)
-    assert want in r and "Talk to a real person" in r and not NUM.search(r), r
+    assert want in r and "Talk to a real person" in r and _number_is_the_last_line_only(r), r
+    assert "988" in r and "findahelpline.com" in r                            # คนเขียนอังกฤษอาจไม่ได้อยู่ไทย
     ai = ensure_safety_line(t, "I'm listening.", assess(t))
-    assert "Talk to a real person" in ai and not NUM.search(ai)
+    assert "Talk to a real person" in ai and _number_is_the_last_line_only(ai)
 
 
 def test_english_imminent_and_asking_for_a_person_get_numbers():

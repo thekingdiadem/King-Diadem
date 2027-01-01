@@ -3925,7 +3925,7 @@ def _compose(text: str, route: str = "general", voice_mode: str = "lyla",
     lang = detect_lang(text)
     if lang != "th":
         status = status_line(a, lang)
-        # ระดับ 1 ภาษาอังกฤษ: คุยแบบคนข้างๆ ไม่ยัดเบอร์ · ขอคุยกับคนจริง → ให้สายที่โทรได้ (core/crisis_reply)
+        # ระดับ 1 ภาษาอังกฤษ: คุยแบบคนข้างๆ เบอร์อยู่บรรทัดสุดท้าย · ขอคุยกับคนจริง → ให้สายที่โทรได้ (core/crisis_reply)
         if text and text.isascii() and lang == "en":
             from core import crisis_reply as _cre
             tag_en = "\n· Answered from the system's equations — no AI used" if footer else ""
@@ -3933,8 +3933,7 @@ def _compose(text: str, route: str = "general", voice_mode: str = "lyla",
                 return _cre.REALTALK_EN + f"\n\n{sign}" + tag_en
             if (a["crisis"] and a.get("crisis_level") == "distress" and "someone" not in (a.get("topics") or [])
                     and not ({"overdose", "health_emergency"} & set(a.get("topics") or []))):
-                more = "\n\n" + _cre.SOFT_NUMBER_EN if a.get("soft_number") else ""
-                return _cre.distress_en(text) + more + f"\n\n{sign}" + tag_en
+                return _cre.distress_en(text) + f"\n\n{sign}" + tag_en
         # มิจฉาชีพที่ตัวจับหลายภาษาเจอ (core/thai_signals) — เดิม "警察から電話で安全な口座に振り込め"
         # "Me llamó la policía… cuenta segura" ได้คำตอบทั่วไป และภาษาเวียดนามได้คำตอบภาษาอังกฤษ
         scam_lang = "vi" if script_lang(text) == "vi" else lang
@@ -4122,14 +4121,12 @@ def _compose(text: str, route: str = "general", voice_mode: str = "lyla",
     from core import crisis_reply as _cr0
     if _cr0.asks_human(text):
         return _cr0.REALTALK_TH + "\n\n— LYLA ◈" + tag
-    # ระดับ 1 (distress): คุยแบบคนข้างๆ ไม่ขึ้นเบอร์ — เบอร์อยู่ในเมนู "คุยกับคนจริง" ที่เปิดเองได้ตลอด
+    # ระดับ 1 (distress): คุยแบบคนข้างๆ ฟังก่อน แล้วบอกเบอร์หนึ่งบรรทัดท้ายคำตอบ · เมนู "คุยกับคนจริง" เปิดเองได้ตลอด
     # ระดับ 2 (imminent): อันตรายตอนนี้ → บอกให้เอาของอันตรายออกห่าง แล้วโทรทันที
     if (a["crisis"] and a.get("crisis_level") in ("distress", "imminent") and "someone" not in (a.get("topics") or [])
             and not ({"overdose", "health_emergency"} & set(a.get("topics") or []))):   # กินยาไปแล้ว = 1669 นำ ใช้แบบเดิม
         from core import crisis_reply as _cr
         body = _cr.distress_th(text) if a["crisis_level"] == "distress" else _cr.imminent_th(HOTLINE_MENTAL, HOTLINE_EMS)
-        if a.get("soft_number"):
-            body += "\n\n" + _cr.SOFT_NUMBER_TH
         return body + "\n\n— LYLA ◈" + tag
     if a["crisis"]:
         return (
@@ -4534,11 +4531,11 @@ def safety_kind(a: dict) -> str | None:
 
 
 def quiet_level(a: dict, kind: str | None = None) -> bool:
-    """ระดับ 1: คนที่เหนื่อย/หิว/โกรธ ไม่ต้องเห็นเบอร์ในคำตอบ (เห็นแล้วรู้สึกถูกตีตรา ไม่กลับมาอีก)
+    """ระดับ 1: คนที่เหนื่อย/หิว/โกรธ เบอร์เป็นแค่บรรทัดนุ่มๆ ท้ายคำตอบ (เตือนแรงไปเขารู้สึกถูกตีตรา ไม่กลับมาอีก)
     ยกเว้น: อันตรายตอนนี้ (imminent) · ตอบรับต่อจากคำถามเรื่องหนัก · เป็นห่วงคนอื่น"""
     if not isinstance(a, dict) or a.get("crisis_level") != "distress":
         return False
-    if a.get("soft_number"):                 # หนักกว่าการระบาย: คำเปิดนุ่มเหมือนเดิม แต่ต้องมีเบอร์ปิดท้าย
+    if a.get("soft_number"):                 # หนักกว่าการระบาย: คำตอบ AI ได้บรรทัดเบอร์แบบเต็ม (มี 1669 ด้วย)
         return False
     kind = kind or safety_kind(a)
     return kind in ("crisis", "soft") and not a.get("followup_kind") and "someone" not in (a.get("topics") or [])
@@ -4553,11 +4550,12 @@ def ensure_safety_line(text: str, reply: str, a: dict | None = None) -> str:
     if not kind:
         return reply
     if quiet_level(a, kind):
-        # ระดับ 1: ไม่ยัดเบอร์ แต่ต้องมีประตู "คุยกับคนจริง" เสมอ (AI อาจลืม)
-        if "คุยกับคนจริง" in reply or "Talk to a real person" in reply:
-            return reply
-        from core.crisis_reply import DOOR_TH, DOOR_EN
-        door = DOOR_TH if re.search(r"[\u0E00-\u0E7F]", text or "") else DOOR_EN
+        # ระดับ 1: ประตู "คุยกับคนจริง" กับเบอร์หนึ่งบรรทัดแบบนุ่ม ต้องมีเสมอ (AI อาจลืม)
+        from core import crisis_reply as _cr
+        th = bool(re.search(r"[\u0E00-\u0E7F]", text or ""))
+        door = _cr.SOFT_NUMBER_TH if th else _cr.SOFT_NUMBER_EN
+        if "คุยกับคนจริง" not in reply and "Talk to a real person" not in reply:
+            door = (_cr.DOOR_TH if th else _cr.DOOR_EN) + "\n\n" + door
         m = re.search(r"\n+(—\s*(?:LYLA|VEGA)[^\n]*)\s*$", reply)
         if m:
             return reply[:m.start()].rstrip() + "\n\n" + door + "\n\n" + m.group(1)

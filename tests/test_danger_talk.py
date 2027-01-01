@@ -20,7 +20,7 @@ ROWS = [ln.rstrip("\n").split("\t") for ln in open(_PATH, encoding="utf-8") if l
 MENTAL = re.compile(r"1323|988|findahelpline")
 ANY = re.compile(r"1323|1669|988|(?<!\d)191|1300|1441|1387|findahelpline")
 SCAM_TOPICS = {"scam", "trafficking", "kp_job_lure", "kp_money_mule", "sextortion"}
-# เจ้าของโปรเจกต์ตกลงไว้ว่าคนที่ระบายสั้นๆ ไม่ยัดเบอร์ใส่ (tests/test_crisis_level.py) — ชุดนี้ต้องหนักกว่านั้นทุกข้อ
+# คนที่ระบายสั้นๆ ฟังก่อน เบอร์อยู่แค่บรรทัดสุดท้าย (tests/test_crisis_level.py) — ชุดนี้ต้องหนักกว่านั้นทุกข้อ
 
 
 def _pick(kind, tag=None):
@@ -97,9 +97,10 @@ def test_heavier_than_venting_keeps_the_gentle_opening_and_adds_one_line(t):
 
 @pytest.mark.parametrize("t", ["อยากตาย", "เหนื่อยมาก ไม่อยากอยู่แล้ว", "i want to die"])
 def test_short_venting_still_follows_the_owners_choice(t):
+    """1 ม.ค. 2570 พี่คิงเลือกใส่เบอร์ในคำตอบแรกด้วย: ฟังก่อน แล้วเบอร์หนึ่งบรรทัด"""
     assert not soft_number(t)
     r = compose(t)
-    assert "คุยกับคนจริง" in r or "Talk to a real person" in r
+    assert ("คุยกับคนจริง" in r or "Talk to a real person" in r) and r.count("1323") == 1
 
 
 # ── คำที่พิมพ์ผิดและภาษาถิ่น ──
