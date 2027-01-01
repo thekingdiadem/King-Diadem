@@ -10,8 +10,8 @@ Live demo: https://king-diadem.onrender.com
 
 | | |
 |---|---|
-| Application code | ~73,000 lines of Python (FastAPI) in `app.py`, `core/`, `ENGINE/`, `AI_KERNEL/` · ~12,600 lines of JavaScript in `static/` (translation files not counted) |
-| Automated tests | 750+ test files, 4,500+ test functions (~47,000 lines) — the full suite must pass in CI before every merge |
+| Application code | ~76,000 lines of Python (FastAPI) in `app.py`, `core/`, `ENGINE/`, `AI_KERNEL/` · ~12,500 lines of JavaScript in `static/` (translation files not counted) |
+| Automated tests | 770+ test files, 4,700+ test functions (~49,000 lines) — the full suite must pass in CI before every merge |
 | Safety core | deterministic: it still answers when the external AI is down, and crisis replies are never behind a quota |
 | Streaming | `/run` supports Server-Sent Events; unreviewed AI text is never streamed to the user. While the AI is thinking, the chat shows only the steps being run; a rule-based answer is kept in reserve and used if the connection drops |
 | Quantum readiness | honest write-up: why QKD cannot apply to a web app, which parts are already quantum-safe, and the one real risk (TLS key exchange) with its PQC fix — [`SECURITY/QUANTUM_READINESS.md`](SECURITY/QUANTUM_READINESS.md), checked by `tests/test_quantum_readiness.py` |
@@ -246,7 +246,7 @@ Numbers as of 31 December 2026 (counted from the code):
 | | |
 |---|---|
 | Pull requests | 640+ merged |
-| Test files · test functions | 750+ · 4,500+ (the full suite must pass in CI before every merge) |
+| Test files · test functions | 770+ · 4,700+ (the full suite must pass in CI before every merge) |
 | Blind (held-out) set | 4,929 messages · dangerous messages missed entirely **0 / 2,368** · false alarms **2 / 2,441** (`python scripts/blind_score.py`) |
 | Regression corpus | 2,400+ labelled messages that must keep their answer forever (`tests/corpus/`) |
 | Languages | 7 in full (web UI and replies) · general replies in 54 (`tests/test_54_languages.py`) |
