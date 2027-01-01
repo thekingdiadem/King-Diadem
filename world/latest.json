@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "generated_at": "2026-12-31T10:52:59+07:00",
+ "generated_at": "2027-01-01T11:01:41+07:00",
  "errors": [],
  "enso": {
   "status": "el_nino_advisory",
@@ -65,7 +65,7 @@
    "next_issue": "2027-01-14"
   },
   "source": "https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso_advisory/ensodisc.shtml",
-  "fetched_at": "2026-12-31T10:52:59+07:00"
+  "fetched_at": "2027-01-01T11:01:41+07:00"
  },
  "ffpi": {
   "month": "2026-11",
@@ -80,10 +80,16 @@
   "year_ago_month": "2025-11",
   "year_ago_food": 125.2,
   "source": "https://www.fao.org/worldfoodsituation/FoodPricesIndex",
-  "fetched_at": "2026-12-31T10:52:59+07:00"
+  "fetched_at": "2027-01-01T11:01:41+07:00"
  },
  "outbreaks": {
   "items": [
+   {
+    "title": "Middle East respiratory syndrome (MERS) - China",
+    "date": "2026-12-31",
+    "don_id": "2026-DON639",
+    "url": "https://www.who.int/emergencies/disease-outbreak-news/item/2026-DON639"
+   },
    {
     "title": "Middle East respiratory syndrome (MERS) - China",
     "date": "2026-12-20",
@@ -137,16 +143,10 @@
     "date": "2026-11-24",
     "don_id": "2026-DON629",
     "url": "https://www.who.int/emergencies/disease-outbreak-news/item/2026-DON629"
-   },
-   {
-    "title": "Circulating vaccine-derived poliovirus type 1 – Syrian Arab Republic",
-    "date": "2026-11-23",
-    "don_id": "2026-DON628",
-    "url": "https://www.who.int/emergencies/disease-outbreak-news/item/2026-DON628"
    }
   ],
   "source": "https://www.who.int/emergencies/disease-outbreak-news",
-  "fetched_at": "2026-12-31T10:52:59+07:00"
+  "fetched_at": "2027-01-01T11:01:41+07:00"
  },
  "iod": {
   "month": "2026-11",
@@ -160,7 +160,7 @@
    0.77
   ],
   "source": "https://www.cpc.ncep.noaa.gov/products/international/ocean_monitoring/indian/IODMI/mnth.ersstv6.clim19912020.dmi_current.txt",
-  "fetched_at": "2026-12-31T10:52:59+07:00"
+  "fetched_at": "2027-01-01T11:01:41+07:00"
  },
  "forecasts": {
   "entries": [
