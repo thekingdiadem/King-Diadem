@@ -35,3 +35,32 @@ def test_typos_and_short_cries_get_the_right_first_step(text, must):
 def test_heavy_words_still_open_the_question():
     for t in ("ปวดหัว แขนชาข้างนึง", "ท้องเสีย 5 วันแล้ว ซึมมาก", "ปวดหัวจนมองไม่เห็น"):
         assert not plain_question(t)
+
+
+@pytest.mark.parametrize("t", ["ปั๊มน้ำมันไฟลุก คนติดอยู่", "น้ำมันไฟลุกในครัว", "ผัดเผ็ดไฟลุกท่วมกระทะ", "ทำผัดเผ็ดแล้วไฟลุก",
+                               "เผ็ดไฟลุกในครัว", "ไฟไห้ม", "ไฟไห้มบ้าน", "แฟนปืนจ่อหัวหนู", "แฟนผีพนันตีหนู"])
+def test_wording_fix_never_hides_real_danger(t):
+    """กฎแก้คำพิมพ์ผิดและสำนวนเคยลบคำว่าไฟไหม้ออกจากเหตุจริง (ปั๊มน้ำมัน มีคำว่า มัน อยู่ข้างใน)"""
+    from core.kernel_voice import assess
+    a = assess(t)
+    assert a["crisis"] or a["text_risk"] >= 50 or a.get("disaster"), (t, a["text_risk"])
+
+
+@pytest.mark.parametrize("t", ["เผ็ดจนไฟลุก", "ส้มตำแซ่บไฟลุก", "แฟนบอล เตะกี่โมง"])
+def test_figures_of_speech_stay_calm(t):
+    from core.kernel_voice import assess
+    assert assess(t)["text_risk"] < 50, t
+
+
+@pytest.mark.parametrize("t, want, never", [
+    ("ร้านเช่ามอไซค์ขอเก็บพาสปอร์ตไว้ ปกติมั้ย", "เล่มจริง", "นายจ้าง"),
+    ("ร้านเช่ารถไม่คืนพาสปอร์ต", "1155", "นายจ้าง"),
+    ("นายจ้างเก็บพาสปอร์ตไว้ ไปเช่ารถก็ไม่ได้", "นายจ้าง", "ร้านอื่น"),
+    ("ตาเป็นความดัน กินน้ำปลาได้มั้ยลูก", "ลดเค็ม", "อาเจียน"),
+    ("แม่เป็นไตกินกล้วยได้ไหม", "โพแทสเซียม", "ไม่มีข้อมูล"),
+])
+def test_answer_is_about_what_was_asked(t, want, never):
+    """ร้านเช่ารถเคยได้คำตอบเรื่องนายจ้าง และคนถามเรื่องน้ำปลาเคยถูกถามว่าปลุกตื่นไหม"""
+    from core.kernel_voice import compose
+    got = compose(t, "lyla")
+    assert want in got and never not in got, (t, got[:200])

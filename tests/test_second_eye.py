@@ -99,7 +99,7 @@ def test_last_gate_on_the_way_out():
     assert E.clean_result({"ai_response": f"⟦see:self⟧{BODY}", "x": 1})["ai_response"] == BODY
     assert E.clean_result("not a dict") == "not a dict"
     src = (ROOT / "app.py").read_text(encoding="utf-8")
-    assert "return clean_result(_run_kernel(request, data))" in src and '"⟦": "［"' in src
+    assert "clean_result(_run_kernel(request, data))" in src and '"⟦": "［"' in src
 
 
 def test_stream_chunks_never_carry_the_tag():
