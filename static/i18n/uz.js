@@ -253,5 +253,17 @@
 "ระบบช่วยตัดสินใจที่ทุกคำตอบต้องเหลือทางเลือก": "Har bir javobi chiqish yo‘lini qoldiradigan qaror tizimi",
 "ระบบตัดสินใจที่ตรวจสอบได้ ทำงานด้วยสมการ ไม่ใช่การเดา": "Taxmin bilan emas, tenglama bilan ishlaydigan, tekshirsa bo‘ladigan qaror yadrosi",
 "DriftZero ตรวจแผนก่อนลงมือ": "DriftZero harakatdan oldin rejani tekshiradi",
-"LYLA ฟังและตอบด้วยใจ": "LYLA tinglaydi va o‘zbek tilida e’tibor bilan javob beradi"
+"LYLA ฟังและตอบด้วยใจ": "LYLA tinglaydi va o‘zbek tilida e’tibor bilan javob beradi",
+"เรื่องของฉัน": "Mening qarorlarim",
+"เบื้องหลัง": "Qanday ishlaydi",
+"◎ ตรวจแผน": "◎ Rejani tekshirish",
+"ตรวจสัญญาก่อนเซ็น": "Imzolashdan oldin shartnomani tekshiring",
+"เช็กแชทว่าโดนหลอกไหม": "Bu chat firibgarlikmi?",
+"สัตว์เลี้ยงหาย": "Uy hayvoni yo‘qolgan",
+"ไม่ปลอดภัยตอนนี้": "Hozir xavfsiz emasman",
+"สงสัยว่าโดนแอบถ่าย": "Sizni yashirincha suratga olishdimi?",
+"ทางออกและเบอร์ที่โทรได้ทันที": "Chiqish yo‘llari va hozir qo‘ng‘iroq qilinadigan raqamlar",
+"เก็บหลักฐาน แจ้งใคร และให้ลบภาพ": "Dalilni saqlang, kimga aytish, o‘chirtirish",
+"แผนตามหาและใบประกาศ": "Qidiruv rejasi va e’lon",
+"ใช้ทำอะไรได้บ้าง": "Bu yerda nima qila olasiz"
 };

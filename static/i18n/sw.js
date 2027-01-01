@@ -253,5 +253,17 @@
 "ระบบช่วยตัดสินใจที่ทุกคำตอบต้องเหลือทางเลือก": "Mfumo wa maamuzi ambao kila jibu huacha njia ya kutokea",
 "ระบบตัดสินใจที่ตรวจสอบได้ ทำงานด้วยสมการ ไม่ใช่การเดา": "Kiini cha maamuzi kinachoweza kukaguliwa, kinachofanya kazi kwa mlinganyo badala ya kubahatisha",
 "DriftZero ตรวจแผนก่อนลงมือ": "DriftZero hukagua mpango kabla ya kutenda",
-"LYLA ฟังและตอบด้วยใจ": "LYLA husikiliza na kujibu kwa makini kwa Kiswahili"
+"LYLA ฟังและตอบด้วยใจ": "LYLA husikiliza na kujibu kwa makini kwa Kiswahili",
+"เรื่องของฉัน": "Maamuzi yangu",
+"เบื้องหลัง": "Jinsi inavyofanya kazi",
+"◎ ตรวจแผน": "◎ Kagua mpango",
+"ตรวจสัญญาก่อนเซ็น": "Kagua mkataba kabla ya kusaini",
+"เช็กแชทว่าโดนหลอกไหม": "Je, gumzo hili ni ulaghai?",
+"สัตว์เลี้ยงหาย": "Mnyama kipenzi amepotea",
+"ไม่ปลอดภัยตอนนี้": "Siko salama sasa",
+"สงสัยว่าโดนแอบถ่าย": "Umerekodiwa kwa siri?",
+"ทางออกและเบอร์ที่โทรได้ทันที": "Njia za kutoka na namba za kupiga sasa",
+"เก็บหลักฐาน แจ้งใคร และให้ลบภาพ": "Hifadhi ushahidi, umwambie nani, iondolewe",
+"แผนตามหาและใบประกาศ": "Mpango wa kutafuta na tangazo",
+"ใช้ทำอะไรได้บ้าง": "Unachoweza kufanya hapa"
 };

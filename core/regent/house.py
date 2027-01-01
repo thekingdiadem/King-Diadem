@@ -179,7 +179,7 @@ def standing(who: str) -> dict:
 
 
 def public() -> dict:
-    """บัญชีแบบที่โชว์ให้คนทั่วไป (หน้า /power) — ไม่มีชื่อไฟล์"""
+    """บัญชีแบบที่โชว์ให้คนทั่วไป (หน้า /lock) — ไม่มีชื่อไฟล์"""
     return {"who": [{"label": label, "items": [{"what": p.what, "to": p.to, "guard": p.guard} for p in HOUSE if p.who == who],
                      "accepted": [why for (w, _), why in ACCEPTED.items() if w == who]} for who, label in WHO.items()]}
 

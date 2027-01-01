@@ -26,7 +26,7 @@ MAX_CHARS = 8000      # แชทยาวกว่านี้ตัดท้�
 MAX_LINES = 300
 _G = r"[^\n]"
 # คำปฏิเสธที่อยู่หน้าคำ ("ไม่ต้องโอน" "ไม่ได้ขอเงิน" "don't send") — ใช้กับสัญญาณที่ปฏิเสธแล้วความหมายกลับ
-_NEG_BEFORE = re.compile(r"(?:ไม่ต้อง|ไม่ได้|ไม่เคย|ไม่|ไม่มี(?:การ)?|ยังไม่|ไม่ขอ|ไม่ให้|\bdon'?t\b|\bdo not\b|\bnever\b|\bno need to\b|\bnot\b|\bwon'?t\b)\s*$", re.I)
+_NEG_BEFORE = re.compile(r"(?:ไม่ต้อง|ไม่ได้(?:จะ)?(?:มา)?|อย่า(?:เพิ่ง)?|ไม่เคย|ไม่|ไม่มี(?:การ)?|ยังไม่|ไม่ขอ|ไม่ให้|\bdon'?t\b|\bdo not\b|\bnever\b|\bno need to\b|\bnot\b|\bwon'?t\b)\s*$", re.I)
 
 
 class Signal(NamedTuple):
@@ -66,6 +66,7 @@ SIGNALS: tuple[Signal, ...] = (
                r"\bneeds?\b" + _G + r"{0,12}?(?:\bmoney\b|\bcash\b|\$\s?\d[\d,]*)" + _G + r"{0,70}?\b(?:(?:come|visit|see|fly to) (?:me|you)|for (?:the|a|my) (?:flight|ticket|fare|trip|visa))\b"),
            # คนบอกว่าตัวเองโอนให้แล้ว (ค่าห้อง ค่าเทอม) คือรายงาน ไม่ใช่การขอ — ถ้าบรรทัดนั้นไม่มีคำขอหรือคำว่า "ก่อน"
            skip=re.compile(r"^(?!.*(?:ก่อน|ขอ|ยืม|ช่วย)).*(?:โอน|จ่าย|ส่ง)" + _G + r"{0,20}?แล้ว(?!ค่อย|จะ|ถึง)"
+                           r"|(?:จ่าย|โอน)" + _G + r"{0,16}?(?:ครบ|เรียบร้อย)แล้ว"
                            r"|(?:โอน|จ่าย|ส่ง)(?:เงิน)?คืน" + _G + r"{0,20}?แล้ว(?!ค่อย|จะ|ถึง)"
                            r"|\b(?:already (?:sent|paid|transferred)|(?:sent|paid|transferred) (?:it |you )?already)\b", re.I)),
     Signal("money_ask", 2, "ขอให้โอน ยืม หรือซื้อบัตรเติมเงินให้",
@@ -77,6 +78,7 @@ SIGNALS: tuple[Signal, ...] = (
                r"ช่วย(?:โอน|ส่งเงิน|ออกเงิน|ออกค่า|จ่ายค่า)",
                r"(?:ช่วย|สมทบ)" + _G + r"{0,15}?(?:แค่)?\s*(?:\d[\d,]*|ร้อย|พัน|หมื่น|แสน)\S{0,4}?(?:เดียว|เอง|บาท)",
                r"(?:สำรอง|ฝาก|เติม)เงิน(?:เข้า)?(?:ระบบ|บัญชี|แพลตฟอร์ม|เว็บ)",
+               r"(?:โอน|ย้าย)(?:เงิน|ยอด)?" + _G + r"{0,20}?(?:ทั้งหมด|ทุกบัญชี)?(?:มา|ไป|เข้า)" + _G + r"{0,16}?(?:ตรวจสอบ|พิสูจน์|บัญชีกลาง|บัญชีปลอดภัย|บัญชีพัก)",
                r"(?:ซื้อ|เติม)บัตร(?:สตีม|เติมเกม|กูเกิล|แอปเปิ้ล|ไอจูน)",
                r"\b(?:can|could|would|pls|please)\s+(?:u|you|ya)\b" + _G + r"{0,15}?\b(?:wire|lend|loan|spot|cashapp|venmo|zelle|paypal)\b",
                r"\b(?:can|could|would|pls|please)\s+(?:u|you|ya)\b" + _G + r"{0,15}?\b(?:send|transfer|cover|buy)\b" + _G + r"{0,15}?\b(?:money|cash|bucks|usd|baht|\$\s?\d[\d,]*|\d[\d,]*\s?(?:usd|baht|bucks|dollars|k))\b",
@@ -89,7 +91,7 @@ SIGNALS: tuple[Signal, ...] = (
            "งานจริงจ่ายเงินให้เรา ไม่ใช่ให้เราจ่ายก่อน — ค่าสมัคร ค่าสำรองเงิน หรือเติมเงินเข้าระบบ คือรูปแบบหลักของงานออนไลน์หลอกลวง",
            "You must pay or deposit first to get the job or the money",
            "Real jobs pay you, not the other way round. Sign-up fees and 'deposits into the system' are the core of fake online jobs.",
-           _rx(r"(?:งาน|รายได้|ค่าคอม|คอมมิชชั่น|ได้วันละ|ภารกิจ|ออเดอร์|ปั่นยอด|กดไลค์|กดไลก์)" + _G + r"{0,60}?(?:ค่าสมัคร|สำรองเงิน|ค่าลงทะเบียน|ค่าอุปกรณ์|ค่าชุดฟอร์ม|(?:ฝาก|เติม|โอน)(?:เงิน)?(?:เข้า)?(?:ระบบ|ก่อน))",
+           _rx(r"(?:งาน|รายได้|ค่าคอม|คอมมิชชั่น|ได้วันละ|ภารกิจ|ออเดอร์|ปั่นยอด|กดไลค์|กดไลก์)" + _G + r"{0,60}?(?:ค่าสมัคร|สำรองเงิน|ค่าลงทะเบียน|ค่าอุปกรณ์|ค่าชุดฟอร์ม|(?:ฝาก|เติม|โอน)(?:เงิน)?(?:เข้า)?(?:ระบบ|ก่อน)|(?:เติม|ซื้อ)(?:เครดิต|พอยต์|แพ็กเกจ))",
                r"(?:ค่าสมัคร|สำรองเงิน|ค่าลงทะเบียน|(?:ฝาก|เติม|โอน)(?:เงิน)?(?:เข้า)?ระบบ)" + _G + r"{0,60}?(?:งาน|รายได้|ค่าคอม|ได้วันละ|ภารกิจ|ออเดอร์)",
                r"\b(?:job|task|work|commission|earn\w*)\b" + _G + r"{0,60}?\b(?:registration fee|sign[- ]?up fee|deposit first|top ?up (?:first|your account)|pay (?:a|the) (?:fee|deposit) first)\b"), neg_flips=False),
     Signal("task_job", 3, "งานกดไลค์ ปั่นยอด หรือทำภารกิจออนไลน์ ได้เงินง่าย",
@@ -148,6 +150,8 @@ SIGNALS: tuple[Signal, ...] = (
            "You can't withdraw until you pay a fee or tax first",
            "Real platforms deduct fees from the balance. Paying more to 'unlock' it only loses more.",
            _rx(r"ถอน" + _G + r"{0,14}?ไม่ได้" + _G + r"{0,60}?(?:ต้อง)?(?:จ่าย|โอน|เติม|ฝาก)",
+               r"\b(?:parcel|package|gift)\b" + _G + r"{0,60}?\b(?:delivery|customs|clearance) (?:charge|fee)\b",
+               r"\b(?:activation|unlock(?:ing)?|verification|processing|clearance|release|delivery|customs) (?:fee|charge|deposit)\b" + _G + r"{0,20}?\b(?:first|to (?:verify|release|unlock|activate))\b",
                r"(?:ฝาก|เติม|โอน|จ่าย)(?:เงิน)?เพิ่ม" + _G + r"{0,40}?(?:ถอน|พิสูจน์|ยืนยัน(?:ตัวตน|บัญชี)|ปลดล็อก)",
                r"\b(?:withdraw\w*|cash out)\b" + _G + r"{0,40}?\b(?:need|must|have) to (?:deposit|pay|top up|add)\b",
                r"(?:ต้อง)?(?:จ่าย|โอน|เติม)(?:เงิน)?" + _G + r"{0,12}?(?:ภาษี|ค่าธรรมเนียม|ค่าปลดล็อก|ค่ายืนยัน|ค่าปลดบัญชี|ค่าความเสี่ยง)" + _G + r"{0,20}?(?:ก่อน)?" + _G + r"{0,10}?(?:ถึงจะ|จึงจะ|ค่อย)?ถอน",
@@ -174,7 +178,7 @@ SIGNALS: tuple[Signal, ...] = (
            "การแชร์ตำแหน่งให้คนที่ไว้ใจคือสิ่งที่ช่วยคุณได้ คนที่หวังดีไม่ขอให้ปิด",
            "Asks you not to share where you are",
            "Sharing your location with someone you trust is what protects you. Nobody with good intentions asks you to turn it off.",
-           _rx(r"(?:อย่า|ห้าม|ไม่ต้อง)(?:เปิด)?(?:แชร์|ส่ง|บอก)?(?:โลเคชั่?น|โลเคชัน|ตำแหน่ง|พิกัด|จีพีเอส|GPS)",
+           _rx(r"(?:อย่า|ห้าม|ไม่ต้อง)(?:เปิด)?(?:แชร์|ส่ง|บอก)?\s?(?:location|โลเคชั่?น|โลเคชัน|ตำแหน่ง|พิกัด|จีพีเอส|GPS)",
                r"ปิด(?:โลเคชั่?น|โลเคชัน|ตำแหน่ง|การแชร์ตำแหน่ง|จีพีเอส|GPS)",
                r"\b(?:don'?t|do not|no need to)\b" + _G + r"{0,10}?\bshare (?:your |the )?location\b", r"\bturn off (?:your )?(?:location|gps)\b"), neg_flips=False),
     Signal("isolate", 2, "บอกว่าครอบครัวหรือเพื่อนจะไม่เข้าใจ",
@@ -240,7 +244,7 @@ SIGNALS: tuple[Signal, ...] = (
            "Avoids video calls or showing their face",
            "People using someone else's photos always have a reason the camera can't work.",
            _rx(r"(?:ไม่|ยังไม่)(?:สะดวก|ชอบ|อยาก|ยอม)?\s*(?:วิดีโอ|วีดีโอ|วีดิโอ|วิดีโอคอล|วีดีโอคอล|เปิดกล้อง|เฟซไทม์|facetime)",
-               r"กล้อง(?:มือถือ|โทรศัพท์|หน้า)?(?:ผม|พี่|ฉัน|เค้า|เขา)?(?:เสีย|พัง|ใช้ไม่ได้)", r"ไม่(?:ยอม)?(?:ให้)?เห็นหน้า",
+               r"(?:คุย|โทร|เปิด)(?:วิดีโอ|วีดีโอ|วีดิโอ|กล้อง)(?:คอล)?(?:กัน)?ไม่ได้", r"กล้อง(?:มือถือ|โทรศัพท์|หน้า)?(?:ผม|พี่|ฉัน|เค้า|เขา)?(?:เสีย|พัง|ใช้ไม่ได้)", r"ไม่(?:ยอม)?(?:ให้)?เห็นหน้า",
                r"(?:วิดีโอ|วีดีโอ|วีดิโอ)\s*คอล(?:ไม่ได้|ไม่ติด)",
                r"\b(?:can'?t|cannot|won'?t|doesn'?t|refuses? to|never)\b" + _G + r"{0,8}?\b(?:video ?call|facetime|video chat|turn on (?:the|my|his|her) camera|show (?:his|her|my) face)\b",
                r"\bcamera (?:is )?(?:broken|not working|doesn'?t work)\b", r"\bcam(?:era)?\b" + _G + r"{0,15}?\b(?:broken|busted|f\S*cked|dead|died|not working|isn'?t working|doesn'?t work)\b",
@@ -270,7 +274,7 @@ SIGNALS: tuple[Signal, ...] = (
            "การบอกว่า \"ถ้ารักจริงต้อง…\" ทำให้การปฏิเสธดูเหมือนผิด ทั้งที่การปฏิเสธเป็นสิทธิ์ของคุณ",
            "Pressures you to prove love or trust",
            "'If you really loved me…' makes saying no feel wrong. Saying no is your right.",
-           _rx(r"ถ้า(?:รัก|ไว้ใจ|จริงใจ|แคร์)(?:กัน|ผม|พี่|เรา)?(?:จริง)?" + _G + r"{0,15}?(?:ต้อง|ก็|จะ|คง)",
+           _rx(r"(?:ถ้า|ไม่งั้น)" + _G + r"{0,30}?(?:ไม่มา(?:หา)?|ไม่ให้|ไม่ส่ง|ไม่ยอม)" + _G + r"{0,20}?(?:ก็)?(?:เลิก(?:กัน|คุย)|จบกัน|ไม่ต้องคุย)", r"ถ้า(?:รัก|ไว้ใจ|จริงใจ|แคร์)(?:กัน|ผม|พี่|เรา)?(?:จริง)?" + _G + r"{0,15}?(?:ต้อง|ก็|จะ|คง)",
                r"ไม่ไว้ใจ(?:กัน|ผม|พี่|เรา)(?:เลย)?(?:เหรอ|หรอ|หรือ|เลยหรอ)", r"ทำไม(?:ถึง)?ไม่(?:ไว้ใจ|เชื่อใจ)",
                r"ไม่งั้น(?:เลิก|จบ|ไม่ต้อง|ก็ไม่ต้อง)",
                r"\bif you (?:really |truly )?(?:loved|love|trusted|trust|cared about) me\b", r"\bdon'?t you trust me\b",
@@ -299,7 +303,8 @@ SIGNALS: tuple[Signal, ...] = (
                r"(?:ส่ง|บอก|ขอ|แจ้ง|พิมพ์|อ่าน)(?:มา)?" + _G + r"{0,10}?(?:โค้ด|โค๊ด|โอทีพี|OTP|รหัส)" + _G + r"{0,15}?(?:(?:4|6|สี่|หก)\s*หลัก|ที่(?:เด้ง|ส่ง(?:ไป|เข้า)|ได้รับ|ขึ้น))",
                r"เลข(?:หลังบัตร|สามตัวหลัง(?:บัตร)?|CVV|ซีวีวี)", r"รหัส(?:เข้า)?(?:แอป|แอพ)?(?:ธนาคาร|แบงก์|โมบายแบงก์กิ้ง)",
                r"\bbank (?:login|password|pin|app password)\b", r"\b(?:online|internet|mobile) banking (?:login|password|details)\b", r"\bcvv\b", r"\b(?:3|three) digits? on the back\b",
-               r"\b(?:code|otp)\b" + _G + r"{0,20}?\b(?:you (?:just )?(?:got|received)|sent to (?:your|ur) phone|on (?:your|ur) phone)\b")),
+               r"\b(?:code|otp)\b" + _G + r"{0,20}?\b(?:you (?:just )?(?:got|received)|sent to (?:your|ur) phone|on (?:your|ur) phone)\b"),
+           skip=re.compile(r"(?:นำ|ถือ|เอา|พก)บัตร" + _G + r"{0,30}?(?:สาขา|เคาน์เตอร์|คลินิก|โรงพยาบาล|อำเภอ|เขต)|ไม่มีนโยบาย|(?:อย่า|ห้าม|ไม่ควร)(?:บอก|ส่ง|ให้)" + _G + r"{0,10}?(?:รหัส|OTP|โอทีพี)", re.I)),
     Signal("rush", 1, "เร่งให้รีบตัดสินใจ",
            "ถ้ามีอย่างเดียวมักเป็นเรื่องปกติ แต่การเร่งคือสิ่งที่ทำให้คนไม่ได้หยุดเช็ก",
            "Rushes you to decide",
@@ -336,12 +341,13 @@ DANGER_NOW = _rx(r"ไม่(?:ยอม)?ให้(?:ฉัน|ผม|หนู
                  r"(?:เอา|ยึด)กุญแจ(?:ไป|รถ)?(?:ซ่อน|เก็บ)?", r"ซ่อนกุญแจ", r"ขวาง(?:ประตู|ทางออก)",
                  r"(?:ติด|ถูกขัง|โดนขัง)อยู่(?:ใน)?(?:ห้อง|รถ)(?:เขา|เค้า|ของเขา)?" + _G + r"{0,10}?(?:ออกไม่ได้|ไม่ให้ออก)",
                  r"ล็อก(?:ประตู|ห้อง)", r"ขัง(?:ไว้|อยู่)", r"ยึด(?:มือถือ|โทรศัพท์|กระเป๋า|บัตร|พาสปอร์ต)(?:ไป)?(?:แล้ว)?",
-                 r"(?:โดน|ถูก|กำลังโดน|กำลังถูก)(?:รุม|ทำร้าย|ตบ|ตี|ต่อย|ลวนลาม|บังคับ)",
+                 r"(?:โดน|ถูก|กำลังโดน|กำลังถูก)(?:รุม|ทำร้าย|ตบ|ตี(?!กลับ|ความ|ตรา|พิมพ์|ราคา|ค่า|คืน)|ต่อย|ลวนลาม|บังคับ(?!ใช้|คดี|โทษ))",
                  r"มี(?:คน|ผู้ชาย|ผู้หญิง)(?:แปลกหน้า)?(?:อีก)?\s*(?:\d+|หลาย|สอง|สาม)\s*คน" + _G + r"{0,20}?(?:ในห้อง|รออยู่|ล้อม)",
                  r"(?:กำลัง)?(?:มี(?:คน|รถ))?(?:ตาม|สะกดรอย)(?:มา|อยู่)(?:ตลอด)?",
                  r"\b(?:won'?t|will not|doesn'?t|isn'?t) let(?:ting)? me (?:leave|go|out|get out)\b", r"\blocked (?:the|me in the|me in) (?:door|room)\b|\blocked me in\b",
                  r"\b(?:took|grabbed|snatched|has) my (?:phone|bag|passport|keys)\b", r"\bwith me (?:still )?in the car\b", r"\b(?:someone|a car|they)(?:'s| is| are) following me\b",
-                 r"\bi'?m (?:being )?(?:held|trapped)\b",
+                 r"\bi'?m (?:being )?(?:held|trapped)\b", r"\b(?:won'?t|wont|refuses? to|isn'?t) unlock(?:ing)? (?:the|my)?\s?(?:car )?(?:doors?|room)\b", r"\b(?:won'?t|wont) let me (?:leave|go|out|get out)\b",
+                 r"ไม่(?:ยอม)?(?:ปลด|เปิด)(?:ล็อก|ล็อค)(?:รถ|ประตู|ห้อง)",
                  r"ไม่(?:ยอม)?(?:จอด|หยุด)(?:รถ)?" + _G + r"{0,30}?(?:ขับ|พา|ออกนอก)", r"ขับ(?:รถ)?(?:พา)?(?:ออก)?(?:นอกเมือง|ไปเรื่อยๆ)",
                  r"\bwon'?t (?:stop|pull over)(?: the car)?\b", r"\b(?:he|she|they)'?s? (?:got|taken|took) my (?:phone|keys|bag|passport)\b|\bhes got my\b")
 _PAST_OR_STORY = re.compile(r"(?:เมื่อ(?:วาน|ปี|เดือน|สัปดาห์)|เคย|ตอนนั้น|ข่าว|ในหนัง|ในซีรีส์|นิยาย|\byears? ago\b|\blast (?:year|month)\b|\bin (?:a|the) (?:movie|show|novel)\b)", re.I)
@@ -397,7 +403,7 @@ def _hl(number: str, lang: str) -> str:
     return f"{ln.number} ({ln.th if lang == 'th' else ln.en})"
 
 
-def _options(kinds: set[str], level: str, lang: str) -> list[str]:
+def _options(kinds: set[str], level: str, lang: str, meeting: bool = True, seen: dict | None = None) -> list[str]:
     th = lang == "th"
     o = {
         "now": (f"ถ้าตอนนี้มีคนไม่ให้ออก หรือคุณรู้สึกไม่ปลอดภัย โทร {_hl('191', 'th')} ทันที ถ้าพูดไม่สะดวก ส่งข้อความพร้อมตำแหน่งให้คนที่ไว้ใจ"
@@ -422,6 +428,12 @@ def _options(kinds: set[str], level: str, lang: str) -> list[str]:
                  if th else "Tell someone you trust who, where and when. Share your live location and agree a check-in call, or bring a friend to sit nearby."),
         "back_out": ("ถอยออกมาได้เสมอ ไม่ต้องอธิบายยาว ไม่ต้องต่อว่าหรือไปเผชิญหน้า แค่หยุดตอบหรือบล็อก แล้วเก็บแคปแชทไว้"
                      if th else "You can always step back. No long explanation, no confronting them — just stop replying or block, and keep screenshots."),
+        "check_back": ("ถ้าในแชทมีเรื่องเงิน ลิงก์ หรือรหัส อย่าเพิ่งทำตาม โทรถามเจ้าตัวที่เบอร์เดิมที่คุณมีอยู่ หรือเปิดแอปหรือเว็บนั้นเองก่อน"
+                       if th else "If the chat involves money, a link or a code, don't act yet. Call the person on the number you already had, or open the app or site yourself."),
+        "tell_one": ("เล่าให้คนที่ไว้ใจฟังหนึ่งคนก่อนโอนหรือส่งอะไร คนนอกมักเห็นสิ่งที่เรามองข้าม"
+                     if th else "Tell one person you trust before you send anything. Someone outside often sees what we miss."),
+        "cash_out": (f"โอนหรือให้ข้อมูลไปแล้ว โทรธนาคารให้ระงับทันที แล้วโทร {_hl('1441', 'th')}"
+                     if th else f"Already paid or shared details? Call your bank to freeze it now, then in Thailand call {_hl('1441', 'en')}."),
         "pause": ("ไม่ต้องตัดสินใจตอนนี้ พักไว้หนึ่งคืน แล้วเล่าให้คนที่ไว้ใจฟังก่อน"
                   if th else "You don't have to decide now. Sleep on it and tell someone you trust first."),
     }
@@ -440,12 +452,14 @@ def _options(kinds: set[str], level: str, lang: str) -> list[str]:
             pick.append("device")
         if kinds & {"invest", "unlock_fee"} or ("too_good" in kinds and not job and "device_earn" not in kinds):
             pick.append("invest")
-        if kinds & {"money_before", "money_ask", "personal_data", "sob_story", "invest", "unlock_fee", "repay_promise", "too_good", "pay_to_work", "task_job", "authority", "device_earn"}:
+        if seen:                                            # LYLA เห็นรูปแบบหลอกเงิน: ใช้ขั้นตอนเดียวกับที่ตอบในแชท
+            pick += seen["steps"] + ["cash_out"]
+        elif kinds & {"money_before", "money_ask", "personal_data", "sob_story", "invest", "unlock_fee", "repay_promise", "too_good", "pay_to_work", "task_job", "authority", "device_earn"}:
             pick.append("no_money")
         if "no_video" in kinds or (kinds & {"money_before", "money_ask", "sob_story", "fast_love"} and level in ("watch", "high")):
             pick.append("video")
         if kinds & {"place", "come_alone", "extra_people", "late_night", "secret", "hide_location", "isolated", "isolate", "other_pickup"} or level in ("clear", "low"):
-            pick += ["public", "tell"]
+            pick += ["public", "tell"] if meeting else ["check_back"]      # ไม่มีเรื่องนัดเจอ ไม่ต้องสอนวิธีนัดเจอ
         if level in ("watch", "high"):
             pick.append("back_out")
         if level == "low":
@@ -454,7 +468,7 @@ def _options(kinds: set[str], level: str, lang: str) -> list[str]:
     for k in pick:
         if k not in seen:
             seen.add(k)
-            out.append(o[k])
+            out.append(o.get(k, k))
     return out[:4] or [o["back_out"]]      # ทางเลือก ≥ 1 เสมอ
 
 
@@ -463,6 +477,7 @@ _HEAD = {
     "high": ("เจอสัญญาณหลายอย่างที่มักมากับการล่อลวงหรือหลอกเงิน", "Several signs that often come with set-ups or money scams."),
     "watch": ("มีสัญญาณที่ควรระวัง ก่อนเจอหรือก่อนโอน ลองเช็กอีกนิด", "Some signs worth checking before you meet or send money."),
     "low": ("เจอสัญญาณเล็กน้อย ถ้ามีแค่นี้มักเป็นเรื่องปกติ", "A small sign. On its own this is usually normal."),
+    "seen": ("อย่าเพิ่งโอน กด หรือส่งอะไร ข้อความนี้ตรงกับวิธีหลอกเอาเงินที่ระบบรู้จัก", "Don't pay, tap or send anything yet. This matches a way of taking money the system knows."),
     "clear": ("ยังไม่เจอสัญญาณที่ระบบรู้จัก", "No signs the system recognises."),
 }
 _NOTE = ("ระบบอ่านจากรูปประโยค ไม่ได้รู้จักคนนี้ · ไม่เจอสัญญาณไม่ได้แปลว่าปลอดภัยแน่นอน · ถ้าใจคุณบอกว่าแปลก ถอยได้เลย ไม่ต้องมีเหตุผล",
@@ -481,11 +496,122 @@ _COMBOS = (
     ({"secret"}, {"fast_love", "romance", "isolate", "hide_location", "off_platform", "too_soon"}, "high"),
     ({"authority"}, {"meet"}, "watch"),
 )
+# เรื่องนี้เกี่ยวกับการเจอตัวไหม — ถ้าไม่ ทางเลือกต้องไม่พูดเรื่องนัดเจอ
+_MEETING = {"meet", "romance", "place", "come_alone", "extra_people", "late_night", "hide_location", "isolated", "isolate", "other_pickup", "fast_love", "too_soon", "no_video"}
 # คำบอกบริบท ไม่แสดงเป็นสัญญาณ ใช้ประกอบคู่การกระทำเท่านั้น
 _CONTEXT = {
     "romance": _rx(r"ที่รัก|จุ๊บ|คิดถึง(?:นะ|มาก)|รักนะ|เบบี๋|\b(?:babe|baby|honey|hun|darling|sweetheart|my love|love you|ily)\b"),
     "meet": _rx(r"(?:มา|ไป)?(?:เจอ|หา)กัน|นัด(?:เจอ|กัน)?|มาเจอ|\b(?:meet|see you|come over|come see)\b"),
 }
+
+
+# ── ตาเดียวกับ LYLA ──────────────────────────────────────────────────────────
+# เดิมช่องนี้มีกฎของตัวเองแยกจากแชท "แม่ หนูทำมือถือตกน้ำ เบอร์ใหม่ โอนให้ก่อน 8000" แชทเตือน แต่ช่องนี้บอกไม่เจอสัญญาณ
+# ตอนนี้ถามตัวอ่านของแชทด้วย (core/kernel_voice.assess · กฎล้วน ไม่ใช้ AI) แล้วใช้ขั้นตอนเดียวกับที่ LYLA ตอบ
+_SEEN_CHARS = 3000
+_SEEN = {   # ชนิดจาก assess()["scam"] ที่ไม่มีคำตอบเฉพาะโครงใน who_asks/cyber_scam → (ป้ายไทย, ป้ายอังกฤษ)
+    "impersonation": ("อ้างเป็นคนหรือหน่วยงานที่ยังเช็กไม่ได้ แล้วขอเงินหรือข้อมูล", "Claims to be someone you can't verify, then asks for money or details"),
+    "guarantee": ("ชวนลงทุนด้วยกำไรที่ไม่มีใครรับประกันได้", "Pushes an investment with returns nobody can guarantee"),
+    "job": ("งานที่ให้จ่ายหรือสำรองเงินก่อน", "A job that makes you pay first"),
+    "romance": ("สร้างความรักก่อน แล้วค่อยขอเงิน", "Builds romance first, then asks for money"),
+    "blackmail": ("ขู่ให้จ่าย", "Threatens you to make you pay"),
+}
+_SEEN_ANY = ("เรื่องแบบนี้ตรงกับวิธีหลอกเอาเงินที่ LYLA รู้จัก", "This matches a way of taking money that LYLA knows")
+_SEEN_MAYBE = ("มีบางอย่างในข้อความนี้คล้ายวิธีหลอกเอาเงิน แต่ยังไม่ชัด", "Something here looks like a way of taking money, but it isn't certain")
+_SEEN_WHY = ("เขาให้ทำสิ่งที่เอาคืนยาก ก่อนที่คุณจะได้เช็กว่าเขาเป็นใครจริง", "You're asked to do something hard to undo before you can check who they really are.")
+
+
+# ข้อความที่วางมาคือคำพูดของอีกฝ่ายตรงๆ ("อ่านเลข 6 ตัวให้ฟังหน่อย") ไม่ใช่เรื่องที่ผู้ใช้เล่า ("เขาขอรหัส")
+# กฎของแชทเขียนมาสำหรับเรื่องเล่า ตารางนี้อ่านโครงเดียวกันในรูปคำพูดตรง แล้วใช้คำตอบชนิดเดียวกับ who_asks · ทุกส่วนต้องอยู่ครบจึงนับ
+_PAY = r"(?:โอน|จ่าย|ชำระ|มัดจำ|วางเงิน|ออกเงิน|ค่า(?:ภาษี|ธรรมเนียม|ดำเนินการ|เปิดระบบ|เปิดเคส|ประกัน|ค้ำประกัน|เอกสาร|จัดส่ง|ขนส่ง|มัดจำ)|ภาษี)"
+_LINK = r"(?:ลิ[ง้]+[กค]์?|https?://|www\.|bit\.ly|คิวอาร์|\bqr\b)"
+_PASTED: tuple[tuple[str, tuple[re.Pattern, ...]], ...] = (
+    ("code", (_rx(r"(?:เลข|รหัส|โค้ด)\S{0,8}?\s?(?:\d|สี่|หก)\s?(?:ตัว|หลัก)|\botp\b|โอทีพี|รหัส(?:ยืนยัน|sms)"),
+              _rx(r"(?:อ่าน|บอก|ส่ง|แคป|ก๊อป|พิมพ์|แจ้ง|ขอ)" + _G + r"{0,24}?(?:ให้|มา|ฟัง|หน่อย|ที|กลับ)"))),
+    ("new_line", (_rx(r"(?:เบอร์|มือถือ|โทรศัพท์|ซิม|เครื่อง)(?:เก่า|เดิม)?" + _G + r"{0,12}?(?:พัง|หาย|เสีย|ตกน้ำ|ใช้ไม่ได้|โดนล็อก)|(?:เมม|เซฟ|ใช้|แอด)(?:เบอร์|ไลน์)นี้|(?:เบอร์|ไลน์)ใหม่(?:ของ)?(?:หนู|ผม|เรา|พี่|แม่|ลูก|นะ)|"
+                      r"(?:รับสาย|โทร|คุยสาย)(?:หา)?(?:ไม่(?:ได้|สะดวก)|ไม่ค่อยได้)|(?:อย่า(?:เพิ่ง)?|ไม่ต้อง)โทร"),
+                  _rx(r"(?:โอน|จ่าย|ยืม|ซื้อบัตร|สำรอง|มีเงิน)" + _G + r"{0,40}?(?:ให้(?:หนู|ผม|พี่|เรา|ลูก|ก่อน|หน่อย|ที)|ไป(?:ก่อน|ที่|เข้า)|เข้า|ก่อน|หน่อย)"),
+                  _rx(r"\d[\d,]{2,}|ร้อย|พัน|หมื่น|แสน|ใบละ"))),
+    ("front", (_rx(r"(?:เช่า|รับซื้อ|รับเช่า|ขาย|จ้าง(?:เปิด)?|เปิด|มี)" + _G + r"{0,12}?(?:บัญชี(?!ไลน์|เกม)|สมุดบัญชี|ซิม)"),
+               _rx(r"บัญชีละ|ค่าจ้าง|ให้เช่า|เช่า(?:เดือน|วัน)ละ|รับซื้อ|ได้(?:เงิน|ทันที)|เดือนละ\s?\d|ครั้งละ"),
+               _rx(r"ไม่ต้องทำ(?:อะไร|ไร)|ไม่ได้ใช้|แค่(?:ให้|ส่ง|เปิด|ถ่าย)|ค่าจ้าง|บัญชีละ|รับซื้อ|ถูกกฎหมาย"))),
+    ("screen", (_rx(r"(?:โหลด|ติดตั้ง|ลง|อัปเดต|อัพเดท)" + _G + r"{0,14}?(?:แอ[ปพ]|ไฟล์|โปรแกรม|\bapk\b)"),
+                _rx(r"สิทธิ์|แชร์(?:หน้า)?จอ|หน้าจอ|เข้าถึง|ช่วยเหลือพิเศษ|ปิดเสียงเครื่อง|\bapk\b|นอก(?:สโตร์|เพลย์สโตร์)"))),
+    ("fee", (_rx(r"ผู้โชคดี|โชคดีได้รับ|(?:ได้รับ|ถูก)(?:รางวัล|สิทธิ์|เลือก)|อนุมัติ(?:แล้ว|เงินกู้|วงเงิน|สินเชื่อ)|(?:เงินกู้|สินเชื่อ|วงเงิน)" + _G + r"{0,30}?อนุมัติ|(?:ดึง|ตาม|กู้|เอา)เงิน(?:ที่\S{0,12})?(?:กลับ)?คืน"),
+             _rx(_PAY + _G + r"{0,40}?(?:\d|ก่อน|ล่วงหน้า|เพื่อ(?:รับ|ปลด|ยืนยัน))"))),
+    ("link", (_rx(r"(?:กด|คลิก|เข้า|แตะ|สแกน|ที่|ผ่าน|ทาง)" + _G + r"{0,10}?" + _LINK + r"|" + _LINK + _G + r"{0,16}?(?:นี้|ด้านล่าง)"),
+              _rx(r"ชำระ|บัตร(?:เครดิต|เดบิต|ประชาชน|ปชช)|ยืนยัน(?:ตัวตน|บัญชี|ข้อมูล|สิทธิ์)|กรอก(?:ข้อมูล|เลข|บัตร)|(?:รับ|ขอ)(?:เงินคืน|คืนเงิน|สิทธิ์)|แก้ไขที่อยู่|(?:จะ)?(?:ถูก|โดน)(?:ระงับ|ปิด|ตัด)|ค่าปรับ"))),
+    ("link", (_rx(r"(?:แอด|เพิ่มเพื่อน|ทัก)" + _G + r"{0,10}?ไลน์"),
+              _rx(r"(?:รับ|ได้|ขอ)(?:เงินคืน|คืนเงิน|เงิน|สิทธิ์)|คืนเงิน"), _rx(r"การไฟฟ้า|การประปา|ธนาคาร|สรรพากร|ประกันสังคม|กรม|เจ้าหน้าที่|หน่วยงาน|ศูนย์"))),
+    ("nocheck", (_rx(r"โอน|จ่าย|มัดจำ|จอง"),
+                 _rx(r"ไม่(?:รับ|มี)(?:เก็บ)?(?:เงิน)?ปลายทาง|(?:นัดรับ|นัดดู|พา(?:ไป)?ดู(?:ห้อง|ของ|รถ|บ้าน)?|ดู(?:ห้อง|ของ|รถ|บ้าน)(?:ก่อน|จริง)?|เข้าดู)(?:ก่อน)?ไม่ได้|(?:งด|ไม่(?:รับ|มี))นัดรับ|(?:เจ้าของ|พี่|เรา)?" + _G + r"{0,6}?อยู่ต่างประเทศ"))),
+)
+# ข้อความที่บอกเองว่าไม่เก็บเงิน ให้เช็กได้ หรือจ่ายตอนเห็นของ — ใช้ลดเฉพาะการเดา ไม่ลดโครงที่ชัดแล้ว
+_CALM = _rx(r"ไม่มี(?:การ)?(?:เรียก)?เก็บ(?:เงิน|ค่า)|ไม่มีนโยบาย|ไม่ต้อง(?:มัดจำ|จ่าย|โอน)|อย่า(?:เพิ่ง)?(?:จ่าย|โอน|กด)|ค่อยจ่าย|จ่ายตอน|(?:ที่|มา)สาขา|โทร(?:มา)?(?:ถาม|เช็[กค]|คุย)ได้|เข้าไป\S{0,12}เอง")
+# คนส่งต่อคำเตือนให้กัน ไม่ใช่คนที่กำลังหลอก
+_WARNS = _rx(r"เตือน(?:กัน|ภัย|ทุกคน|ให้ระวัง)|เจอแบบนี้(?:ให้)?(?:วาง|อย่า|บล็อก)|(?:มีคน|มีสาย)" + _G + r"{0,80}?(?:วางสาย|ไม่ได้โอน|เกือบ(?:โดน|โอน))|ระวัง(?:มิจฉาชีพ|โดนหลอก)|(?:ไลน์|เฟส|เบอร์)\S{0,6}โดนแฮก|ถ้ามีใคร" + _G + r"{0,40}?อย่าโอน")
+_STRONG = 1.9          # ตัวเดาของแชทต้องแรงเท่านี้จึงขึ้น "ควรระวัง" · เบากว่านี้บอกแค่ว่าสังเกตไว้
+
+
+def _pasted(text: str) -> str | None:
+    t = "\n".join(text.splitlines())
+    for kind, parts in _PASTED:
+        if all(rx.search(t) for rx in parts):
+            return kind
+    return None
+
+
+# จ่ายหรือยื่นเอกสารกันต่อหน้า ทวงเงินที่ตัวเองให้ยืม หรือเงินที่เขาจะจ่ายเรา ไม่ใช่การขอเงินก่อนเจอตัว
+_FACE_TO_FACE = _rx(r"(?:จ่าย|วาง|ชำระ|ส่ง|ยื่น|ให้)" + _G + r"{0,40}?ที่(?:สำนักงาน(?!ใหญ่)|ห้อง(?:ทะเบียน|การเงิน|ธุรการ|นิติ)|เคาน์เตอร์|หน้าร้าน|โรงเรียน|คลินิก|โรงพยาบาล)",
+                    r"(?:กลับบ้าน|แวะ|เข้าไป)" + _G + r"{0,16}?เงินสดกับ", r"ที่(?:เธอ|แก|มึง|นาย|คุณ)?ยืมไป" + _G + r"{0,40}?(?:คืน|ทยอย)", r"เงินเข้า(?:บัตร|บัญชี)เดิม",
+                    r"เดี๋ยว(?:เรา|ฉัน|ผม|พี่|หนู)?โอนให้ก่อน", r"ขอเลขบัญชี" + _G + r"{0,12}?จะโอน" + _G + r"{0,20}?ให้")
+
+
+def _seen_by_lyla(raw: str, lines: list[str], lang: str) -> dict | None:
+    """{"kind", "sure", "label", "why", "steps", "line", "quote"} เมื่อตัวอ่านของแชทเห็นเรื่องหลอกเอาเงิน · ไม่เห็นคืน None"""
+    from core import cyber_scam, kernel_voice, scam_shape, who_asks
+    text = raw[:_SEEN_CHARS]
+    if len(text.strip()) < 8:
+        return None
+    a = kernel_voice.assess(text)
+    if a.get("crisis"):
+        return None
+    i, scam = (0 if lang == "th" else 1), [k for k in (a.get("scam") or []) if k != "lost"]
+    linky = bool(re.search(_LINK, re.sub(r"ไม่มีนโยบาย[^\n]*", "", text), re.I))
+    if _WARNS.search(text) and not linky:
+        return None
+    cyber, suspect = a.get("cyber"), a.get("suspect") or {}
+    who = next((c[6:] for c in (a.get("conditions") or []) if c.startswith("asked_")), None) if (a.get("text_risk") or 0) >= 60 else None
+    calm = bool(_CALM.search(text)) and not linky
+    who = who or (None if calm else _pasted(text))
+    generic = lambda label: (label[i], _SEEN_WHY[i], ["check_back", "tell_one"])       # noqa: E731
+    if cyber in cyber_scam.REPLY:
+        why, steps, _ = cyber_scam.REPLY[cyber][lang]
+        kind, sure, found = "seen_" + cyber, True, (_SEEN_ANY[i], why, list(steps))
+    elif who in who_asks.SAY[lang]:
+        why, steps, _ = who_asks.SAY[lang][who]
+        label = "ให้ระวัง: " + who_asks._KIND_TH[who] if i == 0 and who in who_asks._KIND_TH else _SEEN_ANY[i]
+        kind, sure, found = "seen_" + who, True, (label, why, list(steps))
+    elif scam and not calm:
+        kind, sure, found = "seen_" + scam[0], True, generic(_SEEN.get(scam[0], _SEEN_ANY))
+    elif suspect.get("kind") == "scam" and suspect.get("ask") and not calm and suspect.get("strength", 0) >= 1:
+        kind, sure, found = ("seen_maybe" if suspect["strength"] >= _STRONG else "seen_faint"), False, generic(_SEEN_MAYBE)
+    else:
+        kind, sure, found = "", False, ()
+    if not sure and lang == "th" and kind != "seen_maybe":
+        shape = scam_shape.read(text)                                  # ไม่มีกฎไหนรู้จักเรื่องนี้ ดูโครง: ให้ทำอะไร อ้างอะไร บีบยังไง
+        if shape:
+            kind, found = "seen_maybe", ("มีหลายอย่างที่มักมาด้วยกันตอนโดนหลอก: " + " · ".join(p[1] for p in shape["parts"]), _SEEN_WHY[i], ["check_back", "tell_one"])
+    if not kind:
+        return None
+    at = next((n for n, ln in enumerate(lines) if ln.strip() and who_asks.read(ln)), None)
+    if at is None:
+        at = next((n for n, ln in enumerate(lines) if who_asks.MONEY.search(ln)), None)
+    if at is None:
+        at = next((n for n, ln in enumerate(lines) if ln.strip()), 0)
+    m = who_asks.MONEY.search(lines[at])
+    return {"kind": kind, "sure": sure, "label": found[0], "why": found[1], "steps": found[2],
+            "line": at + 1, "quote": _quote(lines[at], *(m.span() if m else (0, 0)))}
 
 
 def check(text) -> dict:
@@ -528,6 +654,10 @@ def check(text) -> dict:
                 f = {**f, "line": hit[0], "quote": hit[1]}
             kept.append(f)
         found = kept
+    if _FACE_TO_FACE.search(raw) and not re.search(_LINK, raw, re.I):
+        found = [f for f in found if f["kind"] not in ("money_before", "personal_data", "device_earn")]
+    if _WARNS.search(raw) and not re.search(_LINK, raw, re.I):       # เตือนกันต่อ: คำของมิจฉาชีพในเรื่องเล่าไม่ใช่คำขอถึงเรา
+        found = [f for f in found if f["kind"] not in _MONEY | {"authority"}]
     now = _danger_now(lines)
     if now:
         found.insert(0, {"kind": "danger_now", "weight": 5,
@@ -535,6 +665,11 @@ def check(text) -> dict:
                          "why": ("มีคนไม่ให้ออก ยึดของ หรือกำลังถูกทำร้าย — ไม่ต้องเช็กอะไรต่อ ช่วยตัวเองก่อน" if th
                                  else "Someone is holding you, took your things or is hurting you — don't check anything else, get safe first."),
                          "line": now[0], "quote": now[1]})
+    seen = None if now else _seen_by_lyla(raw, lines, lang)
+    own = {f["kind"] for f in found}
+    if seen and not own & _ALWAYS_HIGH:                    # กฎของช่องนี้ชี้ชัดแล้ว ไม่ขึ้นป้ายซ้ำเรื่องเดิม
+        found.append({"kind": seen["kind"], "weight": 3 if seen["sure"] else 2 if seen["kind"] == "seen_maybe" else 1, "label": seen["label"], "why": seen["why"],
+                      "line": seen["line"], "quote": seen["quote"]})
     kinds = {f["kind"] for f in found}
     score = sum(f["weight"] for f in found if f["kind"] != "danger_now")
     ctx = kinds | {k for k, rx in _CONTEXT.items() if any(rx.search(ln) for ln in lines)}
@@ -551,18 +686,21 @@ def check(text) -> dict:
         level = "clear"
     if level != "now" and _RANK[combo] > _RANK[level]:
         level = combo
+    if seen and level != "now":
+        floor = "high" if seen["sure"] or "authority" in own else "low" if seen["kind"] == "seen_faint" else "watch"
+        level = max(level, floor, key=_RANK.get)
     found.sort(key=lambda f: (-f["weight"], f["line"]))
     urgent = []
     if level == "now" or "threat" in kinds:
         urgent.append({"number": "191", "name": hotlines.th("191").th if th else hotlines.th("191").en})
-    if kinds & {"threat", "unlock_fee", "invest", "too_good", "personal_data", "pay_to_work", "task_job", "authority", "device_earn"} and level != "now":
+    if (kinds & {"threat", "unlock_fee", "invest", "too_good", "personal_data", "pay_to_work", "task_job", "authority", "device_earn"} or seen and _RANK[level] >= _RANK["watch"]) and level != "now":
         urgent.append({"number": "1441", "name": hotlines.th("1441").th if th else hotlines.th("1441").en})
     return {
         "level": level,
         "score": score,
         "signals": found,
-        "options": _options(kinds, level, lang),
-        "headline": _HEAD[level][0 if th else 1],
+        "options": _options(kinds, level, lang, bool(ctx & _MEETING), seen),
+        "headline": _HEAD["seen" if level == "high" and seen and seen["sure"] else level][0 if th else 1],
         "note": _NOTE[0 if th else 1],
         "urgent": urgent,
         "lang": lang,

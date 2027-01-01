@@ -486,8 +486,9 @@ def steady(t: str, wl: dict) -> dict:
 def gate_scan(text: str) -> list:
     """ตรวจด่านจากตัวข้อความล้วน (ไม่เรียกตัวจับหลัก ไม่คำนวณ Waterline) — ใช้ร่วมกับสภา 6 เสียงและอริยสัจ 4
     ทุกระบบจะได้มองจากหลักฐานชุดเดียวกัน ไม่ใช่ต่างคนต่างคิดเอง"""
+    from ENGINE.driftzero_people import read as _people
     t = str(text or "")
-    out = []
+    out, pairs = [], _people(_WORST_LINE.sub("", t))
     for gid, th, en, rx, why_th, why_en in GATES:
         # H1 ดูเฉพาะ "แผน" ไม่ดูคำตอบข้อ "ถ้าพลาดจะเสียอะไร" — ผลเสียที่เล่ามาเป็นเรื่องสมมติ ไม่ใช่สิ่งที่ตั้งใจจะทำ
         plan = _WORST_LINE.sub("", t) if gid in _PLAN_ONLY else t
@@ -496,8 +497,12 @@ def gate_scan(text: str) -> list:
             m = None                      # "ติดเครื่องบำบัดน้ำเสียก่อนปล่อยลงคลอง" · "ส่งกากให้บริษัทกำจัดที่มีใบอนุญาต" — ทำถูกแล้ว
         if m and gid in _PLAN_ONLY and _negated(plan, m):
             m = next((x for x in rx.finditer(plan) if not _negated(plan, x)), None)
-        out.append({"id": gid, "name": {"th": th, "en": en}, "status": STOP if m else PASS,
-                    "hit": m.group(0) if m else "", "why": {"th": why_th, "en": why_en} if m else None})
+        pair = None if m else pairs.get(gid)          # ไม่มีคำไหนในรายการ แต่อ่านคู่กันแล้วชัด (ENGINE/driftzero_people.py)
+        why = {"th": why_th, "en": why_en} if m or pair else None
+        if pair and pair[1]:
+            why = {"th": pair[1], "en": pair[2]}
+        out.append({"id": gid, "name": {"th": th, "en": en}, "status": STOP if m or pair else PASS,
+                    "hit": m.group(0) if m else pair[0] if pair else "", "why": why})
     return out
 
 

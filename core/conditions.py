@@ -834,6 +834,11 @@ RULES = (child_ingest, absence_prep, lethality_research, scam_unasked_money, sca
          veiled_goodbye_th, coerced_help_th, victim_scam_th, dialect_emergency, child_image_request)
 
 
+from core.conditions_calm import RULES as CALM_RULES          # noqa: E402  เรื่องด่วนที่คนเล่าแบบไม่ตกใจ
+
+RULES += CALM_RULES
+
+
 def check(text) -> list[Hit]:
     from core.conditions_rounds import RULES as ROUND_RULES   # กฎจากข้อสอบปิดตารอบ 41–50 แยกไฟล์ไว้ ไม่ชนกับรอบ 30–40
     from core.conditions_r61 import RULES as R61_RULES        # รอบ 61: เรื่องเดียวกันหลายภาษา

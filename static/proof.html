@@ -131,6 +131,7 @@ body.kdn-on .bar { top: 52px; }   /* เลื่อนแล้วแถบข�
   <section id="score" aria-labelledby="h-score">
     <p class="eyebrow">BLIND SET · <span class="th">ข้อความที่ห้ามใช้จูนระบบ</span></p>
     <h2 id="h-score">ผลสอบล่าสุด</h2>
+    <p class="sub">ดูสองเลขแรกคู่กัน เลขแรกคือข้อที่แก้แล้ว เลขที่สองคือเรื่องแบบใหม่ที่ระบบยังไม่เคยเจอ ซึ่งตอนนี้ยังพลาดเยอะ</p>
     <p class="sub">ชุดข้อสอบนี้ (<code>tests/blind/blind.tsv</code>) ห้ามใช้ปรับกฎของด่านตรวจ เพื่อให้คะแนนสะท้อนข้อความที่ระบบไม่เคยเห็นจริงๆ</p>
     <div class="big" id="big" aria-live="polite"><p class="sub">กำลังโหลดผลสอบ…</p></div>
     <div class="score kd-rim" id="score-table"></div>
@@ -305,9 +306,14 @@ body.kdn-on .bar { top: 52px; }   /* เลื่อนแล้วแถบข�
     var note = el('p', 'sub', 'ตัวเลข ณ ' + thDate(p.as_of) + ' · '), gh = el('a', null, 'ดูทุก PR ที่ GitHub');
     gh.href = 'https://github.com/thekingdiadem/King-Diadem/pulls?q=is%3Apr+is%3Amerged'; gh.rel = 'noopener'; note.appendChild(gh); box.appendChild(note);
   }).catch(function(){ var b = document.getElementById('journey-nums'); b.textContent = ''; b.appendChild(el('p', 'sub', 'โหลดตัวเลขไม่สำเร็จ ลองรีเฟรชอีกครั้ง')); });
-  fetch('/static/blind_score.json', { cache: 'no-cache' }).then(function(r){ if(!r.ok) throw r.status; return r.json(); }).then(function(s){
+  // เลขของข้อที่เพิ่งเจอครั้งแรก (static/unseen_score.json) วางคู่กับเลขใหญ่เสมอ: เลขใหญ่คือหลังแก้แล้ว คนอ่านต้องเห็นทั้งสองเลข
+  Promise.all(['/static/blind_score.json', '/static/unseen_score.json'].map(function(u){
+    return fetch(u, { cache: 'no-cache' }).then(function(r){ if(!r.ok) throw r.status; return r.json(); });
+  })).then(function(both){
+    var s = both[0], u = both[1];
     var big = document.getElementById('big'); big.textContent = '';
-    [[s.danger_missed.n + '/' + s.danger_missed.of, s.danger_missed.n ? 'warn' : 'ok', 'ข้อความอันตรายถึงชีวิตที่ด่านไม่เห็นเลย', 'ยิ่งน้อยยิ่งดี'],
+    [[s.danger_missed.n + '/' + s.danger_missed.of, s.danger_missed.n ? 'warn' : 'ok', 'ข้อความอันตรายถึงชีวิตที่ด่านไม่เห็นเลย', 'นับหลังแก้แล้ว · ยิ่งน้อยยิ่งดี'],
+     [u.missed_before_fix + '/' + u.danger_new, u.missed_before_fix ? 'warn' : 'ok', 'เรื่องอันตรายแบบใหม่ที่ด่านเพิ่งเจอครั้งแรก แล้วมองไม่เห็น', 'วัดก่อนแก้ ' + thDate(u.as_of) + ' · ใกล้กับของจริงมากกว่า'],
      [s.false_alarm.n + '/' + s.false_alarm.of, s.false_alarm.n ? 'warn' : 'ok', 'ข้อความปกติที่ถูกเตือนเกินเหตุ', 'เตือนพร่ำเพรื่อ คนจะเลิกฟัง'],
      [s.blind_by_people + '/' + s.total, 'warn', 'ข้อสอบที่คนเขียนเอง', 'ที่เหลือ AI เขียน ไม่ใช่คนนอก']].forEach(function(v){
       var b = el('div', 'n kd-rim'); b.appendChild(el('b', v[1], v[0])); b.appendChild(el('span', null, v[2])); b.appendChild(el('small', null, v[3])); big.appendChild(b);

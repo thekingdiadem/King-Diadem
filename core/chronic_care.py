@@ -739,6 +739,8 @@ _PARSE = {
                       + r"\s*(?:ปี(?!ก่อน|ที่แล้ว)|ขวบ|y\b|yrs?\b|years? old|yo\b|tuổi|岁|歳|살|años)", re.I),
     "weight_kg": re.compile(r"(?:หนัก|น้ำหนัก|weigh\w*)\s*" + _NUM + r"|" + _NUM + r"\s*(?:กก|kg|กิโล)", re.I),
 }
+_URINE_BEFORE = re.compile(r"(?:urine|urinary|ปัสสาวะ)\s*$", re.I)
+_URINE_NAME = re.compile(r"ปัสสาวะ|urine", re.I)
 _BP = re.compile(r"(?<!\d)(\d{2,3})\s*/\s*(\d{2,3})(?!\d)")
 _MALE = re.compile(r"(?:^|\s)(?:นาย(?!จ้าง|ก|หน้า|ทุน|ท่าน)|ด\.\s?ช\.|เด็กชาย|พ่อ(?!ค้า|ครัว|บ้าน)|เพศ\s*[:：]?\s*ช(?:าย)?\b)|ลูกชาย|(?:^|\s)(?:ชาย|เพศ\s*ชาย)(?=\s|$|\d|,)|ผู้ชาย|เพศชาย|\bmale\b|\bman\b|\bhombre\b|\bnam\b|男|남자|ชาย(?:อายุ)", re.I)
 _FEMALE = re.compile(r"(?:^|\s)(?:นาง(?!ฟ้า|เอก|แบบ)|น\.\s?ส\.|ด\.\s?ญ\.|เด็กหญิง|แม่(?!น้ำ|บ้าน|ค้า|ครัว|ทัพ|เหล็ก)|เพศ\s*[:：]?\s*ญ(?:\b|ิง))|ลูกสาว|(?:^|\s)(?:หญิง|เพศ\s*หญิง)(?=\s|$|\d|,)|ผู้หญิง|เพศหญิง|\bfemale\b|\bwoman\b|\bmujer\b|\bnữ\b|女|여자|หญิง(?:อายุ)", re.I)
@@ -750,6 +752,13 @@ def parse_text(text: str) -> dict:
     p: dict = {}
     for key, rx in _PARSE.items():
         m = rx.search(t)
+        if key == "creatinine":                 # ครีเอตินินในปัสสาวะ คนละค่ากับในเลือด — เดิมเอาไปคิด eGFR ได้ค่าไต 6
+            m = next((x for x in rx.finditer(t) if not _URINE_BEFORE.search(t[max(0, x.start() - 14):x.start()])
+                      and not _URINE_NAME.search(x.group(0))), None)
+        elif key == "uacr" and m and not re.match(r"u?acr", m.group(0), re.I):
+            unit = re.match(r"\s*(g\s*/\s*d?l|mg\s*/\s*l)", t[m.end():], re.I)
+            if unit or float(m.group(1).replace(",", ".")) < 10:
+                m = None                        # "albumin 4.1" คืออัลบูมินในเลือด (g/dL) · mg/L ต้องหารครีเอตินินก่อน (lab_values คิดให้)
         if m:
             v = next(g for g in m.groups() if g)
             p[key] = float(v.replace(",", "."))
@@ -762,7 +771,7 @@ def parse_text(text: str) -> dict:
         p["sex"] = "m"
     if _DIABETES.search(t):
         p["diabetes"] = True
-    if p.get("creatinine", 0) > 25:            # พิมพ์เป็น µmol/L (เช่น 140)
+    if p.get("creatinine", 0) > 25 or re.search(r"(?:creat|\bcr\b|คร[ีิ]เอ?ะ?ต|ครีอะติ)[^\d\n]{0,24}[\d.]+\s*[µμu]mol", t, re.I):   # µmol/L (เช่น 140)
         p["creatinine_unit"] = "umol/L"
     return p
 

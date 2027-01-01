@@ -253,5 +253,17 @@
 "ระบบช่วยตัดสินใจที่ทุกคำตอบต้องเหลือทางเลือก": "Rozhodovací systém, kde každá odpověď nechává východisko",
 "ระบบตัดสินใจที่ตรวจสอบได้ ทำงานด้วยสมการ ไม่ใช่การเดา": "Ověřitelné rozhodovací jádro, které pracuje s rovnicí, ne s dohady",
 "DriftZero ตรวจแผนก่อนลงมือ": "DriftZero prověří plán před činem",
-"LYLA ฟังและตอบด้วยใจ": "LYLA naslouchá a pozorně odpovídá česky"
+"LYLA ฟังและตอบด้วยใจ": "LYLA naslouchá a pozorně odpovídá česky",
+"เรื่องของฉัน": "Moje rozhodnutí",
+"เบื้องหลัง": "Jak to funguje",
+"◎ ตรวจแผน": "◎ Zkontrolovat plán",
+"ตรวจสัญญาก่อนเซ็น": "Zkontrolujte smlouvu před podpisem",
+"เช็กแชทว่าโดนหลอกไหม": "Je tenhle chat podvod?",
+"สัตว์เลี้ยงหาย": "Ztracený mazlíček",
+"ไม่ปลอดภัยตอนนี้": "Teď nejsem v bezpečí",
+"สงสัยว่าโดนแอบถ่าย": "Natočili vás tajně?",
+"ทางออกและเบอร์ที่โทรได้ทันที": "Cesty ven a čísla, kam hned volat",
+"เก็บหลักฐาน แจ้งใคร และให้ลบภาพ": "Uložit důkazy, komu to říct, nechat smazat",
+"แผนตามหาและใบประกาศ": "Plán hledání a leták",
+"ใช้ทำอะไรได้บ้าง": "Co tu můžete dělat"
 };

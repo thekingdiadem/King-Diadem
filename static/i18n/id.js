@@ -253,5 +253,17 @@
 "ระบบช่วยตัดสินใจที่ทุกคำตอบต้องเหลือทางเลือก": "Sistem keputusan yang setiap jawabannya menyisakan jalan keluar",
 "ระบบตัดสินใจที่ตรวจสอบได้ ทำงานด้วยสมการ ไม่ใช่การเดา": "Inti keputusan yang bisa diperiksa, bekerja dengan persamaan, bukan tebakan",
 "DriftZero ตรวจแผนก่อนลงมือ": "DriftZero memeriksa rencana sebelum bertindak",
-"LYLA ฟังและตอบด้วยใจ": "LYLA mendengarkan dan menjawab dengan peduli, dalam bahasa Indonesia"
+"LYLA ฟังและตอบด้วยใจ": "LYLA mendengarkan dan menjawab dengan peduli, dalam bahasa Indonesia",
+"เรื่องของฉัน": "Keputusanku",
+"เบื้องหลัง": "Cara kerjanya",
+"◎ ตรวจแผน": "◎ Periksa rencana",
+"ตรวจสัญญาก่อนเซ็น": "Periksa kontrak sebelum tanda tangan",
+"เช็กแชทว่าโดนหลอกไหม": "Apakah chat ini penipuan?",
+"สัตว์เลี้ยงหาย": "Hewan peliharaan hilang",
+"ไม่ปลอดภัยตอนนี้": "Tidak aman sekarang",
+"สงสัยว่าโดนแอบถ่าย": "Direkam diam-diam?",
+"ทางออกและเบอร์ที่โทรได้ทันที": "Jalan keluar dan nomor untuk ditelepon sekarang",
+"เก็บหลักฐาน แจ้งใคร และให้ลบภาพ": "Simpan bukti, lapor ke siapa, minta dihapus",
+"แผนตามหาและใบประกาศ": "Rencana pencarian dan selebaran",
+"ใช้ทำอะไรได้บ้าง": "Yang bisa kamu lakukan di sini"
 };

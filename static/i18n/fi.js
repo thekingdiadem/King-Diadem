@@ -253,5 +253,17 @@
 "ระบบช่วยตัดสินใจที่ทุกคำตอบต้องเหลือทางเลือก": "Päätösjärjestelmä, jonka jokainen vastaus jättää ulospääsyn",
 "ระบบตัดสินใจที่ตรวจสอบได้ ทำงานด้วยสมการ ไม่ใช่การเดา": "Tarkistettava päätösydin, joka toimii yhtälöllä eikä arvailulla",
 "DriftZero ตรวจแผนก่อนลงมือ": "DriftZero tarkistaa suunnitelman ennen toimintaa",
-"LYLA ฟังและตอบด้วยใจ": "LYLA kuuntelee ja vastaa huolellisesti suomeksi"
+"LYLA ฟังและตอบด้วยใจ": "LYLA kuuntelee ja vastaa huolellisesti suomeksi",
+"เรื่องของฉัน": "Omat päätökset",
+"เบื้องหลัง": "Näin se toimii",
+"◎ ตรวจแผน": "◎ Tarkista suunnitelma",
+"ตรวจสัญญาก่อนเซ็น": "Tarkista sopimus ennen allekirjoitusta",
+"เช็กแชทว่าโดนหลอกไหม": "Onko tämä keskustelu huijaus?",
+"สัตว์เลี้ยงหาย": "Lemmikki kadonnut",
+"ไม่ปลอดภัยตอนนี้": "En ole nyt turvassa",
+"สงสัยว่าโดนแอบถ่าย": "Kuvattiinko sinua salaa?",
+"ทางออกและเบอร์ที่โทรได้ทันที": "Poispääsyt ja numerot, joihin voi soittaa heti",
+"เก็บหลักฐาน แจ้งใคร และให้ลบภาพ": "Tallenna todisteet, kenelle kertoa, pyydä poistoa",
+"แผนตามหาและใบประกาศ": "Etsintäsuunnitelma ja ilmoitus",
+"ใช้ทำอะไรได้บ้าง": "Mitä täällä voi tehdä"
 };

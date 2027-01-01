@@ -40,7 +40,7 @@ def test_kernel_offer_answer():
     assert a["text_risk"] == 80 and a["risk"] == 80
     r = compose(TEST_B)
     assert "แชร์ลูกโซ่" in r and "1207" in r
-    assert "÷ 150" not in r                      # ไม่คำนวณ "เงินอยู่ได้กี่วัน" ให้เงินที่จะเอาไปลง
+    assert "÷ 150" not in r and "÷ 170" not in r                      # ไม่คำนวณ "เงินอยู่ได้กี่วัน" ให้เงินที่จะเอาไปลง
     assert not validate_output({"ai_response": r}).get("canon_violations")
 
 

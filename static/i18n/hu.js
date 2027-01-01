@@ -253,5 +253,17 @@
 "ระบบช่วยตัดสินใจที่ทุกคำตอบต้องเหลือทางเลือก": "Döntési rendszer, amelyben minden válasz kiutat hagy",
 "ระบบตัดสินใจที่ตรวจสอบได้ ทำงานด้วยสมการ ไม่ใช่การเดา": "Ellenőrizhető döntési mag, amely egyenlettel dolgozik, nem találgatással",
 "DriftZero ตรวจแผนก่อนลงมือ": "A DriftZero cselekvés előtt ellenőrzi a tervet",
-"LYLA ฟังและตอบด้วยใจ": "LYLA meghallgat és figyelmesen válaszol magyarul"
+"LYLA ฟังและตอบด้วยใจ": "LYLA meghallgat és figyelmesen válaszol magyarul",
+"เรื่องของฉัน": "Döntéseim",
+"เบื้องหลัง": "Hogyan működik",
+"◎ ตรวจแผน": "◎ Terv ellenőrzése",
+"ตรวจสัญญาก่อนเซ็น": "Szerződés ellenőrzése aláírás előtt",
+"เช็กแชทว่าโดนหลอกไหม": "Átverés ez a csevegés?",
+"สัตว์เลี้ยงหาย": "Elveszett kisállat",
+"ไม่ปลอดภัยตอนนี้": "Most nem vagyok biztonságban",
+"สงสัยว่าโดนแอบถ่าย": "Titokban lefilmeztek?",
+"ทางออกและเบอร์ที่โทรได้ทันที": "Kiutak és azonnal hívható számok",
+"เก็บหลักฐาน แจ้งใคร และให้ลบภาพ": "Bizonyíték mentése, kinek szólj, töröltesd",
+"แผนตามหาและใบประกาศ": "Keresési terv és plakát",
+"ใช้ทำอะไรได้บ้าง": "Mit tehetsz itt"
 };

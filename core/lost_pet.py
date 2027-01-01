@@ -39,7 +39,7 @@ _SPECIES = (
     ("small", r"เม่น|แฮมสเตอร์|แฮมเตอร์|หนูแกสบี้|แกสบี้|หนูตะเภา|กระต่าย|ชูก้าไกลเดอร์|ชูการ์ไกลเดอร์|ชูก้า|เฟอร์เร็ท|เฟอเรท|"
               r"ชินชิลล่า|กระรอก|เดกู|\b(?:hedgehogs?|hamsters?|guinea pigs?|rabbits?|bunn(?:y|ies)|sugar gliders?|ferrets?|"
               r"chinchillas?|gerbils?|degus?|pet rats?|pet mice|pet mouse)\b"),
-    ("bird", r"(?<!เงิ)(?<!ตั)(?<!เงิน)นก(?![ู])|\b(?:birds?|parrots?|budgies?|cockatiels?|lovebirds?|parakeets?|conures?)\b"),
+    ("bird", r"(?<!เงิ)(?<!ตั)(?<!เงิน)นก(?![ูรลาวัิี็ำ่้])|\b(?:birds?|parrots?|budgies?|cockatiels?|lovebirds?|parakeets?|conures?)\b"),
     ("reptile", r"เต่า|งู(?!าน)|กิ้งก่า|อิกัวน่า|เบียร์ดดราก้อน|\b(?:tortoises?|turtles?|snakes?|lizards?|geckos?|iguanas?|bearded dragons?)\b"),
     ("pet", r"สัตว์เลี้ยง|\bpets?\b"),
 )

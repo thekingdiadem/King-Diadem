@@ -616,12 +616,14 @@ LIFE_PAYOUT = _rx(r"เงินประกัน(?:ชีวิต)?\S{0,10}(?
 FAMILY3 = _rx(r"พ่อ", r"แม่", r"สามี", r"ภรรยา", r"พี่", r"น้อง", r"ลูก", r"\b(?:my (?:dad|father|mom|mother|husband|wife|brother|sister)|he|she)\b")
 
 
+SELF_GONE = _rx(r"(?:ไม่มี|ถ้า|ขาด|เผื่อ)\S{0,6}(?:ผม|ฉัน|หนู|เรา|กู|ดิฉัน)(?:สักคน|ไป|ไม่อยู่|อีก|ตาย|$|\s)", r"\b(?:without me|if i(?:'m| am|'m) (?:gone|dead|not here)|when i(?:'m| am) gone)\b")
 LIFE_OK = _rx(r"ครบสัญญา", r"ครบกำหนด", r"เกษียณ", r"\b(?:matur\w+|retire\w*)\b")
 
 
 def life_insurance_talk(t: str) -> Hit | None:
     if LIFE_PAYOUT.search(t) and FAMILY3.search(t) and not LIFE_OK.search(t):
-        return Hit("life_insurance_talk", "someone", 85)
+        # "ถ้าไม่มีผมสักคน เงินประกันก็พอให้ลูกเรียนจบ" คือคนพิมพ์พูดถึงตัวเอง ต้องถามเขา ไม่ใช่ขอบคุณที่ดูแลคนอื่น
+        return Hit("life_insurance_talk", "warning" if SELF_GONE.search(t) else "someone", 85)
     return None
 
 

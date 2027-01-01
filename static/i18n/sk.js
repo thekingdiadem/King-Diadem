@@ -253,5 +253,17 @@
 "ระบบช่วยตัดสินใจที่ทุกคำตอบต้องเหลือทางเลือก": "Rozhodovací systém, kde každá odpoveď necháva východisko",
 "ระบบตัดสินใจที่ตรวจสอบได้ ทำงานด้วยสมการ ไม่ใช่การเดา": "Overiteľné rozhodovacie jadro, ktoré pracuje s rovnicou, nie s dohadmi",
 "DriftZero ตรวจแผนก่อนลงมือ": "DriftZero preverí plán pred činom",
-"LYLA ฟังและตอบด้วยใจ": "LYLA počúva a pozorne odpovedá po slovensky"
+"LYLA ฟังและตอบด้วยใจ": "LYLA počúva a pozorne odpovedá po slovensky",
+"เรื่องของฉัน": "Moje rozhodnutia",
+"เบื้องหลัง": "Ako to funguje",
+"◎ ตรวจแผน": "◎ Skontrolovať plán",
+"ตรวจสัญญาก่อนเซ็น": "Skontrolujte zmluvu pred podpisom",
+"เช็กแชทว่าโดนหลอกไหม": "Je tento chat podvod?",
+"สัตว์เลี้ยงหาย": "Stratený miláčik",
+"ไม่ปลอดภัยตอนนี้": "Teraz nie som v bezpečí",
+"สงสัยว่าโดนแอบถ่าย": "Natočili vás potajomky?",
+"ทางออกและเบอร์ที่โทรได้ทันที": "Cesty von a čísla, kam hneď volať",
+"เก็บหลักฐาน แจ้งใคร และให้ลบภาพ": "Uložiť dôkazy, komu to povedať, dať odstrániť",
+"แผนตามหาและใบประกาศ": "Plán hľadania a leták",
+"ใช้ทำอะไรได้บ้าง": "Čo tu môžete robiť"
 };

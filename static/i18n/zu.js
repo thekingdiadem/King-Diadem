@@ -253,5 +253,17 @@
 "ระบบช่วยตัดสินใจที่ทุกคำตอบต้องเหลือทางเลือก": "Uhlelo lwezinqumo lapho yonke impendulo ishiya indlela yokuphuma",
 "ระบบตัดสินใจที่ตรวจสอบได้ ทำงานด้วยสมการ ไม่ใช่การเดา": "Umgogodla wezinqumo ongahlolwa osebenza ngesibalo, hhayi ngokuqagela",
 "DriftZero ตรวจแผนก่อนลงมือ": "I-DriftZero ihlola uhlelo ngaphambi kokwenza",
-"LYLA ฟังและตอบด้วยใจ": "ULYLA uyalalela aphendule ngokucophelela ngesiZulu"
+"LYLA ฟังและตอบด้วยใจ": "ULYLA uyalalela aphendule ngokucophelela ngesiZulu",
+"เรื่องของฉัน": "Izinqumo zami",
+"เบื้องหลัง": "Indlela esebenza ngayo",
+"◎ ตรวจแผน": "◎ Hlola uhlelo",
+"ตรวจสัญญาก่อนเซ็น": "Hlola inkontileka ngaphambi kokusayina",
+"เช็กแชทว่าโดนหลอกไหม": "Ingabe le ngxoxo iwumkhonyovu?",
+"สัตว์เลี้ยงหาย": "Isilwane sasekhaya silahlekile",
+"ไม่ปลอดภัยตอนนี้": "Angiphephile manje",
+"สงสัยว่าโดนแอบถ่าย": "Uqoshwe ngasese?",
+"ทางออกและเบอร์ที่โทรได้ทันที": "Izindlela zokuphuma nezinombolo zokushayela manje",
+"เก็บหลักฐาน แจ้งใคร และให้ลบภาพ": "Gcina ubufakazi, utshele bani, kususwe",
+"แผนตามหาและใบประกาศ": "Uhlelo lokusesha nesaziso",
+"ใช้ทำอะไรได้บ้าง": "Ongakwenza lapha"
 };

@@ -46,30 +46,31 @@
   // [ลิงก์, ไทย, อังกฤษ] · เรียงตาม 4 แท็บของแอป · ช่องที่ 4 ของหมวด = บรรทัดบอกว่าข้างในมีอะไร
   var GROUPS = [
     ['ปรึกษา', 'Talk', [
-      ['/', 'ปรึกษา LYLA · VEGA', 'Talk with LYLA · VEGA'],
-      ['/safe', 'ไม่ปลอดภัยตอนนี้', 'Not safe right now'],
-      ['/filmed', 'สงสัยว่าโดนแอบถ่าย', 'Think someone filmed you?'],
-      ['/lost', 'สัตว์เลี้ยงหาย · ทำใบประกาศ', 'Lost a pet? · Make a flyer']
+      ['/', 'ปรึกษา LYLA · VEGA', 'Talk with LYLA · VEGA']
     ]],
-    ['จักรวาล', 'Universe', [
-      ['/?tab=universe', 'จักรวาลการตัดสินใจของคุณ', 'Your decision universe'],
+    ['ดูดาวและจักรวาล', 'Stars and space', [
+      ['/?tab=universe', 'เรื่องของฉัน · จักรวาลการตัดสินใจ', 'My decisions · your universe'],
       ['/universe', 'The Universe', 'The Universe'],
       ['/saturn', 'หลุมดำทางเลือก (Black Saturn)', 'Black Saturn'],
       ['/sky', 'ท้องฟ้าคืนนี้', 'Tonight’s sky'],
       ['/static/planets.html', 'ระบบสุริยะ', 'Solar system']
     ], ['ดาว หลุมดำ ท้องฟ้าคืนนี้', 'Stars, black hole, tonight’s sky']],
     ['เครื่องมือ', 'Tools', [
-      ['/?tab=tools', 'จำลองทางเลือก · เช็กก่อนนัดเจอ', 'Choice simulator · Meet-up check'],
+      ['/?tab=tools', 'เช็กแชทว่าโดนหลอกไหม · จำลองทางเลือก', 'Is this chat a scam? · Choice simulator'],
+      ['/safe', 'ไม่ปลอดภัยตอนนี้', 'Not safe right now'],
+      ['/filmed', 'สงสัยว่าโดนแอบถ่าย', 'Think someone filmed you?'],
+      ['/lost', 'สัตว์เลี้ยงหาย · ทำใบประกาศ', 'Lost a pet? · Make a flyer'],
+      ['/power', 'ตรวจสัญญาก่อนเซ็น · สิทธิ์แอป', 'Check a contract before you sign · app permissions'],
       ['/nearby', 'ภัยใกล้ตัว', 'Hazards near you'],
-      ['/power', 'อำนาจไหลไปหาใคร · ตรวจสัญญา สิทธิ์แอป', 'Where the power goes · check a contract or app'],
       /* ราคาอาหาร (/food) ซ่อนไว้ก่อน 18 ธ.ค. 2569 จนกว่าจะมีเครื่องในไทยส่งราคามา · ต้องตรงกับแท็บเครื่องมือใน static/index.html */
       ['/survival', 'คู่มือเอาชีวิตรอด', 'Survival guide'],
       ['/kidney', 'ดูแลไต เบาหวาน ความดัน', 'Kidney, diabetes, blood pressure'],
       ['/pregnancy', 'คู่มือคุณแม่ตั้งครรภ์', 'Pregnancy guide'],
       ['/learn', 'เรียนรู้ระบบ · ฝึกจำลองวิกฤต', 'Learn · crisis practice']
-    ], ['ตรวจสัญญา เช็กก่อนนัดเจอ ดูแลไต', 'Contract check, meet-up check, kidney care']],
-    ['ระบบ', 'System', [
+    ], ['ตรวจสัญญา เช็กแชทหลอก ดูแลไต', 'Contract check, scam chat check, kidney care']],
+    ['เบื้องหลัง', 'How it works', [
       ['/?tab=system', 'ระบบจริง', 'The live system'],
+      ['/lock', 'สำหรับธุรกิจ · ให้ AI ทำงานแทนแบบไม่ยกอำนาจให้หมด', 'For business · let AI work without giving it everything'],
       ['/circuit', 'วงจรระบบ', 'System circuit'],
       ['/proof', 'สนามสอบเปิด · ผลสอบจริง', 'Open test · real scores'],
       ['/architecture', 'สถาปัตยกรรม', 'Architecture'],
@@ -79,7 +80,7 @@
       ['/letter', 'จดหมายจากผู้ก่อตั้ง', 'Founder’s letter'],
       ['/ideas', 'หลักคิดที่เอาไปใช้ได้', 'Ideas you can use'],
       ['/give', 'ส่งประโยคให้ LYLA เรียนรู้', 'Teach LYLA a sentence']
-    ], ['ทำงานยังไง ผลสอบจริง คู่มือ', 'How it works, real scores, guide']]
+    ], ['ทำงานยังไง ผลสอบจริง สำหรับธุรกิจ', 'The live system, real scores, for business']]
   ];
   // เปิดจากแอป Android บน Google Play (กติกาเดียวกับ static/app.js): Google ให้แอปการแพทย์ใช้บัญชีแบบองค์กรเท่านั้น
   // แอปรุ่นแรกใช้บัญชีส่วนตัว จึงไม่มีหน้าในรายชื่อนี้ · บนเว็บยังอยู่ครบ · ไม่แตะปุ่มฉุกเฉินและคู่มือเอาชีวิตรอด

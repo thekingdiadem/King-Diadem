@@ -253,5 +253,17 @@
 "ระบบช่วยตัดสินใจที่ทุกคำตอบต้องเหลือทางเลือก": "'n Besluitstelsel waarin elke antwoord 'n uitweg laat",
 "ระบบตัดสินใจที่ตรวจสอบได้ ทำงานด้วยสมการ ไม่ใช่การเดา": "'n Kontroleerbare besluitkern wat met 'n vergelyking werk, nie met raaiwerk nie",
 "DriftZero ตรวจแผนก่อนลงมือ": "DriftZero kontroleer die plan voor aksie",
-"LYLA ฟังและตอบด้วยใจ": "LYLA luister en antwoord sorgsaam in Afrikaans"
+"LYLA ฟังและตอบด้วยใจ": "LYLA luister en antwoord sorgsaam in Afrikaans",
+"เรื่องของฉัน": "My besluite",
+"เบื้องหลัง": "Hoe dit werk",
+"◎ ตรวจแผน": "◎ Gaan ’n plan na",
+"ตรวจสัญญาก่อนเซ็น": "Gaan ’n kontrak na voor jy teken",
+"เช็กแชทว่าโดนหลอกไหม": "Is hierdie klets bedrog?",
+"สัตว์เลี้ยงหาย": "Troeteldier weg",
+"ไม่ปลอดภัยตอนนี้": "Nie nou veilig nie",
+"สงสัยว่าโดนแอบถ่าย": "Skelm afgeneem?",
+"ทางออกและเบอร์ที่โทรได้ทันที": "Uitweë en nommers om nou te bel",
+"เก็บหลักฐาน แจ้งใคร และให้ลบภาพ": "Bewaar bewyse, wie om te vertel, laat dit verwyder",
+"แผนตามหาและใบประกาศ": "Soekplan en pamflet",
+"ใช้ทำอะไรได้บ้าง": "Wat jy hier kan doen"
 };

@@ -253,5 +253,17 @@
 "ระบบช่วยตัดสินใจที่ทุกคำตอบต้องเหลือทางเลือก": "Et beslutningssystem der hvert svar etterlater en utvei",
 "ระบบตัดสินใจที่ตรวจสอบได้ ทำงานด้วยสมการ ไม่ใช่การเดา": "En etterprøvbar beslutningskjerne som arbeider med en ligning, ikke gjetting",
 "DriftZero ตรวจแผนก่อนลงมือ": "DriftZero kontrollerer planen før handling",
-"LYLA ฟังและตอบด้วยใจ": "LYLA lytter og svarer omtenksomt på norsk"
+"LYLA ฟังและตอบด้วยใจ": "LYLA lytter og svarer omtenksomt på norsk",
+"เรื่องของฉัน": "Mine valg",
+"เบื้องหลัง": "Slik virker det",
+"◎ ตรวจแผน": "◎ Sjekk en plan",
+"ตรวจสัญญาก่อนเซ็น": "Sjekk en kontrakt før du signerer",
+"เช็กแชทว่าโดนหลอกไหม": "Er denne chatten svindel?",
+"สัตว์เลี้ยงหาย": "Kjæledyr borte",
+"ไม่ปลอดภัยตอนนี้": "Ikke trygg akkurat nå",
+"สงสัยว่าโดนแอบถ่าย": "Filmet i skjul?",
+"ทางออกและเบอร์ที่โทรได้ทันที": "Veier ut og numre du kan ringe nå",
+"เก็บหลักฐาน แจ้งใคร และให้ลบภาพ": "Ta vare på bevis, hvem du sier det til, få det fjernet",
+"แผนตามหาและใบประกาศ": "Leteplan og oppslag",
+"ใช้ทำอะไรได้บ้าง": "Dette kan du gjøre her"
 };

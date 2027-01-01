@@ -253,5 +253,17 @@
 "ระบบช่วยตัดสินใจที่ทุกคำตอบต้องเหลือทางเลือก": "Nidaam go'aan oo jawaab kastaa ka tagto waddo looga baxo",
 "ระบบตัดสินใจที่ตรวจสอบได้ ทำงานด้วยสมการ ไม่ใช่การเดา": "Xudun go'aan oo la hubin karo, oo ku shaqeysa isla'eg ee aan ahayn mala-awaal",
 "DriftZero ตรวจแผนก่อนลงมือ": "DriftZero waxay hubisaa qorshaha ka hor ficilka",
-"LYLA ฟังและตอบด้วยใจ": "LYLA way dhagaysataa oo si taxaddar leh ugu jawaabtaa Af-Soomaali"
+"LYLA ฟังและตอบด้วยใจ": "LYLA way dhagaysataa oo si taxaddar leh ugu jawaabtaa Af-Soomaali",
+"เรื่องของฉัน": "Go’aannadayda",
+"เบื้องหลัง": "Sida uu u shaqeeyo",
+"◎ ตรวจแผน": "◎ Hubi qorshe",
+"ตรวจสัญญาก่อนเซ็น": "Hubi heshiiska ka hor intaanad saxiixin",
+"เช็กแชทว่าโดนหลอกไหม": "Wada hadalkani ma khiyaano baa?",
+"สัตว์เลี้ยงหาย": "Xayawaan guri oo lumay",
+"ไม่ปลอดภัยตอนนี้": "Hadda ammaan ma ihi",
+"สงสัยว่าโดนแอบถ่าย": "Si qarsoodi ah ma laguu duubay?",
+"ทางออกและเบอร์ที่โทรได้ทันที": "Meelaha laga baxo iyo lambarrada hadda la waco",
+"เก็บหลักฐาน แจ้งใคร และให้ลบภาพ": "Kaydi caddaynta, cidda aad u sheegto, ha la tirtiro",
+"แผนตามหาและใบประกาศ": "Qorshe raadin iyo ogeysiis",
+"ใช้ทำอะไรได้บ้าง": "Waxa aad halkan ka qaban karto"
 };

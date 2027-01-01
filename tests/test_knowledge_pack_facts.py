@@ -49,3 +49,10 @@ def test_debt_numbers_are_named_correctly():
 def test_age_of_consent_matches_section_277():
     out = compose("ลูกสาว 14 มีแฟนอายุ 25")
     assert "ไม่เกิน 15 ปี" in out and "ต่ำกว่า 15 ปี" not in out
+
+
+def test_deposit_rule_is_the_2568_version():
+    """กฎเงินประกันห้องเช่าเปลี่ยนจาก 5 ห้องเป็น 3 ห้อง ตั้งแต่ 4 ก.ย. 2568 — เดิมคนที่เช่าจากเจ้าของ 3–4 ห้องถูกบอกเหมือนไม่มีสิทธิ์"""
+    from core.kernel_voice import compose
+    out = compose("เจ้าของหอไม่คืนเงินประกันห้อง ย้ายออกมาเดือนนึงแล้ว")
+    assert "3 ห้องขึ้นไป" in out and "5 ห้องขึ้นไป" not in out

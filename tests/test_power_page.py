@@ -1,4 +1,4 @@
-"""หน้า /power (static/power.html · static/power.js) กับ /api/power-check · /api/power-house"""
+"""หน้า /power (ตรวจสัญญา) กับหน้า /lock (สำหรับธุรกิจ: ลองให้อำนาจ AI) · /api/power-check · /api/power-try · /api/power-house"""
 import inspect
 import itertools
 import json
@@ -15,6 +15,8 @@ from core.regent.power import sets
 ROOT = Path(__file__).resolve().parent.parent
 HTML = (ROOT / "static" / "power.html").read_text(encoding="utf-8")
 JS = (ROOT / "static" / "power.js").read_text(encoding="utf-8")
+LOCK_HTML = (ROOT / "static" / "lock.html").read_text(encoding="utf-8")
+LOCK_JS = (ROOT / "static" / "lock.js").read_text(encoding="utf-8")
 NODE = shutil.which("node")
 needs_node = pytest.mark.skipif(not NODE, reason="ไม่มี node")
 
@@ -28,9 +30,9 @@ def _node(code):
 @needs_node
 def test_the_page_and_the_lock_never_disagree():
     """ทุกแบบที่กดได้ (2^10 × ดูก่อน/ไม่ดู) หน้าเว็บต้องตอบเหมือนตัวล็อกจริง"""
-    names = _node("console.log(JSON.stringify(require('./static/power.js').POWERS.map(p=>p[0])))")
+    names = _node("console.log(JSON.stringify(require('./static/lock.js').POWERS.map(p=>p[0])))")
     assert len(names) == 10 and set(names) <= set(EFFECTS)
-    js = _node("const p=require('./static/power.js'),n=p.POWERS.map(x=>x[0]),o=[];for(let m=0;m<1024;m++)for(const l of [false,true])"
+    js = _node("const p=require('./static/lock.js'),n=p.POWERS.map(x=>x[0]),o=[];for(let m=0;m<1024;m++)for(const l of [false,true])"
                "o.push(p.sets(n.filter((_,i)=>m>>i&1),l).sort().join());console.log(JSON.stringify(o))")
     tools = {n: Tool(n, {n}, target=("to",) if n in ("send_out", "publish") else (), amount="amount" if n == "spend" else "") for n in names}
     want = []
@@ -49,12 +51,12 @@ global.window={location:{search:'?lang=LANG'},navigator:{language:'th'},localSto
  fetch(u,o){log.url=u;log.body=o&&JSON.parse(o.body);return Promise.resolve({json(){return Promise.resolve(REPLY)}})},
  document:{documentElement:{},getElementById(i){return ids[i]=ids[i]||N(i)},createElement:N,createElementNS(_,t){return N(t)},createTextNode(t){const n=N('#');n._t=t;return n},
   querySelectorAll(s){return s==='[data-sample]'?samples:[]}}};
-const REPLY=__REPLY__;const m=require('module');const src=require('fs').readFileSync('static/power.js','utf8');new Function('window','module',src)(global.window,undefined);
+const REPLY=__REPLY__;const m=require('module');const src=require('fs').readFileSync('static/__PAGE__.js','utf8');new Function('window','module',src)(global.window,undefined);
 """
 
 
-def _run(reply, lang, after):
-    return _node(_DOM.replace("LANG", lang).replace("__REPLY__", json.dumps(reply, ensure_ascii=False)) + after)
+def _run(reply, lang, after, page="lock"):
+    return _node(_DOM.replace("__PAGE__", page).replace("LANG", lang).replace("__REPLY__", json.dumps(reply, ensure_ascii=False)) + after)
 
 
 @needs_node
@@ -62,7 +64,7 @@ def _run(reply, lang, after):
 def test_reading_a_sample_shows_the_four_answers(lang):
     from core.regent.examine import examine
     r = examine("สัญญาจ้าง ลิขสิทธิ์ในผลงานทั้งหมดตกเป็นของผู้ว่าจ้าง\nผู้ว่าจ้างบอกเลิกสัญญาได้ทันทีโดยไม่ต้องแจ้ง\nผู้รับจ้างเลิกก่อนกำหนดต้องจ่าย 20,000 บาท\nกู้เงินดอกเบี้ยร้อยละ 10 ต่อเดือน", lang)
-    out = _run(r, lang, "samples[0].ls.click();setTimeout(()=>console.log(JSON.stringify({log,out:ids.out.textContent,hidden:ids.out.hidden,msg:ids.msg.textContent})),30)")
+    out = _run(r, lang, "samples[0].ls.click();setTimeout(()=>console.log(JSON.stringify({log,out:ids.out.textContent,hidden:ids.out.hidden,msg:ids.msg.textContent})),30)", "power")
     assert out["log"]["url"] == "/api/power-check" and len(out["log"]["body"]["text"]) > 60 and out["log"]["body"]["lang"] == lang
     assert out["hidden"] is False and out["msg"] == ""
     for x in r["items"]:
@@ -88,16 +90,29 @@ def test_samples_on_the_page_really_find_something():
             assert key == "loan" or r["together"], (key, lang)
 
 
-def test_page_is_safe_and_calm():
-    assert "innerHTML" not in JS and "eval(" not in JS and "localStorage.setItem" not in JS
-    assert not re.search(r"\son[a-z]+\s*=\s*[\"']", HTML)
-    assert "@keyframes" not in HTML and "animation" not in HTML and "transition" not in HTML      # ไม่มีอะไรขยับเอง (พี่คิง 24 ธ.ค.)
-    for i in set(re.findall(r"\$\('([\w-]+)'\)", JS)):
-        assert f'id="{i}"' in HTML, i
+@pytest.mark.parametrize("html,js", [(HTML, JS), (LOCK_HTML, LOCK_JS)], ids=["power", "lock"])
+def test_page_is_safe_and_calm(html, js):
+    assert "innerHTML" not in js and "eval(" not in js and "localStorage.setItem" not in js
+    assert not re.search(r"\son[a-z]+\s*=\s*[\"']", html)
+    assert "@keyframes" not in html and "animation" not in html and "transition" not in html      # ไม่มีอะไรขยับเอง (พี่คิง 24 ธ.ค.)
+    for i in set(re.findall(r"\$\('([\w-]+)'\)", js)):
+        assert f'id="{i}"' in html, i
 
 
-def test_every_sentence_has_english():
-    body = HTML[HTML.index("<main>"):]
+def test_contract_page_is_only_about_contracts():
+    """คนที่กำลังจะเซ็นเห็นชื่อที่บอกว่าหน้านี้ทำอะไร และไม่ต้องเลื่อนผ่านเรื่อง AI กับร้านดอกไม้ (1 ม.ค. 2570)"""
+    assert ">ตรวจสัญญาก่อนเซ็น</h1>" in HTML and ">อำนาจไหลไปหาใคร</p>" in HTML      # ชื่อเดิมยังอยู่เป็นบรรทัดรอง
+    main = HTML[HTML.index("<main>"):]
+    assert main.count("<section") == 1
+    for moved in ('id="powers"', 'id="tries"', 'id="house"'):
+        assert moved not in HTML and moved in LOCK_HTML, moved
+    assert "power-try" not in JS and "power-house" not in JS
+    assert 'href="/lock"' in HTML and 'href="/power"' in LOCK_HTML
+
+
+@pytest.mark.parametrize("html", [HTML, LOCK_HTML], ids=["power", "lock"])
+def test_every_sentence_has_english(html):
+    body = html[html.index("<main>"):]
     for tag, attrs, text in re.findall(r"<(p|h1|h2|button|span|summary|a|text)\b([^>]*)>([^<]*[ก-๙][^<]*)<", body):
         assert "data-en=" in attrs, text
 
@@ -105,7 +120,7 @@ def test_every_sentence_has_english():
 def test_numbers_on_the_page_match_the_replay():
     from tests import test_regent_replay as rp
     src = inspect.getsource(rp)
-    assert "908" in src and "891 / 908" in HTML and "6 / 9" in HTML and "65 ชุด" in HTML
+    assert "908" in src and "891 / 908" in LOCK_HTML and "6 / 9" in LOCK_HTML and "65 ชุด" in LOCK_HTML
     doc = (ROOT / "SECURITY" / "REGENT.md").read_text(encoding="utf-8")
     assert "891" in doc and "6 จาก 9" in doc
 

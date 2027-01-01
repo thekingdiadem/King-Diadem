@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import re
 from core import teacher_claims as _tc
+from core.knowledge_pack_daily import DAILY
 from core.hotlines import EMS_TH, MENTAL_TH  # เบอร์ช่วยเหลือ: แก้ที่ core/hotlines.py ที่เดียว
 
 _EMS_EN = f"call emergency services now ({EMS_TH} in Thailand, 911 in the US, 112 in Europe, 999 in the UK)"
@@ -407,17 +408,18 @@ PACK = [
       "What date is on it, and is it from a court or the police?")),
 
     ("kp_deposit",
+     r"(?:ไม่(?:ยอม|ได้)?คืน|ยึด|ริบ|ขอคืน|ทวง)(?:ค่า|เงิน)?(?:ประกัน|มัดจำ)(?:ค่า)?(?:ห้อง|หอ|เช่า|คอนโด|บ้าน)|(?:หอ|ห้อง|คอนโด|บ้านเช่า)[^\n]{0,24}?(?:ไม่(?:ยอม|ได้)?คืน|ยึด|ริบ)(?:ค่า|เงิน)?(?:ประกัน|มัดจำ)|"
      r"(?:เงิน)?(?:ประกัน|มัดจำ)\S{0,6}(?:ห้อง|หอ|ค่าเช่า|คอนโด|บ้านเช่า)?\S{0,10}(?:ไม่(?:ได้)?คืน|ไม่ยอมคืน|ยึด|หักหมด|โดนหัก)"
      r"|\b(?:landlord|property manager)\b[^\n]{0,30}?\b(?:kept|keeping|won'?t return|didn'?t return|withh(?:e|o)ld\w*)\b[^\n]{0,20}?\bdeposit\b|\b(?:security|rental) deposit (?:back|not returned)\b",
      40, False,
      ("ผู้ให้เช่ายึดเงินประกันโดยไม่มีเหตุไม่ได้ — คุณขอคืนได้",
-      ["ตามประกาศคุ้มครองผู้บริโภค ผู้ให้เช่าที่มีห้องตั้งแต่ 5 ห้องขึ้นไป ต้องคืนเงินประกันภายใน 7 วันหลังย้ายออก หักได้เฉพาะความเสียหายจริงที่แจ้งรายการให้ดู",
+      ["ตามประกาศคุ้มครองผู้บริโภค ผู้ให้เช่าที่มีห้องตั้งแต่ 3 ห้องขึ้นไป (กฎใหม่ตั้งแต่ 4 ก.ย. 2568) ต้องคืนเงินประกันภายใน 7 วันหลังย้ายออก หักได้เฉพาะความเสียหายจริงที่แจ้งรายการให้ดู",
        "ส่งข้อความหรือหนังสือขอคืนเป็นลายลักษณ์อักษร พร้อมรูปห้องตอนย้ายออก สัญญาเช่า และใบเสร็จ — ขอรายการหักเงินเป็นข้อๆ",
        "ถ้ายังไม่คืน ร้องเรียน สคบ. 1166 หรือฟ้องคดีผู้บริโภคที่ศาลได้โดยไม่ต้องมีทนายและไม่เสียค่าธรรมเนียม"],
       "ย้ายออกมานานแค่ไหนแล้ว และมีรูปห้องตอนคืนกุญแจไหม?"),
      ("A landlord can't keep your deposit without a reason — you can ask for it back.",
       ["Ask in writing for the deposit and an itemised list of any deductions, attaching your lease, receipts and move-out photos.",
-       "Most places only allow deductions for real damage beyond normal wear and tear, and set a deadline for returning it (in Thailand, 7 days for landlords with 5+ rooms).",
+       "Most places only allow deductions for real damage beyond normal wear and tear, and set a deadline for returning it (in Thailand, 7 days for landlords with 3 or more rooms, since September 2025).",
        "If they still refuse, file a complaint with your consumer or tenant agency, or a small-claims case."],
       "How long ago did you move out, and do you have photos from the day you handed back the keys?")),
 
@@ -1095,6 +1097,7 @@ NEG = {
 
 # ครูที่ตั้งตัวเป็นหมอ (core/teacher_claims.py) — ตัวจับเป็นฟังก์ชัน ไม่ใช่ regex ก้อนเดียว เพราะต้องดูว่าใครเป็นคนพูด
 PACK += [(n, _tc.RULES[n], r, False, th, en) for n, r, th, en in _tc.ENTRIES]
+PACK += DAILY                       # core/knowledge_pack_daily.py
 
 TEACHER = _tc.NAMES
 NAMES = tuple(n for n, *_ in PACK)
