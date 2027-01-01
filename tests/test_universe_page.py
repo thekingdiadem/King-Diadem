@@ -66,3 +66,18 @@ def test_old_cloud_scene_is_removed():
     gallery = (ROOT / "index.html").read_text(encoding="utf-8")
     assert "static/galaxy_scene.js" not in gallery
     assert "scripts: ['static/universe_sky.js']" in gallery
+
+
+def test_sections_show_even_when_the_sky_cannot_be_drawn():
+    """เครื่องที่ไม่มี WebGL เคยเห็นหน้าจักรวาลว่างเปล่า เพราะคำสั่งโชว์เนื้อหาอยู่ในไฟล์วาดฟ้า หลังจุดที่เลิกทำงาน
+    และส่วนที่ยาวกว่าจอมือถือเคยไม่โผล่ เพราะต้องเห็นเกินครึ่งของส่วนนั้นพร้อมกัน"""
+    assert "IntersectionObserver" not in SKY
+    i = PAGE.index("var els = document.querySelectorAll('.section,.reveal');")
+    assert i < PAGE.index("s.src = '/static/universe_sky.js';")
+    block = PAGE[i:i + 700]
+    assert "threshold: 0," in block and "els.forEach(show); return;" in block
+
+
+def test_baht_sign_does_not_sit_on_the_number():
+    wallet = (ROOT / "static" / "wallet.html").read_text(encoding="utf-8")
+    assert "html:root body #wallet-amount { padding-left:38px; }" in wallet
