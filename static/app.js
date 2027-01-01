@@ -64,6 +64,13 @@ try{
   IN_APP = sessionStorage.getItem('kd-in-app') === '1';
 }catch(_){}
 if(IN_APP) document.documentElement.classList.add('in-app');
+/* แอปรุ่นแรกบน Play ไม่มีหน้าการแพทย์ (รายชื่ออยู่ที่ WEB_ONLY ใน static/kd_nav.js) — ตัดเฉพาะประโยคที่ชวนไปหน้านั้นออกจากคำตอบ
+   ส่วนคำเตือน เบอร์ฉุกเฉิน และสิ่งที่ต้องทำ อยู่ครบเหมือนบนเว็บ */
+function appReply(t){
+  if(!IN_APP || !/\/(?:kidney|pregnancy)\b/.test(t || '')) return t;
+  return String(t).split('\n').filter(function(ln){ return !/\/kidney\b/.test(ln); }).join('\n')
+    .replace(/\s*[—–-]\s*[^—–\n.]*\/pregnancy\b/g, '');
+}
 var REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 try{ if(localStorage.getItem('kd-calm') === '1'){ REDUCED = true; document.documentElement.classList.add('kd-calm'); } }catch(_){}
 /* เฟรมเรตสูงสุดของฉากจักรวาล — เลือกได้ในเมนูโหมดสี · 30 เครื่องเย็น/ประหยัดแบต · 90 ค่าเดิมที่พี่เลือก
@@ -3173,7 +3180,7 @@ async function send(textArg){
     if(d.error){ target.msgs.push({ r:'e', t:String(d.error), ts:Date.now() }); toast(String(d.error), true); }
     else{
       var reply = String(d.ai_response || d.pause_reason || d.message || '').replace(/\s*[—–-]+\s*(LYLA\s*[◈✦✧]?|VEGA\s*[◆◇]?|HALT\s*[⬡]?|สภา\s*KING\s*DIADEM\s*✦?)\s*$/gi, '').trim();
-      born = { r:'a', t: reply || '(ไม่มีข้อความตอบกลับ)', p: d.persona || (mode==='vega' ? 'VEGA' : mode==='council' ? 'COUNCIL' : 'LYLA'), tr: traceOf(d, mode, sentState ? state : null), l: d.help_links, q: d.quakes, hz: d.hazards, nb: d.nearby, no: d.nearby_offer === true, fd: d.food, ww: d.world, c: d.companion, s: d.survival, ts:Date.now() };
+      born = { r:'a', t: appReply(reply) || '(ไม่มีข้อความตอบกลับ)', p: d.persona || (mode==='vega' ? 'VEGA' : mode==='council' ? 'COUNCIL' : 'LYLA'), tr: traceOf(d, mode, sentState ? state : null), l: d.help_links, q: d.quakes, hz: d.hazards, nb: d.nearby, no: d.nearby_offer === true, fd: d.food, ww: d.world, c: d.companion, s: d.survival, ts:Date.now() };
       target.msgs.push(born);
       // แถบโทรเต็มจอเฉพาะคำตอบใหม่ที่เซิร์ฟเวอร์ตัดสินว่าฉุกเฉิน — ไม่ใช่แค่คำตอบที่มีเบอร์ 1323/1669 หรือประวัติเก่าที่เปิดซ้ำ
       if(born.tr && born.tr.mode === 'crisis' && born.tr.cl !== 'distress') showSos();
@@ -3188,7 +3195,9 @@ async function send(textArg){
     /* เซิร์ฟเวอร์ล่มทั้งตัว (บทเรียนจาก Microsoft ล่มทั่วโลก): ข้อความ error ต้องมีเบอร์ฉุกเฉินเสมอ
        คนที่พิมพ์เรื่องด่วนแล้วเจอแค่ "เชื่อมต่อไม่ได้" ต้องยังรู้ว่าโทรหาใครได้ทันที */
     var sos = e.status === 402 ? '' : '\n\n' + _t('ถ้าเป็นเรื่องด่วน โทรได้เลยไม่ต้องรอ: 1669 เจ็บป่วยฉุกเฉิน · 191 ตำรวจ · 1323 สุขภาพจิต');
-    tg.msgs.push({ r:'e', t:e.message + sos, ts:Date.now() }); Chat.persist(); if(e.status !== 402) toast(e.message, true, 6000);
+    /* ในแอป Play: ครบโควตาแล้วบอกแค่ว่าสมัครได้ที่เว็บ ไม่ชวนเติมเงินในแอป */
+    var said = e.status === 402 && IN_APP ? _t('ใช้ฟรีได้วันละ 20 ข้อความ — พรุ่งนี้คุยต่อได้อีกค่ะ ถ้ากำลังอันตราย โทร 1669 หรือ 1323 ได้ตลอด') + '\n\n' + _t('สมัคร Premium ได้ที่เว็บไซต์ KING DIADEM ใช้บัญชีเดียวกัน แล้วกลับมาคุยต่อในแอปได้เลย') : e.message;
+    tg.msgs.push({ r:'e', t:said + sos, ts:Date.now() }); Chat.persist(); if(e.status !== 402) toast(e.message, true, 6000);
   }finally{
     stopLive();
     busy = false; $('#send').disabled = false; th.remove(); Cosmos.thinking(false); if(born) CHANT_TS = born.ts; renderAll();

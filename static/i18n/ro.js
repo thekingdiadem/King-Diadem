@@ -206,6 +206,7 @@
 "แรง": "Puternic",
 "ราคาอาหาร": "Prețurile alimentelor",
 "ใช้ฟรีได้วันละ 20 ข้อความ — พรุ่งนี้คุยต่อได้อีกค่ะ ถ้ากำลังอันตราย โทร 1669 หรือ 1323 ได้ตลอด": "20 de mesaje pe zi sunt gratuite — mâine poți continua. Dacă ești în pericol acum, sună oricând la 1669 sau 1323.",
+"สมัคร Premium ได้ที่เว็บไซต์ KING DIADEM ใช้บัญชีเดียวกัน แล้วกลับมาคุยต่อในแอปได้เลย": "Abonează-te la Premium pe site-ul KING DIADEM. Folosește același cont, apoi continuă discuția în aplicație.",
 "พูดแทนพิมพ์": "Vorbește în loc să scrii",
 "อ่านคำตอบออกเสียง": "Citește răspunsurile cu voce tare",
 "คุยต่อได้ไม่ต้องรอพรุ่งนี้": "Continuă conversația — nu trebuie să aștepți până mâine",

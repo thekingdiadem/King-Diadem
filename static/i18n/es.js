@@ -876,6 +876,7 @@
 "ความปลอดภัยผู้ดูแล":"Seguridad de administradores",
 "แพทย์ตรวจข้อความ":"Revisión médica",
 "ใช้ฟรีได้วันละ 20 ข้อความ — พรุ่งนี้คุยต่อได้อีกค่ะ ถ้ากำลังอันตราย โทร 1669 หรือ 1323 ได้ตลอด":"Gratis hasta 20 mensajes al día — mañana puedes seguir hablando. Si estás en peligro ahora, llama al 1669 o 1323 en cualquier momento.",
+"สมัคร Premium ได้ที่เว็บไซต์ KING DIADEM ใช้บัญชีเดียวกัน แล้วกลับมาคุยต่อในแอปได้เลย": "Suscríbete a Premium en el sitio web de KING DIADEM. Usa la misma cuenta y sigue hablando en la app.",
 "รับเรื่องแล้ว":"Recibido",
 "ดูว่ามีอะไรด่วนไหม":"Revisando si hay algo urgente",
 "คิดตัวเลขให้":"Calculando los números",

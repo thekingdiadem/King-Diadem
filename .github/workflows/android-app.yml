@@ -1,0 +1,99 @@
+# สร้างไฟล์แอป Android (.aab) บนคลาวด์ — ไม่ต้องใช้คอมตัวเอง · วิธีใช้ทีละขั้นอยู่ใน docs/PLAY_STORE.md
+# กด Run workflow = เซ็นด้วยกุญแจจริงจาก Secrets ได้ไฟล์ที่อัปโหลดขึ้น Play ได้
+# PR ที่แก้โฟลเดอร์ android = ลองสร้างด้วยกุญแจชั่วคราว ตรวจว่ายังสร้างได้ (ไฟล์นั้นใช้ขึ้น Play ไม่ได้ และไม่ถูกเก็บไว้)
+name: android-app
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "android/**"
+      - ".github/workflows/android-app.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-app-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"          # Bubblewrap รับเฉพาะ 17
+      - name: เครื่องมือ Android รุ่นที่ Bubblewrap ใช้
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;36.1.0" "platforms;android-36"
+          mkdir -p "$ANDROID_HOME/tools" ~/.bubblewrap       # Bubblewrap เช็กว่ามีโฟลเดอร์ tools ก่อนทำงาน
+          printf '{"jdkPath":"%s","androidSdkPath":"%s"}' "$JAVA_HOME" "$ANDROID_HOME" > ~/.bubblewrap/config.json
+          npm install -g @bubblewrap/cli@1.28.1
+
+      - name: กุญแจจริง (เฉพาะตอนกด Run workflow)
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE" ] || [ -z "$PASS" ]; then
+            echo "::error::ยังไม่ได้ใส่ ANDROID_KEYSTORE_BASE64 หรือ ANDROID_KEY_PASSWORD ใน Settings → Secrets and variables → Actions (ดู docs/PLAY_STORE.md ขั้นที่ 1)"
+            exit 1
+          fi
+          printf '%s' "$KEYSTORE" | base64 -d > android.keystore
+          echo "BUBBLEWRAP_KEYSTORE_PASSWORD=$PASS" >> "$GITHUB_ENV"
+          echo "BUBBLEWRAP_KEY_PASSWORD=$PASS" >> "$GITHUB_ENV"
+      - name: กุญแจชั่วคราว (เฉพาะตอนตรวจ PR)
+        if: github.event_name == 'pull_request'
+        run: |
+          PASS=$(openssl rand -hex 16); echo "::add-mask::$PASS"
+          keytool -genkeypair -keystore android.keystore -alias kingdiadem -keyalg RSA -keysize 2048 -validity 2 \
+            -dname "CN=throwaway" -storepass "$PASS" -keypass "$PASS"
+          echo "BUBBLEWRAP_KEYSTORE_PASSWORD=$PASS" >> "$GITHUB_ENV"
+          echo "BUBBLEWRAP_KEY_PASSWORD=$PASS" >> "$GITHUB_ENV"
+
+      # ไอคอนกับ manifest ดึงจากเว็บจริง และเว็บแบบฟรีอาจหลับอยู่ จึงปลุกแล้วรอให้ตื่นก่อน
+      - name: รอเว็บตื่น
+        run: curl -fsS --retry 12 --retry-delay 15 --retry-all-errors --max-time 90 -o /dev/null https://king-diadem.onrender.com/static/manifest.json
+
+      - name: สร้างแอป
+        run: |
+          bubblewrap update --skipVersionUpgrade
+          bubblewrap build
+          test -s app-release-bundle.aab
+
+      - name: ตรวจไฟล์ที่ได้
+        run: |
+          jarsigner -verify app-release-bundle.aab | grep -q "jar verified"
+          BADGING=$("$ANDROID_HOME/build-tools/36.1.0/aapt2" dump badging app-release-signed.apk)
+          echo "$BADGING" | grep -E "^package:|targetSdkVersion"
+          echo "$BADGING" | grep -q "name='com.kingdiadem.app'"
+          echo "$BADGING" | grep -q "targetSdkVersion:'36'"       # Play รับแอปใหม่ที่ Android 16 (API 36) ขึ้นไป
+          {
+            echo "### ลายนิ้วมือของกุญแจอัปโหลด (ใส่ใน TWA_SHA256 บน Render ได้ ไม่ใช่ความลับ)"
+            echo '```'
+            keytool -list -v -keystore android.keystore -alias kingdiadem -storepass "$BUBBLEWRAP_KEYSTORE_PASSWORD" | grep "SHA256:"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch'
+        with:
+          name: king-diadem-play
+          path: |
+            android/app-release-bundle.aab
+            android/app-release-signed.apk
+          retention-days: 7
+      - name: ลบกุญแจออกจากเครื่องรัน
+        if: always()
+        run: rm -f android.keystore

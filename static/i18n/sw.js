@@ -206,6 +206,7 @@
 "แรง": "Imara",
 "ราคาอาหาร": "Bei za vyakula",
 "ใช้ฟรีได้วันละ 20 ข้อความ — พรุ่งนี้คุยต่อได้อีกค่ะ ถ้ากำลังอันตราย โทร 1669 หรือ 1323 ได้ตลอด": "Ujumbe 20 kwa siku ni bure — unaweza kuendelea kesho. Ukiwa hatarini sasa, piga 1669 au 1323 wakati wowote.",
+"สมัคร Premium ได้ที่เว็บไซต์ KING DIADEM ใช้บัญชีเดียวกัน แล้วกลับมาคุยต่อในแอปได้เลย": "Jisajili kwa Premium kwenye tovuti ya KING DIADEM. Tumia akaunti ileile, kisha endelea kuzungumza kwenye programu.",
 "พูดแทนพิมพ์": "Ongea badala ya kuandika",
 "อ่านคำตอบออกเสียง": "Soma majibu kwa sauti",
 "คุยต่อได้ไม่ต้องรอพรุ่งนี้": "Endelea na mazungumzo — huhitaji kusubiri hadi kesho",

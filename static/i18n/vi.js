@@ -876,6 +876,7 @@
 "ความปลอดภัยผู้ดูแล":"Bảo mật quản trị viên",
 "แพทย์ตรวจข้อความ":"Bác sĩ duyệt nội dung",
 "ใช้ฟรีได้วันละ 20 ข้อความ — พรุ่งนี้คุยต่อได้อีกค่ะ ถ้ากำลังอันตราย โทร 1669 หรือ 1323 ได้ตลอด":"Miễn phí 20 tin nhắn mỗi ngày — ngày mai bạn có thể trò chuyện tiếp. Nếu đang gặp nguy hiểm, hãy gọi 1669 hoặc 1323 bất cứ lúc nào.",
+"สมัคร Premium ได้ที่เว็บไซต์ KING DIADEM ใช้บัญชีเดียวกัน แล้วกลับมาคุยต่อในแอปได้เลย": "Đăng ký Premium trên trang web KING DIADEM. Dùng cùng tài khoản rồi quay lại ứng dụng để nói tiếp.",
 "รับเรื่องแล้ว":"Đã nhận",
 "ดูว่ามีอะไรด่วนไหม":"Xem có gì khẩn cấp không",
 "คิดตัวเลขให้":"Tính các con số",
