@@ -210,6 +210,7 @@ try:
         stripe_event_done, mark_stripe_event, add_credits_once, premium_subscription,
         set_premium_until, get_premium_until, email_for_stripe_customer, customer_for_email,
         spend_credit, credit_history, take_free_run, give_back_free_run, free_runs_used,
+        take_premium_use, give_back_premium_use, premium_used,
         open_charge, close_charge, reclaim_stale_charges,
         throttle_add, throttle_load, granted_for_ref, reverse_credits,
         get_subscription, record_subscription,
@@ -230,6 +231,7 @@ except Exception as e:
     set_premium_until = get_premium_until = email_for_stripe_customer = customer_for_email = None
     throttle_add = throttle_load = None
     spend_credit = credit_history = take_free_run = give_back_free_run = free_runs_used = None
+    take_premium_use = give_back_premium_use = premium_used = None
     open_charge = close_charge = reclaim_stale_charges = None
 
 # ── REPORT ENGINE ─────────────────────────────────────────────────
@@ -513,7 +515,7 @@ def _is_premium(email: str) -> bool:
 
 # ══════════════════════════════════════════════════════════════════
 # BILLING — ทุกคำตอบจาก AI (/run, /simulate, /analyze-image) = 1 ข้อความ
-#   premium → ไม่จำกัด
+#   premium → PREMIUM_MONTHLY_RUNS ข้อความต่อรอบบิล · ครบแล้วใช้โควตาฟรีรายวันแล้วค่อยเครดิต เหมือนคนทั่วไป
 #   ฟรี FREE_DAILY_RUNS ข้อความ/วัน (นับฝั่ง server ต่ออีเมล หรือต่อ IP ถ้าไม่ล็อกอิน)
 #   เกินโควตา → หัก RUN_COST เครดิต (ต้องล็อกอิน) · เครดิตไม่พอ → 402
 #   ระบบตอบไม่ได้ (error / Gemini ล้ม / canon block / pause) → คืนให้
@@ -543,10 +545,13 @@ FREE_DAILY_RUNS = max(0, int(os.getenv("FREE_DAILY_RUNS", "20")))
 RUN_COST        = max(1, int(os.getenv("RUN_COST", "1")))
 # สร้างภาพ (โหมด 🎨) มีค่า API ต่อภาพสูงกว่าข้อความหลายเท่า — ตั้งราคาใน Render ได้ ไม่ต้องแก้โค้ด
 #   IMAGE_COST = เครดิตต่อภาพ · IMAGE_FREE_DAILY = ภาพฟรีต่อวันของคนที่ล็อกอิน (เริ่มที่ 0)
-#   IMAGE_PREMIUM_DAILY = ภาพต่อวันของ Premium ที่ไม่หักเครดิต (Premium ไม่จำกัดข้อความ แต่ภาพต้องมีเพดาน)
+#   IMAGE_PREMIUM_DAILY = ภาพต่อวันของ Premium ที่ไม่หักเครดิต
+#   PREMIUM_MONTHLY_RUNS / PREMIUM_MONTHLY_IMAGES = เพดานต่อรอบบิลของ Premium — ไม่มีเพดาน สมาชิกหนึ่งคนที่ใช้หนักกินค่า AI เกินที่จ่ายมาได้
 IMAGE_COST          = max(1, int(os.getenv("IMAGE_COST", "5")))
 IMAGE_FREE_DAILY    = max(0, int(os.getenv("IMAGE_FREE_DAILY", "0")))
 IMAGE_PREMIUM_DAILY = max(0, int(os.getenv("IMAGE_PREMIUM_DAILY", "10")))
+PREMIUM_MONTHLY_RUNS   = max(0, int(os.getenv("PREMIUM_MONTHLY_RUNS", "1000")))
+PREMIUM_MONTHLY_IMAGES = max(0, int(os.getenv("PREMIUM_MONTHLY_IMAGES", "50")))
 # โหมดเขียนโค้ด (core/llm_anthropic.py · Claude) — คำตอบยาวกว่าแชทมาก ต้นทุนต่อครั้งราว ฿1–2 จึงคิดแยกจากข้อความ
 #   CODE_COST = เครดิตต่อครั้ง · CODE_FREE_DAILY = ครั้งฟรีต่อวันของคนที่ล็อกอิน (เริ่มที่ 0)
 #   CODE_PREMIUM_DAILY = ครั้งต่อวันของ Premium ที่ไม่หักเครดิต — เดือนละ ~150 ครั้ง ≈ ฿135–300 ยังไม่เกินค่าสมาชิก ฿279 มาก
@@ -563,6 +568,7 @@ def _policy_sync():
     current = {"FREE_DAILY_RUNS": FREE_DAILY_RUNS, "RUN_COST": RUN_COST, "IMAGE_COST": IMAGE_COST,
                "IMAGE_FREE_DAILY": IMAGE_FREE_DAILY, "IMAGE_PREMIUM_DAILY": IMAGE_PREMIUM_DAILY,
                "CODE_COST": CODE_COST, "CODE_FREE_DAILY": CODE_FREE_DAILY, "CODE_PREMIUM_DAILY": CODE_PREMIUM_DAILY,
+               "PREMIUM_MONTHLY_RUNS": PREMIUM_MONTHLY_RUNS, "PREMIUM_MONTHLY_IMAGES": PREMIUM_MONTHLY_IMAGES,
                "STRIPE_PRICE_ID": os.getenv("STRIPE_PRICE_ID", ""), "STRIPE_PREMIUM_PRICE_ID": os.getenv("STRIPE_PREMIUM_PRICE_ID", "")}
     changes = pr.diff(current, policy_last())
     if changes:
@@ -588,8 +594,18 @@ def _quota_identity(email: str, request: Request) -> str:
 def _quota_status(email: str, request: Request) -> dict:
     email = "" if email == "anonymous" else (email or "")
     used  = free_runs_used(_quota_identity(email, request), _today()) if free_runs_used else 0
+    premium = _is_premium(email)
+    used_p = None
+    if premium and premium_used:
+        try:
+            used_p = premium_used(email)
+        except Exception as e:
+            print(f"⚠ premium_used: {type(e).__name__}")
     return {
-        "premium":   _is_premium(email),
+        "premium":   premium,
+        **({"premium_limit": PREMIUM_MONTHLY_RUNS, "premium_left": max(0, PREMIUM_MONTHLY_RUNS - used_p["msgs"]),
+            "premium_images_limit": PREMIUM_MONTHLY_IMAGES,
+            "premium_images_left": max(0, PREMIUM_MONTHLY_IMAGES - used_p["images"])} if used_p else {}),
         "free_limit": FREE_DAILY_RUNS,
         "free_left": max(0, FREE_DAILY_RUNS - used),
         "credits":   (get_credits(email) if get_credits and email else None),
@@ -728,10 +744,13 @@ def _charge(email: str, request: Request, what: str):
     email = "" if email == "anonymous" else (email or "")
     if take_free_run is None:                       # DB ใช้ไม่ได้ → ไม่คิดเงิน
         return {"mode": "unmetered"}, None
-    if _is_premium(email):
-        _count_chat(email)
-        return {"mode": "premium"}, None
     _reclaim_stale()
+    premium = _is_premium(email)
+    if premium:
+        started = _take_premium(email, "msgs", PREMIUM_MONTHLY_RUNS)
+        if started is not None:
+            _count_chat(email)
+            return _open({"mode": "premium", "identity": email, "day": started, "what": what}), None
     ident, day = _quota_identity(email, request), _today()
     if take_free_run(ident, day, FREE_DAILY_RUNS):
         _count_chat(ident)
@@ -742,10 +761,25 @@ def _charge(email: str, request: Request, what: str):
     msg = (f"วันนี้คุยครบ {FREE_DAILY_RUNS} ข้อความฟรีแล้วค่ะ พรุ่งนี้กลับมาคุยกันได้อีกนะคะ "
            + ("หรือถ้าอยากคุยต่อตอนนี้ เติมเครดิตหรือสมัคร Premium ได้เลยค่ะ" if email
               else "หรือถ้าอยากคุยต่อตอนนี้ เข้าสู่ระบบแล้วเติมเครดิต หรือสมัคร Premium ได้เลยค่ะ"))
+    if premium:                                     # จ่ายอยู่แล้ว — ไม่ชวนสมัครซ้ำ บอกว่าเมื่อไรคุยต่อได้
+        msg = (f"รอบนี้ใช้ Premium ครบ {PREMIUM_MONTHLY_RUNS:,} ข้อความแล้ว และข้อความฟรีของวันนี้ก็ครบแล้วค่ะ "
+               f"พรุ่งนี้คุยต่อได้อีก {FREE_DAILY_RUNS} ข้อความ พอขึ้นรอบบิลใหม่ก็ได้ครบเหมือนเดิม "
+               "เรื่องด่วนทักได้ตลอดนะคะ ตอบฟรีเสมอ")
     body = {"error": msg, "code": "quota_exhausted", "quota": _quota_status(email, request)}
     _metric("paywall")
     _metric("paywalled", ident)                     # คนที่ใช้ฟรีหมด = คนที่สนใจพอจะจ่าย
     return None, JSONResponse(body, status_code=402)
+
+def _take_premium(email: str, kind: str, limit: int):
+    """ใช้สิทธิ์ของรอบบิลนี้ → เวลาเริ่มรอบ (ไว้ใช้ตอนคืน) · ครบเพดาน = None
+    ตัวนับพังชั่วคราว = ให้ใช้ไปก่อน คนที่จ่ายเงินแล้วต้องไม่โดนปฏิเสธเพราะระบบเราเอง"""
+    if take_premium_use is None:
+        return ""
+    try:
+        return take_premium_use(email, kind, limit) or None
+    except Exception as e:
+        print(f"⚠ take_premium_use: {type(e).__name__}")
+        return ""
 
 def _open(ticket: dict) -> dict:
     """จดการหักลงฐานข้อมูล — ถ้า worker ตายกลางทาง _reclaim_stale จะคืนให้ภายหลัง"""
@@ -808,6 +842,11 @@ def _refund(ticket):
     try:
         if ticket["mode"] == "free" and give_back_free_run:
             give_back_free_run(ticket["identity"], ticket["day"])
+        elif ticket["mode"] == "premium" and ticket.get("day") and give_back_premium_use:
+            img = ticket.get("what") == "image_gen"
+            give_back_premium_use(ticket["identity"], "images" if img else "msgs", ticket["day"])
+            if img and give_back_free_run:
+                give_back_free_run("img:" + ticket["identity"], _today())
         elif ticket["mode"] == "credit" and add_credits:
             # ภาพและโค้ดแพงกว่าข้อความ — คืนเท่าที่หักจริง
             amount = {"image_gen": IMAGE_COST, "code_gen": CODE_COST}.get(ticket.get("what"), RUN_COST)
@@ -2179,6 +2218,7 @@ def me(request: Request):
     return {"logged_in": True, "email": email, "name": name, "credits": credits,
             "premium": until > time.time(), "premium_until": int(until) if until else None,
             "free_left": q["free_left"], "free_limit": q["free_limit"], "run_cost": RUN_COST,
+            **{k: v for k, v in q.items() if k.startswith("premium_")},
             "twofa": _twofa_on(email), "admin": _is_admin(email),
             "code_enabled": _code_enabled(), "code_cost": CODE_COST}
 
@@ -2290,7 +2330,8 @@ async def policy_public(limit: int = 50):
     rows = await run_in_threadpool(policy_history, limit)
     current = {"FREE_DAILY_RUNS": FREE_DAILY_RUNS, "RUN_COST": RUN_COST, "IMAGE_COST": IMAGE_COST,
                "IMAGE_FREE_DAILY": IMAGE_FREE_DAILY, "IMAGE_PREMIUM_DAILY": IMAGE_PREMIUM_DAILY,
-               "CODE_COST": CODE_COST, "CODE_FREE_DAILY": CODE_FREE_DAILY, "CODE_PREMIUM_DAILY": CODE_PREMIUM_DAILY}
+               "CODE_COST": CODE_COST, "CODE_FREE_DAILY": CODE_FREE_DAILY, "CODE_PREMIUM_DAILY": CODE_PREMIUM_DAILY,
+               "PREMIUM_MONTHLY_RUNS": PREMIUM_MONTHLY_RUNS, "PREMIUM_MONTHLY_IMAGES": PREMIUM_MONTHLY_IMAGES}
     return {"current": current, "history": [pr.public_row(r) for r in rows]}
 
 
@@ -4467,8 +4508,8 @@ def _simulate_impl(user_input: str, paths: list, email: str) -> dict:
 
 # ── STRIPE ────────────────────────────────────────────────────────
 def _grants_premium(price_ids) -> bool:
-    """Premium (ไม่จำกัด) ให้เฉพาะราคา STRIPE_PREMIUM_PRICE_ID — เดิมแพ็กเกจพื้นฐาน (+10 เครดิต)
-    ก็ได้ Premium ไม่จำกัดไปด้วย · ถ้าตั้งราคาไว้ราคาเดียว ราคานั้นคือ Premium"""
+    """Premium ให้เฉพาะราคา STRIPE_PREMIUM_PRICE_ID — เดิมแพ็กเกจพื้นฐาน (+10 เครดิต)
+    ก็ได้ Premium ไปด้วย · ถ้าตั้งราคาไว้ราคาเดียว ราคานั้นคือ Premium"""
     prem, ids = os.getenv("STRIPE_PREMIUM_PRICE_ID"), [p for p in price_ids if p]
     if not prem or not ids:                 # ไม่รู้ราคา (ข้อมูลจาก Stripe ไม่มี price) → คงพฤติกรรมเดิม
         return True
@@ -4830,7 +4871,8 @@ def wallet_balance(request: Request):
     return {
         "email": email, "credits": q["credits"] or 0, "total_credit": q["credits"] or 0,
         "thb_per_credit": THB_PER_CREDIT, "run_cost": RUN_COST,
-        "premium": q["premium"], "free_left": q["free_left"], "free_limit": q["free_limit"],
+        **{k: v for k, v in q.items() if k.startswith("premium")},
+        "free_left": q["free_left"], "free_limit": q["free_limit"],
         "topup_min": _TOPUP_MIN_THB, "topup_max": _TOPUP_MAX_THB,
         "history": hist,
     }
@@ -5047,17 +5089,25 @@ async def driftzero_audit(request: Request):
 # ── โหมดสร้างภาพ (core/image_gen.py) ─────────────────────────────────────────
 def _charge_image(email: str):
     """หักค่าสร้างภาพ — คืน (ticket, None) หรือ (None, JSONResponse)
-    Premium: ฟรีวันละ IMAGE_PREMIUM_DAILY ภาพ · ทุกคน: ฟรีวันละ IMAGE_FREE_DAILY ภาพ · เกินนั้นหัก IMAGE_COST เครดิต"""
+    Premium: รอบบิลละ PREMIUM_MONTHLY_IMAGES ภาพ วันละไม่เกิน IMAGE_PREMIUM_DAILY · ทุกคน: ฟรีวันละ IMAGE_FREE_DAILY ภาพ · เกินนั้นหัก IMAGE_COST เครดิต"""
     if take_free_run is None or spend_credit is None:
         return None, JSONResponse({"error": "ระบบนับเครดิตขอพักสักครู่ค่ะ ลองใหม่อีกทีนะคะ"}, status_code=503)
     day = _today()
-    free = IMAGE_PREMIUM_DAILY if _is_premium(email) else IMAGE_FREE_DAILY
-    if free and take_free_run("img:" + email, day, free):
+    premium = _is_premium(email)
+    if premium and IMAGE_PREMIUM_DAILY and take_free_run("img:" + email, day, IMAGE_PREMIUM_DAILY):
+        started = _take_premium(email, "images", PREMIUM_MONTHLY_IMAGES)
+        if started is not None:
+            return _open({"mode": "premium", "identity": email, "day": started, "what": "image_gen"}), None
+        give_back_free_run("img:" + email, day)
+    if not premium and IMAGE_FREE_DAILY and take_free_run("img:" + email, day, IMAGE_FREE_DAILY):
         return _open({"mode": "free", "identity": "img:" + email, "day": day, "what": "image_gen"}), None
     if spend_credit(email, IMAGE_COST, "image_gen"):
         return _open({"mode": "credit", "email": email, "what": "image_gen"}), None
     _metric("paywall")
-    return None, JSONResponse({"error": f"สร้างภาพใช้ {IMAGE_COST} เครดิตต่อภาพค่ะ — เครดิตไม่พอ เติมเครดิตได้ที่กระเป๋าเครดิตนะคะ",
+    why = (f"Premium สร้างภาพได้รอบบิลละ {PREMIUM_MONTHLY_IMAGES} ภาพ วันละไม่เกิน {IMAGE_PREMIUM_DAILY} ภาพ ตอนนี้ครบแล้วค่ะ "
+           f"ภาพต่อไปใช้ {IMAGE_COST} เครดิต แต่เครดิตไม่พอ เติมได้ที่กระเป๋าเครดิตนะคะ" if premium
+           else f"สร้างภาพใช้ {IMAGE_COST} เครดิตต่อภาพค่ะ — เครดิตไม่พอ เติมเครดิตได้ที่กระเป๋าเครดิตนะคะ")
+    return None, JSONResponse({"error": why,
                                "code": "image_credit", "image_cost": IMAGE_COST}, status_code=402)
 
 

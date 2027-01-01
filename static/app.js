@@ -245,7 +245,7 @@ async function refreshMe(){
   $('#acc-guest').classList.toggle('hide', Auth.loggedIn);
   $('#acc-user').classList.toggle('hide', !Auth.loggedIn);
   $('#acc-email').textContent = Auth.email;
-  $('#credits-pill').textContent = Auth.premium ? '∞' : Auth.loggedIn ? 'CR ' + Auth.credits : 'FREE ' + (Auth.freeLeft == null ? '—' : Auth.freeLeft);
+  $('#credits-pill').textContent = Auth.premium && Auth.premLeft !== 0 ? 'PRO' + (Auth.premLeft == null ? '' : ' ' + Auth.premLeft.toLocaleString('en-US')) : Auth.loggedIn ? 'CR ' + Auth.credits : 'FREE ' + (Auth.freeLeft == null ? '—' : Auth.freeLeft);
   var pe = $('#pay-email'); if(pe && !pe.value && Auth.email.indexOf('@') > 0) pe.value = Auth.email;
   Limit.ui();
   $('#card-2fa').classList.toggle('hide', !Auth.loggedIn);
@@ -532,7 +532,7 @@ addEventListener('pagehide', function(){
 });
 
 /* ════════════════════════════════════════════════════════════════
-   โควตา — server นับเอง (ฟรี 20 ข้อความ/วัน → แล้วหัก 1 เครดิต/ข้อความ · Premium ไม่จำกัด)
+   โควตา — server นับเอง (ฟรี 20 ข้อความ/วัน → แล้วหัก 1 เครดิต/ข้อความ · Premium 1,000 ข้อความต่อรอบบิล)
    หน้าเว็บแค่แสดงผลจาก /me และ field quota ที่ /run ส่งกลับ
    ════════════════════════════════════════════════════════════════ */
 var Limit = {
@@ -542,12 +542,14 @@ var Limit = {
     if(q.free_left != null) Auth.freeLeft = num(q.free_left, 0);
     if(q.credits != null && Auth.loggedIn) Auth.credits = num(q.credits, 0);
     if(q.premium != null) Auth.premium = !!q.premium;
+    Auth.premLeft = q.premium_left != null ? num(q.premium_left, 0) : null;
   },
   ui: function(){
     var low = Auth.freeLeft != null && Auth.freeLeft <= 5 && !(Auth.credits > 5);
     $('#upgrade-pill').classList.toggle('hide', Auth.premium || !low);
     var uf = $('#up-free'); if(uf && Auth.freeLimit != null) uf.textContent = Auth.freeLimit;
     var uc = $('#up-card'); if(uc) uc.classList.toggle('hide', !!Auth.premium);
+    var ug = $('#up-go'); if(ug) ug.classList.toggle('hide', !!Auth.premium);      /* เป็นสมาชิกอยู่แล้วแต่ครบเพดาน: กดสมัครซ้ำ = จ่ายสองเท่า */
     $('#upgrade-pill').textContent = Auth.freeLeft > 0 ? _t('▲ ฟรีเหลือ {n}', {n: Auth.freeLeft}) : _t('▲ เติม/อัปเกรด');
   }
 };
@@ -3196,7 +3198,7 @@ async function send(textArg){
        คนที่พิมพ์เรื่องด่วนแล้วเจอแค่ "เชื่อมต่อไม่ได้" ต้องยังรู้ว่าโทรหาใครได้ทันที */
     var sos = e.status === 402 ? '' : '\n\n' + _t('ถ้าเป็นเรื่องด่วน โทรได้เลยไม่ต้องรอ: 1669 เจ็บป่วยฉุกเฉิน · 191 ตำรวจ · 1323 สุขภาพจิต');
     /* ในแอป Play: ครบโควตาแล้วบอกแค่ว่าสมัครได้ที่เว็บ ไม่ชวนเติมเงินในแอป */
-    var said = e.status === 402 && IN_APP ? _t('ใช้ฟรีได้วันละ 20 ข้อความ — พรุ่งนี้คุยต่อได้อีกค่ะ ถ้ากำลังอันตราย โทร 1669 หรือ 1323 ได้ตลอด') + '\n\n' + _t('สมัคร Premium ได้ที่เว็บไซต์ KING DIADEM ใช้บัญชีเดียวกัน แล้วกลับมาคุยต่อในแอปได้เลย') : e.message;
+    var said = e.status === 402 && IN_APP && !Auth.premium ? _t('ใช้ฟรีได้วันละ 20 ข้อความ — พรุ่งนี้คุยต่อได้อีกค่ะ ถ้ากำลังอันตราย โทร 1669 หรือ 1323 ได้ตลอด') + '\n\n' + _t('สมัคร Premium ได้ที่เว็บไซต์ KING DIADEM ใช้บัญชีเดียวกัน แล้วกลับมาคุยต่อในแอปได้เลย') : e.message;
     tg.msgs.push({ r:'e', t:said + sos, ts:Date.now() }); Chat.persist(); if(e.status !== 402) toast(e.message, true, 6000);
   }finally{
     stopLive();
@@ -3897,7 +3899,7 @@ function renderHealth(){
    ════════════════════════════════════════════════════════════════ */
 var PIPE = [
   ['จำกัดความถี่ + ตัวตน', 'สูงสุด 20 ข้อความต่อ 60 วินาทีต่อคน · ข้อความยาวไม่เกิน 4,000 ตัว · ตัวตนมาจาก cookie ที่เซ็นด้วย SECRET_KEY เท่านั้น · IP มาจาก proxy ที่เชื่อถือ (ปลอม header ไม่ได้)', 'app.py', 'ok', 'ทำงาน'],
-  ['โควตา + เครดิต', 'ฟรี 20 ข้อความ/วัน นับที่ server (ต่ออีเมล หรือต่อ IP) → เกินแล้วหัก 1 เครดิต/ข้อความ · Premium ไม่จำกัด · ถ้าระบบตอบไม่ได้ (error / Gemini ล้ม / ถูกระงับ) คืนให้อัตโนมัติ · เติมผ่าน Stripe ที่หน้า wallet', 'app.py · DATABASE/db.py', 'ok', 'ทำงาน'],
+  ['โควตา + เครดิต', 'ฟรี 20 ข้อความ/วัน นับที่ server (ต่ออีเมล หรือต่อ IP) → เกินแล้วหัก 1 เครดิต/ข้อความ · Premium เดือนละ 1,000 ข้อความ · ถ้าระบบตอบไม่ได้ (error / Gemini ล้ม / ถูกระงับ) คืนให้อัตโนมัติ · เติมผ่าน Stripe ที่หน้า wallet', 'app.py · DATABASE/db.py', 'ok', 'ทำงาน'],
   ['อ่านสถานะคน', 'แปลง context (พลังงาน การนอน อาหาร ที่พัก จิตใจ) เป็น waterline 0–100 — หน้านี้ส่งจาก “สถานะของฉัน”', 'ENGINE/human_engine.py → realhuman_survivorengine.py', 'ok', 'ทำงาน'],
   ['จับเจตนา', 'จัดประเภทคำถาม', 'AI/intent_engine.py', 'ok', 'ทำงาน'],
   ['ประเมินความเสี่ยง', 'risk = entropy×0.5 + (100−resource)×0.5 · คำในข้อความ: ทำร้ายตัวเอง → collapse, ขาดปัจจัยพื้นฐาน → survival · เส้นทางยกระดับได้อย่างเดียว ไม่ลดลง', 'ENGINE/risk_engine.py', 'ok', 'ทำงาน'],

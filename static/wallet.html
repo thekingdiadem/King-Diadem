@@ -315,7 +315,7 @@ try{ if(sessionStorage.getItem('kd-in-app') === '1'){ location.replace('/'); } }
       W.min = d.topup_min || W.min; W.max = d.topup_max || W.max; W.rate = d.thb_per_credit || W.rate;
       $('wallet-amount').min = W.min; $('wallet-amount').max = W.max;
       setBalance(Number(d.credits || 0));
-      $('wallet-account').textContent = d.email + (d.premium ? ' · ' + _t('PREMIUM (ไม่จำกัด)') : '');
+      $('wallet-account').textContent = d.email + (d.premium && d.premium_limit != null ? ' · ' + _t('Premium รอบนี้เหลือ {a}/{b} ข้อความ · {c}/{d} รูป', {a: d.premium_left, b: d.premium_limit, c: d.premium_images_left, d: d.premium_images_limit}) : d.premium ? ' · Premium' : '');
       $('balance-sub').textContent = _t('ฟรีวันนี้เหลือ {a}/{b} ข้อความ · เกินจากนั้นใช้ {c} เครดิต/ข้อความ · 1 เครดิต = ฿{d}', {a: d.free_left, b: d.free_limit, c: d.run_cost || 1, d: W.rate});
       renderHistory(d.history);
       return d;
