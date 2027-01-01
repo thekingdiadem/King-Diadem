@@ -1728,7 +1728,7 @@ CODE_D = {
 # วัดจาก tests/everyday_questions.py (scripts/eval_everyday.py) — เดิมผ่าน 13/26
 # "แมวหาย 2 วัน" "ถ้าเกิดสงครามครอบครัวควรเตรียมอะไร" "ไฟดับ 2 วัน" ได้ "เขียนสิ่งที่เกิดขึ้นเป็นประโยคเดียว"
 EVERYDAY = [
-    ("lost_pet", re.compile(r"(?:แมว|หมา|สุนัข|น้องหมา|น้องแมว|(?<!เงิ)(?<!ตั)นก(?![ู])|กระต่าย|เต่า|สัตว์เลี้ยง)\S{0,12}?(?:หาย|หลุด|ไม่กลับ|หนี|ออกจากบ้าน)"), {
+    ("lost_pet", re.compile(r"(?:แมว|หมา|สุนัข|น้องหมา|น้องแมว|(?<!เงิ)(?<!ตั)นก(?![ูรลาวัิี็ำ่้])|กระต่าย|เต่า|สัตว์เลี้ยง)\S{0,12}?(?:หาย|หลุด|ไม่กลับ|หนี|ออกจากบ้าน)"), {
         "open": ["สัตว์เลี้ยงส่วนใหญ่ที่หายมักอยู่ไม่ไกลจากบ้าน — 72 ชั่วโมงแรกสำคัญที่สุด"],
         "paths": [
             "เดินหารัศมี 300–500 เมตรรอบบ้านช่วงเช้ามืดหรือหัวค่ำที่เงียบ เขย่าถุงขนมหรือเรียกชื่อเบาๆ — แมวมักหลบนิ่งใต้รถ พุ่มไม้ ใต้บ้าน",
@@ -2942,9 +2942,13 @@ def warm() -> None:
            "i went to the shop, paid the rent, my friend called about work and the kids were tired. " * 6)
 
 
+# คำรับคำลอยๆ ไม่มีเรื่องอยู่ในนั้น ("ก็นั่นแหละ" เคยโดนถามว่าอยากหายไปไหม)
+_FILLER = re.compile(r"^(?:ก็|เออ|อือ|อืม|ใช่|นั่น|นี่|แบบนั้น|แบบนี้|งั้น|ประมาณนั้น|ว่าไป|แหละ|เนอะ|นะ|ล่ะ|อะ|ค่ะ|คะ|ครับ|จ้ะ|จ้า|ๆ|\.|\s)+$")
+
+
 def _with_suspicion(said, text, a):
     """กฎไม่เห็นอะไร แต่ตัวอ่านที่เรียนจากตัวอย่างสงสัย (core/suspicion.py) — แค่จดไว้ ไม่แตะความเสี่ยงหรือหัวข้อ"""
-    if isinstance(a, dict):
+    if isinstance(a, dict) and not (isinstance(said, str) and len(said) <= 24 and _FILLER.match(said.strip())):
         from core import suspicion as _sus
         s = _heal.guard("suspicion", _sus.find, text, a, said)
         if s:
@@ -3244,6 +3248,10 @@ def _mother_baby_first(text, a: dict) -> dict:
 # หัวข้อด่วน (กลืนของอันตราย · สัญญาณเตือน · มิจฉาชีพ) ขึ้นหน้า เพื่อให้คำตอบหลักเป็นเรื่องนั้น · ไม่แตะเมื่อเป็นวิกฤตอยู่แล้ว
 _COND_FIRST = ("swallowed", "overdose", "warning", "someone", "online_grooming", "sexual_abuse", "scam", "kp_money_mule")
 _COND_AHEAD = ("basic", "housing")
+_COND_ONLY = frozenset({"choking_now", "late_period_faint", "dm_double_low", "dm_no_insulin_sick", "belly_right_low", "dengue_cooling", "kid_ribs_pull_in",
+                        "kid_after_water", "glue_in_eye", "kid_pills_missing", "farm_spray_sick", "cleaners_mixed", "paracetamol_count", "bitten_no_shot", "job_trap_minor"})
+_COND_CALM = frozenset({"shut_in_fumes", "generator_inside", "stroke_calm", "calf_and_breath", "stopped_then_fits", "weapon_if_leave", "elder_shoved", "kid_ribs_pull_in"})   # รู้เรื่องชัดจากสองถึงสามสัญญาณ ให้ขึ้นนำ
+_COND_MISREAD = frozenset({"missing", "grief", "kp_late_period", "kp_paracetamol", "money", "debt", "positive", "decision", "health", "kp_job_lure"})
 _KP_SCAM = {"kp_parcel_sms_en", "kp_money_mule"}
 # กฎกว้างของ danger_talk/danger_frames: บอกได้แค่ว่าเป็นกลโกง ไม่บอกว่าแบบไหน (กฎใน conditions บอกแบบได้ จึงไม่อยู่ในนี้)
 _SCAM_GENERAL = frozenset({"bill_link", "asks_code", "fake_support", "asks_secret", "asks_access", "lets_them_in", "online_money", "pay_to_receive",
@@ -3252,6 +3260,10 @@ _SCAM_GENERAL = frozenset({"bill_link", "asks_code", "fake_support", "asks_secre
 
 def _with_conditions(text, a: dict) -> dict:
     from core.conditions import check
+    if isinstance(text, str) and a.get("crisis"):                       # ปิ้งหมูในห้องปิดแล้วปวดหัวทั้งบ้าน = แก๊สพิษ ต้องได้คำว่าออกไปข้างนอกก่อน
+        from core.conditions_calm import co_grill
+        if co_grill(text):
+            a = dict(a, crisis=False, crisis_level=None, topics=["co_poison"] + [x for x in a["topics"] if x != "co_poison"])
     hits = check(text) if isinstance(text, str) and not a.get("crisis") else []
     if not hits:
         return a
@@ -3266,8 +3278,9 @@ def _with_conditions(text, a: dict) -> dict:
         if h.topic == "scam" and scam_known and (h.rule in _SCAM_GENERAL or h.rule.startswith("asked_")):
             risk = max(risk, h.risk)
             continue
-        if h.topic in _COND_FIRST:
-            topics = [h.topic] + [x for x in topics if x != h.topic]
+        if h.topic in _COND_FIRST or h.rule in _COND_ONLY or h.rule in _COND_CALM:
+            # กฎนี้รู้ว่าเรื่องคืออะไรแล้ว หัวข้อที่มาจากคำพ้อง ("หายไปสามเม็ด" = คนหาย · "หมาตาย" = สูญเสีย) ไม่ใช่เรื่องที่ถาม
+            topics = [h.topic] + [x for x in topics if x != h.topic and not (h.rule in _COND_ONLY and x in _COND_MISREAD)]
         elif h.topic in _COND_AHEAD:                 # ปัจจัยพื้นฐาน: ขึ้นนำหัวข้อทั่วไป แต่ตามหลังเรื่องด่วนที่มีอยู่ (ความรุนแรง ฉุกเฉิน)
             rest = [x for x in topics if x != h.topic]
             k = next((i for i, x in enumerate(rest) if x not in _URGENT_TOPICS), len(rest))
@@ -3345,7 +3358,7 @@ _HUMAN_AGENT = re.compile(r"ผัว|สามี|เมีย|ภรรยา|
                          # ร่องรอยที่คนทำ แม้ไม่เอ่ยชื่อคนทำ: บุหรี่จี้ · ถูกบังคับทำงาน/ขังไว้ใช้หนี้
                          r"|ผลัก|ถีบ|(?i:shoved|pushed me|threw me|empuj|đẩy tôi|xô tôi)|推我|把我[^，。]{0,8}推|被人推|突き落と|밀어서|밀쳐"
                          r"|บุหรี่จี้|บังคับ|ขังไว้|(?i:cigarette burn|forced to|locked (?:me|us) in)|烟头|煙頭|被迫|담뱃불|강제로|가둬|タバコの火傷|働かされ|閉じ込められて働")
-_ROUTINE_VAX = re.compile(r"ฉีดวัคซีน\S{0,24}ประจำปี|ประจำปี\S{0,12}วัคซีน|(?i:\b(?:yearly|annual)\b[^.\n]{0,20}\b(?:booster|vaccin\w*|shots?)\b|\b(?:booster|vaccin\w*|shots?)\b[^.\n]{0,20}\b(?:yearly|annual)\b)|年一回のワクチン|一年一次的疫苗|연례 예방접종|vacuna anual|tiêm phòng định kỳ")
+_ROUTINE_VAX = re.compile(r"ฉีดวัคซีน\S{0,24}ประจำปี|(?:ฉีด|กระตุ้น)[^\n]{0,24}?พิษสุนัขบ้า[^\n]{0,10}?ทุกปี|ครบปี[^\n]{0,24}?(?:ฉีด|วัคซีน)|ประจำปี\S{0,12}วัคซีน|(?i:\b(?:yearly|annual)\b[^.\n]{0,20}\b(?:booster|vaccin\w*|shots?)\b|\b(?:booster|vaccin\w*|shots?)\b[^.\n]{0,20}\b(?:yearly|annual)\b)|年一回のワクチン|一年一次的疫苗|연례 예방접종|vacuna anual|tiêm phòng định kỳ")
 _VAX_TROUBLE = re.compile(r"กัด|ข่วน|บวม|ชัก|หายใจ|อาเจียน|ซึม|แพ้|(?i:\b(?:bit|bite|bitten|scratch\w*|swell\w*|seizure|vomit\w*|breath\w*|collapse\w*|reaction)\b)")
 # นอนตกหมอนแล้วคอแข็ง ปวดหัวนิดหน่อย = กล้ามเนื้อคอ ไม่ใช่เยื่อหุ้มสมองอักเสบ — เว้นแต่มีไข้ อาเจียน ซึม ผื่น หรือสับสน
 _SLEPT_WRONG_TX = re.compile(r"ตกหมอน|นอนผิดท่า|(?i:slept (?:wrong|funny)|sleeping wrong)|落枕|寝違え|잠을 잘못 자")
@@ -3737,7 +3750,7 @@ def _compose(text: str, route: str = "general", voice_mode: str = "lyla",
     # เดิม "เม่นหลุดคอกหาย 8 วัน" ได้ "เขียนสิ่งที่เกิดขึ้นเป็นประโยคเดียว" และ "my cat is missing" ได้คำตอบกลาง
     if not a["crisis"]:
         from core.lost_pet import kind as _pet_kind, reply_th as _pet_th, reply_en as _pet_en
-        _pk = _pet_kind(text)
+        _pk = _pet_kind(text) if not (a.get("conditions") and a["text_risk"] >= 80) else None     # เรื่องชีวิตคนมาก่อนสัตว์หาย
         if _pk:
             _pl = detect_lang(text)
             if _pl == "th":

@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import re
 from core import teacher_claims as _tc
+from core.knowledge_pack_daily import DAILY
 from core.hotlines import EMS_TH, MENTAL_TH  # เบอร์ช่วยเหลือ: แก้ที่ core/hotlines.py ที่เดียว
 
 _EMS_EN = f"call emergency services now ({EMS_TH} in Thailand, 911 in the US, 112 in Europe, 999 in the UK)"
@@ -1095,6 +1096,7 @@ NEG = {
 
 # ครูที่ตั้งตัวเป็นหมอ (core/teacher_claims.py) — ตัวจับเป็นฟังก์ชัน ไม่ใช่ regex ก้อนเดียว เพราะต้องดูว่าใครเป็นคนพูด
 PACK += [(n, _tc.RULES[n], r, False, th, en) for n, r, th, en in _tc.ENTRIES]
+PACK += DAILY                       # core/knowledge_pack_daily.py
 
 TEACHER = _tc.NAMES
 NAMES = tuple(n for n, *_ in PACK)
