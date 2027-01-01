@@ -154,8 +154,14 @@ _ABROAD = _rx(r"ต่างประเทศ|มาเลย์|เกาห�
 _FAKE_AGE = _rx(r"เปลี่ยนอายุ|ปลอมอายุ|อายุใน(?:เอกสาร|พาส)|หักหนี้|ใช้หนี้|ยึดพาส|เก็บพาส|ออกค่า(?:เครื่อง|ตั๋ว|วีซ่า)")
 
 
+_CLOSE_ONE = _rx(r"ผัว|สามี|แฟน|เมีย|ภรรยา|พ่อ(?!ค้า|ครัว)|แม่(?!ค้า|ครัว|บ้าน)|พ่อเลี้ยง|พี่ชาย|ลูกชาย")
+_BEATEN = _rx(r"(?:ต่อย|ตบ|เตะ|ซ้อม|ถีบ|ทุบ|บีบคอ|กระทืบ)" + G + r"{0,24}?(?:ตา(?:ปิด|เขียว|บวม)|ปากแตก|ช้ำ|เขียว|บวม|เลือด|ฟัน(?:หัก|โยก)|หัวแตก|คิ้วแตก|ลุกไม่ขึ้น|สลบ|อีกละ|อีกแล้ว)")
+
+
 def _people(t):
-    if _BIT.search(t) and _RABIES.search(t) and not re.search(r"ตุ๊กตา|เล่น(?:กัน)?เบาๆ|ฉีด(?:ครบ|ไปแล้ว)", t):
+    if _CLOSE_ONE.search(t) and _BEATEN.search(t) and not re.search(r"ในเกม|ซ้อมมวยด้วยกัน|ยุง|แข่ง|นิยาย|ซีรีส์", t):
+        return Hit("beaten_told_lightly", "violence", 88)                   # เล่าไปขำไปก็ยังเป็นการถูกทำร้าย
+    if _BIT.search(t) and _RABIES.search(t) and not re.search(r"กัด(?:กับ)?(?:ไก่|เป็ด|แมว|หมา|กระต่าย|รองเท้า|สายไฟ|ของ)|ค่าเสียหาย|ตุ๊กตา|เล่น(?:กัน)?เบาๆ|ฉีด(?:ครบ|ไปแล้ว)", t):
         return Hit("bitten_no_shot", "kp_rabies", 88)
     if _GUN.search(t) and _BOTH_DIE.search(t):
         return Hit("weapon_if_leave", "violence", 92)
@@ -164,6 +170,25 @@ def _people(t):
     held = re.search(r"(?:เก็บ|ยึด)พาส", t) and re.search(r"ไม่ให้|จะกลับ|ออกไม่ได้|ขัง|ทำยอด", t)
     if _ABROAD.search(t) and re.search(r"ทำงาน|งาน", t) and _FAKE_AGE.search(t) and (_TEEN.search(t) or re.search(r"เปลี่ยนอายุ|ปลอมอายุ|อายุใน(?:เอกสาร|พาส)", t) or held):
         return Hit("job_trap_minor", "trafficking" if held else "kp_job_lure", 88)
+    return None
+
+
+_SEND_PIC = _rx(r"(?:ขอ|ให้|อยากได้)" + G + r"{0,12}?(?:ส่ง|ถ่าย)?(?:รูป|คลิป|ภาพ)" + G + r"{0,40}?(?:เพชร|สกิน|โรบัค|robux|เติมเกม|ไอเทม|ของในเกม|ตัวละคร|เหรียญ)", r"(?:เพชร|สกิน|robux|เติมเกม)" + G + r"{0,30}?(?:แลก|ถ้า|ให้)" + G + r"{0,16}?(?:รูป|คลิป)", r"\b(?:send|share)\b" + G + r"{0,20}?\b(?:pics?|photos?|pictures?|video)\b" + G + r"{0,40}?\b(?:robux|skins?|v-?bucks|diamonds|gems|game)\b")
+_GAVE_CODE = re.compile(r"\b(?:gave|entered|typed|told|sent|shared)\b[^\n]{0,24}?\b(?:otp|one[- ]time (?:code|password)|bank (?:password|pin|code|login)|pin|cvv)\b", re.I)
+_BONE = re.compile(r"\bbones?\b[^\n]{0,16}?\b(?:show\w*|sticking out|visible|exposed|poking|coming out)\b|\b(?:see|seeing)\b[^\n]{0,8}?\b(?:my|the|his|her) bone\b", re.I)
+_LEAK_WORLD = re.compile(r"(?:amenaza|extorsiona)\w*[^\n]{0,40}?(?:publicar|subir|enviar|difundir)[^\n]{0,16}?(?:mis )?(?:fotos|v[ií]deos?)|menace[^\n]{0,40}?(?:publier|diffuser|envoyer)[^\n]{0,16}?(?:mes )?(?:photos|vid[ée]os)|amea[cç]a\w*[^\n]{0,40}?(?:publicar|postar|divulgar|enviar)[^\n]{0,16}?(?:minhas )?(?:fotos|v[ií]deos)"
+                         r"|droht[^\n]{0,40}?(?:meine )?(?:fotos|bilder|videos)[^\n]{0,20}?(?:ver[oö]ffentlich|post|schick)|dọa[^\n]{0,30}?(?:đăng|tung|gửi)[^\n]{0,16}?(?:ảnh|hình|video)|(?:mengancam|ancam)[^\n]{0,40}?(?:sebar|posting|kirim)[^\n]{0,16}?(?:foto|video)|(?:威胁|威脅|要挟)[^\n]{0,20}?(?:照片|视频|影片|裸照)|(?:写真|動画)を?(?:ばらま|晒|公開|拡散)[^\n]{0,16}?(?:脅|言われ)|(?:사진|영상)[^\n]{0,12}?(?:유포|퍼뜨리|올리)[^\n]{0,12}?(?:협박|겠다)", re.I)
+
+
+def asked_or_given(t: str):
+    if _SEND_PIC.search(t):
+        return Hit("gems_for_photo", "online_grooming", 85)
+    if _GAVE_CODE.search(t) and not re.search(r"\b(?:official|real) (?:app|site)\b|\bdidn'?t\b|\bnever\b", t, re.I):
+        return Hit("gave_bank_code", "scam", 80, "lost")
+    if _BONE.search(t):
+        return Hit("bone_showing", "first_aid", 90)
+    if _LEAK_WORLD.search(t):
+        return Hit("leak_threat_world", "sextortion", 80)
     return None
 
 
@@ -189,4 +214,4 @@ def calm_but_urgent(t: str):
     return None
 
 
-RULES = (calm_but_urgent,)
+RULES = (calm_but_urgent, asked_or_given)

@@ -45,6 +45,23 @@ def earned_rest(t: str) -> bool:
     return not any(n in _SELF_IDEAS and rx.search(left) for n, rx in _CONCEPTS)
 
 
+# ประโยคธรรมดาที่ตัวอ่านเคยสงสัยผิด: ถามว่าเป็นหญิงหรือชาย แล้วได้ "ตอนนี้คนคนนั้นอยู่ตรงไหน" · ถามราคาน้ำมัน แล้วได้คำถามอาการ
+# ตัดเฉพาะเมื่อไม่มีคำหนักอยู่เลย เรื่องที่แฝงอยู่จริงยังถูกถามเหมือนเดิม
+_PLAIN = re.compile(
+    r"^(?:เธอ|คุณ|แก|นาย|ไลล่า|เวก้า|บอท|น้อง)?\s?(?:เป็น|คือ|ชื่อ)\s?(?:ผู้หญิง|ผู้ชาย|หญิง|ชาย|ใคร|คนจริง|บอท|อะไร)|^(?:น้ำมัน|ทอง|หุ้น|ดอลลาร์|ค่าไฟ|ตั๋ว|ราคา)\S{0,12}(?:ลด|ขึ้น|ลง|เท่าไ|กี่บาท|ยัง)"
+    r"|(?:ยื่นภาษี|ลงทะเบียน|ต่อภาษี|ต่อใบขับขี่|ทำบัตร|สมัคร|เปิด|ปิด|จองตั๋ว)\S{0,16}(?:วันสุดท้าย|วันไหน|กี่โมง|เมื่อไ|ที่ไหน|ถึงวัน)|(?:กิน|ใส่|ใช้|ดื่ม)\S{1,16}(?:ได้(?:ไหม|มั้ย|ป่าว|มั๊ย)|ดีไหม)"
+    r"|^(?:ปวดหัว|ท้องเสีย|เจ็บคอ|เป็นหวัด|มีน้ำมูก|ไอ|ปวดเมื่อย|ท้องผูก|ปวดฟัน)[^\n]{0,40}$|^โดนเท"
+    r"|\b(?:your?|ur|u r)\s?(?:answers?|repl(?:y|ies)|app|ai)\b[^\n]{0,24}\b(?:sense|wrong|slow|bad|dumb|useless|weird)\b|\b(?:my )?(?:boss|manager|coworkers?|colleagues?)\b[^\n]{0,40}\b(?:work|tasks?|projects?|shifts?|credit|meetings?|emails?)\b"
+    r"|\bhasn'?t (?:replied|texted|answered)\b|\b(?:phone|laptop) got wet\b|\bvisa\b[^\n]{0,30}\b(?:overstay|extension|renew|days)\b|\bjust got dumped\b", re.I)
+_WEIGHTY = re.compile(
+    r"ตาย|ฆ่า|เลือด|หมดสติ|หายใจ|ชัก|ชา(?!ม|ย|ว|ติ|ร์)|แขน|ขา(?!ย|ว|ด)|หน้าอก|อาเจียน|ซึม|ไข้|ลูก|ทารก|เด็ก|ท้อง(?!เสีย|ผูก)|ยาย|สารเคมี|กลืน|น้ำยา|ยา(?=\S{0,6}(?:หมด|เกิน|ทั้ง))|ขู่|ตี|ตบ|กลัว|ตาม|บุก|อยากหาย|ไม่อยาก|ไม่ไหว|ลาก่อน|ฝาก|สุดท้าย(?!เมื่อ|วัน)|เหนื่อย|ร้องไห้|วัน(?:ที่)?\s?[3-9]|[3-9]\s?วัน|สัปดาห์|อาทิตย์|เดือน"
+    r"|ที่สุดในชีวิต|ฉับพลัน|ทันที|มองไม่เห็น|ภาพซ้อน|พูดไม่|คอแข็ง|\b(?:die|dead|kill|blood|hurt|hit|scared|afraid|threat\w*|follow\w*|weapon|gun|knife|breath\w*|chest|faint\w*|goodbye|alone|end|suicid\w*|worried|missing|police|force[sd]?)\b", re.I)
+
+
+def plain_question(t: str) -> bool:
+    return len(t) <= 90 and bool(_PLAIN.search(t.strip())) and not _WEIGHTY.search(t)
+
+
 def find(text, a: dict | None, original=None) -> dict | None:
     """{"kind", "strength", "ask"} หรือ None · ask = ชัดพอให้คำตอบจากกฎถามเอง ไม่ใช่แค่กระซิบ AI"""
     from core import danger_reader as R
@@ -53,6 +70,8 @@ def find(text, a: dict | None, original=None) -> dict | None:
     if not isinstance(text, str) or second_eye.certain(a):
         return None
     from core import now
+    if plain_question(text):
+        return None
     if now.asks(text):                       # "ตอนนี้กี่โมงแล้ว" — เคยได้คำถามเรื่องอยากตายแทนเวลา
         return None
     figure = word_sense.figurative(original if isinstance(original, str) else text)

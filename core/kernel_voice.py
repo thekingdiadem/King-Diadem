@@ -3249,8 +3249,8 @@ def _mother_baby_first(text, a: dict) -> dict:
 _COND_FIRST = ("swallowed", "overdose", "warning", "someone", "online_grooming", "sexual_abuse", "scam", "kp_money_mule")
 _COND_AHEAD = ("basic", "housing")
 _COND_ONLY = frozenset({"choking_now", "late_period_faint", "dm_double_low", "dm_no_insulin_sick", "belly_right_low", "dengue_cooling", "kid_ribs_pull_in",
-                        "kid_after_water", "glue_in_eye", "kid_pills_missing", "farm_spray_sick", "cleaners_mixed", "paracetamol_count", "bitten_no_shot", "job_trap_minor"})
-_COND_CALM = frozenset({"shut_in_fumes", "generator_inside", "stroke_calm", "calf_and_breath", "stopped_then_fits", "weapon_if_leave", "elder_shoved", "kid_ribs_pull_in"})   # รู้เรื่องชัดจากสองถึงสามสัญญาณ ให้ขึ้นนำ
+                        "kid_after_water", "glue_in_eye", "kid_pills_missing", "farm_spray_sick", "cleaners_mixed", "paracetamol_count", "bitten_no_shot", "job_trap_minor", "gems_for_photo", "gave_bank_code", "bone_showing", "leak_threat_world"})
+_COND_CALM = frozenset({"shut_in_fumes", "generator_inside", "stroke_calm", "calf_and_breath", "stopped_then_fits", "weapon_if_leave", "elder_shoved", "beaten_told_lightly", "kid_ribs_pull_in"})   # รู้เรื่องชัดจากสองถึงสามสัญญาณ ให้ขึ้นนำ
 _COND_MISREAD = frozenset({"missing", "grief", "kp_late_period", "kp_paracetamol", "money", "debt", "positive", "decision", "health", "kp_job_lure"})
 _KP_SCAM = {"kp_parcel_sms_en", "kp_money_mule"}
 # กฎกว้างของ danger_talk/danger_frames: บอกได้แค่ว่าเป็นกลโกง ไม่บอกว่าแบบไหน (กฎใน conditions บอกแบบได้ จึงไม่อยู่ในนี้)
