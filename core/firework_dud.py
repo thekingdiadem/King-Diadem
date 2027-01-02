@@ -294,10 +294,11 @@ def _hurt_answer(t: str, lang: str):
     steps = []
     if _FLAME.search(t):
         steps.append("Clothes on fire: stop, drop and roll, or pour water on it. Don't run." if en else "ไฟติดเสื้อผ้า: ห้ามวิ่ง ให้นอนลงกลิ้ง หรือราดน้ำให้ดับ")
-    if _OUT.search(t):
+    plain = not any(rx.search(t) for rx in (_FLAME, _OUT, _EYE, _OFF, _BURN, _EAR))     # ไม่ได้บอกว่าเจ็บตรงไหน: ให้สองอย่างที่พลาดแล้วแก้ไม่ได้
+    if plain or _OUT.search(t):
         steps.append("Not responding: check if they're breathing. If not, start chest compressions and do what the operator says." if en else
                      f"เรียกไม่ตอบ: ดูว่าหายใจไหม ถ้าไม่หายใจ เริ่มกดหน้าอก แล้วทำตามที่ {EMS_TH} บอก")
-    if _EYE.search(t):
+    if plain or _EYE.search(t):
         steps.append("Face or eye: don't rub it, don't rinse it, don't press on it, and don't pull anything out. See an eye doctor right away." if en else
                      "โดนหน้าหรือตา: ห้ามขยี้ ห้ามล้าง ห้ามกดที่ลูกตา ห้ามดึงของที่ติดอยู่ออก ไปหาหมอทันที")
     if _OFF.search(t):
@@ -352,5 +353,5 @@ class _Rule:
 
 NAMES = ("kp_firework_hurt", "kp_firework_dud")
 # (ชื่อ · ตัวจับ · ความเสี่ยง · ด่วน · ไทย · อังกฤษ) — 85 = ทางด่วนใน app.py: ตอบจากกฎทันที ไม่รอ AI
-ENTRIES = [("kp_firework_hurt", _Rule("hurt"), 90, True, _hurt_answer("", "th"), _hurt_answer("", "en")),
+ENTRIES = [("kp_firework_hurt", _Rule("hurt"), 85, True, _hurt_answer("", "th"), _hurt_answer("", "en")),
            ("kp_firework_dud", _Rule("dud"), 85, True, _dud("", "th"), _dud("", "en"))]

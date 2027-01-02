@@ -26,6 +26,8 @@ _24H = ("24 ชม.",)
 
 FACTS: list[Fact] = [
     # ── เรื่องในบ้านที่รอช้าไม่ได้ (core/knowledge_pack_daily.py · 1 ม.ค. 2570) ─────────
+    Fact("kp_firework_dud", ("20 นาที", "20 minutes"), "พลุที่จุดแล้วไม่ระเบิด: ห้ามจุดซ้ำ รออย่างน้อย 20 นาที แล้วแช่น้ำให้ชุ่มก่อนทิ้ง",
+         "CPSC ข่าวปี 2026 คำแนะนำความปลอดภัยพลุ (cpsc.gov · อ่านต้นฉบับ 2 ม.ค. 2570)", "practical"),
     Fact("kp_child_left", ("24 hours",), "สายด่วน พม. 1300 เปิด 24 ชั่วโมง", "core/hotlines.py", "practical"),
     Fact("kp_testicle_pain", ("6 ชั่วโมง", "6 hours"),
          "อัณฑะบิดขั้วควรผ่าแก้ภายในราว 6 ชั่วโมงหลังเริ่มปวด", "EAU Guidelines on Paediatric Urology (acute scrotum)", "medical"),

@@ -83,12 +83,15 @@ def test_short_next_question_stays_on_the_firework():
     assert not fw.followup("ไม่ใช่ list", "ดูได้ยัง")
 
 
-def test_run_answers_the_next_question_from_the_rules(client):
+# conftest.py ปิดทางด่วนไว้ทั้งชุด เว็บจริงเปิดอยู่เสมอ: เปิดเหมือนใน tests/test_fast_path.py
+def test_run_answers_the_next_question_from_the_rules(client, monkeypatch):
+    monkeypatch.setenv("KD_FAST_PATH", "1")
     d = client.post("/run", json={"input": "รอ 5 นาทีแล้ว ดูได้ยัง", "history": _past("พลุไม่ขึ้นอะ")}).json()
     assert d["answer_source"] == "kernel" and "5 นาทียังไม่พอ" in d["ai_response"]
 
 
-def test_run_does_not_wait_for_ai(client):
+def test_run_does_not_wait_for_ai(client, monkeypatch):
+    monkeypatch.setenv("KD_FAST_PATH", "1")
     d = client.post("/run", json={"input": "พลุไม่ขึ้นอะ เข้าไปดูที่กล่องได้ยัง"}).json()
     assert d["answer_source"] == "kernel" and d["ai_response"].startswith("ถอยออกมาเดี๋ยวนี้เลย")
 
