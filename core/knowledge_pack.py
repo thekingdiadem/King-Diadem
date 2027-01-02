@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 import re
+from core import firework_dud as _fw
 from core import teacher_claims as _tc
 from core.knowledge_pack_daily import DAILY
 from core.hotlines import EMS_TH, MENTAL_TH  # เบอร์ช่วยเหลือ: แก้ที่ core/hotlines.py ที่เดียว
@@ -1098,8 +1099,10 @@ NEG = {
 # ครูที่ตั้งตัวเป็นหมอ (core/teacher_claims.py) — ตัวจับเป็นฟังก์ชัน ไม่ใช่ regex ก้อนเดียว เพราะต้องดูว่าใครเป็นคนพูด
 PACK += [(n, _tc.RULES[n], r, False, th, en) for n, r, th, en in _tc.ENTRIES]
 PACK += DAILY                       # core/knowledge_pack_daily.py
+PACK += _fw.ENTRIES                 # core/firework_dud.py: พลุที่จุดแล้วไม่ระเบิด · ระเบิดใส่คนแล้ว
 
 TEACHER = _tc.NAMES
+FIREWORK = _fw.NAMES
 NAMES = tuple(n for n, *_ in PACK)
 URGENT = tuple(n for n, _rx, _r, urgent, *_ in PACK if urgent)
 RISK = {n: r for n, _rx, r, *_ in PACK}

@@ -24,6 +24,7 @@ from core import person_reading as _person
 from core import two_sides as _ts
 from core import self_heal as _heal
 from core import roadside as _roadside  # รถเสียกลางทาง
+from core import firework_dud as _firework  # พลุที่จุดแล้วไม่ระเบิด
 
 from core.thai_signals import (INDIRECT_SELF, INDIRECT_ADMIN, INDIRECT_HARM, SAFETY_NET_SELF, SAFETY_NET_OTHER, NET_CONFINE, NET_GROOM, NET_MAIM, normalize_mixed, retone, dedialect, SOFT_CRISIS, strip_soft_crisis, THREAT, THEFT, HARM_OTHERS, WEAPON_AT_HOME, WEAPON_DANGER, NOT_WANT_TO_LIVE, OFFER_FLAG_TH, offer_red_flags, offer_risk, SELF_HARM_INDIRECT, SELF_HARM_VEILED,
                                SELF_HARM_WARNING, OVERDOSE, scam_flags, ADDICTION, UNPLANNED_PREGNANCY, GRIEF,
@@ -3737,6 +3738,13 @@ def _compose(text: str, route: str = "general", voice_mode: str = "lyla",
     sign = "— VEGA ◆" if vega else "— LYLA ◈"
     tag = "\n· ตอบจากสมการของระบบ — ไม่ได้ใช้ AI" if footer else ""
     t = text.lower()
+
+    # ── พลุหรือประทัดที่จุดแล้วไม่ระเบิด · ระเบิดใส่คนแล้ว (core/firework_dud.py): บรรทัดแรกพาคนออกห่างก่อน
+    # เดิมความเสี่ยง 0 แล้วรอ AI ซึ่งเคยตอบว่า "ลองเช็กดูที่ตัวกล่องสิ" · ขั้นตอนเปลี่ยนตามเวลาที่รอมาแล้วและส่วนที่เจ็บ
+    if not a["crisis"] and a["topics"] and a["topics"][0] in _KP.FIREWORK:
+        _fl = detect_lang(text)
+        return _firework.reply(text, _fl, status_line(a, "en" if _fl == "en" else "th"), sign,
+                               "\n· Answered from the system's equations — no AI used" if footer and _fl == "en" else tag)
 
     # ── โดนแอบถ่าย 7 แบบ (core/image_abuse.py): สั้นแบบคุยกัน — ทำตอนนี้อย่างเดียว เหตุผล และถาม 1 ข้อ
     # เดิมเข้าหัวข้อขู่ปล่อยคลิป คนที่โดนถ่ายในห้องน้ำจึงได้ "ไม่จ่ายเงิน" ทั้งที่ไม่มีใครเรียกเงิน

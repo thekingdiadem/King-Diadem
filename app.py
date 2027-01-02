@@ -3155,6 +3155,17 @@ def _run_kernel_impl(data: dict, user_input: str, email: str):
                        "(1300 ศูนย์ช่วยเหลือสังคม 24 ชม." + (f" · {MENTAL_TH} สายด่วนสุขภาพจิต" if prior_kind in ("self_harm", "warning") else "") + ")]")
             # ความกังวลยังอยู่ แต่ลดลงตามเวลา — Risk = 0.75 × Risk ของสิ่งที่เล่าไว้
             k_assess["text_risk"] = max(k_assess.get("text_risk", 0) or 0, round(0.75 * prior_risk))
+        # พลุที่จุดแล้วไม่ระเบิดยังอยู่ตรงนั้น: "รอ 5 นาทีแล้ว ดูได้ยัง" ต้องได้คำตอบทันทีจากกฎ ไม่ลดความเสี่ยง ไม่รอ AI (core/firework_dud.py)
+        if not prior_kind and not own_risk:
+            try:
+                from core.firework_dud import followup as _fw_next
+                _fw_prior = _fw_next(history, user_input)
+            except Exception as e:
+                print(f"⚠ firework followup: {type(e).__name__}")
+                _fw_prior = ""
+            if _fw_prior:
+                prior_kind, prior_text = "urgent", _fw_prior
+                k_assess["text_risk"] = 85
     # ── ข้อความสั้นที่ตอบคำถามของเรื่องหนักในข้อความก่อนหน้า (core/followup) ──────────────
     # "โอนไปห้าพันแล้ว" ต่อจากเรื่องมิจฉาชีพ · "ก็มีบ้าง" ต่อจากคำถามว่ามีความคิดไม่อยากอยู่ไหม — เดิมได้ Risk 0 แผนทั่วไป
     # แยกจากตัวจำเรื่องเดิมด้านบน เพราะตัวนั้นทิ้งเรื่องเก่าเมื่อข้อความใหม่มีหัวข้อของตัวเอง ("โอนไปห้าพัน" มีคำว่าเงิน)
